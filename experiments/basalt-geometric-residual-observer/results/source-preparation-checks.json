@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-geometric-residual-source-checks-v1",
+  "status": "source-text operations only",
+  "ast_parsed_without_import": [
+    "decode.py",
+    "prepare.py",
+    "test_decode.py",
+    "test_prepare.py"
+  ],
+  "source_review_selected_files": 21,
+  "selected_source_bytes": 296999,
+  "additive_estimator_and_reactor_exact_reconstruction": true,
+  "own_cpp_compiler_executed": false,
+  "authored_tests_executed": false,
+  "target_or_numerical_imports": false,
+  "sensor_or_pose_or_reference_rows_opened": false,
+  "fresh_binary_or_fullSDK_hashes": false
+}

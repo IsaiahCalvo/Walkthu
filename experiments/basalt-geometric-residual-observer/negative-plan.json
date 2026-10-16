@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-reprojection-prospective-negative-plan-v1",
+  "status": "source-only, no control, compilation or numerical replay executed",
+  "selection": "fixed known-regression cached source session; exact existing input hashes must be bound before any future runtime",
+  "source_indices": {"first": 0, "last_inclusive": 79, "intervention_first": 60, "intervention_last_inclusive": 79},
+  "startup_requirement": "same causal prefix and same engine through index79; never move intervention based on candidates or truth",
+  "candidate_coverage": "if no candidate exists before60, post-candidate coverage is unavailable; do not select a later interval",
+  "cases": [
+    {"name": "baseline", "change": "none"},
+    {"name": "wrong-current-ID-coordinate-association", "change": "within each camera, sort current IDs and rotate their coordinate assignments by exactly one; preserve ID set, coordinates, count, bbox and source clocks", "provenance": "authored feature-boundary intervention, not canonical frontend output"},
+    {"name": "pixel-shift", "change": "add exactly8 calibrated-image pixels to every current x coordinate; y and ID unchanged", "provenance": "authored feature-boundary intervention", "out_of_bounds": "retain original native admission result; no clamping/wrapping/padding; a pre-estimator rejection is not a reprojection-rejection test"},
+    {"name": "gyro-bias", "change": "add exactly+1 rad/s to gyro-x; preserve source/availability timestamps, order, bracket identity, units and remaining vectors", "provenance": "authored IMU-value intervention, never raw public values"}
+  ],
+  "expectation": "measure PRE/POST diagnostic response, all original gates unchanged; optimizer may absorb inconsistent features/bias, no guaranteed rejection",
+  "outputs": "bounded diagnostic aggregates and exact coverage; raw coordinates/poses/source rows external only",
+  "parity": "baseline original pose/output fields must match old artifact after removing only this optional extension; no claim until actual fresh native/WASM builds and fixed controls pass",
+  "future_build_proposal_s": 900,
+  "future_authored_and_negative_proposal_s": 60,
+  "GT_or_true_calibration_as_input": false,
+  "threshold_tuning_or_seed_selection": false,
+  "geometric_inlier_or_recovery_gate_adopted": false,
+  "native_or_hardware_qualification": false
+}

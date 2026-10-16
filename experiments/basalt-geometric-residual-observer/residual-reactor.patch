@@ -1,0 +1,12 @@
+--- completed-observer/reactor.cpp
++++ residual-observer/reactor.cpp
+@@ -4,0 +5 @@
++#include "residual_integration.h"
+@@ -224,0 +226,3 @@
++  value["current_observation_reprojection"] = walkthu_geometric::optional_extension(
++      current->estimator.get(), target, value.at("source_support_observer"),
++      current->scope.at("frame_epoch").get<std::string>(), current->handle);
+@@ -293,0 +298 @@
++    walkthu_geometric::register_actual_engine(session->estimator.get());
+@@ -302,0 +308 @@
++    walkthu_geometric::retire_actual_engine(current->estimator.get());
