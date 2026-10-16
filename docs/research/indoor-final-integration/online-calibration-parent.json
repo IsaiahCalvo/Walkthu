@@ -1,0 +1,60 @@
+{
+  "scope": "Pinned source-text path assertions only; no C++ compile, estimator/data replay or physical qualification",
+  "sources_verified": 37,
+  "source_bytes": 651015,
+  "source_checks": 32,
+  "source_checks_passed": true,
+  "checks": {
+    "calib_cam_intrinsics.yaml_enabled": true,
+    "calib_cam_intrinsics.parser": true,
+    "calib_cam_intrinsics.active_state": true,
+    "calib_cam_extrinsics.yaml_enabled": true,
+    "calib_cam_extrinsics.parser": true,
+    "calib_cam_extrinsics.active_state": true,
+    "calib_cam_timeoffset.yaml_enabled": true,
+    "calib_cam_timeoffset.parser": true,
+    "calib_cam_timeoffset.active_state": true,
+    "supplied_intrinsics_prior_loaded": true,
+    "supplied_extrinsics_prior_loaded": true,
+    "supplied_timeoffset_prior_loaded": true,
+    "intrinsics_measurement_jacobian": true,
+    "extrinsics_measurement_jacobian": true,
+    "ekf_updates_active_variables": true,
+    "intrinsics_copyback_to_camera_model": true,
+    "timeoffset_augments_clone": true,
+    "timeoffset_uses_shifted_camera_target": true,
+    "interpolation_consumes_bracketing_imu": true,
+    "default_focal_principal_std_one_pixel": true,
+    "default_timeoffset_std_ten_ms": true,
+    "transform_alias_is_explicitly_inverted": true,
+    "ros_free_native_library_target": true,
+    "dynamic_calibration_copyback_is_todo": true,
+    "dynamic_rotation_excitation_guard": true,
+    "dynamic_solver_convergence_guard": true,
+    "dynamic_covariance_failure_guard": true,
+    "dynamic_disabled_in_tumvi_config": true,
+    "vins_unknown_rotation_initializer": true,
+    "vins_timeoffset_residual": true,
+    "basalt_supplied_calibration": true,
+    "basalt_camera_timeoffset_disabled_here": true
+  },
+  "broken_plumbing_controls_rejected": 5,
+  "predeclared_seed_prior_distances_camera0": [
+    {
+      "fx_over_width": 0.25,
+      "focal_prior_distance_in_one_pixel_sigmas": 62.978477151287166
+    },
+    {
+      "fx_over_width": 0.5,
+      "focal_prior_distance_in_one_pixel_sigmas": 65.02152284871283
+    },
+    {
+      "fx_over_width": 1.0,
+      "focal_prior_distance_in_one_pixel_sigmas": 321.02152284871283
+    }
+  ],
+  "benchmark_rows_or_results_opened": false,
+  "protocol_sha256": "9c290b88180dbaf42c3227eb9e59dcacd88eaae7527c85d70546e3266477d342",
+  "source_pins_sha256": "b6fd70ba278cf3d58f807d01b3a7fce0d6af57fdd47ec27e1da02dcd58206ce2",
+  "checker_sha256": "48aa7449fdcd05748e0bbfb2d7b62bd2d7d5b5b01829e5a0619f574be2bd4ea7"
+}

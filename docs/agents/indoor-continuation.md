@@ -293,8 +293,16 @@ pass under ideal calibration, while wrong gravity still yields plausible output
 and needs the offline physics oracle to reject it. No native positions qualify.
 Full-estimator WASM stage 1 is a retained six-object partial build; a separately
 bounded incremental stage 2 is running. The first public original-frontend
-replay has completed, with real low-resolution replenishment starvation now
-identified. Source owner is finalizing its reviewed report; preserve its failures.
+replay is integrated with its independent audit and all five actual executions.
+Stereo/mono support only a 25.601-second prefix, lowres supports zero; preserve
+the conservative loss latch and every failure. See the
+[public report](../research/basalt-public-replay-results.md). Root verified all
+52 publication entries and reran 12 controls. Grid40 can replenish only 12 cells
+at 160×120; a separately frozen grid11 variant tests that mechanism without
+lowering support gates. The
+[online-calibration source audit](../research/online-calibration-source-audit.md)
+is integrated: 37 pinned files, 32 path assertions, five rejected mutations.
+This is not estimator execution or recovery evidence for unknown intrinsics.
 Active disjoint next code: area-scaled original grid, actual JSfeat→backend
 replay, 200/100/20 Hz device-envelope comparison, and source-audited online
 calibration. The earlier private 20 Hz capture was requested at 50 ms, not a

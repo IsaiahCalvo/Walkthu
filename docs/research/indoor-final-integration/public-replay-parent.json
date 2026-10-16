@@ -1,0 +1,13 @@
+{
+  "scope": "parent source/publication hash verification only; no raw image/IMU/GT/pose read or replay",
+  "manifest_sha256": "a846cb07e0dcfb6b8679db689dccd2968e4529796b8e6a2c66c280480fb6bf62",
+  "files_verified": 52,
+  "all_pass": true,
+  "source_commit": "2a4ab91",
+  "focused_tests": {
+    "count": 12,
+    "exit_code": 0,
+    "duration_seconds": 0.035,
+    "log": "public-replay-parent.log"
+  }
+}

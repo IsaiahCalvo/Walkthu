@@ -19,6 +19,8 @@ provider. Physical pose/floor remains separate from browsing and page links.
 | [Bounded browser/Expo DOM contract](go-vio-runtime-parent.md) | Exact decimal source ns and separate receipt/consumption acknowledgement; 16 contract tests | Source capability and cloud browser evidence do not identify an installed phone binary |
 | [Actual-estimator carry controls](basalt-carry-controls-results.md) | Ten fixed cases pass; 14 parent controls and independent 1,761-check raw-row audit pass | Ideal calibrated features/IMU; wrong gravity can still produce plausible supported poses |
 | [Full VIO WASM port stage 1](basalt-vio-wasm-results.md) | Six real objects compiled; original 900-second deadline retained | Partial build only: no linked module, source-row execution or full-estimator WASM result |
+| [Original-image public replay](basalt-public-replay-results.md) | Five actual candidates finish; stereo/mono each support a 25.601-second prefix, low-resolution and empty/frozen controls support zero | Known recording calibration; conservative loss latch stays unknown afterward; no whole-walk or phone accuracy |
+| [Online calibration source paths](online-calibration-source-audit.md) | Parent verifies 37 pinned files, 32 path assertions and five rejected plumbing mutations | Source audit only; supplied models/priors remain necessary; inspected OpenVINS startup calibration copy-back is unfinished |
 
 The authored estimator records actual popped IMU source time before upstream
 temporary timestamp substitution. All 363 outputs consume an IMU sample 2.5 ms
@@ -122,12 +124,24 @@ existing gap/delay gates and unknown native capture/build/calibration.
 
 ## Work continuing without an owner walk
 
-Disjoint isolated worktrees now advance fixed licensed TUM-VI room1 replay,
-a separately bounded full-estimator WASM scheduling port, ideal calibrated
-carry-heading controls through the actual native estimator, and hydration-safe
-viewer-session restoration. The original image frontend has built/linked and
-passed 31 pre-data checks. The full-estimator WASM has compiled initial units
-but has not yet linked/executed; component parity is not substituted for it.
+The first licensed TUM-VI room1 replay, ideal calibrated carry controls and
+hydration-safe actual-viewer restoration are completed and integrated. Parent
+verifies all 52 public-replay publication entries and reruns its 12 controls;
+the [aggregate receipt](indoor-final-integration/public-replay-parent.json)
+does not claim another raw residual audit. Original high-resolution stereo/mono
+support only 513/2,821 queries each, with respective prefix translation RMSE
+0.01232/0.01502 m. At 25.701 seconds, shared IDs fall below the unchanged gate;
+later finite/high-feature outputs stay unknown. Low-resolution support is 0/941.
+Grid40 can replenish only 12 cells at 160×120, compared with 144 at 512×512;
+this is a concrete starvation mechanism, not proof that input lacks texture.
+Separate frozen lanes test grid11, actual JSfeat→backend observations and
+200/100/20 Hz source retention. Room1 is now regression data, not held-out evidence.
+
+The separately bounded full-estimator WASM stage 2 has compiled all 16 objects
+but has not yet linked/executed. A driver exception-ABI link failure is retained;
+an explicit driver-only compiler compatibility variant is underway. Unchanged
+math units and real throw-failure controls must precede any runtime claim.
+Component parity is not substituted for full-estimator execution.
 Compiler handoffs are coordinated. The first full-port attempt records a possible
 overlap caused by a process-boundary handoff race; universal nonoverlap is not
 claimed. Later handoffs wait for a complete attempt exit. Protocols/budgets precede data or expensive
