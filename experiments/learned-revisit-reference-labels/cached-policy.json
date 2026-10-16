@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-learned-revisit-cached-reference-policy-v1",
+  "state": "fixed-before-actual-cached-run",
+  "whole_cap_s": 300,
+  "work_cap_s": 280,
+  "cache": "/tmp/walkthu-nclt-20120108",
+  "authored_controls": 16,
+  "controls_source": "experiments/learned-revisit-reference-labels/test_cached_runner.py",
+  "phases": [
+    "authored-orchestration-controls",
+    "magnetic-predictions",
+    "provided-trajectory-labels",
+    "official-nearest-node-correspondence",
+    "postguards-and-aggregate"
+  ],
+  "module_sources": {
+    "detector": "experiments/magnetic-revisit/detector.py",
+    "candidate": "experiments/magnetic-speed-reversal/candidate.py",
+    "cached_nclt_engine": "experiments/nclt-magnetic-reference/engine.py",
+    "reference_labels": "experiments/learned-revisit-reference-labels/reference_labels.py",
+    "run_cached": "experiments/learned-revisit-reference-labels/run_cached.py"
+  },
+  "source_sha256": {
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/run_cached.py": "6dece18cbedf2757ae59971c6af8c55c765209e40bbae6e189706146db2c20bd",
+    "experiments/learned-revisit-reference-labels/test_cached_runner.py": "b7a41c7d7e265605d51607bc61c30d8f7e425ce503f1a013aff2582b81825601",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/learned-revisit-reference-labels/CACHED-RUN.md": "3a33c95885bf7a5fe3b85c68c355012d2ba82204bbaaf20e41a2f5aed9abf67c",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/nclt-magnetic-reference/results.json": "2969cd9638b908a7a5a80308701922b22ebea467d2999b818810b82ba2216f87"
+  },
+  "input_sha256": {
+    "ms25.csv": "a83c295e2f266e915e25fab58e739ea3393707c1807d412cd5c91dec42d6da0c",
+    "groundtruth_2012-01-08.csv": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+    "cov_2012-01-08.csv": "61151fc3ee48067a7711b8555afa5c1a89899fb2d0068e32b6c7acf98bb2ba5f"
+  },
+  "dataset_license": "ODbL-1.0 + DbCL-1.0",
+  "physical_truth_qualified": false,
+  "automatic_fix_authorized": false
+}

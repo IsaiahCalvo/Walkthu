@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-small-source-publication-v1",
+  "status": "source-only",
+  "files": {
+    "CACHED-RUN.md": {
+      "sha256": "3a33c95885bf7a5fe3b85c68c355012d2ba82204bbaaf20e41a2f5aed9abf67c",
+      "bytes": 7590
+    },
+    "cached-policy.json": {
+      "sha256": "c6facdd12ad80ae76b925c8da757f0e48312cf042c0c993c735edd1448ebbb54",
+      "bytes": 2532
+    },
+    "cached_worker.py": {
+      "sha256": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+      "bytes": 16167
+    },
+    "run_cached.py": {
+      "sha256": "6dece18cbedf2757ae59971c6af8c55c765209e40bbae6e189706146db2c20bd",
+      "bytes": 11915
+    },
+    "test_cached_runner.py": {
+      "sha256": "b7a41c7d7e265605d51607bc61c30d8f7e425ce503f1a013aff2582b81825601",
+      "bytes": 8850
+    },
+    "results/cached-run-source.json": {
+      "sha256": "fa70f6af1ada8de1cde390a3137c2d7c7a55cd99c37fca0107a6d815c534cb47",
+      "bytes": 1260
+    }
+  },
+  "excludes": [
+    "results/cached-run-source-publication.json"
+  ],
+  "new_controls_or_public_run_executed": false
+}

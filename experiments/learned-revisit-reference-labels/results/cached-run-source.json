@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-cached-reference-run-source-preparation-v1",
+  "status": "source-only-no-cached-run",
+  "prior_adapter_source_commit": "b02ae9cf5ef65598402bcaf170f2d210da9d5516",
+  "prior_25_control_proof_commit": "ad469bb78354bda372b3fe59550dc358056a1e18",
+  "policy_sha256": "c6facdd12ad80ae76b925c8da757f0e48312cf042c0c993c735edd1448ebbb54",
+  "new_orchestration_controls": {
+    "authored": 16,
+    "executed": false
+  },
+  "new_python_modules_ast_parsed": 3,
+  "project_modules_imported_for_validation": false,
+  "actual_cached_signal_pose_or_covariance_opened": false,
+  "whole_cap_s": 300,
+  "work_cap_s": 280,
+  "expected_fixed_denomination": {
+    "signal_rows": 269979,
+    "all_complete_windows": 2751,
+    "retained_training_windows": 171,
+    "complete_heldout_queries": 1374,
+    "crossing_windows": 3,
+    "covariance_nodes": 1297
+  },
+  "expected_heldout_statuses": {
+    "candidate": 40,
+    "ambiguous": 277,
+    "no_match": 107,
+    "low_information": 950
+  },
+  "reference_access_requires_complete_prediction_seal": true,
+  "reference_labels_all_eligible_enrolled_windows": true,
+  "heldout_enrollment_or_tuning": false,
+  "population_FPR": null,
+  "automatic_fix_authorized": false,
+  "raw_or_per_window_outputs": "external-only"
+}
