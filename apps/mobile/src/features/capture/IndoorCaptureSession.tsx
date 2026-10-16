@@ -30,7 +30,8 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
 }) {
   const [NativeView, setNativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(null);
   const available = useRef(false);
-  const diagnosticsCallback = useRef(onDiagnostics); diagnosticsCallback.current = onDiagnostics;
+  const diagnosticsCallback = useRef(onDiagnostics);
+  useEffect(() => { diagnosticsCallback.current = onDiagnostics; }, [onDiagnostics]);
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
     const next: IndoorCaptureController = new IndoorCaptureController({ available: () => available.current,
