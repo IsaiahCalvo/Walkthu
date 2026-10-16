@@ -34,6 +34,6 @@
     "experiments/go-vio-capture-contract/contract.test.cjs": "21169c26438ab6461a37337965e2158be90c4c8a787c08e556458b8699efb570",
     "experiments/go-vio-capture-contract/protocol.md": "a21765440e6b7d787eaaf57ba11a4b00c78f40081d4caf7b1096c2d61ff5bd0b",
     "experiments/go-vio-capture-contract/source-pins.json": "9b0ac4c91ba2cf96908f4931b09c3da7c6940c1515152423893605d7bf65b187",
-    "experiments/go-vio-capture-contract/results/node-tests.log": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f"
+    "experiments/go-vio-capture-contract/results/node-tests.txt": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f"
   }
 }
