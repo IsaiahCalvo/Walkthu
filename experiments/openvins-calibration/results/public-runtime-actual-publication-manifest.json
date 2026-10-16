@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-openvins-public-runtime-actual-publication-v1",
+  "attempt": "9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7",
+  "status": "completed-diagnostics",
+  "all_native_commands_succeeded": true,
+  "recovered_cases": 0,
+  "native_qualified_positions": 0,
+  "independent_actual_audit": "requested; not yet claimed",
+  "files": {
+    "experiments/openvins-calibration/results/public-runtime-actual-receipt.json": {
+      "sha256": "de7bc8ecfe9ab34660d46dd5f3657060b3bdb2dc75505dcc316ad986394032cf",
+      "bytes": 38990
+    },
+    "experiments/openvins-calibration/results/public-runtime-actual-terminal.stdout.json": {
+      "sha256": "549e805c823ccc7a8eb3f1249b6c7f4ade92b8364f4fb659c1a1fa4078c6e1a9",
+      "bytes": 532
+    },
+    "experiments/openvins-calibration/results/public-runtime-actual-supervision.json": {
+      "sha256": "ddcca55e12c665fc2d2cf9b33bb6d2f7a71b70790baa31dbfd904e8d0dd4682c",
+      "bytes": 2636
+    },
+    "experiments/openvins-calibration/results/public-runtime-actual-binding.json": {
+      "sha256": "2daf923cbbe90a8184ab65ae744ef60069112eadb11d88f2bd2b817449d41ff3",
+      "bytes": 2351
+    },
+    "experiments/openvins-calibration/results/public-runtime-actual-process-audit.json": {
+      "sha256": "f632d5bf5ce21778f160963f4188259e1612e23febf15318125a38c35371c964",
+      "bytes": 819
+    },
+    "experiments/openvins-calibration/results/public-runtime-actual-recovery-diagnosis.json": {
+      "sha256": "40268b8b4c30a0ca55e1403fe18977155a3df9045a86f58b15a4308305d0daeb",
+      "bytes": 13271
+    },
+    "experiments/openvins-calibration/results/public-runtime-external-artifact-manifest.json": {
+      "sha256": "4c5cc10853ea2a86a2ff748d729727c22ce17af5b258d2e7ceae1abcd58e019d",
+      "bytes": 6645
+    },
+    "docs/research/openvins-public-runtime-results.md": {
+      "sha256": "d41f08f36e2485a9adebcf4a0e90de6c5a0a1bfaa085516918493e0043a036ef",
+      "bytes": 5567
+    }
+  }
+}

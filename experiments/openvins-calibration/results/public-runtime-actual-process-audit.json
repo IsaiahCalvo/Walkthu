@@ -1,0 +1,37 @@
+{
+  "scope": "Actual post-six-case final process observation using exact argv tokens",
+  "observed_at": "2026-10-16T11:25:56.905402+00:00",
+  "owned_groups": [
+    {
+      "group": 210319,
+      "present": false
+    },
+    {
+      "group": 210329,
+      "present": false
+    },
+    {
+      "group": 210500,
+      "present": false
+    },
+    {
+      "group": 210644,
+      "present": false
+    },
+    {
+      "group": 210786,
+      "present": false
+    },
+    {
+      "group": 210931,
+      "present": false
+    },
+    {
+      "group": 211060,
+      "present": false
+    }
+  ],
+  "matching_live_owned_workers": [],
+  "zero_live_owned_workers": true,
+  "previous_text_search_probe": "A previous raw ps text search matched its own inspecting shell source, not a worker; exact argv-token scan corrects that false match."
+}

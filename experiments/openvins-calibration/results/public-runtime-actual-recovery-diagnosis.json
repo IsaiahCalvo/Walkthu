@@ -1,0 +1,355 @@
+{
+  "schema": "walkthu-openvins-public-six-case-recovery-diagnosis-v1",
+  "scope": "Saved aggregate predicates and bounded emitted metadata counters only; no estimator/scorer/reference rerun",
+  "original_receipt_sha256": "de7bc8ecfe9ab34660d46dd5f3657060b3bdb2dc75505dcc316ad986394032cf",
+  "criteria": {
+    "query_coverage": "exact601 unique ordered rows",
+    "no_latched_contract_loss": true,
+    "finite_projectable_suffix_models": 200,
+    "supported_suffix_minimum": 160,
+    "fx_fy_median_relative_error_max": 0.05,
+    "cx_cy_median_absolute_error_px_max": 5,
+    "per_query_fixed49_ray_median_px_max": 2,
+    "position_rmse_is_a_recovery_predicate": false
+  },
+  "cases": [
+    {
+      "index": 0,
+      "focal_fraction": 0.25,
+      "refine": false,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": true,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 8,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 8
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 192,
+      "scored_suffix_queries": 192,
+      "calibration_medians": {
+        "fx_relative_error": 0.32976740672928073,
+        "fy_relative_error": 0.3297492619475622,
+        "cx_absolute_error_px": 0.5682939406452476,
+        "cy_absolute_error_px": 1.3974428996504002,
+        "distortion_l2": 0.004110385961420263,
+        "per_query_fixed49_ray_median_px": 39.525564367001515
+      },
+      "position_rmse_m": 34.2657642089751,
+      "rotation_rmse_degrees": 63.24105853002035,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    },
+    {
+      "index": 1,
+      "focal_fraction": 0.25,
+      "refine": true,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": false,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "cy_median_at_most5px",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 5,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 5
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 197,
+      "scored_suffix_queries": 197,
+      "calibration_medians": {
+        "fx_relative_error": 0.3248128589628511,
+        "fy_relative_error": 0.2960587049659756,
+        "cx_absolute_error_px": 2.2649215344622746,
+        "cy_absolute_error_px": 6.4657601496531925,
+        "distortion_l2": 0.04844432187620787,
+        "per_query_fixed49_ray_median_px": 33.56247739775633
+      },
+      "position_rmse_m": 15.872641714813515,
+      "rotation_rmse_degrees": 9.721152631712453,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    },
+    {
+      "index": 2,
+      "focal_fraction": 0.5,
+      "refine": false,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": true,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 0,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 0
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 200,
+      "scored_suffix_queries": 200,
+      "calibration_medians": {
+        "fx_relative_error": 0.3404651865414385,
+        "fy_relative_error": 0.3405014761048756,
+        "cx_absolute_error_px": 0.5682939406452476,
+        "cy_absolute_error_px": 1.3974428996504002,
+        "distortion_l2": 0.004110385961420263,
+        "per_query_fixed49_ray_median_px": 40.47675233841806
+      },
+      "position_rmse_m": 30.18677968912128,
+      "rotation_rmse_degrees": 29.0010735424862,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    },
+    {
+      "index": 3,
+      "focal_fraction": 0.5,
+      "refine": true,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": true,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 0,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 0
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 200,
+      "scored_suffix_queries": 200,
+      "calibration_medians": {
+        "fx_relative_error": 0.060533299205433225,
+        "fy_relative_error": 0.06388270778139765,
+        "cx_absolute_error_px": 0.32272542982514096,
+        "cy_absolute_error_px": 0.22325699150621858,
+        "distortion_l2": 0.017779170040333934,
+        "per_query_fixed49_ray_median_px": 6.414238841106944
+      },
+      "position_rmse_m": 0.5688628184737714,
+      "rotation_rmse_degrees": 2.3253025969562238,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    },
+    {
+      "index": 4,
+      "focal_fraction": 1.0,
+      "refine": false,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": true,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 0,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 0
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 200,
+      "scored_suffix_queries": 200,
+      "calibration_medians": {
+        "fx_relative_error": 1.680930373082877,
+        "fy_relative_error": 1.6810029522097512,
+        "cx_absolute_error_px": 0.5682939406452476,
+        "cy_absolute_error_px": 1.3974428996504002,
+        "distortion_l2": 0.004110385961420263,
+        "per_query_fixed49_ray_median_px": 198.82018780877675
+      },
+      "position_rmse_m": 902.1441302883406,
+      "rotation_rmse_degrees": 81.41940055427241,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    },
+    {
+      "index": 5,
+      "focal_fraction": 1.0,
+      "refine": true,
+      "predicates": {
+        "complete_unique_query_coverage": true,
+        "no_latched_contract_loss": true,
+        "exact200_suffix_models": true,
+        "supported_suffix_at_least160": true,
+        "fx_median_at_most5percent": false,
+        "fy_median_at_most5percent": false,
+        "cx_median_at_most5px": true,
+        "cy_median_at_most5px": true,
+        "fixed49_ray_median_at_most2px": false
+      },
+      "failed_recovery_predicates": [
+        "fx_median_at_most5percent",
+        "fy_median_at_most5percent",
+        "fixed49_ray_median_at_most2px"
+      ],
+      "emitted_metadata_counts": {
+        "publications": 601,
+        "initialized_true": 469,
+        "state_contract_finite_true": 469,
+        "consumed_mapping_unknown_true": 0,
+        "finite_current_ids_below30": 0,
+        "finite_shared_ids_below30": 0,
+        "finite_bbox_outside_005_to1": 0,
+        "finite_support_gate_union_failures": 0
+      },
+      "support_failure_counts_overlap": true,
+      "availability_contract_valid": true,
+      "source_failures_after_first_pose": 0,
+      "clock_failures_after_first_pose": 0,
+      "fixed_denominators": {
+        "all_queries": 601,
+        "warmup": 401,
+        "suffix": 200
+      },
+      "finite_projectable_suffix_models": 200,
+      "supported_suffix_queries": 200,
+      "scored_suffix_queries": 200,
+      "calibration_medians": {
+        "fx_relative_error": 1.6800828261728737,
+        "fy_relative_error": 1.681023377511035,
+        "cx_absolute_error_px": 0.5686371820277429,
+        "cy_absolute_error_px": 1.4406728589986812,
+        "distortion_l2": 0.0042393462424993485,
+        "per_query_fixed49_ray_median_px": 198.80623880717437
+      },
+      "position_rmse_m": 916.166389581325,
+      "rotation_rmse_degrees": 75.14271679342706,
+      "diagnostic_seed_recovery": false,
+      "native_qualified_positions": 0
+    }
+  ],
+  "interpretation": [
+    "All six calibration recovery booleans fail on actual calibration residual predicates; source/availability/support eligibility is sufficient in every case.",
+    "Online .5 seed improves relative to its fixed frozen comparator on this prefix but does not meet unchanged calibration thresholds.",
+    "One fixed prefix does not establish intrinsic calibration impossibility, parameter observability or arbitrary-carry phone performance.",
+    "Raw interpolation endpoint observer hooks precede derived target-time IMU construction; no derived sample is relabelled a raw ordinal.",
+    "The recorded raw consumed set is cumulative and does not constitute a complete per-derived-sample lineage ledger; session/acquisition mapping remains unknown."
+  ]
+}

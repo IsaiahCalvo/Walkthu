@@ -1,0 +1,115 @@
+{
+  "schema": "walkthu-openvins-public-external-artifacts-v1",
+  "scope": "Hashes/byte counts only; raw publications/native logs and source-prefix metadata remain external",
+  "recorded_native_hash_basis": "Original executed run_candidate terminal receipt; not a second full-hash claim",
+  "files": {
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-0-driver-publications.jsonl": {
+      "sha256": "a7e33cd7cd64ef936b5e74210e5163a1178ba984fca8f17c9b30783c0e2a883e",
+      "bytes": 522818,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-0-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-0-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-1-driver-publications.jsonl": {
+      "sha256": "0cbb91d38539227fc82cae281f2d1f43343bed61aa1756fdd4024351ff206002",
+      "bytes": 587297,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-1-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-1-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-2-driver-publications.jsonl": {
+      "sha256": "f53632fee498d02b135dc2d33cd2bd6a994cc38847b3e403a6ebeef09fdf4891",
+      "bytes": 524637,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-2-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-2-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-3-driver-publications.jsonl": {
+      "sha256": "80c65259c6a0a1805a96d57be24ec945226cfd718514a8f931ab6c8dfaeafbf0",
+      "bytes": 589807,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-3-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-3-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-4-driver-publications.jsonl": {
+      "sha256": "1249f6cb3c5d4e3cfd5517b1db577ecce97a36efc444508a3f064b31f88b698a",
+      "bytes": 522682,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-4-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-4-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-5-driver-publications.jsonl": {
+      "sha256": "7ebe9cd81a4a1c5baf7064174d46aedb660bb5cb1e8515114639281f8d2cd39d",
+      "bytes": 584474,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-5-native.log": {
+      "sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+      "bytes": 34,
+      "raw_contents_published": false
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-5-availability.json": {
+      "sha256": "931a025c58859c55710a189682ed932072dd539ae62d1a30a13ab47d8a109e35",
+      "bytes": 248556,
+      "raw_contents_published": false,
+      "hash_basis": "bounded saved availability metadata"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/archive-member-reconciliation.json": {
+      "sha256": "dcbf5261f00bedf5612aaf73095818dc916b545b66ab898f8d0a17b3fc074268",
+      "bytes": 119875,
+      "raw_contents_published": false,
+      "hash_basis": "executed entry receipt"
+    },
+    "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/stage.json": {
+      "sha256": "1933124744ce8a0bfb1d978a345304d077f00e4beace503c70ce7dc4317fed7d",
+      "bytes": 17713,
+      "raw_contents_published": false,
+      "hash_basis": "executed entry receipt"
+    }
+  }
+}

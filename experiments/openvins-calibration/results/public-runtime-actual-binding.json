@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-openvins-public-runtime-binding-v1",
+  "released_for_fixed_six_cases": true,
+  "original_native_stage_status": "failed",
+  "historical_raw_alias_chain_attestation": false,
+  "native_qualified_positions": 0,
+  "public_source_files": {
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "public-runtime-protocol.md": "c825074b26bb128c01e43ec657a0bd8c6abfa95be5f3b4fded2204fdd141f3e0",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7"
+  },
+  "metadata_receipt": {
+    "path": "/workspace/scratch/openvins-calibration-external/driver-metadata-attestations/df7f9f1c-cbbd-42de-baa1-48185d5d4398/receipt.json",
+    "sha256": "50c6c3dceef94f3bcbf9fd23c16e007e77ca5dda5628add6099df011e80abe30"
+  },
+  "metadata_terminal": {
+    "path": "/workspace/scratch/openvins-calibration-external/posthoc-execution-supervision/d74cc808-83e9-46bc-922c-c3aa927118df/terminal.stdout.json",
+    "sha256": "c0471270a0ae387fa9fe92851aa1a2eaa2b4471abb8dd80eaf0736c03c27e2f8"
+  },
+  "metadata_result_review": {
+    "path": "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/results/independent-posthoc-actual.json",
+    "sha256": "ea529acb9ec7134815005da8c0eaa638cfd331c31e953217674d3d7833d76b55"
+  },
+  "public_source_review": {
+    "path": "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/results/independent-public-final-source.json",
+    "sha256": "c43a90eb5e66208446e78ed8477298bc9656d9cd5db648da628de17d2a53425a"
+  },
+  "notice": "Root explicitly released the one-shot fixed six-case public stage after Android A2 and seventeen authored controls. Original native failure and unknown historical alias chains remain preserved; no native qualification follows.",
+  "execution_limits": {
+    "inclusive_whole_seconds": 1080,
+    "outer_term_seconds": 1085,
+    "outer_kill_grace_seconds": 2,
+    "fixed_cases": 6,
+    "query_denominator": 601,
+    "warmup_denominator": 401,
+    "suffix_denominator": 200
+  }
+}

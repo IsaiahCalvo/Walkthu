@@ -1,0 +1,989 @@
+{
+  "attempt": "9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7",
+  "status": "completed-diagnostics",
+  "cases": [
+    {
+      "index": 0,
+      "focal_fraction": 0.25,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-0-driver-publications.jsonl",
+          "1520530308181901469",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 28.586439915990923,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 210329,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "a7e33cd7cd64ef936b5e74210e5163a1178ba984fca8f17c9b30783c0e2a883e",
+        "output_bytes": 522818,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 461,
+        "supported_suffix_queries": 192,
+        "scored_suffix_queries": 192,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 192,
+          "min": 14.816928742382276,
+          "median": 32.19351735295075,
+          "mean": 32.2816449961107,
+          "max": 53.10667345739774,
+          "rmse": 34.2657642089751
+        },
+        "rotation_error_degrees": {
+          "count": 192,
+          "min": 47.75510946704378,
+          "median": 63.09423738756693,
+          "mean": 62.68603672759223,
+          "max": 77.22341074529213,
+          "rmse": 63.24105853002035
+        },
+        "consecutive_step_error_m": {
+          "count": 185,
+          "min": 0.09724147960158568,
+          "median": 0.2241117222864819,
+          "mean": 0.21618476542897946,
+          "max": 0.7388143968066164,
+          "rmse": 0.22639345198278343
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 0.32976740672928073,
+            "median": 0.32976740672928073,
+            "mean": 0.32976740672928073,
+            "max": 0.32976740672928073,
+            "rmse": 0.32976740672928073
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 0.3297492619475622,
+            "median": 0.3297492619475622,
+            "mean": 0.3297492619475622,
+            "max": 0.3297492619475622,
+            "rmse": 0.3297492619475622
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 0.5682939406452476,
+            "median": 0.5682939406452476,
+            "mean": 0.5682939406452476,
+            "max": 0.5682939406452476,
+            "rmse": 0.5682939406452476
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 1.3974428996504002,
+            "median": 1.3974428996504002,
+            "mean": 1.3974428996504002,
+            "max": 1.3974428996504002,
+            "rmse": 1.3974428996504002
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.004110385961420263,
+            "median": 0.004110385961420263,
+            "mean": 0.004110385961420263,
+            "max": 0.004110385961420263,
+            "rmse": 0.004110385961420263
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 39.525564367001515,
+            "median": 39.525564367001515,
+            "mean": 39.525564367001515,
+            "max": 39.525564367001515,
+            "rmse": 39.525564367001515
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    },
+    {
+      "index": 1,
+      "focal_fraction": 0.25,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-1-driver-publications.jsonl",
+          "1520530308181901469",
+          "0.25",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 19.147449645999586,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 210500,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "0cbb91d38539227fc82cae281f2d1f43343bed61aa1756fdd4024351ff206002",
+        "output_bytes": 587297,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 464,
+        "supported_suffix_queries": 197,
+        "scored_suffix_queries": 197,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 197,
+          "min": 3.8272466223454713,
+          "median": 12.881043463430474,
+          "mean": 14.016630593071378,
+          "max": 29.44563856015668,
+          "rmse": 15.872641714813515
+        },
+        "rotation_error_degrees": {
+          "count": 197,
+          "min": 7.612385070011539,
+          "median": 9.460931052528075,
+          "mean": 9.656484846528343,
+          "max": 12.538231471647967,
+          "rmse": 9.721152631712453
+        },
+        "consecutive_step_error_m": {
+          "count": 193,
+          "min": 0.03770880817373301,
+          "median": 0.13277456841241614,
+          "mean": 0.1295527591269651,
+          "max": 0.2591622636886486,
+          "rmse": 0.13695058367090357
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 0.324612250040917,
+            "median": 0.3248128589628511,
+            "mean": 0.32500917660363665,
+            "max": 0.32617312672155213,
+            "rmse": 0.3250094594371366
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 0.29587815377244864,
+            "median": 0.2960587049659756,
+            "mean": 0.29616204011377223,
+            "max": 0.2965891291601298,
+            "rmse": 0.2961621234326136
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 2.220300866273959,
+            "median": 2.2649215344622746,
+            "mean": 2.2668422655861407,
+            "max": 2.3527940647628327,
+            "rmse": 2.2670338855837615
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 6.371017123680474,
+            "median": 6.4657601496531925,
+            "mean": 6.47588492701706,
+            "max": 6.5642065972352555,
+            "rmse": 6.476091312175418
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.048132579876345255,
+            "median": 0.04844432187620787,
+            "mean": 0.048466375840443936,
+            "max": 0.04873331188207786,
+            "rmse": 0.04846666212216897
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 33.51252224207632,
+            "median": 33.56247739775633,
+            "mean": 33.57851277220284,
+            "max": 33.66933075246008,
+            "rmse": 33.578551490598905
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    },
+    {
+      "index": 2,
+      "focal_fraction": 0.5,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-2-driver-publications.jsonl",
+          "1520530308181901469",
+          "0.5",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 12.80244293800206,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 210644,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "f53632fee498d02b135dc2d33cd2bd6a994cc38847b3e403a6ebeef09fdf4891",
+        "output_bytes": 524637,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 469,
+        "supported_suffix_queries": 200,
+        "scored_suffix_queries": 200,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 200,
+          "min": 6.410399869338419,
+          "median": 23.360357580276048,
+          "mean": 26.29531944206358,
+          "max": 57.233660211794195,
+          "rmse": 30.18677968912128
+        },
+        "rotation_error_degrees": {
+          "count": 200,
+          "min": 22.32652244695789,
+          "median": 28.542878519343027,
+          "mean": 28.757694045641482,
+          "max": 35.6567500019734,
+          "rmse": 29.0010735424862
+        },
+        "consecutive_step_error_m": {
+          "count": 199,
+          "min": 0.0985123144926241,
+          "median": 0.2458257721842376,
+          "mean": 0.25953219160696284,
+          "max": 0.52954363847853,
+          "rmse": 0.27778469696692704
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 0.3404651865414385,
+            "median": 0.3404651865414385,
+            "mean": 0.3404651865414385,
+            "max": 0.3404651865414385,
+            "rmse": 0.3404651865414385
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 0.3405014761048756,
+            "median": 0.3405014761048756,
+            "mean": 0.3405014761048756,
+            "max": 0.3405014761048756,
+            "rmse": 0.3405014761048756
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 0.5682939406452476,
+            "median": 0.5682939406452476,
+            "mean": 0.5682939406452476,
+            "max": 0.5682939406452476,
+            "rmse": 0.5682939406452476
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 1.3974428996504002,
+            "median": 1.3974428996504002,
+            "mean": 1.3974428996504002,
+            "max": 1.3974428996504002,
+            "rmse": 1.3974428996504002
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.004110385961420263,
+            "median": 0.004110385961420263,
+            "mean": 0.004110385961420263,
+            "max": 0.004110385961420263,
+            "rmse": 0.004110385961420263
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 40.47675233841806,
+            "median": 40.47675233841806,
+            "mean": 40.47675233841806,
+            "max": 40.47675233841806,
+            "rmse": 40.47675233841806
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    },
+    {
+      "index": 3,
+      "focal_fraction": 0.5,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-3-driver-publications.jsonl",
+          "1520530308181901469",
+          "0.5",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 13.208612657996127,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 210786,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "80c65259c6a0a1805a96d57be24ec945226cfd718514a8f931ab6c8dfaeafbf0",
+        "output_bytes": 589807,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 469,
+        "supported_suffix_queries": 200,
+        "scored_suffix_queries": 200,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 200,
+          "min": 0.20692558340911824,
+          "median": 0.586839359514878,
+          "mean": 0.5564164763080893,
+          "max": 0.7245076616367008,
+          "rmse": 0.5688628184737714
+        },
+        "rotation_error_degrees": {
+          "count": 200,
+          "min": 1.2865707549759016,
+          "median": 2.1890139651172604,
+          "mean": 2.2519358811793286,
+          "max": 3.356984430545627,
+          "rmse": 2.3253025969562238
+        },
+        "consecutive_step_error_m": {
+          "count": 199,
+          "min": 0.0013584072777982974,
+          "median": 0.005785481898902889,
+          "mean": 0.007587458996991106,
+          "max": 0.04310176218651288,
+          "rmse": 0.009539240427442504
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 0.03850795799152325,
+            "median": 0.060533299205433225,
+            "mean": 0.06187210416572692,
+            "max": 0.09996071302289783,
+            "rmse": 0.06410784083451745
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 0.037004709319363664,
+            "median": 0.06388270778139765,
+            "mean": 0.06227797577904834,
+            "max": 0.0902545200537637,
+            "rmse": 0.06434023884476181
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 0.006054031564644902,
+            "median": 0.32272542982514096,
+            "mean": 0.680140477496249,
+            "max": 2.0688105571763344,
+            "rmse": 0.9490018087151051
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 2.3641307393518218e-05,
+            "median": 0.22325699150621858,
+            "mean": 0.6691887232342788,
+            "max": 2.4996706435795772,
+            "rmse": 1.0659340017546297
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.0074863133654025985,
+            "median": 0.017779170040333934,
+            "mean": 0.01740041933731189,
+            "max": 0.03167130909811674,
+            "rmse": 0.018831011545300615
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 4.0384305441791355,
+            "median": 6.414238841106944,
+            "mean": 6.43124607027401,
+            "max": 9.639504895754982,
+            "rmse": 6.619208966911846
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    },
+    {
+      "index": 4,
+      "focal_fraction": 1.0,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-4-driver-publications.jsonl",
+          "1520530308181901469",
+          "1.0",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 24.373199633992044,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 210931,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "1249f6cb3c5d4e3cfd5517b1db577ecce97a36efc444508a3f064b31f88b698a",
+        "output_bytes": 522682,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 469,
+        "supported_suffix_queries": 200,
+        "scored_suffix_queries": 200,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 200,
+          "min": 335.22745317090113,
+          "median": 782.2875544758374,
+          "mean": 834.0693876888691,
+          "max": 1522.766315205577,
+          "rmse": 902.1441302883406
+        },
+        "rotation_error_degrees": {
+          "count": 200,
+          "min": 61.09888123299491,
+          "median": 80.55069535953538,
+          "mean": 80.61313088349108,
+          "max": 100.61728626990936,
+          "rmse": 81.41940055427241
+        },
+        "consecutive_step_error_m": {
+          "count": 199,
+          "min": 3.5455009765602354,
+          "median": 6.106727610022097,
+          "mean": 6.444120877162712,
+          "max": 55.479014851634346,
+          "rmse": 7.524586026373192
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 1.680930373082877,
+            "median": 1.680930373082877,
+            "mean": 1.680930373082877,
+            "max": 1.680930373082877,
+            "rmse": 1.680930373082877
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 1.6810029522097512,
+            "median": 1.6810029522097512,
+            "mean": 1.6810029522097512,
+            "max": 1.6810029522097512,
+            "rmse": 1.6810029522097512
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 0.5682939406452476,
+            "median": 0.5682939406452476,
+            "mean": 0.5682939406452476,
+            "max": 0.5682939406452476,
+            "rmse": 0.5682939406452476
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 1.3974428996504002,
+            "median": 1.3974428996504002,
+            "mean": 1.3974428996504002,
+            "max": 1.3974428996504002,
+            "rmse": 1.3974428996504002
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.004110385961420263,
+            "median": 0.004110385961420263,
+            "mean": 0.004110385961420263,
+            "max": 0.004110385961420263,
+            "rmse": 0.004110385961420263
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 198.82018780877675,
+            "median": 198.82018780877675,
+            "mean": 198.82018780877675,
+            "max": 198.82018780877675,
+            "rmse": 198.82018780877675
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    },
+    {
+      "index": 5,
+      "focal_fraction": 1.0,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_queries": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/case-5-driver-publications.jsonl",
+          "1520530308181901469",
+          "1.0",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 10.178410081003676,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 211060,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "7ebe9cd81a4a1c5baf7064174d46aedb660bb5cb1e8515114639281f8d2cd39d",
+        "output_bytes": 584474,
+        "within_budget": true,
+        "no_children_remaining": true,
+        "launch_intent": true
+      },
+      "aggregate": {
+        "selected_queries": 601,
+        "suffix_queries": 200,
+        "emitted_query_rows": 601,
+        "missing_queries": 0,
+        "unexpected_queries": 0,
+        "duplicate_query_rows": 0,
+        "out_of_order_query_rows": 0,
+        "complete_unique_query_coverage": true,
+        "finite_projectable_unique_suffix_models": 200,
+        "finite_pose_rows": 469,
+        "mechanically_supported_rows": 469,
+        "supported_suffix_queries": 200,
+        "scored_suffix_queries": 200,
+        "first_finite_pose_query": 132,
+        "first_origin_anchor_available": true,
+        "latched_contract_loss": false,
+        "clock_failures_after_first_pose": 0,
+        "source_failures_after_first_pose": 0,
+        "position_error_m": {
+          "count": 200,
+          "min": 325.8632787039703,
+          "median": 787.1634614844888,
+          "mean": 843.0355354032154,
+          "max": 1552.2400483193871,
+          "rmse": 916.166389581325
+        },
+        "rotation_error_degrees": {
+          "count": 200,
+          "min": 60.07212562852339,
+          "median": 73.75881262604261,
+          "mean": 74.65803316839627,
+          "max": 90.82014709619327,
+          "rmse": 75.14271679342706
+        },
+        "consecutive_step_error_m": {
+          "count": 199,
+          "min": 3.445084148174584,
+          "median": 6.231504853727076,
+          "mean": 6.780024765057363,
+          "max": 73.15514911363165,
+          "rmse": 8.829425689312117
+        },
+        "calibration_suffix": {
+          "fx_relative_error": {
+            "count": 200,
+            "min": 1.6799821888175401,
+            "median": 1.6800828261728737,
+            "mean": 1.6801442844924264,
+            "max": 1.6804909717939058,
+            "rmse": 1.6801442980805115
+          },
+          "fy_relative_error": {
+            "count": 200,
+            "min": 1.6809902428077925,
+            "median": 1.681023377511035,
+            "mean": 1.6810366965431172,
+            "max": 1.6811356608479502,
+            "rmse": 1.681036697627424
+          },
+          "cx_absolute_error_px": {
+            "count": 200,
+            "min": 0.4420504977290136,
+            "median": 0.5686371820277429,
+            "mean": 0.5356396611186885,
+            "max": 0.5764131483171582,
+            "rmse": 0.5386933431163275
+          },
+          "cy_absolute_error_px": {
+            "count": 200,
+            "min": 1.4067972592059732,
+            "median": 1.4406728589986812,
+            "mean": 1.4447950511147694,
+            "max": 1.4674004191815868,
+            "rmse": 1.4450140772164064
+          },
+          "distortion_l2": {
+            "count": 200,
+            "min": 0.004146711040815129,
+            "median": 0.0042393462424993485,
+            "mean": 0.004210599234723132,
+            "max": 0.004246719889942484,
+            "rmse": 0.0042107776984400816
+          },
+          "per_query_fixed49_ray_median_px": {
+            "count": 200,
+            "min": 198.72389681345027,
+            "median": 198.80623880717437,
+            "mean": 198.7854788544452,
+            "max": 198.81043768832308,
+            "rmse": 198.78548248947797
+          }
+        },
+        "diagnostic_seed_recovery": false,
+        "native_qualified_positions": 0,
+        "native_camera_calibration": null,
+        "physical_carry_qualification": null,
+        "limits": [
+          "First finite emitted pose only; no later origin, scale or trajectory fit",
+          "Nearest-past reference within20ms only; no interpolation/future association",
+          "Software feature counts/finite poses are not native calibration or walking heading",
+          "Suffix remains causal sensor adaptation; not a frozen-parameter generalization benchmark"
+        ],
+        "warmup_queries": 401,
+        "publication_availability": "first-after-camera original IMU prefix bracket; not target-time publication",
+        "target_time_causal_publications": 0,
+        "source_acquisition_to_host_or_session_mapping": null,
+        "availability_contract_valid": true,
+        "candidate_completed_successfully": true
+      }
+    }
+  ],
+  "original_native_stage_status": "failed",
+  "original_native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "archive_identity_access_started": true,
+  "sensor_access_started": true,
+  "sensors_opened": true,
+  "reference_access_started": true,
+  "ground_truth_opened_after_all_candidates": true,
+  "no_children_remaining": true,
+  "native_qualified_positions": 0,
+  "all_native_commands_succeeded": true,
+  "completion_semantics": "completed-diagnostics means fixed experiment completed; individual native commands may have failed",
+  "source_acquisition_to_host_or_session_mapping": null,
+  "metadata_admission": {
+    "metadata_accepted": true,
+    "original_native_stage_status": "failed",
+    "original_native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+    "binary_sha256": "7496a530618fc5093dc49045621a554e6a25b77f004307f1494cfafbb27aaab3",
+    "library_sha256": "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520",
+    "historical_raw_alias_chain_attestation": false,
+    "native_qualified_positions": 0
+  },
+  "runtime_binding_sha256": "2daf923cbbe90a8184ab65ae744ef60069112eadb11d88f2bd2b817449d41ff3",
+  "sensor_phase": {
+    "started_host_monotonic_s": 120424.345014058,
+    "ended_host_monotonic_s": 120428.127702224,
+    "wall_s": 3.7826881660002982,
+    "cap_s": 180,
+    "within_budget": true,
+    "completion_observed_after_stage_reconciliation_receipt_write": true
+  },
+  "stage_receipt_sha256": "1933124744ce8a0bfb1d978a345304d077f00e4beace503c70ce7dc4317fed7d",
+  "source_member_reconciliation": {
+    "status": "passed",
+    "archive_filesystem_identity": {
+      "device": 27,
+      "inode": 968258,
+      "bytes": 1707110400,
+      "mtime_ns": 1792130990256057892,
+      "ctime_ns": 1792130990260057720
+    },
+    "metadata_members_enumerated": 5671,
+    "selected_csv_members": 2,
+    "selected_image_members": 601,
+    "selected_member_bodies_hashed": 603,
+    "unselected_bodies_opened": 0,
+    "extraction_performed": false,
+    "ground_truth_or_calibration_body_opened": false,
+    "wall_s": 1.3414975619962206
+  },
+  "source_member_reconciliation_sha256": "dcbf5261f00bedf5612aaf73095818dc916b545b66ab898f8d0a17b3fc074268",
+  "source_epoch_ns": "1520530308181901469",
+  "query_denominator": 601,
+  "warmup_denominator": 401,
+  "suffix_denominator": 200,
+  "candidate_execution_wall_s": 108.37179163198743,
+  "candidate_batch_within_budget": true,
+  "candidate_failures": 0,
+  "all_six_candidates_started": true,
+  "execution_integrity": true,
+  "reference_sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+  "derivative_bytes": 6862229,
+  "wall_s": 128.5300248470012,
+  "persisted_wall_is_lower_bound": true,
+  "final_postpublication_stdout_observation_required": true,
+  "whole_stage_within_budget": true
+}
