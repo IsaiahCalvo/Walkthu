@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-native-apk-sparse-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "4c0b5f20348954947de9d7e75e833cdf4d76d3bcd1a1a8f465d519ea126a6855",
+      "bytes": 2919
+    },
+    "actual/fresh_assessment.json": {
+      "sha256": "792a5465e0aa283b80cc27e1d2af38daea729416dc7fb263b587e454ed506ddd",
+      "bytes": 11319
+    },
+    "actual/receipt.json": {
+      "sha256": "519441b57c513bc9515f7fd6e51a506921156f52f9b203a7213c1f6a84ac362a",
+      "bytes": 20665
+    },
+    "actual/removed_before.json": {
+      "sha256": "0b5e1ae5fa20b9d03a8b0c103be6a8ef2e4345db3208b327213bdeaa18dc5e75",
+      "bytes": 1101198
+    },
+    "actual/retained_after.json": {
+      "sha256": "a987f32a86b60cd65c6951cb170cc539c2b147e2855988b9ff49e563381bebb4",
+      "bytes": 440700
+    },
+    "actual/retained_before.json": {
+      "sha256": "a987f32a86b60cd65c6951cb170cc539c2b147e2855988b9ff49e563381bebb4",
+      "bytes": 440700
+    },
+    "actual/terminal.json": {
+      "sha256": "74aaa76969f5f371f414fccfd6daba10826954552f04073e28504db617d00e94",
+      "bytes": 275
+    },
+    "assess.py": {
+      "sha256": "dc4445536b6347baf9ac14efe5d58066a1e5c2491f800d82ca658a6890847d0f",
+      "bytes": 7676
+    },
+    "assessment.json": {
+      "sha256": "0a2c1e2ecdd786f8fb0d48ca65c72bbf64089a0b16aa46ad7afaf67f1045e38d",
+      "bytes": 15297
+    },
+    "cones.txt": {
+      "sha256": "d4b0bd9ca80fe91d6e8114c288f74f393a4dd0f78b4f2687fd1592f434b23cdd",
+      "bytes": 595
+    },
+    "convert.py": {
+      "sha256": "270a59302370175a6f575ab740eec6fb3057d1e896778bdfa6fb79f0806f7a47",
+      "bytes": 7787
+    },
+    "external-cache-metadata-pins.json": {
+      "sha256": "bafa9b6ba2f68106d5ec893fa79de10490f46b6175217cacf459daf9fe8fee2e",
+      "bytes": 799
+    },
+    "plan.json": {
+      "sha256": "23384dee952dd570ceaba0b9fa4ec3f20c994763f77786493ccd50738c35b979",
+      "bytes": 1937
+    },
+    "results.json": {
+      "sha256": "744c7e02007d38c063a02d07f748682ca63e940e7afa8cd06f0b66dc924983b1",
+      "bytes": 2241
+    }
+  }
+}

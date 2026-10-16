@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-preserved-generated-cache-metadata-pins-v1",
+  "files": {
+    "cache_metadata_before.json": {
+      "path": "/tmp/walkthu-native-apk-sparse-6775ff16-9a9a-4ccc-b87b-6829c1b37d16/cache_metadata_before.json",
+      "sha256": "366fda39654c485da66afc87830688c9eb78b67feffaa1cc2ac915ca81624145",
+      "bytes": 11185550,
+      "entries": 58388
+    },
+    "cache_metadata_after.json": {
+      "path": "/tmp/walkthu-native-apk-sparse-6775ff16-9a9a-4ccc-b87b-6829c1b37d16/cache_metadata_after.json",
+      "sha256": "366fda39654c485da66afc87830688c9eb78b67feffaa1cc2ac915ca81624145",
+      "bytes": 11185550,
+      "entries": 58388
+    }
+  },
+  "limit": "Metadata snapshots only; cache file bytes and environment contents were not read. Full snapshots remain external, no deletion."
+}

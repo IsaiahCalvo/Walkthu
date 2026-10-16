@@ -1,0 +1,82 @@
+{
+  "schema": "walkthu-native-apk-sparse-summary-v1",
+  "status": "passed",
+  "head": "fbc1b8a7cbf90ec41683e11343ae091528bf7bfa",
+  "retained_branch": "refs/heads/feature/indoor-native-apk",
+  "tracked_total": 6422,
+  "retained_tracked_exact_bytes_and_metadata": 1816,
+  "excluded_tracked_unmaterialized": 4606,
+  "untracked_file_paths_preserved": 631,
+  "ignored_file_paths_preserved": 44618,
+  "cache_metadata_entries_preserved": 58388,
+  "cache_metadata_before_after_sha_equal": true,
+  "aliases_before_after_identical": true,
+  "within120": true,
+  "post_receipt_wall_s": 42.72715349801001,
+  "before": {
+    "tmp_free": 1121181696,
+    "overlay_free": 211537920,
+    "conservative": 10280271872,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "after": {
+    "tmp_free": 1096499200,
+    "overlay_free": 287481856,
+    "conservative": 10391093248,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "observed_overlay_free_delta": 75943936,
+  "observed_tmp_free_delta": -24682496,
+  "original_scope_unknown_UID0_infra": [
+    {
+      "pid": 221,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "maps",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "maps",
+      "uid": 0
+    }
+  ],
+  "qualifications": [
+    "Normal Git sparse operation only; noforce/manualdeletion/checkout/build.",
+    "All old source/proof objects remain at exact retained ref, some are unmaterialized.",
+    "Generated caches were metadata-verified, not fully byte-rehashed; oldnativeELFrelocationalias lstat/target unchanged, prior full-byte proof remains separate.",
+    "Oldfbcsource is NOT latestgenericAPK source; root must sync final qualified source/assets and re-freeze actual build inputs.",
+    "No new APK, Metro export or device qualification follows.",
+    "Observed space delta includes concurrent writers/directory metadata; future fresh reserve admission required."
+  ]
+}
