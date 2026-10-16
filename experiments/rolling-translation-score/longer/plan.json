@@ -1,0 +1,35 @@
+{
+  "schema": "rolling-longer-development-score-method/v1",
+  "producer_source_commit": "683e1de",
+  "producer_plan": {
+    "role": "producer-plan",
+    "path": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/plan.json",
+    "bytes": 22897,
+    "sha256": "381297759b7de4c3b7e91b34f41d0b8ebe0b5d43590464c868f8a7b9e5d860d4"
+  },
+  "producer_run": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b",
+  "provider_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+  "reference": {
+    "role": "reference",
+    "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+    "bytes": 1876721,
+    "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+  },
+  "queries_each": 601,
+  "methods": [
+    "basalt",
+    "jsfeat"
+  ],
+  "common_selection": "entire exact conditional-index intersection; no error-based selection",
+  "alignment": "each full method first conditional candidate SE3/scale1, retained for common scoring",
+  "lookback_ms": 500,
+  "minimum_estimated_and_reference_chord_mm": 50,
+  "reference_bracket_max_ms": 20,
+  "source_gap_max_ms": 100,
+  "max_history_points": 64,
+  "GT_already_read_on_development_prefix": true,
+  "new_blind_or_heldout_claim": false,
+  "score_before_producer_terminal": false,
+  "whole_score_cap_s": 180,
+  "controls_only_cap_s": 20
+}
