@@ -1,0 +1,190 @@
+{
+  "schema": "walkthu-openvins-hook-post-only-aggregate-v1",
+  "status": "accepted-current-hook-artifact-postchecks",
+  "fixture_controls": {
+    "ran": 4,
+    "passed": true,
+    "skipped": 0,
+    "wall_s": 0.2393083189963363,
+    "stage_elapsed_s": 1.1717351569968741
+  },
+  "prerequisite_occurrences": 4219,
+  "unique_raw_prerequisites": 1699,
+  "dependency_categories_by_action": {
+    "compile-updater": {
+      "recorded-reviewed-overlay": 3,
+      "original-frozen-input": 1452
+    },
+    "compile-observer": {
+      "recorded-reviewed-overlay": 3,
+      "original-frozen-input": 1068
+    },
+    "compile-driver": {
+      "recorded-reviewed-overlay": 3,
+      "original-frozen-input": 1379
+    },
+    "link-library": {
+      "original-frozen-input": 77,
+      "recorded-new-output": 2
+    },
+    "link-driver": {
+      "original-frozen-input": 54,
+      "recorded-new-output": 2,
+      "approved-canonical-runtime-link-only": 176
+    }
+  },
+  "selected_input_count": 3999,
+  "before_after_equal": true,
+  "original_before_ledger_reused": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/inputs-before.json",
+    "sha256": "004c975d26b4745382c5c48a0cb7cd1bab80b68a4cba9dcdb1df2ad7de29f580"
+  },
+  "actual_dependency_closure": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-only-attempts/5afc7106-b1e2-4906-be5e-dfdb70878d5c/actual-dependencies.json",
+    "sha256": "0f08d1bc0bbb36ec039b6398ae02d2b67322c25044cbc015abd1d86aeadf7c99"
+  },
+  "current_before": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-only-attempts/5afc7106-b1e2-4906-be5e-dfdb70878d5c/inputs-before.json",
+    "sha256": "004c975d26b4745382c5c48a0cb7cd1bab80b68a4cba9dcdb1df2ad7de29f580"
+  },
+  "current_after": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-only-attempts/5afc7106-b1e2-4906-be5e-dfdb70878d5c/inputs-after.json",
+    "sha256": "004c975d26b4745382c5c48a0cb7cd1bab80b68a4cba9dcdb1df2ad7de29f580"
+  },
+  "compiled_outputs": [
+    {
+      "action": "compile-updater",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/UpdaterMSCKF.o",
+      "bytes": 481008,
+      "sha256": "878b454c6539a6bee448e35e0d6111df10efc9b0cdaec8baa6e7f178ea4ac759",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/UpdaterMSCKF.o.d",
+      "dependency_sha256": "6d5570ec14d32a3e8bc982132c77226826679bdba377b77e29149ce9ddedc1f3"
+    },
+    {
+      "action": "compile-observer",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/innovation_observer.o",
+      "bytes": 75296,
+      "sha256": "1ed0feaeb3b0008a90a4a74486e93c1c36c6d01ecc6b47ba379b74c778e83714",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/innovation_observer.o.d",
+      "dependency_sha256": "bb98f596cc1a68d63391054ec8a15a8d9444c90f12e90ade319e0a1eda8c1b00"
+    },
+    {
+      "action": "compile-driver",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/driver.o",
+      "bytes": 604328,
+      "sha256": "e92b2a0de5b985ae44e8f8f8c99d795322a32aa708dfd4e01844b3669839d7f0",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/driver.o.d",
+      "dependency_sha256": "72f63556580238f6449b929adb0fdc5292618c5578c3785471520db56b645954"
+    },
+    {
+      "action": "link-library",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/libov_msckf_lib.so",
+      "bytes": 2836824,
+      "sha256": "93379f560a3c331fcbb86c2ed49a07adf3bc2a3a107fa2f002d6203a7f759c66",
+      "ELF64_little_endian": true,
+      "elf_type": 3,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/libov_msckf_lib.so.d",
+      "dependency_sha256": "59c5239bc22f694e6db67ce736752e8bf6b34f7308188412a3c26b581c07e465"
+    },
+    {
+      "action": "link-driver",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+      "bytes": 419432,
+      "sha256": "e3ed0da1142ebf43667bd7d27b400fbded61ae319ad4ae381cc6a6a8743bb398",
+      "ELF64_little_endian": true,
+      "elf_type": 3,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver.d",
+      "dependency_sha256": "357861bdf85dcbf3abe45102ef27a0b58edc61ef6b20e65d0686cab02b1641f6"
+    }
+  ],
+  "reviewed_overlay_pins": {
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/overlay-receipt.json": "5261c9d1df779a98c5512e91bc20fd07231d702b70cf6527fc9e1eca5fa29a2d",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/walkthu_calibration_driver.cpp": "589e51fb6827fe8f1376e0cd64e2611970ec737ab3f170954d1fa8133ee95be9",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/cmake/ROS1.cmake": "c93e2a08cf08bff3d8b4fdfb732791d5d93e3032936d5583071c7664e4631550",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/UpdaterMSCKF.cpp": "a394f955a6aaf02e0e8df4261675bc90d38960978c974357890b1e641a0f86c3",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/walkthu_innovation_observer.cpp": "6797aa4a7e75345baf9ca3ecaeb637e4469bed2a0b24db09885504122ef16dad",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/walkthu_innovation_observer.h": "f237589a70b6ecb5a9adfcb378fdbf39656232068911a671495c9349178f0ebe",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/capture_ownership.h": "1d5f29201f7776ad47d7c45effe3e29d86d4bc1c9615503d328d265916422b87"
+  },
+  "exact_five_compiled_source_and_command_plan_rechecked": true,
+  "original_five_compiler_link_actions_exit0": true,
+  "new_compiler_actions": 0,
+  "loader_commands": 1,
+  "loader_exit_codes": [
+    0
+  ],
+  "loaded_runtime_count": 187,
+  "smoke_commands": 6,
+  "smoke_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reject_commands": 8,
+  "reject_controls": [
+    {
+      "control": "empty",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "nonfinite",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "reversed",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "negative-clock",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "outside-source-epoch",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "camera-denominator",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "wrong-supplied-seed",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "control": "unknown-calibration-mode",
+      "exit_code": 2,
+      "expected_rejection": true
+    }
+  ],
+  "all15_process_groups_absent": true,
+  "inner_receipt_lower_bound_s": 42.909756603010464,
+  "inner_postwrite_s": 42.91752863599686,
+  "outer_final_postwrite_s": 43.54649007800617,
+  "original_failed_outer_s": 144.30742973499582,
+  "combined_original300_method_s": 187.853919813002,
+  "old_native_history_s": 1508.8604496509797,
+  "native_and_hook_stage_charged_total_s": 1696.7143694639817,
+  "original_failure_rewritten": false,
+  "historical_extra_raw_alias_chains_attested": false,
+  "public_data_opened": false,
+  "runtime_capture_admitted": false,
+  "native_qualified_positions": 0,
+  "seed_selected": null,
+  "metric_provider_qualified": false
+}

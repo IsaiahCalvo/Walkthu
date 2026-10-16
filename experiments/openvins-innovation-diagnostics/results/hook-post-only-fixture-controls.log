@@ -1,0 +1,9 @@
+test_all_five_real_records_keep_every_repeated_prerequisite (test_post_dependencies.ActualDependencyFixtures.test_all_five_real_records_keep_every_repeated_prerequisite) ... ok
+test_repeated_prerequisite_is_valid_but_multiple_output_rules_are_not (test_post_dependencies.ActualDependencyFixtures.test_repeated_prerequisite_is_valid_but_multiple_output_rules_are_not) ... ok
+test_symlink_dotdot_cannot_be_lexically_reinterpreted (test_post_dependencies.ActualDependencyFixtures.test_symlink_dotdot_cannot_be_lexically_reinterpreted) ... ok
+test_unlisted_compile_header_cannot_use_runtime_namespace (test_post_dependencies.ActualDependencyFixtures.test_unlisted_compile_header_cannot_use_runtime_namespace) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.238s
+
+OK

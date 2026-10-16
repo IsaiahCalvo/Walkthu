@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-openvins-hook-post-only-publication-v1",
+  "source_commit": "34bdbdb7b0ff7d0b8720b80dfccd31f140e94131",
+  "source_freeze_sha256": "6111ad4504af3dc921afca43f8b725e174027e2c19cf7627eed69e5b7ba2b5a2",
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-actual.json": "92dd16d41de52e3c9b89caaf9360b3a492d17dc2f1e7120e7f6153e802617842",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-terminal.stdout.json": "dd2abd76713ef4aad76b334907d51754c7fbe15e0e6c19b0855c8c661004f93d",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-outer.json": "6ebc193e78257b816aac75dabb7cd03a1394f353027690865e83c5efbabd87d5",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-outer-terminal.json": "ac1b5dbaea0d4eccd1f29de8e2f3e5d31f5977cb063a3f197eb44304b1aaf711",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-source-review.json": "88f50df85e2af0b9aa9742fe5ed75f98e15d93ae6c7f8d21de86296c98c84e97",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-release.json": "81eff3b8c400f73080635122d1270e76fad31fad13778be60565dec56dbe628e",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-supervisor.py": "9e757396b7cab1e91d4fdedbefbae3609480ad03580f41ca816c799e98904948",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-fixture-controls.log": "fc8fbe2c470ec93cb886656d8373a62f394cd961ac45736a7ae0b84a2cbbfcf1",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-outer-final.stdout.json": "4273d4eef428f7f34b6c5b2310e57d1dbc54dbf6cd2514cc49a31f908d524d4a",
+    "experiments/openvins-innovation-diagnostics/results/hook-post-only-aggregate.json": "dcba21d235aaa82795bee2f253809a48f44a74b1d0dbc3a6fad87a96b776bcd0",
+    "docs/research/openvins-innovation-hook-post-only-actual.md": "63b945ab6c91f9f55b5205b42e9d0fbe223b184418cae95f28b2150b44e598f9"
+  },
+  "source_changed": false,
+  "public_capture_executed": false,
+  "root_actual_pass_accepted": true
+}
