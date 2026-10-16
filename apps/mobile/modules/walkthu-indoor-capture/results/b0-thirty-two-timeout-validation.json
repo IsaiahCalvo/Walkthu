@@ -20,7 +20,6 @@
   "stage_b_metadata_body_bytes": 914852,
   "stage_b_accounted_body_plus_bidirectional_tls_bytes": 664481737,
   "a1_compiler_body_bytes_separate": 64199567,
-  "all_tools_metadata_plus_tls_accounted_bytes": 728681304,
   "measurement_limit": "not exact packet/wire bytes; proxy CONNECT/outer transport overhead excluded",
   "required_core_module_classes_qualified": false,
   "partial_build_outputs": [
@@ -127,5 +126,8 @@
       "sha256": "d43186a479f491f79bc02850c6a1d8f5fe50672dca7314eb85daaf9b1fd3a725"
     }
   ],
-  "next": "Preserve current Gradle/Maven/plugin cache; separately freeze exact existing harness/source/tool/cache admission plus remaining867534725B transfer budget before any bounded continuation; no blind retry or unsupported hardware conclusion"
+  "next": "Preserve current Gradle/Maven/plugin cache; separately freeze exact existing harness/source/tool/cache admission plus remaining867534725B transfer budget before any bounded continuation; no blind retry or unsupported hardware conclusion",
+  "stage_b_accounted_plus_a1_compiler_body_bytes": 728681304,
+  "a1_tool_metadata_body_bytes_separate": 16129,
+  "all_recorded_a1_b_tool_body_metadata_plus_b_tls_bytes": 728697433
 }
