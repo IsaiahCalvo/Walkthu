@@ -1,0 +1,60 @@
+{
+  "base": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+  "baseSha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8",
+  "generatedSha256": "bcbb2eb31f5b7ee3c9d59e76fff4c7f1833478851d7ef73e7de22bc6e159e361",
+  "exactSubstitutions": [
+    {
+      "before": "from resources import snapshot,admit,no_new_oom,watch_guard",
+      "after": "sys.path.insert(0,str(Path(__file__).resolve().parent.parent))\nfrom resources import snapshot,admit,no_new_oom,watch_guard"
+    },
+    {
+      "before": "ROOT=HERE.parent.parent",
+      "after": "ROOT=HERE.parents[2]"
+    },
+    {
+      "before": "choices=['controls','assets','browser']",
+      "after": "choices=['controls','browser']"
+    },
+    {
+      "before": "cli.add_argument('--assets-sha256');a=cli.parse_args()",
+      "after": "cli.add_argument('--assets-sha256');cli.add_argument('--controls-receipt');cli.add_argument('--controls-sha256');a=cli.parse_args()"
+    },
+    {
+      "before": "'browser':600",
+      "after": "'browser':120"
+    },
+    {
+      "before": "'expectedTransactions':305",
+      "after": "'expectedTransactions':3"
+    },
+    {
+      "before": "{'nominal':201,'prefix':101,'empty':1,'frozen':2}",
+      "after": "{'empty':1,'frozen':2}"
+    },
+    {
+      "before": "if manifest.get('planSha256')!=a.plan_sha256",
+      "after": "if str(Path(a.assets_manifest).resolve())!=str(Path(plan['assetsManifest']['path']).resolve())or a.assets_sha256!=plan['assetsManifest']['sha256']:raise ValueError('same-sealed-public-artifacts-required')\n   if not a.controls_receipt or not a.controls_sha256 or sha(a.controls_receipt)!=a.controls_sha256:raise ValueError('new-negative-controls-required')\n   controls=json.loads(Path(a.controls_receipt).read_text())\n   if controls.get('status')!='passed'or controls.get('expected_controls')!=5 or controls.get('all_controls_passed')is not True or controls.get('plan_sha256')!=a.plan_sha256 or controls.get('postGuard')is not True or controls.get('cleanup')!={'remaining_owned':[],'group_absent':True}:raise ValueError('actual-passed-current-negative-controls-required')\n   r['controlsReceipt']={'path':a.controls_receipt,'sha256':a.controls_sha256}\n   if manifest.get('planSha256')!=plan['assetSourcePlanSha256']"
+    },
+    {
+      "before": "['client.test.mjs','profile.test.mjs','runtime.test.mjs','bridge.test.mjs','lifecycle.test.mjs','resources.test.mjs']",
+      "after": "['pulse.test.cjs','selection.test.cjs']"
+    },
+    {
+      "before": "570 if a.action=='browser'",
+      "after": "90 if a.action=='browser'"
+    },
+    {
+      "before": "r['expected_controls']=19",
+      "after": "r['expected_controls']=5"
+    },
+    {
+      "before": "'# tests 19\\n','# pass 19\\n'",
+      "after": "'# tests 5\\n','# pass 5\\n'"
+    },
+    {
+      "before": "all19-control-denominators",
+      "after": "all5-control-denominators"
+    }
+  ],
+  "algorithmsAndModulesChanged": false
+}
