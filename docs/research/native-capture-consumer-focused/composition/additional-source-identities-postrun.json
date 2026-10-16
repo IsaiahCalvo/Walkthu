@@ -1,0 +1,36 @@
+{
+  "timing": "Recorded after execution; Git equality, not a separate pre-run measurement.",
+  "source_commit": "17c12e884c7a23259c9e93fbf2de99407b54098f",
+  "files": {
+    "apps/mobile/src/features/capture/CaptureScreen.test.ts": {
+      "sha256": "16b6a976cf11f0baf9e7f04bbd34a8cd8337f561801b27f6e6f88c430426a6fe",
+      "bytes": 13583,
+      "matches_executed_git_commit": true
+    },
+    "apps/mobile/src/features/capture/audioRecordingStartup.ts": {
+      "sha256": "126fa63070c8792ff1dbfed8a7585c2d89ea501df471196424e9af06c99e18d2",
+      "bytes": 3926,
+      "matches_executed_git_commit": true
+    },
+    "apps/mobile/src/features/capture/CameraCapture.tsx": {
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+      "bytes": 3026,
+      "matches_executed_git_commit": true
+    },
+    "experiments/visual-features/tracker.js": {
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "bytes": 9683,
+      "matches_executed_git_commit": true
+    },
+    "experiments/visual-features/feature-observations.js": {
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "bytes": 13617,
+      "matches_executed_git_commit": true
+    },
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279,
+      "matches_executed_git_commit": true
+    }
+  }
+}

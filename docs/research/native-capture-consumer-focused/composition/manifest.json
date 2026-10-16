@@ -1,0 +1,38 @@
+{
+  "source_commit": "17c12e884c7a23259c9e93fbf2de99407b54098f",
+  "kind": "Actual focused composition software check publication; no native or hardware qualification",
+  "files": {
+    "additional-source-identities-postrun.json": {
+      "sha256": "8cd32914871050093240546c5694ba4e2143852d9a0aa25346abcef4a6cae75b",
+      "bytes": 1465
+    },
+    "composition-controller-audio-startup-tests.log": {
+      "sha256": "8c41921b58794931b27186c5369bc6b1961423e02c52454d9c37c4a152ac8082",
+      "bytes": 8906
+    },
+    "full-mobile-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "receipt.json": {
+      "sha256": "28d381b1b1fd602d902ce481da03ff88f229dc8a0788da3c35ada80f73425c1c",
+      "bytes": 5238
+    },
+    "run.py": {
+      "sha256": "d281f4e5f4d13072e88658739ae2b8360ef05a15d2e6370a75e62e23b14135ba",
+      "bytes": 5663
+    },
+    "source-freeze.json": {
+      "sha256": "401bfe3cdd5247235cc3c5e15f67b3a6476db547ee2cdac31862ae76231e2cb5",
+      "bytes": 1226
+    },
+    "supervisor.log": {
+      "sha256": "28d381b1b1fd602d902ce481da03ff88f229dc8a0788da3c35ada80f73425c1c",
+      "bytes": 5238
+    },
+    "tests.json": {
+      "sha256": "7fdad6de09c1c324cff7ce526d853fef7ab23ffcfb133fffbcf81c72dfe5044b",
+      "bytes": 18295
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "commit": "17c12e884c7a23259c9e93fbf2de99407b54098f",
+  "status": "source-only; composition tests unexecuted",
+  "files": {
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": {
+      "sha256": "19f969da39011cedae79e997ec0a54b5444e35f1461864d799719782955b3270",
+      "bytes": 23248
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "sha256": "aadf6013d321b252002e3c50b2fb46748328d03e187d97c81d57fc32c13f7968",
+      "bytes": 16135
+    },
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": {
+      "sha256": "4351f5b55cb56562fe59be0dc5d233cd021c7658c5a4205e17703d0a5ea844db",
+      "bytes": 1174
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "sha256": "3313798511702ab932bd411c16616f59b6750519d77d0c15dc55b7acb2e3cf3c",
+      "bytes": 4247
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "sha256": "e9bc3f6506466f4926a1308d37299dfb1d46e3ddaf7658cd1943301d3bc59fb3",
+      "bytes": 26475
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "sha256": "80cf535fa688d7b4e40b955d55d4ccffe7ceaf31e2d5dd9aaf653db1b271ab4c",
+      "bytes": 19586
+    }
+  }
+}
