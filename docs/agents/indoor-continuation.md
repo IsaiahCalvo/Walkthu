@@ -13,7 +13,46 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:24 UTC
+## Current execution checkpoint — 2026-10-16 20:40 UTC
+
+Native c7defe3b is still frozen on37677fcc. Both capture/asset Kotlin modules
+compiled, and actual release Metro bundling passes11.334s/970modules: the new
+watch-root fix resolves the mounted runtime imports in the real build. Hermes
+and Android packaging continue; no inspected new APK or guest result yet.
+Whole mounted-full-v9 remains running on exactfcb718a4/Node22/CPU1,4: lint and
+624 shared tests pass, web tests are still executing. ROOT apps/packages and
+the gate's imported runtime trees remain frozen; newer doc-only commits do not
+change those inputs. Do not mistake individual stages for a whole pass.
+
+Root found a separate actual-viewer coupling: pageLinks.active is passed as
+panel suspended, which disposes/stops native tracking and excludes ingress.
+Physical owns an isolated panel/actual-ingress regression and minimal fix:
+hide/cancel page-link interactions while retaining physical tracking, preserving
+disabled/read-only/unmount authority. Existing engine-only browse tests did not
+cover this React/provider transition. Integrate only after the frozen gate is
+terminal, then verify changed web source. Native assembly need not be interrupted
+for a web-only change.
+
+Mono's separately versioned world/restore producer builder is prepared; heavy
+compilation remains queued after native assembly/resources. JS prepares a
+separate bounded current4fbd packaged-string public replay beyond four authored
+frames; do not borrow the old305-query Worker's failed UI responsiveness result
+as a current-runtime pass. Both lanes keep strict timing/provider defaults.
+
+New free primary-source ATD research is in android-minimal-cloud-image: official
+AOSP ATD35x86_64r01 is690,340,274B/publisherSHA1e150a7d4…, explicitly includes
+WebView in source but disables hardware drawing. No image was downloaded; exact
+published-image contents, guest capabilities and faster TCG boot remain unknown.
+This is a possible separately admitted fallback after current APK/guest work,
+not a replacement runtime success. Clean completed authored-route checkout was
+retired after source/proof commits with recreation/hash/free-space evidence;
+no raw inputs, artifacts or active native intermediates were removed.
+
+Continue implementation; Goal unfinished. StableGoQR/lab/inbox/production remain
+unchanged. No paid service/build, new owner walk, survey/AI/customer upload or
+new hourly reminder.
+
+## Earlier execution checkpoint — 2026-10-16 20:24 UTC
 
 New authored-route cancellation fix1a3eced5 is checked:7 component regressions
 plus scoped lint pass, old delayed Close/background cannot begin a new asset
