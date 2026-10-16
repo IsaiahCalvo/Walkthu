@@ -1,0 +1,157 @@
+{
+  "state": "complete",
+  "passed": true,
+  "sdk_executed": false,
+  "hardware_qualified": false,
+  "plan_sha256": "29bafafb27e45e0130ffc763d14723e113902afb1744343a026796861c076bb3",
+  "expected_controls": 89,
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/workspace/scratch/camera-handoff-api-check/prebind-controls/controls.jar",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffPrebindCheck.kt"
+      ],
+      "label": "compile-authored-broker",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 46.17195368299144,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 3977,
+        "files": 3,
+        "free_bytes": 6274891776
+      },
+      "declared_inclusive_command_cap_s": 60,
+      "pid": 236044,
+      "process_group": 236044,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          236044,
+          13090483
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 31187,
+        "files": 5,
+        "free_bytes": 6273650688
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx64m",
+        "-cp",
+        "/workspace/scratch/camera-handoff-api-check/prebind-controls/controls.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthucamerahandoff.CameraHandoffCheckKt"
+      ],
+      "label": "authored-broker-controls",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.0267202030081535,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 36332,
+        "files": 5,
+        "free_bytes": 6273642496
+      },
+      "declared_inclusive_command_cap_s": 8,
+      "pid": 236270,
+      "process_group": 236270,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          236270,
+          13095378
+        ]
+      ],
+      "log_sha256": "dd87c0ef7c5dad70be62ee383bb3cf5710a79db790f75dc71404a4a4aa803704",
+      "artifacts_after": {
+        "bytes": 36653,
+        "files": 6,
+        "free_bytes": 6273556480
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx64m",
+        "-cp",
+        "/workspace/scratch/camera-handoff-api-check/prebind-controls/controls.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthucamerahandoff.CameraHandoffPrebindCheckKt"
+      ],
+      "label": "authored-prebind-controls",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.8164586780039826,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 39652,
+        "files": 6,
+        "free_bytes": 6273556480
+      },
+      "declared_inclusive_command_cap_s": 8,
+      "pid": 236291,
+      "process_group": 236291,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          236291,
+          13095661
+        ]
+      ],
+      "log_sha256": "45dddfc9995f70284c9f34441553872ce91dfa522e46fdbb256abcbc7e7694a4",
+      "artifacts_after": {
+        "bytes": 39973,
+        "files": 7,
+        "free_bytes": 6273544192
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "source_tools_unchanged": true,
+  "outputs": {
+    "controls.jar": "8da3b61700cf64c5d49744d7d139f92833ce2cccd1e25163d487d71074c3200f"
+  },
+  "no_child_running": true,
+  "budget_sha256": "f14f5af59c3a4a5a42e1220ca29d79f90abe85c040b02acbcf4068184c21f167",
+  "elapsed_lower_bound_s": 58.283532742003445
+}

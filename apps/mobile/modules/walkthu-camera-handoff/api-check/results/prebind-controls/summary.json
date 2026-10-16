@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-camera-handoff-prebind-controls-actual-v1",
+  "source_commit_at_launch": "4e9d745",
+  "core_amendment_commit": "4612445",
+  "source_freeze_sha256": "9b5f5e0be26dc41a211ca3d970d836edd28b7e647fdde720c2e11cd3a44ba41d",
+  "plan_sha256": "29bafafb27e45e0130ffc763d14723e113902afb1744343a026796861c076bb3",
+  "actual_outer_exit": 0,
+  "passed": true,
+  "state": "complete",
+  "source_tools_unchanged": true,
+  "no_child_running": true,
+  "terminal_post_write_elapsed_lower_bound_s": 58.28439211600926,
+  "whole_cap_s": 120,
+  "exact_exit_tail_unmeasured": true,
+  "authored_control_counts": {
+    "regressions": 69,
+    "new_never_attempted_bind": 20,
+    "total": 89
+  },
+  "commands": [
+    {
+      "label": "compile-authored-broker",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 46.17195368299144,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    },
+    {
+      "label": "authored-broker-controls",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.0267202030081535,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    },
+    {
+      "label": "authored-prebind-controls",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.8164586780039826,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    }
+  ],
+  "generated_output_hashes": {
+    "controls.jar": "8da3b61700cf64c5d49744d7d139f92833ce2cccd1e25163d487d71074c3200f"
+  },
+  "retained_artifacts_sha256": {
+    "authored-broker-controls.log": "dd87c0ef7c5dad70be62ee383bb3cf5710a79db790f75dc71404a4a4aa803704",
+    "authored-prebind-controls.log": "45dddfc9995f70284c9f34441553872ce91dfa522e46fdbb256abcbc7e7694a4",
+    "budget.json": "f14f5af59c3a4a5a42e1220ca29d79f90abe85c040b02acbcf4068184c21f167",
+    "compile-authored-broker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt.json": "8120b4f1c4e767a568b068b0f49e734449a7add5b86c54782f1d76a79b77fa10"
+  },
+  "scope": "Actual pure JVM core controls only; no SDK/Android/CameraX runtime, API or TS rerun. Separate Activity direct API compile covers exact broker2 files; its whole stage failed narrow isolated TS resolution and is not reclassified here.",
+  "sdk_executed": false,
+  "hardware_qualified": false
+}
