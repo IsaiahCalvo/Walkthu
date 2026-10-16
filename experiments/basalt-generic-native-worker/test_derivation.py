@@ -17,7 +17,7 @@ class Derivation(unittest.TestCase):
   import re
   text=(HERE/'processing-source.json').read_bytes();digest=hashlib.sha256(text).hexdigest()
   self.assertIn("PROCESSING_IMPLEMENTATION_SHA256='"+digest+"'",(HERE/'software-artifact.mjs').read_text())
-  root=Path('/workspace/scratch/indoor-runtime')
+  root=HERE.parents[1]
   for item in json.loads(text)['sources']:
    source=HERE/item['path'].split('/')[-1]if item['path'].startswith('experiments/basalt-generic-native-worker/')else root/item['path']
    self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),item['sha256'])

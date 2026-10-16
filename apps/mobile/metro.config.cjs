@@ -12,6 +12,7 @@ config.watchFolders = [
   path.resolve(__dirname, "../../experiments/native-worker-vio"),
   path.resolve(__dirname, "../../experiments/original-flow-native-runtime"),
   path.resolve(__dirname, "../../experiments/basalt-generic-native-worker"),
+  path.resolve(__dirname, "../../experiments/basalt-native-quality"),
   path.resolve(__dirname, "../../experiments/basalt-frontend-pipeline/native-worker-host"),
 ];
 

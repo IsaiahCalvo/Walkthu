@@ -2,14 +2,15 @@
   "schema": "generic-native-runtime-reversible-derivation-v1",
   "status": "source-only-unexecuted",
   "numerical_equations_modified": false,
-  "positive_gates_modified": false,
+  "original_positive_gates_modified": false,
+  "additional_initial_quality_AND": true,
   "original_artifact": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
   "new_artifact": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
   "files": {
     "pipeline.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pipeline.mjs",
       "original_sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
-      "derived_sha256": "308816994bd0669cfa3b500e86e71677a1c86151b749fc5511adbd393e7341bd",
+      "derived_sha256": "b55fab7edef80e1f69dc2fb076625d7537c19e15aacb4bd740ca98b9b22046f1",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -29,7 +30,7 @@
         },
         {
           "before": "import { retireOriginalFlowOwners } from './retirement.mjs';",
-          "after": "import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';\nimport {softwareContextFromAdmission} from './software-context.mjs';",
+          "after": "import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';\nimport {softwareContextFromAdmission} from './software-context.mjs';\nimport {createNativeInitialQuality} from '../basalt-native-quality/native.ts';",
           "occurrences": 1
         },
         {
@@ -70,6 +71,41 @@
         {
           "before": "return Object.freeze({process,dispose});",
           "after": "return Object.freeze({process,dispose,softwareContext:genericSoftwareContext});",
+          "occurrences": 1
+        },
+        {
+          "before": "import {SOFTWARE_ARTIFACT} from './software-artifact.mjs';",
+          "after": "import {SOFTWARE_ARTIFACT,PROCESSING_ID,PROCESSING_IMPLEMENTATION_SHA256} from './software-artifact.mjs';",
+          "occurrences": 1
+        },
+        {
+          "before": "let handle=null,provider=null;",
+          "after": "let handle=null,provider=null,nativeQuality=null;",
+          "occurrences": 1
+        },
+        {
+          "before": " const imu=createImuSynchronizer(profile);",
+          "after": " try{nativeQuality=await createNativeInitialQuality({enabled:true,profile,admission:session.admission,providerOwner:{worldEpoch:profile.worldEpoch,profileId:profile.declarationId,profileRestartKey:profile.cameraRestartKey,coordinateBasis:'Basalt-world-XY-and-positive-Z-from-configured-gravity-model',lineagePolicy:variant.lineagePolicy},softwareArtifact:SOFTWARE_ARTIFACT,processing:{id:PROCESSING_ID,implementationSha256:PROCESSING_IMPLEMENTATION_SHA256},isCurrent:()=>!closed&&session.snapshot().state==='active'});}catch(error){try{await frontend.dispose();}catch{}try{await session.dispose();}catch{}throw error;}\n const imu=createImuSynchronizer(profile);",
+          "occurrences": 1
+        },
+        {
+          "before": "const sourceValid=observations.provenance!==null&&!empty&&!repeat,camera=call({action:'camera',source_ns:clock.value,capture_id:f.token,observations:[features],source_valid:sourceValid});",
+          "after": "const sourceValid=observations.provenance!==null&&!empty&&!repeat,preparedCamera=sourceValid?nativeQuality.prepareCamera({sequence:input.sequence,sourceNs:clock.value,captureId:f.token,observations:[features]}):null;\n   const camera=call(preparedCamera?.camera??{action:'camera',source_ns:clock.value,capture_id:f.token,observations:[features],source_valid:sourceValid});",
+          "occurrences": 1
+        },
+        {
+          "before": "   return {sequence:input.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:observations.state",
+          "after": "   const qualityDecision=nativeQuality.complete({ticket:preparedCamera?.ticket??null,actualConsumedNs:output.consumed_imu_ns,diagnosticOutput:d,providerResult:evidence});\n   return {sequence:input.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:observations.state",
+          "occurrences": 1
+        },
+        {
+          "before": "conditionalEligible:evidence?.state==='conditional',providerState:evidence?.state??'waiting',providerReason:evidence?.reason??'provider-state-unavailable',conditionalCandidate:evidence?.candidate??null,resetRequired:evidence?.resetRequired??false",
+          "after": "conditionalEligible:qualityDecision.eligible,providerState:qualityDecision.eligible?'conditional':qualityDecision.retireRequired?'lost':'waiting',providerReason:qualityDecision.reason??evidence?.reason??'provider-state-unavailable',rawStrictProviderState:evidence?.state??'waiting',nativeInitialQualityStatus:{protocol:qualityDecision.protocol,status:qualityDecision.status,reason:qualityDecision.reason,eligible:qualityDecision.eligible,nativeQualified:false,physicalAccuracy:null},conditionalCandidate:qualityDecision.candidate,resetRequired:qualityDecision.retireRequired||evidence?.resetRequired===true",
+          "occurrences": 1
+        },
+        {
+          "before": "try{provider?.lose('source-retired');}",
+          "after": "try{nativeQuality.close();provider?.lose('source-retired');}",
           "occurrences": 1
         }
       ]

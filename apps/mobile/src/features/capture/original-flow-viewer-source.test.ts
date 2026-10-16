@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import {IndoorTrackingEngine} from "@walkthrough/shared";
+import type {IndoorTrackingEvent} from "@walkthrough/shared";
 import {runInNewContext} from "node:vm";
 import {describe,expect,it,vi} from "vitest";
 import {createOriginalFlowViewerSource} from "./original-flow-viewer-source";
@@ -9,7 +11,7 @@ import {originalFlowViewerFixture} from "../../../../web/src/components/viewer/i
 import type {NativeCaptureFrame} from "./indoor-capture-controller";
 import type {BasaltConditionalCandidate} from "../../../../../experiments/basalt-frontend-pipeline/rolling/provider";
 import type {OriginalFlowSourceEvidence} from "../../../../../experiments/original-flow-native-runtime/controller.mjs";
-function fixture(){const f=originalFlowViewerFixture();return{candidate:f.diagnostic.raw as unknown as BasaltConditionalCandidate,source:f.diagnostic.sourceInput as unknown as OriginalFlowSourceEvidence,
+function fixture(xM=1,ordinal=1){const f=originalFlowViewerFixture(xM,ordinal);return{candidate:f.diagnostic.raw as unknown as BasaltConditionalCandidate,source:f.diagnostic.sourceInput as unknown as OriginalFlowSourceEvidence,
  frame:{sessionEpoch:f.diagnostic.raw.clockEpoch,token:f.diagnostic.raw.captureId,frameId:f.diagnostic.sourceInput.rawCameraFrameId,frameEpoch:f.diagnostic.sourceInput.rawCameraFrameEpoch,sourceClock:f.diagnostic.sourceInput.rawCameraSourceClock,receiptClock:f.diagnostic.sourceInput.rawCameraReceiptClock} as NativeCaptureFrame};}
 function setup(){let now=100;const send=vi.fn(),emitter=createOriginalFlowViewerSource({epoch:"source-owner",nowMs:()=>now,onEvent:send});return{emitter,send,now:(v:number)=>{now=v;}};}
 describe("actual Original Flow viewer-source presentation with authored provider packets",()=>{
@@ -40,4 +42,14 @@ it("emits explicit generic software provenance and rejects a changed actual-init
  const changed=structuredClone(context);changed.creationContext.owner_binding="new-owner";const source={...later.source,rawCameraSourceClock:{...later.source.rawCameraSourceClock,value:next.targetNs},actualBackendConsumedNs:next.consumedImuNs,genericSoftwareContext:changed};const frame={...later.frame,sourceClock:{...later.frame.sourceClock,value:next.targetNs}};
  expect(emitter.accept(next,source,frame)).toBe(false);expect(emitter.isRetired()).toBe(true);expect(send.mock.calls.at(-1)?.[0].pose.tracking).toBe("lost");
  const baseline=setup();expect(baseline.emitter.accept(c,s,f.frame)).toBe(false);
+});
+
+it("quality loss withdraws an actual generic source and clears the real two-fix engine registration",async()=>{
+ const {authoredSoftwareContext}=await import("../../../../../experiments/basalt-generic-native-worker/software-context-fixture.mjs"),{SOFTWARE_ARTIFACT}=await import("../../../../../experiments/basalt-generic-native-worker/software-artifact.mjs");
+ const engine=new IndoorTrackingEngine("authored-generic-loss",{allowConditionalProviders:true,allowReceiptTimedProviderPoses:true});let now=100;
+ const source=createOriginalFlowViewerSource({variant:"generic321a",epoch:"actual-source-owner",nowMs:()=>now,onEvent:event=>{expect(engine.accept(event).accepted).toBe(true);}});
+ const first=fixture(0,1),context=authoredSoftwareContext({scope:{source_clock:first.candidate.sourceClock,clock_epoch:first.candidate.clockEpoch,frame_epoch:first.candidate.frameEpoch}});
+ const accept=(x:number,ordinal:number)=>{const f=fixture(x,ordinal);return source.accept({...f.candidate,artifactSha256:SOFTWARE_ARTIFACT.moduleSha256},{...f.source,genericSoftwareContext:context},f.frame);};
+ const fix=(at:number,xPct:number):IndoorTrackingEvent=>({eventId:"physical-fix-"+at,receivedSessionMs:at,clock:{id:"session",epoch:"web",value:at,unit:"ms",semantics:"acquisition",mappedSessionMs:at,mappingErrorMs:0},kind:"confirm-location",physicalFloorId:"authored-floor",page:{documentId:"authored-plan",assetId:"authored-asset",pageIndex:0,xPct,yPct:.5,width:1000,height:500}});
+ expect(accept(0,1)).toBe(true);engine.accept(fix(0,.1));now=200;expect(accept(1,2)).toBe(true);engine.accept(fix(100,.2));expect(engine.snapshot(100).registrationProgress).toBe("registered");now=250;expect(accept(1.5,3)).toBe(true);expect(engine.snapshot(150).pageEstimate).not.toBeNull();now=260;source.accept(null,null,null);expect(engine.snapshot(160).pageEstimate).toBeNull();expect(engine.snapshot(160).registrationProgress).toBe("source-unavailable");expect(accept(2,4)).toBe(false);expect(engine.snapshot(160).pageEstimate).toBeNull();
 });

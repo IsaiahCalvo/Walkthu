@@ -1,0 +1,30 @@
+{
+  "schema": "generic-native-initial-quality-source-v1",
+  "dependencyCommits": [
+    "2111ba7e",
+    "fd0ab2bd",
+    "ff611bd0"
+  ],
+  "strictOriginalPredicateChanged": false,
+  "initialQualityAND": true,
+  "recovery": false,
+  "physicalAccuracy": null,
+  "nativeQualified": false,
+  "sources": [
+    {
+      "path": "experiments/basalt-native-quality/native.ts",
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "path": "experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    }
+  ]
+}
