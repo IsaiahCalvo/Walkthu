@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "scope": "Actual new bundle byte identity and stale-bundle rejection; no APK or Worker execution.",
+  "assets": {
+    "manifest_sha256": "985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e",
+    "files": {
+      "LICENSES.txt": {
+        "bytes": 160558,
+        "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1"
+      },
+      "THIRD-PARTY-NOTICES.txt": {
+        "bytes": 2958,
+        "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35"
+      },
+      "config.json": {
+        "bytes": 2403,
+        "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+      },
+      "native-host.js": {
+        "bytes": 10572,
+        "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e"
+      },
+      "native-worker.html": {
+        "bytes": 418,
+        "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b"
+      },
+      "native-worker.js": {
+        "bytes": 259965,
+        "sha256": "04f88d3a301e1e31f0fc590eceed7f980ba4d593af1f623deabb1fc7aba757e6"
+      },
+      "reactor.wasm": {
+        "bytes": 4657484,
+        "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+      }
+    },
+    "total_asset_bytes": 5094358
+  },
+  "verifier_sha256": "28e2d71f3aaa1156143eef6ddebf987a60b12b3f2aa642edbeec7582fa0505d1",
+  "old_manifest_rejected": true
+}

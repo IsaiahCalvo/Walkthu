@@ -62,7 +62,7 @@ A generated APK alone does not verify sensor behavior or supply iPhone installat
 The offline estimator build requires `WALKTHU_VIO_ASSETS_DIR` pointing to the
 external `apk-assets` directory emitted by `experiments/native-worker-vio/assets.py`.
 `apk_assets.py` requires the reviewed manifest SHA256
-`97d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da`, exactly seven
+`985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e`, exactly seven
 files and no extra directories or symlinks. It checks every byte count and SHA256
 before and after Gradle. Actual verification of the5,093,824 asset bytes and six
 tamper/missing/extra-file controls passes; see `results/offline-asset-verification.json`.
@@ -74,3 +74,9 @@ Actual prebuild and XML inspection pass for the separate test variant's network
 policy: cleartext is permitted only for127.0.0.1, with other domains forbidden.
 See `results/loopback-prebuild.json`. This does not establish runtime WebView
 connectivity, native asset-server execution or sensor accuracy.
+
+The original30-feature/persistence/coverage startup-gate correction requires the
+new5,094,358-byte bundle. `results/original-support-assets.json` verifies the new
+seven bodies and rejects the old97d43d manifest. Earlier asset checks remain
+historical. The native Gradle source pins the new manifest explicitly so a changed
+bundle changes the native fingerprint; stale external assets fail configuration.
