@@ -20,7 +20,7 @@ function browser(sequence = 0) {
 function native(sequence = 0) {
   return { kind: 'camera-pixel-candidate', frameId: 'native-output-pixels', epoch: 'camera-epoch', callbackSequence: sequence,
     width: 160, height: 120, pixelTransform: 'normalized-uv-bottom-up-rows-flipped-to-top-down', previewCropUsedForCalibration: false,
-    receiptClock: c('expo-js-performance', 102 + sequence, 'receipt-only', 'ms', undefined),
+    receiptClock: c('expo-js-performance', 102 + sequence, 'receipt-only', 'ms', null),
     readbackPerformance: { beforeMs: 100 + sequence, afterMs: 102 + sequence }, nativeFrameId: null, captureTimestamp: null };
 }
 function bridge() { return createReceiptRoundTrip({ nativeClockId: 'rn-performance', nativeEpoch: 'rn-runtime', domClockId: 'dom-performance', domEpoch: 'dom-navigation' }); }
@@ -105,14 +105,14 @@ test('stale/replayed/suspend replies and rollback cannot establish new offset bo
 test('native iOS IMU preserves binary64 source seconds and asynchronous stream identity', () => {
   for (const kind of ['accelerometer', 'gyroscope']) {
     const sample = { x: .1, y: -.2, z: 1, timestamp: 123456.123456789 };
-    const result = summarizeIOSImu(kind, sample, c('expo-js-performance', 123456130, 'receipt-only'), 'imu-session');
+    const result = summarizeIOSImu(kind, sample, c('expo-js-performance', 123456130, 'receipt-only', 'ms', null), 'imu-session');
     assert.equal(result.sourceClock.value, sample.timestamp); assert.equal(result.sourceClock.unit, 's');
     assert.match(result.sourceClock.numericRepresentation, /not-exact-integer/);
     assert.equal(result.unit, kind === 'accelerometer' ? 'g' : 'rad/s');
     assert.equal(result.cameraClockMapping, null); assert.equal(result.backendInput, null); assert.equal(result.pairedAccelerometerGyroscopeSample, null);
     sample.x = 500; assert.equal(result.values[0], .1);
   }
-  assert.throws(() => summarizeIOSImu('accelerometer', { x: 0, y: 0, z: 0, timestamp: '1' }, c('expo-js-performance', 1, 'receipt-only'), 'imu'), TypeError);
+  assert.throws(() => summarizeIOSImu('accelerometer', { x: 0, y: 0, z: 0, timestamp: '1' }, c('expo-js-performance', 1, 'receipt-only', 'ms', null), 'imu'), TypeError);
 });
 
 test('actual existing browser capture controller feeds this metadata boundary under authored hardware', async () => {
@@ -208,4 +208,9 @@ test('native processing provenance rejects impossible completion/receipt orderin
   const wrongEpoch = native(); wrongEpoch.receiptClock.epoch = 'other'; assert.throws(() => summarizeNativeCamera(wrongEpoch), /invalid-native-receipt/);
   const g = createCaptureEpochGuard({ route: 'expo-camera-gl-summary', epoch: 'camera-epoch' });
   assert.equal(g.accept(early).accepted, false); assert.equal(g.accept(native(1)).accepted, false);
+});
+
+test('native receipt provenance cannot claim the browser performance domain by relabelling', () => {
+  const n = native(); n.receiptClock.domain = 'dom-performance'; assert.throws(() => summarizeNativeCamera(n), /invalid-native-receipt/);
+  assert.throws(() => summarizeIOSImu('gyroscope', { x: 0, y: 0, z: 0, timestamp: 1 }, c('expo-js-performance', 2, 'receipt-only'), 'imu'), /invalid-ios-imu-receipt/);
 });

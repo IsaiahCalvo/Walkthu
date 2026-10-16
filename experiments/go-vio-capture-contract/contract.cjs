@@ -91,7 +91,7 @@ function summarizeNativeCamera(value) {
     !finite(value.readbackPerformance.afterMs) || value.readbackPerformance.afterMs < value.readbackPerformance.beforeMs) throw TypeError('invalid-native-readback');
   out.receiptClock = clock(value.receiptClock, true);
   if (out.receiptClock.value < value.readbackPerformance.afterMs) throw TypeError('receipt-precedes-readback-completion');
-  if (out.receiptClock.id !== 'expo-js-performance' || out.receiptClock.epoch !== out.epoch || out.receiptClock.semantics !== 'receipt-only' || out.receiptClock.unit !== 'ms') throw TypeError('invalid-native-receipt');
+  if (out.receiptClock.domain !== null || out.receiptClock.id !== 'expo-js-performance' || out.receiptClock.epoch !== out.epoch || out.receiptClock.semantics !== 'receipt-only' || out.receiptClock.unit !== 'ms') throw TypeError('invalid-native-receipt');
   out.callbackClock = null; out.captureClock = null; out.presentationClock = null; out.mediaClock = null;
   out.expectedDisplayClock = null; out.receiveClock = null;
   out.imageTransformId = value.pixelTransform; out.sourceDimensions = null;
@@ -187,7 +187,7 @@ function summarizeIOSImu(kind, sample, receipt, sourceEpoch) {
   if (!['accelerometer', 'gyroscope'].includes(kind) || !text(sourceEpoch) || !sample ||
     !finite(sample.timestamp) || ![sample.x, sample.y, sample.z].every(x => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1000000)) throw TypeError('invalid-ios-imu');
   const r = clock(receipt, true);
-  if (r.id !== 'expo-js-performance' || r.unit !== 'ms' || r.semantics !== 'receipt-only') throw TypeError('invalid-ios-imu-receipt');
+  if (r.domain !== null || r.id !== 'expo-js-performance' || r.unit !== 'ms' || r.semantics !== 'receipt-only') throw TypeError('invalid-ios-imu-receipt');
   return freeze({ protocol: 'go-vio-native-imu-metadata-v1', kind, values: [sample.x, sample.y, sample.z],
     unit: kind === 'accelerometer' ? 'g' : 'rad/s', gravityIncluded: kind === 'accelerometer' ? true : null,
     sourceClock: { id: 'ios-coremotion-time-since-device-boot', epoch: sourceEpoch, value: sample.timestamp, unit: 's',

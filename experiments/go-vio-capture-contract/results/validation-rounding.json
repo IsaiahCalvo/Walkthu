@@ -1,0 +1,53 @@
+{
+  "format": "go-vio-capture-contract-validation-v1",
+  "evidence_class": "authored-software-source-conformance-no-physical-Go-WKWebView-accuracy",
+  "base_commit": "eb65de56b4091f41ca3a116c66fa875ef9c3ea18",
+  "protocol_commit": "edfc570",
+  "node_version": "v24.19.0",
+  "tests": {
+    "command": "timeout 30s node --test experiments/go-vio-capture-contract/contract.test.cjs",
+    "exit_code": 0,
+    "passed": 20,
+    "failed": 0,
+    "duration_ms": 561.837696,
+    "actual_controller_tests": "existing browser TS module and native GL controller executed in Node under authored camera/canvas/GL/tracker environments; no hardware or actual browser VIO"
+  },
+  "other_checks": [
+    {
+      "command": "node --check experiments/go-vio-capture-contract/contract.cjs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "full_app_verify": {
+    "ran": false,
+    "reason": "standalone new experiment; isolated worktree has no installed app dependencies and changes no app/shared code"
+  },
+  "actual_phone_or_browser_run": false,
+  "live_app_QR_nativebuild_deployment_changed": false,
+  "independent_review": "parent-source-review-follow-up-pending",
+  "files_sha256": {
+    "experiments/go-vio-capture-contract/contract.cjs": "e50dca8b81bae0e002e73c965e2163a073b596632935ffe9a8af9cf8bc0fc074",
+    "experiments/go-vio-capture-contract/contract.test.cjs": "86b47877a6dd0cfafe8d96db61061cadfabb765632a43a71d4c17caee6bb13e3",
+    "experiments/go-vio-capture-contract/protocol.md": "a21765440e6b7d787eaaf57ba11a4b00c78f40081d4caf7b1096c2d61ff5bd0b",
+    "experiments/go-vio-capture-contract/source-pins.json": "9b0ac4c91ba2cf96908f4931b09c3da7c6940c1515152423893605d7bf65b187",
+    "experiments/go-vio-capture-contract/results/node-tests.txt": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f",
+    "experiments/go-vio-capture-contract/results/node-tests-rounding.txt": "b62867cc57d9fd12b56f5d3661dfbf187fb77f7cdaa8dbdda455a721b5cec80b",
+    "experiments/go-vio-capture-contract/results/validation-initial.json": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce"
+  },
+  "historical_initial_validation": {
+    "path": "experiments/go-vio-capture-contract/results/validation-initial.json",
+    "sha256": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce",
+    "source_commit": "1880af2",
+    "log_commit": "b27c253",
+    "passed": 18,
+    "note": "Historical file/source hashes refer to initial18-pass snapshot, not final amended source."
+  },
+  "review_corrections": [
+    "outward-rounded binary64 subtraction/addition and exact impossible-delay/cap checks",
+    "native GL receipt/readback completion order and source epoch validation"
+  ]
+}

@@ -169,7 +169,11 @@ The initial **18 controls passed in 522.770271 ms** on Node24.19.0; that
 source/log/validation snapshot is preserved at `1880af2`/`b27c253`. Parent review
 then found inward binary64 rounding in interval arithmetic and missing native
 receipt/readback-order validation. Both were corrected with authored regressions;
-**20 final controls passed**. Syntax and diff checks also passed. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
+**20 controls passed after those fixes**. A final native-provenance check then
+rejected relabelling a native receipt as the DOM performance domain; the real
+native producer has no such domain claim. **21 final controls passed in
+6,835.634308 ms**. That cloud duration is a conformance result, not phone
+performance. Syntax and diff checks also passed. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
 values, context/geometry/optical changes, optional-clock disappearance/rollback,
 zero live media time, duplicate ordinals, stale/suspended probe replies, conditional
 offset arithmetic, no CoreMotion/clock extrapolation, int64 overflow, binary64

@@ -7,9 +7,9 @@
   "tests": {
     "command": "timeout 30s node --test experiments/go-vio-capture-contract/contract.test.cjs",
     "exit_code": 0,
-    "passed": 20,
+    "passed": 21,
     "failed": 0,
-    "duration_ms": 561.837696,
+    "duration_ms": 6835.634308,
     "actual_controller_tests": "existing browser TS module and native GL controller executed in Node under authored camera/canvas/GL/tracker environments; no hardware or actual browser VIO"
   },
   "other_checks": [
@@ -30,13 +30,15 @@
   "live_app_QR_nativebuild_deployment_changed": false,
   "independent_review": "parent-source-review-follow-up-pending",
   "files_sha256": {
-    "experiments/go-vio-capture-contract/contract.cjs": "e50dca8b81bae0e002e73c965e2163a073b596632935ffe9a8af9cf8bc0fc074",
-    "experiments/go-vio-capture-contract/contract.test.cjs": "86b47877a6dd0cfafe8d96db61061cadfabb765632a43a71d4c17caee6bb13e3",
+    "experiments/go-vio-capture-contract/contract.cjs": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28",
+    "experiments/go-vio-capture-contract/contract.test.cjs": "fda2e6432e28e283107fd1eb5a60189d3aa9a8982bfb81bfee064a8a40c19559",
     "experiments/go-vio-capture-contract/protocol.md": "a21765440e6b7d787eaaf57ba11a4b00c78f40081d4caf7b1096c2d61ff5bd0b",
     "experiments/go-vio-capture-contract/source-pins.json": "9b0ac4c91ba2cf96908f4931b09c3da7c6940c1515152423893605d7bf65b187",
     "experiments/go-vio-capture-contract/results/node-tests.txt": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f",
     "experiments/go-vio-capture-contract/results/node-tests-rounding.txt": "b62867cc57d9fd12b56f5d3661dfbf187fb77f7cdaa8dbdda455a721b5cec80b",
-    "experiments/go-vio-capture-contract/results/validation-initial.json": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce"
+    "experiments/go-vio-capture-contract/results/node-tests-domain.txt": "8565d552cd472b00eb16136b6eeb75647b8f579e20079c8ef268f5e3acc1dcc7",
+    "experiments/go-vio-capture-contract/results/validation-initial.json": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce",
+    "experiments/go-vio-capture-contract/results/validation-rounding.json": "db7b8c05e1062fb1e3a85912b9499a8b8d31c3a65654da0b9ee442c6c42ff285"
   },
   "historical_initial_validation": {
     "path": "experiments/go-vio-capture-contract/results/validation-initial.json",
@@ -48,6 +50,14 @@
   },
   "review_corrections": [
     "outward-rounded binary64 subtraction/addition and exact impossible-delay/cap checks",
-    "native GL receipt/readback completion order and source epoch validation"
-  ]
+    "native GL receipt/readback completion order and source epoch validation",
+    "native receipt provenance rejects browser performance-domain relabelling"
+  ],
+  "historical_rounding_validation": {
+    "path": "experiments/go-vio-capture-contract/results/validation-rounding.json",
+    "sha256": "db7b8c05e1062fb1e3a85912b9499a8b8d31c3a65654da0b9ee442c6c42ff285",
+    "source_commit": "88fe170",
+    "passed": 20,
+    "note": "20-pass stage before additive native-domain guard; no physical timing claim from duration."
+  }
 }
