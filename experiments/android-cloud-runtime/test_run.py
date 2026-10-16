@@ -19,8 +19,8 @@ class PureControls(unittest.TestCase):
     def test_owned_avd_no_external_image_copy_or_sd(self):
         c = r.avd_config(Path('/owned/a'), Path('/pinned/image'))
         self.assertIn('image.sysdir.1=/pinned/image/', c)
-        self.assertIn('hw.ramSize=2048', c)
-        self.assertIn('disk.dataPartition.size=512M', c)
+        self.assertIn('hw.ramSize=2560', c)
+        self.assertIn('disk.dataPartition.size=6G', c)
         self.assertIn('hw.sdCard=no', c)
         self.assertNotIn('snapshot.present=yes', c)
 

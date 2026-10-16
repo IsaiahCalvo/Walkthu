@@ -62,11 +62,11 @@ def apk_check(path, expected):
 
 def avd_config(avd, image):
     return '\n'.join(['AvdId=WalkthuCloud35', 'abi.type=x86_64', 'tag.id=default',
-        'target=android-35', 'hw.cpu.arch=x86_64', 'hw.cpu.ncore=1', 'hw.ramSize=2048',
+        'target=android-35', 'hw.cpu.arch=x86_64', 'hw.cpu.ncore=1', 'hw.ramSize=2560',
         'hw.lcd.width=480', 'hw.lcd.height=800', 'hw.lcd.density=160',
         'hw.gpu.enabled=yes', 'hw.gpu.mode=software', 'hw.keyboard=yes',
         'hw.audioInput=no', 'hw.audioOutput=no', 'hw.camera.back=emulated',
-        'hw.camera.front=none', 'hw.sdCard=no', 'disk.dataPartition.size=512M',
+        'hw.camera.front=none', 'hw.sdCard=no', 'disk.dataPartition.size=6G',
         'disk.cachePartition.size=64M', 'snapshot.present=no',
         'fastboot.forceColdBoot=yes', 'PlayStore.enabled=false',
         'image.sysdir.1=' + str(image) + '/', 'showDeviceFrame=no']) + '\n'
@@ -138,7 +138,7 @@ def main():
             if not shutil.which('unshare'):
                 raise RuntimeError('Linux unshare unavailable; no guest launched')
             with (root / 'namespace.log').open('wb') as log:
-                child = subprocess.Popen(['unshare', '--user', '--map-root-user', '--net',
+                child = subprocess.Popen(['unshare', '--user', '--map-root-user', '--net', '--mount',
                     '--', sys.executable, str(Path(__file__).resolve()),
                     *sys.argv[1:], '--inside', '--run-id', args.run_id],
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -210,7 +210,7 @@ def main():
 
     def limits():
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_WRITABLE, MAX_WRITABLE))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (8 * 1024 ** 3, 8 * 1024 ** 3))
 
     def start(argv, label):
         log = open(root / (label + '.log'), 'wb')
@@ -258,6 +258,17 @@ def main():
         state, avds, avd, tmp = root / 'state', root / 'avd', root / 'avd/WalkthuCloud35.avd', root / 'tmp'
         for p in (state, avds, avd, tmp):
             p.mkdir(parents=True, exist_ok=True)
+        mount = subprocess.run(['mount', '-t', 'tmpfs', '-o', 'size=8G,mode=0700',
+                                'walkthu-owned-avd', str(avds)],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=min(20, phase_deadline - time.monotonic()))
+        receipt['avd_mount'] = {'argv_scope': str(avds), 'exit': mount.returncode,
+            'output': mount.stdout.decode(errors='replace'), 'logical_capacity_bytes': 8 * 1024 ** 3,
+            'allocated_monitor_cap_bytes': MAX_WRITABLE,
+            'note': 'Namespace-private tmpfs; 6 GiB sparse userdata logical size is not allocated RAM.'}
+        if mount.returncode:
+            raise RuntimeError('Owned namespace AVD mount failed')
+        avd.mkdir(parents=True, exist_ok=True)
         image = SDK / 'system-images/android-35/default/x86_64'
         (avd / 'config.ini').write_text(avd_config(avd, image))
         (avds / 'WalkthuCloud35.ini').write_text('avd.ini.encoding=UTF-8\npath=' + str(avd) + '\ntarget=android-35\n')
@@ -271,11 +282,11 @@ def main():
                    LD_LIBRARY_PATH=':'.join(str(SDK / ('emulator/' + x)) for x in
                        ('lib64', 'lib64/qt/lib', 'lib64/gles_swiftshader')))
         adb = [str(SDK / 'platform-tools/adb'), '-P', '5039']
-        start([str(SDK / 'platform-tools/adb'), '-L', 'tcp:127.0.0.1:5039', 'nodaemon', 'server'], 'adb-server')
+        start([str(SDK / 'platform-tools/adb'), '-L', 'tcp:5039', 'nodaemon', 'server'], 'adb-server')
         emu = [str(SDK / 'emulator/emulator'), '-avd', 'WalkthuCloud35',
                '-accel', 'off', '-gpu', 'software', '-no-window', '-no-audio',
-               '-no-snapshot', '-no-boot-anim', '-no-metrics', '-cores', '1', '-memory', '2048',
-               '-camera-back', 'emulated', '-camera-front', 'none', '-partition-size', '512', '-port', '5554']
+               '-no-snapshot', '-no-boot-anim', '-no-metrics', '-cores', '1', '-memory', '2560',
+               '-camera-back', 'emulated', '-camera-front', 'none', '-partition-size', '6144', '-port', '5554']
         receipt['emulator_argv'] = emu
         receipt['boot'] = 'started'
         save()

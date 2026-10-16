@@ -1,0 +1,1450 @@
+{
+  "schema": "walkthu-android-cloud-runtime-boot-v1",
+  "status": "failed-deadline-with-guest-boot-state-unknown",
+  "actual_outer_exits": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "attempts": [
+    {
+      "id": "cloud35-first",
+      "inner_receipt": {
+        "schema": "walkthu-android-cloud-runtime-boot-v1",
+        "status": "failed",
+        "source_sha256": "adcc8bcff294510cab97b971e0dc5d7ad4b57d5570de4cbff844b297a989bb8b",
+        "run_id": "cloud35-first",
+        "host_monotonic_start_ns": 139224157668866,
+        "commands": [
+          {
+            "label": "connect-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "started",
+            "host_start_ns": 139224315243653
+          }
+        ],
+        "boot": "started",
+        "smoke": "not-executed",
+        "guest_pose_or_hardware_qualification": "unknown",
+        "budgets_seconds": {
+          "boot": 600,
+          "smoke": 120,
+          "cleanup": 15
+        },
+        "network": "owned network namespace; loopback only; no external interface",
+        "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+        "memory_before": {
+          "current": 15144153088,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2765983744,
+            "file": 10324967424,
+            "kernel": 2051698688,
+            "shmem": 3305570304,
+            "inactive_file": 2321543168,
+            "slab_reclaimable": 2007850008
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "emulator_argv": [
+          "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+          "-avd",
+          "WalkthuCloud35",
+          "-accel",
+          "off",
+          "-gpu",
+          "software",
+          "-no-window",
+          "-no-audio",
+          "-no-snapshot",
+          "-no-boot-anim",
+          "-no-metrics",
+          "-cores",
+          "1",
+          "-memory",
+          "2048",
+          "-camera-back",
+          "emulated",
+          "-camera-front",
+          "none",
+          "-partition-size",
+          "512",
+          "-port",
+          "5554"
+        ],
+        "observed_elapsed_seconds_lower_bound": 1.6544298960070591,
+        "error": "RuntimeError: adb-server exited: 1",
+        "cleanup": {
+          "error": null,
+          "leaders": [
+            {
+              "pid": 262933,
+              "role": "adb-server",
+              "exit": 1
+            },
+            {
+              "pid": 262934,
+              "role": "emulator",
+              "exit": -15
+            },
+            {
+              "pid": 262935,
+              "role": "connect-1",
+              "exit": -15
+            }
+          ]
+        },
+        "memory_after": {
+          "current": 15144873984,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2766307328,
+            "file": 10324983808,
+            "kernel": 2051760128,
+            "shmem": 3305586688,
+            "inactive_file": 2321543168,
+            "slab_reclaimable": 2007870824
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "owned_allocated_bytes": 20480,
+        "log_hashes": {
+          "connect-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "emulator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "adb-server.log": "ecdf1d50a3888d088db4961f9c2e3278baf2da228b74eb4f39c450efa0f9e133",
+          "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outer_receipt": {
+        "status": "failed",
+        "namespace": "started",
+        "source_sha256": "adcc8bcff294510cab97b971e0dc5d7ad4b57d5570de4cbff844b297a989bb8b",
+        "exit": 1,
+        "adopted_cleanup_error": null,
+        "wall_seconds_lower_bound": 4.286325735010905
+      },
+      "inner_sha256": "16621845e1d0b4f273fa6d42b3c8cfbd2b291f9eb108d8f8cd19cc8a16f63c72",
+      "outer_sha256": "1ebc6365c78f5d0227810ac5f0a60faa894ef88737c106a8aa4a993d0bcf396a",
+      "logs": {
+        "connect-1.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "text": ""
+        },
+        "emulator.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "text": ""
+        },
+        "adb-server.log": {
+          "sha256": "ecdf1d50a3888d088db4961f9c2e3278baf2da228b74eb4f39c450efa0f9e133",
+          "bytes": 38,
+          "text": "adb: -L is incompatible with -H or -P\n"
+        },
+        "namespace.log": {
+          "sha256": "8812203d04cc822e759ef237c923f74b588e432b471d940a6b35022ce07557fb",
+          "bytes": 168,
+          "text": "{\"receipt\": \"/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-first/receipt.json\", \"status\": \"failed\", \"post_write_elapsed_lower_bound_seconds\": 1.655242045992054}\n"
+        }
+      }
+    },
+    {
+      "id": "cloud35-adb-fixed",
+      "inner_receipt": {
+        "schema": "walkthu-android-cloud-runtime-boot-v1",
+        "status": "failed",
+        "source_sha256": "f9f33f63bca43194841177180dff97ca18d9e0c6f2769bc5ad454dec014cf18f",
+        "run_id": "cloud35-adb-fixed",
+        "host_monotonic_start_ns": 139298357269844,
+        "commands": [
+          {
+            "label": "connect-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "started",
+            "host_start_ns": 139298505533478
+          }
+        ],
+        "boot": "started",
+        "smoke": "not-executed",
+        "guest_pose_or_hardware_qualification": "unknown",
+        "budgets_seconds": {
+          "boot_cumulative": 600,
+          "boot_prior_actual": 4.286325735010905,
+          "boot_remaining": 595.7136742649891,
+          "smoke": 120,
+          "cleanup": 15
+        },
+        "network": "owned network namespace; loopback only; no external interface",
+        "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+        "memory_before": {
+          "current": 15236263936,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2832408576,
+            "file": 10345607168,
+            "kernel": 2052407296,
+            "shmem": 3305615360,
+            "inactive_file": 2322112512,
+            "slab_reclaimable": 2007954048
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "emulator_argv": [
+          "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+          "-avd",
+          "WalkthuCloud35",
+          "-accel",
+          "off",
+          "-gpu",
+          "software",
+          "-no-window",
+          "-no-audio",
+          "-no-snapshot",
+          "-no-boot-anim",
+          "-no-metrics",
+          "-cores",
+          "1",
+          "-memory",
+          "2048",
+          "-camera-back",
+          "emulated",
+          "-camera-front",
+          "none",
+          "-partition-size",
+          "512",
+          "-port",
+          "5554"
+        ],
+        "observed_elapsed_seconds_lower_bound": 1.9611169840209186,
+        "memory_guard": {
+          "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+          "latest_current_bytes": 15238565888,
+          "latest_estimate_bytes": 8190431232,
+          "estimate_stop_bytes": 16106127360,
+          "cgroup_limit": "17179869184",
+          "oom_increase": false
+        },
+        "error": "RuntimeError: adb-server exited: -6",
+        "cleanup": {
+          "error": null,
+          "leaders": [
+            {
+              "pid": 263217,
+              "role": "adb-server",
+              "exit": -6
+            },
+            {
+              "pid": 263218,
+              "role": "emulator",
+              "exit": -15
+            },
+            {
+              "pid": 263219,
+              "role": "connect-1",
+              "exit": -15
+            }
+          ]
+        },
+        "memory_after": {
+          "current": 15238549504,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2839334912,
+            "file": 10345652224,
+            "kernel": 2052124672,
+            "shmem": 3305648128,
+            "inactive_file": 2322112512,
+            "slab_reclaimable": 2007985488
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "owned_allocated_bytes": 36864,
+        "log_hashes": {
+          "connect-1.log": "007f0bf058e0feddfbf4135e92a44ce15fb6e526fc4d18852d445e232c10c542",
+          "emulator.log": "237fe592787fa71f095c6b3eb08fe46b84abbdc9851ca6c263b445f8a96a2f44",
+          "adb-server.log": "38ff558ae9d775bddc40a251ed127c84b8d294e358372ca186a812d0f8a775f9",
+          "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outer_receipt": {
+        "status": "failed",
+        "namespace": "started",
+        "source_sha256": "f9f33f63bca43194841177180dff97ca18d9e0c6f2769bc5ad454dec014cf18f",
+        "exit": 1,
+        "adopted_cleanup_error": null,
+        "wall_seconds_lower_bound": 3.0051077590032946
+      },
+      "inner_sha256": "c4599482d6fb3087ba1b412f67e749c7681c09bd1845680060a6a438fc54a68c",
+      "outer_sha256": "feb5847da6752ad5533421081d226bf6aab8ee33a4b997e40bbf57b074cb7ce6",
+      "logs": {
+        "connect-1.log": {
+          "sha256": "007f0bf058e0feddfbf4135e92a44ce15fb6e526fc4d18852d445e232c10c542",
+          "bytes": 47,
+          "text": "* daemon not running; starting now at tcp:5039\n"
+        },
+        "emulator.log": {
+          "sha256": "237fe592787fa71f095c6b3eb08fe46b84abbdc9851ca6c263b445f8a96a2f44",
+          "bytes": 234,
+          "text": "INFO         | Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)\nINFO         | Graphics backend: gfxstream\nINFO         | Found systemPath /tmp/walkthu-android-cloud-runtime/sdk/system-images/android-35/default/x86_64/\n"
+        },
+        "adb-server.log": {
+          "sha256": "38ff558ae9d775bddc40a251ed127c84b8d294e358372ca186a812d0f8a775f9",
+          "bytes": 154,
+          "text": "10-16 16:38:14.588 263217 263217 F adb     : main.cpp:168 could not install *smartsocket* listener: listening on specified hostname currently unsupported\n"
+        },
+        "namespace.log": {
+          "sha256": "e35195e8779a2053a66d92f788815a0ad54b8dd08ac89503199afda3ecdc93a0",
+          "bytes": 173,
+          "text": "{\"receipt\": \"/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-adb-fixed/receipt.json\", \"status\": \"failed\", \"post_write_elapsed_lower_bound_seconds\": 1.9648075349978171}\n"
+        }
+      }
+    },
+    {
+      "id": "cloud35-listener-fixed",
+      "inner_receipt": {
+        "schema": "walkthu-android-cloud-runtime-boot-v1",
+        "status": "failed",
+        "source_sha256": "071fb020431084287320c6f608cf59fa02fd717dbcde73d47c42a561bb12efd2",
+        "run_id": "cloud35-listener-fixed",
+        "host_monotonic_start_ns": 139310281247533,
+        "commands": [
+          {
+            "label": "connect-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139310346086998,
+            "exit": 0,
+            "host_end_ns": 139310910460009
+          },
+          {
+            "label": "boot-property-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139310912897771,
+            "exit": 1,
+            "host_end_ns": 139311149465967
+          }
+        ],
+        "boot": "started",
+        "smoke": "not-executed",
+        "guest_pose_or_hardware_qualification": "unknown",
+        "budgets_seconds": {
+          "boot_cumulative": 600,
+          "boot_prior_actual": 7.2914334940142,
+          "boot_remaining": 592.7085665059858,
+          "smoke": 120,
+          "cleanup": 15
+        },
+        "network": "owned network namespace; loopback only; no external interface",
+        "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+        "memory_before": {
+          "current": 15240695808,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2841587712,
+            "file": 10345660416,
+            "kernel": 2052071424,
+            "shmem": 3305656320,
+            "inactive_file": 2322083840,
+            "slab_reclaimable": 2007964096
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "emulator_argv": [
+          "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+          "-avd",
+          "WalkthuCloud35",
+          "-accel",
+          "off",
+          "-gpu",
+          "software",
+          "-no-window",
+          "-no-audio",
+          "-no-snapshot",
+          "-no-boot-anim",
+          "-no-metrics",
+          "-cores",
+          "1",
+          "-memory",
+          "2048",
+          "-camera-back",
+          "emulated",
+          "-camera-front",
+          "none",
+          "-partition-size",
+          "512",
+          "-port",
+          "5554"
+        ],
+        "observed_elapsed_seconds_lower_bound": 3.902140033984324,
+        "memory_guard": {
+          "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+          "latest_current_bytes": 15242502144,
+          "latest_estimate_bytes": 8201003008,
+          "estimate_stop_bytes": 16106127360,
+          "cgroup_limit": "17179869184",
+          "oom_increase": false
+        },
+        "error": "RuntimeError: emulator exited: 1",
+        "cleanup": {
+          "error": null,
+          "leaders": [
+            {
+              "pid": 263240,
+              "role": "adb-server",
+              "exit": -15
+            },
+            {
+              "pid": 263241,
+              "role": "emulator",
+              "exit": 1
+            },
+            {
+              "pid": 263248,
+              "role": "connect-1",
+              "exit": 0
+            },
+            {
+              "pid": 263251,
+              "role": "boot-property-1",
+              "exit": 1
+            }
+          ]
+        },
+        "memory_after": {
+          "current": 15241596928,
+          "max": "17179869184",
+          "stat": {
+            "anon": 2842406912,
+            "file": 10345717760,
+            "kernel": 2052128768,
+            "shmem": 3305693184,
+            "inactive_file": 2322096128,
+            "slab_reclaimable": 2007989816
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "owned_allocated_bytes": 40960,
+        "log_hashes": {
+          "boot-property-1.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "connect-1.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "emulator.log": "97e849e3501eb49bda9f6abaca44a8a04f64fbbf8889d08031159d0786ec3c64",
+          "adb-server.log": "69e71ee528d9656df721168f32447534c9fb80a930b3ae4f8303b82508676642",
+          "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outer_receipt": {
+        "status": "failed",
+        "namespace": "started",
+        "source_sha256": "071fb020431084287320c6f608cf59fa02fd717dbcde73d47c42a561bb12efd2",
+        "exit": 1,
+        "adopted_cleanup_error": null,
+        "wall_seconds_lower_bound": 4.364172128000064
+      },
+      "inner_sha256": "9d5c3f927f9325ec22ec81a0da61588e3eca93a7460581ac34b3487daecd24cc",
+      "outer_sha256": "7cb3afaa2ff28ce41f7bd8c21263233cefb426513ea1aa926859ac636e43858c",
+      "logs": {
+        "boot-property-1.log": {
+          "sha256": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "bytes": 39,
+          "text": "adb: device '127.0.0.1:5555' not found\n"
+        },
+        "connect-1.log": {
+          "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "bytes": 58,
+          "text": "failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "emulator.log": {
+          "sha256": "97e849e3501eb49bda9f6abaca44a8a04f64fbbf8889d08031159d0786ec3c64",
+          "bytes": 1305,
+          "text": "INFO         | Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)\nINFO         | Graphics backend: gfxstream\nINFO         | Found systemPath /tmp/walkthu-android-cloud-runtime/sdk/system-images/android-35/default/x86_64/\nINFO         | Saving last run QEMU version for the AVD to 2\nINFO         | Changing default hw.initialOrientation to portrait\n\nWARNING      | Downloaded protobuf file is corrupt.\nINFO         | Increasing RAM size to 2560MB\nINFO         | Guest GLES Driver: Auto (ext controls)\nINFO         | emuglConfig_init: vulkan_mode_selected:lavapipe gles_mode_selected:swangle\nINFO         | Checking system compatibility:\nINFO         |   Checking: hasSufficientDiskSpace\nINFO         |      Ok: Disk space requirements to run avd: `WalkthuCloud35` are met\nINFO         |   Checking: hasSufficientHwGpu\nINFO         |      Ok: Hardware GPU compatibility checks are not required\nINFO         |   Checking: hasSufficientSystem\nINFO         |      Ok: System requirements to run avd: `WalkthuCloud35` are met\nWARNING      | File System is not ext4, disable QuickbootFileBacked feature\nFATAL        | Not enough space to create userdata partition. Available: 5875.04 MB at /tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-listener-fixed/avd/WalkthuCloud35.avd, need 7372.80 MB.\n"
+        },
+        "adb-server.log": {
+          "sha256": "69e71ee528d9656df721168f32447534c9fb80a930b3ae4f8303b82508676642",
+          "bytes": 517,
+          "text": "10-16 16:38:26.210 263240 263240 E adb     : auth.cpp:404 failed to inotify_add_watch on path '/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-listener-fixed/state/adbkey': No such file or directory\n10-16 16:38:26.211 263240 263240 E adb     : auth.cpp:160 load_keys: failed to stat '/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-listener-fixed/state/adbkey': No such file or directory\n10-16 16:38:26.229 263240 263250 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "namespace.log": {
+          "sha256": "7ad2e27df11bf2b101c0985f74405155b3b905819e5fdf5cc4a82ccdba088558",
+          "bytes": 178,
+          "text": "{\"receipt\": \"/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-listener-fixed/receipt.json\", \"status\": \"failed\", \"post_write_elapsed_lower_bound_seconds\": 3.9080348889983725}\n"
+        }
+      }
+    },
+    {
+      "id": "cloud35-sparse-avd",
+      "inner_receipt": {
+        "schema": "walkthu-android-cloud-runtime-boot-v1",
+        "status": "failed",
+        "source_sha256": "f71653e8b93ed8a0c1a59b5e302336111df16dbf64f97ffe0f9f1581cd3a6a9b",
+        "run_id": "cloud35-sparse-avd",
+        "host_monotonic_start_ns": 139401513916376,
+        "commands": [
+          {
+            "label": "connect-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139401716909458,
+            "exit": 0,
+            "host_end_ns": 139401969373589
+          },
+          {
+            "label": "boot-property-1",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139402006664769,
+            "exit": 1,
+            "host_end_ns": 139402256116361
+          },
+          {
+            "label": "connect-2",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139404353511752,
+            "exit": 0,
+            "host_end_ns": 139404935978175
+          },
+          {
+            "label": "boot-property-2",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139404957477819,
+            "exit": 1,
+            "host_end_ns": 139405232279815
+          },
+          {
+            "label": "connect-3",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139407296711759,
+            "exit": 0,
+            "host_end_ns": 139407753541190
+          },
+          {
+            "label": "boot-property-3",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139407830588995,
+            "exit": 1,
+            "host_end_ns": 139409472770303
+          },
+          {
+            "label": "connect-4",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139411702194567,
+            "exit": 0,
+            "host_end_ns": 139412124254553
+          },
+          {
+            "label": "boot-property-4",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139412166087228,
+            "exit": 1,
+            "host_end_ns": 139412743116174
+          },
+          {
+            "label": "connect-5",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139414952650151,
+            "exit": 0,
+            "host_end_ns": 139425243018239
+          },
+          {
+            "label": "boot-property-5",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139425257192932,
+            "exit": 1,
+            "host_end_ns": 139425510959373
+          },
+          {
+            "label": "connect-6",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139427613184113,
+            "exit": 0,
+            "host_end_ns": 139427991255876
+          },
+          {
+            "label": "boot-property-6",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139428023281955,
+            "exit": 1,
+            "host_end_ns": 139428389896313
+          },
+          {
+            "label": "connect-7",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139430584288825,
+            "exit": 0,
+            "host_end_ns": 139431014664579
+          },
+          {
+            "label": "boot-property-7",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139431038998857,
+            "exit": 1,
+            "host_end_ns": 139431339444900
+          },
+          {
+            "label": "connect-8",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139433449236721,
+            "exit": 0,
+            "host_end_ns": 139434665562451
+          },
+          {
+            "label": "boot-property-8",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139434675162683,
+            "exit": 1,
+            "host_end_ns": 139434979154571
+          },
+          {
+            "label": "connect-9",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139437255051270,
+            "exit": 0,
+            "host_end_ns": 139438028298869
+          },
+          {
+            "label": "boot-property-9",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139438097431146,
+            "exit": 1,
+            "host_end_ns": 139438712267621
+          },
+          {
+            "label": "connect-10",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139440790161173,
+            "exit": 0,
+            "host_end_ns": 139575033151384
+          },
+          {
+            "label": "boot-property-10",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139575066107043,
+            "exit": 1,
+            "host_end_ns": 139575376446361
+          },
+          {
+            "label": "connect-11",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139578113590236,
+            "exit": 0,
+            "host_end_ns": 139712019041657
+          },
+          {
+            "label": "boot-property-11",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139712039571387,
+            "exit": 1,
+            "host_end_ns": 139712347417356
+          },
+          {
+            "label": "connect-12",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139714530376273,
+            "exit": 0,
+            "host_end_ns": 139849439743386
+          },
+          {
+            "label": "boot-property-12",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139849496631843,
+            "exit": 1,
+            "host_end_ns": 139849864834039
+          },
+          {
+            "label": "connect-13",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "complete",
+            "host_start_ns": 139852023285069,
+            "exit": 0,
+            "host_end_ns": 139986309855913
+          },
+          {
+            "label": "boot-property-13",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "-s",
+              "127.0.0.1:5555",
+              "shell",
+              "getprop",
+              "sys.boot_completed"
+            ],
+            "state": "complete",
+            "host_start_ns": 139986347181182,
+            "exit": 1,
+            "host_end_ns": 139986635287766
+          },
+          {
+            "label": "connect-14",
+            "argv": [
+              "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+              "-P",
+              "5039",
+              "connect",
+              "127.0.0.1:5555"
+            ],
+            "state": "started",
+            "host_start_ns": 139988659276407
+          }
+        ],
+        "boot": "started",
+        "smoke": "not-executed",
+        "guest_pose_or_hardware_qualification": "unknown",
+        "budgets_seconds": {
+          "boot_cumulative": 600,
+          "boot_prior_actual": 11.73875962002785,
+          "boot_remaining": 588.2612403799722,
+          "smoke": 120,
+          "cleanup": 15
+        },
+        "network": "owned network namespace; loopback only; no external interface",
+        "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+        "memory_before": {
+          "current": 15524143104,
+          "max": "17179869184",
+          "stat": {
+            "anon": 3043647488,
+            "file": 10415673344,
+            "kernel": 2063167488,
+            "shmem": 3305717760,
+            "inactive_file": 2304016384,
+            "slab_reclaimable": 2018468296
+          },
+          "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "avd_mount": {
+          "argv_scope": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-sparse-avd/avd",
+          "exit": 0,
+          "output": "",
+          "logical_capacity_bytes": 8589934592,
+          "allocated_monitor_cap_bytes": 1073741824,
+          "note": "Namespace-private tmpfs; 6 GiB sparse userdata logical size is not allocated RAM."
+        },
+        "emulator_argv": [
+          "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+          "-avd",
+          "WalkthuCloud35",
+          "-accel",
+          "off",
+          "-gpu",
+          "software",
+          "-no-window",
+          "-no-audio",
+          "-no-snapshot",
+          "-no-boot-anim",
+          "-no-metrics",
+          "-cores",
+          "1",
+          "-memory",
+          "2560",
+          "-camera-back",
+          "emulated",
+          "-camera-front",
+          "none",
+          "-partition-size",
+          "6144",
+          "-port",
+          "5554"
+        ],
+        "observed_elapsed_seconds_lower_bound": 589.8866686020046,
+        "memory_guard": {
+          "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+          "latest_current_bytes": 17063133184,
+          "latest_estimate_bytes": 12126277632,
+          "estimate_stop_bytes": 16106127360,
+          "cgroup_limit": "17179869184",
+          "oom_increase": false
+        },
+        "error": "TimeoutError: Current phase deadline reached",
+        "cleanup": {
+          "error": null,
+          "leaders": [
+            {
+              "pid": 263484,
+              "role": "adb-server",
+              "exit": -15
+            },
+            {
+              "pid": 263485,
+              "role": "emulator",
+              "exit": -9
+            },
+            {
+              "pid": 263486,
+              "role": "connect-1",
+              "exit": 0
+            },
+            {
+              "pid": 263495,
+              "role": "boot-property-1",
+              "exit": 1
+            },
+            {
+              "pid": 263511,
+              "role": "connect-2",
+              "exit": 0
+            },
+            {
+              "pid": 263513,
+              "role": "boot-property-2",
+              "exit": 1
+            },
+            {
+              "pid": 263517,
+              "role": "connect-3",
+              "exit": 0
+            },
+            {
+              "pid": 263527,
+              "role": "boot-property-3",
+              "exit": 1
+            },
+            {
+              "pid": 263538,
+              "role": "connect-4",
+              "exit": 0
+            },
+            {
+              "pid": 263547,
+              "role": "boot-property-4",
+              "exit": 1
+            },
+            {
+              "pid": 263577,
+              "role": "connect-5",
+              "exit": 0
+            },
+            {
+              "pid": 263660,
+              "role": "boot-property-5",
+              "exit": 1
+            },
+            {
+              "pid": 263662,
+              "role": "connect-6",
+              "exit": 0
+            },
+            {
+              "pid": 263664,
+              "role": "boot-property-6",
+              "exit": 1
+            },
+            {
+              "pid": 263680,
+              "role": "connect-7",
+              "exit": 0
+            },
+            {
+              "pid": 263708,
+              "role": "boot-property-7",
+              "exit": 1
+            },
+            {
+              "pid": 263716,
+              "role": "connect-8",
+              "exit": 0
+            },
+            {
+              "pid": 263718,
+              "role": "boot-property-8",
+              "exit": 1
+            },
+            {
+              "pid": 263722,
+              "role": "connect-9",
+              "exit": 0
+            },
+            {
+              "pid": 263725,
+              "role": "boot-property-9",
+              "exit": 1
+            },
+            {
+              "pid": 263728,
+              "role": "connect-10",
+              "exit": 0
+            },
+            {
+              "pid": 264001,
+              "role": "boot-property-10",
+              "exit": 1
+            },
+            {
+              "pid": 264017,
+              "role": "connect-11",
+              "exit": 0
+            },
+            {
+              "pid": 264619,
+              "role": "boot-property-11",
+              "exit": 1
+            },
+            {
+              "pid": 264620,
+              "role": "connect-12",
+              "exit": 0
+            },
+            {
+              "pid": 264752,
+              "role": "boot-property-12",
+              "exit": 1
+            },
+            {
+              "pid": 264753,
+              "role": "connect-13",
+              "exit": 0
+            },
+            {
+              "pid": 265304,
+              "role": "boot-property-13",
+              "exit": 1
+            },
+            {
+              "pid": 265314,
+              "role": "connect-14",
+              "exit": -15
+            }
+          ]
+        },
+        "memory_after": {
+          "current": 15314247680,
+          "max": "17179869184",
+          "stat": {
+            "anon": 4878536704,
+            "file": 8737357824,
+            "kernel": 1671651328,
+            "shmem": 3826765824,
+            "inactive_file": 713420800,
+            "slab_reclaimable": 1604497008
+          },
+          "events": "low 0\nhigh 0\nmax 11317\noom 0\noom_kill 0\noom_group_kill 0\n"
+        },
+        "owned_allocated_bytes": 509931520,
+        "log_hashes": {
+          "connect-14.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "boot-property-13.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-13.log": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "boot-property-12.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-12.log": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "boot-property-11.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-11.log": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "boot-property-10.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-10.log": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "boot-property-9.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-9.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "boot-property-8.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-8.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "boot-property-7.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-7.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "boot-property-6.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-6.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "boot-property-5.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "connect-5.log": "7e1b8a2e9d6aeb43475a3b952368ba07364ddd5fda421b6b5c90116665e84b22",
+          "boot-property-4.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "connect-4.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "boot-property-3.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "connect-3.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "boot-property-2.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "connect-2.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "boot-property-1.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "connect-1.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "emulator.log": "6e3f65af41490fd732a71218de76634197f724cb167e031d049ccc36b9dcbade",
+          "adb-server.log": "7361b3bb1f999df3c04a7cc44d1f849e0e00d21fc4be2481a1333ab117cb39d7",
+          "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outer_receipt": {
+        "status": "failed",
+        "namespace": "started",
+        "source_sha256": "f71653e8b93ed8a0c1a59b5e302336111df16dbf64f97ffe0f9f1581cd3a6a9b",
+        "exit": 1,
+        "adopted_cleanup_error": null,
+        "wall_seconds_lower_bound": 590.4039358920127
+      },
+      "inner_sha256": "ec1958b4886082bb795773ee44045cc74c94a3cc0fe946f225d5a8894254683c",
+      "outer_sha256": "c2cd2a2f552ab3db1fc617717915c4a66143e6969a18117e4b7d75fb509fe61c",
+      "logs": {
+        "connect-14.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "text": ""
+        },
+        "boot-property-13.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-13.log": {
+          "sha256": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "bytes": 60,
+          "text": "failed to connect to '127.0.0.1:5555': Connection timed out\n"
+        },
+        "boot-property-12.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-12.log": {
+          "sha256": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "bytes": 60,
+          "text": "failed to connect to '127.0.0.1:5555': Connection timed out\n"
+        },
+        "boot-property-11.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-11.log": {
+          "sha256": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "bytes": 60,
+          "text": "failed to connect to '127.0.0.1:5555': Connection timed out\n"
+        },
+        "boot-property-10.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-10.log": {
+          "sha256": "56c71e0a251c1530b4c6c0a8733f4e48717e78d27f5ed39fe83caa94670ccdab",
+          "bytes": 60,
+          "text": "failed to connect to '127.0.0.1:5555': Connection timed out\n"
+        },
+        "boot-property-9.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-9.log": {
+          "sha256": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "bytes": 36,
+          "text": "already connected to 127.0.0.1:5555\n"
+        },
+        "boot-property-8.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-8.log": {
+          "sha256": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "bytes": 36,
+          "text": "already connected to 127.0.0.1:5555\n"
+        },
+        "boot-property-7.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-7.log": {
+          "sha256": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "bytes": 36,
+          "text": "already connected to 127.0.0.1:5555\n"
+        },
+        "boot-property-6.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-6.log": {
+          "sha256": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+          "bytes": 36,
+          "text": "already connected to 127.0.0.1:5555\n"
+        },
+        "boot-property-5.log": {
+          "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+          "bytes": 20,
+          "text": "adb: device offline\n"
+        },
+        "connect-5.log": {
+          "sha256": "7e1b8a2e9d6aeb43475a3b952368ba07364ddd5fda421b6b5c90116665e84b22",
+          "bytes": 36,
+          "text": "failed to connect to 127.0.0.1:5555\n"
+        },
+        "boot-property-4.log": {
+          "sha256": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "bytes": 39,
+          "text": "adb: device '127.0.0.1:5555' not found\n"
+        },
+        "connect-4.log": {
+          "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "bytes": 58,
+          "text": "failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "boot-property-3.log": {
+          "sha256": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "bytes": 39,
+          "text": "adb: device '127.0.0.1:5555' not found\n"
+        },
+        "connect-3.log": {
+          "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "bytes": 58,
+          "text": "failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "boot-property-2.log": {
+          "sha256": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "bytes": 39,
+          "text": "adb: device '127.0.0.1:5555' not found\n"
+        },
+        "connect-2.log": {
+          "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "bytes": 58,
+          "text": "failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "boot-property-1.log": {
+          "sha256": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+          "bytes": 39,
+          "text": "adb: device '127.0.0.1:5555' not found\n"
+        },
+        "connect-1.log": {
+          "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+          "bytes": 58,
+          "text": "failed to connect to '127.0.0.1:5555': Connection refused\n"
+        },
+        "emulator.log": {
+          "sha256": "6e3f65af41490fd732a71218de76634197f724cb167e031d049ccc36b9dcbade",
+          "bytes": 9192,
+          "text": "INFO         | Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)\nINFO         | Graphics backend: gfxstream\nINFO         | Found systemPath /tmp/walkthu-android-cloud-runtime/sdk/system-images/android-35/default/x86_64/\nINFO         | Saving last run QEMU version for the AVD to 2\nINFO         | Changing default hw.initialOrientation to portrait\n\nWARNING      | Downloaded protobuf file is corrupt.\nINFO         | Guest GLES Driver: Auto (ext controls)\nINFO         | emuglConfig_init: vulkan_mode_selected:lavapipe gles_mode_selected:swangle\nINFO         | Checking system compatibility:\nINFO         |   Checking: hasSufficientDiskSpace\nINFO         |      Ok: Disk space requirements to run avd: `WalkthuCloud35` are met\nINFO         |   Checking: hasSufficientHwGpu\nINFO         |      Ok: Hardware GPU compatibility checks are not required\nINFO         |   Checking: hasSufficientSystem\nINFO         |      Ok: System requirements to run avd: `WalkthuCloud35` are met\nWARNING      | File System is not ext4, disable QuickbootFileBacked feature\nWARNING      | x86_64 emulation may not work without hardware acceleration!\nINFO         | Storing crashdata in: /tmp/android-agent/emu-crash-37.2.12.db, detection is enabled for process: 263485\nINFO         | Initializing gfxstream backend\nINFO         | startOpenglesRendererImpl: gpu info\nINFO         | \nINFO         | initIcdPaths: ICD set to 'lavapipe', using Lavapipe ICD\nINFO         | Setting ICD filenames for the loader = /tmp/walkthu-android-cloud-runtime/sdk/emulator/lib64/vulkan/lvp_icd.json\nINFO         | SharedLibrary::open for [/tmp/walkthu-android-cloud-runtime/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]\nINFO         | SharedLibrary::open for [/tmp/walkthu-android-cloud-runtime/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]\nINFO         | SharedLibrary::open for [/tmp/walkthu-android-cloud-runtime/sdk/emulator/lib64/vulkan/libvulkan.so]\nINFO         | Added library: /tmp/walkthu-android-cloud-runtime/sdk/emulator/lib64/vulkan/libvulkan.so\nINFO         | Selecting Vulkan device: llvmpipe (LLVM 21.0.0, 256 bits), Version: 1.4.318\nINFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation\nINFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion\nINFO         | SharedLibrary::open for [libX11]\nWARNING      | Could not open libX11.so, try libX11.so.6\nINFO         | SharedLibrary::open for [libX11.so.6]\nINFO         | SharedLibrary::open for [libX11-xcb]\nWARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1\nINFO         | SharedLibrary::open for [libX11-xcb.so.1]\nINFO         | Initializing VkEmulation features:\nINFO         |     glInteropSupported: false\nINFO         |     useDeferredCommands: true\nINFO         |     createResourceWithRequirements: true\nINFO         |     useVulkanComposition: false\nINFO         |     useVulkanNativeSwapchain: false\nINFO         |     enable guestRenderDoc: false\nINFO         |     ASTC LDR emulation mode: Gpu\nINFO         |     enable ETC2 emulation: true\nINFO         |     enable Ycbcr emulation: false\nINFO         |     guestVulkanOnly: false\nINFO         |     useDedicatedAllocations: false\nINFO         |     guestVulkanMaxApiVersion: 1.3.0\nINFO         |     enableProtectedMemoryEmulation: false\nINFO         | Graphics Adapter Vendor Google (Google Inc.)\nINFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)\nINFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)\nINFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 \nINFO         | Graphics Device Extensions N/A\nINFO         | Disabling sparse binding feature support\nERROR        | Setting read-only feature 'GLAsyncSwap' to '0'\nINFO         | Feature 'GLAsyncSwap' (50) is overridden to 'disabled'\nINFO         | Sending adb public key [REDACTED synthetic guest public key]\nINFO         | Userspace boot properties:\nINFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0\nINFO         |   androidboot.dalvik.vm.heapsize=576m\nINFO         |   androidboot.debug.hwui.renderer=skiagl\nINFO         |   androidboot.debug.sf.nobootanimation=1\nINFO         |   androidboot.hardware=ranchu\nINFO         |   androidboot.hardware.gltransport=pipe\nINFO         |   androidboot.hardware.vulkan=ranchu\nINFO         |   androidboot.logcat=*:V\nINFO         |   androidboot.opengles.version=196608\nINFO         |   androidboot.qemu=1\nINFO         |   androidboot.qemu.adb.pubkey=QAAAAAvzMu9dP8qewKMk0ofw7PKCjsw8cEWmUxGTAXwtE68EyZN2ICsF1F/BwzU42N3FzK/TTRHBHTOjMnffcXbzrvNLrimfUNTQEnwjftU5uo6aXm0KL1Pni4jiAzfOPL5ejr28lxaM5NYDEY8p9iyrskr6h7ihQiFKJ6knVvfnMACIEVdH/mJ1KRMAeTuG1GkxJ1Ino5twSePd4wjFDWcoRarW3KQxaRFPdNZ6F0l8e+LY9fOdfXaICT2HU7/oq3SHmXouTognZFEOguFmOrT99eKz63L8AsXdpVkiWK0ea6HmgVRHYrGsvf7WwfFfTr5kuhTfmheBUtIMvPnuT8W2GhDylPHE/OVGlzQ4Iqkyt38EofkbyI/jC3cirp9I0giSA3hUtI69jJMlbXsJzXqJV50JNzeuyiT/SrcO5htD4ibU7LWiS5PNG30sptipn6pge2kko6S6AKGMtbFrxIsZj0KDbT5z+qLkWsaVC/rOXymLUotcgxqVwMvDgCGK3drmY8fvlKlZXOAiM1UdJDTZznPcTvTSRXcr4fPRqNbPHMxIgq40wumj0IKyqiWOyJVfHTtp3esOpwVT93mVY5+FTSUrBhijz/QV+TxWQsRDTwfU2AtR0EElTueQ1hDaccOBvfO3oNyQ5jTURMk0cYIsb1EiYQzHb2D1edkDRNBw+6CRBf8ERwEAAQA= @unknown\nINFO         |   androidboot.qemu.avd_name=WalkthuCloud35\nINFO         |   androidboot.qemu.camera_hq_edge_processing=0\nINFO         |   androidboot.qemu.camera_protocol_ver=1\nINFO         |   androidboot.qemu.cpuvulkan.version=4206592\nINFO         |   androidboot.qemu.gltransport.drawFlushInterval=800\nINFO         |   androidboot.qemu.gltransport.name=pipe\nINFO         |   androidboot.qemu.hwcodec.avcdec=2\nINFO         |   androidboot.qemu.hwcodec.hevcdec=2\nINFO         |   androidboot.qemu.hwcodec.vpxdec=2\nINFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647\nINFO         |   androidboot.qemu.skin=480x800\nINFO         |   androidboot.qemu.virtiowifi=1\nINFO         |   androidboot.qemu.vsync=60\nINFO         |   androidboot.serialno=EMULATOR37X2X12X0\nINFO         |   androidboot.vbmeta.digest=602b0c809848f3be570a96601071931225108ec3b3739d99a1dc41db38efe83c\nINFO         |   androidboot.vbmeta.hash_alg=sha256\nINFO         |   androidboot.vbmeta.size=6720\nINFO         |   androidboot.veritymode=enforcing\nTCG doesn't support requested feature: CPUID.01H:ECX.avx [bit 28]\nTCG doesn't support requested feature: CPUID.01H:ECX.f16c [bit 29]\nWARNING: cannnot unmap ptr 0x7f24b8a01000 as it is in the protected range from 0x7f2418a00000 to 0x7f24b8c00000\nINFO         | Activated packet streamer for bluetooth emulation\nINFO         | Monitoring duration of emulator setup.\nINFO         | Successfully initialized netsim WiFi\nINFO         | Setting display: 0 configuration to: 480x800, dpi: 160x160 \nINFO         | setDisplayActiveConfig: id:0, 480x800\nINFO         | emulatorSetupEnvironment: Environment scene is not required\nqemu-system-x86_64-headless: Unable to connect character device modem: address resolution failed for ::1:42091: Name or service not known\nWARNING      | Failed to process .ini file /tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-sparse-avd/state/emu-update-last-check.ini for reading.\nWARNING      | UpdateCheck: Failure: Error\nWARNING      | UpdateCheck: failed to get the latest version, skipping check (current version '37.2.12-16428233')\nINFO         | Wait for emulator (pid 263485) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)\n\nUSER_INFO    | Snapshots have been disabled by the user, save request is ignored.\nINFO         | Saving snapshot 'default_boot' took 8 ms\nWARNING      | Netsim Wifi ipv6:%5B::1%5D:33165 is gone due to CANCELLED\nINFO         | ipv6:%5B::1%5D:33165: Got goaway [2] err=UNAVAILABLE:GOAWAY received; Error code: 2; Debug Text: Cancelling all calls {http2_error:2}\n",
+          "text_redaction": "SDK-printed synthetic guest public key removed; sha256/bytes describe original external log, not redacted text"
+        },
+        "adb-server.log": {
+          "sha256": "7361b3bb1f999df3c04a7cc44d1f849e0e00d21fc4be2481a1333ab117cb39d7",
+          "bytes": 1350,
+          "text": "10-16 16:39:57.217 263484 263484 E adb     : auth.cpp:404 failed to inotify_add_watch on path '/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-sparse-avd/state/adbkey': No such file or directory\n10-16 16:39:57.217 263484 263484 E adb     : auth.cpp:160 load_keys: failed to stat '/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-sparse-avd/state/adbkey': No such file or directory\n10-16 16:39:57.260 263484 263494 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection refused\n10-16 16:40:00.218 263484 263512 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection refused\n10-16 16:40:03.106 263484 263519 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection refused\n10-16 16:40:07.442 263484 263543 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection refused\n10-16 16:42:50.232 263484 263729 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection timed out\n10-16 16:45:07.310 263484 264020 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection timed out\n10-16 16:47:24.626 263484 264621 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection timed out\n10-16 16:49:41.739 263484 264754 W adb     : network.cpp:149 failed to connect to '127.0.0.1:5555': Connection timed out\n"
+        },
+        "namespace.log": {
+          "sha256": "2851298bbedc251a56834b348edc6e85cfaf6b3442cc864a3916434331a94b8f",
+          "bytes": 173,
+          "text": "{\"receipt\": \"/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-sparse-avd/receipt.json\", \"status\": \"failed\", \"post_write_elapsed_lower_bound_seconds\": 589.8902561760042}\n"
+        }
+      }
+    }
+  ],
+  "mount_probe": {
+    "argv": [
+      "unshare",
+      "--user",
+      "--map-root-user",
+      "--net",
+      "--mount",
+      "--",
+      "sh",
+      "-c",
+      "mount -t tmpfs -o size=8G,mode=0700 walkthu-avd-test \"$1\" && df -B1 \"$1\"",
+      "sh",
+      "/tmp/walkthu-android-cloud-runtime/avd-mount-probe"
+    ],
+    "exit": 0,
+    "output": "Filesystem        1B-blocks  Used  Available Use% Mounted on\nwalkthu-avd-test 8589934592     0 8589934592   0% /tmp/walkthu-android-cloud-runtime/avd-mount-probe\n",
+    "wall_seconds": 0.0831539980135858,
+    "namespace_mount_only": true,
+    "guest_started": false
+  },
+  "official_source_diagnosis": [
+    {
+      "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/android-emu/android/avd/info.cpp?format=TEXT",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/android-emu/android/avd/hw-config.cpp?format=TEXT",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp?format=TEXT",
+      "bytes": 187376,
+      "sha256": "9469dc908eb4d1b1866b94bdc87f7816a65dc18070986af4728cc3beb5131cb9",
+      "path": "/workspace/scratch/android-cloud-runtime/source-diagnosis/android-qemu2-glue_main.cpp"
+    }
+  ],
+  "resource_minimum_actual": "API35 forces at least6GiB logical userdata on first setup and2560MiB RAM; original2GiB/512MiB request was not honored.",
+  "final_running_method_sha256": "f71653e8b93ed8a0c1a59b5e302336111df16dbf64f97ffe0f9f1581cd3a6a9b",
+  "current_runner_sha256": "f71653e8b93ed8a0c1a59b5e302336111df16dbf64f97ffe0f9f1581cd3a6a9b",
+  "phase_budget_seconds": {
+    "boot_cumulative": 600,
+    "smoke": 120,
+    "cleanup": 15,
+    "publication": 5
+  },
+  "sum_outer_elapsed_lower_bound_seconds": 602.0595415140269,
+  "mount_probe_seconds": 0.0831539980135858,
+  "deadline_accounting": "Prior11.738759620 includes all3failedouterattempts+mountprobe; lastbootphase stops at600-prior. Final outer cost includes cleanup/publication, so summedouter602.142696 does not represent completed boot or an extended600s phase.",
+  "software_renderer": "Actual log: llvmpipe LLVM21.0.0/Lavapipe software,480x800 display initialized",
+  "boot_property_verified": false,
+  "actual_guest_boot_state": "unknown; TCP adb handshake timeouts and device offline do not prove kernel/userspace failed to boot",
+  "guest_api_abi_webview": "not measured; smoke not executed",
+  "apk_install_or_app_start": "not executed; arm64 APK not assumed compatible",
+  "auth_diagnosis": {
+    "observed": "Initial missing run-local key warnings; keys generated later (existence-only observation); no unauthorized/auth-dialog response.",
+    "cause": "unknown; auth is not established as blocker.",
+    "future_source_option": "Pinned primary main.cpp line1944 forwards -skip-adb-auth; selected binary acceptance/behavior not tested.",
+    "key_handling": "Private/run-local key files never read. SDK prints its synthetic guest public key in emulator stdout; that line is redacted from published text, while original external log hash retained."
+  },
+  "native_clock_qualification": "unknown; host monotonic records and raw tool logs only",
+  "allocated_writable_bytes_before_namespace_exit": 509931520,
+  "logical_avd_capacity_bytes": 8589934592,
+  "allocated_monitor_cap_bytes": 1073741824,
+  "memory_pressure": {
+    "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "events_after": "low 0\nhigh 0\nmax 11317\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "note": "max increased0to11317: real reclaim/limit pressure despiteOOM0; parent native and full checks shared cgroup. Not exclusive runtime RSS/throughput evidence."
+  },
+  "post_namespace_memory": {
+    "current_bytes": 14829146112,
+    "stat": {
+      "anon": 4908916736,
+      "shmem": 3319427072,
+      "kernel": 1672781824,
+      "file": 8237465600,
+      "slab_reclaimable": 1606618808
+    },
+    "events": "low 0\nhigh 0\nmax 11317\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "cleanup": {
+    "all_four_inner_and_outer_errors_null": true,
+    "final_targeted_ps": "No actual owned emulator/adb/QEMU/run process; only inspection shell/rg matched.",
+    "private_avd_mount": "Namespace exited; ephemeral AVD state vanished. RootSDK/image and outer logs retained.",
+    "sdk_aux_side_effect": "SDK also reported /tmp/android-agent crashdata location, outside the owned mutable-directory accounting. No network egress available; no customer data. Not deleted."
+  },
+  "scope_limits": [
+    "TCG starts on this host withoutKVM; completed Android boot not established.",
+    "Deadline failure is not universal software-emulation impossibility.",
+    "No Worker/WASM, camera, app, physical sensors, position/floor/heading or accuracy qualified.",
+    "Pure config test expectations updated to actual image minimums after this terminal run, not rerun; prior tests remain historical at their recorded source hashes."
+  ],
+  "next_bounded_task": "A separately declared isolated diagnosis with -show-kernel and source-supported -skip-adb-auth, explicit package/tool acceptance and no customer/account data; prefer native assembly and full verification released to reduce measured reclaim contention. Keep original failed600s chain unchanged; no automatic retry or extended deadline."
+}

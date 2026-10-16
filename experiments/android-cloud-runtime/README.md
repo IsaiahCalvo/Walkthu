@@ -1,10 +1,11 @@
 # Cloud Android software-runtime probe
 
-`run.py` is ready for an explicitly scheduled boot; **it has not booted an emulator**.
+`run.py` has executed an actual bounded TCG attempt; Android boot remains UNKNOWN.
+See `docs/research/android-cloud-runtime-boot.md` for retained failures/results.
 The selected official tools/image were previously extracted and verified. This
 runner leaves those read-only and creates only a fresh owned boot directory.
 
-After root releases CPU/memory, the exact no-APK command is:
+The historical initial no-APK command was (its directory now exists; do not rerun):
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 taskset -c 2 python experiments/android-cloud-runtime/run.py --run-id cloud35-first
@@ -19,13 +20,19 @@ to an online guest. It never changes global HOME, host adb, SDK configuration or
 kernel settings. Private adb runs on loopback port5039 in that namespace.
 
 Boot deadline600s includes preparation/polling. Smoke gets120s after boot, followed
-by15s owned cleanup and up to5s publication allowance. The task records actual
+by15s owned cleanup and up to5s publication allowance. Retained failed boot
+cost is supplied via `--prior-boot-seconds`; the600s boot allowance is cumulative.
+The first actual attempt chain exhausted it; another boot needs a new explicitly
+bounded task, never a silent reset. The task records actual
 host monotonic times; raw guest uptime is kept separate, without fabricated
-mapping to camera/sensor timestamps. Two GiB guest RAM, one guest core, software
+mapping to camera/sensor timestamps. Actual API35 minimum 2560MiB guest RAM, one guest core, software
 TCG, software GPU, no snapshots, no window/audio/metrics; emulated back camera
-only. Owned writable files are monitored against1GiB allocated with1GiB per-file
-OS limit; violations stop the probe. This is monitored rather than an atomic disk
-quota. The full cgroup safety stop is15GiB, not an exclusive-RSS measurement.
+only. Owned writable files are monitored against1GiB allocated with8GiB logical per-file
+OS limit; violations stop the probe. The namespace-private AVD tmpfs advertises
+8GiB capacity for the required6GiB sparse logical userdata. This is monitored rather than an atomic disk
+quota. The cgroup safety stop is15GiB for anon+shmem+kernel estimate, plus any new
+OOM event. Both total current and the estimate are retained, without an
+exclusive-RSS claim.
 The parent must admit based on actual headroom; no boot alongside the current
 four-core APK compilation is authorized.
 
