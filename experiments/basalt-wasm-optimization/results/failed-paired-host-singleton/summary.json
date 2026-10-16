@@ -1,0 +1,16 @@
+{
+  "state": "failed-host-session-admission",
+  "planned_commands": 2403,
+  "commands_executed": 0,
+  "planned_cameras": 201,
+  "cameras_executed": 0,
+  "negative_cases_executed": 0,
+  "whole_wall_s": 2.2849581940099597,
+  "failure": "reactor-session-already-active-or-starting",
+  "interpretation": "Comparator attempted two sessions in one host singleton; no numerical command reached either estimator",
+  "final_owned_group": [],
+  "inputs_unchanged": true,
+  "numerical_estimator_exercised": false,
+  "parity": false,
+  "physical_accuracy": null
+}

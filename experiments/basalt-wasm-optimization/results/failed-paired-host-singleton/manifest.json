@@ -1,0 +1,26 @@
+{
+  "comparison.json": {
+    "bytes": 1406,
+    "sha256": "7054a464776da00f2b236ba362941e49f92a66fadb44eb83737092db92b6c049"
+  },
+  "executed-comparator.mjs": {
+    "bytes": 13105,
+    "sha256": "81cbf972332cf963b6e998f0d333076bba65e04b3956a49de2e65611bc898496"
+  },
+  "executed-replay-plan.json": {
+    "bytes": 2868,
+    "sha256": "c11626d4c9a6b9f5c13d25824399249d2c3b04047758450764cfc4a87355f6ac"
+  },
+  "receipt.json": {
+    "bytes": 1538,
+    "sha256": "7c6517fb277ff013891259545fc192ef5c8fb211bf13c1cc74faf20dc7cb3705"
+  },
+  "stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "summary.json": {
+    "bytes": 552,
+    "sha256": "8aefb2b84e4e6f93623234470e018b00b2586af3df560fbbe56a7c7c358b7c62"
+  }
+}

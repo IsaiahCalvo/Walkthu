@@ -1,0 +1,64 @@
+{
+  "state": "failed",
+  "commands": 0,
+  "cameras": 0,
+  "emitted": 0,
+  "parity": false,
+  "firstDifference": null,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "liveLatencyQualified": false,
+  "manifestSha256": "c11626d4c9a6b9f5c13d25824399249d2c3b04047758450764cfc4a87355f6ac",
+  "inputEvidenceClass": "public-licensed",
+  "tapeSha256": "afdf6219a44239caf3cab7717f7ac0e7658d8b679a0cd5804a31269d1bdabc0a",
+  "tapeTerminalStatus": "completed-offline-source-comparison",
+  "tapeHostRetirementSha256": "6b70601651fa7206b8ffb62de18ba2c0912df4a72ade8f7b7cf3d30ebbddb5c1",
+  "error": "reactor-session-already-active-or-starting",
+  "disposal": [
+    "disposed"
+  ],
+  "wallMs": 2032.8465250000002,
+  "callTimes": [
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    }
+  ],
+  "pumpTimes": [
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    }
+  ],
+  "optimizerAttemptedPumpTimes": [
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    {
+      "calls": 0,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null
+    }
+  ],
+  "numericalEstimatorExercised": false
+}
