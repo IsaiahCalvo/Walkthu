@@ -1,0 +1,534 @@
+{
+  "checkedDateUtc": "2026-10-16",
+  "evidenceClass": "public-source-http-and-authored-original-method-execution",
+  "totalTransferredResponseBodyBytes": 2074236,
+  "responseBodyBudgetBytes": 5242880,
+  "note": "HTTP response bodies only; no native binaries, images, real traces, customer content, installs or device tests acquired. Failed HTTP error bodies not retained/read. No connectors or billed services used.",
+  "requests": [
+    {
+      "key": "mozilla-repo.json",
+      "url": "https://api.github.com/repos/MozillaReality/WebXRViewer",
+      "checkedUtc": "2026-10-16T08:30:52Z",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "key": "apple-mozilla-us.json",
+      "url": "https://itunes.apple.com/lookup?id=1295998056&country=us",
+      "checkedUtc": "2026-10-16T08:30:54Z",
+      "status": 200,
+      "finalUrl": "https://itunes.apple.com/lookup?id=1295998056&country=us",
+      "bytes": 8960,
+      "sha256": "c83b29f9fa55890bb90b5da933fa2bf4d15a445637a6371ee34153c37b8f9a7c"
+    },
+    {
+      "key": "github-ios-search.json",
+      "url": "https://api.github.com/search/repositories?q=WebXR+iOS&sort=updated&per_page=20",
+      "checkedUtc": "2026-10-16T08:30:56Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/search/repositories?q=WebXR+iOS&sort=updated&per_page=20",
+      "bytes": 115156,
+      "sha256": "dcb4f3b52ed45fc018c771aeecaa84632b5b18721f7fa2f665bb82bb4f533b4b"
+    },
+    {
+      "key": "apple-xr-us.json",
+      "url": "https://itunes.apple.com/search?term=WebXR&entity=software&country=us&limit=30",
+      "checkedUtc": "2026-10-16T08:30:58Z",
+      "status": 200,
+      "finalUrl": "https://itunes.apple.com/search?term=WebXR&entity=software&country=us&limit=30",
+      "bytes": 257035,
+      "sha256": "90d6eafa608277b95b427c33cf90426681c00a954850e5d85a00ea3687b9fffb"
+    },
+    {
+      "key": "mozilla-ios.json",
+      "url": "https://api.github.com/repos/mozilla-mobile/webxr-ios",
+      "checkedUtc": "2026-10-16T08:31:13Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/mozilla-mobile/webxr-ios",
+      "bytes": 6734,
+      "sha256": "4952a4bebed4f2bdbefdcb5615989ff738d344ea46e5662ba0a7c755d881a8a0"
+    },
+    {
+      "key": "mozilla-js.json",
+      "url": "https://api.github.com/repos/mozilla-mobile/webxr-ios-js",
+      "checkedUtc": "2026-10-16T08:31:14Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repositories/138810982",
+      "bytes": 6901,
+      "sha256": "f943391f851ff74f1dbb08ed85f31fdf35523da60c594a04a03aac193301f02d"
+    },
+    {
+      "key": "xr-browser.json",
+      "url": "https://api.github.com/repos/conix-center/XRBrowser",
+      "checkedUtc": "2026-10-16T08:31:15Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repositories/372028978",
+      "bytes": 17504,
+      "sha256": "658e22cdb03d59782a79980d47f0b498ba2e82496dfa34b67c998a814f557e40"
+    },
+    {
+      "key": "hello-repo.json",
+      "url": "https://api.github.com/repos/wem-technology/ios-webxr",
+      "checkedUtc": "2026-10-16T08:31:16Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/wem-technology/ios-webxr",
+      "bytes": 6613,
+      "sha256": "cb1c44ead780f485120833e6d4185d59143692d7333177997ebfdce52e7ba52a"
+    },
+    {
+      "key": "iq3-repo.json",
+      "url": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer",
+      "checkedUtc": "2026-10-16T08:31:16Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer",
+      "bytes": 5889,
+      "sha256": "f6e24e5443066592a18fd47a70b7dc8bc9d535ddb20650852ac16a63a7b2c902"
+    },
+    {
+      "key": "hello-tree.json",
+      "url": "https://api.github.com/repos/wem-technology/ios-webxr/git/trees/main?recursive=1",
+      "checkedUtc": "2026-10-16T08:31:28Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/wem-technology/ios-webxr/git/trees/main?recursive=1",
+      "bytes": 8097,
+      "sha256": "b30d9f12ed4f37addd885e9c3b7c80ae3e481cf19acc3cd5bea61bee20802ca8"
+    },
+    {
+      "key": "iq3-tree.json",
+      "url": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer/git/trees/main?recursive=1",
+      "checkedUtc": "2026-10-16T08:31:30Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer/git/trees/main?recursive=1",
+      "bytes": 100632,
+      "sha256": "c540ab003b5014d061cf96b8185c40da60f0436b90790ffd2756f96d9f9c7739"
+    },
+    {
+      "key": "mozilla-js-tree.json",
+      "url": "https://api.github.com/repos/MozillaReality/webxr-ios-js/git/trees/master?recursive=1",
+      "checkedUtc": "2026-10-16T08:31:30Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/MozillaReality/webxr-ios-js/git/trees/master?recursive=1",
+      "bytes": 106238,
+      "sha256": "2cb48d442a7e038f72729652a3b6283e5a993339d2fc598c5aa01069098ceabd"
+    },
+    {
+      "key": "xr-tree.json",
+      "url": "https://api.github.com/repos/arenaxr/XRBrowser/git/trees/main-XRBrowser?recursive=1",
+      "checkedUtc": "2026-10-16T08:31:31Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/arenaxr/XRBrowser/git/trees/main-XRBrowser?recursive=1",
+      "bytes": 495198,
+      "sha256": "b233eddfcfa25f5aa87149d5c33e0dc300f018c34cd8d9cb75dded50ceba15fc"
+    },
+    {
+      "key": "hello-readme.md",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/README.md",
+      "checkedUtc": "2026-10-16T08:31:40Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/README.md",
+      "bytes": 3943,
+      "sha256": "24438904302d00c56c5adc5cc16b2efd1bfef1009c1866e8cdceeaa5390cdb6e"
+    },
+    {
+      "key": "hello-license",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/LICENSE",
+      "checkedUtc": "2026-10-16T08:31:41Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "key": "hello-notice",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/NOTICE",
+      "checkedUtc": "2026-10-16T08:31:41Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/NOTICE",
+      "bytes": 445,
+      "sha256": "37255d734fd1dd72cd6c9ce5b077ebcc43c96b790ffe32c8807e4093b4d55863"
+    },
+    {
+      "key": "hello-coordinator.swift",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/ARWebCoordinator.swift",
+      "checkedUtc": "2026-10-16T08:31:42Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/ARWebCoordinator.swift",
+      "bytes": 8703,
+      "sha256": "1514aa2c789913da19508f3d4aae04b1d81260bb70fc6bf21373514176feac22"
+    },
+    {
+      "key": "hello-webview.swift",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/ARWebView.swift",
+      "checkedUtc": "2026-10-16T08:31:42Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/ARWebView.swift",
+      "bytes": 7226,
+      "sha256": "b5bf9748bc2bf1e01e3c7ac4898433c164cb82c773d5bc3ace1a494c7b20946a"
+    },
+    {
+      "key": "hello-polyfill.js",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/Resources/webxr-polyfill.js",
+      "checkedUtc": "2026-10-16T08:31:42Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/WebXRKit/Sources/WebXRKit/Resources/webxr-polyfill.js",
+      "bytes": 231148,
+      "sha256": "ef84b13b8c8245732668a89d0cff5014874b9a9baba1afcfc6eef243afde50c4"
+    },
+    {
+      "key": "hello-content.swift",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Sources/WebXRApp/ContentView.swift",
+      "checkedUtc": "2026-10-16T08:31:43Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Sources/WebXRApp/ContentView.swift",
+      "bytes": 8035,
+      "sha256": "4cd60ea0dcb37861c3615b2893b10677a6af0372108b68546fca7dcabf32814c"
+    },
+    {
+      "key": "hello-info.plist",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Info.plist",
+      "checkedUtc": "2026-10-16T08:31:43Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Info.plist",
+      "bytes": 1733,
+      "sha256": "f9673fb5c09156e3c6b39e1bf3f7eda57c3482f3e970417f8596ad491d1c424b"
+    },
+    {
+      "key": "iq3-readme.md",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/README.md",
+      "checkedUtc": "2026-10-16T08:31:44Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/README.md",
+      "bytes": 217,
+      "sha256": "e7bcf355eb82be6f93c2848fc20bf71577c0cefc5b698c55d10984ae812a7d17"
+    },
+    {
+      "key": "iq3-webxr.js",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/webxr.js",
+      "checkedUtc": "2026-10-16T08:31:44Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/webxr.js",
+      "bytes": 194864,
+      "sha256": "07aa6706fd597c91147fefd3e77676943563dc320536ee1536a75d00050e35ac"
+    },
+    {
+      "key": "mozilla-readme.md",
+      "url": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/README.md",
+      "checkedUtc": "2026-10-16T08:31:45Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/README.md",
+      "bytes": 539,
+      "sha256": "19dcf534fd209d4c7456ddb43f6c9d9b5051d956ee5558f36bfd0f906c54234a"
+    },
+    {
+      "key": "mozilla-device.js",
+      "url": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/src/arkit/ARKitDevice.js",
+      "checkedUtc": "2026-10-16T08:31:45Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/src/arkit/ARKitDevice.js",
+      "bytes": 26653,
+      "sha256": "5d8d50854c2baa3aa780d63b66bf953c561e73ea8ddfa6c227b334903ce6f02c"
+    },
+    {
+      "key": "mozilla-package.json",
+      "url": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/package.json",
+      "checkedUtc": "2026-10-16T08:31:46Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/package.json",
+      "bytes": 1235,
+      "sha256": "2f8b32605d7a21f772b9c94620f66ab190b597ee1067e4b323e52b1d46d6759b"
+    },
+    {
+      "key": "iq3-webcontroller.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/WebController/WebController.swift",
+      "checkedUtc": "2026-10-16T08:32:11Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/WebController/WebController.swift",
+      "bytes": 52775,
+      "sha256": "74aea794c77742b5b7a734ec6f1f219d9c3a3e4d812629127a2751ba1fa87663"
+    },
+    {
+      "key": "iq3-frame.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+Frame.swift",
+      "checkedUtc": "2026-10-16T08:32:11Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+Frame.swift",
+      "bytes": 11629,
+      "sha256": "2137c9a0f75e25a992c8e52707c2ca401da0dff52072a2fe6482011fa7809647"
+    },
+    {
+      "key": "iq3-ar-delegate.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+ARSessionDelegate.swift",
+      "checkedUtc": "2026-10-16T08:32:11Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+ARSessionDelegate.swift",
+      "bytes": 5659,
+      "sha256": "45d50528bcb1b307e14ff461bb0d9fb934b47d7b0e7075887d9c6e6f9befba1e"
+    },
+    {
+      "key": "iq3-ar-observer.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+ARSessionObserver.swift",
+      "checkedUtc": "2026-10-16T08:32:12Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+ARSessionObserver.swift",
+      "bytes": 981,
+      "sha256": "e3503723154244560bbd185cf980af14dfd3681674023a4a7c60a8547ab18607"
+    },
+    {
+      "key": "iq3-analytics.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/AnalyticsManager.swift",
+      "checkedUtc": "2026-10-16T08:32:12Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/AnalyticsManager.swift",
+      "bytes": 2786,
+      "sha256": "f266092e8fde7d75ace52e5d54fe3d23f9c0f23be671cff3a2bf03aff5262e23"
+    },
+    {
+      "key": "iq3-app.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/AppDelegate.swift",
+      "checkedUtc": "2026-10-16T08:32:12Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/AppDelegate.swift",
+      "bytes": 4058,
+      "sha256": "f70a2e731410e98e75cc3e9e9d5add903ce12f3aab4571b81e7708c7e021ab56"
+    },
+    {
+      "key": "iq3-privacy.md",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/PRIVACY_POLICY.md",
+      "checkedUtc": "2026-10-16T08:32:13Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/PRIVACY_POLICY.md",
+      "bytes": 4332,
+      "sha256": "84646c707246bc1cbc3b1c048b85768c41e7c69c441552e5e5321bc6c8bb18db"
+    },
+    {
+      "key": "iq3-license",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/LICENSE",
+      "checkedUtc": "2026-10-16T08:32:13Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/LICENSE",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "key": "iq3-ar.m",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController.m",
+      "checkedUtc": "2026-10-16T08:32:14Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController.m",
+      "bytes": 9965,
+      "sha256": "0a7d5b1faa38cb2907dd65be45a50f6dafec5709662cf7f574cfb190a4a5126a"
+    },
+    {
+      "key": "iq3-info.plist",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/Info.plist",
+      "checkedUtc": "2026-10-16T08:32:14Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/Info.plist",
+      "bytes": 2648,
+      "sha256": "e56a80bd577c89e84d1995cc059c53a6bcacde3b6dded199a0f13a773992f065"
+    },
+    {
+      "key": "iq3-constants.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Utilities/Constants.swift",
+      "checkedUtc": "2026-10-16T08:32:14Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Utilities/Constants.swift",
+      "bytes": 15459,
+      "sha256": "7931c25eaaf1f772866767f4acca2e2d4eb819ed27679f273a8dc3c2bf3edfb1"
+    },
+    {
+      "key": "iq3-changelog.md",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/Changelog.md",
+      "checkedUtc": "2026-10-16T08:32:15Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/Changelog.md",
+      "bytes": 2382,
+      "sha256": "a39df9cf7365bfb145f76e1a187a725cae0be1b2a1c3ab455d3bc637d62838db"
+    },
+    {
+      "key": "iq3-viewcontroller.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ViewController/ViewController.swift",
+      "checkedUtc": "2026-10-16T08:32:39Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ViewController/ViewController.swift",
+      "bytes": 68600,
+      "sha256": "3f5697fbffe56d1884cb19e0f6dff9ccc83480998b9c806d6bf78827074a3574"
+    },
+    {
+      "key": "iq3-ar-state.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+AppState.swift",
+      "checkedUtc": "2026-10-16T08:32:40Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/ARKController/ARKController+AppState.swift",
+      "bytes": 11903,
+      "sha256": "0e30040f6e70e6ee0b60f3e0f05c5fead559770092b9d4f852bf017964affe0f"
+    },
+    {
+      "key": "iq3-qr.swift",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/WebController/QRScannerViewController.swift",
+      "checkedUtc": "2026-10-16T08:32:40Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/WebController/QRScannerViewController.swift",
+      "bytes": 7063,
+      "sha256": "3ea26b579b1f1d2ede1ee52d45b33167c460d34f62eeaf146acbc099ed9a5abb"
+    },
+    {
+      "key": "iq3-userscript.js",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/userScript.js",
+      "checkedUtc": "2026-10-16T08:32:41Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/XRViewer/Resources/userScript.js",
+      "bytes": 2184,
+      "sha256": "564179ab2469a65c49e76f63c8b32d112365ef269adc563a679f7bd0519df071"
+    },
+    {
+      "key": "iq3-project.pbxproj",
+      "url": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/iQ3ConnectXRViewer.xcodeproj/project.pbxproj",
+      "checkedUtc": "2026-10-16T08:32:41Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/iq3connectdev/iQ3ConnectXRViewer/aa7421d9a13d8620afb7861c1365f45bbae534dc/iQ3ConnectXRViewer.xcodeproj/project.pbxproj",
+      "bytes": 54759,
+      "sha256": "749ccaa51d20dd7da5454cc9283afb22049ac8bca5b05f47c8c5b69ad2c39f62"
+    },
+    {
+      "key": "iq3-store-era-commit.json",
+      "url": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer/commits?until=2026-07-09T20%3A16%3A48Z&per_page=1",
+      "checkedUtc": "2026-10-16T08:33:03Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/iq3connectdev/iQ3ConnectXRViewer/commits?until=2026-07-09T20%3A16%3A48Z&per_page=1",
+      "bytes": 5031,
+      "sha256": "b209e6a742050856177c3fc7952627de3ce437cae13bf5a089af465e570d32ca"
+    },
+    {
+      "key": "hello-head-commit.json",
+      "url": "https://api.github.com/repos/wem-technology/ios-webxr/commits/f97636fee3698e5ed2958866e9e65a904ac41b07",
+      "checkedUtc": "2026-10-16T08:33:04Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/wem-technology/ios-webxr/commits/f97636fee3698e5ed2958866e9e65a904ac41b07",
+      "bytes": 5134,
+      "sha256": "378175d642d690ceadd409e509b3e978d4f87745f83e4bc781392c0786c6b512"
+    },
+    {
+      "key": "hello-app.swift",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Sources/WebXRApp/App.swift",
+      "checkedUtc": "2026-10-16T08:33:05Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/Sources/WebXRApp/App.swift",
+      "bytes": 1136,
+      "sha256": "a0a9392051243fe54ec89095bc876e54316e13c4044c6f3121bf57757f96d66a"
+    },
+    {
+      "key": "hello-privacy.md",
+      "url": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/privacy_policy.md",
+      "checkedUtc": "2026-10-16T08:33:05Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/wem-technology/ios-webxr/f97636fee3698e5ed2958866e9e65a904ac41b07/privacy_policy.md",
+      "bytes": 180,
+      "sha256": "7afef32659830b6dfd96e032a29c8331a18d83327fbbf021ae7e5242b87524e5"
+    },
+    {
+      "key": "apple-camera-transform.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/arcamera/transform.json",
+      "checkedUtc": "2026-10-16T08:34:36Z",
+      "status": 200,
+      "finalUrl": "https://developer.apple.com/tutorials/data/documentation/arkit/arcamera/transform.json",
+      "bytes": 12155,
+      "sha256": "1d81693b26064500833453b1900f4155e7165f06d1dbe93f34f5af909deabaa3"
+    },
+    {
+      "key": "apple-worldalignment.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/arconfiguration/worldalignment/gravity.json",
+      "checkedUtc": "2026-10-16T08:34:37Z",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "key": "mozilla-native-commit.json",
+      "url": "https://api.github.com/repos/mozilla-mobile/webxr-ios/commits/master",
+      "checkedUtc": "2026-10-16T08:34:38Z",
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/mozilla-mobile/webxr-ios/commits/master",
+      "bytes": 5366,
+      "sha256": "413bb49bb8c685b125f7dda1e12817bbb5ce3dfbd7b934cfab39602e345483a0"
+    },
+    {
+      "key": "xr-readme.md",
+      "url": "https://raw.githubusercontent.com/arenaxr/XRBrowser/8159a23e5d3a2dd0bc3fbda1738297180146d435/README.md",
+      "checkedUtc": "2026-10-16T08:34:38Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/arenaxr/XRBrowser/8159a23e5d3a2dd0bc3fbda1738297180146d435/README.md",
+      "bytes": 3678,
+      "sha256": "404836d0fc974747f90ca5ed2320a45e48a28378ca4e01cc2027391b886d828b"
+    },
+    {
+      "key": "xr-license",
+      "url": "https://raw.githubusercontent.com/arenaxr/XRBrowser/8159a23e5d3a2dd0bc3fbda1738297180146d435/LICENSE",
+      "checkedUtc": "2026-10-16T08:34:39Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/arenaxr/XRBrowser/8159a23e5d3a2dd0bc3fbda1738297180146d435/LICENSE",
+      "bytes": 15922,
+      "sha256": "60222c28c1a7f6a92c7df98e5c5f4459e624e6e285e0b9b94467af5f6ab3343d"
+    },
+    {
+      "key": "mozilla-native-readme.md",
+      "url": "https://raw.githubusercontent.com/mozilla-mobile/webxr-ios/24a48682a508db566387ee92d4d371242e713498/README.md",
+      "checkedUtc": "2026-10-16T08:35:46Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/mozilla-mobile/webxr-ios/24a48682a508db566387ee92d4d371242e713498/README.md",
+      "bytes": 5015,
+      "sha256": "cb88c4b967509406fe4e1fce7f6f14742bfd77343a481f04e6de39078b485b1f"
+    },
+    {
+      "key": "mozilla-native-license",
+      "url": "https://raw.githubusercontent.com/mozilla-mobile/webxr-ios/24a48682a508db566387ee92d4d371242e713498/LICENSE",
+      "checkedUtc": "2026-10-16T08:35:47Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/mozilla-mobile/webxr-ios/24a48682a508db566387ee92d4d371242e713498/LICENSE",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "key": "mozilla-js-license",
+      "url": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/LICENSE",
+      "checkedUtc": "2026-10-16T08:35:47Z",
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/MozillaReality/webxr-ios-js/0b11d76a40b6fd350c4e8bd430b903e3262421b9/LICENSE",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "key": "apple-world-tracking.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/understanding-world-tracking.json",
+      "checkedUtc": "2026-10-16T08:35:48Z",
+      "status": 200,
+      "finalUrl": "https://developer.apple.com/tutorials/data/documentation/arkit/understanding-world-tracking.json",
+      "bytes": 19457,
+      "sha256": "cc0373178e68026f6db8f0db6ee334b2f3374361813d69e1782f752e4058e240"
+    },
+    {
+      "key": "apple-worldalignment-gravity.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/arconfiguration/worldalignment-swift.enum/gravity.json",
+      "checkedUtc": "2026-10-16T08:36:05Z",
+      "status": 200,
+      "finalUrl": "https://developer.apple.com/tutorials/data/documentation/arkit/arconfiguration/worldalignment-swift.enum/gravity.json",
+      "bytes": 11624,
+      "sha256": "fbd12faa2c015513f6959df47367a581c949134a6dbfc3143ccabf4987e2cf57"
+    },
+    {
+      "key": "apple-anchor-transform.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/aranchor/transform.json",
+      "checkedUtc": "2026-10-16T08:36:06Z",
+      "status": 200,
+      "finalUrl": "https://developer.apple.com/tutorials/data/documentation/arkit/aranchor/transform.json",
+      "bytes": 11218,
+      "sha256": "e722b91cee0d6b12715955d15e00965e1ce95e1afdedc06d6d33361bb42f399d"
+    },
+    {
+      "key": "apple-tracking-quality.json",
+      "url": "https://developer.apple.com/tutorials/data/documentation/arkit/managing-session-life-cycle-and-tracking-quality.json",
+      "checkedUtc": "2026-10-16T08:36:07Z",
+      "status": 200,
+      "finalUrl": "https://developer.apple.com/tutorials/data/documentation/arkit/managing-session-life-cycle-and-tracking-quality.json",
+      "bytes": 39907,
+      "sha256": "58450e3b7da92230f3f0a1aef2a429bf4b7b2a3239f5bb0f49e1c640c8f77e79"
+    }
+  ]
+}

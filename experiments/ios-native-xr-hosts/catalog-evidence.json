@@ -1,0 +1,71 @@
+{
+  "storefront": "US",
+  "checkedUtc": "2026-10-16",
+  "evidenceBoundary": "Current catalog listing and zero advertised download price; installation, purchase entitlements, exact delivered binary/source identity, other regions and device execution unverified.",
+  "apps": [
+    {
+      "trackId": 1295998056,
+      "trackName": "WebXR Viewer",
+      "sellerName": "Mozilla Corporation",
+      "price": 0.0,
+      "currency": "USD",
+      "version": "2.0",
+      "currentVersionReleaseDate": "2020-05-29T15:37:30Z",
+      "minimumOsVersion": "12.0",
+      "trackViewUrl": "https://apps.apple.com/us/app/webxr-viewer/id1295998056?uo=4",
+      "description": "Mozilla\u2019s WebXR Viewer is an augmented reality (AR) viewer that lets you create and run AR experiences built with web technologies and ARKit.\n\nThis is an experimental product, targeted at developers wanting to develop and test web-based AR applications on iOS.  It is not an officially supported Mozilla application.\n\nWebXR is a cross-platform Web API for augmented reality (AR) and virtual reality (VR). We have released the WebXR Viewer to give web developers a chance to experiment with web-based AR experiences on iOS using WebXR, and provide a way for us to get feedback for the WebXR community as it continues to develop AR support in the WebXR specification.\n\nThe WebXR viewer implements a collection of accepted and proposed WebXR AR API features, and also supports some of the non-standard features we developed for an early version of the WebXR API.\n\nVersion 2 of the WebXR Viewer is based on the Firefox for iOS source code, so is a much more full-featured web browser. Some of Firefox's features are working (e.g., account sync), while some features are still in development (e.g., send-to-device).  Please report problems or feature requests as issues at https://github.com/mozilla-mobile/webxr-ios-js\n\nTo learn more about the WebXR Viewer and other ways Mozilla is working with the web community to bring augmented reality, virtual reality and mixed reality to the web, visit https://mixedreality.mozilla.org/",
+      "releaseNotes": "Version 2.0 of the WebXR Viewer is a complete rewrite of the application, based on the Firefox for iOS source code.  The application now implements the official WebXR API, including the accepted and proposed features."
+    },
+    {
+      "trackId": 1588029989,
+      "trackName": "XR Browser",
+      "sellerName": "Anthony Rowe",
+      "price": 0.0,
+      "currency": "USD",
+      "version": "1.0",
+      "currentVersionReleaseDate": "2021-12-11T00:04:22Z",
+      "minimumOsVersion": "12.1",
+      "trackViewUrl": "https://apps.apple.com/us/app/xr-browser/id1588029989?uo=4",
+      "description": "XR Browser is an augmented reality (AR) viewer and browser for iOS that lets you run AR experiences built with web technologies.\n\nXR Browser is an experimental product targeted at developers wanting to develop and test web-based AR applications on iOS. \n\nWebXR is a cross-platform Web API for augmented reality (AR) and virtual reality (VR).\n\nXR Browser is an open source project. If you'd like to view the source code, build upon our code, or contribute to our open source repository, the repo is found here: https://github.com/conix-center/XRBrowser\n\nIf you'd like to request features, report problems, or otherwise discuss XR Browser, please create an issue on our open source repository: https://github.com/conix-center/XRBrowser/issues"
+    },
+    {
+      "trackId": 6747417026,
+      "trackName": "Brrrowser",
+      "sellerName": "Kevin Thien",
+      "price": 0.0,
+      "currency": "USD",
+      "version": "2.2",
+      "currentVersionReleaseDate": "2026-01-28T00:02:53Z",
+      "minimumOsVersion": "16.6",
+      "trackViewUrl": "https://apps.apple.com/us/app/brrrowser/id6747417026?uo=4",
+      "description": "WebXR & Haptics in Fullscreen.\nThe Ultimate Immersive Web Browser.\n\nNative WebXR Support: Bridge the gap on iOS. Run Augmented Reality web apps natively, allowing for complex 3D overlays and spatial interactions directly in your browser.\n\nHD Haptic Feedback: Bring physical depth to your digital experiences. Brrrowser supports the standard navigator.vibrate and our custom navigator.haptic API for high-definition, tactile responses.\n\nPure Fullscreen Mode: Play web-based games and interactive demos exactly as they were intended. No URL bars, no navigation clutter\u2014just 1:1 immersive gameplay.\n\nDeveloper-Ready: The perfect staging ground for testing three.js projects with low-latency performance and enhanced haptics.\n\nWhether you're a gamer looking for a console-like web experience or a developer pushing the boundaries of AR, Brrrowser provides the tools to unlock the true potential of the modern web.",
+      "releaseNotes": "Fixed  :\n- error when going to background losing haptics\n- error not clearing cache (DeepLink)\n- portrait lock in AR unstable (AppClip)\nOverall polyfill improvements"
+    },
+    {
+      "trackId": 6742233107,
+      "trackName": "iQ3Connect XR Viewer",
+      "sellerName": "iQ3Connect Inc.",
+      "price": 0.0,
+      "currency": "USD",
+      "version": "3.0",
+      "currentVersionReleaseDate": "2026-07-09T20:16:48Z",
+      "minimumOsVersion": "17.6",
+      "trackViewUrl": "https://apps.apple.com/us/app/iq3connect-xr-viewer/id6742233107?uo=4",
+      "description": "The iQ3Connect XR Viewer is an augmented reality (AR) viewer for iOS that lets you explore web-based AR experiences built with the iQ3Connect platform.\nThe iQ3Connect XR Viewer is a lightweight experimental application targeted at developers wanting to develop and test web-based AR applications on iOS.\n\nIf you'd like to request features, report problems, or otherwise discuss iQ3Connect XR Viewer, please create an issue on our repository: GitHub - https://github.com/iq3connectdev/iQ3ConnectXRViewer",
+      "releaseNotes": "\u2022 New tabbed browsing - open and switch between multiple AR web pages\n\u2022 Bookmarks - save and quickly return to your favourite sites\n\u2022 Browsing history and address-bar autocomplete\n\u2022 Built-in QR-code scanner to jump straight into AR experiences\n\u2022 Refreshed browser interface with a cleaner address bar and a page-load progress bar\n\u2022 Fixed image/marker tracking to support iQ3 marker tracking"
+    },
+    {
+      "trackId": 6757726359,
+      "trackName": "HelloXR",
+      "sellerName": "William McFadden",
+      "price": 0.0,
+      "currency": "USD",
+      "version": "1.4",
+      "currentVersionReleaseDate": "2026-06-14T16:58:51Z",
+      "minimumOsVersion": "16.0",
+      "trackViewUrl": "https://apps.apple.com/us/app/helloxr/id6757726359?uo=4",
+      "description": "HelloXR is an open-source browser that makes browser XR experiences possible by bridging native AR performance with WebXR\n\nBuilt by Wem Technology\nwemtechnology.xyz\n\nContribute now!",
+      "releaseNotes": "Add geolocation"
+    }
+  ]
+}

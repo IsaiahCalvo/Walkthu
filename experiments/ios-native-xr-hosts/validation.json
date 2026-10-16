@@ -1,0 +1,30 @@
+{
+  "evidence": "original-upstream-method-execution-with-authored-inputs",
+  "checks": 30,
+  "results": [
+    {
+      "host": "HelloXR",
+      "bundleHashVerified": true,
+      "originalMethodsExecuted": true,
+      "cameraWorldTransformInverted": true,
+      "stationaryYawChangesReportedPosition": true,
+      "localInverseRestoresAuthoredNativeMatrices": true,
+      "unchangedMatrixEmulatedFalse": true,
+      "nestedOverlayAncestorHidden": true,
+      "bodyOverlayControlVisible": true,
+      "hardwareQualified": false
+    },
+    {
+      "host": "iQ3Connect XR Viewer",
+      "bundleHashVerified": true,
+      "originalMethodsExecuted": true,
+      "cameraWorldTransformInverted": true,
+      "stationaryYawChangesReportedPosition": true,
+      "localInverseRestoresAuthoredNativeMatrices": true,
+      "unchangedMatrixEmulatedFalse": true,
+      "nestedOverlayAncestorHidden": true,
+      "bodyOverlayControlVisible": true,
+      "hardwareQualified": false
+    }
+  ]
+}
