@@ -1,0 +1,36 @@
+{
+  "uuid": "42848eb9-7db3-418d-b108-5398676a5539",
+  "action": "browser",
+  "status": "passed",
+  "whole_cap_s": 60,
+  "source_freeze_sha256": "408b0e988f883434ab1415b10460901380031f02299c6b968c36e6fd70b60641",
+  "inner_run": "/workspace/scratch/go-webview-vio-bridge-external/runs/42848eb9-7db3-418d-b108-5398676a5539",
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 223694,
+    "historical_pid1_zombies_claimed": false
+  },
+  "supervisor_pid": 223697,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 11,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "supervisor_actual_exit_code": 0,
+  "complete_inner_process_wall_s": 15.937450217010337,
+  "owned_supervisor_group_absent": true,
+  "final_guards": "passed",
+  "supervisor_stdout": {
+    "bytes": 2027,
+    "sha256": "709d63b03cb0fc34fb8d0f3978007f7e2573d4110b9c829726a2d4fff1cdbd04"
+  },
+  "wall_s": 15.959544028009987,
+  "measurement_scope": "includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail"
+}

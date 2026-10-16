@@ -1,0 +1,19 @@
+✔ first interval, phase tags and maximum survive later short intervals without reset (8.351754ms)
+✔ failed nominal continues to both negative controls after verified cleanup; overall remains failed (2.651297ms)
+✔ unknown realm outcome or failed strict cleanup blocks later cases (8.885426ms)
+✔ post-case input change blocks later cases even after successful cleanup (13.224977ms)
+✔ heartbeat trace admits only exact numeric timing/phase metadata and owns a frozen copy (7.081008ms)
+✔ owned metadata snapshot and count (4.470181ms)
+✔ pixel/pose/coordinate extras and nonfinite/fractional IDs rejected (1.137972ms)
+✔ all512 slots retained and513th fails (24.216885ms)
+✔ late asynchronous trace rejection blocks final success (1.000065ms)
+✔ flush waits every owned write before success (1.706393ms)
+✔ post-footer submission is remembered even when caller ignores rejection (0.961073ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1336.048994
