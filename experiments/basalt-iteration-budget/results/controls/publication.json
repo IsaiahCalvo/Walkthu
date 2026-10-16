@@ -1,0 +1,31 @@
+{
+  "status": "actual-authored-controls-pass",
+  "tests": 13,
+  "cases": {
+    "python": 7,
+    "node": 6
+  },
+  "artifacts": [
+    {
+      "path": "experiments/basalt-iteration-budget/results/controls/executed-supervisor.py",
+      "bytes": 3359,
+      "sha256": "08ea45385437db97cacfc08d0b6d56860c801934ed1e568670c00d1ba332b7a8"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/controls/receipt.json",
+      "bytes": 24309,
+      "sha256": "2c3afdccb7643e59ce1da0276c820e2c8111d4b4f87430d2e5a496509fd688ad"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/controls/step-0.log",
+      "bytes": 1221,
+      "sha256": "2f199dc5f7e44cefbf618cd797e7856ad87ffb2253cc5d91f5f098c9b37217a1"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/controls/step-1.log",
+      "bytes": 724,
+      "sha256": "f656085fc1d9ac9f96cdd584ec661fc1b52040a5635b65caea22a50bea5fce3c"
+    }
+  ],
+  "public_replay_executed": false
+}
