@@ -9,7 +9,7 @@
     "pipeline.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pipeline.mjs",
       "original_sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
-      "derived_sha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9",
+      "derived_sha256": "308816994bd0669cfa3b500e86e71677a1c86151b749fc5511adbd393e7341bd",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -21,6 +21,11 @@
           "before": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
           "after": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
           "occurrences": 2
+        },
+        {
+          "before": "import { createImuSynchronizer } from '../native-worker-vio/imu.mjs';",
+          "after": "import { createImuSynchronizer } from './imu.mjs';",
+          "occurrences": 1
         },
         {
           "before": "import { retireOriginalFlowOwners } from './retirement.mjs';",
@@ -72,9 +77,14 @@
     "controller.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "97dde727aa1e3b1cd8f668ccc351b8e9502d4a99a47b0a90710863a7f7395d63",
+      "derived_sha256": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354",
       "whole_original_reversal": true,
       "edits": [
+        {
+          "before": "import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';",
+          "after": "import {createImuSynchronizer} from './imu.mjs';",
+          "occurrences": 1
+        },
         {
           "before": "import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';",
           "after": "import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';\nimport {ownSoftwareContext} from './software-context.mjs';",
@@ -115,9 +125,20 @@
     "input.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/input.mjs",
       "original_sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
-      "derived_sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+      "derived_sha256": "0be8d8092ab320eb17638ba2d6b821c79d0fb38876c1ef36d3b2863d9ee7c532",
       "whole_original_reversal": true,
-      "edits": []
+      "edits": [
+        {
+          "before": "records+owned.samples.length>64",
+          "after": "records+owned.samples.length>128",
+          "occurrences": 1
+        },
+        {
+          "before": "maximumOwnedRecords:128",
+          "after": "maximumOwnedRecords:256",
+          "occurrences": 1
+        }
+      ]
     },
     "candidate.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/candidate.mjs",
@@ -178,6 +199,26 @@
         {
           "before": "'../basalt-frontend-pipeline/rolling/provider'",
           "after": "'./provider'",
+          "occurrences": 1
+        }
+      ]
+    },
+    "imu.mjs": {
+      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/imu.mjs",
+      "original_sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
+      "derived_sha256": "9f7539afd42e4585dca9b68b2caa0f118d87ddbdafc12070b3d013ce800f90c0",
+      "whole_original_reversal": true,
+      "raw_capacity": 128,
+      "derived_grid_capacity": 64,
+      "edits": [
+        {
+          "before": "from './data.mjs'",
+          "after": "from '../native-worker-vio/data.mjs'",
+          "occurrences": 1
+        },
+        {
+          "before": "raw.length+samples.length>64",
+          "after": "raw.length+samples.length>128",
           "occurrences": 1
         }
       ]

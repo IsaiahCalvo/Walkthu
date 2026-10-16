@@ -22,6 +22,7 @@ def derive():
    change('bytes:4658684','bytes:5295052',1)
    change("lineagePolicy:'rolling-four-mature-sets-v1'","backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1'",1)
   if name=='pipeline.mjs':
+   change("import { createImuSynchronizer } from '../native-worker-vio/imu.mjs';","import { createImuSynchronizer } from './imu.mjs';",1)
    change("import { retireOriginalFlowOwners } from './retirement.mjs';","import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';\nimport {softwareContextFromAdmission} from './software-context.mjs';",1)
    change('backendHost:host,backendModule:module','genericBackendFactory,backendModule:module',1)
    change('module.byteLength!==4658684','module.byteLength!==5295052',1)
@@ -33,6 +34,7 @@ def derive():
    change('backend:{actualConsumedNs:output.consumed_imu_ns,','backend:{genericSoftwareContext,actualConsumedNs:output.consumed_imu_ns,',1)
    change('return Object.freeze({process,dispose});','return Object.freeze({process,dispose,softwareContext:genericSoftwareContext});',1)
   if name=='controller.mjs':
+   change("import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';","import {createImuSynchronizer} from './imu.mjs';",1)
    change("import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';","import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';\nimport {ownSoftwareContext} from './software-context.mjs';",1)
    change(' let backendAdmitted=false;',' let backendAdmitted=false,softwareContext=null;',1)
    change("port=value;if(!retired)","port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",1)
@@ -42,6 +44,9 @@ def derive():
    # The input/candidate port is also mechanically derived so genuine generic
    # candidates retain their actual artifact identity throughout ownership checks.
    change("generation=increment(generation);reason=why;phase='retiring';","generation=increment(generation);reason=why;phase='retiring';try{factory.cancel?.();}catch{failure=true;reason='generic-native-cancellation-failed';}",1)
+  if name=='input.mjs':
+   change('records+owned.samples.length>64','records+owned.samples.length>128',1)
+   change('maximumOwnedRecords:128','maximumOwnedRecords:256',1)
   if name=='controller.d.mts':
    change("protocol:'original-flow-native-source-evidence/v1'","protocol:'original-flow-native-source-evidence/v1';genericSoftwareContext:Readonly<Record<string,unknown>>",1)
    change("Readonly<{process(packet:unknown)","Readonly<{softwareContext:Readonly<Record<string,unknown>>;process(packet:unknown)",1)
@@ -52,6 +57,15 @@ def derive():
    recovered=recovered.replace(after,before)
   if recovered!=original:raise ValueError('whole-original-reversal:'+name)
   outputs[name]=text;proof[name]={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b,'occurrences':n}for a,b,n in edits]}
+ source=ROOT/'experiments/native-worker-vio/imu.mjs';original=source.read_text();text=original
+ changes=[("from './data.mjs'","from '../native-worker-vio/data.mjs'"),('raw.length+samples.length>64','raw.length+samples.length>128')]
+ for before,after in changes:
+  if text.count(before)!=1:raise ValueError('raw-capacity-only-exact-source')
+  text=text.replace(before,after)
+ recovered=text
+ for before,after in reversed(changes):recovered=recovered.replace(after,before)
+ if recovered!=original:raise ValueError('whole-original-imu-numerics-reversal')
+ outputs['imu.mjs']=text;proof['imu.mjs']={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'raw_capacity':128,'derived_grid_capacity':64,'edits':[{'before':a,'after':b,'occurrences':1}for a,b in changes]}
  source=ROOT/'experiments/basalt-frontend-pipeline/rolling/provider.ts';original=source.read_text();text=original.replace(OLD,NEW)
  if text.count(NEW)!=1 or text.replace(NEW,OLD)!=original:raise ValueError('provider-exact-one-artifact-pin-change')
  outputs['provider.ts']=text;proof['provider.ts']={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':OLD,'after':NEW,'occurrences':1}]}

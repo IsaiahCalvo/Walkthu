@@ -23,7 +23,7 @@ export function installNativeFlowWorker(scope,{artifacts,createFactory,loadModul
     const actual=await session.process(boundedData(data.packet,524288));
     // Native controller independently validates raw input and consumed dependencies.
     // Full localOnly features/affines/diagnostics never cross this UI boundary.
-    result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:actual.backend},131072);
+    result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:actual.backend?.genericSoftwareContext?actual.backend:{...actual.backend,genericSoftwareContext:session.softwareContext}},131072);
    }else if(data.action==='dispose'){
     if(!session)throw Error('native-worker-not-ready');result=await session.dispose();if(result?.disposed!==true)throw Error('native-worker-disposal-unconfirmed');session=null;retired=true;
    }else throw Error('native-worker-action');

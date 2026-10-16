@@ -1,0 +1,62 @@
+{
+  "status": "pre-cap-packaged-browser-and-native-context-checks-passed",
+  "browserSource": "116e0d94",
+  "browserManifestSha256": "a60807d509f7e9a2e51428803007a84c38541393e2346f9830ce04e24c22c657",
+  "browser": {
+    "cases": [
+      {
+        "resolution": [
+          160,
+          120
+        ],
+        "completed": 2,
+        "status": "passed",
+        "initMs": 850.2464599999998,
+        "frameMs": [
+          173.4874890000001,
+          108.4647289999998
+        ],
+        "uiMaximumGapMs": 72.80000001192093,
+        "pageErrorCount": 0,
+        "abiDisposed": true,
+        "workerTerminationRequested": true,
+        "strictCleanup": true
+      },
+      {
+        "resolution": [
+          240,
+          240
+        ],
+        "completed": 2,
+        "status": "passed",
+        "initMs": 679.4388220000001,
+        "frameMs": [
+          226.14024900000004,
+          103.04227599999922
+        ],
+        "uiMaximumGapMs": 52.599999994039536,
+        "pageErrorCount": 0,
+        "abiDisposed": true,
+        "workerTerminationRequested": true,
+        "strictCleanup": true
+      }
+    ],
+    "workerMechanism": "same-origin-url-not-Blob",
+    "CSP": "self-and-wasm-unsafe-eval-no-JS-unsafe-eval"
+  },
+  "nativeModelContext": {
+    "frames": 20,
+    "registrationComplete": true,
+    "bindingCompleteFrames": 20,
+    "metadataCompleteFrames": 20,
+    "maximumPREKeys": 37,
+    "maximumPOSTKeys": 37,
+    "disposed": true,
+    "geometricAdmission": false
+  },
+  "acquiredSamples": 0,
+  "physicalAccuracy": null,
+  "nativeQualified": false,
+  "currentRaw128KernelBrowserQualification": "pending",
+  "rawDataExternalOnly": true
+}

@@ -9,7 +9,7 @@ import {createOriginalFlowNativeRuntime} from './pipeline.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 const require=createRequire(import.meta.url),esbuild=require('esbuild'),root=path.resolve(new URL('../..',import.meta.url).pathname),out=path.resolve(process.argv[2]??'');
 try{
-if(!process.argv[2]||!fs.existsSync(out)||fs.readdirSync(out).length)throw Error('fresh-owned-output-directory-required');
+if(!process.argv[2]||fs.existsSync(out))throw Error('fresh-owned-output-directory-required');fs.mkdirSync(out);
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sources={frontendHost:'experiments/basalt-frontend-pipeline/wasi/host.js',frontendClient:'experiments/basalt-frontend-pipeline/wasi/client.mjs',backendHost:'/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js'};
 const config=fs.readFileSync('/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json','utf8');

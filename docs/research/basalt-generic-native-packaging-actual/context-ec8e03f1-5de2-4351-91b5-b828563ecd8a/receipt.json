@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "4d3e0e99cacb52c0ba3db60371e83b521d78a90d7c9aecac1a522e2d4986b3a2",
+  "source_before": true,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/context-smoke.mjs",
+    "/tmp/walkthu-basalt-generic-native-worker-external/context-ec8e03f1-5de2-4351-91b5-b828563ecd8a/actual"
+  ],
+  "pid": 358175,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 4.444871935003903,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10323525632,
+    "peak_memory_current_bytes": 12700512256,
+    "minimum_disk_free_bytes": 1178103808,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 157933568,
+      "shmem": 8288022528,
+      "kernel": 1877569536,
+      "memory_current": 12700512256,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1178103808,
+      "conservative_bytes": 10323525632,
+      "stage": "running",
+      "monotonic_s": 162547.780172191,
+      "ordinal": 5
+    }
+  },
+  "remaining_groups": []
+}

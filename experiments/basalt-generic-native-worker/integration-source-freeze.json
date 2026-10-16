@@ -1,7 +1,12 @@
 {
   "schema": "generic-native-packaged-source-v1",
-  "stage": "source-ready-browser-and-native-qualification-pending",
+  "stage": "raw128-controls-passed-final-materialization-pending-native-quality-dependency",
+  "processingSourceSha256": "bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3",
   "inputs": {
+    "apps/mobile/metro.config.cjs": {
+      "bytes": 807,
+      "sha256": "6a83391d885f5d1281efad91aa28ced3592b2e91f86d24b21b2f24da999e18ec"
+    },
     "apps/mobile/modules/walkthu-vio-assets/LICENSE": {
       "bytes": 1077,
       "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
@@ -75,16 +80,16 @@
       "sha256": "b52abc5aa7b364cf9b17eac81704d1c67913c4180fa0d513ab9f46d4dcad50f0"
     },
     "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": {
-      "bytes": 8499,
-      "sha256": "7be598e92ce46aa249f23e29f1cf05f2c4fc19b18f08107eac47d3d6db7bb842"
+      "bytes": 9464,
+      "sha256": "c8a556a43ce2159d03f7ac312d0bd2bfb16fda365f7fa72843d790a1a4e11c01"
     },
     "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": {
-      "bytes": 3703,
-      "sha256": "a51abbb02f38c3f88b52fb8323bc3c4f257369e84f365a678e576d1abbf31c53"
+      "bytes": 4200,
+      "sha256": "3a328f2cfa9c442ce1159b5997f024990bc7f9fbce81e073dc7e990fcf6b64a1"
     },
     "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": {
-      "bytes": 17141,
-      "sha256": "1d62cf19a632b8d14eb2f0ea4819cb7ddf6b91d7d1fdb7a3d73ddc54c2004f28"
+      "bytes": 18720,
+      "sha256": "b47edd71b3f64ddc1afbf476134e0b54893f96589b0048e34369e9285facb183"
     },
     "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": {
       "bytes": 11409,
@@ -147,24 +152,24 @@
       "sha256": "db529fbde6d6b088bbf4940b43c8e96944000ef548dc2bdec193d04cbc41ff72"
     },
     "experiments/basalt-generic-native-worker/context-smoke.mjs": {
-      "bytes": 9987,
-      "sha256": "e6bef44b42fbd6df0850f537ea45ebc8119f93d5b72478b6c8de15b4479d32c1"
+      "bytes": 9976,
+      "sha256": "b8db978668805c922c07181ffd9dc2570e13101c4782777b4d69833edd63d4d6"
     },
     "experiments/basalt-generic-native-worker/controller.d.mts": {
       "bytes": 2254,
       "sha256": "f712d1f2d14be2c2ff9fda317a9aeacb3041eb30dd900e7036b1550ff3016bd2"
     },
     "experiments/basalt-generic-native-worker/controller.mjs": {
-      "bytes": 11460,
-      "sha256": "97dde727aa1e3b1cd8f668ccc351b8e9502d4a99a47b0a90710863a7f7395d63"
+      "bytes": 11441,
+      "sha256": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354"
     },
     "experiments/basalt-generic-native-worker/controller.test.mjs": {
       "bytes": 14665,
       "sha256": "6eeb5900316610df4ebf2d250270dc40ef860f6cd4d69c1ac748633fc864ee6b"
     },
     "experiments/basalt-generic-native-worker/derive.py": {
-      "bytes": 7369,
-      "sha256": "cc34687372127348901e686fcd08f46e78cf9777e48831e87597b8455a3567cc"
+      "bytes": 8657,
+      "sha256": "acac0d2fccd6c932ee7f55c36f7d7b7e3c175b9e2da386420a7b72fb3f3e1d01"
     },
     "experiments/basalt-generic-native-worker/factory.d.mts": {
       "bytes": 561,
@@ -182,9 +187,17 @@
       "bytes": 83713,
       "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
     },
+    "experiments/basalt-generic-native-worker/imu-capacity.test.mjs": {
+      "bytes": 4460,
+      "sha256": "a81e70ffa0ef6ac43dc6855469b06bcfa681cb0cc0b466225c2cce571fdf5f7a"
+    },
+    "experiments/basalt-generic-native-worker/imu.mjs": {
+      "bytes": 7543,
+      "sha256": "9f7539afd42e4585dca9b68b2caa0f118d87ddbdafc12070b3d013ce800f90c0"
+    },
     "experiments/basalt-generic-native-worker/input.mjs": {
-      "bytes": 7376,
-      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+      "bytes": 7377,
+      "sha256": "0be8d8092ab320eb17638ba2d6b821c79d0fb38876c1ef36d3b2863d9ee7c532"
     },
     "experiments/basalt-generic-native-worker/native-source.ts": {
       "bytes": 2654,
@@ -242,9 +255,13 @@
       "bytes": 1116,
       "sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84"
     },
+    "experiments/basalt-generic-native-worker/native-worker-host/runtime-context.test.mjs": {
+      "bytes": 2620,
+      "sha256": "713a5cf8652d754666c93da59d94859423588a4b0a135b11e18873675a4b34b8"
+    },
     "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs": {
-      "bytes": 3756,
-      "sha256": "b3e46099ef7eb51eca88b58efe532b2cd68fe8b9d67338e32666c2b73e3ddc39"
+      "bytes": 3862,
+      "sha256": "1b18e187a26e44bc9ea75360c8a663a58f3d3d25ff4394215ad265cfedf89ceb"
     },
     "experiments/basalt-generic-native-worker/native-worker-host/source-derivation.json": {
       "bytes": 4003,
@@ -262,6 +279,10 @@
       "bytes": 4741,
       "sha256": "b7ce6eca4406df140bbad81431e2cf6e26e03ef40325ccccde542a3d898ce9ec"
     },
+    "experiments/basalt-generic-native-worker/packaging-step.py": {
+      "bytes": 3208,
+      "sha256": "1d027bfda8bed5170d467d76152498d48eca829fda9f78e55884ae98f47185e7"
+    },
     "experiments/basalt-generic-native-worker/pins.d.mts": {
       "bytes": 372,
       "sha256": "913ddf1337ef16aceee8905e1edf0cc16631af14c433448c211b9d667cbabfa3"
@@ -271,12 +292,12 @@
       "sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2"
     },
     "experiments/basalt-generic-native-worker/pipeline.mjs": {
-      "bytes": 10720,
-      "sha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9"
+      "bytes": 10701,
+      "sha256": "308816994bd0669cfa3b500e86e71677a1c86151b749fc5511adbd393e7341bd"
     },
     "experiments/basalt-generic-native-worker/processing-source.json": {
-      "bytes": 889,
-      "sha256": "a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46"
+      "bytes": 1038,
+      "sha256": "bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3"
     },
     "experiments/basalt-generic-native-worker/provider.ts": {
       "bytes": 18786,
@@ -284,7 +305,7 @@
     },
     "experiments/basalt-generic-native-worker/software-artifact.mjs": {
       "bytes": 866,
-      "sha256": "856c4d935731b48dae9e8fecfde14da2f9aedb3ff606ce11636e1371cfc94af4"
+      "sha256": "c834866147147306a415f7be9009c1fcab7843dd74549d621257da334d6e2784"
     },
     "experiments/basalt-generic-native-worker/software-context-fixture.mjs": {
       "bytes": 1152,
@@ -307,8 +328,8 @@
       "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
     },
     "experiments/basalt-generic-native-worker/source-derivation.json": {
-      "bytes": 10543,
-      "sha256": "e22e4a262b340e4121d801e1da3b1393e1f3c95f3c6dc66a1296573696dd8724"
+      "bytes": 12025,
+      "sha256": "99aa9e3ede179b8310e87b209a2c877838408393f1d25617c39708a55ce19600"
     },
     "experiments/basalt-generic-native-worker/source-freeze.json": {
       "bytes": 6217,
@@ -318,7 +339,5 @@
       "bytes": 1654,
       "sha256": "31bd797230b424ee4a581549edff60a54f65b819361ec4c4e0a26aab89fd52fa"
     }
-  },
-  "nativeQualified": false,
-  "physicalAccuracy": null
+  }
 }

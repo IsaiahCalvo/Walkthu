@@ -10,7 +10,7 @@ import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoo
 const mock=vi.hoisted(()=>({basalt:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,
   arcore:null as Record<string,unknown>|null,flow:null as {variant?:string;onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,verified:false,badVersion:false,generic:false,active:[] as string[]}));
 vi.mock("react-native",async()=>{const React=await import("react");return{
-  StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
+  ScrollView:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
   Text:({children}:{children:React.ReactNode})=>React.createElement("span",null,children),
   Pressable:({children,onPress}:{children:React.ReactNode;onPress:()=>void})=>React.createElement("button",{onClick:onPress},children)};});
 vi.mock("./BasaltIndoorSession",async()=>{const React=await import("react");return{BasaltIndoorSession:(props:NonNullable<typeof mock.basalt>)=>{
@@ -23,35 +23,38 @@ vi.mock("./ArcoreIndoorSession",async()=>{const React=await import("react");retu
   mock.arcore=props;React.useEffect(()=>{mock.active.push("arcore");return()=>{mock.active=mock.active.filter(s=>s!=="arcore");};},[]);
   return React.createElement("div",{"data-testid":"arcore-source"});}};});
 afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;mock.generic=false;});
+const openOther=()=>fireEvent.click(screen.getByRole("button",{name:"Other camera options"}));
 const request:NativeViewerProviderPortProps["request"]={schema:"walkthu-native-viewer/v1",ownerId:"owner",walkthroughId:"walk",navigationNonce:"navigation",requestId:"request",webSessionId:"web"};
 describe("exclusive actual native viewer source chooser (native rendering seams)",()=>{
   it("mounts no camera until a source is explicitly chosen, then forwards exact OSS events",()=>{
     const onEvent=vi.fn(),onClose=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent,onClose}));
-    expect(mock.active).toEqual([]);fireEvent.click(screen.getByRole("button",{name:"Open-source camera motion"}));
+    expect(mock.active).toEqual([]);openOther();fireEvent.click(screen.getByRole("button",{name:"Open-source camera motion"}));
     expect(mock.active).toEqual(["basalt"]);expect(screen.queryByRole("button",{name:"ARCore camera motion"})).toBeNull();
     expect(mock.basalt!.ownerScope).toBe(request.requestId);const fixture=basaltViewerFixture();act(()=>mock.basalt!.onEvent(fixture.nativeEvent,fixture.diagnostic));
     expect(onEvent).toHaveBeenCalledWith(fixture.nativeEvent,fixture.diagnostic);act(()=>mock.basalt!.onClose());expect(onClose).toHaveBeenCalledTimes(1);
   });
   it("keeps ARCore external-viewer-only and never starts a simultaneous OSS camera",()=>{
-    render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));
+    render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));openOther();fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));
     expect(mock.active).toEqual(["arcore"]);expect(mock.arcore).toMatchObject({ownerScope:"request",locationAuthority:"external-viewer",allowConditionalSdkPlane:true});
     expect(mock.arcore!.plan).toBeUndefined();expect(mock.arcore!.createNativeHandoff).toBeUndefined();expect(screen.queryByTestId("basalt-source")).toBeNull();
   });
   it("closes an unchosen request and remounts a fresh choice only after the old request unmounts",()=>{
     const close=vi.fn();const view=render(createElement(NativeTrackingProvider,{key:"first",request,onEvent:vi.fn(),onClose:close}));
     fireEvent.click(screen.getByRole("button",{name:"Cancel camera motion"}));expect(close).toHaveBeenCalledTimes(1);expect(mock.active).toEqual([]);
-    fireEvent.click(screen.getByRole("button",{name:"Open-source camera motion"}));expect(mock.active).toEqual(["basalt"]);
+    openOther();fireEvent.click(screen.getByRole("button",{name:"Open-source camera motion"}));expect(mock.active).toEqual(["basalt"]);
     view.rerender(createElement(NativeTrackingProvider,{key:"second",request:{...request,requestId:"second"},onEvent:vi.fn(),onClose:close}));
-    expect(mock.active).toEqual([]);fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));expect(mock.active).toEqual(["arcore"]);
+    expect(mock.active).toEqual([]);openOther();fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));expect(mock.active).toEqual(["arcore"]);
   });
   it("does not offer the new source without verified versioned assets",async()=>{render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));expect(screen.queryByRole("button",{name:"Previous experimental tracking"})).toBeNull();expect(mock.active).toEqual([]);});
-  it("mounts the new source only after verified capability and explicit selection",async()=>{mock.verified=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));const button=await screen.findByRole("button",{name:"Previous experimental tracking"});expect(mock.active).toEqual([]);fireEvent.click(button);expect(mock.active).toEqual(["original-flow"]);expect(mock.flow!.ownerScope).toBe(request.requestId);expect(screen.queryByTestId("basalt-source")).toBeNull();expect(screen.queryByTestId("arcore-source")).toBeNull();});
-  it("retires selection when request identity changes even without an external React key",async()=>{mock.verified=true;const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));fireEvent.click(await screen.findByRole("button",{name:"Previous experimental tracking"}));ui.rerender(createElement(NativeTrackingProvider,{request:{...request,requestId:"fresh"},onEvent:vi.fn(),onClose:vi.fn()}));await waitFor(()=>expect(mock.active).toEqual([]));expect(screen.queryByTestId("original-flow-source")).toBeNull();});
+  it("mounts the new source only after verified capability and explicit selection",async()=>{mock.verified=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));openOther();const button=await screen.findByRole("button",{name:"Previous experimental tracking"});expect(mock.active).toEqual([]);fireEvent.click(button);expect(mock.active).toEqual(["original-flow"]);expect(mock.flow!.ownerScope).toBe(request.requestId);expect(screen.queryByTestId("basalt-source")).toBeNull();expect(screen.queryByTestId("arcore-source")).toBeNull();});
+  it("retires selection when request identity changes even without an external React key",async()=>{mock.verified=true;const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));openOther();fireEvent.click(await screen.findByRole("button",{name:"Previous experimental tracking"}));ui.rerender(createElement(NativeTrackingProvider,{request:{...request,requestId:"fresh"},onEvent:vi.fn(),onClose:vi.fn()}));await waitFor(()=>expect(mock.active).toEqual([]));expect(screen.queryByTestId("original-flow-source")).toBeNull();});
 
   it("does not expose an old asset protocol even with a truthy verification claim",async()=>{mock.verified=true;mock.badVersion=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));await act(async()=>{await Promise.resolve();});expect(screen.queryByRole("button",{name:"Previous experimental tracking"})).toBeNull();});
 
-  it("forwards the optional auxiliary port only to the chosen original Flow source",async()=>{mock.verified=true;const sink=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onAuxiliary:sink}));fireEvent.click(await screen.findByRole("button",{name:"Previous experimental tracking"}));const delivery=nativeAuxiliaryFixture(request.requestId);act(()=>mock.flow!.onAuxiliary?.(delivery));expect(sink).toHaveBeenCalledWith(delivery);expect(mock.basalt).toBeNull();expect(mock.arcore).toBeNull();});
+  it("forwards the optional auxiliary port only to the chosen original Flow source",async()=>{mock.verified=true;const sink=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onAuxiliary:sink}));openOther();fireEvent.click(await screen.findByRole("button",{name:"Previous experimental tracking"}));const delivery=nativeAuxiliaryFixture(request.requestId);act(()=>mock.flow!.onAuxiliary?.(delivery));expect(sink).toHaveBeenCalledWith(delivery);expect(mock.basalt).toBeNull();expect(mock.arcore).toBeNull();});
 
 });
 
 it("selects generic current-model source explicitly with no simultaneous baseline",async()=>{mock.generic=true;mock.verified=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));fireEvent.click(await screen.findByRole("button",{name:"Experimental camera tracking"}));expect(mock.flow!.variant).toBe("generic321a");expect(mock.active).toEqual(["original-flow"]);});
+
+it("keeps current-model action primary and other explicit choices collapsed",async()=>{mock.generic=true;mock.verified=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));expect(await screen.findByRole("button",{name:"Experimental camera tracking"})).toBeTruthy();expect(screen.queryByRole("button",{name:"Previous experimental tracking"})).toBeNull();expect(screen.queryByRole("button",{name:"ARCore camera motion"})).toBeNull();openOther();expect(await screen.findByRole("button",{name:"Previous experimental tracking"})).toBeTruthy();expect(screen.getByRole("button",{name:"Cancel camera motion"})).toBeTruthy();expect(mock.active).toEqual([]);});

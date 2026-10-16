@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {copyData,freeze,ns} from '../native-worker-vio/data.mjs';
 import {createNativeProfile} from '../native-worker-vio/profile.mjs';
-import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';
+import {createImuSynchronizer} from './imu.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
 import {ownSoftwareContext} from './software-context.mjs';

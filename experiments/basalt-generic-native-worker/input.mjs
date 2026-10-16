@@ -9,7 +9,7 @@ export function createOriginalFlowInputAdapter({profile,deriveProfile}) {
  return Object.freeze({
   acceptImu(batch) {
    if(closed)throw Error('native-adapter-closed');
-   try{const owned=copyData(batch,131072);if(own(owned,'sessionEpoch')!==profile.sessionEpoch||!Array.isArray(owned.samples)||owned.samples.length<1||owned.samples.length>32||records+owned.samples.length>64)throw Error('bounded-native-imu-buffer-no-drop');
+   try{const owned=copyData(batch,131072);if(own(owned,'sessionEpoch')!==profile.sessionEpoch||!Array.isArray(owned.samples)||owned.samples.length<1||owned.samples.length>32||records+owned.samples.length>128)throw Error('bounded-native-imu-buffer-no-drop');
     // Validate identity/loss/order BEFORE an owned-buffer receipt can reach native ACK.
     for(const key of ['droppedSamples','droppedBatchesForUnacknowledgedImu'])if(reported(own(own(owned,'nativeDiagnostics'),key),ns)!==0n)throw Error('native-imu-loss-reset-required');
     let ordinal=lastOrdinal,previousReceipt=lastImuReceipt;const next={...lastImu};
@@ -42,6 +42,6 @@ export function createOriginalFlowInputAdapter({profile,deriveProfile}) {
   },
   complete(result) {if(closed||!pending||result.sequence!==pending.sequence||result.nativeQualified!==false||result.metricPose!==null||typeof result.backend?.conditionalEligible!=='boolean'||result.backend?.graphHealth!==null||result.backend?.continuityQualified!==null) return retire('native-worker-result-scope');if(result.backend.conditionalEligible){if(result.backend.providerState!=='conditional')return retire('native-conditional-state');ownConditionalCandidate(result.backend.conditionalCandidate,profile,{...pending,actualConsumedNs:result.backend.actualConsumedNs});}else if(result.backend.conditionalCandidate!=null)return retire('native-unexpected-conditional-candidate');const accepted=pending;pending=null;return freeze({stage:'worker-completion-only',sequence:accepted.sequence,bufferedInputRecords:accepted.records,backend:copyData(result.backend??null),nativeQualified:false,metricPose:null});},
   close(){closed=true;queued=[];records=0;pending=null;},
-  snapshot:()=>freeze({closed,queuedRecords:records,inFlightRecords:pending?.records??0,maximumOwnedRecords:128,maximumWireBytes:524288,oneOutstandingFrame:pending!==null})
+  snapshot:()=>freeze({closed,queuedRecords:records,inFlightRecords:pending?.records??0,maximumOwnedRecords:256,maximumWireBytes:524288,oneOutstandingFrame:pending!==null})
  });
 }

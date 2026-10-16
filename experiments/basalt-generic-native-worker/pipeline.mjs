@@ -3,7 +3,7 @@ import bridge from '../go-webview-vio-bridge/bridge.cjs';
 import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';
 import {SOFTWARE_ARTIFACT} from './software-artifact.mjs';
 import {softwareContextFromAdmission} from './software-context.mjs';
-import { createImuSynchronizer } from '../native-worker-vio/imu.mjs';
+import { createImuSynchronizer } from './imu.mjs';
 import { createNativeProfile } from '../native-worker-vio/profile.mjs';
 import { ns, freeze } from '../native-worker-vio/data.mjs';
 import { assertNativeFrame } from '../native-worker-vio/frame.mjs';
