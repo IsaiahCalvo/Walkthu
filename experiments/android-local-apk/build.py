@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
@@ -35,9 +36,11 @@ def digest(path):
 def source_inputs():
     paths = ['package.json', 'package-lock.json', 'apps/mobile/app.json',
              'apps/mobile/app.config.ts', 'apps/mobile/package.json']
-    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'packages/shared/src']:
+    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'packages/shared/src', 'apps/mobile/android']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
-                  if p.is_file() and p.suffix in {'.ts', '.tsx', '.kt', '.java', '.gradle', '.xml'}]
+                  if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
+                  and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml'}
+                       or p.name in {'package.json', 'expo-module.config.json'})]
     return {p: digest(REPO/p) for p in sorted(set(paths))}
 
 
@@ -45,7 +48,7 @@ def main():
     if sys.argv[1:] not in [['help'], ['assembleRelease']]:
         raise SystemExit('Specify help or assembleRelease')
     action = sys.argv[1]
-    cap = 300 if action == 'help' else 1200
+    cap = 900 if action == 'help' else 1200
     started = time.monotonic()
     folder = BASE/'builds'/str(uuid.uuid4())
     folder.mkdir(parents=True)
@@ -53,6 +56,7 @@ def main():
                'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'paid_build_service': False, 'device_execution': False,
                'abi': 'arm64-v8a', 'apk': None}
+    receipt['runner_sha256'] = digest(Path(__file__).resolve())
     child, proxy, owned = None, None, set()
     def save():
         (folder/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
@@ -63,8 +67,17 @@ def main():
         jdk = TOOLS/'unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'
         gradle = TOOLS/'unpack-gradle-9/gradle-9.0.0/bin/gradle'
         ndk = BASE/'tools/android-ndk-r27b'
-        cmake = Path('/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data')
+        cmake_source = Path('/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data')
         ninja = Path('/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja')
+        cmake = BASE/'tools/cmake-3.31.6'
+        (cmake/'bin').mkdir(parents=True, exist_ok=True)
+        for name, target in [('cmake', cmake_source/'bin/cmake'), ('ctest', cmake_source/'bin/ctest'),
+                             ('cpack', cmake_source/'bin/cpack'), ('ninja', ninja)]:
+            link = cmake/'bin'/name
+            if not link.exists(): link.symlink_to(target)
+            if link.resolve() != target.resolve(): raise ValueError('Unexpected CMake tool link')
+        share = cmake/'share'
+        if not share.exists(): share.symlink_to(cmake_source/'share', target_is_directory=True)
         if 'Pkg.Revision = 27.1.12297006' not in (ndk/'source.properties').read_text():
             raise ValueError('Unexpected NDK revision')
         sdk = BASE/'sdk'
@@ -133,6 +146,7 @@ def main():
         if not receipt['source_unchanged']: receipt['status'] = 'failed'
         if receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 0): receipt['status'] = 'failed'
         if receipt.get('adopted_cleanup', {}).get('remaining_owned_children', []): receipt['status'] = 'failed'
+        if receipt.get('transport', {}).get('budget_exhausted'): receipt['status'] = 'failed'
         receipt['wall_s'] = time.monotonic()-started
         if receipt['wall_s'] > cap: receipt['status'] = 'failed'
         save()
@@ -141,4 +155,7 @@ def main():
 
 
 if __name__ == '__main__':
+    def interrupted(_signum, _frame):
+        raise KeyboardInterrupt('local build interrupted; owned cleanup required')
+    signal.signal(signal.SIGTERM, interrupted)
     raise SystemExit(main())

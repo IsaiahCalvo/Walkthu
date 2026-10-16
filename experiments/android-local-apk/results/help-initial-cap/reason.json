@@ -1,0 +1,5 @@
+{
+  "status": "failed-timeout",
+  "reason": "Actual Gradle progressed through real composite Kotlin plugins but did not finish configuration inside300s; no source/API error established. Dedicated incremental output retained. Next configuration has a900s cap and identical application source; previous failed work remains counted separately.",
+  "receipt_sha256": "f507a313fb5ecf124e15d03a29f5e91e1267ad435b47f9ca6231f1ae178533d4"
+}
