@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import uuid
+from apk_assets import verify_assets
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -39,7 +40,7 @@ def source_inputs():
     paths += [str(p.relative_to(REPO)) for pattern in ['*.js', '*.cjs', '*.json']
               for p in (REPO/'apps/mobile').glob(pattern) if p.is_file()]
     paths += [str(p.relative_to(REPO)) for p in (REPO/'apps/mobile/assets').rglob('*') if p.is_file()]
-    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'packages/shared/src', 'apps/mobile/android']:
+    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'apps/mobile/plugins', 'packages/shared/src', 'apps/mobile/android']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
                   if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
                   and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs'}
@@ -60,11 +61,17 @@ def main():
                'paid_build_service': False, 'device_execution': False,
                'abi': 'arm64-v8a', 'apk': None}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
+    receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
     child, proxy, owned = None, None, set()
+    assets_dir = os.environ.get('WALKTHU_VIO_ASSETS_DIR')
     def save():
         (folder/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     save()
     try:
+        if action == 'assembleRelease' and not assets_dir:
+            raise ValueError('The offline tracking APK requires WALKTHU_VIO_ASSETS_DIR')
+        if assets_dir:
+            receipt['assets_before'] = verify_assets(assets_dir)
         receipt['subreaper'] = enable_subreaper()
         jdk = TOOLS/'unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'
         gradle = TOOLS/'unpack-gradle-9/gradle-9.0.0/bin/gradle'
@@ -157,6 +164,18 @@ def main():
             receipt['adopted_cleanup'] = cleanup_adopted()
     finally:
         if proxy is not None: receipt['transport'] = proxy.close()
+        if assets_dir:
+            try:
+                receipt['assets_after'] = verify_assets(assets_dir)
+                receipt['assets_unchanged'] = receipt.get('assets_before') == receipt['assets_after']
+            except Exception as error:
+                receipt['assets_unchanged'] = False
+                receipt['asset_verification_error'] = str(error)[:200]
+            if not receipt['assets_unchanged']: receipt['status'] = 'failed'
+        receipt['runner_unchanged'] = receipt['runner_sha256'] == digest(Path(__file__).resolve())
+        receipt['asset_verifier_unchanged'] = receipt['asset_verifier_sha256'] == digest(HERE/'apk_assets.py')
+        if not receipt['runner_unchanged']: receipt['status'] = 'failed'
+        if not receipt['asset_verifier_unchanged']: receipt['status'] = 'failed'
         receipt['source_unchanged'] = receipt.get('source_before') == source_inputs()
         if not receipt['source_unchanged']: receipt['status'] = 'failed'
         if receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 0): receipt['status'] = 'failed'
