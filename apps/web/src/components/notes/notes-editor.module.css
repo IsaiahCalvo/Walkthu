@@ -12,11 +12,30 @@
 .launcher{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:72px;width:100%;padding:10px;border:0;background:transparent;text-align:left;color:var(--text-secondary,#bfc2c7);font:inherit;font-size:12px;cursor:pointer}
 .launcher>span:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}.launchLabel{font-size:11px;color:var(--accent,#f58b66)}
 .root:has(.launcher){min-height:100px;height:auto}.legacy{flex:1;min-height:0;overflow:auto;padding:0 8px}.importBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0;font-size:10px;color:var(--text-muted,#9aa0a6)}.importBar button{font-size:11px}.readOnlyText{padding:12px 2px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
-.dialog{position:fixed;inset:16px;margin:auto;width:min(1100px,calc(100vw - 32px));height:calc(100dvh - 32px);max-width:none;max-height:none;border:1px solid #484d54;border-radius:10px;padding:0;background:#202124;color:inherit;overflow:hidden;box-shadow:0 18px 80px #0008}
+.dialog {
+  --notes-dialog-gap: 16px;
+  --notes-dialog-width: min(1100px, max(0px, calc(var(--app-viewport-width) - var(--app-safe-left) - var(--app-safe-right) - var(--notes-dialog-gap) - var(--notes-dialog-gap))));
+  position: fixed;
+  inset: auto;
+  top: calc(var(--app-viewport-top) + var(--app-safe-top) + var(--notes-dialog-gap));
+  left: calc(var(--app-viewport-left) + var(--app-safe-left) + (var(--app-viewport-width) - var(--app-safe-left) - var(--app-safe-right) - var(--notes-dialog-width)) / 2);
+  width: var(--notes-dialog-width);
+  height: max(0px, calc(var(--app-viewport-height) - var(--app-safe-top) - var(--app-safe-bottom) - var(--notes-dialog-gap) - var(--notes-dialog-gap)));
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: 1px solid #484d54;
+  border-radius: 10px;
+  padding: 0;
+  background: #202124;
+  color: inherit;
+  overflow: hidden;
+  box-shadow: 0 18px 80px #0008;
+}
 .inlineDialog{position:static;inset:auto;margin:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;padding:0;border:0;background:transparent;color:inherit;overflow:hidden}
 .inlineDialog[open]{display:flex}.inlineDialog:has(.launcher){height:auto}
 .dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}.expanded{height:100%;min-height:0}.expanded .host{min-height:0}
-@media(max-width:600px){.dialog{inset:0;width:100vw;height:100dvh;border:0;border-radius:0}.dialog .header{padding-top:env(safe-area-inset-top)}}
+@media(max-width:600px){.dialog{--notes-dialog-gap:0px;border:0;border-radius:0}}
 @media(pointer:coarse){.header{min-height:48px;padding-inline:4px;gap:2px}.headerControls{min-width:136px;min-height:44px}.iconButton{width:44px;height:44px}.startTyping{min-height:44px;padding:8px 12px}.error button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.dialog::backdrop{backdrop-filter:none}}
 
