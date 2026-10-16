@@ -13,7 +13,67 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 22:21 UTC
+## Current execution checkpoint — 2026-10-16 22:45 UTC
+
+Goal ACTIVE; actual-viewer links/HEIC, native auxiliary atomic journal and camera
+readiness UI are implemented. Usable sustained tracking and full verify remain
+unfinished; no prototype/report is a Goal completion.
+
+Actual surviving-host policy comparison PASS56.056691s/360:24 geometry and29 full
+consumer controls, isolated types,1202 certificates/strict-verdict equalities,
+202 prefixes and all-old/new verdict classification. Original source/defaults
+and historical122 initial480 candidates/fatal156 remain untouched. New480 gets
+274 initial candidates34–307,146 conditional reentries312–457,38 unknown/143 fatal;
+first fatal458. Tracking240 still only1 at79 thenfatal80. Original strict states
+are unchanged. Reentries have NO physical same-world qualification. A separate
+readiness-assisted engine replay is being frozen: two NEW explicit authored fixes
+per eligible episode, real loss events invalidate old alignment, no retrospective
+entrance tap or registration carried across gaps. No coordinates/GT in Git.
+Report `docs/research/basalt-surviving-host-policy/actual-results.md`. First failed
+23/24 authored control is retained; exact duplicate input is intentionally
+idempotent and cannot earn extra lineage, changed duplicate still fails.
+
+Generic321a actual two-model qualification PASSES50.244247s/600:1202 full numeric/
+context/certificate comparisons,6 empty emissions,14 actual-module and3 metadata
+control groups,1683 pins/owned0/OOM0. Receipt594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3.
+New separately branded CURRENT-native pipeline root74b4+7266+a32a now binds full
+actual native calibration/config strings through verified owned generic creation;
+long native restart keys are hashed losslessly for the bounded loader token while
+full source/controller keys remain intact. Static exact dc47 host avoids CSP JS
+-eval. No disguising321a as old659 or claiming physical calibration. Its authored
+controls/four-frame real frontend+generic smoke ACTUALLY RUN onCPU3, UUID491d7bfe,
+plan97c9fc57, independent source review ongoing. Apps/assets/defaults unchanged
+until that stage passes and an explicit packaged variant is integrated.
+
+Separate Grid32 negative-only correction PASSES8 controls3.927s and3/3 real frames
+7.909658s: empty1 ACK/rejected, frozen2 ACK/one rejection, zero candidates, poisoned
+no-ABI-reentry backend plus actual Worker exits. Original303/305 failure and
+browser305 UNEXECUTED remain. It is not a renamed whole305/UI pass. Publication
+6843ba491ccfba97c00134b8c380e35c5092b582b39a02f027379b1b75e1363e.
+
+Android changed guest booted1376.736704s but FAILED2004.710435s whole: APK push31.350s
+completed; install returned no success/failure before600s phase expiry. All5 app
+lanes NOT EXECUTED, no inferred crash. Owned PIDs gone/FDs closed/OOM0; actual
+quarantine copied22 regular files/662.434MB allocated. Validated offline reuse
+16 controls plus22-file integrity replay PASS8.435s and8 readonly qemu-img commands
+PASS/check-errors0. No RAM snapshot/filesystem/runtime readiness claim. Fullclone
+plus256MiB growth+512MiB reserve needs1.470GB initial free, actual/tmp~946MB, so warm
+launch HELD. No new cold boot. Source-only bounded package-readiness/verified-
+already-installed handling and safe storage investigation advance independently.
+
+Whole types first FAILED154.679s at768MiB heap (shared complete/webOOM/mobileunrun).
+Second2048MiB FAILED131.079s on4 real unknown-event accesses in one native panel
+test; source guards/owned0/OOM0 held. Rootfixed only typed event projection a31f.
+Third whole shared/web/mobile types now running pinnedNode22/CPU1/heap2048 with
+source guards. No current whole type/verify pass yet. Original failures retained.
+The completed ephemeral3016 viewer devserver was gracefully retired with exact
+PID/start/exit evidence; cached UI proofs/assets remain. No production service
+was stopped. No paidservice/build/AI/survey/customerupload, ownerwalk, QR/lab/inbox
+change, merge or reminder. Next: actual native smoke, explicit packaged current-
+profile variant, readiness-engine replay, actual warm self-test if admitted, and
+complete verify:lint after final app integration.
+
+## Earlier execution checkpoint — 2026-10-16 22:21 UTC
 
 Goal ACTIVE. Actual-viewer page links, HEIC previews, atomic native auxiliary
 integration and current-camera-confirmation UI are implemented and scoped-tested.
