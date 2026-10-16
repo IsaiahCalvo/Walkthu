@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "Source-only native dependency discovery repair at 2cb2cbce31a4d3d5387cec99b974e93823f5bb22; no benchmark clearance",
+  "freeze_sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+  "verified_owned_pins": 55,
+  "build_source_sha256": "46691e4247aa82d09d0f824e7c45258740c515178bdaa55e9e9f40f3eaa65b22",
+  "preimport_sha256": "d7155479c93f9d32cccc1d4d3bdecb7c78145576975fa97b7ec69264d4ae02e1",
+  "diagnostic_receipt_sha256": "0bc8f655ea97a43e9b9b0753f0e93e67ddbd4b7fd9d3b21075b7d39bd67e3ae5",
+  "actual_target_paths_sha256": "507ace3157ff217f8541739be2f963f220013b2dbaecd79e9ca0c89990f1c9e7",
+  "authored_checks": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_build_guards.py' -v",
+    "passed": 9,
+    "exit_code": 0,
+    "unittest_wall_s": 0.53
+  },
+  "review": [
+    "Original project(ov_msckf) at source CMake line2 matches scoped CMAKE_PROJECT_ov_msckf_INCLUDE; genuine glog0.6 REQUIRED import occurs before original Ceres lookup at line12.",
+    "Original signed CeresConfig line137 overrides module path, explaining retained fourth configure failure; no fake target, GLOG_FOUND assignment, packaged source change, skipped original version/Unwind checks or additional dependency.",
+    "Saved real CMake diagnostic genuine glog/gflags/Unwind then Ceres targets match pinned prefix paths; exact receipt/log/target-file hashes agree.",
+    "Earlier failed configure and first diagnostic location-slot failure are retained; complete diagnostic attempts remain in original cumulative budget, current saved remaining811.056934517s.",
+    "No numerical/driver/observer/seed/prior changes; old source/math/data constraints remain."
+  ],
+  "limits": [
+    "No CMake, compiler, native target/parser/estimator, public sensor/index/image/reference rows or private input executed/read by auditor.",
+    "Actual complete target build, loader attestation, all six original no-sensor parser smokes and parent queue release remain required.",
+    "Only55 owned source/evidence hashes rechecked in this delta; original full dependency-prefix/tool audits remain separate and build rechecks before/after.",
+    "This permits the reviewed bounded native build attempt under existing budget; separate final replay freeze must bind exact approved build source before sensor access."
+  ]
+}
