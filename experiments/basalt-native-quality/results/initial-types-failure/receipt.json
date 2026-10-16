@@ -1,0 +1,409 @@
+{
+  "schema": "walkthu-native-quality-execution-v1",
+  "status": "failed",
+  "plan_sha256": "e95c0bdd6feacd1ae67f172ea06575e2c1314e664fcd27001507cd2ac41c97fe",
+  "uuid": "d506131eaeb747358b950e64e07c66ff",
+  "binding_path": "/tmp/walkthu-basalt-native-quality/d506131eaeb747358b950e64e07c66ff/binding.json",
+  "analysis_output": "/tmp/walkthu-basalt-native-quality/d506131eaeb747358b950e64e07c66ff/analysis",
+  "stages": [
+    {
+      "name": "reverse-byte-proof",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/verify_derivation.py"
+      ],
+      "cap_s": 10,
+      "status": "passed",
+      "pid": 361016,
+      "exit_code": 0,
+      "wall_s": 0.5102635340008419,
+      "log_sha256": "e41bbf2542760c5ff764a0fb4f36252d69766a5b80ef2bea15d19fca6269fce4"
+    },
+    {
+      "name": "bundle-authored-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/test-entry.ts",
+        "--bundle",
+        "--platform=node",
+        "--log-level=warning",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/tmp/walkthu-basalt-native-quality/d506131eaeb747358b950e64e07c66ff/controls.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 361017,
+      "exit_code": 0,
+      "wall_s": 0.5099673060176428,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/tmp/walkthu-basalt-native-quality/d506131eaeb747358b950e64e07c66ff/controls.cjs"
+      ],
+      "cap_s": 60,
+      "status": "passed",
+      "pid": 361020,
+      "exit_code": 0,
+      "wall_s": 1.5359320949937683,
+      "log_sha256": "5cc8f3370cd4387b143f87863fc2f7bb711ea45adac909156d3fe32c62820f20"
+    },
+    {
+      "name": "isolated-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "--types",
+        "node",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/test-entry.ts"
+      ],
+      "cap_s": 60,
+      "status": "failed-or-interrupted",
+      "pid": 361043,
+      "exit_code": 2,
+      "wall_s": 9.190159783000126,
+      "log_sha256": "a28b987e37e2e36b6daa082455ef60851b8efe8ba1ebe71d33117bbab086ec29"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.006294712016824633,
+      "conservative_bytes": 10225655808,
+      "memory_current_bytes": 12380037120,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167323136,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 0.007009318011114374,
+      "conservative_bytes": 10225655808,
+      "memory_current_bytes": 12380037120,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167323136,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 0.008269559009931982,
+      "conservative_bytes": 10225655808,
+      "memory_current_bytes": 12380037120,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167323136,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 0.018220218014903367,
+      "conservative_bytes": 10226053120,
+      "memory_current_bytes": 12380438528,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167323136,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 0.5226512250083033,
+      "conservative_bytes": 10225696768,
+      "memory_current_bytes": 12379197440,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167319040,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 0.5321900749986526,
+      "conservative_bytes": 10226409472,
+      "memory_current_bytes": 12380139520,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167319040,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 1.03711574600311,
+      "conservative_bytes": 10225831936,
+      "memory_current_bytes": 12379504640,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167212544,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 1.045151177997468,
+      "conservative_bytes": 10226171904,
+      "memory_current_bytes": 12380442624,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167208448,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 1.5462239129992668,
+      "conservative_bytes": 10242924544,
+      "memory_current_bytes": 12410953728,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167208448,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 2.0581263049971312,
+      "conservative_bytes": 10250477568,
+      "memory_current_bytes": 12418478080,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167196160,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 2.583519369014539,
+      "conservative_bytes": 10225684480,
+      "memory_current_bytes": 12393742336,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 2.5972606310097035,
+      "conservative_bytes": 10226028544,
+      "memory_current_bytes": 12393881600,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 3.098141474009026,
+      "conservative_bytes": 10259984384,
+      "memory_current_bytes": 12428128256,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221859840
+    },
+    {
+      "at_s": 3.6005475179990754,
+      "conservative_bytes": 10291044352,
+      "memory_current_bytes": 12458389504,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 4.11316321400227,
+      "conservative_bytes": 10289381376,
+      "memory_current_bytes": 12457205760,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 4.617169196018949,
+      "conservative_bytes": 10309025792,
+      "memory_current_bytes": 12476739584,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 5.124857079004869,
+      "conservative_bytes": 10327040000,
+      "memory_current_bytes": 12494950400,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 5.627235821011709,
+      "conservative_bytes": 10355970048,
+      "memory_current_bytes": 12523778048,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 6.140473050007131,
+      "conservative_bytes": 10361618432,
+      "memory_current_bytes": 12529807360,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 6.665692033013329,
+      "conservative_bytes": 10367926272,
+      "memory_current_bytes": 12535836672,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 7.167424837010913,
+      "conservative_bytes": 10388733952,
+      "memory_current_bytes": 12556447744,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221851648
+    },
+    {
+      "at_s": 7.715532728994731,
+      "conservative_bytes": 10398277632,
+      "memory_current_bytes": 12565544960,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221847552
+    },
+    {
+      "at_s": 8.285993096011225,
+      "conservative_bytes": 10394554368,
+      "memory_current_bytes": 12562391040,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 8.977052875998197,
+      "conservative_bytes": 10400600064,
+      "memory_current_bytes": 12568391680,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 9.550197617005324,
+      "conservative_bytes": 10395111424,
+      "memory_current_bytes": 12563931136,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 10.178275981015759,
+      "conservative_bytes": 10395291648,
+      "memory_current_bytes": 12564193280,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 10.772970368998358,
+      "conservative_bytes": 10397143040,
+      "memory_current_bytes": 12566028288,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 11.274647440994158,
+      "conservative_bytes": 10399662080,
+      "memory_current_bytes": 12568649728,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167192064,
+      "overlay_free_bytes": 221782016
+    },
+    {
+      "at_s": 12.189639390999218,
+      "conservative_bytes": 10226429952,
+      "memory_current_bytes": 12395266048,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1167183872,
+      "overlay_free_bytes": 221782016
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "reverse": 10,
+    "bundle": 20,
+    "tests": 60,
+    "types": 60,
+    "shared_work": 150,
+    "cleanup": 10,
+    "post": 20
+  },
+  "whole_cap_s": 180,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    4
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 805306368,
+    "concurrent_forecast_bytes": 2147483648,
+    "conservative_plus_forecast_bytes": 13178445824,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 122868,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:isolated-types"
+  },
+  "work_elapsed_s": 11.777815520006698,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.4086544519814197,
+  "outputs": {
+    "isolated-types.txt": {
+      "bytes": 1720,
+      "sha256": "a28b987e37e2e36b6daa082455ef60851b8efe8ba1ebe71d33117bbab086ec29"
+    },
+    "authored-controls.txt": {
+      "bytes": 12478,
+      "sha256": "5cc8f3370cd4387b143f87863fc2f7bb711ea45adac909156d3fe32c62820f20"
+    },
+    "controls.cjs": {
+      "bytes": 103983,
+      "sha256": "3f0592050eb5ebe4c4d2476cec6779a8bd8123e06d4d10c939d5b1e8ea9b769a"
+    },
+    "bundle-authored-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reverse-byte-proof.txt": {
+      "bytes": 118,
+      "sha256": "e41bbf2542760c5ff764a0fb4f36252d69766a5b80ef2bea15d19fca6269fce4"
+    }
+  },
+  "post_elapsed_s": 0.003960026981076226,
+  "whole_elapsed_s": 12.190494793001562
+}

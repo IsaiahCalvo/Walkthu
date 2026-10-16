@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Worker-owned initial strict-provider AND only. No estimator, recovery or hardware authority.
 import {copyOwned,clock,digest,integer,need,object,text,type JsonRecord} from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
-import {createSurvivingHostModelQuality,type BasaltGeometricQualityResult} from './model-quality';
+import {createSurvivingHostModelQuality,type BasaltGeometricQualityResult,type BasaltGeometricQualityContext,type BasaltGeometricCurrentInput} from './model-quality';
 export const NATIVE_INITIAL_QUALITY_PROTOCOL='walkthu-native-initial-surviving-host-quality/v1' as const;
 export const EXPECTED_SOFTWARE=Object.freeze({id:'basalt-generic-context-software321a/v1',moduleSha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',moduleBytes:5295052,hostSha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',qualificationReceiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',qualificationScope:'compiled-public-two-model-context-parity-and-lifecycle',modelAuthority:'explicit-current-native-unmeasured-prior-only',nativeQualified:false,physicalAccuracy:null,hardwareCalibration:null});
 export type NativeInitialQualityTicket=Readonly<{protocol:'native-initial-quality-ticket/v1'}>;
@@ -46,8 +46,8 @@ export async function createNativeInitialQuality(options:NativeInitialQualityOpt
  const web=options.crypto??globalThis.crypto;need(typeof web?.subtle?.digest==='function','real-WebCrypto-required');
  const hash=async(bytes:Uint8Array<ArrayBuffer>)=>{const d=await web.subtle.digest('SHA-256',bytes);need(live(),'source-retired-during-model-hash');return [...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('');};
  need(await hash(calibration)===digest(c.calibration_sha256),'current-calibration-file-hash');need(await hash(config)===digest(c.config_sha256),'current-config-file-hash');need('native-restart-sha256:'+await hash(restart)===c.profile_restart_key,'exact-full-native-restart-hash');
- const context=freeze({owner_token:c.module_instance_token,artifact_sha256:c.module_sha256,calibration_sha256:c.calibration_sha256,config_sha256:c.config_sha256,image_processing_identity:c.image_processing_identity,...scope,local_instance_epoch:r.observer_local_instance_epoch,diagnostic_owner_epoch:r.diagnostic_owner_epoch,reactor_handle:r.handle,restart_key:r.restart_key,camera_resolutions:[p.resolution]});
- const quality=createSurvivingHostModelQuality(context,{enabled:true,providerOwner:owner as any});let pending:{ticket:NativeInitialQualityTicket;current:JsonRecord}|null=null,lastTarget:bigint|null=null,lastSequence=-1;
+ const context:BasaltGeometricQualityContext=freeze({owner_token:c.module_instance_token,artifact_sha256:c.module_sha256,calibration_sha256:c.calibration_sha256,config_sha256:c.config_sha256,image_processing_identity:c.image_processing_identity,source_clock:scope.source_clock,clock_epoch:scope.clock_epoch,frame_epoch:scope.frame_epoch,local_instance_epoch:r.observer_local_instance_epoch,diagnostic_owner_epoch:r.diagnostic_owner_epoch,reactor_handle:r.handle,restart_key:r.restart_key,camera_resolutions:[[p.resolution[0],p.resolution[1]] as const]});
+ const quality=createSurvivingHostModelQuality(context,{enabled:true,providerOwner:owner as any});let pending:{ticket:NativeInitialQualityTicket;current:Omit<BasaltGeometricCurrentInput,'consumed_raw_imu_ns'>}|null=null,lastTarget:bigint|null=null,lastSequence=-1;
  const retire=()=>{closed=true;pending=null;quality.close();};
  return Object.freeze({
   /** Use the returned frozen camera packet in the real ABI call; never a later
@@ -57,7 +57,7 @@ export async function createNativeInitialQuality(options:NativeInitialQualityOpt
    const target=clock(v.sourceNs),sequence=integer(v.sequence);text(v.captureId);need(lastTarget===null||target>lastTarget,'native-quality-source-rollback');need(sequence>lastSequence,'native-quality-sequence-replay');
    need(Array.isArray(v.observations)&&v.observations.length===1&&Array.isArray(v.observations[0])&&v.observations[0].length<=512,'native-quality-mono-feature-cap');
    const ids=new Set<number>();for(const tuple of v.observations[0]){need(Array.isArray(tuple)&&tuple.length===3&&Number.isFinite(tuple[1])&&Number.isFinite(tuple[2]),'native-quality-feature-tuple');const id=integer(tuple[0],2147483647);need(!ids.has(id),'native-quality-duplicate-ID');ids.add(id);}
-   const ticket=Object.freeze({protocol:'native-initial-quality-ticket/v1' as const});pending={ticket,current:freeze({owner_token:c.module_instance_token,target_ns:v.sourceNs,capture_id:v.captureId,capture_sequence:sequence,...scope,camera_keys:[[...ids]]})};lastTarget=target;lastSequence=sequence;
+   const ticket=Object.freeze({protocol:'native-initial-quality-ticket/v1' as const});pending={ticket,current:freeze({owner_token:c.module_instance_token,target_ns:v.sourceNs,capture_id:v.captureId,capture_sequence:sequence,source_clock:scope.source_clock,clock_epoch:scope.clock_epoch,frame_epoch:scope.frame_epoch,camera_keys:[[...ids]]})};lastTarget=target;lastSequence=sequence;
    return Object.freeze({ticket,camera:freeze({action:'camera' as const,source_ns:v.sourceNs,capture_id:v.captureId,observations:v.observations,source_valid:true as const})});
    } catch(error){failed=true;retire();throw error;}
   },

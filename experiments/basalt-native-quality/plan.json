@@ -80,8 +80,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/native.ts",
-      "bytes": 12884,
-      "sha256": "081e24c0821cade80497e259a829490ae01a749bbd03df5feb8030b69008f239"
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/run.py",
@@ -142,5 +142,13 @@
     }
   },
   "expectedAuthoredControls": 64,
-  "overlay_reserve_bytes": 134217728
+  "overlay_reserve_bytes": 134217728,
+  "retainedInitialFailure": {
+    "uuid": "d506131eaeb747358b950e64e07c66ff",
+    "whole_s": 12.190494793001562,
+    "actualControls": 64,
+    "actualControlsPassed": 64,
+    "typesErrors": 2,
+    "correction": "Explicit validated source fields and tuple/context/current-input types; no runtime semantics changed."
+  }
 }

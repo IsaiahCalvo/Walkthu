@@ -1,0 +1,1 @@
+{"reversedByteExact": true, "declaredPortableAdaptations": 5, "residualMathChanged": false, "baselineChanged": false}
