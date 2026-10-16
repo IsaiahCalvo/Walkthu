@@ -80,12 +80,20 @@ def prepare_wrapper(output):
     if text.count(old_return) != 1: raise ValueError('creation-sidecar-anchor')
     text = text.replace(old_return, new_return)
     after('    walkthu_geometric::retire_actual_engine(current->estimator.get());',
-          '    require(walkthu_continuity::collector().retire(current->estimator.get()), "continuity-retire-failed");')
+          '    auto continuity_retirement = walkthu_continuity::collector().retirement(current->estimator.get());\n'
+          '    require(continuity_retirement.is_object() && continuity_retirement.at("retired")==true, "continuity-retire-failed");\n'
+          '    continuity_retirement["pending_camera_discarded"] = bool(current->pending);\n'
+          '    continuity_retirement["eof_finished"] = current->closed;\n'
+          '    if (current->pending) continuity_retirement["complete"] = false;')
+    retire_return = '    current.reset(); return reply("destroyed", 0);'
+    new_retire_return = '    current.reset(); return reply("destroyed", 0, Json{{"continuity_retirement",continuity_retirement}});'
+    if text.count(retire_return)!=1: raise ValueError('retirement-sidecar-anchor')
+    text=text.replace(retire_return,new_retire_return)
     anchor = '  current->lastCanonical = current->pendingCanonical; current->pending.reset(); current->pendingCanonical.clear();'
     block = BEGIN + '  value["solver_continuity"] = walkthu_continuity::collector().seal(\n    current->estimator.get(), target, value.at("source_support_observer"), current->handle, current->scope, value.at("current_observation_reprojection"));\n' + END
     if text.count(anchor) != 1: raise ValueError('emission-sidecar-anchor')
     text = text.replace(anchor, block + anchor); blocks.append(block)
-    stripped = text.replace(new_return, old_return)
+    stripped = text.replace(new_return, old_return).replace(new_retire_return, retire_return)
     for block in blocks: stripped = stripped.replace(block, '')
     if stripped != original: raise ValueError('wrapper-exact-original-proof')
     (output / 'reactor.cpp').write_text(text)

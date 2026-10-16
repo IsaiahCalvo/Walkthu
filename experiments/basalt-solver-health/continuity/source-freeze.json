@@ -1,7 +1,17 @@
 {
-  "status": "source-prospective-unbuilt-unexecuted",
-  "prior_committed_source_without_registration_method": "007a9729; retained, not executed",
+  "status": "prospective-artifact-and-data-unexecuted; changed-collector38-and-syntax-passed",
+  "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
+    {
+      "path": "experiments/basalt-solver-health/continuity/actual.mjs",
+      "bytes": 6628,
+      "sha256": "0fb56c9a496d2d571e602c7e655a95af8963c94fe2987ec0573399a2069701c4"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/build.py",
+      "bytes": 7823,
+      "sha256": "3e34e8bb37c6e10595e5ca613577a8746ff488885d0a62941b3dfbcd392cc05f"
+    },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
       "bytes": 546,
@@ -9,8 +19,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_collector.h",
-      "bytes": 8577,
-      "sha256": "95c08430b347c421b184c07d02423e91f1ce6c252f32bd4e4e698a854550957b"
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/core.h",
@@ -18,14 +28,34 @@
       "sha256": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd"
     },
     {
+      "path": "experiments/basalt-solver-health/continuity/plan_build.py",
+      "bytes": 8027,
+      "sha256": "5ebdc01b88e631c848de45c0df7a34c882dfb6c264c2e8994d1f488695d98c33"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
+      "bytes": 2588,
+      "sha256": "b01729e60d3fa8eef3b8b91fb5aa40783bda421ab2610bcc5909771dee3a55eb"
+    },
+    {
       "path": "experiments/basalt-solver-health/continuity/prepare.py",
-      "bytes": 12605,
-      "sha256": "62849e883303bd5c6677cd5b0f434a95dcf90c8d13a2d672aac40c0e1b770bc8"
+      "bytes": 13373,
+      "sha256": "be283b7d04bb9e20202b3b67bf4b95e73af23ff71c84ca56b5526e75d1c933a0"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/protocol.md",
-      "bytes": 6197,
-      "sha256": "37f1cd810c64dfbcdd8f864020e1116a9af0cc3d698019aa451ef5d7c2246fde"
+      "bytes": 8355,
+      "sha256": "00e53d89ed9453d18e6a6b7eb6d2f12b05e0d7735789fd89018859f8423d6290"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/replay.mjs",
+      "bytes": 9745,
+      "sha256": "23daaa258f351bf759409c6773ca94727a8aad6ddb395046391bd23b3c4de752"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/run_replay.py",
+      "bytes": 5930,
+      "sha256": "e54a57d1a5f32dacbbb26b98b1a6a28594ea12055150bd0d13891d8ad84b30ff"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/snapshot.h",
@@ -34,13 +64,21 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/test_collector.cc",
-      "bytes": 3953,
-      "sha256": "b29ae6b7799f3c355bb0a47b8372b710bfc638267ef2a7e9b9ed3f64382496c9"
+      "bytes": 4535,
+      "sha256": "dc74dbd50e47732f43aee2ee5f3f8bba72fa2009177c526c5d9f54c329fadf2c"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/test_core.cc",
       "bytes": 3596,
       "sha256": "149777f8c267aab47f5f6eb24d3553c2daed166ba68d531decbc2b3fd464c7ee"
     }
-  ]
+  ],
+  "final_collector_controls": {
+    "receipt_sha256": "4261ed8d2cf53f170f9d2a8005739b4a11383b6dcb5cddada9e46d929e1d1044",
+    "elapsed_s": 38.48844950500643,
+    "authored_collector_assertions": 38,
+    "source_unchanged": true,
+    "remaining_groups": [],
+    "original_core28_not_repeated": true
+  }
 }

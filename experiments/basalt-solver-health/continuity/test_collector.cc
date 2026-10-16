@@ -26,6 +26,7 @@ int main() {
   check(seal.at("provider_recovery_authorized")==false);
   auto wrong=observer;wrong["local_instance_epoch"]="9";check(c.seal(&owner,100,wrong,1,scope,geometry).at("complete")==false);
   wrong=observer;wrong["metadata_complete"]=false;check(c.seal(&owner,100,wrong,1,scope,geometry).at("complete")==false);
+  wrong=observer;wrong["source_emission_revision"]=1;check(c.seal(&owner,100,wrong,1,scope,geometry).at("complete")==false);
   auto wrongGeometry=geometry;wrongGeometry["config_sha256"]=std::string(64,'c');
   check(c.seal(&owner,100,observer,1,scope,wrongGeometry).at("complete")==false);
   check(c.seal(&owner,100,observer,2,scope,geometry).at("complete")==false);
@@ -40,7 +41,8 @@ int main() {
   check(seal.at("accepted_trials")==1);check(seal.at("exact_public_state_equal_restores")==1);
   c.event(&owner,2,300,3,-1,true,true,0);
   check(c.seal(&owner,200,observer,1,scope,geometry).at("complete")==false);
-  check(c.retire(&owner));check(c.start(&owner));c.event(&owner,2,-1,1,-1,true,true,0);
+  auto retired=c.retirement(&owner);check(retired.at("retired")==true);check(retired.at("complete")==false);
+  check(retired.at("last_frame_sequence")=="2");check(c.seal(&owner,200,observer,1,scope,geometry).is_null());check(c.start(&owner));c.event(&owner,2,-1,1,-1,true,true,0);
   const auto next=c.registration(&owner,9,10,2,scope,context);
   check(next.at("complete")==true);check(next.at("engine_generation")!=registration.at("engine_generation"));
   check(next.at("source_owned_engine_generation")!=registration.at("source_owned_engine_generation"));
@@ -48,6 +50,9 @@ int main() {
   check(c.registration(&owner,9,10,2,scope,context).is_null());
   Collector missing;check(missing.seal(&owner,100,observer,1,scope,geometry).is_null());
   missing.event(&owner,1,-1,1,-1,true,true,0);check(!missing.start(&owner));
+  Collector clean;check(clean.start(&owner));clean.event(&owner,1,-1,1,-1,true,true,0);
+  check(clean.registration(&owner,1,1,1,scope,context).at("complete")==true);
+  check(clean.retirement(&owner).at("complete")==true);check(clean.retirement(&owner).is_null());
   Collector unknownModel;check(unknownModel.start(&owner));unknownModel.event(&owner,1,-1,1,-1,true,true,0);
   auto noModel=context;noModel["calibration_sha256"]="";
   check(unknownModel.registration(&owner,1,1,1,scope,noModel).at("complete")==false);

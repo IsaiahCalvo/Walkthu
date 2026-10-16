@@ -1,0 +1,81 @@
+{
+  "original_sha256": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4",
+  "prepared_sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+  "whole_original_source_exact_after_removing_additions": true,
+  "worker_header_original_sha256": "dba7d5863d2acc9b3649bfdf3798e3c332012331f1001d53e8fd06f91fe916e6",
+  "worker_header_prepared_sha256": "bd23bb4096433615ef08b977a7fbbf782e22f3f035e2edeec7be100e3e915728",
+  "outer_estimator_layout_changed": false,
+  "nested_worker_adds_only_source_owned_generation": true,
+  "addition_blocks": 8,
+  "numerical_equations_modified": false,
+  "executed_or_compiled": false,
+  "wrapper": {
+    "original_sha256": "62b7acd09c8b849f472b08fc6818b089f3129807626397146d7ba018cdc8d0f3",
+    "prepared_sha256": "4de3bb35710c65af284728b9f25164a5a008cefb48a99fef3c3f3fccff2a84e7",
+    "original_exact_after_removing_additions_and_sidecar_return": true,
+    "helpers": {
+      "collector.h": {
+        "source": "/workspace/scratch/basalt-incremental-support-external/port/collector.h",
+        "original_sha256": "4131dd1755d19db9d81d02492a1383289d32078d10ed6e286d26486ae75c840d",
+        "prepared_sha256": "879ab0f12b1d58d6a5f01dfd7653e96f852890cb6deec2fc99eda2f5d2b82b05",
+        "accessor_only_addition": true
+      },
+      "residual_collector.h": {
+        "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-geometric-residual-observer/residual_collector.h",
+        "original_sha256": "12172ee2cbfb427601879fde54ed98d190be9682dcc5fd764d7bc3c7bbd113d7",
+        "prepared_sha256": "0a27d8a806138dd2723051de987017cc7456c1248270e2d83aefbffd63b41d62",
+        "accessor_only_addition": true
+      },
+      "diagnostics.h": {
+        "source": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/diagnostics.h",
+        "original_sha256": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431",
+        "prepared_sha256": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431",
+        "accessor_only_addition": false
+      },
+      "residual_integration.h": {
+        "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-geometric-residual-observer/residual_integration.h",
+        "original_sha256": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
+        "prepared_sha256": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
+        "accessor_only_addition": false
+      },
+      "residual_serializer.h": {
+        "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-geometric-residual-observer/residual_serializer.h",
+        "original_sha256": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce",
+        "prepared_sha256": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce",
+        "accessor_only_addition": false
+      },
+      "residual_bridge.cpp": {
+        "source": "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port/residual_bridge.cpp",
+        "original_sha256": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+        "prepared_sha256": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+        "accessor_only_addition": false
+      },
+      "bridge.cpp": {
+        "source": "/workspace/scratch/basalt-incremental-support-external/port/bridge.cpp",
+        "original_sha256": "ca2374888b70d444ea53969b8aa4dc3957fd1d44d798b2f21fcf2f9aa908db12",
+        "prepared_sha256": "ca2374888b70d444ea53969b8aa4dc3957fd1d44d798b2f21fcf2f9aa908db12",
+        "accessor_only_addition": false
+      },
+      "bridge.h": {
+        "source": "/workspace/scratch/basalt-incremental-support-external/port/bridge.h",
+        "original_sha256": "3c4c4af4239bdf057289ad73dca1ea6a845e8c0e0feb8b76e101a20f8818ad8b",
+        "prepared_sha256": "3c4c4af4239bdf057289ad73dca1ea6a845e8c0e0feb8b76e101a20f8818ad8b",
+        "accessor_only_addition": false
+      },
+      "observer_abi.h": {
+        "source": "/workspace/scratch/basalt-incremental-support-external/port/observer_abi.h",
+        "original_sha256": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748",
+        "prepared_sha256": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748",
+        "accessor_only_addition": false
+      },
+      "residual_abi.h": {
+        "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-geometric-residual-observer/residual_abi.h",
+        "original_sha256": "c4928b9458bdcc8304fa0fe414b72a4b4cc4e8ae1bb061c20148d9f8df646862",
+        "prepared_sha256": "c4928b9458bdcc8304fa0fe414b72a4b4cc4e8ae1bb061c20148d9f8df646862",
+        "accessor_only_addition": false
+      }
+    },
+    "source_callbacks_registered_before_initialize": true,
+    "all_collector_class_definitions_require_fresh_bridge_and_wrapper_compilation": true
+  }
+}

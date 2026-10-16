@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "source_external": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-final-562a36c6",
+  "status": "changed-collector38-and-syntax-passed-no-artifact",
+  "files": [
+    {
+      "path": "collector-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "collector-run.txt",
+      "bytes": 64,
+      "sha256": "fc64463c87780f0e8f08874e7a14c7cf93fd3ef95cafe182e1163994d22d2683"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 25649,
+      "sha256": "4261ed8d2cf53f170f9d2a8005739b4a11383b6dcb5cddada9e46d929e1d1044"
+    },
+    {
+      "path": "syntax-actual.mjs.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "syntax-replay.mjs.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

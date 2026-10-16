@@ -1,7 +1,7 @@
 # Source-owned trial continuity, version 1 (prospective)
 
 This is a new experimental producer. Existing artifacts, strict sticky-loss
-providers, thresholds and app defaults remain unchanged. No source/data replay
+providers, thresholds and app defaults remain unchanged. No estimator/data replay
 has run for this certificate. Authored protocol controls are not numerical or
 hardware qualification.
 
@@ -101,3 +101,35 @@ physical accuracy, restored whole-frame state or permission to revive a provider
 Dense's separate experimental consumer still requires every gap row, unchanged
 source/support/geometry, eight mature pre-gap host identities and four future
 healthy emissions within the declared1s interval. Strict product loss stays lost.
+
+## Actual destruction and prospective finite phases
+
+The actual destroy response adds `continuity_retirement`, contract
+`basalt-trial-continuity-retirement-v1`, with retired/complete, admitted registration,
+source/registry generations, last sequence/target, init/world counts and unknown
+physical same-world. The wrapper also reports actual eof_finished and
+pending_camera_discarded. A discarded pending camera makes completeness false;
+cleanup still retires it. No internal host-dispose call is synthesized into the
+external pre-call ABI tape. A successful full replay requires the actual destroy
+response with601 frames accounted and no pending discard.
+
+Standalone28 core +30 collector controls passed on9aad before this additive
+retirement method; changed collector tests must run again on the final method.
+Build is900 whole/840 execution, one heavy estimator compile plus fresh support
+and residual bridges and two context-bound wrappers. Compiler AS cap6GiB,
+output256MiB and filesystem reserve512MiB; thresholds are monitored/admitted
+resource bounds, not product performance. Original module whole-byte relink,
+13 saved cached-header exclusion proofs and actual VioConfig preprocessor closure
+are required before estimator compilation. All actual dependency hashes are
+checked; no unproved affected object reuse. SDK27 is existing/free, no acquisition.
+
+A separate600 whole/540 execution phase has actual lifecycle controls45s and
+exact601×2 replay cases225s each. Public denominator1202; authored API controls
+add six empty-vision emissions plus reset/clock/scope failure actions, all
+separately recorded. Raw rows cap1MiB,192MiB per case and512MiB total; raw poses,
+source sidecars and exact ABI tapes stay external. All original numerical output
+must match exactly except declared host times/signed-zero JSON and NEW diagnostic
+extensions. No provider is run or revived by this producer. Old source input and
+old provider results are retained only as labelled sealed context, not newly
+computed eligibility. No GT. Both phases require source/input postchecks, finite
+cleanup, all denominators retained and truthful failed/unexecuted states.

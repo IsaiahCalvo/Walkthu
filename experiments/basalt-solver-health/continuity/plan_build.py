@@ -1,0 +1,92 @@
+"""MIT. Freeze commands/cache identities for a fresh continuity artifact; no compiler."""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parent.parent
+MONO=Path('/workspace/scratch/basalt-geometric-residual-observer-external/mono-quality-backend-v1')
+OLD=Path('/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1')
+SEALED=Path('/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7')
+def sha(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for block in iter(lambda:f.read(65536),b''):h.update(block)
+    return h.hexdigest()
+def pin(path):
+    p=Path(path).resolve()
+    return {'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)}
+def main():
+    cli=argparse.ArgumentParser();cli.add_argument('--prepared',required=True,type=Path);cli.add_argument('--output',required=True,type=Path);args=cli.parse_args()
+    port=args.prepared.resolve()
+    # These immutable successful declarations are not rerun or overwritten.
+    receipt_path=MONO/'receipt.json'
+    if sha(receipt_path)!='b97d00f54efa6a0c114c9dfb4223fa1dbf30d286f55fa626ee34ab46779d9c23':raise ValueError('actual-mono-receipt')
+    actual=json.loads(receipt_path.read_text());jobs={j['name']:j['command']for j in actual['exact_jobs']}
+    old_plan=ROOT/'basalt-geometric-residual-observer/backend-build-plan.json'
+    legacy=json.loads(old_plan.read_text());old_jobs={j['name']:j['command']for j in legacy['jobs']}
+    debug_path=HERE.parent/'debug-build-plan.json';debug=json.loads(debug_path.read_text())
+    # All copied new helpers must be the current reviewed implementation.
+    for name in ['core.h','continuity_collector.h','continuity_abi.h','snapshot.h']:
+        if sha(port/name)!=sha(HERE/name):raise ValueError('prepared-owned-helper-stale')
+    prepared_proof=json.loads((port/'source-proof.json').read_text())
+    if not prepared_proof['whole_original_source_exact_after_removing_additions']:raise ValueError('original-numerical-source-proof')
+    known={**debug['known_sha256'],**legacy['legacy_external_inputs_sha256'],**actual['reused_observed_objects']}
+    for command in [jobs['wasm-link']]:
+        for arg in command:
+            if arg.endswith('.o')or arg.endswith('.a'):
+                current=sha(arg)
+                if arg in known and known[arg]!=current:raise ValueError('conflicting-cache-identity')
+                known[arg]=current
+    # Verify exact original cached dependency exclusions, not a source grep.
+    exclusions=[]
+    for row in legacy['original_unaffected_header_exclusion_proofs']:
+        if row['target']!='wasm':continue
+        p=Path('/workspace/scratch/basalt-vio-incremental-external')/f"wasm-dependency-{row['index']}.d"
+        if sha(p)!=row['depfile_sha256']or 'sqrt_keypoint_vio.h' in p.read_text():raise ValueError('cached-derived-header-exclusion')
+        known[str(p)]=row['depfile_sha256'];exclusions.append(pin(p))
+    if len(exclusions)!=13:raise ValueError('exact-thirteen-prior-exclusions')
+    commands=[]
+    # Original module byte identity guard, including original reactor.wasm basename.
+    baseline=[v if v!=str(MONO/'build/reactor.wasm')else'@BUILD@/baseline/reactor.wasm'for v in jobs['wasm-link']]
+    commands.append({'name':'baseline-exact-link','command':baseline,'cap_s':45})
+    def compile_job(name,original,source,output,cap,definitions=()):
+        cmd=list(original)
+        cmd=[v for v in cmd if not v.startswith('-DWALKTHU_GEOMETRIC_')]
+        cmd[1:1]=['-I'+str(port/'include'),'-I'+str(port),*definitions]
+        cmd[cmd.index('-c')+1]=str(port/source);cmd[cmd.index('-o')+1]='@BUILD@/'+output+'.o'
+        cmd[cmd.index('-MF')+1]='@BUILD@/'+output+'.d'
+        commands.append({'name':name,'command':cmd,'cap_s':cap,'depfile':output+'.d'})
+    compile_job('estimator',old_jobs['wasm-estimator'],'sqrt_keypoint_vio.cpp','wasm-estimator',540)
+    compile_job('support-bridge',old_jobs['wasm-bridge'],'bridge.cpp','wasm-bridge',45)
+    compile_job('residual-bridge',old_jobs['wasm-residual-bridge'],'residual_bridge.cpp','wasm-residual-bridge',45)
+    profiles={}
+    for label,folder in [('tracking240','tracking240-nominal'),('exploratory480','exploratory480-nominal')]:
+        calibration=SEALED/folder/'provided-calibration.json';config=SEALED/folder/'provided-config.json'
+        # Producer spelling comes from the prior sealed profile declaration.
+        profile=json.loads((SEALED/folder/'summary.json').read_text())
+        profiles[label]={'calibration':pin(calibration),'config':pin(config),'original_summary':pin(SEALED/folder/'summary.json')}
+        # NEW explicit identity for the exact SEALED source transform, not an
+        # allegedly preexisting ABI-header field. Pin the producer/profile code.
+        raster=profile['profile']; dimension=240 if label=='tracking240' else 480
+        if raster!={'width':dimension,'height':dimension,'kind':'native-floor-nearest-center-full512square-div256','nativeOutputProfile':('tracking-320x240' if dimension==240 else 'experimental-640x480-cap-not-app-profile')}:
+            raise ValueError('exact-sealed-raster-declaration')
+        profiles[label]['processing_identity']=f'tumvi-{raster["kind"]}-{dimension}x{dimension}-gray8-reexpand256-v1'
+        definitions=[f'-DWALKTHU_GEOMETRIC_CALIBRATION_SHA256="{sha(calibration)}"',f'-DWALKTHU_GEOMETRIC_CONFIG_SHA256="{sha(config)}"',f'-DWALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY="{profiles[label]["processing_identity"]}"']
+        compile_job(label+'-reactor',jobs['wasm-reactor'],'reactor.cpp',label+'-reactor',90,definitions)
+        cmd=list(jobs['wasm-link'])
+        mapping={str(OLD/'build/wasm-estimator.o'):'@BUILD@/wasm-estimator.o',str(OLD/'build/wasm-bridge.o'):'@BUILD@/wasm-bridge.o',str(OLD/'build/wasm-residual-bridge.o'):'@BUILD@/wasm-residual-bridge.o',str(MONO/'build/wasm-reactor.o'):'@BUILD@/'+label+'-reactor.o',str(MONO/'build/reactor.wasm'):'@BUILD@/'+label+'/reactor.wasm'}
+        commands.append({'name':label+'-link','command':[mapping.get(v,v)for v in cmd],'cap_s':45})
+    # Unit14 is VioConfig; verify its actual transitive closure before reusing it.
+    pp=list(old_jobs['wasm-estimator']);source=Path('/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp')
+    pp=pp[:pp.index('-c')]+['-MM','-MF','@BUILD@/unit14.d',str(source)]
+    commands.insert(0,{'name':'unaffected-config-header-preflight','command':pp,'cap_s':45,'excluded_header_depfile':'unit14.d'})
+    sources=[pin(p)for p in sorted(HERE.iterdir())if p.is_file()]+[pin(p)for p in sorted(port.rglob('*'))if p.is_file()]
+    sources.extend([pin(receipt_path),pin(old_plan),pin(debug_path),pin(HERE.parent/'run_trace.py'),pin(source),pin(ROOT/'basalt-original-native-raster-480/producer.py'),pin(ROOT/'basalt-original-native-raster-480/profiles.mjs')])
+    for profile in profiles.values():sources.extend([profile['calibration'],profile['config'],profile['original_summary']])
+    sources.extend(debug['sources'])
+    tool_realpaths={str(cmd[0]):str(Path(cmd[0]).resolve())for cmd in [debug['sdk_command'],[debug['node']['path']],*[j['command']for j in commands]]}
+    sources.extend(pin(p)for p in tool_realpaths.values())
+    plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'unaffected_WASM_objects':14,'heavy_estimator_compiles':1,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}
+    args.output.write_text(json.dumps(plan,indent=2)+'\n');print(sha(args.output))
+if __name__=='__main__':main()

@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "frozen-before-heavy-artifact-and-replay; controls-in-separate-publication",
+  "files": [
+    {
+      "path": "build-plan.json",
+      "bytes": 309365,
+      "sha256": "aa4738eb7a201e25b8f40b6519f4398627ba124707d80b8cd2cdf074df156416"
+    },
+    {
+      "path": "estimator-additions.patch",
+      "bytes": 4327,
+      "sha256": "8846df3a7c94c7253257349abd47a33e70df989e40994b2170d6d3a1554cdf7d"
+    },
+    {
+      "path": "prepared-source-proof.json",
+      "bytes": 4955,
+      "sha256": "1cfd8c91cf3a8af09f682d629c47c519fc4cb7d9182bf2335771e637b4b2aa0d"
+    }
+  ]
+}

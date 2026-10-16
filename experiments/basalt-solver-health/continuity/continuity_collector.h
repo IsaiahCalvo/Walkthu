@@ -19,9 +19,26 @@ class Collector {
     owners.emplace(owner, Engine(++next_generation)); return true;
   }
   bool retire(const void* owner) {
+    const auto result=retirement(owner);
+    return result.is_object() && result.at("retired")==true;
+  }
+  nlohmann::json retirement(const void* owner) {
     std::lock_guard<std::mutex> lock(mutex);
-    auto it = owners.find(owner); if (it == owners.end()) return false;
-    it->second.retire(); registrations.erase(owner); owners.erase(it); return true;
+    auto it = owners.find(owner); if (it == owners.end()) return nullptr;
+    const auto& e=it->second;
+    const auto bound=registrations.find(owner);
+    nlohmann::json result{{"contract","basalt-trial-continuity-retirement-v1"},
+      {"retired",true},{"complete",!callback_fault && !e.broken && !e.frame.pending &&
+        (!e.frame.sequence || e.frame.ended) && bound!=registrations.end() &&
+        bound->second.at("complete")==true},
+      {"registration",bound==registrations.end()?nlohmann::json(nullptr):bound->second},
+      {"engine_generation",std::to_string(e.generation)},
+      {"source_owned_engine_generation",std::to_string(e.source_generation)},
+      {"last_frame_sequence",std::to_string(e.frame.sequence)},
+      {"last_target_ns",e.last_target<0?nlohmann::json(nullptr):nlohmann::json(std::to_string(e.last_target))},
+      {"initialization_count",e.initialization_count},{"world_establishment_count",e.world_establishment_count},
+      {"physical_same_world",nullptr},{"provider_recovery_authorized",false}};
+    it->second.retire(); registrations.erase(owner); owners.erase(it); return result;
   }
   void event(const void* owner, uint64_t source_generation, int64_t target, int event, int iteration,
              bool complete, bool equal, size_t bytes) {
@@ -95,6 +112,7 @@ class Collector {
       }
     }
     const bool bindings = observer.value("metadata_complete",false) &&
+      observer.value("source_emission_revision",nlohmann::json(nullptr))==0 &&
       observer.value("target_ns",nlohmann::json(nullptr))==std::to_string(target) &&
       observer.value("local_instance_epoch",nlohmann::json(nullptr))==registration.at("observer_local_instance_epoch") &&
       geometry.is_object() && geometry.value("diagnostic_owner_epoch",nlohmann::json(nullptr))==registration.at("diagnostic_owner_epoch") &&

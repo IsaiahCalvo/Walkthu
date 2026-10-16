@@ -1,0 +1,1 @@
+{"authored_collector_assertions":38,"physical_qualified":false}

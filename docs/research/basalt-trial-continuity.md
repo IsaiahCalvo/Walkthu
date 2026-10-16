@@ -49,3 +49,64 @@ promotion. Proposed build900s and replay600s are separate finite phases; no
 heavy execution is started or implicitly authorized by this source report.
 
 The initial source-only commit007a9729 missed insertion of the registration method because an edit anchor had changed. Dense identified it before any artifact compilation. The corrected method is actually invoked by the collector controls. Tested source freeze5a1d70be records its prospective status before those controls; the later receipt is authoritative for their execution. The actual creation wire uses numeric frame_sequence_at_registration:0 and physical_same_world:null; generation/epoch/ns and emitted frame_sequence fields remain strings. Consumer decoder must follow those exact shapes.
+
+The final changed collector adds a separate destroy-time retirement receipt. It
+records the actual last sequence/target and registered lifetime; the wrapper
+marks discarded pending input incomplete and records whether EOF really
+finished. Creation and frame schemas remain unchanged. Its 38 authored C++
+assertions passed in a fresh 38.488449505s/60 phase on CPU3, together with two
+Node syntax checks and five Python AST checks. The source before/after guards
+matched and all owned groups were absent. The unchanged 28 core assertions were
+not rerun; their earlier result remains historical. Final changed-control receipt
+SHA256 is `4261ed8d2cf53f170f9d2a8005739b4a11383b6dcb5cddada9e46d929e1d1044`,
+publication `d5e8de4c9a1e0edcb5cac3eaad63f09d77eba810f6c531f979e244ada205845f`.
+
+Concrete builder and exact-ABI replay supervisors are now source-complete. The
+frozen build plan is published at
+`experiments/basalt-solver-health/results/continuity-source-plan/build-plan.json`,
+SHA256 `aa4738eb7a201e25b8f40b6519f4398627ba124707d80b8cd2cdf074df156416`.
+It pins 85 source/tool records, 1,252 inherited cache/source identities and the
+actual command arguments. Source preparation proves exact removal of eight
+estimator hook additions, the nested worker generation member and the wrapper
+sidecars. All numerical expressions remain original. The successful old mono
+artifact must relink byte-for-byte before one estimator, two bridges and two
+context-bound wrappers are compiled serially. Thirteen old dependency files
+exclude the changed derived header; unit14 gets a fresh dependency preflight.
+Every fresh compile dependency must have a declared hash.
+
+The build has a separate 900s whole/840s execution ceiling; the estimator stage
+has at most 540s. Each compiler has a 6GiB address-space ceiling, which is **not**
+a measured RSS estimate. Actual Eigen translation-unit peak RSS is unknown.
+The source preparation and controls do not establish that the heavy build fits
+current memory. Two trial snapshots add at most 2MiB of explicit snapshot bytes
+per trial; allocator overhead is separate. Build output is capped at 256MiB and
+requires 512MiB free before each command. Heavy execution remains on hold while
+the parent native build/resources are active.
+
+After a successful caller-pinned build receipt, `plan_replay.py` seals the actual
+two new modules into a separate 600s whole/540s execution plan: actual artifact
+lifecycle/ABI controls, then the existing full ordered ABI tapes that emit
+exactly 601 frames per profile (1,202 public emissions total). The six authored empty-vision
+control emissions are separately counted. Replay preserves every original
+numeric output and old provider verdict; new certificates and current residual
+diagnostics are additional fields. Independent host module tokens and fulfilled
+creation registrations are recorded before any IMU/camera command. Actual
+finish/destroy receipts are required, including no discarded pending camera.
+Node heaps are capped at 512MiB; per-case raw output at 192MiB and total external
+output at 512MiB. No producer artifact, new certificate, exact numerical parity
+or recovery qualification has yet been executed.
+
+The next executable build command, from this worktree, is:
+
+```sh
+taskset -c 3 /workspace/scratch/rgbd-odometry-venv/bin/python -B \
+  experiments/basalt-solver-health/continuity/build.py \
+  --plan /tmp/walkthu-basalt-solver-health-external/continuity-build-plan-final-v1.json \
+  --sha256 aa4738eb7a201e25b8f40b6519f4398627ba124707d80b8cd2cdf074df156416 \
+  --output /tmp/walkthu-basalt-solver-health-external/continuity-build-FRESH_UUID
+```
+
+The output must be a fresh direct child; replace `FRESH_UUID` once before launch.
+Replay cannot start from this prospective plan: it requires the actual successful
+build receipt SHA and a newly sealed replay plan. The source-plan publication
+SHA256 is `49f96962f2064c48fece51f3df6e843ecf76514ad0ac36694b5d3aa8b808af06`.

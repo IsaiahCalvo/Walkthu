@@ -1,0 +1,105 @@
+--- original-observed/sqrt_keypoint_vio.cpp
++++ trial-continuity/sqrt_keypoint_vio.cpp
+@@ -56,6 +56,13 @@
+ 
+ #include "observer_abi.h"
+ #include "residual_abi.h"
++// BEGIN WALKTHU CONTINUITY ADDITION
++#include "continuity_abi.h"
++#include "snapshot.h"
++#include <atomic>
++static std::atomic<uint64_t> walkthu_next_engine_generation{0};
++// END WALKTHU CONTINUITY ADDITION
++
+ #include <basalt/utils/ba_utils.h>
+ #include <algorithm>
+ #include <cmath>
+@@ -307,6 +314,12 @@
+     throw std::runtime_error("incremental requires an empty dedicated state queue only");
+   out_state_queue->set_capacity(16);
+   incremental = std::make_unique<IncrementalWorker>();
++// BEGIN WALKTHU CONTINUITY ADDITION
++  incremental->continuity_generation = walkthu_next_engine_generation.fetch_add(1) + 1;
++  if (walkthu_basalt_continuity_v1)
++    walkthu_basalt_continuity_v1(this, incremental->continuity_generation, -1, 1, -1, incremental->continuity_generation <= 64, true, 0);
++// END WALKTHU CONTINUITY ADDITION
++
+   incremental->bg = bg_.cast<Scalar>();
+   incremental->ba = ba_.cast<Scalar>();
+   incremental->accel_cov = calib.dicrete_time_accel_noise_std().array().square();
+@@ -445,6 +458,11 @@
+         }
+ 
+         initialized = true;
++// BEGIN WALKTHU CONTINUITY ADDITION
++        if (walkthu_basalt_continuity_v1)
++          walkthu_basalt_continuity_v1(this, incremental->continuity_generation, curr_frame->t_ns, 2, -1, true, true, 0);
++// END WALKTHU CONTINUITY ADDITION
++
+       }
+ 
+       if (prev_frame) {
+@@ -602,6 +620,11 @@
+     }
+   }
+ 
++
++// BEGIN WALKTHU CONTINUITY ADDITION
++  if (walkthu_basalt_continuity_v1)
++    walkthu_basalt_continuity_v1(this, incremental->continuity_generation, opt_flow_meas->t_ns, 3, -1, true, true, 0);
++// END WALKTHU CONTINUITY ADDITION
+   walkthuObserveCurrentGraph(this, opt_flow_meas->t_ns, 0, lmdb, *opt_flow_meas);
+   walkthuObserveCurrentReprojection(static_cast<const BundleAdjustmentBase<Scalar>&>(*this), this, opt_flow_meas->t_ns, 0, *opt_flow_meas);
+ 
+@@ -721,6 +744,11 @@
+ 
+   optimize_and_marg(num_points_connected, lost_landmaks);
+   walkthuObserveCurrentGraph(this, opt_flow_meas->t_ns, 1, lmdb, *opt_flow_meas);
++// BEGIN WALKTHU CONTINUITY ADDITION
++  if (walkthu_basalt_continuity_v1)
++    walkthu_basalt_continuity_v1(this, incremental->continuity_generation, opt_flow_meas->t_ns, 7, -1, true, true, 0);
++// END WALKTHU CONTINUITY ADDITION
++
+   walkthuObserveCurrentReprojection(static_cast<const BundleAdjustmentBase<Scalar>&>(*this), this, opt_flow_meas->t_ns, 1, *opt_flow_meas);
+ 
+   if (out_state_queue) {
+@@ -1486,6 +1514,12 @@
+ 
+         // backup state (then apply increment and check cost decrease)
+         backup();
++// BEGIN WALKTHU CONTINUITY ADDITION
++        const auto walkthu_trial_snapshot = walkthu_continuity::capture(frame_states, frame_poses, lmdb);
++        if (walkthu_basalt_continuity_v1)
++          walkthu_basalt_continuity_v1(this, incremental->continuity_generation, last_state_t_ns, 4, it, walkthu_trial_snapshot.complete, true, walkthu_trial_snapshot.bytes.size());
++// END WALKTHU CONTINUITY ADDITION
++
+ 
+         // backsubstitute (with scaled pose increment)
+         Scalar l_diff = 0;
+@@ -1586,6 +1620,11 @@
+         }
+ 
+         if (step_is_successful) {
++// BEGIN WALKTHU CONTINUITY ADDITION
++          if (walkthu_basalt_continuity_v1)
++            walkthu_basalt_continuity_v1(this, incremental->continuity_generation, last_state_t_ns, 5, it, walkthu_trial_snapshot.complete, true, walkthu_trial_snapshot.bytes.size());
++// END WALKTHU CONTINUITY ADDITION
++
+           BASALT_ASSERT(step_is_valid);
+ 
+           if (config.vio_debug) {
+@@ -1638,6 +1677,14 @@
+           //        lambda = std::min(max_lambda, lambda);
+ 
+           restore();
++// BEGIN WALKTHU CONTINUITY ADDITION
++          const auto walkthu_restored_snapshot = walkthu_continuity::capture(frame_states, frame_poses, lmdb);
++          if (walkthu_basalt_continuity_v1)
++            walkthu_basalt_continuity_v1(this, incremental->continuity_generation, last_state_t_ns, 6, it,
++                walkthu_trial_snapshot.complete && walkthu_restored_snapshot.complete,
++                walkthu_trial_snapshot.equals(walkthu_restored_snapshot), walkthu_restored_snapshot.bytes.size());
++// END WALKTHU CONTINUITY ADDITION
++
+           it++;
+           it_rejected++;
+ 
