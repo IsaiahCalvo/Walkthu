@@ -1,0 +1,16 @@
+{
+  "sample_unix_s": 1792159183.154559,
+  "scope": "Post-attempt current metadata only; no pre-attempt counters, interval deltas or cause attribution.",
+  "os_cpu_count": 5,
+  "affinity_count": 5,
+  "files": {
+    "/proc/self/cgroup": "0::/\n",
+    "/sys/fs/cgroup/cpu.max": "400000 100000\n",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 62053027920\nuser_usec 47350635997\nsystem_usec 14702391922\nnice_usec 0\nnr_periods 619863\nnr_throttled 43986\nthrottled_usec 3835639438\nnr_bursts 0\nburst_usec 0\n",
+    "/sys/fs/cgroup/cpu.weight": "100\n",
+    "/sys/fs/cgroup/cpuset.cpus.effective": "0-4\n",
+    "/sys/fs/cgroup/cpu.pressure": {
+      "unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.pressure'"
+    }
+  }
+}

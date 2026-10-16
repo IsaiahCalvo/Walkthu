@@ -1,0 +1,53 @@
+{
+  "scope": "Immutable actual full63 attempt: all63 transactions/61states and20exactpairs completed; overall UI criterion failed. Additive noncircular manifest.",
+  "files": {
+    "experiments/public-worker-vio/results/full-6583da22/asset-requests.json": {
+      "bytes": 7433,
+      "sha256": "7c2844ca43cc718630a3193c27851665eba71eb196386d3b3debffa88f0fa8f4"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/browser-outer.json": {
+      "bytes": 1330,
+      "sha256": "123f3c0d26524e1f68e8a3b59e8a67a85b69da58f6bb2032c52911f2b9b06b17"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/browser-raw-supervisor-stdout.txt": {
+      "bytes": 4117,
+      "sha256": "a807330bdc6874ddc9e49cd48f962f10b24c011ddd302941066461382be2d3fc"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/browser-stdout.txt": {
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/browser-supervisor.json": {
+      "bytes": 5016,
+      "sha256": "551d4311f62ce9ad854d12bcba749205a6c9fd2f38796a5c72b1df1dd27bb6e2"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/browser.json": {
+      "bytes": 64894,
+      "sha256": "a47e555605a262aadb5513e3202a2d31f8d15963a1c40736ab8b558672578ed4"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/external-artifacts.json": {
+      "bytes": 5127,
+      "sha256": "c925d05fa0eee7fa5ea847c3ab5e250392b1870d2bc230ea00ad22a970b17952"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/metadata-summary.json": {
+      "bytes": 98222,
+      "sha256": "3b54aaf2c2ee0a196e9f73459a16b6f679305046f6d14e9abedc62e60cc1aa78"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/post-attempt-cgroup.json": {
+      "bytes": 741,
+      "sha256": "20482b66c36a31cf15bdbf54c3563309b847d0d96ae4fb548c9e57a2d6b62a3a"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/post-attempt-processes.json": {
+      "bytes": 216,
+      "sha256": "b5a62f3199870dae7057954de5731491b5e51e3d1a3c38dfb7db6ebdb87d0212"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/report.md": {
+      "bytes": 4405,
+      "sha256": "ca1ac892a97cd75db1acca1e578a86841c88c53e6891f8dc03bd29a42e45cb2f"
+    },
+    "experiments/public-worker-vio/results/full-6583da22/trace.jsonl": {
+      "bytes": 622592,
+      "sha256": "ae182e5c1b4e1bf647f1afc338bd647532cafc59e29d2f5409433e340aa6c7f1"
+    }
+  }
+}
