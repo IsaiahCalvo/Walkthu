@@ -1,0 +1,178 @@
+{
+  "status": "failed",
+  "whole_outer_s": 179.10648468899308,
+  "whole_cap_s": 600,
+  "planned": 610,
+  "processed": 609,
+  "finite_emissions": 606,
+  "candidate_records_including_fresh_prefix": 193,
+  "cases": [
+    {
+      "name": "jsfeat-nominal",
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "finite_emissions": 201,
+      "candidates": 125,
+      "first_candidate": 33,
+      "last_candidate": 157,
+      "first_loss": 158,
+      "wall_s": 46.16106282998226,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-prefix",
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "finite_emissions": 101,
+      "candidates": 68,
+      "first_candidate": 33,
+      "last_candidate": 100,
+      "first_loss": null,
+      "wall_s": 16.822085700026946,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-empty",
+      "status": "completed",
+      "expected": 1,
+      "processed": 1,
+      "finite_emissions": 0,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 0,
+      "wall_s": 6.010546966979746,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-frozen",
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "finite_emissions": 1,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 1,
+      "wall_s": 6.636861414997838,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-nominal",
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "finite_emissions": 201,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 8,
+      "wall_s": 28.79541144700488,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-prefix",
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "finite_emissions": 101,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 8,
+      "wall_s": 19.359438444982516,
+      "timed_out": false,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-empty",
+      "status": "failed",
+      "expected": 1,
+      "processed": 0,
+      "finite_emissions": 0,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": null,
+      "wall_s": 35.59347074298421,
+      "timed_out": true,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-frozen",
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "finite_emissions": 1,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 1,
+      "wall_s": 8.326984685991192,
+      "timed_out": false,
+      "group_absent": true
+    }
+  ],
+  "prefix_comparisons": {
+    "jsfeat": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "basalt": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    }
+  },
+  "input_comparisons": {
+    "nominal-same-exact-source-pixels-IMU": true,
+    "prefix-same-exact-source-pixels-IMU": true,
+    "empty-same-exact-source-pixels-IMU": false,
+    "frozen-same-exact-source-pixels-IMU": true
+  },
+  "empty_comparison_limit": "false means missing native digest, not observed pixel mismatch",
+  "native_empty_timeout_phase": "inside original host.create: tape header only; zero ABI calls; no native frontend/producer/raw log; compile/instantiate/WASI subphase unknown",
+  "native_startup_loss": {
+    "index": 8,
+    "current": 32,
+    "shared": 29,
+    "bbox_area_ratio": 0.6482803635,
+    "graph_before": 0,
+    "graph_after": 0,
+    "solver_converged": true,
+    "provider_reason": "unexpected-support_lost",
+    "cause": "reactor raw-support latch arms before strict graph eligibility; no gate bypass authorized"
+  },
+  "all_final_guards_passed": true,
+  "remaining_owned": [],
+  "native_qualified_positions": 0,
+  "live_latency_qualified": false,
+  "ground_truth_read": false,
+  "raw_analysis_limit": "Post-exit source metadata parsed; coordinates/poses/vectors not used in diagnosis. Raw artifacts remain external."
+}

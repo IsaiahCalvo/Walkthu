@@ -1,0 +1,47 @@
+{
+  "status": "failed",
+  "action": "public",
+  "source_commit": "69d5fa3",
+  "plan_sha256": "58dffe5286b1eca885b9be85bae9288fe3b22559cd0ebf2d0e23002b5462f63e",
+  "candidate_whole_cap_s": 600,
+  "safety_observer_cap_s": 615,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root fullverifyCPU1/native x86CPU0/O3CPU3 concurrent per parent; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-public-a506760c-91c4-4988-9611-2317dfb1243a",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "candidate_output": "/tmp/walkthu-basalt-frontend-pipeline-external/run-a506760c-91c4-4988-9611-2317dfb1243a",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/run.py",
+    "--plan-sha256",
+    "58dffe5286b1eca885b9be85bae9288fe3b22559cd0ebf2d0e23002b5462f63e",
+    "--output",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/run-a506760c-91c4-4988-9611-2317dfb1243a",
+    "--build-receipt",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/receipt.json",
+    "--build-sha256",
+    "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"
+  ],
+  "started_utc": "2026-10-16T18:02:46Z",
+  "pid": 278644,
+  "exit_code": 1,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 155,
+    "sha256": "4fb585ebb6b58f99f12ebc58433ab4d5a21a9cfb0be5466df380e1e4453d8370"
+  },
+  "complete_process_wall_s": 179.10648468899308
+}
