@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 from apk_assets import verify_assets
 from original_flow_assets import source_pin, verify_directory
 
@@ -253,6 +254,23 @@ def main():
         if action == 'assembleRelease' and receipt['exit_code'] == 0:
             apk = android/'app/build/outputs/apk/release/app-release.apk'
             receipt['apk'] = {'path': str(apk), 'bytes': apk.stat().st_size, 'sha256': digest(apk)}
+            marker = 'WALKTHU_REFRESH_UPDATE_RESOURCES createReleaseUpdatesResources'
+            log_lines = (folder/'gradle.log').read_text(errors='replace').splitlines()
+            markers = sum(line.strip() == marker for line in log_lines)
+            resource = android/'app/build/generated/assets/createReleaseUpdatesResources/fingerprint'
+            resource_bytes = resource.read_bytes()
+            if not re.fullmatch(rb'[0-9a-f]{40}|[0-9a-f]{64}', resource_bytes):
+                raise ValueError('Regenerated Updates fingerprint is not an exact hash')
+            with zipfile.ZipFile(apk) as archive:
+                packaged_fingerprint = archive.read('assets/fingerprint')
+            receipt['updates_fingerprint'] = {
+                'actual_refresh_markers': markers,
+                'generated_path': str(resource),
+                'generated_sha256': hashlib.sha256(resource_bytes).hexdigest(),
+                'generated_value': resource_bytes.decode('ascii'),
+                'packaged_matches_generated': packaged_fingerprint == resource_bytes}
+            if markers != 1 or packaged_fingerprint != resource_bytes:
+                raise ValueError('APK fingerprint does not match one actual SDK resource regeneration')
     except BaseException as error:
         receipt.update(status='failed', reason=type(error).__name__+': '+str(error)[:400])
     finally:
