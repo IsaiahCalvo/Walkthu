@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-native-initial-quality-portable-derivation-v1",
+  "sourcePath": "experiments/basalt-surviving-host-policy/geometric-quality.ts",
+  "sourceSha256": "20bf3941c887d9f494b17f5c8415666d59cfd43319b5510e6b73de55be20ac2b",
+  "targetSha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292",
+  "reversedByteExact": true,
+  "changedMath": false,
+  "changes": [
+    {
+      "from": "'/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-provider-state'",
+      "to": "'../../packages/shared/src/indoor/basalt-provider-state'",
+      "count": 1
+    },
+    {
+      "from": "'/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet'",
+      "to": "'../../packages/shared/src/indoor/basalt-geometric-quality-packet'",
+      "count": 2
+    },
+    {
+      "from": "export function createBasaltGeometricQuality(",
+      "to": "export function createSurvivingHostModelQuality(",
+      "count": 1
+    },
+    {
+      "from": "  if (providerOwner) for (const value of Object.values(providerOwner)) text(value);",
+      "to": "  if (providerOwner) for (const [key, value] of Object.entries(providerOwner)) {\n    if (key === 'profileRestartKey') {\n      need(typeof value === 'string' && value.length > 0 && value.length <= 16384, 'bounded full native profile restart key');\n      const bytes = new TextEncoder().encode(value);\n      need(new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes) === value, 'canonical full native restart key');\n    } else text(value);\n  }",
+      "count": 1
+    },
+    {
+      "from": "need(clock(current.consumed_raw_imu_ns) > now, 'actual strict later raw lookahead required')",
+      "to": "need(clock(current.consumed_raw_imu_ns) >= now, 'actual native consumed grid must not precede target')",
+      "count": 1
+    }
+  ],
+  "ownedNativeRestartLabelBound": "Only providerOwner.profileRestartKey uses existing native16384-codeunit/canonicalUTF8 contract; exact candidate comparison unchanged.",
+  "nativeConsumptionContract": "Existing generic strictprovider/pipeline permit target<=actualConsumed<=target+10ms; independent first-later raw availability remains caller pipeline admission, not fabricated as ABI consumed time."
+}

@@ -1,0 +1,11 @@
+# Importable initial-only native quality leaf
+
+Source prepared under root7dc82265. Own write set: NEW `experiments/basalt-native-quality/**` and this new docs subtree only. No generic/native/app/shared source mutation. Monocular owns actual generic pipeline and its independent IMU128 buffer amendment.
+
+The exported `createNativeInitialQuality` takes actual factory software/processing constants, actual private loader admission+registration, reconstructed native profile, independent provider owner and a live ownership callback. It independently checks exact321a software lineage and hashes exact current file/restart bytes; it does not invent model or observer context from output. Its frozen returned camera packet preserves PREABI IDs/pixels through the actual call, and a private ticket binds the subsequent current pump's actual consumed time/registration/output to the exact unchanged strict provider candidate.
+
+Only initial strict AND eligibility can emerge. There is no certified reentry import, soft solver-gap admission or physical same-world recovery. Existing root replay166initial estimates are software research evidence, not expected acquired-camera availability. Source-qualified unknowns remain unknown and startup does not fabricate candidates.
+
+The separately versioned portable leaf retains all residual math/source geometry gates. Its only non-import guard adaptations preserve actual native contracts: a full native restart can be>256bytes and is compared without truncation; consumed derived grid may equal the target, as existing native strictprovider line146 already permits. Raw first-later availability is still independently admitted by the existing IMU synchronizer, not recast as the consumed time. These distinctions have explicit positive/negative controls and a reversible source proof.
+
+The actual native20-frame321a context-header smoke reported by Monocular establishes dynamic model/registration/residual header agreement only. These focused tests do not inherit that runtime result or claim geometric/native hardware qualification. Actual pipeline integration must use the frozen import and retain current loss/awaited-disposal behavior; no pipeline file is changed by this implementation lane.

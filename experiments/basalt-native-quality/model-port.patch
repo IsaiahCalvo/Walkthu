@@ -1,0 +1,47 @@
+--- tested-public-surviving-host
++++ portable-native-model-quality
+@@ -1,8 +1,8 @@
+ // SPDX-License-Identifier: MIT
+ // Explicit opt-in model compatibility. This module never creates a pose or changes a provider gate.
+-import type { BasaltConditionalCandidate } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-provider-state';
+-import { clock, copyOwned, decodeGeometricPacket, digest, integer, need, object, text } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet';
+-import type { JsonRecord } from '/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet';
++import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';
++import { clock, copyOwned, decodeGeometricPacket, digest, integer, need, object, text } from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
++import type { JsonRecord } from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
+ export const BASALT_GEOMETRIC_QUALITY_POLICIES = Object.freeze({
+   strict: 'older-host-full-huber-pre-post-v1', support: 'post-surviving-host-full-huber-8-host-3-transitions-v2',
+ } as const);
+@@ -60,7 +60,7 @@
+   return c;
+ }
+ type Classification = [BasaltGeometricQualityResult['status'], string, JsonRecord | null];
+-export function createBasaltGeometricQuality(
++export function createSurvivingHostModelQuality(
+   ownedContext: BasaltGeometricQualityContext | null = null,
+   options: Readonly<{ enabled?: boolean; policy?: BasaltGeometricQualityPolicy; providerOwner?: BasaltGeometricProviderOwner | null }> = {},
+ ) {
+@@ -71,7 +71,13 @@
+   // Disabled construction does not inspect caller input/context.
+   const c = enabled && ownedContext !== null ? context(ownedContext) : null;
+   const providerOwner = enabled && settings.providerOwner != null ? object(settings.providerOwner, 'worldEpoch profileId profileRestartKey coordinateBasis lineagePolicy') : null;
+-  if (providerOwner) for (const value of Object.values(providerOwner)) text(value);
++  if (providerOwner) for (const [key, value] of Object.entries(providerOwner)) {
++    if (key === 'profileRestartKey') {
++      need(typeof value === 'string' && value.length > 0 && value.length <= 16384, 'bounded full native profile restart key');
++      const bytes = new TextEncoder().encode(value);
++      need(new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes) === value, 'canonical full native restart key');
++    } else text(value);
++  }
+   let closed = false, failed = false, ever = false, lost = false, providerLost = false;
+   let lastTarget: bigint | null = null, lastSequence = -1, lastFingerprint: string | null = null;
+   let lastGeometry: BasaltGeometricQualityResult | null = null;
+@@ -200,7 +206,7 @@
+         need('value' in field, 'owned actual emission fields'); emission[name] = copyOwned(field.value);
+       }
+       text(current.owner_token); if (current.owner_token !== c.owner_token) return result('failed', 'stale-external-owner-ignored');
+-      target = text(current.target_ns); const now = clock(target); need(clock(current.consumed_raw_imu_ns) > now, 'actual strict later raw lookahead required');
++      target = text(current.target_ns); const now = clock(target); need(clock(current.consumed_raw_imu_ns) >= now, 'actual native consumed grid must not precede target');
+       text(current.capture_id); const sequence = integer(current.capture_sequence);
+       for (const key of ['source_clock', 'clock_epoch', 'frame_epoch']) need(text(current[key]) === c[key] && text(emission[key]) === c[key], 'current-source-clock/frame-scope');
+       for (const [name, expected] of [['target_ns', target], ['capture_id', current.capture_id], ['consumed_imu_ns', current.consumed_raw_imu_ns]]) need(text(emission[name]) === expected, 'actual-emission/current-capture-clock-identity');
