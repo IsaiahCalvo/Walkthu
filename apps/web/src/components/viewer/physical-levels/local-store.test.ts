@@ -45,9 +45,9 @@ describe("optional physical level catalog", () => {
     expect((await store.save(replaced, { levels: catalog.levels, bindings: [] }, 1, true)).status).toBe("saved");
     expect((await store.load(replaced)).catalog).toEqual({ levels: catalog.levels, bindings: [] });
   });
-  it.each(["QuotaExceededError", "SecurityError", "AbortError", "Error"])("preserves failed storage state %s without claiming persistence", async name => {
+  it.each([["QuotaExceededError", "quota"], ["SecurityError", "denied"], ["AbortError", "transaction-aborted"], ["Error", "unavailable"]])("preserves failed storage state %s without claiming persistence", async (name, expected) => {
     const db = new Database(); db.error = Object.assign(new Error("authored"), { name });
-    expect((await new PhysicalLevelStore(scope, db).save(sheets, catalog, 0)).status).toBe(({ QuotaExceededError: "quota", SecurityError: "denied", AbortError: "transaction-aborted", Error: "unavailable" })[name]);
+    expect((await new PhysicalLevelStore(scope, db).save(sheets, catalog, 0)).status).toBe(expected);
     expect(db.writes).toBe(0);
   });
   it("rejects malformed/oversized catalog, missing level references, unsafe versions and inferred IDs", async () => {
