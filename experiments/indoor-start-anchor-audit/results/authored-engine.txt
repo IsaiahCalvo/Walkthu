@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: pre-source entrance fix remains manual but cannot become a later source tie
+ok 1 - pre-source entrance fix remains manual but cannot become a later source tie
+  ---
+  duration_ms: 6.488097
+  type: 'test'
+  ...
+# Subtest: equal receipt times do not turn a later pose into evidence available at the fix
+ok 2 - equal receipt times do not turn a later pose into evidence available at the fix
+  ---
+  duration_ms: 0.682033
+  type: 'test'
+  ...
+# Subtest: pose before fix at equal receipt time creates a current tie causally
+ok 3 - pose before fix at equal receipt time creates a current tie causally
+  ---
+  duration_ms: 1.13405
+  type: 'test'
+  ...
+# Subtest: camera available or warmup status alone cannot create a registration tie
+ok 4 - camera available or warmup status alone cannot create a registration tie
+  ---
+  duration_ms: 0.930432
+  type: 'test'
+  ...
+# Subtest: walking after the pre-source tap cannot reinterpret the entrance as world origin zero
+ok 5 - walking after the pre-source tap cannot reinterpret the entrance as world origin zero
+  ---
+  duration_ms: 1.999444
+  type: 'test'
+  ...
+# Subtest: ready first fix and separated second current fix establish conditional registration
+ok 6 - ready first fix and separated second current fix establish conditional registration
+  ---
+  duration_ms: 3.491745
+  type: 'test'
+  ...
+# Subtest: same-position second tap cannot substitute page separation for source translation
+ok 7 - same-position second tap cannot substitute page separation for source translation
+  ---
+  duration_ms: 0.862523
+  type: 'test'
+  ...
+# Subtest: less than half metre stays unregistered even with widely separated map taps
+ok 8 - less than half metre stays unregistered even with widely separated map taps
+  ---
+  duration_ms: 0.389937
+  type: 'test'
+  ...
+# Subtest: less than ten pixels stays unregistered even after sufficient source movement
+ok 9 - less than ten pixels stays unregistered even after sufficient source movement
+  ---
+  duration_ms: 1.162299
+  type: 'test'
+  ...
+# Subtest: stale source at first fix cannot be paired later with fresh source
+ok 10 - stale source at first fix cannot be paired later with fresh source
+  ---
+  duration_ms: 1.244741
+  type: 'test'
+  ...
+# Subtest: actual source loss erases old tie and requires two new current fixes
+ok 11 - actual source loss erases old tie and requires two new current fixes
+  ---
+  duration_ms: 1.320992
+  type: 'test'
+  ...
+# Subtest: source world change cannot use the previous-world entrance tie
+ok 12 - source world change cannot use the previous-world entrance tie
+  ---
+  duration_ms: 0.419527
+  type: 'test'
+  ...
+# Subtest: loss followed by a manual fix before recovery still cannot reserve a future tie
+ok 13 - loss followed by a manual fix before recovery still cannot reserve a future tie
+  ---
+  duration_ms: 2.844395
+  type: 'test'
+  ...
+# Subtest: pause and resume do not certify stationarity or preserve provider anchors
+ok 14 - pause and resume do not certify stationarity or preserve provider anchors
+  ---
+  duration_ms: 0.71247
+  type: 'test'
+  ...
+# Subtest: asset revision invalidates tie without changing historical manual fix identity
+ok 15 - asset revision invalidates tie without changing historical manual fix identity
+  ---
+  duration_ms: 0.726176
+  type: 'test'
+  ...
+# Subtest: browsing another sheet asset does not create a fix or change the existing tie
+ok 16 - browsing another sheet asset does not create a fix or change the existing tie
+  ---
+  duration_ms: 0.305895
+  type: 'test'
+  ...
+# Subtest: unknown handedness cannot become registration evidence from a manual tap
+ok 17 - unknown handedness cannot become registration evidence from a manual tap
+  ---
+  duration_ms: 1.022108
+  type: 'test'
+  ...
+# Subtest: fresh two-fix result cannot rewrite snapshots observed before a source existed
+ok 18 - fresh two-fix result cannot rewrite snapshots observed before a source existed
+  ---
+  duration_ms: 0.944827
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.100028

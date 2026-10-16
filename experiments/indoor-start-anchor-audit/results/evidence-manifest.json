@@ -1,0 +1,37 @@
+{
+  "protocol": "walkthu-start-anchor-evidence/v1",
+  "leaves": [
+    {
+      "path": "docs/research/indoor-start-anchor-audit/README.md",
+      "bytes": 3378,
+      "sha256": "a19c5be3e11e5ae982acdc9fbbf43d4a0e6b262605cfba0838ff5f77aa609540"
+    },
+    {
+      "path": "docs/research/indoor-start-anchor-audit/results.md",
+      "bytes": 4691,
+      "sha256": "deae4765110211caf2af0ddfed2dd2dced06365cc8104030ef9373a4911ebbe6"
+    },
+    {
+      "path": "experiments/indoor-start-anchor-audit/results/authored-engine.txt",
+      "bytes": 4102,
+      "sha256": "f8d7189577599ab9e6a6d9fbdafe050926c40d4855c5f6717bfb0a4b5504be04"
+    },
+    {
+      "path": "experiments/indoor-start-anchor-audit/results/bundle.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/indoor-start-anchor-audit/results/executed-plan.json",
+      "bytes": 2827,
+      "sha256": "1f1f6605b5cf8ef789d2b100ec40b538bbf071be5a6cb65450705af02aa03184"
+    },
+    {
+      "path": "experiments/indoor-start-anchor-audit/results/receipt.json",
+      "bytes": 3145,
+      "sha256": "bcd79f50276131fc113129987f8e9c68f945ef474950d5e8b79d7a1726826501"
+    }
+  ],
+  "publicRowsRead": false,
+  "appOrCoreChanges": false
+}

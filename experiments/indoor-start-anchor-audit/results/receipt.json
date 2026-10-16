@@ -1,0 +1,117 @@
+{
+  "protocol": "walkthu-start-anchor-authored-receipt/v1",
+  "status": "completed",
+  "planSha256": "1f1f6605b5cf8ef789d2b100ec40b538bbf071be5a6cb65450705af02aa03184",
+  "cpu": 4,
+  "nodeOldSpaceMiB": 256,
+  "wholeCapSeconds": 30,
+  "workCapSeconds": 20,
+  "cleanupCapSeconds": 5,
+  "postCapSeconds": 5,
+  "stages": [
+    {
+      "name": "bundle",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "experiments/indoor-start-anchor-audit/anchor.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-start-anchor-audit/172ca4d8d59449afbe7fe8c91226a693/checks.cjs"
+      ],
+      "pid": 344308,
+      "wallSeconds": 0.5073216949822381,
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-engine",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/tmp/walkthu-start-anchor-audit/172ca4d8d59449afbe7fe8c91226a693/checks.cjs"
+      ],
+      "pid": 344311,
+      "wallSeconds": 0.5031354780076072,
+      "exitCode": 0,
+      "logSha256": "f8d7189577599ab9e6a6d9fbdafe050926c40d4855c5f6717bfb0a4b5504be04"
+    }
+  ],
+  "noPublicRows": true,
+  "noGT": true,
+  "noEstimator": true,
+  "contention": "Shared host; assigned public/browser/compiler lanes may run. No latency qualification.",
+  "memory": [
+    {
+      "conservativeBytes": 10194616320,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784135680
+    },
+    {
+      "conservativeBytes": 10194616320,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784135680
+    },
+    {
+      "conservativeBytes": 10205986816,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784135680
+    },
+    {
+      "conservativeBytes": 10205986816,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784135680
+    },
+    {
+      "conservativeBytes": 10206052352,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784094720
+    },
+    {
+      "conservativeBytes": 10206052352,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784094720
+    },
+    {
+      "conservativeBytes": 10206404608,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1784086528
+    }
+  ],
+  "workSeconds": 1.1459491269779392,
+  "originalResidue": [],
+  "finalOwned": [],
+  "cleanupSeconds": 0.34955091899610125,
+  "sourceUnchanged": true,
+  "outputs": {
+    "authored-engine.txt": {
+      "bytes": 4102,
+      "sha256": "f8d7189577599ab9e6a6d9fbdafe050926c40d4855c5f6717bfb0a4b5504be04"
+    },
+    "checks.cjs": {
+      "bytes": 40641,
+      "sha256": "acdc7d2bc21716cb9fa4110fd24c991807d63bca876f9b2b76b6fd8974189e44"
+    },
+    "bundle.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "postSeconds": 0.04007043901947327,
+  "wholeSeconds": 1.535657865984831
+}
