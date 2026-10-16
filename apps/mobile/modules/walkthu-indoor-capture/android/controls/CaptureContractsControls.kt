@@ -91,5 +91,46 @@ fun main() {
   verify(addCount(Long.MAX_VALUE - 2, 5) == Long.MAX_VALUE)
   verify(addCount(10, 16) == 26L)
   rejects { addCount(1, -1) }
+  val observations = ObservationCounter(9007199254740990L)
+  verify(observations.next() == 9007199254740991L && observations.next() == null)
+  rejects { ObservationCounter(-1) }
+  var reads = 0
+  val unavailable = readNativeClock(null, { true }, { reads += 1; 12 })
+  verify(unavailable["status"] == "unavailable" && unavailable["valueNs"] == null && reads == 0)
+  verify(readNativeClock("old", { false }, { error("must not read") })["sessionEpoch"] == null)
+  var current = true
+  val changed = readNativeClock("old", { current }, { current = false; 9007199254740993L })
+  verify(changed["status"] == "unavailable" && changed["valueNs"] == null && changed["sessionEpoch"] == null)
+  verify(readNativeClock("session", { true }, { Long.MAX_VALUE })["valueNs"] == Long.MAX_VALUE.toString())
+  verify(readNativeClock("session", { true }, { 9007199254740993L })["valueNs"] == "9007199254740993")
+  verify(readNativeClock("session", { true }, { -1 })["status"] == "failed")
+  verify(readNativeClock("session", { true }, { throw IllegalStateException("authored") })["reason"] == "native-clock-read-failed")
+  verify(readNativeClock("session", { true }, { 0 })["valueNs"] == "0")
+
+  fun info(type: Int, ordinal: Long, values: List<Double>? = null) = AdditionalInfoFrame(type, 7, ordinal, 9007199254740993L, values, null)
+  val additional = AdditionalInfoFrames()
+  verify(additional.snapshot() == null)
+  verify(additional.offer(info(0, 1)) && additional.snapshot() == null)
+  val floats = mutableListOf(1.0, 2.0)
+  verify(additional.offer(info(65539, 2, floats)))
+  floats[0] = 99.0
+  verify(additional.offer(info(1, 3)))
+  verify(additional.snapshot()!![1].floatValues == listOf(1.0, 2.0))
+  verify(additional.snapshot()!![1].receiptElapsedRealtimeNs.toString() == "9007199254740993")
+  verify(additional.offer(info(0, 4)) && additional.snapshot() == null)
+  verify(additional.offer(info(65536, 5, listOf(.01, .002))) && additional.offer(info(1, 6)))
+  verify(!additional.offer(info(65539, 7)) && additional.snapshot() == null)
+  verify(additional.dropped == 1L)
+  val short = AdditionalInfoFrames(2)
+  verify(short.offer(info(0, 1)) && short.offer(info(65539, 2)))
+  verify(!short.offer(info(1, 3)) && short.snapshot() == null && short.dropped == 3L)
+  verify(short.offer(info(0, 4)) && short.offer(info(1, 5)) && short.snapshot()?.size == 2)
+  verify(!short.offer(info(0, 5)) && short.snapshot() == null)
+  val malformed = AdditionalInfoFrames()
+  verify(malformed.offer(info(0, 1)))
+  verify(!malformed.offer(info(65539, 2, listOf(Double.NaN))) && malformed.snapshot() == null)
+  verify(malformed.offer(info(0, 3)))
+  verify(!malformed.offer(info(65539, 4, List(65) { 0.0 })) && malformed.snapshot() == null)
+  rejects { AdditionalInfoFrames(17) }
   println("{\"evidence\":\"authored-platform-independent-JVM-controls\",\"checks\":$checks,\"failed\":0,\"cameraApiExecuted\":false}")
 }

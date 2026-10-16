@@ -7,6 +7,8 @@ import android.graphics.ImageFormat
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
+import android.hardware.SensorEventCallback
+import android.hardware.SensorAdditionalInfo
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -51,6 +53,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   private val onCaptureStatus by EventDispatcher<Map<String, Any?>>()
   private val onFrame by EventDispatcher<Map<String, Any?>>()
   private val onImu by EventDispatcher<Map<String, Any?>>()
+  private val onAuxiliary by EventDispatcher<Map<String, Any?>>()
   private val main = ContextCompat.getMainExecutor(context)
   private val previewView = PreviewView(context)
   private val generations = Generation()
@@ -61,6 +64,15 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   @Volatile private var current: Session? = null
   @Volatile var pixelsEnabled = false
 
+  private class SensorSlot(val sensor: Sensor, val id: String, val requestedPeriodUs: Int) {
+    val clock = SourceClock()
+    val additional = AdditionalInfoFrames()
+    @Volatile var registrationState = "unknown"
+    var observationState = "unknown"
+    var failureReported = false
+    var lastVector: List<Double>? = null
+    var lastTimestampNs: String? = null
+  }
   private class Session(val ticket: Long) {
     val key = UUID.randomUUID().toString()
     val thread = HandlerThread("walkthu-indoor-capture").apply { start() }
@@ -80,7 +92,18 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     val imageClock = SourceClock()
     val accelClock = SourceClock()
     val gyroClock = SourceClock()
+    val observations = ObservationCounter()
+    val sensorRegistrationEpoch = "$key:sensor-registrations"
+    val sensorSlots = java.util.concurrent.ConcurrentHashMap<Int, SensorSlot>()
+    var sensorIdentityDrops = 0L
+    var additionalInfoDrops = 0L
+    val auxAck = AckWindow("$key:auxiliary")
+    val auxBatch = ArrayList<Map<String, Any?>>(32)
+    var auxDropped = 0L
+    var lastAuxDispatch = 0L
+    @Volatile var rawCameraCharacteristics: Map<String, Any?>? = null
     var geometry: ImageGeometry? = null
+    var projectionMetadataKey: Map<String, Any?>? = null
     @Volatile var geometryEpoch = 0L
     val frameAck = AckWindow("$key:frame-transport")
     val imuAck = AckWindow("$key:imu")
@@ -116,6 +139,12 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   }
   fun acknowledgeFrame(token: String) = current?.frameAck?.acknowledge(token) ?: false
   fun acknowledgeImu(token: String) = current?.imuAck?.acknowledge(token) ?: false
+  fun acknowledgeAuxiliary(token: String) = current?.auxAck?.acknowledge(token) ?: false
+  /** View AsyncFunctions are dispatched on MAIN by the pinned Expo55 view builder. */
+  fun readElapsedRealtimeClock(): Map<String, Any?> {
+    val session = current
+    return readNativeClock(session?.key, { session != null && live(session) }, { SystemClock.elapsedRealtimeNanos() })
+  }
   fun dispose() {
     destroyed = true
     desired = false
@@ -242,11 +271,35 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
             else -> "unknown"
           }
         } catch (_: Exception) { "unknown" }
+        session.rawCameraCharacteristics = cameraCharacteristics(camera.cameraInfo)
         startImu(session)
         status("capturing-candidates", "camera-bound-calibration-unknown", session)
       } catch (_: Exception) { if (live(session)) halt("failed", "camera-bind-failed") }
     }, main)
   }
+
+  private fun cameraCharacteristics(info: androidx.camera.core.CameraInfo): Map<String, Any?>? = try {
+    val before = SystemClock.elapsedRealtimeNanos()
+    val camera = Camera2CameraInfo.from(info)
+    fun rect(value: android.graphics.Rect?) = value?.let { listOf(it.left, it.top, it.right, it.bottom) }
+    val fields = mapOf(
+      "source" to "Camera2CameraInfo.getCameraCharacteristic-at-logical-camera-bind",
+      "scope" to "logical-camera-info;physical-lens-characteristics-binding-unknown",
+      "activeArrayRect" to rect(camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE)),
+      "preCorrectionActiveArrayRect" to rect(camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PRE_CORRECTION_ACTIVE_ARRAY_SIZE)),
+      "timestampSourceRaw" to camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE),
+      "sensorOrientationDegreesRaw" to camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_ORIENTATION),
+      "lensFacingRaw" to camera.getCameraCharacteristic(CameraCharacteristics.LENS_FACING),
+      // LENS_POSE_REFERENCE is a characteristics key, NOT a per-frame CaptureResult key.
+      "lensPoseReferenceRaw" to if (android.os.Build.VERSION.SDK_INT >= 28) camera.getCameraCharacteristic(CameraCharacteristics.LENS_POSE_REFERENCE) else null,
+      "lensPoseReferenceSource" to "CameraCharacteristics.LENS_POSE_REFERENCE",
+      "physicalCharacteristicsMatch" to null
+    )
+    val after = SystemClock.elapsedRealtimeNanos()
+    require(before >= 0 && after >= before)
+    fields + mapOf("readBeforeElapsedRealtimeNs" to before.toString(), "readAfterElapsedRealtimeNs" to after.toString(),
+      "readClockSemantics" to "native-processing-bracket-not-acquisition")
+  } catch (_: Exception) { null }
 
   private fun captureFields(result: TotalCaptureResult): Map<String, Any?> {
     fun values(input: FloatArray?, length: Int): List<Double>? = input?.takeIf { it.size == length && it.all { value -> value.isFinite() } }?.map { it.toDouble() }
@@ -257,9 +310,57 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       "androidLensIntrinsicCalibration" to values(result.get(CaptureResult.LENS_INTRINSIC_CALIBRATION), 5),
       "androidLensDistortion" to if (android.os.Build.VERSION.SDK_INT >= 28) values(result.get(CaptureResult.LENS_DISTORTION), 5) else null,
       "cropRegion" to result.get(CaptureResult.SCALER_CROP_REGION)?.let { listOf(it.left, it.top, it.right, it.bottom) },
+      "poseRotationXyzw" to values(result.get(CaptureResult.LENS_POSE_ROTATION), 4),
+      "poseTranslationMetersDeviceAxes" to values(result.get(CaptureResult.LENS_POSE_TRANSLATION), 3),
+      "poseSource" to "capture-result",
+      "poseReference" to null, // Kept separately in characteristics with its actual source label.
+      "distortionCorrectionModeRaw" to if (android.os.Build.VERSION.SDK_INT >= 28) result.get(CaptureResult.DISTORTION_CORRECTION_MODE) else null,
+      "sensorPixelModeRaw" to if (android.os.Build.VERSION.SDK_INT >= 31) result.get(CaptureResult.SENSOR_PIXEL_MODE) else null,
+      "zoomRatioRaw" to if (android.os.Build.VERSION.SDK_INT >= 30) result.get(CaptureResult.CONTROL_ZOOM_RATIO)?.takeIf { it.isFinite() }?.toDouble() else null,
+      "rotateAndCropModeRaw" to if (android.os.Build.VERSION.SDK_INT >= 31) result.get(CaptureResult.SCALER_ROTATE_AND_CROP) else null,
+      "videoStabilizationModeRaw" to result.get(CaptureResult.CONTROL_VIDEO_STABILIZATION_MODE),
+      "opticalStabilizationModeRaw" to result.get(CaptureResult.LENS_OPTICAL_STABILIZATION_MODE),
+      "extensionModeRaw" to null, "extensionRequestedByModule" to false,
+      "modeInterpretation" to "raw-native-integer-constants;no-inferred-defaults",
       "interpretation" to "raw-android-camera2-fields-not-transformed-video-calibration"
     )
   }
+
+  private fun nextObservation(session: Session): Long? = session.observations.next().also {
+    if (it == null) fail(session, "software-observation-counter-exhausted")
+  }
+
+  private fun sensorMetadata(session: Session): Map<String, Any?> = mapOf(
+    "registrationEpoch" to session.sensorRegistrationEpoch,
+    "sensors" to session.sensorSlots.toSortedMap().values.map { slot ->
+      val frames = slot.additional.snapshot()
+      mapOf(
+        "registrationId" to slot.id, "registrationEpoch" to session.sensorRegistrationEpoch,
+        "registered" to when (slot.registrationState) { "requested" -> true; "failed" -> false; else -> null }, "registrationState" to slot.registrationState,
+        "observationState" to slot.observationState,
+        "typeRaw" to slot.sensor.type, "id" to null, "name" to null, "vendor" to null, "stringType" to null, "version" to null,
+        "wakeUp" to slot.sensor.isWakeUpSensor, "dynamic" to slot.sensor.isDynamicSensor,
+        "composite" to null, "physicalSourceEvidence" to null,
+        "vectorFrame" to if (slot.sensor.type == Sensor.TYPE_PRESSURE) "scalar-pressure" else "android-sensor-device",
+        "clockFamily" to "android-elapsed-realtime-ns", "additionalInfoSupported" to slot.sensor.isAdditionalInfoSupported,
+        "requestedPeriodUs" to slot.requestedPeriodUs, "observedCadence" to null,
+        "lastVector" to slot.lastVector, "lastVectorTimestampNs" to slot.lastTimestampNs,
+        "additionalInfo" to frames?.map { frame -> mapOf(
+          "type" to frame.type, "serial" to frame.serial, "callbackOrdinal" to frame.callbackOrdinal,
+          "receiptElapsedRealtimeNs" to frame.receiptElapsedRealtimeNs.toString(),
+          "floatValues" to frame.floatValues, "intValues" to frame.intValues, "acquisitionTimestampNs" to null
+        ) },
+        "additionalInfoCompleteness" to if (frames == null) "unknown-or-incomplete" else "complete-bounded-api-frame-set",
+        "additionalInfoDroppedFrames" to slot.additional.dropped.toString(),
+        "placement" to null, "placementInterpretation" to "raw-additional-info-only;no-axis-rotation-or-origin-binding"
+      )
+    },
+    "droppedMismatchedSensorCallbacks" to session.sensorIdentityDrops.toString(),
+    "droppedAdditionalInfoCallbacks" to session.additionalInfoDrops.toString(),
+    "auxiliaryDroppedSamples" to session.auxDropped.toString(),
+    "auxiliaryDroppedBatchesForUnacknowledged" to session.auxAck.dropped.toString(),
+    "primaryGyroscopeBinding" to null, "cameraImuExtrinsics" to null, "acquisitionQualification" to "unknown"
+  )
 
   private fun scheduleResultDrain(session: Session) {
     if (!session.worker.post {
@@ -305,7 +406,20 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         session.geometryEpoch = increment(session.geometryEpoch)
       }
       session.geometry = geometry
+      val rawMatrix = try {
+        FloatArray(9).also { image.imageInfo.sensorToBufferTransformMatrix.getValues(it) }
+          .takeIf { it.all { value -> value.isFinite() } }?.map { it.toDouble() }
+      } catch (_: Exception) { null }
+      val projectionKeys = setOf("androidLensIntrinsicCalibration", "androidLensDistortion", "cropRegion",
+        "poseRotationXyzw", "poseTranslationMetersDeviceAxes", "distortionCorrectionModeRaw", "sensorPixelModeRaw",
+        "zoomRatioRaw", "rotateAndCropModeRaw", "videoStabilizationModeRaw", "opticalStabilizationModeRaw")
+      val metadataKey = mapOf("matrix" to rawMatrix, "matchedProjectionFields" to matched?.fields?.filterKeys { it in projectionKeys })
+      if (session.projectionMetadataKey != null && session.projectionMetadataKey != metadataKey) {
+        session.geometryEpoch = increment(session.geometryEpoch)
+      }
+      session.projectionMetadataKey = metadataKey
       val receipt = SystemClock.elapsedRealtimeNanos()
+      val observationOrdinal = nextObservation(session) ?: return
       if (!session.frameDispatchPending.compareAndSet(false, true)) {
         session.frameDispatchDropped = increment(session.frameDispatchDropped)
         return
@@ -316,6 +430,15 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         "protocol" to "walkthu-android-capture-v1", "kind" to "camera-frame-candidate", "token" to token,
         "sessionEpoch" to session.key, "frameId" to "${session.key}:image-coordinates", "frameEpoch" to session.geometryEpoch.toString(),
         "callbackFrameId" to token, "nativeFrameId" to null,
+        "observationOrdinal" to observationOrdinal, "cameraBindingEpoch" to "${session.key}:camera-binding",
+        "opticalFrameId" to "${session.key}:logical-camera-output", "opticalEpoch" to session.geometryEpoch.toString(),
+        "opticalFrameQualification" to "logical-output-candidate;physical-lens-binding-unknown",
+        "rawCameraCharacteristics" to session.rawCameraCharacteristics,
+        "sensorToBufferTransformMatrix" to rawMatrix,
+        "matrixSource" to "ImageInfo.getSensorToBufferTransformMatrix;ACTIVE-to-buffer",
+        "imageInfoImplementationClass" to image.imageInfo.javaClass.name.takeIf { it.length <= 256 },
+        "matrixPopulationEvidence" to null, "matrixQualification" to "unknown;interface-default-identity-is-not-evidence",
+        "sensorMetadata" to sensorMetadata(session),
         "sourceClock" to mapOf("id" to "android-camera-imageinfo", "epoch" to session.key, "value" to stamp.toString(), "unit" to "ns", "semantics" to "api-image-timestamp", "timestampSource" to session.timestampSource),
         "receiptClock" to mapOf("id" to "android-elapsed-realtime", "epoch" to session.key, "value" to receipt.toString(), "unit" to "ns", "semantics" to "receipt-only"),
         "mappingErrorNs" to null, "captureResultMatched" to (matched != null), "captureResultFrameNumber" to matched?.frameNumber?.toString(),
@@ -349,28 +472,105 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   private fun startImu(session: Session) {
     val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: run {
       status("capturing-candidates", "imu-manager-unavailable", session, mapOf("sensors" to mapOf("accelerometer" to "unavailable", "gyroscope" to "unavailable")))
+      status("capturing-candidates", "auxiliary-manager-unavailable", session, mapOf("sensors" to mapOf("magnetic-field" to "unavailable", "pressure" to "unavailable")))
       return
     }
     session.sensorManager = manager
-    val listener = object : SensorEventListener {
-      override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { /* This is not a camera/VIO quality flag. */ }
-      override fun onSensorChanged(event: SensorEvent) {
+    fun auxiliaryFailure(slot: SensorSlot, reason: String) {
+      slot.observationState = "failed"
+      if (!slot.failureReported) {
+        slot.failureReported = true
+        main.execute { if (live(session)) status("capturing-candidates", reason, session, mapOf("sensorRegistrationId" to slot.id, "sensorTypeRaw" to slot.sensor.type, "auxiliaryState" to "failed")) }
+      }
+    }
+    val listener = object : SensorEventCallback() {
+      override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { /* Not a pose/calibration quality flag. */ }
+      override fun onSensorAdditionalInfo(info: SensorAdditionalInfo) {
         if (!live(session)) return
-        val kind = when (event.sensor.type) { Sensor.TYPE_ACCELEROMETER -> "accelerometer"; Sensor.TYPE_GYROSCOPE -> "gyroscope"; else -> return }
-        val clock = if (kind == "accelerometer") session.accelClock else session.gyroClock
-        if (!clock.admit(event.timestamp)) {
-          if (clock.invalid) fail(session, "imu-clock-rollback")
+        val slot = session.sensorSlots[info.sensor.type]
+        if (slot == null || slot.sensor !== info.sensor) {
+          session.sensorIdentityDrops = increment(session.sensorIdentityDrops)
+          slot?.additional?.invalidate()
           return
         }
-        if (event.values.size < 3 || event.values.take(3).any { !it.isFinite() }) {
-          fail(session, "invalid-imu-value"); return
+        val ordinal = nextObservation(session) ?: return
+        val floats = info.floatValues
+        val integers = info.intValues
+        if ((floats?.size ?: 0) > 64 || (integers?.size ?: 0) > 64 || floats?.any { !it.isFinite() } == true) {
+          slot.additional.invalidate(); session.additionalInfoDrops = increment(session.additionalInfoDrops); return
+        }
+        val frame = AdditionalInfoFrame(info.type, info.serial, ordinal, SystemClock.elapsedRealtimeNanos(), floats?.map { it.toDouble() }, integers?.toList())
+        if (!slot.additional.offer(frame)) session.additionalInfoDrops = increment(session.additionalInfoDrops)
+      }
+      override fun onSensorChanged(event: SensorEvent) {
+        if (!live(session)) return
+        val slot = session.sensorSlots[event.sensor.type]
+        if (slot == null || slot.sensor !== event.sensor) { session.sensorIdentityDrops = increment(session.sensorIdentityDrops); return }
+        val kind = when (event.sensor.type) {
+          Sensor.TYPE_ACCELEROMETER -> "accelerometer"
+          Sensor.TYPE_GYROSCOPE -> "gyroscope"
+          Sensor.TYPE_MAGNETIC_FIELD -> "magnetic-field"
+          Sensor.TYPE_PRESSURE -> "pressure"
+          else -> return
+        }
+        val auxiliary = event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD || event.sensor.type == Sensor.TYPE_PRESSURE
+        val clock = when (event.sensor.type) {
+          Sensor.TYPE_ACCELEROMETER -> session.accelClock
+          Sensor.TYPE_GYROSCOPE -> session.gyroClock
+          else -> slot.clock
+        }
+        if (!clock.admit(event.timestamp)) {
+          if (auxiliary) {
+            session.auxDropped = increment(session.auxDropped)
+            if (clock.invalid) auxiliaryFailure(slot, "auxiliary-clock-rollback")
+          } else if (clock.invalid) fail(session, "imu-clock-rollback")
+          return
+        }
+        val dimensions = if (event.sensor.type == Sensor.TYPE_PRESSURE) 1 else 3
+        if (event.values.size < dimensions || event.values.take(dimensions).any { !it.isFinite() }) {
+          if (auxiliary) { session.auxDropped = increment(session.auxDropped); auxiliaryFailure(slot, "auxiliary-invalid-value") }
+          else fail(session, "invalid-imu-value")
+          return
         }
         val receipt = SystemClock.elapsedRealtimeNanos()
+        val ordinal = nextObservation(session) ?: return
+        val values = event.values.take(dimensions).map { it.toDouble() }
+        slot.lastVector = values
+        slot.lastTimestampNs = event.timestamp.toString()
+        slot.observationState = "observed"
+        if (auxiliary) {
+          if (session.auxBatch.size >= 32) { session.auxDropped = increment(session.auxDropped); return }
+          session.auxBatch.add(mapOf(
+            "kind" to kind, "typeRaw" to event.sensor.type, "registrationId" to slot.id,
+            "registrationEpoch" to session.sensorRegistrationEpoch, "observationOrdinal" to ordinal,
+            "timestampNs" to event.timestamp.toString(), "receiptElapsedRealtimeNs" to receipt.toString(),
+            "values" to values, "unit" to if (event.sensor.type == Sensor.TYPE_PRESSURE) "hPa" else "uT",
+            "accuracyRaw" to event.accuracy, "coordinateFrame" to if (event.sensor.type == Sensor.TYPE_PRESSURE) "scalar-pressure" else "android-sensor-device",
+            "requestedPeriodUs" to slot.requestedPeriodUs, "observedCadence" to null, "axisTransform" to null
+          ))
+          if (session.auxBatch.size < 16 && receipt - session.lastAuxDispatch < 25000000L) return
+          val token = session.auxAck.claim()
+          if (token == null) { session.auxDropped = addCount(session.auxDropped, session.auxBatch.size); session.auxBatch.clear(); return }
+          val batch = session.auxBatch.toList(); session.auxBatch.clear(); session.lastAuxDispatch = receipt
+          val payload = mapOf(
+            "protocol" to "walkthu-android-capture-v1", "kind" to "auxiliary-candidates", "token" to token,
+            "sessionEpoch" to session.key, "sourceClockId" to "android-elapsed-realtime", "sourceClockUnit" to "ns", "samples" to batch,
+            "droppedSamples" to session.auxDropped.toString(), "droppedBatchesForUnacknowledgedAuxiliary" to session.auxAck.dropped.toString(),
+            "metricPose" to null, "walkingHeadingRad" to null, "floorChange" to null, "acquisitionQualification" to "unknown"
+          )
+          main.execute {
+            if (live(session) && session.auxAck.owns(token)) onAuxiliary(payload)
+            else session.auxAck.withdrawUnpublished(token)
+          }
+          return
+        }
+        // Original accelerometer/gyro channel, units, clocks, batch/ACK limits remain independent.
         if (session.imuBatch.size >= 32) { session.imuDropped = increment(session.imuDropped); return }
         session.imuBatch.add(mapOf("kind" to kind, "timestampNs" to event.timestamp.toString(),
-          "receiptElapsedRealtimeNs" to receipt.toString(), "values" to event.values.take(3).map { it.toDouble() },
+          "receiptElapsedRealtimeNs" to receipt.toString(), "values" to values,
           "unit" to if (kind == "accelerometer") "m/s2" else "rad/s", "gravityIncluded" to if (kind == "accelerometer") true else null,
-          "accuracyRaw" to event.accuracy, "coordinateFrame" to "android-sensor-device", "axisTransform" to null))
+          "accuracyRaw" to event.accuracy, "coordinateFrame" to "android-sensor-device", "axisTransform" to null,
+          "registrationId" to slot.id, "registrationEpoch" to session.sensorRegistrationEpoch, "observationOrdinal" to ordinal))
         if (session.imuBatch.size < 16 && receipt - session.lastImuDispatch < 25000000L) return
         val token = session.imuAck.claim()
         if (token == null) { session.imuDropped = addCount(session.imuDropped, session.imuBatch.size); session.imuBatch.clear(); return }
@@ -387,11 +587,23 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     }
     session.listener = listener
     val available = mutableMapOf<String, Any?>()
-    for ((kind, type) in listOf("accelerometer" to Sensor.TYPE_ACCELEROMETER, "gyroscope" to Sensor.TYPE_GYROSCOPE)) {
+    val auxiliaryAvailable = mutableMapOf<String, Any?>()
+    for ((kind, type, periodUs) in listOf(
+      Triple("accelerometer", Sensor.TYPE_ACCELEROMETER, 5000), Triple("gyroscope", Sensor.TYPE_GYROSCOPE, 5000),
+      Triple("magnetic-field", Sensor.TYPE_MAGNETIC_FIELD, 20000), Triple("pressure", Sensor.TYPE_PRESSURE, 100000)
+    )) {
       val sensor = manager.getDefaultSensor(type)
-      available[kind] = if (sensor == null) "unavailable" else if (manager.registerListener(listener, sensor, 5000, 0, session.worker)) "requested" else "failed"
+      val slot = sensor?.let { SensorSlot(it, "${session.key}:registered-$kind", periodUs) }
+      if (slot != null) session.sensorSlots[type] = slot
+      val state = if (sensor == null) "unavailable" else try {
+        if (manager.registerListener(listener, sensor, periodUs, 0, session.worker)) "requested" else "failed"
+      } catch (_: Exception) { "failed" }
+      slot?.registrationState = state
+      if (type == Sensor.TYPE_ACCELEROMETER || type == Sensor.TYPE_GYROSCOPE) available[kind] = state else auxiliaryAvailable[kind] = state
     }
     status("capturing-candidates", "imu-availability", session, mapOf("sensors" to available, "requestedPeriodUs" to 5000, "observedCadence" to null))
+    status("capturing-candidates", "auxiliary-availability", session, mapOf("sensors" to auxiliaryAvailable,
+      "requestedPeriodUs" to mapOf("magnetic-field" to 20000, "pressure" to 100000), "observedCadence" to null))
   }
 
   private fun halt(state: String, reason: String) {

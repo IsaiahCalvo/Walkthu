@@ -7,11 +7,13 @@ class WalkthuIndoorCaptureModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("WalkthuIndoorCapture")
     View(IndoorCaptureView::class) {
-      Events("onCaptureStatus", "onFrame", "onImu")
+      Events("onCaptureStatus", "onFrame", "onImu", "onAuxiliary")
       Prop("active") { view: IndoorCaptureView, active: Boolean -> view.setActive(active) }
       Prop("pixelsEnabled") { view: IndoorCaptureView, enabled: Boolean -> view.pixelsEnabled = enabled }
       AsyncFunction("acknowledgeFrame") { view: IndoorCaptureView, token: String -> view.acknowledgeFrame(token) }
       AsyncFunction("acknowledgeImu") { view: IndoorCaptureView, token: String -> view.acknowledgeImu(token) }
+      AsyncFunction("acknowledgeAuxiliary") { view: IndoorCaptureView, token: String -> view.acknowledgeAuxiliary(token) }
+      AsyncFunction("readElapsedRealtimeClock") { view: IndoorCaptureView -> view.readElapsedRealtimeClock() }
       OnViewDestroys { view: IndoorCaptureView -> view.dispose() }
     }
   }

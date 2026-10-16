@@ -2,10 +2,24 @@ import type { Ref } from "react";
 import { Platform, type ViewProps } from "react-native";
 import { requireNativeViewManager, requireOptionalNativeModule } from "expo-modules-core";
 
+/** Native read captured during the view call, never a camera acquisition timestamp. */
+export type NativeElapsedRealtimeClockRead = {
+  status: "available" | "unavailable" | "failed";
+  reason: string;
+  sessionEpoch: string | null;
+  clockId: "android-elapsed-realtime";
+  valueNs: string | null;
+  unit: "ns";
+  semantics: "native-read";
+};
+
 /** Native-build-only Android candidate source. Importing does not qualify this runtime. */
 export type IndoorCaptureViewHandle = {
   acknowledgeFrame(token: string): Promise<boolean>;
   acknowledgeImu(token: string): Promise<boolean>;
+  acknowledgeAuxiliary?(token: string): Promise<boolean>;
+  /** Optional because an older or unsupported runtime may not expose this method. */
+  readElapsedRealtimeClock?(): Promise<NativeElapsedRealtimeClockRead>;
 };
 export type IndoorCaptureProps = ViewProps & {
   ref?: Ref<IndoorCaptureViewHandle>;
@@ -15,6 +29,8 @@ export type IndoorCaptureProps = ViewProps & {
   onCaptureStatus?: (event: { nativeEvent: Record<string, unknown> }) => void;
   onFrame?: (event: { nativeEvent: Record<string, unknown> }) => void;
   onImu?: (event: { nativeEvent: Record<string, unknown> }) => void;
+  /** Separate raw µT/hPa candidates, never an IMU/heading/floor or pose stream. */
+  onAuxiliary?: (event: { nativeEvent: Record<string, unknown> }) => void;
 };
 
 export function getIndoorCaptureView() {

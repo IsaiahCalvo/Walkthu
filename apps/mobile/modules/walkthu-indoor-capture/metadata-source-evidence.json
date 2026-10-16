@@ -1,0 +1,64 @@
+{
+  "state": "source-only-unbuilt-metadata-clock-auxiliary-amendment",
+  "baseline_actual_api_source": "494f37d",
+  "baseline_receipt_sha256": "bd6bf9547d13704f5c2d6dd4102a678500f9ed831bed9a1d6522fdbef651d5c8",
+  "new_network_bytes": 0,
+  "primary_sources": [
+    {
+      "path": "/workspace/scratch/android-camera-imu-binding-sources/SensorAdditionalInfo.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorAdditionalInfo.java",
+      "bytes": 10502,
+      "sha256": "ca50576d261fcebccb33f85556b11d8d0d54f168b3da65d181ca68ada6f5441c",
+      "license": "Apache-2.0; cited source remains external"
+    },
+    {
+      "path": "/workspace/scratch/android-camera-imu-binding-sources/SensorEventCallback.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorEventCallback.java",
+      "bytes": 1767,
+      "sha256": "f60ef692fe278d40e7617fd765dd4c6460e068d63506af62cd0812d5a5fedeb9",
+      "license": "Apache-2.0; cited source remains external"
+    },
+    {
+      "path": "/workspace/scratch/android-camera-imu-binding-sources/SensorEvent.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorEvent.java",
+      "bytes": 39033,
+      "sha256": "a8fae9e17c93c6463eefa0429cca4d6e1ef6e14225f8c8549a66a8d78c7baf67",
+      "license": "Apache-2.0; cited source remains external"
+    },
+    {
+      "path": "/workspace/scratch/android-camera-imu-binding-sources/Sensor.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/Sensor.java",
+      "bytes": 54734,
+      "sha256": "f4e2b61ce40188772da9105acc679b20d2ec3a0c26acc5083ab61b77175b9829",
+      "license": "Apache-2.0; cited source remains external"
+    },
+    {
+      "path": "/workspace/scratch/android-camera-imu-binding-sources/CameraMetadata.java",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/camera2/CameraMetadata.java",
+      "bytes": 215329,
+      "sha256": "b6d61d8f13b306f96378123535ebf40a656761d4e7ef813b4f98fd25ad1d25f7",
+      "license": "Apache-2.0; cited source remains external"
+    },
+    {
+      "path": "/tmp/walkthu-android-capture-source/ImageInfo.java",
+      "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1-sources.jar member androidx/camera/core/ImageInfo.java",
+      "bytes": 5531,
+      "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206",
+      "license": "Apache-2.0; original archive sidecar/member evidence retained"
+    }
+  ],
+  "not_claimed": [
+    "new helper80 controls executed",
+    "new actual Android API compile",
+    "loaded native identity",
+    "AdditionalInfo placement/primarygyro identity/physicalSource evidence",
+    "matrix population qualification",
+    "transformed camera calibration",
+    "JS/camera acquisition clock error bound",
+    "walking heading/floor/metric pose"
+  ],
+  "prepared_validation": [
+    "80 pure JVM helper assertions under90s+5cleanup/100outer",
+    "same-cache actual API compile under600+20+40/675outer, remaining589860224 aggregateTLS, exact current cache/sourcefreeze before runtime"
+  ]
+}

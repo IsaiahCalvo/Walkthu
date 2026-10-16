@@ -144,3 +144,69 @@ internal fun copyGray(source: ByteBuffer, geometry: ImageGeometry): GrayFrame {
   }
   return GrayFrame(outputWidth, outputHeight, output)
 }
+
+/** Software observation order only. This counter is never a native capture/frame identity. */
+internal class ObservationCounter(initial: Long = 0L) {
+  private var value = initial
+  init { require(initial in 0L..9007199254740991L) }
+  @Synchronized fun next(): Long? {
+    if (value == 9007199254740991L) return null
+    value += 1
+    return value
+  }
+}
+
+/** Native read and JS bracketing are separate. No camera acquisition or rate/error bound. */
+internal fun readNativeClock(sessionEpoch: String?, ownsSession: () -> Boolean, read: () -> Long): Map<String, Any?> {
+  fun result(state: String, reason: String, value: Long? = null): Map<String, Any?> = mapOf(
+    "status" to state, "reason" to reason, "sessionEpoch" to if (state == "available") sessionEpoch else null,
+    "clockId" to "android-elapsed-realtime", "valueNs" to value?.toString(), "unit" to "ns", "semantics" to "native-read"
+  )
+  if (sessionEpoch == null || !ownsSession()) return result("unavailable", "native-session-unavailable")
+  return try {
+    val value = read()
+    if (value < 0) result("failed", "native-clock-value-invalid")
+    else if (!ownsSession()) result("unavailable", "native-session-changed")
+    else result("available", "native-clock-read", value)
+  } catch (_: Exception) { result("failed", "native-clock-read-failed") }
+}
+
+internal data class AdditionalInfoFrame(
+  val type: Int, val serial: Int, val callbackOrdinal: Long, val receiptElapsedRealtimeNs: Long,
+  val floatValues: List<Double>?, val intValues: List<Int>?
+)
+
+/** Copies complete bounded API metadata sets; missing/truncated sets have no reusable authority. */
+internal class AdditionalInfoFrames(private val capacity: Int = 16) {
+  init { require(capacity in 2..16) }
+  private val pending = ArrayList<AdditionalInfoFrame>(capacity)
+  private var complete: List<AdditionalInfoFrame>? = null
+  private var collecting = false
+  private var lastOrdinal = 0L
+  var dropped = 0L
+    private set
+  private fun copy(frame: AdditionalInfoFrame) = frame.copy(floatValues = frame.floatValues?.toList(), intValues = frame.intValues?.toList())
+  private fun abandon(count: Int = pending.size) {
+    dropped = addCount(dropped, count)
+    pending.clear(); complete = null; collecting = false
+  }
+  fun offer(frame: AdditionalInfoFrame): Boolean {
+    if (frame.callbackOrdinal <= lastOrdinal || frame.callbackOrdinal > 9007199254740991L || frame.receiptElapsedRealtimeNs < 0 ||
+      (frame.floatValues?.let { it.size > 64 || it.any { value -> !value.isFinite() } } == true) || (frame.intValues?.size ?: 0) > 64) {
+      abandon(pending.size + 1); return false
+    }
+    lastOrdinal = frame.callbackOrdinal
+    if (frame.type == 0) { // Android SensorAdditionalInfo.TYPE_FRAME_BEGIN, source-pinned constant.
+      abandon()
+      collecting = true
+    } else if (!collecting) { abandon(1); return false }
+    if (pending.size == capacity) { abandon(pending.size + 1); return false }
+    pending.add(copy(frame))
+    if (frame.type == 1) { // TYPE_FRAME_END; serial is per information type, not a device/batch identity.
+      complete = pending.map(::copy); pending.clear(); collecting = false
+    }
+    return true
+  }
+  fun invalidate() { abandon(pending.size + 1) }
+  fun snapshot(): List<AdditionalInfoFrame>? = if (collecting) null else complete?.map(::copy)
+}
