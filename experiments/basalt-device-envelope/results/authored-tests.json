@@ -1,0 +1,7 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-device-envelope -p 'test_*.py' -v",
+  "tests": 13,
+  "failures": 0,
+  "duration_s": 0.127,
+  "scope": "Authored causal retention/byte identity/narrow-root/bounded subprocess tests; no public source replay or phone qualification"
+}

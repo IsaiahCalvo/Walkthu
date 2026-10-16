@@ -1,0 +1,107 @@
+{
+  "frozen_protocol_commit": "c558ec4",
+  "cap_files": 16,
+  "cap_per_file": 1048576,
+  "cap_total": 8388608,
+  "files": {
+    "expo-sensors-57.0.3-metadata.json": {
+      "url": "https://registry.npmjs.org/expo-sensors/57.0.3",
+      "bytes": 2944,
+      "sha256": "bd7732bfbb0974f6a67d70f911fe66e69b69bba98b5760a9f326b4b5b0748a01",
+      "version": "57.0.3",
+      "gitHead": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "license": "MIT"
+    },
+    "published-LICENSE": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/LICENSE",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "status": 200
+    },
+    "published-AccelerometerModule.swift": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/AccelerometerModule.swift",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 1366,
+      "sha256": "32ce08a0e3cd004d479addf76f0ac47f922536bc0e067ba0ade3432dd6776b0f",
+      "status": 200
+    },
+    "published-GyroscopeModule.swift": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/GyroscopeModule.swift",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 1288,
+      "sha256": "b6b867c2cd7b817bdbc8a780d6af071681687666c95fdf445faa17b18369cfce",
+      "status": 200
+    },
+    "published-DeviceMotionModule.swift": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/DeviceMotionModule.swift",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 3536,
+      "sha256": "2cb8d8e370af572a9f2f64b26717f01be581c97e79c7cfad73217dc4988f50f9",
+      "status": 200
+    },
+    "published-AccelerometerModule.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/android/src/main/java/expo/modules/sensors/modules/AccelerometerModule.kt",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 1169,
+      "sha256": "d3cab2cc42fda5009cb9c3cd36738693278bbcf8844043941c32c6c5c935f83d",
+      "status": 200
+    },
+    "published-GyroscopeModule.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/android/src/main/java/expo/modules/sensors/modules/GyroscopeModule.kt",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 1011,
+      "sha256": "ad9f39390e709727b9ef09b6c3bca76502feefc6648b3fca34c0c00b2c2ac68c",
+      "status": 200
+    },
+    "published-AndroidManifest.xml": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/android/src/main/AndroidManifest.xml",
+      "commit": "9e5319c0f821a27b7924841903abae50e2b41790",
+      "bytes": 158,
+      "sha256": "31b335d45dbd6007f60a9cb966e77c74fde65fad10804dd47e106a3b16b5a693",
+      "status": 200
+    },
+    "published-SensorProxy.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/android/src/main/java/expo/modules/sensors/SensorProxy.kt",
+      "bytes": 3410,
+      "sha256": "0a16caff7b298330292002f28124f40c034175c853a6c800d13ea1da4690a5b1",
+      "status": 200
+    },
+    "sdk57-AccelerometerModule.swift": {
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/ios/AccelerometerModule.swift",
+      "bytes": 1366,
+      "sha256": "32ce08a0e3cd004d479addf76f0ac47f922536bc0e067ba0ade3432dd6776b0f",
+      "status": 200
+    },
+    "published-SensorSubscription.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/android/src/main/java/expo/modules/sensors/SensorSubscription.kt",
+      "bytes": 1927,
+      "sha256": "976c2912e801a4efbc0a6f6aefcf904386290b5b17c10e9650903249b02934b0",
+      "status": 200
+    },
+    "sdk57-SensorProxy.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/android/src/main/java/expo/modules/sensors/SensorProxy.kt",
+      "bytes": 3410,
+      "sha256": "0a16caff7b298330292002f28124f40c034175c853a6c800d13ea1da4690a5b1",
+      "status": 200
+    },
+    "apple-accelerometer-interval.json": {
+      "url": "https://developer.apple.com/tutorials/data/documentation/coremotion/cmmotionmanager/accelerometerupdateinterval.json",
+      "bytes": 20047,
+      "sha256": "befc389102ff114ffd3789e7477ff2421affb3ff885113b73c190ffe06e7639f",
+      "status": 200
+    },
+    "android-sensors-overview.html": {
+      "url": "https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview",
+      "bytes": 361985,
+      "sha256": "8b1b413727b85d983d611cae69302df42ff74fa336ba0feca418bbcd104eb722",
+      "status": 200
+    },
+    "sdk57-SensorSubscription.kt": {
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo-sensors/android/src/main/java/expo/modules/sensors/SensorSubscription.kt",
+      "bytes": 1927,
+      "sha256": "976c2912e801a4efbc0a6f6aefcf904386290b5b17c10e9650903249b02934b0",
+      "status": 200
+    }
+  }
+}
