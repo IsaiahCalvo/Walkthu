@@ -1,0 +1,11 @@
+{
+  "status": "held-before-copy-hash-or-unlink",
+  "original_cap_bytes": 209715200,
+  "actual_bytes": 295528972,
+  "allocated_bytes": 295694336,
+  "files": 83,
+  "all_regular_elf": true,
+  "original_metadata_sha256": "2e90557c9656950bdf66ebafffbbad55aeb14335ecfd77d0d831946cd074fb6b",
+  "mutation_started": false,
+  "reason": "Whole original directory exceeded200MiB; root subsequently prospectively amended cap to320MiB."
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-native-lib-relocation-plan-v1",
+  "script_sha256": "3cd8466a31876eb8f2e49080bf09d94aa2a505d6924c4a901e18df94dd761ee0",
+  "amended_cap_bytes": 335544320,
+  "reserve_bytes": 134217728,
+  "whole_cap_s": 180,
+  "cpu": 0,
+  "projected_overlay_free_after_bytes": 266801152,
+  "method": "Independent userspace1MiB copy, original source rehash, destination full hash and mode/mtime equality, nohardlinks, atomic rename-exchange alias then alias/original rehash before source unlink; rollback until cleanup begins.",
+  "owners": "Mono noGradle/nativewriters/pins; Tracking noactivewriter/pins and historicalledger identified; root explicitly authorized prospective320MiB amendment.",
+  "gradle_held_until_terminal": true,
+  "original_parent_alias_unchanged": true
+}
