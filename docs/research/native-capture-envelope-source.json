@@ -1,0 +1,129 @@
+{
+  "schema": "walkthu-native-capture-envelope-source-v1",
+  "status": "source-only; no replay/target import/test/build",
+  "selected_files": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 9509,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 39553,
+      "sha256": "8bced2dda56357dfd4293668af3e68b57c404dc4af82e0a73eac3dcde084a7c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "bytes": 7777,
+      "sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 52179,
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 7910,
+      "sha256": "207b81834794d4205a76f2fbaa94bc69de9a8b7f2ae4ef8f6f53421fea768697"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 21916,
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/adapter.mjs",
+      "bytes": 5205,
+      "sha256": "70a8992c5f34f10abb7b93688928ad5522341a6f637d9ceec321af48014bedcf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/pipeline.mjs",
+      "bytes": 8336,
+      "sha256": "90c86af25aa19bcd2bf82bac2b8c10774208e2b36edcffc36148c0982b17c0ef"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-device-profiles/producer.py",
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/jsfeat-device-profiles.md",
+      "bytes": 6248,
+      "sha256": "313fca1d9ef8e9a71f3cfcb7e73e08c55a9b6c3b5b718e6b38f8eeb23a11bc2b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    }
+  ],
+  "native_sampler": {
+    "scale": "min(1,160/cropWidth,120/cropHeight)",
+    "width": "max(1,floor(cropWidth*scale))",
+    "height": "max(1,floor(cropHeight*scale))",
+    "sourceX": "left+floor((2*x+1)*cropWidth/(2*outputWidth))",
+    "sourceY": "top+floor((2*y+1)*cropHeight/(2*outputHeight))",
+    "rotation_applied": false,
+    "full512square_output": [
+      120,
+      120
+    ],
+    "full640x480_output": [
+      160,
+      120
+    ]
+  },
+  "cadence": {
+    "Kotlin_FPS_limit": "no explicit module target FPS/throttle found; requested640x480 is fallback resolution only",
+    "CameraX_backpressure": "KEEP_ONLY_LATEST",
+    "native_ACK": "one outstanding transport frame; later frames dropped until ACK",
+    "controller_receipt_min_period_ns": "100000000",
+    "controller_gate": "skip processor when current native receipt minus previous processed receipt<100ms; ACK skipped input",
+    "actual_delivery_cadence": "unknown/variable; neither CameraX request nor public20Hz establishes it",
+    "sampling_before_ACK_gate": true
+  },
+  "calibration": {
+    "TUM_K_convention": "integer-source-pixel-centers",
+    "integer_q": "fprime=f/q; cprime=(c-left-floor(q/2))/q",
+    "noninteger_q": "nominal continuous grid: fprime=f/q; cprime=(c-left+0.5)/q-0.5; actual nearest raster is nonaffine",
+    "rounding_error_source_pixel_bound": 0.5,
+    "512_to120_nominal_output_coordinate_bound": 0.1171875,
+    "effect_limit": "coordinate-grid residual only, not photometric/LK correspondence-error bound",
+    "native_prior_requires_noninteger_opt_in": true,
+    "native_profile_minimum": [
+      64,
+      64
+    ],
+    "hardware_calibration_authority": false
+  },
+  "historical_result_limits": {
+    "old160x120": "anisotropic fullsquare INTER_AREA;10/1201 original count-support only, not current strictleaf/native120square evidence",
+    "old320x240": "156/1201 original count-support, geometry/sampler differ; not native160/120 proof",
+    "observed_public256": "q2BOX providedDS, different geometry/sampler; prior26tiny-motion candidates do not close native-envelope gap"
+  },
+  "next_implementation_authorized_by_parent": {
+    "namespace": "experiments/native-capture-envelope",
+    "source_prefix_camera_samples": 601,
+    "selected_indices": "0,2,...,600",
+    "selected_camera_inputs": 301,
+    "nominal_input_cadence": "approximately10Hz authored source-index receipt-envelope, NOT measured Android receipt timing",
+    "methods": [
+      "canonical baseline",
+      "separate opt-in quota60"
+    ],
+    "calibration": "provided TUMDS/extrinsics/once-corrected IMU only; no Android factual namespace",
+    "runtime": "source prep only now; fixed native9224 observed host/strictleaf; noGT/newbinary/data acquisition",
+    "source_pixel_conversion": "uint16 sampled-nearest then integer//256 to gray8, no area averaging"
+  }
+}
