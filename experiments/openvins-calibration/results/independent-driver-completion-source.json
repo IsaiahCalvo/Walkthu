@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T09:26:06.700582+00:00",
+  "status": "source-only-pass; parent execution authorization and exclusive CPU release remain separate",
+  "worktree": "/workspace/scratch/indoor-openvins-calibration",
+  "reviewed_commit": "5c87ccf",
+  "driver_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "initial_source_audit": {
+    "path": "/tmp/walkthu-openvins-driver-completion-initial-independent-audit.json",
+    "sha256": "b4ea99391f60cbb4bed22393cac1058791400918ba1d5aafb422b8cb2480942c",
+    "findings_resolved": [
+      "exact historical original/resume attempt-set validation",
+      "pending parser-control cleanup stays unknown after exception and successful post-deps"
+    ]
+  },
+  "checks": [
+    {
+      "scope": "driver_owned",
+      "files": 121,
+      "failures": 0
+    },
+    {
+      "scope": "previous_600_source_owned",
+      "files": 100,
+      "failures": 0
+    },
+    {
+      "scope": "current_selected_dependency_source_header_tool_link_files",
+      "files": 3628,
+      "failures": 0
+    }
+  ],
+  "current_closure_sha256": "c4a5d461fe84069480b528c2d65d99193c7b0e98d60fc41ea2500e0bc2fd3557",
+  "current_compile_records": 35,
+  "current_library_link_records": 1,
+  "current_library_link_inputs": 67,
+  "cached_objects_independently_hashed": 35,
+  "cached_library_sha256": "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520",
+  "cached_action_records": 36,
+  "remaining_plan": {
+    "compiles": 1,
+    "executable_links": 1,
+    "cached_rebuild_library_relink_regeneration": "reject"
+  },
+  "prior_receipts_verified": 8,
+  "historical_charged_wall_s": 1388.4828875899839,
+  "proposed_new_cumulative_stage_s": 240,
+  "inside_stage_reserves_s": {
+    "final_source_dependency_cleanup_verification": 60,
+    "loader_six_smokes_eight_rejects": 20
+  },
+  "commands": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/openvins-calibration -p 'test_driver_completion.py' -v",
+      "exit_code": 0,
+      "tests": 14,
+      "reported_unittest_wall_s": 0.646
+    },
+    {
+      "command": "python3 /tmp/audit_openvins_driver_completion.py",
+      "scope": "source AST, current selected identity/hash checks and cached ELF/receipt/frozen plan arithmetic only"
+    }
+  ],
+  "reviewed_guards": [
+    "durable fresh UUID pending and exact prior stage receipt set; unknown/malformed/overflow prior wall cannot pass",
+    "one reviewed native stage and inclusive cumulative240 over failed preflights; no historical time reset",
+    "exact current cache descriptors/action records/compilation-database plan, no reconfigure/regeneration/relink or cached-object rebuild",
+    "only new driver ELF plus registered planned Ninja action establishes compiler-start evidence",
+    "35 compile dependency records separated from genuine67-input library link record; historical attestation remains false",
+    "new driver header/link input must be pre-stage current closure or source/prefix pin, apart from separately registered new driver object",
+    "original source/prefix/tool/runtime and absolute old-worktree CMake hook checks reused unchanged",
+    "actual loader resolution, six NO-SENSOR parser smokes and eight authored parser rejects only after successful driver link",
+    "post-deps cannot erase failed cleanup; parser intent without returned termination proof remains unknown",
+    "all old zombie/false cleanup receipts preserved; no assertion of exhaustive orphan ownership or historical header bytes"
+  ],
+  "findings": [],
+  "limits": [
+    "No compiler, CMake configure, Ninja query, preprocessor, estimator, actual ldd, parser binary, runtime/browser or public sensor/image/IMU/reference/pose rows executed/read by auditor.",
+    "Fourteen tests exercise tiny authored files and mocked boundaries; they do not qualify a real built driver.",
+    "This audit checks121 new and100 previous owned pins plus3628 selected current closure identities; it deliberately does not repeat the full17344-file isolated dependency prefix preflight. Actual wrapper must perform that guard inside its240second budget.",
+    "Selected current CRT/static/script/link inputs are not retroactive historical linkage or header attestation.",
+    "No executable currently exists. Actual successful binary, actual consumed header/link closure, real loader/smokes/rejects and cleanup require a separate post-build audit before sensor admission.",
+    "Prior original858.8833693039778 and failed600-stage529.5995182860061 remain immutable; physical/native qualification remains zero."
+  ]
+}

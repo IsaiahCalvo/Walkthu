@@ -209,3 +209,50 @@ from one 67-input library link record, and captures exactly two pending commands
 No compiler, native check or benchmark row was opened during preparation.
 Current input pins do not retroactively qualify either earlier build's headers
 or link inputs.
+
+
+The driver-only proposal is now implemented and independently source-reviewed,
+still unexecuted. Final method checkpoint is `5c87ccf`; new source freeze SHA256
+is `38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296`
+with 121 owned inputs. The earlier driver proposal freeze remains as a historical
+snapshot; the original 100-input continuation and original 85-leaf publication
+stay unchanged. Final authored checks passed 14 driver tests in 0.548 seconds;
+16 unchanged shared supervisor controls passed in 0.816 seconds. An initial
+authored assertion error and both metadata capture failures remain recorded,
+without describing them as estimator or accuracy trials.
+
+Independent final review passed the 14 tests again in 0.646 seconds, all 121 new
+and 100 earlier owned hashes, all 3,628 current closure file identities, the 35
+ELF objects and linked library, current descriptors, and all eight immutable
+prior-stage receipts totaling 1388.4828875899839 seconds. Its aggregate copy is
+`results/independent-driver-completion-source.json`, SHA256
+`1a7d9a53c0b25d1cd6ff022956989ef06fea17a304d8ab2f5261e03b137c308c`.
+This was a source/cache identity audit, without full-prefix validation, compiler,
+native runtime, loader or benchmark access. Two receipt issues were corrected
+before execution: added receipts cannot disappear from prior budget history,
+and a parser-call exception after launch intent cannot be changed from unknown
+cleanup to true by a later successful dependency query.
+
+The next executable command, only after explicit parent CPU release, is:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/complete_driver_native.py --external /workspace/scratch/openvins-calibration-external --execute
+```
+
+It has a separate inclusive 240-second cap with 60-second final hash and
+20-second parser reservations, preserving both earlier failed stages. Exactly
+two original commands may remain: the driver translation unit and executable
+link. The 35 cached objects, linked library, original source, flags, current
+header/linker inputs and original priors must remain unchanged. Actual loader,
+six no-sensor smokes and eight authored rejects may run only if the driver links
+within this stage. Public sensors/images/reference data remain unauthorized for
+this stage, and the six-run calibration benchmark stays unexecuted. A successful
+driver would still need a separate completed-closure audit and runtime binding
+review before those six cases. The parent currently owns the CPU for app browser
+and full verification; no driver-only attempt has started.
+
+The earlier 116-leaf terminal publication is now a historical checkpoint for
+this additive report: its exact report leaf is retained in
+`results/resume-report-at-terminal-publication.md`. The following driver-source
+publication records that explicit mapping rather than falsely claiming the old
+report leaf is still the current report. All original 85 leaves remain current.
