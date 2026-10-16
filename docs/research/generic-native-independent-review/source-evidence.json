@@ -1,0 +1,96 @@
+{
+  "schema": "walkthu-generic-native-independent-source-evidence-v1",
+  "status": "source-and-saved-metadata-reviewed-only",
+  "root_head_observed": "0ea46388c65d76b5666f0f3b34485e86eca5402c",
+  "owner_head_observed": "53d20efecfbc7941853f2d3384a9e8c7bb8eb39b",
+  "source_pins": {
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/backend.mjs": "01d494e094c578bf2b42500c6de3609fc6db2b03465807bad808e38e48cdf7de",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/factory.mjs": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pipeline.mjs": "6e398b4ac9bb45f5df88f97792f33c3f18bce985701bce3e2deedb359c8fe5a4",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.mjs": "f19eca308b95a32b6100b8d89b935c1e429f7df2f9bdd0aedc5e28cc46a71b13",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/input.mjs": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/candidate.mjs": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/native-source.ts": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pins.mjs": "4deb4231bb2473c9a8575888a372641eafb90f7f141d30ee4c41de6a75f037ae",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-artifact.mjs": "07aabced61f06ba89d148c4f1ec44ac48b4eaf2f37cd5191e6b385791604c885",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/host-static.mjs": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/processing-source.json": "b9c158e2ba38ecdd42d4659d25038fe9146dc6044e0e9e862a428ed4e021e188",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/source-derivation.json": "b9cf73edac27f98cf75f721ea07c8c480ad82f83d0d498546169a7e8f3eb8021",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-context/loader.mjs": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca",
+    "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/profile.mjs": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+    "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/developer-profile.ts": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba",
+    "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/camera-prior-adapter.ts": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997",
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-calibration-prior.ts": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+    "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts": "847f66178f1f10de368f557c39117408603b2c9dc70f3561c2ed0b108b887d4a",
+    "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/native-provider.ts": "d56c18f3471bc83e102c995844ad78a61e0a37adc2a72f1a3db15887d83e0400"
+  },
+  "amended_backend": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/backend.mjs",
+    "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d",
+    "basis": "82bf467a full-key correction; project runtime unexecuted by reviewer"
+  },
+  "actual_current_bytes": {
+    "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+    "module_bytes": 5295052,
+    "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+    "host_bytes": 83508,
+    "static_prefix_then_export_only": true
+  },
+  "saved_qualification": {
+    "receipt_sha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+    "reported_public_emissions": 1202,
+    "reported_authored_emissions": 6,
+    "production_registry_admitted": false,
+    "physical_accuracy": null,
+    "raw_rows_opened": false
+  },
+  "whole_original_reversals": {
+    "pipeline.mjs": true,
+    "controller.mjs": true,
+    "input.mjs": true,
+    "candidate.mjs": true,
+    "pins.mjs": true,
+    "controller.d.mts": true,
+    "provider.ts": true,
+    "native-source.ts": true
+  },
+  "native_profile_scope": "explicit unmeasured Android logical-camera/body/time prior; not hardware qualification",
+  "auxiliary_journal": "one full envelope plus indexed actual decisions; first-decision slot explicitly labelled; core exception means failed/unknown unrecorded batch",
+  "project_imports": false,
+  "Node_or_WASM_executed": false,
+  "tests_executed": false,
+  "app_source_modified": false,
+  "raw_sensor_or_pose_rows_opened": false,
+  "elapsed_s_lower_bound": 0.04882260301383212,
+  "owner_execution_observed_after_source_read": {
+    "receipt_path": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/receipt.json",
+    "sha256": "e9ff682cebe60b8bedf14e460e9eaa602e9acb81d05a623cacba34f7f4522e8f",
+    "status": "completed-generic-native-current-profile-check",
+    "steps": {
+      "source-controls": {
+        "status": "passed",
+        "exit_code": 0,
+        "wall_s": 0.556902699987404,
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "native-controls": {
+        "status": "passed",
+        "exit_code": 0,
+        "wall_s": 3.625310908013489,
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "actual-smoke": {
+        "status": "passed",
+        "exit_code": 0,
+        "wall_s": 4.2829642170108855,
+        "remaining_owned": [],
+        "group_absent": true
+      }
+    },
+    "reviewer_reran": false,
+    "physical_accuracy": null,
+    "native_qualified": false
+  }
+}
