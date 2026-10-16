@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "Identity-only final pre-data replay/native source binding at3087119",
+  "manifest_sha256": "7633673d6d4f61ce844fd06b4532f8b65508bb0f10004da3f049957d095beef0",
+  "native_freeze_sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+  "verified_current_owned_pins": 74,
+  "reviewed_method_sources_unchanged": true,
+  "prior_independent_audit_sha256": "e7367eb53ff25c663228c5d5a2f9d4ec9fb83ec828c2f7f24025af42f7701eb5",
+  "prior_native_delta_audit_sha256": "2af6ad60189d604d02d796b87296e3bd5c943fed1ba28588709b142b26b065c9",
+  "method": "Stdlib SHA256 all74 current runtime ownedfiles, exact native freeze, unchanged five reviewed method files; no imports/compilation/tests/data access",
+  "release_conditions": [
+    "Genuine matching native binary/library complete successfully with audited resolved loader and six actual no-sensor parser smokes.",
+    "Eight actual native malformed-input controls pass before public staging.",
+    "Parent CPU queue release; original six fixed601/200 candidates only; no restarted/seventh run or threshold tuning."
+  ],
+  "limits": [
+    "Identity-only supplement; source audit is prior independent JSON, not a new benchmark pass.",
+    "No original native numerical run, sensor/index/image/reference data rows, compiler or CMake by auditor.",
+    "Native/physical position, phone acquisition and camera/carry qualification remain unknown/zero."
+  ]
+}
