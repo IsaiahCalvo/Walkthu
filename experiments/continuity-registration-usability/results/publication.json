@@ -1,0 +1,73 @@
+{
+  "schema": "walkthu-readiness-registration-publication-v1",
+  "status": "completed-software-reachability-not-physical-tracking",
+  "plan_sha256": "177a446659b530d60005c89375ae2e9f6bdc44ab98997e0fa7986e59bf09f731",
+  "source_commit": "b3783278",
+  "actual_uuid": "d9b51b6538b34ea699196347b46f6f18",
+  "receipt_sha256": "fc35a11bda9324dfdea65c1022769c2789f67450aefe54c948473bb8a36d80cb",
+  "summary_sha256": "6f5d329e34969f99814af1d34fe08f9974874d9f2e91f4c7d2eaf1012e2d10bd",
+  "controls": 21,
+  "typesPassed": true,
+  "full_engine_queries": 36060,
+  "prefix_exact": 6060,
+  "attempts": [
+    {
+      "uuid": "1962f197f0d6436a8468355f6464b4ac",
+      "wall_s": 2.927856038993923,
+      "result": "20of21controls-withdrawal-clock-failure",
+      "savedRowsRead": false
+    },
+    {
+      "uuid": "bdb228d2860d41548c4f820d48d9316e",
+      "wall_s": 10.153274237993173,
+      "result": "21controls-pass-2duplicate-field-types-errors",
+      "savedRowsRead": false
+    },
+    {
+      "uuid": "d9b51b6538b34ea699196347b46f6f18",
+      "wall_s": 18.22074823800358,
+      "result": "completed",
+      "savedRowsRead": true
+    }
+  ],
+  "cumulative_whole_s": 31.301878514990676,
+  "source_unchanged": true,
+  "final_owned": [],
+  "peak_conservative_bytes": 10837782528,
+  "min_tmp_free_bytes": 945065984,
+  "oom_max": 0,
+  "sourcePositionsExported": false,
+  "physicalAccuracy": null,
+  "physicalSameWorldRecoveryQualification": null,
+  "oldPolicyDefaultsChanged": false,
+  "files": {
+    "results/actual/authored-engine-and-input-controls.txt": {
+      "bytes": 4129,
+      "sha256": "879dd0ce5464af79aeb6cb575559d5d1b22e20cf5a141451151abf0b6eb5aa72"
+    },
+    "results/actual/bundle-authored-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/actual/bundle-evaluator.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/actual/isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/actual/receipt.json": {
+      "bytes": 14057,
+      "sha256": "fc35a11bda9324dfdea65c1022769c2789f67450aefe54c948473bb8a36d80cb"
+    },
+    "results/actual/sealed-engine-reachability.txt": {
+      "bytes": 1264,
+      "sha256": "fdc1c68bbf49a12da8545bad399b5d93fe5852f6b13c632ba1acae25fc29d126"
+    },
+    "results/actual/summary.json": {
+      "bytes": 119536,
+      "sha256": "6f5d329e34969f99814af1d34fe08f9974874d9f2e91f4c7d2eaf1012e2d10bd"
+    }
+  }
+}

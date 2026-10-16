@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: startup waiting creates no fabricated first tie
+ok 1 - startup waiting creates no fabricated first tie
+  ---
+  duration_ms: 11.839536
+  type: 'test'
+  ...
+# Subtest: prepose entrance fix cannot replace two current ready fixes
+ok 2 - prepose entrance fix cannot replace two current ready fixes
+  ---
+  duration_ms: 2.564722
+  type: 'test'
+  ...
+# Subtest: exact half metre chord qualifies with actual current explicit tap
+ok 3 - exact half metre chord qualifies with actual current explicit tap
+  ---
+  duration_ms: 1.623266
+  type: 'test'
+  ...
+# Subtest: prospective one metre policy has independent tap burden
+ok 4 - prospective one metre policy has independent tap burden
+  ---
+  duration_ms: 0.766802
+  type: 'test'
+  ...
+# Subtest: stationary or phone yaw absent translation cannot invent separated fix
+ok 5 - stationary or phone yaw absent translation cannot invent separated fix
+  ---
+  duration_ms: 3.012673
+  type: 'test'
+  ...
+# Subtest: eligible loss erases registration and requires TWO new taps
+ok 6 - eligible loss erases registration and requires TWO new taps
+  ---
+  duration_ms: 3.443444
+  type: 'test'
+  ...
+# Subtest: reentry keeps actual epoch and still cannot borrow old ties
+ok 7 - reentry keeps actual epoch and still cannot borrow old ties
+  ---
+  duration_ms: 1.502603
+  type: 'test'
+  ...
+# Subtest: actual owner change loses old registration even without waiting row
+ok 8 - actual owner change loses old registration even without waiting row
+  ---
+  duration_ms: 1.59517
+  type: 'test'
+  ...
+# Subtest: missing second fix cannot create map estimate
+ok 9 - missing second fix cannot create map estimate
+  ---
+  duration_ms: 0.614111
+  type: 'test'
+  ...
+# Subtest: late second fix uses stale source and cannot retroregister
+ok 10 - late second fix uses stale source and cannot retroregister
+  ---
+  duration_ms: 1.102275
+  type: 'test'
+  ...
+# Subtest: erroneous coincident page fix fails existing ten pixel separation
+ok 11 - erroneous coincident page fix fails existing ten pixel separation
+  ---
+  duration_ms: 1.366788
+  type: 'test'
+  ...
+# Subtest: plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+ok 12 - plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+  ---
+  duration_ms: 0.634115
+  type: 'test'
+  ...
+# Subtest: browsing another page does not create fixes or change registration
+ok 13 - browsing another page does not create fixes or change registration
+  ---
+  duration_ms: 2.051104
+  type: 'test'
+  ...
+# Subtest: physical level label cannot invent movement
+ok 14 - physical level label cannot invent movement
+  ---
+  duration_ms: 0.600784
+  type: 'test'
+  ...
+# Subtest: fresh prefix records equal complete-run prefix without future tap selection
+ok 15 - fresh prefix records equal complete-run prefix without future tap selection
+  ---
+  duration_ms: 1.932118
+  type: 'test'
+  ...
+# Subtest: unknown source clock order cannot be manufactured
+ok 16 - unknown source clock order cannot be manufactured
+  ---
+  duration_ms: 1.303128
+  type: 'test'
+  ...
+# Subtest: future or empty pose cannot be borrowed for eligibility
+ok 17 - future or empty pose cannot be borrowed for eligibility
+  ---
+  duration_ms: 0.760469
+  type: 'test'
+  ...
+# Subtest: under-threshold interval reports missing second tap and all rows
+ok 18 - under-threshold interval reports missing second tap and all rows
+  ---
+  duration_ms: 0.698357
+  type: 'test'
+  ...
+# Subtest: unchanged PRECALL pixel evidence enters the actual adapter
+ok 19 - unchanged PRECALL pixel evidence enters the actual adapter
+  ---
+  duration_ms: 2.12105
+  type: 'test'
+  ...
+# Subtest: changed incoming pixel fails actual PRECALL/raw source equality
+ok 20 - changed incoming pixel fails actual PRECALL/raw source equality
+  ---
+  duration_ms: 0.98106
+  type: 'test'
+  ...
+# Subtest: changed incoming feature ID also fails actual source equality
+ok 21 - changed incoming feature ID also fails actual source equality
+  ---
+  duration_ms: 0.591638
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.850671
