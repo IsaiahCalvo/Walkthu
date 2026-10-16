@@ -1,0 +1,14 @@
+{
+  "files_sha256": {
+    "docs/research/android-cloud-selftest-warm-reuse-template-v2.json": "b58afd618c55abbf2101f62816e7a677969db949eefe7a5e4beef73c0b2b809b",
+    "experiments/android-cloud-runtime/results/warm-forecast-controls/receipt.json": "bab069a7850e71cd211541f5912cfabe862a8878b796f14779fbdecc51b60715",
+    "experiments/android-cloud-runtime/results/warm-forecast-controls/test_admission.py.log": "71ac74dbb86402acad0d93ddfaeba2e02ff2db4cb1a335cc0b3b3b4ad2405059",
+    "experiments/android-cloud-runtime/results/warm-forecast-controls/test_warm_configuration.py.log": "911b8c0d35dbc8bb7d9e77b30211bb5c0be2f4860c0671cd23044bf37c00065f",
+    "experiments/android-cloud-runtime/test_warm_configuration.py": "cde769b4409badfe2fcd68377653ca265dfbacc54b1cba6bc7e90b23a6825df7",
+    "experiments/android-cloud-runtime/verify_plan.py": "1aee1d9316162d720acc627fe7afb498524b974f564d9fb378ae5855b1ba6bc4"
+  },
+  "no_sdk_or_guest_execution": true,
+  "prior_source_checkpoint": "f9a4495c",
+  "prior_templates_preserved": true,
+  "protocol": "walkthu-warm-memory-forecast-publication/v1"
+}

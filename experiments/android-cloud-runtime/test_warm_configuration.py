@@ -28,6 +28,19 @@ class WarmConfiguration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'requires reviewed'):
             verify_plan.parent_minimum({'parent_free_minimum_bytes': 576 * 1024 ** 2})
 
+    def test_measured_forecast_cannot_borrow_cache_or_negative_headroom(self):
+        forecasts = {'private_copy_bytes': 660180992, 'new_guest_writes_bytes': 256 * 1024 ** 2,
+                     'qemu_estimate_bytes': int(4.25 * 1024 ** 3), 'other_work_estimate_bytes': 128 * 1024 ** 2,
+                     'sampled_shared_stop_bytes': 15 * 1024 ** 3}
+        plan = {'reuse_checkpoint': True, 'resource_forecast': forecasts}
+        self.assertEqual(verify_plan.projected_reuse_memory(plan, 10479890431), 15 * 1024 ** 3 - 1)
+        with self.assertRaisesRegex(RuntimeError, 'does not fit'):
+            verify_plan.projected_reuse_memory(plan, 10479890432)
+        for invalid in [-1, True, float('nan'), float('inf')]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                verify_plan.projected_reuse_memory({**plan, 'resource_forecast':
+                    {**forecasts, 'private_copy_bytes': invalid}}, 0)
+
     def test_reuse_without_manifest_or_finite_retention_fails_before_namespace(self):
         cases = [
             ['--reuse-quarantine', '/authored-missing-source'],

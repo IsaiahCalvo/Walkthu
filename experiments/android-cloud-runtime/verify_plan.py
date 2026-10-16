@@ -21,6 +21,23 @@ def parent_minimum(plan):
     return minimum
 
 
+def projected_reuse_memory(plan, measured_baseline):
+    if not plan.get('reuse_checkpoint'):
+        return measured_baseline
+    forecast = plan.get('resource_forecast', {})
+    limit = 15 * 1024 ** 3
+    if forecast.get('sampled_shared_stop_bytes') != limit:
+        raise ValueError('Warm reuse must retain the15GiB shared stop threshold')
+    components = [forecast.get(k) for k in ('private_copy_bytes', 'new_guest_writes_bytes',
+                                          'qemu_estimate_bytes', 'other_work_estimate_bytes')]
+    if any(type(x) is not int or not 0 <= x < limit for x in components):
+        raise ValueError('Warm reuse requires finite nonnegative integral resource forecasts')
+    projected = measured_baseline + sum(components)
+    if projected >= limit:
+        raise RuntimeError('Measured baseline plus declared warm guest forecast does not fit')
+    return projected
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--plan', type=Path, required=True)
@@ -55,9 +72,11 @@ def main():
         memory = dict((k, int(v)) for k, v in (x.split() for x in
             Path('/sys/fs/cgroup/memory.stat').read_text().splitlines()))
         events = dict(x.split() for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
-        if sum(memory[k] for k in ('anon', 'shmem', 'kernel')) > 15 * 1024 ** 3 or any(
+        measured = sum(memory[k] for k in ('anon', 'shmem', 'kernel'))
+        if measured > 15 * 1024 ** 3 or any(
                 int(events[k]) > int(baseline[k]) for k in ('oom', 'oom_kill', 'oom_group_kill')):
             raise RuntimeError('Admission shared-memory/OOM guard')
+        receipt['latest_projected_reuse_bytes'] = projected_reuse_memory(plan, measured)
 
     def verify(path, expected, expected_bytes=None):
         guard()

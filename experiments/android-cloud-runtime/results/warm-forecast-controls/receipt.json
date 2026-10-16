@@ -1,0 +1,27 @@
+{
+  "sources_before": {
+    "verify_plan.py": "1aee1d9316162d720acc627fe7afb498524b974f564d9fb378ae5855b1ba6bc4",
+    "test_warm_configuration.py": "cde769b4409badfe2fcd68377653ca265dfbacc54b1cba6bc7e90b23a6825df7"
+  },
+  "commands": [
+    {
+      "pattern": "test_warm_configuration.py",
+      "exit": 0,
+      "seconds": 0.3494885730033275,
+      "log_sha256": "911b8c0d35dbc8bb7d9e77b30211bb5c0be2f4860c0671cd23044bf37c00065f"
+    },
+    {
+      "pattern": "test_admission.py",
+      "exit": 0,
+      "seconds": 0.7753725399961695,
+      "log_sha256": "71ac74dbb86402acad0d93ddfaeba2e02ff2db4cb1a335cc0b3b3b4ad2405059"
+    }
+  ],
+  "status": "passed",
+  "sources_after": {
+    "verify_plan.py": "1aee1d9316162d720acc627fe7afb498524b974f564d9fb378ae5855b1ba6bc4",
+    "test_warm_configuration.py": "cde769b4409badfe2fcd68377653ca265dfbacc54b1cba6bc7e90b23a6825df7"
+  },
+  "elapsed_seconds_lower_bound": 1.1255993010126986,
+  "no_sdk_or_guest_execution": true
+}
