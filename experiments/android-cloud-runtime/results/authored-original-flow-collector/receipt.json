@@ -1,0 +1,31 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-cloud-runtime",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "wall_s": 1.4609797119919676,
+  "cap_s": 60,
+  "scope": "authored parsing/workflow/owned child controls only; no emulator or APK or actual Worker run",
+  "log_sha256": "167cbcc44c3eb64ccc51be1461c665a7fc64353f7db05e3b24c9adbdc1fe4192",
+  "producer_initializer_compatibility": {
+    "keys": 27,
+    "phase": "idle",
+    "outcome": "unknown",
+    "producer_sha256": "44608e1be5fd77bfd0391e9c8f955617ddf97597624568ee7eb45b3abbbf0f29",
+    "initialization_only_not_host_execution": true
+  },
+  "earlier_intermediate_run": {
+    "tests": 85,
+    "reported_seconds": 1.894,
+    "tool_observed_exit": 0,
+    "scope": "before four consumed-clock fields and two workflow fixtures; preserved as intermediate scope, not final production schema"
+  }
+}

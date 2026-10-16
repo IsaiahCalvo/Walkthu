@@ -7,6 +7,7 @@ import json
 import re
 import time
 import xml.etree.ElementTree as ET
+from authored_flow import PREFIX as AUTHORED_FLOW_PREFIX, parse as authored_flow_status, Evidence as AuthoredFlowEvidence
 
 MAX_XML = 1024 * 1024
 MAX_COUNT = 9007199254740991
@@ -238,6 +239,7 @@ class Snapshot:
         workers = []
         authored = []
         original_flow = []
+        authored_flow = []
         for label in self.texts:
             match = CAPTURE.fullmatch(label)
             if match:
@@ -251,7 +253,9 @@ class Snapshot:
                 authored.append(authored_status(label))
             if label.startswith(ORIGINAL_FLOW_PREFIX):
                 original_flow.append(original_flow_status(label))
-        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1 or len(original_flow) > 1:
+            if label.startswith(AUTHORED_FLOW_PREFIX):
+                authored_flow.append(authored_flow_status(label))
+        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1 or len(original_flow) > 1 or len(authored_flow) > 1:
             raise ValueError('Ambiguous self-test diagnostics')
         self.capture = next(iter(captures), None)
         self.channels = next(iter(channels), None)
@@ -260,6 +264,7 @@ class Snapshot:
         self.worker = workers[0] if workers else None
         self.authored = authored[0] if authored else None
         self.original_flow = original_flow[0] if original_flow else None
+        self.authored_flow = authored_flow[0] if authored_flow else None
         self.is_selftest = 'Indoor cloud self-test' in self.texts
         self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
             'Camera source' in self.texts and bool(self.texts & {'failed', 'denied'}))
@@ -363,22 +368,25 @@ def collection_outcome(statuses, complete):
     return 'unknown'
 
 
-def collect(command, device, package, publish, include_original_flow=False):
+def collect(command, device, package, publish, include_original_flow=False, include_authored_original_flow=False):
     """Runs under caller's smoke deadline and command/group cleanup, with fresh UI dumps.
 
     No APK fixture or adb process exit can manufacture a completed result. Partial states
     are published before each risky operation and retained when the smoke budget ends.
     """
-    result = {'protocol': 'walkthu-cloud-selftest-collection/v4' if include_original_flow else 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v5' if include_authored_original_flow else 'walkthu-cloud-selftest-collection/v4' if include_original_flow else 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
               'capture_ack': 'unknown', 'worker': 'unknown', 'authored_worker': 'unknown', 'capture_stopped': 'unknown',
               'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
               'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
     if include_original_flow:
         result['original_flow'] = 'unknown'
+    if include_authored_original_flow:
+        result['authored_original_flow'] = 'unknown'
+    authored_flow_evidence = AuthoredFlowEvidence()
     evidence = Evidence()
     authored_evidence = AuthoredEvidence()
     original_flow_evidence = OriginalFlowEvidence()
-    stage = {'authored': False, 'original_flow': False}
+    stage = {'authored': False, 'original_flow': False, 'authored_flow': False}
     publish(dict(result))
 
     def observe():
@@ -411,6 +419,10 @@ def collect(command, device, package, publish, include_original_flow=False):
             if snapshot.original_flow is not None:
                 result['original_flow_diagnostic'] = snapshot.original_flow
             result['original_flow'] = snapshot.original_flow_evaluation if snapshot.original_flow_evaluation in ('passed', 'failed') else 'unknown'
+        if stage['authored_flow']:
+            result['authored_original_flow'] = authored_flow_evidence.accept(snapshot.authored_flow if snapshot.is_selftest else None)
+            if snapshot.authored_flow is not None:
+                result['authored_original_flow_diagnostic'] = snapshot.authored_flow
         publish(dict(result))
         return snapshot
 
@@ -504,14 +516,30 @@ def collect(command, device, package, publish, include_original_flow=False):
                     current = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'original-flow-stop-withdrawn')
                     result['original_flow_stopped'] = 'observed-ui-withdrawn-not-native-closed-proof'
                 tap(current, 'Close')
-                wait(lambda s: s.target('Open capture diagnostics') is not None, 'original-flow-returned-menu')
+                menu = wait(lambda s: s.target('Open capture diagnostics') is not None, 'original-flow-returned-menu')
+        if include_authored_original_flow:
+            if menu.target('Run authored OriginalFlow check') is None:
+                result['authored_original_flow_outcome'] = 'unknown-route-not-present'
+            else:
+                stage['authored_flow'] = True
+                tap(menu, 'Run authored OriginalFlow check')
+                current = wait(lambda s: s.authored_flow is not None and s.authored_flow['phase'] in
+                               ('completed', 'failed', 'cancelled'), 'authored-original-flow-wire-result')
+                result['authored_original_flow_outcome'] = result['authored_original_flow']
+                stage['authored_flow'] = False
+                tap(current, 'Close')
+                wait(lambda s: s.target('Open capture diagnostics') is not None, 'authored-original-flow-returned-menu')
         statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
         if include_original_flow:
             statuses += (result['original_flow'],)
+        if include_authored_original_flow:
+            statuses += ('passed' if result['authored_original_flow'] == 'passed-authored-wire-only' else result['authored_original_flow'],)
         result['status'] = collection_outcome(statuses, complete=True)
         result['step'] = 'complete'
     except TimeoutError:
         statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
+        if include_authored_original_flow:
+            statuses += ('passed' if result['authored_original_flow'] == 'passed-authored-wire-only' else result['authored_original_flow'],)
         result['status'] = collection_outcome(statuses + ((result['original_flow'],) if include_original_flow else ()), complete=False)
         result['reason'] = 'bounded-observation-ended-without-complete-evidence'
         raise

@@ -39,7 +39,7 @@ def digest(path):
 
 def source_hashes():
     return {name: digest(Path(__file__).with_name(name))
-            for name in ('run.py', 'selftest.py', 'stopped_avd.py', 'slow_guest.py')}
+            for name in ('run.py', 'selftest.py', 'authored_flow.py', 'stopped_avd.py', 'slow_guest.py')}
 
 
 def memory():
@@ -169,6 +169,8 @@ def parser():
     p.add_argument('--activity', help='Exact package/activity, required with APK')
     p.add_argument('--original-flow-selftest', action='store_true',
                    help='Collect the separate new OriginalFlow menu/marker lane; missing capability stays unknown')
+    p.add_argument('--authored-original-flow-selftest', action='store_true',
+                   help='Collect separately authored four-frame OriginalFlow wire result; never native camera qualification')
     p.add_argument('--smoke-seconds', type=int, default=120,
                    help='Declared software-guest app-smoke allowance,1..900s; default120 preserved')
     p.add_argument('--slow-guest-timeout-multiplier', type=int,
@@ -433,7 +435,8 @@ def main():
                 receipt['app_selftest'] = value
                 save()
             app_result = collect_selftest(command, device, package, publish_selftest,
-                                         include_original_flow=args.original_flow_selftest)
+                                         include_original_flow=args.original_flow_selftest,
+                                         include_authored_original_flow=args.authored_original_flow_selftest)
             command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
             receipt['app_smoke'] = 'separate acquired-input and authored-Worker observations; consult per-lane statuses; physical accuracy unknown'
         else:

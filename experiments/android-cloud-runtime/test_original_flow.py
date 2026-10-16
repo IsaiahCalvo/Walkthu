@@ -84,11 +84,12 @@ class OriginalFlowControls(unittest.TestCase):
     def test_requested_missing_new_route_stays_unknown(self):
         self.run_fixture(route=False)
 
-    def run_fixture(self, route):
+    def run_fixture(self, route, authored_route=None):
         button = lambda text: node(text, clickable=True)
         title = node('Indoor cloud self-test')
         menu = xml(title, button('Open capture diagnostics'), button('Open offline Basalt'),
-            button('Run authored Worker check'), *( [button('Experimental camera tracking')] if route else [] ))
+            button('Run authored Worker check'), *([button('Experimental camera tracking')] if route else []),
+            *([button('Run authored OriginalFlow check')] if authored_route else []))
         capture = (node('Frames accepted 2 · ACK successes (all channels) 2 · failures 0'),
                    node('Frame ACK successes 1 · IMU ACK successes 1 · failures 0'))
         pages = [menu, xml(title, button('Start sources'), button('Close')),
@@ -108,13 +109,19 @@ class OriginalFlowControls(unittest.TestCase):
                 xml(title, node(marker()), button('Stop camera'), button('Close')),
                 xml(title, node(marker(phase='retired', retirements=1, kernelReadyObserved=False,
                     lastConsumedDerivedGridRecords=None)), button('☐ Use experimental camera tracking'), button('Close')), menu]
+        if authored_route:
+            from test_authored_flow import marker as authored_flow_marker
+            pages += [xml(title, node(authored_flow_marker()), button('Close')), menu]
         iterator = iter(pages)
         def fixture(argv, _label):
             return next(iterator) if 'exec-out' in argv else ''
         with patch('selftest.time.sleep'):
             result = collect(fixture, ['authored-UI-transport-only'], PACKAGE, lambda _: None,
-                             include_original_flow=True)
-        self.assertEqual(result['protocol'], 'walkthu-cloud-selftest-collection/v4')
+                             include_original_flow=True, include_authored_original_flow=authored_route is not None)
+        self.assertEqual(result['protocol'], 'walkthu-cloud-selftest-collection/v5' if authored_route is not None else 'walkthu-cloud-selftest-collection/v4')
+        if authored_route is not None:
+            self.assertEqual(result['authored_original_flow'], 'passed-authored-wire-only' if authored_route else 'unknown')
+            self.assertEqual(result['authored_original_flow_outcome'], 'passed-authored-wire-only' if authored_route else 'unknown-route-not-present')
         self.assertEqual(result['worker'], 'unknown')
         self.assertEqual(result['authored_worker'], 'passed')
         self.assertEqual(result['original_flow'], 'passed' if route else 'unknown')
