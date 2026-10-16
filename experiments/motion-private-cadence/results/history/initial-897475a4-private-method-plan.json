@@ -1,0 +1,33 @@
+{
+  "status": "prepared-not-executed",
+  "cwd": "/workspace/scratch/motion-private-cadence",
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/supervise.py"
+  ],
+  "method_freeze_sha256": "897475a41f19c84e24b2b7c13482d3f8d065406d26ebe3d2e9bf646ee6d3b11b",
+  "prior_component_actual_cost_s": 33.11897131000296,
+  "cumulative_ceiling_s": 180,
+  "maximum_new_wall_s": 146.88102868999704,
+  "ordered_fixed_modes": [
+    "build",
+    "types",
+    "authored",
+    "private",
+    "prepare-prefix",
+    "compare-prefix"
+  ],
+  "authored_integration_cases_expected": 8,
+  "private_inputs_expected": 1,
+  "public_subject_prefixes_expected": 4,
+  "public_method_cases_expected": 8,
+  "no_private_input_path_in_argv_or_Git": true,
+  "requires": [
+    "full method independent source review",
+    "parent new explicit CPU lease",
+    "external-only authorized-input handoff"
+  ]
+}

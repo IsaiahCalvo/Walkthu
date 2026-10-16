@@ -1,0 +1,259 @@
+{
+  "schema": "walkthu-private-cadence-final-independent-method-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "method_freeze_sha256": "1f2c60c11fb2eecdb4a94344beb1a5bf70853d98134e057bf6108e1fb2474f9b",
+  "plan_sha256": "92d940e0745a00a0137be2c18ea5b00975a3f0961fe5ac1f098b8ae843c741a0",
+  "scope": "Exact SHA-frozen source checkpoint; method files currently prepared in isolated worktree, not an assertion that an immutable Git commit existed at review or future launch.",
+  "check_count": 47,
+  "checks": [
+    {
+      "check": "exact final full method freeze",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/basalt-incremental-support/execution.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/basalt-vio-reactor/processes.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-20hz-admission/admission.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-20hz-admission/pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-20hz-admission/public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-20hz-admission/retention.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/README.md",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/build.mjs",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/component-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/component-plan.json",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/component-run.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/entry.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/private-audit.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/private-method.md",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/protocol.md",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/public-prefix.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/public-prefix.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/supervise.py",
+      "passed": true
+    },
+    {
+      "check": "small method source experiments/motion-private-cadence/tsconfig.audit.json",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/activity-time-bin.test.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/activity-time-bin.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/activity.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/engine.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/journal.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/phone-lab-camera.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/phone-lab.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/registration.ts",
+      "passed": true
+    },
+    {
+      "check": "small method source packages/shared/src/indoor/types.ts",
+      "passed": true
+    },
+    {
+      "check": "unchanged prior component evidence component-execution.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged prior component evidence component-budget.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged prior component evidence component-vitest.json",
+      "passed": true
+    },
+    {
+      "check": "AST-only supervise.py",
+      "passed": true
+    },
+    {
+      "check": "AST-only entry.py",
+      "passed": true
+    },
+    {
+      "check": "AST-only public-prefix.py",
+      "passed": true
+    },
+    {
+      "check": "exact final plan",
+      "passed": true
+    },
+    {
+      "check": "CLI reviewed freeze bound",
+      "passed": true
+    },
+    {
+      "check": "prior component cost preserved",
+      "passed": true
+    },
+    {
+      "check": "exact180-prior maximum",
+      "passed": true
+    },
+    {
+      "check": "unchanged tested component leaf",
+      "passed": true
+    },
+    {
+      "check": "unchanged private numerical harness",
+      "passed": true
+    },
+    {
+      "check": "unchanged public prefix Python",
+      "passed": true
+    },
+    {
+      "check": "unchanged public prefix Node",
+      "passed": true
+    },
+    {
+      "check": "same byte manifest hash and parse",
+      "passed": true
+    },
+    {
+      "check": "all fixed mode inventory unchanged",
+      "passed": true
+    },
+    {
+      "check": "fixed8authored1private4public8cases",
+      "passed": true
+    }
+  ],
+  "source_files_sha256": {
+    "experiments/basalt-incremental-support/execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
+    "experiments/basalt-vio-reactor/processes.py": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+    "experiments/motion-20hz-admission/admission.py": "967ee971adf5eb29e26cfd60b521a19e9e7a0d19d5222ab0291691a74f464979",
+    "experiments/motion-20hz-admission/pipeline.py": "44f5c441a30a05fc8d0f4350a85b7be79c35df6361e889819190c6ca28c01ce3",
+    "experiments/motion-20hz-admission/public_replay.py": "b80b5a7d31f2db9f3e2c62354d3f162708f11c590d11e6da69ba3a1a4bd3dd5f",
+    "experiments/motion-20hz-admission/retention.py": "83c96a029f2183a26d01c0b50b4dff8275ffcf70dada0a05f6638773ef53ad49",
+    "experiments/motion-private-cadence/LICENSE": "2c88d789edf8f0df856e9628b368124152d82c1dbd53ab738825af8f35e972f8",
+    "experiments/motion-private-cadence/README.md": "1135d0f47bf652838972a0e47e83f67c41d391085d88658b8e0963f8f1713fc9",
+    "experiments/motion-private-cadence/build.mjs": "c63d8013ce05acc7031d6a8520f22afab54556a3bfc4fdb82854f2f7b0ef7533",
+    "experiments/motion-private-cadence/component-freeze.json": "f493ed93a991ced8217cab0baee0650d8f12016a576d8b761042b61a6d698f07",
+    "experiments/motion-private-cadence/component-plan.json": "8cbbb636bffc69d6e0391d2b13df520290d8a95ca55f7262d4b354485da136b0",
+    "experiments/motion-private-cadence/component-run.py": "2ff7bf43f7de1e812a57e557460e6e2a3bc057ee1ca91798eb39b4bfb4b41eb7",
+    "experiments/motion-private-cadence/entry.py": "b0230c63664d1361789ba30d7d3a8f3df17ec28a96d82239b40d39fc4e940a16",
+    "experiments/motion-private-cadence/private-audit.ts": "0416b4959679e729a4b83c75890f8143da4071d67b315b9a31205aaf36116279",
+    "experiments/motion-private-cadence/private-method.md": "78fe44cba921463fdeeeebae5392ea19ce2c370569afa4c62e59a80a56bd3acf",
+    "experiments/motion-private-cadence/protocol.md": "c12f9c18b754d8b0a92dc7d7faf73d73db319470b1474fb0c4b8a3bc8730c0bb",
+    "experiments/motion-private-cadence/public-prefix.py": "ca30aa79bef298696ff124019ad1f0c51f5369a98232e317ad0aaf9870e9f867",
+    "experiments/motion-private-cadence/public-prefix.ts": "ec342d441076496890cbb58da06ff624cc3a0b6b11913606e0576a763acd29c7",
+    "experiments/motion-private-cadence/supervise.py": "8d6feaa0354dbb6641ef9aa0ca09f5756e399dc0647cb249bcc1355506e54740",
+    "experiments/motion-private-cadence/tsconfig.audit.json": "c39d7fde91089002f80d1fd4130c5c446b2a3aad9d6c57d30c256b13b58aa18e",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8",
+    "packages/shared/src/indoor/activity.ts": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e",
+    "packages/shared/src/indoor/engine.ts": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+    "packages/shared/src/indoor/journal.ts": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+    "packages/shared/src/indoor/phone-lab-camera.ts": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+    "packages/shared/src/indoor/phone-lab.ts": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "packages/shared/src/indoor/registration.ts": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+    "packages/shared/src/indoor/types.ts": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+  },
+  "resolved_findings": [
+    "Required externally supplied reviewed freeze SHA gates admission/every phase/finalization; a single manifest byte snapshot is hashed and parsed.",
+    "Current phase is persisted before helper call; helper exceptions preserve failed/timed-out/launch-unknown evidence with actual command record while later modes remain not-executed.",
+    "Post-first-publication elapsed is charged into separate ledger; terminal observation after final receipt and post-stdout cap gate reject observed overrun. Persisted/terminal times explicitly lower bounds, unmeasurable process exit tail not invented."
+  ],
+  "source_review": [
+    "Actual PhoneLabAdapter accepts each raw event; parsed source Double seconds, receipt Double milliseconds and raw g-vector bits are independently compared. Exact binary64/rational time-bin component receives original source values rather than legacy multiplied milliseconds. Receipt arithmetic stays receipt-domain; no native nanoseconds or mapping fabricated.",
+    "Native build/API profile/session mapping and precision remain conditional/unknown. Missing clocks, failed statuses, invalid envelopes, raw gaps and no-new-query callbacks remain in aggregate denominators. All heading/position/floor/ZUPT/hardware authority stays null.",
+    "Private filename/identity appears only in external regular bounded handoff, never runtime argv/Git. Raw decisions/timestamps/bits remain external32MiB stream; controlled aggregate fields/failure sanitation exclude private raw values and filesystem messages. Input observed hash does not become publisher verification.",
+    "Exactly four fixed known-regression first30s public prefixes, unchanged reference rows(labels=False), retained20 past-only selector and original saved complete-decision agreement precede shared port comparison. Candidate sees actions only; expected features are used afterward with frozen1e-12 tolerance and exact window/scope/state identity. No new labels, tuning, physical truth or whole classifier rerun.",
+    "One-shot180 cumulative includes prior actual33.11897131000296; maximum new146.88102868999704. Approved descendant helper and original evidence are pinned; six ordered capped modes require8 authored controls before the one private input. Hard32MiB/core0 child limits, monitored phase artifact caps and cleanups remain fail-closed."
+  ],
+  "execution": {
+    "project_imports": false,
+    "tests_or_types_or_build": false,
+    "private_input_or_public_prefix_reads_or_hashes": false,
+    "numerical_execution": false,
+    "tool_runtime_binary_hashes": false
+  },
+  "limits": [
+    "Source ACK only. Root must separately authorize the new one-shot CPU/data method and supply its external private handoff.",
+    "Original19 tests/shared types are prior evidence, not new full-method execution;8 new integration controls/private audit/public prefix differential remain unexecuted at review.",
+    "Selected10 tool-entry hashes are declarations inspected, not fresh current binary or full ABI/system/runtime attestation.",
+    "Actual future bundle consumed-source closure, exact outputs, UNKNOWN coverage and comparative outcomes require separate actual evidence audit; numeric parity is not established from source.",
+    "Final timing observations are explicitly lower bounds. Retain external actual process duration/exit/cleanup evidence for complete cap assessment.",
+    "Body-mounted public overlap/alias/hand/DC false positives remain; no native walking/carry/heading/position qualification follows from contract availability or reference parity."
+  ],
+  "native_qualified_positions": 0,
+  "runtime_or_data_release": false
+}
