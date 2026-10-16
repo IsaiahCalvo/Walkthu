@@ -3,11 +3,15 @@ import "@testing-library/jest-dom/vitest";
 import { useRef, useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
+import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
 import { basaltViewerFixture } from "./native-provider-basalt-fixture";
 import { nativeProviderFixture } from "./native-provider-fixture";
+import { originalFlowViewerFixture } from "./native-provider-original-flow-fixture";
 import type { NativeViewerEnvironment } from "./native-provider";
+import { useViewerPageLinks } from "../page-links/use-viewer-page-links";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import type { SheetEntry } from "../floor-rail-model";
 
 const transport=vi.hoisted(()=>({sent:[] as Record<string,unknown>[],listen:null as ((data:unknown,origin:string)=>void)|null,
   serial:0,webXR:vi.fn()}));
@@ -23,11 +27,27 @@ vi.mock("./native-provider",async original=>{
 });
 vi.mock("./webxr-provider",()=>({createWebXRProvider:()=>{transport.webXR();return{start:async()=>false,stop:async()=>{},isRunning:()=>false};}}));
 afterEach(()=>{cleanup();vi.useRealTimers();vi.restoreAllMocks();transport.sent=[];transport.listen=null;transport.serial=0;transport.webXR.mockClear();});
-function Host({readOnly=false,suspended=false,asset="asset"}:{readOnly?:boolean;suspended?:boolean;asset?:string}) {
+function Host({readOnly=false,enabled=true,suspended=false,asset="asset"}:{readOnly?:boolean;enabled?:boolean;suspended?:boolean;asset?:string}) {
   const ref=useRef<HTMLDivElement>(null);const [fixing,setFixing]=useState(false);
   return <div ref={ref} data-testid="viewport"><div data-page-key="upload:0" data-page-source-width="1000" data-page-source-height="500" data-testid="plan"/>
     <IndoorTrackingPanel viewportRef={ref} assetIds={{upload:asset}} archiveScope={{ownerId:"owner",walkthroughId:"walk",readOnly}}
-      enabled={!readOnly} suspended={suspended} fixing={fixing} onFixingChange={setFixing}/></div>;
+      enabled={enabled&&!readOnly} suspended={suspended} fixing={fixing} onFixingChange={setFixing}/></div>;
+}
+const floors:FloorRecord[]=[{id:"upload",name:"Plan",level_index:0,active_asset_id:"asset",floor_assets:[{
+  id:"asset",kind:"floor_plan",format:"pdf",storage_path:"authored/plan.pdf",original_filename:"plan.pdf",
+  width:null,height:null,signedUrl:"https://viewer.test/authored-plan.pdf"}]}];
+const sheets:SheetEntry[]=[0,1].map(pageIndex=>({key:`upload:${pageIndex}`,floorId:"upload",pageIndex,
+  sheetNumber:pageIndex+1,title:`Sheet ${pageIndex+1}`,nodeCount:0,thumbnailHint:"PDF",assetFormat:"pdf",signedUrl:floors[0].floor_assets[0].signedUrl}));
+function PageLinkHost(){
+  const ref=useRef<HTMLDivElement>(null);const[fixing,setFixing]=useState(false),[open,setOpen]=useState(false);
+  const links=useViewerPageLinks({walkthroughId:"walk",ownerId:"owner",sheets,floors,sourceKey:"upload:0",
+    enabled:true,open,setOpen,viewportRef:ref,cancelNavigation:()=>{},captureView:()=>()=>{},
+    pdfPageCounts:{upload:2},pdfMetadataAssets:{upload:"asset"}});
+  return <div ref={ref} data-testid="viewport"><div data-page-key="upload:0" data-page-source-width="1000" data-page-source-height="500" data-testid="plan"/>
+    <button onClick={()=>links.active?links.exit():links.enter()}>{links.active?"Exit Link":"Link"}</button>
+    {links.active&&<><button onClick={()=>links.navigate("upload:1")}>Browse linked sheet</button><output aria-label="Linked sheet">{links.currentKey}</output></>}
+    <IndoorTrackingPanel viewportRef={ref} assetIds={links.assetIds} archiveScope={{ownerId:"owner",walkthroughId:"walk",readOnly:false}}
+      enabled suspended={links.active} fixing={fixing} onFixingChange={setFixing}/></div>;
 }
 function geometry(){screen.getByTestId("viewport").getBoundingClientRect=()=>new DOMRect(0,0,1200,900);screen.getByTestId("plan").getBoundingClientRect=()=>new DOMRect(0,0,1000,500);}
 function response(x:number,ordinal:number,extra:Record<string,unknown>={}) {
@@ -112,15 +132,52 @@ describe("actual viewer native provider integration (authored bridge, real engin
     await act(async()=>fireEvent.click(screen.getByRole("button",{name:"Native camera"})));
     const starts=transport.sent.filter(row=>row.kind==="start");expect(starts).toHaveLength(2);expect(starts[0].requestId).not.toBe(starts[1].requestId);
   });
-  it("suspension/readonly/asset revision do not emit a fix or restore a retired pose",async()=>{
+  it("page-link focus cancels a pending tap but keeps native ingress, request and physical registration",async()=>{
+    vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept"),append=vi.spyOn(IndoorSessionJournal.prototype,"append");render(<PageLinkHost/>);geometry();await start();
+    deliver(response(1,1));tap(100);deliver(response(3,2));tap(300);deliver(response(4,3));
+    expect(parseFloat(screen.getByLabelText("Experimental estimated location").style.left)).toBeCloseTo(400,8);
+    fireEvent.click(screen.getByRole("button",{name:"I am here"}));
+    expect(screen.getByTestId("physical-location-picker")).toBeInTheDocument();
+    const starts=transport.sent.filter(row=>row.kind==="start"),request=starts[0].requestId;
+    fireEvent.click(screen.getByRole("button",{name:"Link"}));
+    expect(screen.queryByRole("region",{name:"Indoor location"})).toBeNull();expect(screen.queryByTestId("physical-location-picker")).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:"Browse linked sheet"}));expect(screen.getByLabelText("Linked sheet")).toHaveTextContent("upload:1");
+    deliver(response(5,4));deliver(response(6,5));
+    expect(transport.sent.filter(row=>row.kind==="stop")).toHaveLength(0);
+    expect(transport.sent.filter(row=>row.kind==="start")).toHaveLength(1);expect(transport.sent.findLast(row=>row.kind==="pull")?.requestId).toBe(request);
+    const events=()=>accept.mock.calls.map(([event])=>event as IndoorTrackingEvent);
+    expect(events().filter(event=>event.kind==="provider-pose"&&event.pose.tracking==="tracking")).toHaveLength(5);
+    expect(append.mock.calls.map(([event])=>event as IndoorTrackingEvent).filter(event=>event.kind==="provider-pose"&&event.pose.tracking==="tracking")).toHaveLength(5);
+    expect(events().filter(event=>event.kind==="confirm-location")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button",{name:"Exit Link"}));
+    expect(screen.queryByTestId("physical-location-picker")).toBeNull();
+    expect(parseFloat(screen.getByLabelText("Experimental estimated location").style.left)).toBeCloseTo(600,8);
+    const latestFix=events().filter(event=>event.kind==="confirm-location").at(-1);
+    expect(latestFix).toMatchObject({page:{pageIndex:0,xPct:.3}});
+  });
+  it("recognizes the OriginalFlow source as experimental native camera motion",async()=>{
+    vi.useFakeTimers();render(<Host/>);geometry();await start();
+    deliver(response(0,1,originalFlowViewerFixture(1,1)));
+    expect(screen.getByText("Experimental native camera motion connected.")).toBeInTheDocument();
+    expect(screen.queryByText("Camera position is currently unknown.")).toBeNull();
+  });
+  it("readonly and asset revision do not emit a fix or restore a retired pose",async()=>{
     vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");const view=render(<Host/>);geometry();await start();deliver(response(1,1));
     const events=()=>accept.mock.calls.map(([event])=>event as IndoorTrackingEvent);
     const old=response(2,2),before=events().filter(event=>event.kind==="provider-pose" && event.pose.tracking==="tracking").length;
-    view.rerender(<Host suspended/>);deliver(old);expect(transport.sent.at(-1)?.kind).toBe("stop");
     view.rerender(<Host asset="revision"/>);view.rerender(<Host asset="revision" readOnly/>);deliver(old);
+    expect(transport.sent.at(-1)?.kind).toBe("stop");
     expect(events().filter(event=>event.kind==="confirm-location")).toHaveLength(0);
     expect(events().filter(event=>event.kind==="provider-pose" && event.pose.tracking==="tracking")).toHaveLength(before);
     expect(screen.queryByLabelText("Experimental estimated location")).not.toBeInTheDocument();
+  });
+  it.each(["disabled","readonly","unmounted"] as const)("still retires native delivery when %s during page-link focus",async reason=>{
+    vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");const view=render(<Host/>);geometry();await start();deliver(response(1,1));
+    view.rerender(<Host suspended/>);const late=response(2,2);
+    const before=accept.mock.calls.filter(([event])=>event.kind==="provider-pose"&&event.pose.tracking==="tracking").length;
+    if(reason==="unmounted")view.unmount();else view.rerender(<Host suspended enabled={reason!=="disabled"} readOnly={reason==="readonly"}/>);
+    expect(transport.sent.at(-1)?.kind).toBe("stop");deliver(late);
+    expect(accept.mock.calls.filter(([event])=>event.kind==="provider-pose"&&event.pose.tracking==="tracking")).toHaveLength(before);
   });
   it("never discovers or starts a provider from a readonly public viewer",()=>{
     vi.useFakeTimers();render(<Host readOnly/>);act(()=>vi.advanceTimersByTime(1000));expect(transport.sent).toHaveLength(0);expect(transport.listen).toBeNull();

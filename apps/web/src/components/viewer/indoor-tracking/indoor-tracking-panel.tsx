@@ -64,9 +64,10 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const level = useRef<string | null>(null);
   const sequence = useRef(0);
   const mounted = useRef(false);
-  const receiving = useRef({ enabled, suspended, readOnly: archiveScope?.readOnly !== false });
-  // Retire ingress at commit, before a queued native message can reach a readonly/hidden scope.
-  useLayoutEffect(() => { receiving.current = { enabled, suspended, readOnly: archiveScope?.readOnly !== false }; }, [enabled, suspended, archiveScope?.readOnly]);
+  const receiving = useRef({ enabled, readOnly: archiveScope?.readOnly !== false });
+  // Page-link focus hides interactions, not the physical source. Ownership changes
+  // still retire ingress at commit before a queued native message can arrive.
+  useLayoutEffect(() => { receiving.current = { enabled, readOnly: archiveScope?.readOnly !== false }; }, [enabled, archiveScope?.readOnly]);
   const currentAssets = useRef(assetIds);
   useEffect(() => { currentAssets.current = assetIds; }, [assetIds]);
   const now = () => Math.max(0, performance.now() - session.origin);
@@ -103,16 +104,16 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
 
   useLayoutEffect(() => {
     const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
-    if (!enabled || suspended || !ownerId || !walkthroughId || archiveScope?.readOnly !== false) return;
+    if (!enabled || !ownerId || !walkthroughId || archiveScope?.readOnly !== false) return;
     const native = createNativeViewerProvider({ scope: { ownerId, walkthroughId }, webSessionId: session.id,
       nowSessionMs: () => Math.max(0, performance.now()-session.origin),
-      canReceive: () => mounted.current && receiving.current.enabled && !receiving.current.suspended && !receiving.current.readOnly &&
+      canReceive: () => mounted.current && receiving.current.enabled && !receiving.current.readOnly &&
         session.engine.snapshot(Math.max(0, performance.now()-session.origin)).mode === "tracking",
       onEvent: event => { if (mounted.current) send(event); } });
     nativeProvider.current = native;
     return () => { native.dispose(); if (nativeProvider.current === native) nativeProvider.current = null;
       if (provider.current === native) provider.current = null; };
-  }, [enabled, suspended, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send]);
+  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send]);
 
   useEffect(() => {
     if (!enabled || suspended) onFixingChange(false);
@@ -130,11 +131,11 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }, [assetIds, session, appendRecording]);
 
   useEffect(() => {
-    if (!enabled || suspended || archiveScope?.readOnly) {
+    if (!enabled || archiveScope?.readOnly) {
       void nativeProvider.current?.stop();
       if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; }
     }
-  }, [enabled, suspended, archiveScope?.readOnly]);
+  }, [enabled, archiveScope?.readOnly]);
 
   async function startCamera() {
     if (!enabled || suspended || cameraStarting || snapshot.mode !== "tracking") return;
@@ -192,7 +193,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }
 
   const activeFixing = fixing && enabled && !suspended;
-  const nativePoseAvailable = snapshot.availableProviderIds.some(id => id === "android-arcore-conditional" || id === "basalt-observer-conditional");
+  const nativePoseAvailable = snapshot.availableProviderIds.some(id => id === "android-arcore-conditional" || id === "basalt-observer-conditional" || id === "original-flow-observer-conditional");
   const instruction = snapshot.state === "awaiting-registration" || snapshot.state === "no-fix" ?
     snapshot.registrationProgress === "needs-first-fix" ? "Confirm where you are to align camera motion." :
       snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
