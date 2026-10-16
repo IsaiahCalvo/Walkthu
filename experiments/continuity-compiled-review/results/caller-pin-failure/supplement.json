@@ -1,0 +1,11 @@
+{
+  "status": "failed-before-source-admission",
+  "wrongCallerDigest": "674b9f6b9e72d5d153a99bdd60e4ec1a6a85f2621b58ca348f03376356e33450",
+  "actualPlanDigest": "4194df619a48ed58a9e690036221af7cb01d1583a4641bdf5c24903ca2d0aac1",
+  "childStagesStarted": 0,
+  "supervisorExit": 1,
+  "postPublicationError": "KeyError: memory",
+  "actualReviewExecuted": false,
+  "reason": "caller used an incorrect digest; failed preflight exposed missing preinitialized memory list in supervisor",
+  "wholeWallUnknown": true
+}

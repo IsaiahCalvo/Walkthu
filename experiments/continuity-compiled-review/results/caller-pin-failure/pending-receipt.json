@@ -1,0 +1,16 @@
+{
+  "protocol": "walkthu-continuity-compiled-review-execution/v1",
+  "status": "pending",
+  "planSha256": "674b9f6b9e72d5d153a99bdd60e4ec1a6a85f2621b58ca348f03376356e33450",
+  "cpu": 4,
+  "pythonAddressSpaceMiB": 512,
+  "wholeCapSeconds": 180,
+  "workCapSeconds": 160,
+  "cleanupCapSeconds": 10,
+  "postCapSeconds": 10,
+  "stages": [],
+  "noPublicRows": true,
+  "noGT": true,
+  "noEstimator": true,
+  "contention": "Shared host; assigned public/browser/compiler lanes may run. No latency qualification."
+}

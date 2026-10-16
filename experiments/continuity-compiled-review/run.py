@@ -4,7 +4,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1];START=time.monotonic();OUT=Path('/tmp/walkthu-continuity-compiled-review')/uuid.uuid4().hex;OUT.mkdir(parents=True)
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 plan_path=HERE/'plan.json';expected=sys.argv[1];plan=json.loads(plan_path.read_text());groups=[];children=[]
-r={'protocol':'walkthu-continuity-compiled-review-execution/v1','status':'pending','planSha256':expected,'cpu':4,'pythonAddressSpaceMiB':512,'wholeCapSeconds':180,'workCapSeconds':160,'cleanupCapSeconds':10,'postCapSeconds':10,'stages':[],'noPublicRows':True,'noGT':True,'noEstimator':True,'contention':'Shared host; assigned public/browser/compiler lanes may run. No latency qualification.'}
+r={'protocol':'walkthu-continuity-compiled-review-execution/v1','status':'pending','planSha256':expected,'cpu':4,'pythonAddressSpaceMiB':512,'wholeCapSeconds':180,'workCapSeconds':160,'cleanupCapSeconds':10,'postCapSeconds':10,'stages':[],'memory':[],'noPublicRows':True,'noGT':True,'noEstimator':True,'contention':'Shared host; assigned public/browser/compiler lanes may run. No latency qualification.'}
 def save():
  p=OUT/'receipt.tmp';p.write_text(json.dumps(r,indent=2)+'\n');p.replace(OUT/'receipt.json')
 def pins():
