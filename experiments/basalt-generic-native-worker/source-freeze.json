@@ -1,7 +1,9 @@
 {
   "schema": "generic-native-worker-source-freeze-v1",
-  "status": "source-only-controls-and-actual-smoke-unrun",
+  "status": "source-only-corrected-full-native-restart-key-controls-and-smoke-unrun",
   "base_commit": "1cde1059b3c702234e8c2739f6842ac221521274",
+  "historical_functional_source_commit": "b9458d79",
+  "historical_unexecuted_plan_sha256": "63d85c06d8004751029460cd93522fcf70c7cfac3e6535716fcbc7a100c23d03",
   "actual_generic_build_receipt_sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9",
   "actual_public_qualification_receipt_sha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
   "files": [
@@ -12,8 +14,8 @@
     },
     {
       "path": "experiments/basalt-generic-native-worker/README.md",
-      "bytes": 6349,
-      "sha256": "2da0f9f9dc141df571b52243f2a1c14a816ea79ca846de72840254367ec2903a"
+      "bytes": 6846,
+      "sha256": "1e18279e0994b8b8a8aec72e0564fcae4fb2b6b90fc30fa341bff1efb389683f"
     },
     {
       "path": "experiments/basalt-generic-native-worker/THIRD-PARTY-NOTICES.txt",
@@ -22,13 +24,13 @@
     },
     {
       "path": "experiments/basalt-generic-native-worker/backend.mjs",
-      "bytes": 4717,
-      "sha256": "01d494e094c578bf2b42500c6de3609fc6db2b03465807bad808e38e48cdf7de"
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
     },
     {
       "path": "experiments/basalt-generic-native-worker/backend.test.mjs",
-      "bytes": 6358,
-      "sha256": "da2ab1caf1c78edcc1deec19de13036255034b88ca3e524362645bdb2fa750d6"
+      "bytes": 8216,
+      "sha256": "757c010d72eb0811481a5a3975873fde1107a28a71d95c7caee31b8ed719faf1"
     },
     {
       "path": "experiments/basalt-generic-native-worker/candidate.mjs",
@@ -39,6 +41,16 @@
       "path": "experiments/basalt-generic-native-worker/candidate.test.mjs",
       "bytes": 3151,
       "sha256": "e61134caa20de2f6a8b1e92ea9e459e408941299d4f22a777a2db819d241c9c7"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/check_plan.py",
+      "bytes": 4435,
+      "sha256": "e598015dda7ab7af436acdd11f7382fc38c89ab6af306ba0cc3d68b7c8f2bb3c"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/check_run.py",
+      "bytes": 6301,
+      "sha256": "db529fbde6d6b088bbf4940b43c8e96944000ef548dc2bdec193d04cbc41ff72"
     },
     {
       "path": "experiments/basalt-generic-native-worker/controller.d.mts",

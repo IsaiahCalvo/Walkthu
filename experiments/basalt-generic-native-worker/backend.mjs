@@ -41,8 +41,15 @@ export function createGenericNativeBackendFactory({readArtifact,crypto=globalThi
    // Synchronous independent reconstruction and immutable copies precede any await.
    const profile=ownCurrentProfile(value),owner=Object.freeze({});used=true;currentOwner=owner;
    try{
+    // Native Camera2 restart keys include the full declared model/processing JSON
+    // (up to16KiB). Bind its exact UTF8 bytes without truncating the C++256B label.
+    const rawRestart=profile.cameraRestartKey,restartBytes=new TextEncoder().encode(rawRestart);
+    if(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(restartBytes)!==rawRestart)throw Error('native-restart-key-noncanonical-UTF8');
+    const restartHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',restartBytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
+    if(retired||currentOwner!==owner)throw Error('generic-native-retired-during-restart-hash');
+    const boundedRestart='native-restart-sha256:'+restartHash;
     const port=await loader.open({artifactId:SOFTWARE_ARTIFACT.id,owner,scope:profile.scope,
-     profile:{files:profile.files,imageProcessingIdentity:PROCESSING_ID,restartKey:profile.cameraRestartKey}});
+     profile:{files:profile.files,imageProcessingIdentity:PROCESSING_ID,restartKey:boundedRestart}});
     if(currentOwner!==owner){port.close(owner);throw Error('generic-native-retired-during-create');}
     if(!actualSession||!actualCreated||!same(actualCreated.generic_context,port.admission.context)||
       !same(actualCreated.continuity_registration,port.admission.registration))throw Error('actual-generic-creation-witness-required');
@@ -54,6 +61,6 @@ export function createGenericNativeBackendFactory({readArtifact,crypto=globalThi
     });
    }catch(error){loader.cancel(owner);if(currentOwner===owner)currentOwner=null;throw error;}
   },
-  cancel(){retired=true;if(currentOwner===null)return false;const owner=currentOwner;currentOwner=null;return loader.cancel(owner);},
+  cancel(){retired=true;if(currentOwner===null)return false;const owner=currentOwner;currentOwner=null;loader.cancel(owner);return true;},
  });
 }
