@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MIT
+import { useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { IndoorTrackingEvent } from "@walkthrough/shared";
+import { IndoorCaptureSession } from "./IndoorCaptureSession";
+import { BasaltIndoorSession, type BasaltSessionDiagnostic } from "./BasaltIndoorSession";
+
+const reasons = new Set([
+  "observer-backed-conditional-unmeasured-model", "basalt-current-candidate-lost", "basalt-current-input-provenance-mismatch",
+  "basalt-candidate-contract-invalid", "basalt-world-or-source-order-changed", "basalt-receipt-clock-invalid",
+  "basalt-worker-failed", "basalt-camera-stopped", "basalt-session-retired", "basalt-session-closed", "basalt-candidate-presentation-invalid",
+]);
+type Totals = { events: number; candidates: number; losses: number; reason: string; saturated: boolean };
+const initial = (): Totals => ({ events: 0, candidates: 0, losses: 0, reason: "none", saturated: false });
+const increment = (value: number) => Math.min(Number.MAX_SAFE_INTEGER, value + 1);
+
+/** Local smoke route: no plans, accounts, database, remote event sink or raw-event retention. */
+export function IndoorCloudSelfTest() {
+  const [mode, setMode] = useState<"capture" | "basalt" | null>(null);
+  const [run, setRun] = useState(0);
+  const generation = useRef(0);
+  const [totals, setTotals] = useState<Totals>(initial);
+  useEffect(() => () => { generation.current += 1; }, []);
+  const open = (next: "capture" | "basalt") => {
+    generation.current += 1; setRun(generation.current); setMode(next);
+  };
+  const close = () => { generation.current += 1; setMode(null); };
+  const onEvent = (event: IndoorTrackingEvent, diagnostic: BasaltSessionDiagnostic) => {
+    if (generation.current !== run || mode !== "basalt") return;
+    const candidate = diagnostic.state === "conditional";
+    const lost = event.kind === "provider-pose" && event.pose.tracking === "lost";
+    const reason = reasons.has(diagnostic.reason) ? diagnostic.reason : "unrecognized";
+    // The queued updater captures primitives, never the event or diagnostic.
+    setTotals(previous => ({
+      events: increment(previous.events),
+      candidates: candidate ? increment(previous.candidates) : previous.candidates,
+      losses: lost ? increment(previous.losses) : previous.losses,
+      reason,
+      saturated: previous.saturated || previous.events === Number.MAX_SAFE_INTEGER,
+    }));
+  };
+  return <View style={styles.root}>
+    <Text style={styles.title}>Indoor cloud self-test</Text>
+    <Text style={styles.note}>Local source smoke only · physical accuracy unmeasured</Text>
+    <Text style={styles.note}>Events {totals.events} · candidates {totals.candidates} · losses {totals.losses}{totals.saturated ? " · count limit reached" : ""}</Text>
+    <Text style={styles.note}>Last reason: {totals.reason}</Text>
+    {mode === null ? <View style={styles.menu}>
+      <Pressable accessibilityRole="button" style={styles.button} onPress={() => open("capture")}><Text style={styles.label}>Open capture diagnostics</Text></Pressable>
+      <Pressable accessibilityRole="button" style={styles.button} onPress={() => open("basalt")}><Text style={styles.label}>Open offline Basalt</Text></Pressable>
+    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} /> :
+      <BasaltIndoorSession key={run} ownerScope={`cloud-selftest:run-${run}`} onEvent={onEvent} onClose={close} />}
+  </View>;
+}
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#101318", paddingTop: 36 }, title: { color: "#fff", fontSize: 18, fontWeight: "600", padding: 12 },
+  note: { color: "#c2c8d0", fontSize: 12, paddingHorizontal: 12, paddingBottom: 6 }, menu: { padding: 12, gap: 12 },
+  button: { backgroundColor: "#2563eb", borderRadius: 8, padding: 12 }, label: { color: "#fff", fontWeight: "600" },
+});

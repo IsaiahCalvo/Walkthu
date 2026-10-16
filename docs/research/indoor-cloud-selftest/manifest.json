@@ -1,0 +1,76 @@
+{
+  "format": "walkthu-evidence-inventory/v1",
+  "scope": "Four owned source files and additive evidence; excludes manifest itself.",
+  "files": [
+    {
+      "path": "apps/mobile/index.js",
+      "bytes": 733,
+      "sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712"
+    },
+    {
+      "path": "apps/mobile/app.config.ts",
+      "bytes": 1291,
+      "sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 3894,
+      "sha256": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 9319,
+      "sha256": "17c391d23442e4e9ab935a42f6bdac448a099f6a6674e613597f5363f38875c7"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/README.md",
+      "bytes": 3743,
+      "sha256": "e9f8e05faf372e101d0fcf54b7c282f515fc6402ac497ba68e0ee5cc59145a94"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/checks.json",
+      "bytes": 2327,
+      "sha256": "0ab85239ad37e63d17c62e5720171cdf28acb5b722b15a25a84c192799d210d1"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/corrected-receipt.json",
+      "bytes": 2273,
+      "sha256": "a4581a432e4997df89ddea34975a803d43647b19efeb1e664c3f3ad5e45e4cde"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/corrected-run-checks.py",
+      "bytes": 2434,
+      "sha256": "f895810f106859858790cad97984450d2831813ecc94c6428e0b177302e29e5c"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/corrected-tests.log",
+      "bytes": 3360,
+      "sha256": "47fdc5ee1c1a2ab9fabfb72e77dcad0f818e3a34cdd6e4c9bfcde872aa736490"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/corrected-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/initial-receipt.json",
+      "bytes": 1722,
+      "sha256": "8e3564bab8cd4db2ed0727d0d93f2492f37ee1bf64dc877e6c63885d49dad60a"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/initial-tests.log",
+      "bytes": 10293,
+      "sha256": "ed92e64b444d639f7fc8adaf4eea95c4f553cbca45af4c75bd3001c43362cb51"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/lint-receipt.json",
+      "bytes": 1164,
+      "sha256": "55e5146b988a097f47edecfcfb2d328a9a3741ab3b0036bd37a5ed9af3c1e758"
+    },
+    {
+      "path": "docs/research/indoor-cloud-selftest/lint.log",
+      "bytes": 762,
+      "sha256": "7dbd722536deeb00dd2099e5f5585a1a37e9fb38635c0d8b94cc0225d70a091a"
+    }
+  ]
+}

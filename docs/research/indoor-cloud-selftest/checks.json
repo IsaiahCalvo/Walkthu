@@ -1,0 +1,45 @@
+{
+  "state": "14 focused tests passed before test-only lint-name repair; types timed out; scoped lint found fixture naming error, source repaired without rerun",
+  "source_base": "3de29ac",
+  "runtime": "Official Node22.23.3 (exact argv retained; parent acquisition proof under docs/research/indoor-final-integration/node22-qualification)",
+  "initial": {
+    "elapsed_s": 37.48156465598731,
+    "tests_passed": 4,
+    "tests_failed": 10,
+    "reason": "jsdom import.meta.url had HTTP scheme; Node file reader rejected fixture URL. No product/assertion/timeout weakening."
+  },
+  "corrected": {
+    "elapsed_s": 141.10630272098933,
+    "tests_passed": 14,
+    "tests_failed": 0,
+    "vitest_reported_duration_s": 16.01,
+    "types_exit_code": -15,
+    "types_elapsed_s": 123.01338571100496,
+    "types_log_empty": true,
+    "lint": "separate actual lint43.447s exit1: Next no-assign-module-variable in test fixture; original config anonymous-default warning nonfatal"
+  },
+  "cumulative_checks_s": 178.58786737697665,
+  "declared_cumulative_checks_allowance_s": 180,
+  "cpu_affinity": [
+    2
+  ],
+  "scope": "Actual React composition with native camera/Worker mocks plus real config/entry VM execution; no hardware/native/Worker estimator execution. Types timeout is unqualified, not a pass.",
+  "final_matching_check_processes": [],
+  "process_scope": "Terminal read-only /proc scan for Node/taskset vitest/typescript/eslint commands whose cwd is this worktree. Not global-zero proof.",
+  "normal_configuration_unchanged": true,
+  "default_android_variant_updates_and_identity_unchanged": true,
+  "native_binary_attestation": false,
+  "raw_frames_coordinates_or_clocks_retained": false,
+  "lint_attempt": {
+    "receipt": "lint-receipt.json",
+    "exit_code": 1,
+    "wall_s": 43.44713390202378,
+    "log_sha256": "7dbd722536deeb00dd2099e5f5585a1a37e9fb38635c0d8b94cc0225d70a091a"
+  },
+  "final_test_only_amendment": {
+    "change": "Rename isolated VM fixture module variable to configModule; no assertions/product/config/runtime changes.",
+    "post_amendment_tests_types_lint": "not rerun; parent combined gate remains required",
+    "test_before_sha256": "ec5fdb3b25d6ab07808401cedc34fbebbd24421e72aa35b379618bfbe8c3a879",
+    "test_after_sha256": "17c391d23442e4e9ab935a42f6bdac448a099f6a6674e613597f5363f38875c7"
+  }
+}

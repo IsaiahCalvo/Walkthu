@@ -1,0 +1,41 @@
+{
+  "state": "failed",
+  "cap_s": 180,
+  "cpu_affinity": [
+    2
+  ],
+  "source_before": {
+    "apps/mobile/index.js": "78c9934d9aa4a57c93576fcf37fb59b50fc21369f7a5f15f6b830b35a1181ff8",
+    "apps/mobile/app.config.ts": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "1b679b5ecfac5ac9737d9b88643e2d8d1b3512bfebc9ad4744ed1bb257ac7b7e"
+  },
+  "stages": [
+    {
+      "name": "tests",
+      "cwd": "/workspace/scratch/indoor-native-cloud-selftest/apps/mobile",
+      "argv": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/IndoorCloudSelfTest.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 37.47552717500366,
+      "log_sha256": "ed92e64b444d639f7fc8adaf4eea95c4f553cbca45af4c75bd3001c43362cb51"
+    }
+  ],
+  "elapsed_s": 37.48156465598731,
+  "source_after": {
+    "apps/mobile/index.js": "78c9934d9aa4a57c93576fcf37fb59b50fc21369f7a5f15f6b830b35a1181ff8",
+    "apps/mobile/app.config.ts": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "1b679b5ecfac5ac9737d9b88643e2d8d1b3512bfebc9ad4744ed1bb257ac7b7e"
+  },
+  "source_unchanged": true
+}

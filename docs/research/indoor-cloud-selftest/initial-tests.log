@@ -1,0 +1,121 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-cloud-selftest/apps/mobile
+
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {} 40ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"} 4ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"} 3ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > keeps the existing Android variant on the normal app without the explicit self-test flag 3ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > selects only the local screen with both explicit build flags 2ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata null 3ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 2ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 2ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}} 3ms
+   → The URL must be of scheme file
+ × src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > preserves variant update/identity defaults when self-test is enabled 3ms
+   → The URL must be of scheme file
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requests no camera or Worker on the initial local menu 205ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > opens real diagnostics without camera until Start, then closes and reopens stopped 1382ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requires actual Basalt opt-in and camera Start separately, never fabricating candidates 635ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > backgrounds an active Basalt camera without restarting on foreground 220ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"}
+TypeError: The URL must be of scheme file
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:42:32
+     40| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     41| const mobile = new URL("../../../", import.meta.url);
+     42| const text = (path: string) => readFileSync(new URL(path, mobile), "ut…
+       |                                ^
+     43| function config(environment: Record<string, string | undefined>) {
+     44|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:44:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:68:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_INVALID_URL_SCHEME' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > keeps the existing Android variant on the normal app without the explicit self-test flag
+TypeError: The URL must be of scheme file
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:42:32
+     40| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     41| const mobile = new URL("../../../", import.meta.url);
+     42| const text = (path: string) => readFileSync(new URL(path, mobile), "ut…
+       |                                ^
+     43| function config(environment: Record<string, string | undefined>) {
+     44|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:44:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:72:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_INVALID_URL_SCHEME' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > selects only the local screen with both explicit build flags
+TypeError: The URL must be of scheme file
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:42:32
+     40| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     41| const mobile = new URL("../../../", import.meta.url);
+     42| const text = (path: string) => readFileSync(new URL(path, mobile), "ut…
+       |                                ^
+     43| function config(environment: Record<string, string | undefined>) {
+     44|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:44:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:76:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_INVALID_URL_SCHEME' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata null
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}}
+TypeError: The URL must be of scheme file
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:42:32
+     40| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     41| const mobile = new URL("../../../", import.meta.url);
+     42| const text = (path: string) => readFileSync(new URL(path, mobile), "ut…
+       |                                ^
+     43| function config(environment: Record<string, string | undefined>) {
+     44|   const original = JSON.parse(text("app.json")).expo;
+ ❯ entry src/features/capture/IndoorCloudSelfTest.test.ts:61:38
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:83:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_INVALID_URL_SCHEME' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > preserves variant update/identity defaults when self-test is enabled
+TypeError: The URL must be of scheme file
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:42:32
+     40| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     41| const mobile = new URL("../../../", import.meta.url);
+     42| const text = (path: string) => readFileSync(new URL(path, mobile), "ut…
+       |                                ^
+     43| function config(environment: Record<string, string | undefined>) {
+     44|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:44:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:86:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_INVALID_URL_SCHEME' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 4 passed (14)
+   Start at  16:02:39
+   Duration  32.21s (transform 7.96s, setup 0ms, import 14.02s, tests 2.53s, environment 13.65s)
+

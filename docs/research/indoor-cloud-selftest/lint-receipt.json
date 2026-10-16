@@ -1,0 +1,28 @@
+{
+  "state": "failed",
+  "cap_s": 60,
+  "argv": [
+    "taskset",
+    "-c",
+    "2",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "node_modules/eslint/bin/eslint.js",
+    "--config",
+    "apps/web/eslint.config.mjs",
+    "apps/mobile/index.js",
+    "apps/mobile/app.config.ts",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts"
+  ],
+  "cwd": "/workspace/scratch/indoor-native-cloud-selftest",
+  "source_sha256": {
+    "apps/mobile/index.js": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712",
+    "apps/mobile/app.config.ts": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "916ba450a6ff8e929a20c1781f7feb34de7f97c013f4149e9ab5cec0cc15b559",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "ec5fdb3b25d6ab07808401cedc34fbebbd24421e72aa35b379618bfbe8c3a879"
+  },
+  "exit_code": 1,
+  "wall_s": 43.44713390202378,
+  "log_sha256": "7dbd722536deeb00dd2099e5f5585a1a37e9fb38635c0d8b94cc0225d70a091a",
+  "source_unchanged": true
+}

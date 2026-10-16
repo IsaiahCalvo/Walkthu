@@ -1,0 +1,23 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-cloud-selftest/apps/mobile
+
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {} 368ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"} 91ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"} 79ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > keeps the existing Android variant on the normal app without the explicit self-test flag 123ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > selects only the local screen with both explicit build flags 247ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata null 59ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 57ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 64ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}} 66ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > preserves variant update/identity defaults when self-test is enabled 122ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requests no camera or Worker on the initial local menu 188ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > opens real diagnostics without camera until Start, then closes and reopens stopped 1223ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > requires actual Basalt opt-in and camera Start separately, never fabricating candidates 987ms
+ ✓ src/features/capture/IndoorCloudSelfTest.test.ts > actual capture and Basalt composition with mocked native/worker boundaries > backgrounds an active Basalt camera without restarting on foreground 182ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  16:03:30
+   Duration  16.01s (transform 3.72s, setup 0ms, import 6.82s, tests 3.87s, environment 4.50s)
+

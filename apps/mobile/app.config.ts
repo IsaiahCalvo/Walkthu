@@ -9,6 +9,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // with a self-hosted manifest rather than an EAS update service.
   const extra = { ...config.extra };
   delete extra.eas;
+  extra.walkthuIndoorAndroidBuild = true;
+  extra.walkthuIndoorSelfTest = process.env.WALKTHU_INDOOR_SELF_TEST === "1";
   return {
     ...config,
     name: "Walkthu Indoor",

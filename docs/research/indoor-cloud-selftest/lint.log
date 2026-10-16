@@ -1,0 +1,10 @@
+Pages directory cannot be found at /workspace/scratch/indoor-native-cloud-selftest/pages or /workspace/scratch/indoor-native-cloud-selftest/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-native-cloud-selftest/apps/mobile/app.config.ts
+  4:1  warning  Assign arrow function to a variable before exporting as module default  import/no-anonymous-default-export
+
+/workspace/scratch/indoor-native-cloud-selftest/apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts
+  45:3  error  Do not assign to the variable `module`. See: https://nextjs.org/docs/messages/no-assign-module-variable  @next/next/no-assign-module-variable
+
+✖ 2 problems (1 error, 1 warning)
+
