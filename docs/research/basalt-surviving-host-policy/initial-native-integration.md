@@ -1,0 +1,32 @@
+# Minimal initial-AND integration into the actual generic native factory
+
+Proposal only; no generic/mobile/shared files are edited by this lane. Coordinated with Monocular's ownership of `experiments/basalt-generic-native-worker`. Current source includes the actual321a owned generic loader, full exact-file model context, originalFlow frontend, unchanged strict provider and its existing app/Worker transport. This proposal filters that existing strict candidate; it does not use the certified reentry consumer or provide any path to revive a lost provider.
+
+The minimum reusable code is a portable `basalt-surviving-host-quality.ts` leaf in shared with relative imports of the existing packet reader/provider type. Mechanically derive it from this experiment's tested `geometric-quality.ts`, changing only the export/type names and absolute experiment imports to relative shared imports. Preserve the original quality leaf/default entirely; keep the v2 literal and all1px/.5px/8-host/3-transition checks. Its caller explicitly opts into this new fixed policy. Do not ship the research `policy.ts`, positive-source fork, compiled-certificate reader, generic public replay adapter, or any solver-gap/reentry logic. Keep the exact tested24 geometry controls as reusable fixtures; no new estimator build is needed for a TypeScript-only filter.
+
+The owner constructs one quality instance immediately after the existing actual fulfilled generic creation. Context must come from the private loader admission plus its actual registration and independently reconstructed native profile, never from the incoming frame or a diagnostic packet:
+
+| Quality context | Actual existing owner evidence |
+|---|---|
+| owner_token | admission.context.module_instance_token |
+| artifact/model/config/processing | admission.context.module_sha256, calibration_sha256, config_sha256, image_processing_identity; bytes already hashed by owned loader |
+| source_clock/clock_epoch/frame_epoch | admission.context, checked against profile.scope |
+| local_instance_epoch | admission.registration.observer_local_instance_epoch |
+| diagnostic_owner_epoch/handle | admission.registration.diagnostic_owner_epoch /handle |
+| restart_key | admission.registration.restart_key, checked against the compiled source rule `frame_epoch + ':' + handle` |
+| camera_resolutions | independently reconstructed profile.resolution as one mono entry |
+| providerOwner | actual profile world/declaration/restart, configured basis and unchanged rolling lineage |
+
+Keep three identities distinct: the long exact native `profile.cameraRestartKey`; the loader's `native-restart-sha256:…` identity; and the residual observer's source-defined `frame_epoch:handle` restart key. Substitution among these would create false source failures or admit the wrong context.
+
+The generic C++ source preparation already removes fixed-public model macros and supplies the actual generic calibration/config/processing context to residual collection; the continuity registration is also constructed from that owned context. This is source support for a dynamic-model bridge, not proof of native geometric compatibility. Before enabling the filter, one actual321a authored native-profile test must show its residual packet agrees with independently constructed registration/model context. Missing/unbound/mismatched residual context remains UNKNOWN or failed under the reader; no packet-derived fallback epochs or public model substitution.
+
+Inside the existing pipeline, snapshot the actual ordered feature IDs and scope into a private owned current-input record immediately BEFORE the accepted camera ABI call. Use the actual processed frontend/camera ordinal, not input sequence that may include startup-skipped frames. Preserve cameraID0 and all512 IDs without truncation; retain the actual camera packet tuples for the existing immutable source-input check. After the actual pump and current integrity/IMU mirror checks, fill only the actual consumed ABI ns into `consumed_raw_imu_ns` (inherited DTO name). This is the consumed derived-grid time in the native API clock family, not an invented raw sensor sample or the later available watermark. Maintain the existing raw-source dependency evidence separately.
+
+Call the portable quality leaf with this owned current record, the actual `current_observation_reprojection` packet, current diagnostic output and the exact unchanged strict provider result. Publish only `quality.candidate` when `quality.eligible` is true, which must be the unchanged strict candidate. It adds no pose, numerical convergence inference, native qualification or physical accuracy. The current model-prior assumptions remain explicit. Model compatibility must not be relabeled geometric verification: preserve `geometricVerification:null` and add a separately versioned bounded model-quality diagnostic if the transport needs to expose its status.
+
+Before first eligibility, incomplete/model-warming evidence may withhold the candidate. After any emitted eligible state, an unavailable/incompatible/failed model result withdraws the source and retires that owner using the existing awaited Worker/ABI disposal path. Any original strict-provider loss remains sticky. No soft optimizer gap, prospective provider, four-future reentry or reuse of previous viewer fixes is introduced. A later source requires a fresh owner and two new explicit viewer fixes.
+
+Minimum meaningful integration checks are: actual authored native160x120 and240square model parsing plus residual-context binding with real321a/fd775; injected actual pipeline ports proving an unchanged strict candidate is withheld until8 surviving identities span3transitions; normal removal with8 survivors passes while host swap, changed incoming pixels/ID, duplicate/drop/nonfinite/<8/<3 and foreign model/owner fail; strict lost can never be revived; late callback/close still awaits both owners and withdraws the candidate. An authored zero-candidate smoke is valid transport/model admission evidence, not geometric or physical qualification. Existing software480 results are evidence for the policy behavior, not proof of native240 availability.
+
+All old defaults, Go/QR/lab, native hardware unknowns and frozen packaging remain unchanged until root explicitly integrates the selected new assets/protocol. The existing portable shared packet reader and actual factory ownership are reused; no second research-only runtime is necessary.

@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-initial-and-native-source-proposal-v1",
+  "scope": "source-inspection-only-unfrozen-generic-owner",
+  "noGenericSourceWrites": true,
+  "noNodeOrWasmExecution": true,
+  "initialStrictAndOnly": true,
+  "automaticReentry": false,
+  "sourceObservations": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/backend.mjs",
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 10720,
+      "sha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-context.mjs",
+      "bytes": 3103,
+      "sha256": "2508d7dc874e384b20c7e06d21a1eb0b9052a0659fd407dcccc155916d18f596"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/prepare.py",
+      "bytes": 8452,
+      "sha256": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/generic_context.h",
+      "bytes": 2994,
+      "sha256": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/geometric-quality.ts",
+      "bytes": 23589,
+      "sha256": "20bf3941c887d9f494b17f5c8415666d59cfd43319b5510e6b73de55be20ac2b"
+    }
+  ]
+}
