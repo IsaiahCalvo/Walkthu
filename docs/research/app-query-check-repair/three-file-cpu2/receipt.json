@@ -1,0 +1,94 @@
+{
+  "schema": "app-query-focused-results/v1",
+  "state": "failed",
+  "source_commit": "1cafaeb92c366532b7bee599a4646fd995efaacf",
+  "base_commit": "3d2f29e4578ae0d00e3cf0e3cc225af9ee0472da",
+  "whole_cap_s": 180,
+  "affinity": [
+    2
+  ],
+  "contention": "Root full verify v4 CPU1 and native CPU0/3 remain concurrently active; frontend released CPU2 to this check exclusively. Not quiet-host or product-performance evidence.",
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "source_before": {
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "4cd5e4da6e87784b38d2680dcbc57bdd5384af8d47487323c6bd8e7c0aafbf16",
+    "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx": "3f4f8d70d3c32f24beb8e35a6902e0f12c1596040b4622517c254652cb31d7aa",
+    "apps/web/src/components/viewer/viewer-toolbar-layout.test.tsx": "f3f0ef0759e281f4a1a4764bb4381705429320fbc7682f0638153461c34e12fd"
+  },
+  "commands": [
+    {
+      "name": "focused-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-app-query-checks/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+        "src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+        "src/components/viewer/viewer-toolbar-layout.test.tsx",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "cwd": "/workspace/scratch/indoor-app-query-checks/apps/web",
+      "cap_s": 125,
+      "state": "terminal",
+      "pgid": 279676,
+      "timed_out": false,
+      "exit_code": 1,
+      "wall_s": 69.50602062800317,
+      "log_sha256": "7d47462f4e65f4e0dce93181b2d0e05566118317bbe80b6b32334462a28731d4",
+      "group_after": []
+    },
+    {
+      "name": "scoped-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-app-query-checks/node_modules/eslint/bin/eslint.js",
+        "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+        "src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+        "src/components/viewer/viewer-toolbar-layout.test.tsx"
+      ],
+      "cwd": "/workspace/scratch/indoor-app-query-checks/apps/web",
+      "cap_s": 40,
+      "state": "terminal",
+      "pgid": 279896,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 19.222353919001762,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "group_after": []
+    }
+  ],
+  "tests_timeout_changed": false,
+  "product_source_changed": false,
+  "full_v4_observation": {
+    "terminal_at_observation": false,
+    "log_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-integrated-gate-v4.log",
+    "observed_lines": [
+      " \u276f |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx (4 tests | 1 failed) 15053ms",
+      "     \u00d7 shows already-connected pages and stages a new reciprocal connection 5628ms",
+      " \u276f |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx (29 tests | 1 failed) 13914ms",
+      "     \u00d7 persists a drag and applies the authoritative geometry 5542ms",
+      " \u276f |unit| src/components/viewer/viewer-toolbar-layout.test.tsx (4 tests | 1 failed) 17011ms",
+      "     \u00d7 keeps tool names in Survey-style tooltips instead of the buttons 12885ms"
+    ]
+  },
+  "original_owned_groups": {
+    "279676": [],
+    "279896": []
+  },
+  "final_owned_groups": {
+    "279676": [],
+    "279896": []
+  },
+  "source_after": {
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "4cd5e4da6e87784b38d2680dcbc57bdd5384af8d47487323c6bd8e7c0aafbf16",
+    "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx": "3f4f8d70d3c32f24beb8e35a6902e0f12c1596040b4622517c254652cb31d7aa",
+    "apps/web/src/components/viewer/viewer-toolbar-layout.test.tsx": "f3f0ef0759e281f4a1a4764bb4381705429320fbc7682f0638153461c34e12fd"
+  },
+  "source_unchanged": true,
+  "whole_wall_s": 93.09932444500737,
+  "within_cap": true
+}
