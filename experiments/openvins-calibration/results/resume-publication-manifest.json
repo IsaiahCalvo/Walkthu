@@ -1,0 +1,440 @@
+{
+  "scope": "Additive exact-cache continuation SOURCE ONLY; original source/evidence remains immutable; no compiler/native/data execution in this stage",
+  "snapshot_parent_commit": "427a0f6",
+  "status": "Independent source clearance conditional on separate600s stage approval and CPU release; execution unstarted",
+  "original_manifest_sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+  "original_publication_leaves_unchanged": 85,
+  "resume_freeze_sha256": "5d5d029b14f5567956830bbde05cf0aea0805691e8222458e432391362ad1170",
+  "final_source_audit_sha256": "b9c55a7f278204c04ed6f8b169648213ca5f1a258a7860fb89fe0b7f3c1e483d",
+  "original_stage_wall_s": 858.8833693039778,
+  "separate_execution_cap_s": 600,
+  "continuation_execution_started": false,
+  "historical_cached_header_attestation": false,
+  "public_sensor_image_reference_access": false,
+  "native_qualified_positions": 0,
+  "files": {
+    "experiments/openvins-calibration/acquire_dependencies.py": {
+      "sha256": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
+      "bytes": 9579
+    },
+    "experiments/openvins-calibration/acquire_masks.py": {
+      "sha256": "9f3c1d0f9c329178d07f234dd8ec352129459d01bc1322d22550b1d2149871cd",
+      "bytes": 2538
+    },
+    "experiments/openvins-calibration/acquire_source.py": {
+      "sha256": "7f2a2f33405682afea8dace6ad315ff929f8fc6ad4aba936d53a90edd627d88d",
+      "bytes": 4924
+    },
+    "experiments/openvins-calibration/audit_dependencies.py": {
+      "sha256": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767",
+      "bytes": 7859
+    },
+    "experiments/openvins-calibration/build_native.py": {
+      "sha256": "46691e4247aa82d09d0f824e7c45258740c515178bdaa55e9e9f40f3eaa65b22",
+      "bytes": 19376
+    },
+    "experiments/openvins-calibration/capture_resume_inputs.py": {
+      "sha256": "ac082aa9a6a1747d3f350919272b1b4c9157241aaa16e44645564f39444011a5",
+      "bytes": 7636
+    },
+    "experiments/openvins-calibration/controls.py": {
+      "sha256": "44ba22bd9e0bd94c98f000afd4f229e3a352dbf31105a4b72111ad58c567a9fc",
+      "bytes": 5573
+    },
+    "experiments/openvins-calibration/dependency-pins.json": {
+      "sha256": "9fc4fc7b0237f2e7f0626176f5c356a5cbc5a9e4475ee762c1755339bb14695a",
+      "bytes": 34662
+    },
+    "experiments/openvins-calibration/driver.cpp": {
+      "sha256": "787805d27d7a0c1e30f3fc5662136b17dc7c793c93f9ae8c7967b3a0a85c4b78",
+      "bytes": 12563
+    },
+    "experiments/openvins-calibration/glog-diagnostic/CMakeLists.txt": {
+      "sha256": "87ae095d8d483c0ecb410d9bc8d949db32c35ef7389e7283e9dc60f99e520bee",
+      "bytes": 1136
+    },
+    "experiments/openvins-calibration/glog-diagnostic-pins.json": {
+      "sha256": "ccd28ec659f46e81c962564ba687fc3fe2f966866fdad5fbdd48c252dce545c6",
+      "bytes": 6273
+    },
+    "experiments/openvins-calibration/glog-diagnostic-protocol.md": {
+      "sha256": "3dbd0fb2546fc66c9a67a45666aa92da9e2759793ced6074c3f929722df7026a",
+      "bytes": 2025
+    },
+    "experiments/openvins-calibration/glog-preimport.cmake": {
+      "sha256": "d7155479c93f9d32cccc1d4d3bdecb7c78145576975fa97b7ec69264d4ae02e1",
+      "bytes": 416
+    },
+    "experiments/openvins-calibration/glog_diagnostic.py": {
+      "sha256": "fee38c5354a1841e411d96c325cce53ea7699c6c796843a44e191439b7c03935",
+      "bytes": 4138
+    },
+    "experiments/openvins-calibration/mask-allowlist.json": {
+      "sha256": "143b080d9a0b5e6d60981e5eb88dab8ed305e1cee8c328191537f028bd362370",
+      "bytes": 825
+    },
+    "experiments/openvins-calibration/metrics.py": {
+      "sha256": "fbf8f30c0d24553f324a942725e6a3d208755fe6fbe86fcfb20897b6e1ebbcfa",
+      "bytes": 13298
+    },
+    "experiments/openvins-calibration/native-resume-proposal.md": {
+      "sha256": "6ccce6381b95d2d9465bb7ce590d058f3c2c0588a356676763b5f542ed0a36f6",
+      "bytes": 3915
+    },
+    "experiments/openvins-calibration/observer.cpp": {
+      "sha256": "642001316c7df4cce4589d38c0d5d4014c4802a16d7371791c1d79719387c55c",
+      "bytes": 368
+    },
+    "experiments/openvins-calibration/observer.h": {
+      "sha256": "4c716dfa6b8edb56ca34349b78c44a627a2b67efa2019070dcad8e78b40cbfb7",
+      "bytes": 427
+    },
+    "experiments/openvins-calibration/patch_observer.py": {
+      "sha256": "49c08fce083346f8b448c5e99b2f38af22f609fee9415936e1be83940fdf2d3b",
+      "bytes": 6525
+    },
+    "experiments/openvins-calibration/preflight-freeze.json": {
+      "sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+      "bytes": 8082
+    },
+    "experiments/openvins-calibration/prepare_native.py": {
+      "sha256": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
+      "bytes": 9122
+    },
+    "experiments/openvins-calibration/protocol.md": {
+      "sha256": "43f9e40f8045204667789e8defc348f7c0cee6a49c063735a6514635304d2183",
+      "bytes": 10620
+    },
+    "experiments/openvins-calibration/replay-freeze.json": {
+      "sha256": "7633673d6d4f61ce844fd06b4532f8b65508bb0f10004da3f049957d095beef0",
+      "bytes": 9301
+    },
+    "experiments/openvins-calibration/replay-protocol.md": {
+      "sha256": "f7128f8808cb63b6650351849be398c868d775f63cecb4949f9bd6cb094120a9",
+      "bytes": 10294
+    },
+    "experiments/openvins-calibration/replay.py": {
+      "sha256": "02f8c8f5ead411efd1bc2f13511a958dcde7dbc2d61df7f2064e9be222bf41d5",
+      "bytes": 17939
+    },
+    "experiments/openvins-calibration/results/authored-checks-build-guard-fix.json": {
+      "sha256": "a71b211224be4f499507f78cf34b8399f3154d7e82c827704da759c799f3d8fe",
+      "bytes": 937
+    },
+    "experiments/openvins-calibration/results/authored-checks.json": {
+      "sha256": "82b64eb1c4907dbc18a69d699a7c4df6023ac7a26b7fe329f1bdcbceebf9feb9",
+      "bytes": 601
+    },
+    "experiments/openvins-calibration/results/blas-discovery-correction-source.json": {
+      "sha256": "e5d3869772086f3bd320bb80025556dff050ba5375001057f07ebc74d418013c",
+      "bytes": 1602
+    },
+    "experiments/openvins-calibration/results/capture-program-at-superset.py": {
+      "sha256": "73fd3146644908680738f1b6d4c1bbdb6c13507abef8a73a6e5e4aadaf2f0d9f",
+      "bytes": 7580
+    },
+    "experiments/openvins-calibration/results/cmake-search-correction-source.json": {
+      "sha256": "06e382c1bb7e514bd174ccc065c4ab4f2e99d0a3f45553583f06446e28d6aeaf",
+      "bytes": 1673
+    },
+    "experiments/openvins-calibration/results/dependency-abi-initial.json": {
+      "sha256": "aaa10a33e5b013b983da5e0403ef27f8751de1c214ad240e868e08c80ce2b9cb",
+      "bytes": 166829
+    },
+    "experiments/openvins-calibration/results/dependency-acquisition.json": {
+      "sha256": "38ce0ed4b013d38c47f95ef119fedaee2ed24d9bef0ee58ba22e4e21158a22bc",
+      "bytes": 28709
+    },
+    "experiments/openvins-calibration/results/dependency-audit.json": {
+      "sha256": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+      "bytes": 186354
+    },
+    "experiments/openvins-calibration/results/glog-actual-targets.txt": {
+      "sha256": "507ace3157ff217f8541739be2f963f220013b2dbaecd79e9ca0c89990f1c9e7",
+      "bytes": 348
+    },
+    "experiments/openvins-calibration/results/glog-diagnostic-location-slot-failed-attempt.json": {
+      "sha256": "42115e8a1598ee1b16e180de9384904012bccffcae1d2e3bedf584f8213889e8",
+      "bytes": 3836
+    },
+    "experiments/openvins-calibration/results/glog-diagnostic-passed.json": {
+      "sha256": "0bc8f655ea97a43e9b9b0753f0e93e67ddbd4b7fd9d3b21075b7d39bd67e3ae5",
+      "bytes": 3881
+    },
+    "experiments/openvins-calibration/results/glog-diagnostic-pins-before-location-slot-fix.json": {
+      "sha256": "969cecc77c8fc70632d545d57304dd1b371af2084b5f0c830fc7b8411e5eb710",
+      "bytes": 6273
+    },
+    "experiments/openvins-calibration/results/glog-module-correction-source.json": {
+      "sha256": "a1e3db9f7dbc8e0b63aaf2cb8a58493734aa76da643450ce07c20dcd04988db8",
+      "bytes": 1546
+    },
+    "experiments/openvins-calibration/results/independent-cmake-discovery-fix.json": {
+      "sha256": "99e2d5a057790eaf191fdf13898cf4b27e1447d23607967ef020a9ae2354bcc6",
+      "bytes": 1377
+    },
+    "experiments/openvins-calibration/results/independent-glog-discovery-fix.json": {
+      "sha256": "98c858bf0bded34cd271216d6a34a28c8e01cb12bcfb15bd843668a6d4a37e9c",
+      "bytes": 1312
+    },
+    "experiments/openvins-calibration/results/independent-glog-preimport.json": {
+      "sha256": "2af6ad60189d604d02d796b87296e3bd5c943fed1ba28588709b142b26b065c9",
+      "bytes": 2398
+    },
+    "experiments/openvins-calibration/results/independent-math-discovery-fix.json": {
+      "sha256": "46db738e5124eadb59232fdd19cd9234fab9dbc199d296e0bf00a40a1ea51a4f",
+      "bytes": 1408
+    },
+    "experiments/openvins-calibration/results/independent-native-preflight.json": {
+      "sha256": "df052afc763545a78ed6a954363bde97d70ff8691ad13e41bc25f707ef380090",
+      "bytes": 2073
+    },
+    "experiments/openvins-calibration/results/independent-partial-build.json": {
+      "sha256": "70a904ad466c9b58c67d55f13e62d62a69df87efdf660814c1be0f3c43e1d1c4",
+      "bytes": 3610
+    },
+    "experiments/openvins-calibration/results/independent-replay-binding.json": {
+      "sha256": "8b2b43a7003bd592bc5cb01df72b4a7210a5c8c8268b05ac3fca6cf98a3fd01b",
+      "bytes": 1440
+    },
+    "experiments/openvins-calibration/results/independent-replay-source.json": {
+      "sha256": "e7367eb53ff25c663228c5d5a2f9d4ec9fb83ec828c2f7f24025af42f7701eb5",
+      "bytes": 4249
+    },
+    "experiments/openvins-calibration/results/independent-resume-final-source.json": {
+      "sha256": "b9c55a7f278204c04ed6f8b169648213ca5f1a258a7860fb89fe0b7f3c1e483d",
+      "bytes": 5100
+    },
+    "experiments/openvins-calibration/results/independent-resume-headers.json": {
+      "sha256": "7510c691a18e6f780a32e151cadde42c76cc2f49f817e428365fef22cae8e46a",
+      "bytes": 1394
+    },
+    "experiments/openvins-calibration/results/loader-tool-static.json": {
+      "sha256": "da902d5d9cd609087e4168bf1dfe09dc2afeee660edb02f6f685076872a9d13a",
+      "bytes": 562
+    },
+    "experiments/openvins-calibration/results/mask-acquisition.json": {
+      "sha256": "89b003ca9e040046703abd4e483f4760a2bc156016a9ebbe671834714dae08a2",
+      "bytes": 1105
+    },
+    "experiments/openvins-calibration/results/native-blas-discovery-failed-attempt.json": {
+      "sha256": "b93992810dc55d73457dea92b28163c58468daf690f1fef9bd0c835aa586d9c8",
+      "bytes": 3080
+    },
+    "experiments/openvins-calibration/results/native-configure-failed-attempt.json": {
+      "sha256": "b24c13623d744a20331406720d8e02ddee2577e40cb101ad4e878be191a88e1c",
+      "bytes": 2881
+    },
+    "experiments/openvins-calibration/results/native-glog-caller-path-failed-attempt.json": {
+      "sha256": "fe9869ba00219ce8b99c66698c151e1c9879d52d23f4200ea303ddd834028e8b",
+      "bytes": 3691
+    },
+    "experiments/openvins-calibration/results/native-glog-module-failed-attempt.json": {
+      "sha256": "fedab3af966acfb8b82c698267e5cd4c85b70cabe2fa59d822418198cbe77600",
+      "bytes": 3577
+    },
+    "experiments/openvins-calibration/results/native-original-budget-timeout.json": {
+      "sha256": "92e7a7310a2c5e9b4569c651817dc2056525eac5faecf7f442136a43fa676dbf",
+      "bytes": 4765
+    },
+    "experiments/openvins-calibration/results/native-original-stage-summary.json": {
+      "sha256": "172e0d6128a153f2a0cb919a23687e3e48c24391b80cc2fa24f8ff7dac299afb",
+      "bytes": 3043
+    },
+    "experiments/openvins-calibration/results/native-partial-inventory-program.py": {
+      "sha256": "c896d3b09489699cc64299e14e88f4f4f7e871d0c01b1182e5b4679107d9e8ea",
+      "bytes": 3653
+    },
+    "experiments/openvins-calibration/results/native-preparation.json": {
+      "sha256": "c363c36e76d92003d4c854f38427275ee2b74f7bf578cf03c49fcab1be429290",
+      "bytes": 15915
+    },
+    "experiments/openvins-calibration/results/native-timeout-partial-inventory.json": {
+      "sha256": "2b6d9eda76abaaa0f4e35824c2dfcd2df035e7f01505c9499c50fa87afe8a0b0",
+      "bytes": 23187
+    },
+    "experiments/openvins-calibration/results/native-timeout-process-audit.json": {
+      "sha256": "edb01df87347c2f50d576e3f050503f13de37985f5cd138c8a302128dfd26b31",
+      "bytes": 632
+    },
+    "experiments/openvins-calibration/results/notice-lookup-failed-attempt.json": {
+      "sha256": "803b158fe8b31cd443b054392731cba2c64fd0f000acca228e318d64ec21f5de",
+      "bytes": 432
+    },
+    "experiments/openvins-calibration/results/observer-preparation-initial.json": {
+      "sha256": "a5cae05ddc0e0d7e62ae089e8b3f0456a3110c3036dbe59c372440376622b523",
+      "bytes": 15032
+    },
+    "experiments/openvins-calibration/results/observer-preparation.json": {
+      "sha256": "bdd97bd85481a135bcf41976ccd6235b96dd7dd72f71f4c19325d50ca254f35c",
+      "bytes": 15149
+    },
+    "experiments/openvins-calibration/results/prefix-files-freeze.json": {
+      "sha256": "995817fb80d69bbfbb6ced0400c4a570ae0ede36203b5690b716d7d754c0c9df",
+      "bytes": 304
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-before-blas-search-fix.json": {
+      "sha256": "af172cfff9af10bf3da1e8997f5c42f780ea5cd2a08ff4099eacf9a1fc134a6e",
+      "bytes": 5635
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-before-cmake-search-fix.json": {
+      "sha256": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+      "bytes": 5011
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-before-glog-module-fix.json": {
+      "sha256": "8ca3f261b59d3b2c19427d375c91a6eee3509b1b72018da3a782a1226682ed66",
+      "bytes": 6422
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-before-glog-preimport.json": {
+      "sha256": "a9fdce37943c061ae56763a58fce7649819d917385bb4c5a3cc314fe0b79bd79",
+      "bytes": 6931
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-budget-amendment.json": {
+      "sha256": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e",
+      "bytes": 4888
+    },
+    "experiments/openvins-calibration/results/preflight-freeze-initial.json": {
+      "sha256": "43ce34a1418ee188b94f2a1ca382cb20f32e0daba0bcdf0fe64026ddf8a6477f",
+      "bytes": 4368
+    },
+    "experiments/openvins-calibration/results/publication-manifest.json": {
+      "sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+      "bytes": 16294
+    },
+    "experiments/openvins-calibration/results/receipt-state-tests.json": {
+      "sha256": "cfbbcd7d90d15c8094e76bfb15c8a36ed67a090ffc47e597e15015a5dccf7efe",
+      "bytes": 641
+    },
+    "experiments/openvins-calibration/results/replay-freeze-before-native-preimport-binding.json": {
+      "sha256": "e46096d15ffdb1c6b4009f4e7de8c9ec843786bb4b2b19f04dc54268cce84487",
+      "bytes": 7697
+    },
+    "experiments/openvins-calibration/results/replay-freeze-before-receipt-flags.json": {
+      "sha256": "aa4f603b0dd0d9b7208c4728221af5ccc2cb31ddc50c74d3c7013d897f5bf993",
+      "bytes": 7374
+    },
+    "experiments/openvins-calibration/results/replay-freeze-before-review-fixes.json": {
+      "sha256": "93188865f4041a3f90f24241043cae0a75914d98da47dc100239d118e4ec6a40",
+      "bytes": 6312
+    },
+    "experiments/openvins-calibration/results/resume-absolute-seam-tests.json": {
+      "sha256": "7786302038a88b1824c680502dc9b81509ac8f881a84294a0d783ad40627b469",
+      "bytes": 449
+    },
+    "experiments/openvins-calibration/results/resume-authored-preflight.json": {
+      "sha256": "7ac36a4aaab6203b4241a40d4f7901aeeb51b85c49c17e964ab7919ea6dae5e2",
+      "bytes": 564
+    },
+    "experiments/openvins-calibration/results/resume-final-reviewed-authored-tests.json": {
+      "sha256": "c355e9dedd7880a6760c480cc28382b46078573d4ad2bea19112151fa65976cb",
+      "bytes": 1063
+    },
+    "experiments/openvins-calibration/results/resume-freeze-before-absolute-hook-guard.json": {
+      "sha256": "9ed4e2c68d70b1134ec4b12ac9a45f172f3916c3582b697a95b770d691fe4805",
+      "bytes": 32791
+    },
+    "experiments/openvins-calibration/results/resume-freeze-before-compiler-start-guard.json": {
+      "sha256": "db980a5113e6cf9bad716c5d820a644f816eca48ad2d86c96686f64992c34330",
+      "bytes": 33514
+    },
+    "experiments/openvins-calibration/results/resume-header-capture.json": {
+      "sha256": "8712dab051918380d6ba9f1427e5c069f07edc8761c73e8e2b5f1e9e74a18779",
+      "bytes": 2429
+    },
+    "experiments/openvins-calibration/results/resume-initial-dependency-capture.json": {
+      "sha256": "fd2f0f9dc071d548ca017753f14b46a5ba55a5aa6ca34289119ebf5c5613cbde",
+      "bytes": 2413
+    },
+    "experiments/openvins-calibration/results/resume-report-at-source-review.md": {
+      "sha256": "bae131f7322b83e1726aaffe7f596e2621922c104277f0874b70d9737a63b822",
+      "bytes": 6799
+    },
+    "experiments/openvins-calibration/results/resume-source-preflight-before-absolute-seam.json": {
+      "sha256": "ae4307fd95ffbce017f7a70abb8ebdcd49a817372e697de58a2f0a782bb7815b",
+      "bytes": 642
+    },
+    "experiments/openvins-calibration/results/runtime-authored-preflight.json": {
+      "sha256": "df03b8244709c3b55a1943b6dee2424c7bcf9543b9f3411d5091dbf9a6b03ae5",
+      "bytes": 637
+    },
+    "experiments/openvins-calibration/results/runtime-authored-review-fixes.json": {
+      "sha256": "cd01c9ed54b41aae409e93892ecce66d28fb66787944bef3374b27e2d83c3796",
+      "bytes": 1034
+    },
+    "experiments/openvins-calibration/results/source-acquisition.json": {
+      "sha256": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
+      "bytes": 56117
+    },
+    "experiments/openvins-calibration/results/toolchain-static.json": {
+      "sha256": "4092b53f616c18af358ce904b724af0dbc7a364f94a7b502b5da9edcd1cdcf01",
+      "bytes": 1274
+    },
+    "experiments/openvins-calibration/resume-freeze.json": {
+      "sha256": "5d5d029b14f5567956830bbde05cf0aea0805691e8222458e432391362ad1170",
+      "bytes": 34000
+    },
+    "experiments/openvins-calibration/resume-protocol.md": {
+      "sha256": "71bac49ba78ade23fb8760edd11433e114a9fcb070035b3b5bda8ad51ad41343",
+      "bytes": 4232
+    },
+    "experiments/openvins-calibration/resume_contract.py": {
+      "sha256": "191f6b3f657d2529c4531005a595676aae049b1cc4d69a248e42f93ae3c8b9cc",
+      "bytes": 10380
+    },
+    "experiments/openvins-calibration/resume_native.py": {
+      "sha256": "d4dfe5866f7d592935057f5f840512fc9828243701bc8b028106f9aa328375ce",
+      "bytes": 13263
+    },
+    "experiments/openvins-calibration/source-allowlist.json": {
+      "sha256": "6bc057c0028368d31fe5e0e317a4d6ffd486518adec07c20b21c80de3992624f",
+      "bytes": 19041
+    },
+    "experiments/openvins-calibration/stage.py": {
+      "sha256": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
+      "bytes": 7539
+    },
+    "experiments/openvins-calibration/test_acquisition.py": {
+      "sha256": "c61c86d43f284932bed0b8f2f2e35ec63f5ea55a83ba2ff0d457559ebd85a58a",
+      "bytes": 3260
+    },
+    "experiments/openvins-calibration/test_build_guards.py": {
+      "sha256": "3ad3fc33abb52954a759d382008cae0948a83b4be08a2e810a759cc2ee16c28f",
+      "bytes": 6384
+    },
+    "experiments/openvins-calibration/test_metrics.py": {
+      "sha256": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
+      "bytes": 11207
+    },
+    "experiments/openvins-calibration/test_preparation.py": {
+      "sha256": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
+      "bytes": 6392
+    },
+    "experiments/openvins-calibration/test_replay.py": {
+      "sha256": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
+      "bytes": 13208
+    },
+    "experiments/openvins-calibration/test_resume.py": {
+      "sha256": "54f058f8f7ab74e8142f4f0cedcef7615880355687ba6026ed4f725ea478ae3c",
+      "bytes": 15138
+    },
+    "experiments/openvins-calibration/test_source_hooks.py": {
+      "sha256": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
+      "bytes": 4693
+    },
+    "experiments/openvins-calibration/test_stage.py": {
+      "sha256": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db",
+      "bytes": 5475
+    },
+    "docs/research/openvins-calibration-results.md": {
+      "sha256": "5af408387272a737b0162e877ec360a2bfa65a9b55863f0686c9995ae4f4ad19",
+      "bytes": 29480
+    },
+    "docs/research/openvins-calibration-resume-results.md": {
+      "sha256": "979f4a8bc63d7b0638f8ad87b183add0587f0cae2a9cf926392354b67c235f85",
+      "bytes": 8058
+    }
+  },
+  "total_files": 105,
+  "total_bytes": 1144001,
+  "self_excluded_to_avoid_cycle": true
+}
