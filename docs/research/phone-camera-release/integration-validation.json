@@ -28,7 +28,13 @@
     },
     "full_gate": {
       "command": "VITEST_MAX_WORKERS=2 timeout --signal=TERM 300s npm run verify:lint",
-      "status": "running; exact final result follows before handoff"
+      "status": "interrupted after observed unchanged PostgreSQL failures to release CPU for a measured fixture repair",
+      "exit_code": 143,
+      "lint_passed": true,
+      "shared_passed": 228,
+      "observed_failed_suite": "walkthrough-authorization-postgres.test.ts",
+      "observed_failed_tests": 3,
+      "remaining_gates": "not completed; no full-app pass"
     },
     "counter_overflow": {
       "accepted": 3,
@@ -51,6 +57,8 @@
     "shared-build.log": "b4d5ccf7cbc1d806a275e3059f17b76ac5636961eade9a8a5e6d6bd8755c84d9",
     "camera-tests.log": "e7f8d1c274f1f3879f34963bf9359f11366c18fa9f7bd5d5751644a0561d3670",
     "types.log": "6f23c767b3a2e617007b69c6d12992ecf9d5a3708fe323279fafe2c8f1542ea4",
+    "verify-lint-interrupted.log": "4095c1ff1f0d1d2cc16562668ee6c3050a0c3e6c11b0def9ebe69555f2925456",
+    "independent-audit.json": "1e148f54f2e3fad003367fc6b5f21b1c9a04596ac88b2c8d6a241ff9a52c8fc6",
     "synthetic-adapter-aggregate.json": "ced957bc850ed43f4d193e2301b416633d3754445691db68cae9bb23b2a6eb65",
     "counter-overflow-aggregate.json": "426f09a9b1dc357a37da0ad00ff7c469303d0f0a8ebbd2438113af9ee36adfaf",
     "recorder-tests.log": "034345d3df954e66d595e55f1f34c9f80741c49ed3f6a643b4b2a1dba9a24c0f"

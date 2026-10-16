@@ -74,3 +74,12 @@ Verbatim npm logs retain their final blank lines; staged diff checking reports
 only those terminal-log EOF whitespace lines. Source changes pass diff checking
 when these captured `.log` files are excluded. Log bytes and manifest hashes are
 preserved rather than silently normalised.
+
+Parent `verify:lint` passed lint and 228 shared tests, then observed three
+unchanged authorization PostgreSQL timeouts (54.597-second suite). The owned
+process tree was stopped with exit 143 to release CPU for the measured fixture
+repair, preserving [the full output](phone-camera-release/verify-lint-interrupted.log).
+No completed web/mobile/bundle/production-build or full-app pass is claimed.
+[Independent release/adapter review](phone-camera-release/independent-audit.json)
+passed after the counter fix; the exact native pipeline authored fixture accepted
+5/5 events, with three pixel summaries, two statuses and zero pose/mappings.

@@ -1,0 +1,124 @@
+{
+  "evidence": "Independent read-only synthetic recording decoder and public static release audit; no private trace or physical phone execution",
+  "reviewed_source_sha256": {
+    "audit_cli": "b462d64f3c4b40857ecfc63ade06b2ffa89a5b8c3c195163900339f0fa687ff7",
+    "shared_index": "4e843ed9abc3a71d8278bb4728680f842a906fd8c8e0a363fefe98be93f31c40",
+    "phone-lab": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "phone-lab-camera": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+    "audit_cli_before_overflow_fix": "94f2a10069712bda51121ea6cf403343eba267c60b63bc99ab55320edae30cdd"
+  },
+  "status_fixture": {
+    "input_sha256": "2d5ced00fe13ee85ab9aea25dcbf71c594728118a2486e429007cb499eb328b5",
+    "accepted": 4,
+    "rejected": 0,
+    "camera_candidates": {
+      "total": 3,
+      "status_observations": 3,
+      "pixel_summaries": 0,
+      "states": {
+        "off": 1,
+        "denied": 1,
+        "failed": 1
+      },
+      "mapped_acquisition_clocks": 0,
+      "known_unobserved_read_attempts": 0,
+      "known_unobserved_read_attempts_exact": "0",
+      "known_unobserved_read_attempts_overflow": false
+    },
+    "tracking_event_kinds": {
+      "signal-status": 4
+    },
+    "mapped_native_observations": 0,
+    "matches_documented_aggregate": true,
+    "evidence_class_explicit_synthetic": true
+  },
+  "actual_native_controller_authored_fixture": {
+    "source": "frozen native pipeline.test.js fixture + createCameraObservationPipeline + actual JSfeat FAST/LK; fake GL pixels, no hardware",
+    "read_attempts": 17,
+    "input_sha256": "d47f9e17856d9822c9040e2115aad6bf7937cab86cb60bc24a6fcdae5f537cb2",
+    "accepted": 5,
+    "rejected": 0,
+    "camera_candidates": {
+      "total": 5,
+      "status_observations": 2,
+      "pixel_summaries": 3,
+      "states": {
+        "warming": 1,
+        "seeded": 1,
+        "tracked": 2,
+        "off": 1
+      },
+      "mapped_acquisition_clocks": 0,
+      "known_unobserved_read_attempts": 0,
+      "known_unobserved_read_attempts_exact": "0",
+      "known_unobserved_read_attempts_overflow": false
+    },
+    "tracking_event_kinds": {
+      "signal-status": 5
+    },
+    "activity_statuses": {
+      "not-applicable": 5
+    },
+    "mapped_native_observations": 0
+  },
+  "static_input_guards": {
+    "over_16MiB_rejected": true,
+    "over_30000_events_rejected": true,
+    "unknown_evidence_class_rejected": true,
+    "no_failed_guard_output_created": true
+  },
+  "release": {
+    "public_manifest_live_http200": true,
+    "public_manifest_protocol": "0",
+    "public_manifest_cache_control": "no-store, max-age=0",
+    "public_manifest_bytes": 675,
+    "live_manifest_sha256": "3312ce0b9e410ddb0b3494bd5ae7b6a7d8730fca24308ec41bcf0d9816da8578",
+    "live_manifest_matches_saved_bytes": true,
+    "saved_http_evidence_sha256": "fac5e32cb6516c837e8b5633f82355d873f975b37546b325116f2f1821aa85c7",
+    "all_four_saved_asset_hashes_and_lengths_match": true,
+    "version": "0.4.0",
+    "update_id": "3f1b22ba-3f0b-402c-8282-ff31fd51f003",
+    "runtime": "exposdk:57.0.0",
+    "scope_and_runtime_unchanged": true,
+    "manifest_launch_url_key_and_base64url_hash_consistent": true,
+    "qr_bytes_before_after_identical": true,
+    "qr_sha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+    "closed_payload_files": 6,
+    "closed_payload_bytes": 2022494,
+    "license_prefix_bytes": 6379,
+    "license_prefix_all_121_lines_comments_or_blank": true,
+    "license_prefix_ends_newline": true,
+    "served_bundle_sha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+    "original_export_suffix_sha256": "2a3af4726ac5577f990e4ae3e4cf86aca0eae698dc764d69be96006eb989b49a",
+    "node_check_pass": true
+  },
+  "findings": [
+    {
+      "severity": "aggregate-numerical-edge",
+      "state": "corrected_by_parent_and_independently_verified",
+      "summary": "Unchecked addition of individually safe read-attempt gaps can exceed Number.MAX_SAFE_INTEGER",
+      "synthetic_accepted": 3,
+      "exact_total_decimal": "27021597764222970",
+      "represented_number_as_integer_decimal": "27021597764222968",
+      "integer_error": -2,
+      "input_sha256": "029094302aa3332b143b7a0c5a58f5c3f49e4ea41603be4ef71a53ad2e8862e7",
+      "recommended_fix": "Safe checked accumulation with explicit overflow/unknown, or exact decimal string count; do not silently retain unsafe numeric count.",
+      "fix": "BigInt exact accumulation; safe numeric field null on overflow, additive exact decimal string and overflow flag",
+      "fixed_independent_cli_result": {
+        "accepted": 3,
+        "known_unobserved_read_attempts": null,
+        "known_unobserved_read_attempts_exact": "27021597764222970",
+        "known_unobserved_read_attempts_overflow": true,
+        "expected_computed_by": "3n * (BigInt(Number.MAX_SAFE_INTEGER) - 1n), never rounded Number addition"
+      }
+    }
+  ],
+  "limits": [
+    "No private recording read; no images/tracks/customer documents uploaded or retained in Git.",
+    "Physical Expo Go camera freshness, acquisition timing, calibration, phone capabilities and accuracy remain unknown.",
+    "Live HTTP request rechecked only small manifest; bundle/QR/landing/old-bundle hashes were independently checked against the already downloaded public bytes and saved HTTP evidence.",
+    "Static regular-file bound guards checked; concurrent file growth and filesystem-symlink containment are not qualified by these runs.",
+    "No app source changes, installs, full test suite or new public dataset downloads."
+  ],
+  "conclusion": "No remaining concrete blocker in reviewed integration/release claims; physical camera and positioning qualification remain unknown."
+}
