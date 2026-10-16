@@ -1,0 +1,25 @@
+✔ actual close rejection seam fails cleanup and still attempts later owned retirement (3.068434ms)
+✔ unconfirmed ABI disposal remains failed even when source and browser close fulfill (0.403349ms)
+✔ source termination rejection never borrows a successful browser closure (0.821793ms)
+✔ all fulfilled owned cleanup is positive independently of operational case success (0.344481ms)
+✔ late callbacks retain actual source delta and do not fabricate catch-up IMU or camera frames (2.263393ms)
+✔ exact frame token ACK gates one pending frame, real source gap remains450ms (0.599476ms)
+✔ native0 last-dispatch flushes the first single sensor callback immediately (0.287393ms)
+✔ native-like25ms flush preserves order and counts every unpublished ACK-loss record (1.311174ms)
+✔ source period100ms is a maximum rate, never a promise of50 actual delivered images (0.413369ms)
+✔ retirement never counts a late ACK as consumption or clears the abandoned token witness (0.195904ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.768306
+{"stages": [{"stage": "node-source-and-cleanup", "exit_code": 0, "elapsed_s": 0.33007911397726275}]}
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.112s
+
+OK
+{"stages": [{"stage": "node-source-and-cleanup", "exit_code": 0, "elapsed_s": 0.33007911397726275}, {"stage": "python-file-budgets", "exit_code": 0, "elapsed_s": 0.25453490801737644}]}

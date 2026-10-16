@@ -1,0 +1,22 @@
+{
+  "schema": "realtime-controls-v2-fresh-admission/v1",
+  "monotonic": 165530.908244345,
+  "conservativeBaselineBytes": 11795726336,
+  "ownReservationBytes": 536870912,
+  "rootReservationBytes": 3758096384,
+  "forecastBytes": 16090693632,
+  "limitBytes": 16106127360,
+  "tmpFreeBytes": 983695360,
+  "overlayFreeBytes": 264577024,
+  "memoryEvents": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "controlsPlanSha256": "ab060b3bcde5a0bfd758b2774f6f7cfc9bfcbcdcc12d7781465339eade3047d8",
+  "runtimeExecuted": false,
+  "admitted": true
+}

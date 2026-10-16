@@ -1,0 +1,52 @@
+{
+  "schema": "native-realtime-budget-revised-pure-controls/v1",
+  "status": "passed",
+  "actualControls": {
+    "nodeProducerAndCleanup": 10,
+    "pythonOsFileBudget": 3
+  },
+  "wholeSeconds": 3.5242855259857606,
+  "controlPlanSha256": "ab060b3bcde5a0bfd758b2774f6f7cfc9bfcbcdcc12d7781465339eade3047d8",
+  "sourcePins": 365,
+  "sourceUnchanged": true,
+  "owned": [],
+  "groups": [],
+  "declaredAndActualFileLimitBytes": 16777216,
+  "minimumOverlayFreeBytes": 264560640,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11860664320,
+    "peak_memory_current_bytes": 15256588288,
+    "minimum_disk_free_bytes": 983678976,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 1474850816,
+      "shmem": 8482447360,
+      "kernel": 1903366144,
+      "memory_current": 15256588288,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 983678976,
+      "conservative_bytes": 11860664320,
+      "stage": "running",
+      "monotonic_s": 165533.377766413,
+      "ordinal": 3
+    }
+  },
+  "actualApplicationImports": false,
+  "actualBrowserExecuted": false,
+  "actualWasmExecuted": false,
+  "actualTimingRuntime": "held-unexecuted",
+  "timingRuntimePlanSha256": "ddda6c1cbe1d5e382a38471eeca4d3c43972cb696d800170c388ada5de993325",
+  "nativeQualified": false,
+  "metricPose": null
+}

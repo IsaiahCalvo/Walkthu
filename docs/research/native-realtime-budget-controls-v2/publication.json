@@ -1,0 +1,30 @@
+{
+  "schema": "native-realtime-budget-revised-controls-publication/v1",
+  "files": [
+    {
+      "path": "admission.json",
+      "bytes": 602,
+      "sha256": "cdd33994474a769a41873d4bfa993f9a1b0d49ef4958370543dcce09d2c038c5"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 92875,
+      "sha256": "ab060b3bcde5a0bfd758b2774f6f7cfc9bfcbcdcc12d7781465339eade3047d8"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1288,
+      "sha256": "6af69504277a4252e415adb3d0a9cb92d61aaa99994afcfc1ba7370649dd0d10"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 1493,
+      "sha256": "84d957f7211fffb9db5fb0936ae4675f723c764cb9a170acdbd803b9918a5acf"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 1506,
+      "sha256": "4874dda0172fd146ceab9b084fc7e2efa9c78f3a5c0de5f108b17320162f03ed"
+    }
+  ]
+}
