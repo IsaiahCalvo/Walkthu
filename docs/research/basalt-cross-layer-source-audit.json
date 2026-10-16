@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-basalt-cross-layer-source-audit-v1",
+  "reviewer": "/root/monocular_odometry",
+  "sourceCommit": "ddd9fffcb5b02edc4e6d2fbd40af8c8b71a70318",
+  "scope": "read-only shared actual observer gate -> current Worker -> native session -> host bridge -> web adapter -> existing engine path",
+  "result": "No concrete cross-layer defect identified in this bounded source inspection. No new runtime/qualification proof.",
+  "executedTests": false,
+  "browserHardwareCompilerReplay": false,
+  "productEdits": false,
+  "files": {
+    "packages/shared/src/indoor/basalt-provider-state.ts": "285a8444e3a3d502c3e715b329c5f939672fb789406a7dd09d197779d13df6bc",
+    "experiments/native-worker-vio/pipeline.mjs": "90c86af25aa19bcd2bf82bac2b8c10774208e2b36edcffc36148c0982b17c0ef",
+    "experiments/native-worker-vio/processor.mjs": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6",
+    "experiments/native-worker-vio/imu.mjs": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e",
+    "experiments/native-worker-vio/OfflineNativeWorkerHost.tsx": "78e70406411b92088cfd53a70205e5e8d7f1bf72005281f3191f2fad56c36061",
+    "experiments/native-worker-vio/profile.mjs": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+    "experiments/native-worker-vio/developer-profile.ts": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": "c40fb86746bd6853c1424906c6bae9bac3a0d5b6e3df97bf4aeea43e6eda0020",
+    "apps/mobile/src/features/capture/NativeViewerHost.tsx": "5419b34660cd44416f5dfa12f83f47fc65953c1e99fe44fcd840a1e9bb0b243c",
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": "6ff1abcd44e2e2e9f1ab07e4f85a56f4236162a5334c1d98e3f271b3403c1a6f",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc",
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "2d5e1785b02d876a54fd952e8247536cdfe0b57b0682d57d35e6c2a726301c6a",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "8bced2dda56357dfd4293668af3e68b57c404dc4af82e0a73eac3dcde084a7c2",
+    "packages/shared/src/indoor/engine.ts": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+  },
+  "checked": [
+    "Worker requires current native scope/profile/restart, current exact target/capture and actual consumed watermark; mirror independently corroborates source dependencies.",
+    "Provider state requires actual observer lineage and solver/provenance, and sticky source loss; neither finite output nor count/convergence alone authorizes a candidate.",
+    "Native session checks the pending current frame and native source sidecar before forwarding; binds complete backend context and target order, retires source on mismatches and failed worker, and uses receipt-only loss clock value null.",
+    "Host uses current request object, nonce/owner/walk/session scope and next pull grant only, copies bounded JSON and sends loss without pull authority; background/navigation retirement does not cache/replay old poses.",
+    "Web binds raw backend world/frame/profile/instance context and native camera/IMU source identities, preserves full raw source event/diagnostic, maps only outer envelope to web receipt time, and emits null-order loss of exact current pose.",
+    "Existing explicit physical map fixes and registration remain in the actual web engine; no mobile page/floor/fix is supplied by the Basalt source.",
+    "Potential frame identity churn was inspected and rejected as a finding: actual native frameId is stable session:image-coordinates; per-image identity is capture token, while frameEpoch changes on geometry restart."
+  ],
+  "limits": [
+    "Read-only source audit; no test, import, typecheck, build, browser, native API or hardware execution performed.",
+    "This does not establish software behavior beyond existing separate evidence, geometric correctness, physical gravity, clock synchronization, native calibration, scale/accuracy or real-world false-positive rate.",
+    "Known model/observer limitations remain explicit; this review adds no eligibility requirements or field qualification."
+  ],
+  "requestedCheckpoint": "8b8e8ef93b5312acea1ca503df43ead7e2d7e49b",
+  "sourceDifferencesFromRequestedCheckpoint": [],
+  "rootAdvancedDuringRead": true
+}
