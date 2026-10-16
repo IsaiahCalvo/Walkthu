@@ -1,0 +1,8 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-carry-controls -p 'test_*.py' -v",
+  "frozen_source_commit": "b33ab4e",
+  "tests": 14,
+  "failures": 0,
+  "duration_s": 1.715,
+  "scope": "authored scorer/geometry/runner controls, no hardware accuracy"
+}

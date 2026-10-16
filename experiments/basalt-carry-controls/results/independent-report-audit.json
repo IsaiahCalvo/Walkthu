@@ -1,0 +1,76 @@
+{
+  "scope": "Independent aggregate/report/publication carry-controls audit; raw-row numeric review is separately assigned to carry_heading_checks",
+  "status": "pass-on-current-reported-snapshot",
+  "files": {
+    "docs/research/basalt-carry-controls-results.md": {
+      "bytes": 8717,
+      "sha256": "a28626bca354309a775bfceb5619a98f694e1ca63331dc5359bcf22431669032"
+    },
+    "experiments/basalt-carry-controls/results/validation.json": {
+      "bytes": 3737,
+      "sha256": "2dc13542ee194279ff4adaf21f6646aab409f64bb73bccb81c90628cd83509da"
+    },
+    "experiments/basalt-carry-controls/results/replay.json": {
+      "bytes": 44821,
+      "sha256": "26fe6f9ad2fba4d17be83f822f38a3e1015f33f1dd317b6212784f5e3237ed76"
+    },
+    "experiments/basalt-carry-controls/results/external-artifact-identities.json": {
+      "bytes": 9238,
+      "sha256": "c90c1fb9214fdd3d9d606c2a9656f94de8ef9aebb3602d5d4da99b77fc59cdae"
+    }
+  },
+  "validation_inventory_checks": {
+    "experiments/basalt-carry-controls/LICENSE": true,
+    "experiments/basalt-carry-controls/README.md": true,
+    "experiments/basalt-carry-controls/evaluate.py": true,
+    "experiments/basalt-carry-controls/generate.py": true,
+    "experiments/basalt-carry-controls/geometry.py": true,
+    "experiments/basalt-carry-controls/protocol.md": true,
+    "experiments/basalt-carry-controls/results/external-artifact-identities.json": true,
+    "experiments/basalt-carry-controls/results/independent-preflight-audit.json": true,
+    "experiments/basalt-carry-controls/results/replay.json": true,
+    "experiments/basalt-carry-controls/results/test-outcome.json": true,
+    "experiments/basalt-carry-controls/run.py": true,
+    "experiments/basalt-carry-controls/test_controls.py": true,
+    "docs/research/basalt-carry-controls-results.md": true
+  },
+  "source_freeze_matches_executed_result": true,
+  "preflight_audit_copy_identical": true,
+  "independently_derived_aggregate_totals": {
+    "source_queries": 1210,
+    "emitted_states": 1210,
+    "finite_states": 1210,
+    "mechanically_eligible": 1019,
+    "qualified_simulation_states": 779,
+    "native_qualified_positions": 0,
+    "missing_queries": 0,
+    "contract_violations": 0,
+    "support_mismatches": 0,
+    "available_translation_directions": 520,
+    "unknown_translation_directions": 590
+  },
+  "runtime_sums_match": true,
+  "per_process_and_total_caps_match": true,
+  "positive_moving_direction_denominators": {
+    "each_candidates": 111,
+    "each_available": 83,
+    "each_unknown": 28,
+    "each_scored": 77,
+    "each_available_but_low_truth_motion_unscored": 6
+  },
+  "report_review": [
+    "All actual metric/count/budget/rounding claims agree with saved aggregate fields; conservative table rounding retained.",
+    "Wrong-gravity120 mechanical states and2.958mm error preserved as plausible output, zero known-convention simulation qualification from offline authored physics oracle; report explicitly disclaims deployed wrong-frame rejection/calibration proof.",
+    "Stationary yaw/roll zero available translation directions; moving direction uses trailing displacement, no yaw fallback; known body-basis Q removal after separate first-origin alignment explicit.",
+    "First-emitted valid source origin only and source/clock/revision/capture checks described accurately; no trajectory/scale/endpoint fit.",
+    "Unknown native mapping/up/K/extrinsics/physical carry and zero native qualification are explicit; perfect noiseless IDs/calibration not image frontend or phone evidence.",
+    "Ten fixed cases once,14owner tests, five independently rerun preflight tests accurately distinguished."
+  ],
+  "limits": [
+    "This audit reads aggregates/manifests/source/report only, not raw authored event/truth/output rows or candidate stdout, and performs no native generation/replay/compilation.",
+    "Numerical residuals, raw support/clock/loss per-target recomputation and physical oracle trace checks are delegated to separate raw-row audit; aggregate identities/count consistency are not an independent raw accuracy computation.",
+    "External artifact identities provide saved file hashes/byte counts; this audit does not rehash raw row files.",
+    "This current validation inventory does not include itself; a later additive final publication inventory may follow.",
+    "Local authored simulation results do not establish actual indoor device performance or complete the user MVP."
+  ]
+}

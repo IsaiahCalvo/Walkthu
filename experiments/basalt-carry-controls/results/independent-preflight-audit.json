@@ -1,0 +1,95 @@
+{
+  "scope": "Independent read-only carry-controls PRE-GENERATION math/source/runner audit",
+  "status": "source-preflight-pass; actual generation/execution requires parent go-ahead",
+  "frozen_snapshot_commit": "b33ab4ea4ffb2a427b301e0f57e8b455c293183e",
+  "files": {
+    "experiments/basalt-carry-controls/evaluate.py": {
+      "bytes": 8281,
+      "sha256": "f936ad692cf66724abb32f1ce9ab43e411847dddc4ac1b0439082d3c490a3288"
+    },
+    "experiments/basalt-carry-controls/generate.py": {
+      "bytes": 6567,
+      "sha256": "04e9948af22f4be0a5d86fddcbf7a8420bb1ec8d3a15cd1a7a4761bfb95239ba"
+    },
+    "experiments/basalt-carry-controls/geometry.py": {
+      "bytes": 3622,
+      "sha256": "18bf90d1d0e3c75685d79ea010dd646c31f0dc2b4d4db85f84fb83d7be79cba2"
+    },
+    "experiments/basalt-carry-controls/run.py": {
+      "bytes": 7900,
+      "sha256": "0cced1ee86e7423d77bb58c99f125eddfe1d7d0dd40966cd95bff0022b13a11e"
+    },
+    "experiments/basalt-carry-controls/test_controls.py": {
+      "bytes": 5755,
+      "sha256": "b82e509048e247173f6cedfc8fe673c3bb39c91e89820965107a604c421beca9"
+    },
+    "experiments/basalt-carry-controls/protocol.md": {
+      "bytes": 7450,
+      "sha256": "eee9ccffc08d16cfe64a01748834a516e0ce3587e365dd46d1092861c14495dd"
+    },
+    "experiments/basalt-carry-controls/README.md": {
+      "bytes": 1177,
+      "sha256": "3cc22313bbb919542c27c256f0a3776e4999071a0f85016bfe66b8465e2fd3b0"
+    },
+    "experiments/basalt-carry-controls/LICENSE": {
+      "bytes": 1416,
+      "sha256": "acc2f1ed867a7f653aebda089442405283c4f0b53425c20a878905cf0838fdb1"
+    }
+  },
+  "working_equals_commit": {
+    "experiments/basalt-carry-controls/evaluate.py": true,
+    "experiments/basalt-carry-controls/generate.py": true,
+    "experiments/basalt-carry-controls/geometry.py": true,
+    "experiments/basalt-carry-controls/run.py": true,
+    "experiments/basalt-carry-controls/test_controls.py": true,
+    "experiments/basalt-carry-controls/protocol.md": true,
+    "experiments/basalt-carry-controls/README.md": true,
+    "experiments/basalt-carry-controls/LICENSE": true
+  },
+  "reused_candidate": {
+    "bytes": 1542000,
+    "sha256": "dc95f80ce50e539f76c242123d8353b38e2be1fe07ae1d11fadd36847702ace6"
+  },
+  "independent_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest -v test_controls.Controls.test_quaternion_roundtrip_at_pi_and_mixed_axes test_controls.Controls.test_finite_difference_body_gyro_and_world_acceleration test_controls.Controls.test_affine_uses_full_matrix_and_subtracts_bias test_controls.Controls.test_real_shipped_calibration_preflight_and_negative_oracle test_controls.Controls.test_corotation_refuses_unrepresentable_real_scale_or_anisotropic_noise",
+    "passed": 5,
+    "failed": 0,
+    "duration_s": 0.372,
+    "exit_code": 0,
+    "log": "/tmp/walkthu-basalt-carry-preflight-independent-tests.log",
+    "log_identity": {
+      "bytes": 824,
+      "sha256": "cf36c61b7615cea2a8e4c3347b38e84f75fc32acaeefca4a4fc1f9222ed53334"
+    },
+    "scope": "Owner explicitly authorized first five geometry/calibration/limited-sample guards only. Full fixture() and generator/candidate were not executed."
+  },
+  "additional_cheap_probe": "completion_status(True,False) => controls-failed/2; (False,True)=>failed/1; (True,True)=>success/0; no fixture rows generated.",
+  "math_source_review": [
+    "R_world_body=Rz(psi)Rx(phi); independent body gyro expression (phi_dot,psi_dot*sin(phi),psi_dot*cos(phi)) matches Rdot=R*hat(gyro). Scalar straight position/velocity/acceleration derivatives and smooth clipped rotation agree.",
+    "Specific force R_transpose*(a-g) reconstructs world acceleration; wrong-gravity and wrong-frame are deliberately invalid known-source cases detected by offline analytic reconstruction, separate from any candidate rejection. Manual case disqualification is not an online wrong-frame detector.",
+    "Exact accelerometer lower-triangular and gyroscope column-major affine definitions match original calib_bias.hpp; inversion raw=A_inverse*(calibrated+bias) matches calibrated=A*raw-bias.",
+    "Co-rotation Q maps new body into old: Rnew=RoldQ, vectors=Q_transpose*old, Tnew_body_camera=Q_transpose*Told_body_camera, bias likewise; zero scale matrices/isotropic noise checks prevent unrepresentable transformation. Camera world rotation/translation and position invariant; comparison removes only known body Q after first-origin alignment.",
+    "DoubleSphere projection validity w1/w2, distortion denominator and inverse ray formulas match unchanged upstream camera header; projection/ray/rigid closure guards and frame conventions reviewed.",
+    "420 stable ideal world landmarks; no physical walls or image frontend evidence. Camera121 at off-grid2.5ms vs200HzIMU1202, exact int64 raw timestamps and actual first later IMU retained.",
+    "Trailing500ms directions require11 consecutive50ms mechanically eligible/scorable states and >=.025m XY displacement; truth >=.05m only selects error scoring cohort. Yaw is only a separation diagnostic, never a replacement direction."
+  ],
+  "resolved_parent_findings": [
+    "First finite origin now requires source clock/frame/provenance/raw IMU membership/revision/capture/support metadata contract before anchoring. Unsafe first record cannot borrow a later truth origin; first valid shared-ID-zero initialization still allowed.",
+    "Execution completion separated from passed controls; failed predeclared controls produce controls-failed/exit2 instead of generic success/exit0."
+  ],
+  "runner_review": [
+    "Exact reused candidate/calibration/config pins and prior compiled-source receipts checked; no native rebuild. Current generator/scorer/protocol file hashes retained and verified unchanged at end.",
+    "Fresh UUID external directory and pending receipt/current published before preflight or long work; failures retained with nonzero outcomes. Shared prefix remains serial; no cross-process CAS guarantee.",
+    "Generation <=180s across10cases, each<=20s; native candidate <=120s total, each<=20s. Process-group SIGKILL on timeout and actual durations retained.",
+    "Pre-spawn output reservations cover four generator files(128MiB) or two candidate files(64MiB), each child file hard cap32MiB, total reserve under255MiB plus1MiB aggregate receipts. Disk limits bound known authored child paths, not arbitrary hostile program output.",
+    "Candidate argv only events/calibration/config/output, no truth/generator; independent scorer reads truth only after child exits. Raw mechanical support independently recomputed and compared, all query/missing/loss/clock/revision/native violations remain visible.",
+    "Full source simulation qualification is conditional on known authored conventions; native qualification always zero. Lost/empty visual controls cannot acquire supported direction windows."
+  ],
+  "limits": [
+    "No full fixture event/truth row dictionaries/files, native candidate, generation pipeline, full scorer-fixture suite, compiler, browser, public/private sensor data, network/download or deployment executed by this audit.",
+    "Five focused tests include limited analytic samples/calibration/projection arrays only; they are not actual estimator or generated trajectory results.",
+    "Authored perfect IDs/calibration/known bias/body/source clocks do not qualify real camera frontend/carry/walking direction, device acquisition timing, physical up, phones, floors or indoor accuracy.",
+    "Preserve any later threshold/physics/pair failure; no result-selected threshold/source/motion retuning.",
+    "Full real results/source fingerprints/report/publication inventory must be audited after parent-authorized run."
+  ]
+}

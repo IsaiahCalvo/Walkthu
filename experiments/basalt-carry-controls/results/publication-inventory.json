@@ -1,0 +1,70 @@
+{
+  "scope": "Final noncircular additive carry-controls publication inventory; excludes itself; no raw row contents",
+  "final_pre_execution_source_commit": "b33ab4e",
+  "files": {
+    "experiments/basalt-carry-controls/LICENSE": {
+      "bytes": 1416,
+      "sha256": "acc2f1ed867a7f653aebda089442405283c4f0b53425c20a878905cf0838fdb1"
+    },
+    "experiments/basalt-carry-controls/README.md": {
+      "bytes": 1507,
+      "sha256": "91428754b507def2746023fa98dc4b5e48fd00de381fa2b078e15ed502b03e3c"
+    },
+    "experiments/basalt-carry-controls/evaluate.py": {
+      "bytes": 8281,
+      "sha256": "f936ad692cf66724abb32f1ce9ab43e411847dddc4ac1b0439082d3c490a3288"
+    },
+    "experiments/basalt-carry-controls/generate.py": {
+      "bytes": 6567,
+      "sha256": "04e9948af22f4be0a5d86fddcbf7a8420bb1ec8d3a15cd1a7a4761bfb95239ba"
+    },
+    "experiments/basalt-carry-controls/geometry.py": {
+      "bytes": 3622,
+      "sha256": "18bf90d1d0e3c75685d79ea010dd646c31f0dc2b4d4db85f84fb83d7be79cba2"
+    },
+    "experiments/basalt-carry-controls/protocol.md": {
+      "bytes": 7450,
+      "sha256": "eee9ccffc08d16cfe64a01748834a516e0ce3587e365dd46d1092861c14495dd"
+    },
+    "experiments/basalt-carry-controls/results/external-artifact-identities.json": {
+      "bytes": 9238,
+      "sha256": "c90c1fb9214fdd3d9d606c2a9656f94de8ef9aebb3602d5d4da99b77fc59cdae"
+    },
+    "experiments/basalt-carry-controls/results/independent-actual-results-audit.json": {
+      "bytes": 16438,
+      "sha256": "3c8038317eb35c3f4d589cd6285f52730630b8edc3597ae1e7eef2d305673f93"
+    },
+    "experiments/basalt-carry-controls/results/independent-preflight-audit.json": {
+      "bytes": 7733,
+      "sha256": "a117d22394e3fb43ec9731d7aa78e012b0a39794eeb013b8b85ec1d00128ebd5"
+    },
+    "experiments/basalt-carry-controls/results/independent-report-audit.json": {
+      "bytes": 4435,
+      "sha256": "b804be4d2a310ab105db2e0c1c7dc2055cabac5de5b5b5e6aa0e1ad0938a115d"
+    },
+    "experiments/basalt-carry-controls/results/replay.json": {
+      "bytes": 44821,
+      "sha256": "26fe6f9ad2fba4d17be83f822f38a3e1015f33f1dd317b6212784f5e3237ed76"
+    },
+    "experiments/basalt-carry-controls/results/test-outcome.json": {
+      "bytes": 339,
+      "sha256": "778d0aa72716bb4550b46832fe7e4ecb1538e8824c9448fbd096cfda7ddb7c81"
+    },
+    "experiments/basalt-carry-controls/results/validation.json": {
+      "bytes": 4210,
+      "sha256": "08d7fcb2ac6bb0f2138725b335fbc64f08b930ee0bcb9e0bf8896573aacd86ff"
+    },
+    "experiments/basalt-carry-controls/run.py": {
+      "bytes": 7900,
+      "sha256": "0cced1ee86e7423d77bb58c99f125eddfe1d7d0dd40966cd95bff0022b13a11e"
+    },
+    "experiments/basalt-carry-controls/test_controls.py": {
+      "bytes": 5755,
+      "sha256": "b82e509048e247173f6cedfc8fe673c3bb39c91e89820965107a604c421beca9"
+    },
+    "docs/research/basalt-carry-controls-results.md": {
+      "bytes": 9099,
+      "sha256": "0201b94bb46872d92c6300c48d64c96ec3a06729ff0cd774897e79f496402013"
+    }
+  }
+}

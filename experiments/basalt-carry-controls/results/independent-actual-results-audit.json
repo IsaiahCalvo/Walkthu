@@ -1,0 +1,515 @@
+{
+  "scope": "Independent saved-artifact mathematical audit; no estimator rerun/compile/network/private records",
+  "run_id": "1a310b17-c672-4b56-bae7-c71618fb150e",
+  "result_sha256": "26fe6f9ad2fba4d17be83f822f38a3e1015f33f1dd317b6212784f5e3237ed76",
+  "protocol_sha256": "eee9ccffc08d16cfe64a01748834a516e0ce3587e365dd46d1092861c14495dd",
+  "candidate_sha256": "dc95f80ce50e539f76c242123d8353b38e2be1fe07ae1d11fadd36847702ace6",
+  "independent_script_sha256": "eec2b3c26684500a9ac28a3636e514c342583ec30a69b8d3a34e30ec4a90fdd7",
+  "method": "Standard-library matrix/quaternion/statistics implementation; no import of owner scorer/generator/geometry/NumPy",
+  "roundoff_tolerances": {
+    "position_m": 1e-10,
+    "rotation_degrees": 1e-05
+  },
+  "passed": true,
+  "assertions": 1761,
+  "failed_checks": [],
+  "max_comparison_residual": {
+    "position_m": 2.220446049250313e-16,
+    "rotation_degrees": 1.3624151846640952e-07
+  },
+  "totals": {
+    "source_queries": 1210,
+    "finite_states": 1210,
+    "mechanically_eligible": 1019,
+    "qualified_authored_simulation": 779,
+    "native_qualified_positions": 0
+  },
+  "cases": {
+    "stationary-yaw": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.0022597198285008563,
+        "median": 0.0001114069868726417,
+        "rmse": 0.001081006450855965
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.03811918977826533,
+        "median": 0.0163553839478306,
+        "rmse": 0.022275488991369698
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 0.0022597198285008563,
+        "median": 0.0001114069868726417,
+        "rmse": 0.001081006450855965
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 0,
+      "unknown_translation_directions": 111,
+      "scored_direction_error_degrees": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "yaw_travel_separated_windows": 0,
+      "directions_at_or_after_loss_target": 0,
+      "authored_oracle_max_force_violation_mps2": 0.0
+    },
+    "stationary-roll": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.0005861055754270905,
+        "median": 7.505905263019896e-05,
+        "rmse": 0.00029028535965145276
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.024808743051713492,
+        "median": 0.005561356695284917,
+        "rmse": 0.012207791829912268
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 0.0005861055754270905,
+        "median": 7.505905263019896e-05,
+        "rmse": 0.00029028535965145276
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 0,
+      "unknown_translation_directions": 111,
+      "scored_direction_error_degrees": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "yaw_travel_separated_windows": 0,
+      "directions_at_or_after_loss_target": 0,
+      "authored_oracle_max_force_violation_mps2": 4.263256414560601e-14
+    },
+    "straight-fixed": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 3.830259194173693e-05,
+        "median": 4.0293778813991165e-06,
+        "rmse": 1.771800091261737e-05
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.002245338661515231,
+        "median": 0.0013127944350227738,
+        "rmse": 0.0013314552931650483
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.4901773876000695,
+        "median": 0.28256709575386163,
+        "rmse": 0.7219474392993388
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 2.8906292684878477e-05,
+        "median": 4.6112630405148656e-06,
+        "rmse": 8.326450550291e-06
+      },
+      "yaw_travel_separated_windows": 0,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 2.2215302514227986e-16
+    },
+    "straight-yaw": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.00460205845128812,
+        "median": 0.0001461037396004525,
+        "rmse": 0.0018912042760064719
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.08086783004086014,
+        "median": 0.025724962841152905,
+        "rmse": 0.04044950642878898
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.490701750683723,
+        "median": 0.2825241070876249,
+        "rmse": 0.7223305655931644
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 0.3422868173957314,
+        "median": 0.16329751308088722,
+        "rmse": 0.20756602626000556
+      },
+      "yaw_travel_separated_windows": 60,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 1.4710455076283324e-15
+    },
+    "straight-yaw-roll": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.00289774096202089,
+        "median": 0.00020481366650688953,
+        "rmse": 0.0013562742286727383
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.07733052114635605,
+        "median": 0.024083794109551637,
+        "rmse": 0.03481771657358237
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.4881521986895503,
+        "median": 0.2825748821066533,
+        "rmse": 0.7213258019850387
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 0.17561652455239138,
+        "median": 0.07338668947247183,
+        "rmse": 0.09609556300539017
+      },
+      "yaw_travel_separated_windows": 60,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 3.0003777240494856e-14
+    },
+    "co-rotated-basis": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 120,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.0028977409620330324,
+        "median": 0.0002048136665070282,
+        "rmse": 0.001356274228676842
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.07733052114635605,
+        "median": 0.02408379407928502,
+        "rmse": 0.03481771656625491
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.4881521986895305,
+        "median": 0.2825748821066508,
+        "rmse": 0.7213258019850296
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 0.175616524552432,
+        "median": 0.07338668947222467,
+        "rmse": 0.09609556300539292
+      },
+      "yaw_travel_separated_windows": 83,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 3.0031532816110484e-14
+    },
+    "wrong-gravity": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 0,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.0029576955560457648,
+        "median": 0.00015869564824086223,
+        "rmse": 0.001428605232137307
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 0.0558601124309509,
+        "median": 0.026840802386919098,
+        "rmse": 0.03190531408275449
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.4881559300063902,
+        "median": 0.2826071352943972,
+        "rmse": 0.7213278861207147
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 0.17735615714663938,
+        "median": 0.0757467362419891,
+        "rmse": 0.09632038568894076
+      },
+      "yaw_travel_separated_windows": 60,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 19.620000000000005
+    },
+    "wrong-frame": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 120,
+      "scorable_eligible": 120,
+      "qualified_simulation_states": 0,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 120,
+        "max": 0.4917928439778891,
+        "median": 0.04667384937195443,
+        "rmse": 0.24516107373327273
+      },
+      "rotation_error_degrees": {
+        "count": 120,
+        "max": 27.886255260800198,
+        "median": 11.216869088531478,
+        "rmse": 16.7848402314739
+      },
+      "origin_displacement_m": {
+        "count": 120,
+        "max": 1.4448483667798226,
+        "median": 0.29776414344018376,
+        "rmse": 0.7264589460455951
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 83,
+      "unknown_translation_directions": 28,
+      "scored_direction_error_degrees": {
+        "count": 77,
+        "max": 16.198049358746303,
+        "median": 2.7194219195539726,
+        "rmse": 5.527446582850794
+      },
+      "yaw_travel_separated_windows": 57,
+      "directions_at_or_after_loss_target": 61,
+      "authored_oracle_max_force_violation_mps2": 7.18286252858049
+    },
+    "empty-visual": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 0,
+      "scorable_eligible": 0,
+      "qualified_simulation_states": 0,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "rotation_error_degrees": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "origin_displacement_m": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 0,
+      "unknown_translation_directions": 111,
+      "scored_direction_error_degrees": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "rmse": null
+      },
+      "yaw_travel_separated_windows": 0,
+      "directions_at_or_after_loss_target": 0,
+      "authored_oracle_max_force_violation_mps2": 3.0003777240494856e-14
+    },
+    "lost-visual": {
+      "source_queries": 121,
+      "emitted_states": 121,
+      "finite_states": 121,
+      "missing_queries": 0,
+      "mechanically_eligible": 59,
+      "scorable_eligible": 59,
+      "qualified_simulation_states": 59,
+      "native_qualified_positions": 0,
+      "position_error_m": {
+        "count": 59,
+        "max": 0.00018038310836196496,
+        "median": 9.9120574926996e-05,
+        "rmse": 0.00010413779576943801
+      },
+      "rotation_error_degrees": {
+        "count": 59,
+        "max": 0.06664933621170405,
+        "median": 0.01386048084534579,
+        "rmse": 0.01886522242428476
+      },
+      "origin_displacement_m": {
+        "count": 59,
+        "max": 0.25607865179701433,
+        "median": 0.0051312762500230905,
+        "rmse": 0.08560215287751247
+      },
+      "source_consumed_lookahead_ms": {
+        "count": 121,
+        "max": 2.5,
+        "median": 2.5,
+        "rmse": 2.5
+      },
+      "direction_window_candidates": 111,
+      "available_translation_directions": 22,
+      "unknown_translation_directions": 89,
+      "scored_direction_error_degrees": {
+        "count": 16,
+        "max": 0.029997492614476946,
+        "median": 0.015151451838104204,
+        "rmse": 0.01864563675207159
+      },
+      "yaw_travel_separated_windows": 0,
+      "directions_at_or_after_loss_target": 0,
+      "authored_oracle_max_force_violation_mps2": 3.0003777240494856e-14
+    }
+  },
+  "basis_pair": {
+    "matching_eligible_queries": 120,
+    "world_position_difference_m": {
+      "count": 120,
+      "max": 2.2522829843991945e-14,
+      "median": 2.155952205917412e-15,
+      "rmse": 9.35231020720523e-15
+    },
+    "canonical_body_rotation_difference_degrees": {
+      "count": 120,
+      "max": 1.2074182697257333e-06,
+      "median": 0.0,
+      "rmse": 2.4646322224518304e-07
+    }
+  },
+  "wall_s": 2.104289894006797,
+  "evidence_limits": [
+    "Authored noiseless stereo feature IDs and calibrated IMU, not actual images or pedestrian activity",
+    "First emitted target origin rigid alignment only; no fitted trajectory/scale/endpoint/later restart",
+    "All raw consumed IMU watermarks are actual source samples target+2.5ms; not target-only causality",
+    "Prequeued ingestion is not backend consumption; source-to-host mapping remains unknown",
+    "Wrong-gravity and wrong-frame disqualification uses authored source-physics oracle unavailable in deployed app",
+    "Mechanical support is not physical observability, calibration, walking heading or native/carry qualification",
+    "directions_at_or_after_loss_target is a fixed index60 cutoff in every case, actual loss only in lost-visual",
+    "Raw images/features/poses/coordinates and source time-series remain outside Git/messages"
+  ]
+}
