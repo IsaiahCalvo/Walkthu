@@ -1,7 +1,7 @@
 // MIT. Actual materialized files and original cached manifest; no native/API proof.
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import path from'node:path';
 import{inspectAssets,inspectDirectory,sha}from'./inspect-assets.mjs';
-const folder='/tmp/walkthu-basalt-generic-native-worker-external/assets-40e5ea05-ac58-43c1-8160-06dc5fe1e865/apk-assets/walkthu-generic-flow-assets',expected='a60807d509f7e9a2e51428803007a84c38541393e2346f9830ce04e24c22c657';
+const folder='/tmp/walkthu-basalt-generic-native-worker-external/assets-3479703e-a1aa-4bce-9d5f-075ec8b5169a/apk-assets/walkthu-generic-flow-assets',expected='104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9';
 const server=fs.readFileSync(new URL('../../../apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetServer.kt',import.meta.url),'utf8');
 const oldManifest='/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/manifest.json';
 test('actual cached baseline4f manifest matches corrected Kotlin protocol; wrong protocol differs',()=>{const raw=fs.readFileSync(oldManifest);assert.equal(sha(raw),'4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961');const protocol=JSON.parse(raw).protocol;assert.ok(server.includes('manifest.getString("protocol")=="'+protocol+'"'));assert.notEqual(protocol,'walkthu-original-flow-assets/v1');});

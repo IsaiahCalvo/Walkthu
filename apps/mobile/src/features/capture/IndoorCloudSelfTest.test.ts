@@ -9,11 +9,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = vi.hoisted(() => ({ permission: vi.fn(), frameAck: vi.fn(), imuAck: vi.fn(), reset: vi.fn(),
   props: null as null | { onFrame(e: { nativeEvent: Record<string, unknown> }): void; onCaptureStatus(e: { nativeEvent: Record<string, unknown> }): void },
-  available: true, mounts: 0, authoredMounts: 0, workerCalls: 0, flowAvailable:false,authoredFlowMounts:0,flowMounts:0,flowProps:null as null | {onClose():void;onWorkerDiagnostics?(status:import("./original-flow-worker-status").OriginalFlowWorkerStatus):void}, active: "active", listeners: new Set<(value: string) => void>() }));
+  available: true, mounts: 0, authoredMounts: 0, workerCalls: 0, genericAvailable:false,genericMounts:0,flowAvailable:false,authoredFlowMounts:0,flowMounts:0,flowProps:null as null | {onClose():void;onWorkerDiagnostics?(status:import("./original-flow-worker-status").OriginalFlowWorkerStatus):void}, active: "active", listeners: new Set<(value: string) => void>() }));
 vi.mock("react-native", async () => {
   const R = await import("react");
   const box = (p: { children?: React.ReactNode }) => R.createElement("div", null, p.children);
-  return { View: box, Text: box, StyleSheet: { create: <T,>(value: T) => value },
+  return { View: box, ScrollView:box,Text: box, StyleSheet: { create: <T,>(value: T) => value },
     Pressable: (p: { children?: React.ReactNode; onPress?(): void; disabled?: boolean; accessibilityRole?: string; accessibilityState?: { checked?: boolean } }) =>
       R.createElement("button", { onClick: p.onPress, disabled: p.disabled, role: p.accessibilityRole, "aria-checked": p.accessibilityState?.checked }, p.children),
     AppState: { get currentState() { return native.active; }, addEventListener: (_: string, fn: (s: string) => void) => { native.listeners.add(fn); return { remove: () => native.listeners.delete(fn) }; } },
@@ -49,6 +49,8 @@ vi.mock("./IndoorCloudWorkerFixture", async () => {
   } };
 });
 vi.mock("../../../modules/walkthu-vio-assets/original-flow",()=>({probeOriginalFlowAssetCapability:async()=>({status:native.flowAvailable?"available":"unavailable",assetsVerified:native.flowAvailable,runtimeProtocol:"walkthu-original-flow-native-worker-assets/v1",frontendSha256:"fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",backendSha256:"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"})}));
+vi.mock("../../../modules/walkthu-vio-assets/generic-flow",()=>({probeGenericFlowAssetCapability:async()=>({status:native.genericAvailable?"available":"unavailable"})}));
+vi.mock("./AuthoredGenericFlowSelfTest",async()=>{const R=await import("react");return{AuthoredGenericFlowSelfTest:({onClose}:{onClose():void})=>{R.useEffect(()=>{native.genericMounts++;return()=>{native.genericMounts--;};},[]);return R.createElement("div",{"data-testid":"authored-generic-flow-port"},R.createElement("button",{onClick:onClose},"Close"));}};});
 vi.mock("./OriginalFlowIndoorSession",async()=>{const R=await import("react");return{OriginalFlowIndoorSession:(props:NonNullable<typeof native.flowProps>)=>{native.flowProps=props;R.useEffect(()=>{native.flowMounts++;return()=>{native.flowMounts--;};},[]);return R.createElement("div",{"data-testid":"new-original-flow-port"},R.createElement("button",{onClick:props.onClose},"Close"));}};});
 vi.mock("../../../../../experiments/basalt-frontend-pipeline/native-worker-host/AuthoredOriginalFlowSelfTest",async()=>{const R=await import("react");return{AuthoredOriginalFlowSelfTest:({onClose}:{onClose():void})=>{R.useEffect(()=>{native.authoredFlowMounts++;return()=>{native.authoredFlowMounts--;};},[]);return R.createElement("div",{"data-testid":"authored-original-flow-port"},R.createElement("button",{onClick:onClose},"Close"));}};});
 vi.mock("../../lib/supabase", () => { throw Error("Self-test must not load Supabase"); });
@@ -77,7 +79,7 @@ function entry(expoConfig: unknown) {
   return { calls, registered, SelfTest, Normal };
 }
 beforeEach(() => {
-  native.flowAvailable=false;native.authoredFlowMounts=0;native.flowMounts=0;native.flowProps=null; cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.available = true; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
+  native.genericAvailable=false;native.genericMounts=0;native.flowAvailable=false;native.authoredFlowMounts=0;native.flowMounts=0;native.flowProps=null; cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.available = true; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
 afterEach(cleanup);
 describe("explicit build configuration and lazy native root selection", () => {
   it.each([{}, { WALKTHU_INDOOR_SELF_TEST: "1" }, { WALKTHU_INDOOR_ANDROID_BUILD: "true", WALKTHU_INDOOR_SELF_TEST: "1" }])("leaves normal app configuration and route unchanged for %j", env => {
@@ -242,3 +244,5 @@ describe("separate new Worker cloud entry with authored component seam",()=>{
 });
 
  it("separately gates and mounts authored OriginalFlow without acquired camera/provider counters",async()=>{native.flowAvailable=true;render(React.createElement(IndoorCloudSelfTest));fireEvent.click(await screen.findByRole("button",{name:"Run authored OriginalFlow check"}));expect(native.authoredFlowMounts).toBe(1);expect(native.flowMounts).toBe(0);expect(native.mounts).toBe(0);expect(native.permission).not.toHaveBeenCalled();expect(screen.queryByText(/^WALKTHU_ORIGINAL_FLOW_STATUS /)).toBeNull();expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();fireEvent.click(screen.getByRole("button",{name:"Close"}));expect(native.authoredFlowMounts).toBe(0);});
+
+it("opens the distinct generic authored lane only after explicit selection with verified capability",async()=>{native.genericAvailable=true;render(React.createElement(IndoorCloudSelfTest));expect(native.genericMounts).toBe(0);fireEvent.click(await screen.findByRole("button",{name:"Run authored generic Worker check"}));expect(native.genericMounts).toBe(1);expect(native.mounts).toBe(0);expect(native.authoredFlowMounts).toBe(0);expect(native.flowMounts).toBe(0);expect(screen.queryByText(/WALKTHU_ORIGINAL_FLOW_STATUS/)).toBeNull();fireEvent.click(screen.getByRole("button",{name:"Close"}));await screen.findByRole("button",{name:"Run authored generic Worker check"});expect(native.genericMounts).toBe(0);});

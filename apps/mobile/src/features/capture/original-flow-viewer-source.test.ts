@@ -7,7 +7,7 @@ import {createOriginalFlowViewerSource} from "./original-flow-viewer-source";
 import {NativeViewerHostBridge,type NativeViewerRequest} from "./NativeViewerHostBridge";
 import {createNativeViewerProvider,type NativeViewerProviderEvent} from "../../../../web/src/components/viewer/indoor-tracking/native-provider";
 import {originalFlowViewerEvidence} from "../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow";
-import {originalFlowViewerFixture} from "../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture";
+import {genericOriginalFlowViewerFixture,originalFlowViewerFixture} from "../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture";
 import type {NativeCaptureFrame} from "./indoor-capture-controller";
 import type {BasaltConditionalCandidate} from "../../../../../experiments/basalt-frontend-pipeline/rolling/provider";
 import type {OriginalFlowSourceEvidence} from "../../../../../experiments/original-flow-native-runtime/controller.mjs";
@@ -52,4 +52,25 @@ it("quality loss withdraws an actual generic source and clears the real two-fix 
  const accept=(x:number,ordinal:number)=>{const f=fixture(x,ordinal);return source.accept({...f.candidate,artifactSha256:SOFTWARE_ARTIFACT.moduleSha256},{...f.source,genericSoftwareContext:context},f.frame);};
  const fix=(at:number,xPct:number):IndoorTrackingEvent=>({eventId:"physical-fix-"+at,receivedSessionMs:at,clock:{id:"session",epoch:"web",value:at,unit:"ms",semantics:"acquisition",mappedSessionMs:at,mappingErrorMs:0},kind:"confirm-location",physicalFloorId:"authored-floor",page:{documentId:"authored-plan",assetId:"authored-asset",pageIndex:0,xPct,yPct:.5,width:1000,height:500}});
  expect(accept(0,1)).toBe(true);engine.accept(fix(0,.1));now=200;expect(accept(1,2)).toBe(true);engine.accept(fix(100,.2));expect(engine.snapshot(100).registrationProgress).toBe("registered");now=250;expect(accept(1.5,3)).toBe(true);expect(engine.snapshot(150).pageEstimate).not.toBeNull();now=260;source.accept(null,null,null);expect(engine.snapshot(160).pageEstimate).toBeNull();expect(engine.snapshot(160).registrationProgress).toBe("source-unavailable");expect(accept(2,4)).toBe(false);expect(engine.snapshot(160).pageEstimate).toBeNull();
+});
+
+
+it("authored eligible generic wire registers through the real web decoder then withdraws alignment on quality loss",async()=>{
+ const engine=new IndoorTrackingEngine("authored-generic-web-loss",{allowConditionalProviders:true,allowReceiptTimedProviderPoses:true});
+ const url="https://viewer.test/walkthroughs/walk",requests:(NativeViewerRequest|null)[]=[],events:NativeViewerProviderEvent[]=[];
+ let now=100,serial=0,tick=()=>{},listener=(data:unknown,origin:string)=>{void data;void origin;};
+ const win:Record<string,unknown>={dispatchEvent:(e:{data:unknown;origin:string})=>listener(e.data,e.origin)};
+ const inject=(script:string)=>runInNewContext(script,{window:win,MessageEvent:class{constructor(_kind:string,props:unknown){Object.assign(this,props);}}});
+ const bridge=new NativeViewerHostBridge({viewerUrl:url,ownerId:"owner",walkthroughId:"walk",readOnly:false,providerPortAvailable:true,nonce:()=>"authored-navigation-nonce-at-least-thirty-two-characters",inject,onRequest:r=>requests.push(r)});
+ bridge.beginNavigation(url);inject(bridge.loaded(url)!);
+ const web=createNativeViewerProvider({scope:{ownerId:"owner",walkthroughId:"walk"},webSessionId:"authored-web",nowSessionMs:()=>now,canReceive:()=>true,onEvent:event=>{events.push(event);expect(engine.accept(event).accepted).toBe(true);},environment:{origin:"https://viewer.test",pathname:"/walkthroughs/walk",secureContext:true,descriptor:()=>win.__WALKTHU_NATIVE_VIEWER_V1__,visible:()=>true,id:()=>"authored-web-id-"+(++serial),send:text=>bridge.receive(text,url),listen:fn=>{listener=fn;return()=>{};},repeat:fn=>{tick=fn;return()=>{tick=()=>{};};}}});
+ await web.start();
+ const source=createOriginalFlowViewerSource({variant:"generic321a",epoch:"authored-native-source",nowMs:()=>now,onEvent:(event,diagnostic)=>{expect(bridge.publish(requests.at(-1)!,event,diagnostic)).toBe(true);}});
+ const accept=(x:number,ordinal:number)=>{const f=fixture(x,ordinal),g=genericOriginalFlowViewerFixture(x,ordinal);return source.accept(g.diagnostic.raw as unknown as BasaltConditionalCandidate,g.diagnostic.sourceInput as unknown as OriginalFlowSourceEvidence,f.frame);};
+ const fix=(xPct:number):IndoorTrackingEvent=>({eventId:"authored-fix-"+now,receivedSessionMs:now,clock:{id:"session",epoch:"authored-web",value:now,unit:"ms",semantics:"acquisition",mappedSessionMs:now,mappingErrorMs:0},kind:"confirm-location",physicalFloorId:"authored-floor",page:{documentId:"authored-plan",assetId:"authored-asset",pageIndex:0,xPct,yPct:.5,width:1000,height:500}});
+ expect(accept(0,1)).toBe(true);expect(events.at(-1)?.kind).toBe("provider-pose");expect(engine.accept(fix(.1)).accepted).toBe(true);
+ now=200;tick();expect(accept(1,2)).toBe(true);expect(engine.accept(fix(.2)).accepted).toBe(true);expect(engine.snapshot(now).registrationProgress).toBe("registered");
+ now=250;tick();expect(accept(1.5,3)).toBe(true);expect(engine.snapshot(now).pageEstimate).not.toBeNull();
+ now=260;source.accept(null,null,null);expect(events.some(e=>e.kind==="provider-pose"&&e.pose.tracking==="lost")).toBe(true);expect(engine.snapshot(now).pageEstimate).toBeNull();expect(engine.snapshot(now).registrationProgress).toBe("source-unavailable");
+ expect(accept(2,4)).toBe(false);expect(engine.snapshot(now).pageEstimate).toBeNull();web.dispose();bridge.dispose();
 });
