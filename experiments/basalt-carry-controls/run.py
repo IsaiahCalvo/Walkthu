@@ -38,17 +38,26 @@ def main():
  external.mkdir(parents=True,exist_ok=True);root=external/str(uuid.uuid4());root.mkdir()
  result={'format':'basalt-carry-controls-v1','state':'pending','run_id':root.name,'evidence':'actual native Basalt, ideal authored features/IMU only; no walking/device qualification','candidate_budget_s':120,'generation_budget_s':180,'cases':{},'hashes':{}}
  receipt=root/'result.json';save(receipt,result);save(external/'current.json',result)
+ try:return stage(here,repo,external,root,result,receipt)
+ except Exception as error:
+  result['state']='failed';result['failure']=type(error).__name__+': '+str(error)[:600]
+  save(receipt,result);save(external/'current.json',result)
+  print(json.dumps({'run_id':root.name,'state':'failed','failure':result['failure']}));return 1
+
+def stage(here,repo,external,root,result,receipt):
  candidate=CACHE/'authored-build/basalt_authored_estimate';calibration=CACHE/'source/data/tumvi_512_ds_calib.json';config=CACHE/'source/data/tumvi_512_config.json'
  paths={'candidate':candidate,'original_calibration':calibration,'configuration':config}
  frozen={name:sha(path)for name,path in paths.items()}
  if frozen['candidate']!=CANDIDATE_SHA:raise ValueError('Native candidate hash changed')
+ prior=json.loads((repo/'experiments/basalt-runtime/authored/results/replay.json').read_text())['hashes']
+ if frozen['original_calibration']!=prior['calibration']or frozen['configuration']!=prior['configuration']:raise ValueError('Shipped calibration/config pin changed')
  built=json.loads((repo/'experiments/basalt-runtime/authored/results/ready-build-outcome.json').read_text())
  if built['build_exit_code']!=0 or not built['compiled_sources_unchanged']:raise ValueError('Native build receipt failed')
  for name,digest in built['compiled_source_sha256'].items():
   if sha(Path(name))!=digest:raise ValueError('Compiled source identity changed')
  for p in sorted(here.glob('*.py'))+[here/'protocol.md']:frozen[p.name]=sha(p)
  result['hashes']=frozen;result['python']=sys.version;result['numpy']=__import__('numpy').__version__
- original=json.loads(calibration.read_text())['value0'];result['generator_guards']=guards(original)
+ original=json.loads(calibration.read_text())['value0'];result['generator_guards']=guards(original);save(receipt,result);save(external/'current.json',result)
  used=0.;generated=0.;paired={};integrity=True
  for case in CASES:
   directory=root/case;directory.mkdir();record={};result['cases'][case]=record;result['phase']=case;save(receipt,result);save(external/'current.json',result)
