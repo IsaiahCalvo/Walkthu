@@ -63,13 +63,32 @@ These are build orchestration fixtures; they produce no estimator accuracy.
 An actual full source-only preflight under the preserved first profile 9ed4e2c...
 passed in 23.218 s before the additional absolute-hook guard. That result is retained
 with its exact profile/log identity; it is not relabeled as validation of the
-newer profile. The current immutable source profile is
-resume-freeze.json SHA256
-db980a5113e6cf9bad716c5d820a644f816eca48ad2d86c96686f64992c34330,
-with 97 owned-file pins plus the exact original absolute project-hook pin. It
-requires independent full review and parent CPU release before a compiler starts.
+newer profile. Independent source review then found that a CMake build-process start was being
+classified as a compiler start. The corrected receipt records build-process start
+separately and leaves compiler start unknown until a newly completed planned
+Ninja action has a valid ELF object. Original cached objects and unregistered
+bytes cannot provide that evidence. A successful build requires positive new
+compiler evidence; failed partials may retain actual new-action evidence.
 
-No continuation compiler or original native numerical process has run. The root
+The review corrections also preserve prior/aggregate wall and budget status as
+unknown until the complete previous history is validated. Pending or malformed
+history cannot become zero elapsed time. Finite values whose sum overflows are
+rejected. Closed preflight failures stay charged. The final 16 authored tests
+passed in 0.712 s, including an actual-main callback seam and missing/pending/
+nonfinite/overflowing-history regressions. Historical source freezes and test
+receipts remain intact.
+
+The current immutable source profile is resume-freeze.json SHA256
+5d5d029b14f5567956830bbde05cf0aea0805691e8222458e432391362ad1170,
+with 100 owned-file pins plus the exact original absolute project-hook pin.
+Independent header/publication audit matched all 3,452 current identities, the
+27 recorded dependency sets, the exact eleven pending commands and original 85
+publication entries (artifact SHA256
+7510c691a18e6f780a32e151cadde42c76cc2f49f817e428365fef22cae8e46a).
+Final source/binding review and parent CPU release are still required before a
+compiler starts.
+
+No continuation compiler or OpenVINS numerical estimator process has run. The root
 full-app verification retains CPU. If this exact source is cleared and the slot
 released, the next bounded command is:
 
