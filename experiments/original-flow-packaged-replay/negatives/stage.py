@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,ctypes,hashlib,json,math,os,resource,signal,subprocess,sys,time,uuid,threading
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from resources import snapshot,admit,no_new_oom,watch_guard
+from resources import snapshot,admit,no_new_oom,watch_guard,accounted,ANON_LIMIT
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 
@@ -51,11 +51,11 @@ def cleanup(child):
  return {'remaining_owned':children(),'group_absent':absent}
 
 def main():
- started=time.monotonic();sys.dont_write_bytecode=True;os.sched_setaffinity(0,{2})
+ started=time.monotonic();sys.dont_write_bytecode=True;os.sched_setaffinity(0,{3})
  cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','browser']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--assets-manifest');cli.add_argument('--assets-sha256');cli.add_argument('--controls-receipt');cli.add_argument('--controls-sha256');a=cli.parse_args()
  cap={'controls':120,'assets':60,'browser':120}[a.action];deadline=started+cap
  folder=Path('/tmp/walkthu-original-flow-packaged-replay-external')/(a.action+'-'+str(uuid.uuid4()));folder.mkdir(parents=True)
- r={'schema':'walkthu-provided-public-stage/v1','id':folder.name,'status':'pending','action':a.action,'output':str(folder),'cap_s':cap,'plan_sha256':a.plan_sha256,'expectedTransactions':3 if a.action=='browser'else 0,'cases':{k:{'status':'not-executed','expected':n}for k,n in {'empty':1,'frozen':2}.items()},'nativeQualified':False,'numericalParity':'failed','geometricVerification':None,'GTRead':False,'samplingMonitor':'none; no inherited100ms /proc+disk polling','runtimeAuthority':'new provided-public profile only; original4fbd unchanged','concurrentLoad':{'rootVerificationCpus':[1,4],'nativeMetadataCpus':[0],'cheapWrapperCpus':[3],'effectiveCpuQuota':4,'isolatedLatency':False}}
+ r={'schema':'walkthu-provided-public-stage/v1','id':folder.name,'status':'pending','action':a.action,'output':str(folder),'cap_s':cap,'plan_sha256':a.plan_sha256,'expectedTransactions':3 if a.action=='browser'else 0,'cases':{k:{'status':'not-executed','expected':n}for k,n in {'empty':1,'frozen':2}.items()},'nativeQualified':False,'numericalParity':'failed','geometricVerification':None,'GTRead':False,'samplingMonitor':'none; no inherited100ms /proc+disk polling','runtimeAuthority':'new provided-public profile only; original4fbd unchanged','concurrentLoad':{'rootVerificationCpus':[1,4],'guestCpus':[0],'thisStageCpu':3,'otherSharedCpus':'not isolated','effectiveCpuQuota':4,'isolatedLatency':False}}
  def save():(folder/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
  save();plan=None;child=None;manifest=None;baselineMemory=None;watchStop=threading.Event();watchThread=None;watchResult={'samples':0,'maximumAccountedBytes':0,'failure':None,'threadCpu_s':0}
  def remaining(reserve=0):
@@ -99,13 +99,18 @@ def main():
    if controls.get('status')!='passed'or controls.get('expected_controls')!=5 or controls.get('all_controls_passed')is not True or controls.get('plan_sha256')!=a.plan_sha256 or controls.get('postGuard')is not True or controls.get('cleanup')!={'remaining_owned':[],'group_absent':True}:raise ValueError('actual-passed-current-negative-controls-required')
    r['controlsReceipt']={'path':a.controls_receipt,'sha256':a.controls_sha256}
    if manifest.get('planSha256')!=plan['assetSourcePlanSha256'] or manifest['protocol']!='walkthu-provided-public-flow-worker-assets/v1':raise ValueError('public-profile-manifest')
+  baselineMemory=snapshot();r['initialCgroup']=baselineMemory
+  if a.action=='browser':r['resourceAdmission']=admit(baselineMemory)
+  else:
+   no_new_oom(baselineMemory,baselineMemory)
+   if accounted(baselineMemory)+384*1024**2>ANON_LIMIT:raise ValueError('controls-memory-projection')
+   r['resourceAdmission']={'nodeHeapMiB':384,'projectedBytes':384*1024**2,'accountedBytes':accounted(baselineMemory),'limitBytes':ANON_LIMIT,'scope':'shared cgroup; no isolated reservation'}
   verify();r['initialDisk']=disk();r['preGuard']=True
-  if a.action=='browser':
-   baselineMemory=snapshot();r['initialCgroup']=baselineMemory;r['resourceAdmission']=admit(baselineMemory)
+  no_new_oom(baselineMemory,snapshot())
   save()
   node=plan['runtime']['node']['path']
   command=[node,'--max-old-space-size=256',str(HERE/('materialize.cjs'if a.action=='assets'else'browser.cjs'))]
-  if a.action=='controls':command=[node,'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/n)for n in ['pulse.test.cjs','selection.test.cjs']]]
+  if a.action=='controls':command=[node,'--max-old-space-size=384','--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/n)for n in ['pulse.test.cjs','selection.test.cjs']]]
   elif a.action=='assets':command +=[str(folder/'assets'),str(planFile)]
   else:command +=[str(Path(a.assets_manifest).parent),str(folder/'browser'),str(planFile)]
   def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -113,7 +118,7 @@ def main():
   try:
    with(folder/'stdout.txt').open('xb')as out:
     child=subprocess.Popen(command,cwd=HERE,stdout=out,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
-    if a.action=='browser':
+    if a.action in ['controls','browser']:
      def watch():
       cpu=time.thread_time()
       try:

@@ -1,7 +1,7 @@
 {
   "base": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
   "baseSha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8",
-  "generatedSha256": "bcbb2eb31f5b7ee3c9d59e76fff4c7f1833478851d7ef73e7de22bc6e159e361",
+  "generatedSha256": "92ae7b93ba822b1e351074049e40cda7e615f535e8b21462d16da4ce1d31bb34",
   "exactSubstitutions": [
     {
       "before": "from resources import snapshot,admit,no_new_oom,watch_guard",
@@ -54,6 +54,30 @@
     {
       "before": "all19-control-denominators",
       "after": "all5-control-denominators"
+    },
+    {
+      "before": "os.sched_setaffinity(0,{2})",
+      "after": "os.sched_setaffinity(0,{3})"
+    },
+    {
+      "before": "from resources import snapshot,admit,no_new_oom,watch_guard",
+      "after": "from resources import snapshot,admit,no_new_oom,watch_guard,accounted,ANON_LIMIT"
+    },
+    {
+      "before": "if a.action=='controls':command=[node,'--test'",
+      "after": "if a.action=='controls':command=[node,'--max-old-space-size=384','--test'"
+    },
+    {
+      "before": "  verify();r['initialDisk']=disk();r['preGuard']=True\n  if a.action=='browser':\n   baselineMemory=snapshot();r['initialCgroup']=baselineMemory;r['resourceAdmission']=admit(baselineMemory)",
+      "after": "  baselineMemory=snapshot();r['initialCgroup']=baselineMemory\n  if a.action=='browser':r['resourceAdmission']=admit(baselineMemory)\n  else:\n   no_new_oom(baselineMemory,baselineMemory)\n   if accounted(baselineMemory)+384*1024**2>ANON_LIMIT:raise ValueError('controls-memory-projection')\n   r['resourceAdmission']={'nodeHeapMiB':384,'projectedBytes':384*1024**2,'accountedBytes':accounted(baselineMemory),'limitBytes':ANON_LIMIT,'scope':'shared cgroup; no isolated reservation'}\n  verify();r['initialDisk']=disk();r['preGuard']=True\n  no_new_oom(baselineMemory,snapshot())"
+    },
+    {
+      "before": "    if a.action=='browser':\n     def watch():",
+      "after": "    if a.action in ['controls','browser']:\n     def watch():"
+    },
+    {
+      "before": "'rootVerificationCpus':[1,4],'nativeMetadataCpus':[0],'cheapWrapperCpus':[3]",
+      "after": "'rootVerificationCpus':[1,4],'guestCpus':[0],'thisStageCpu':3,'otherSharedCpus':'not isolated'"
     }
   ],
   "algorithmsAndModulesChanged": false

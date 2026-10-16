@@ -1,0 +1,600 @@
+{
+  "schema": "walkthu-provided-public-negative-only/v1",
+  "executionTree": "/tmp/walkthu-original-flow-packaged-replay",
+  "counts": {
+    "empty": 1,
+    "frozen": 2
+  },
+  "expectedTransactions": 3,
+  "expectedControls": 5,
+  "projectedRuntimeMemoryBytes": 2415919104,
+  "memoryAnonShmemKernelLimitBytes": 16106127360,
+  "memoryWatchSeconds": 0.5,
+  "chromeJsHeapMiB": 256,
+  "sharedCgroupOOMBaselineAndFinal": true,
+  "whole_s": 120,
+  "execution_s": 90,
+  "control_s": 120,
+  "materialization_s": 60,
+  "maxFileBytes": 33554432,
+  "maxOutputBytes": 134217728,
+  "diskReserveBytes": 536870912,
+  "initMs": 5000,
+  "processMs": 900,
+  "frameMs": 1000,
+  "watchdogMs": 1001,
+  "uiGateMs": 250,
+  "journalMs": 5000,
+  "sourceCadence": "original provided20Hz; not measuredAndroid cadence",
+  "resolution": [
+    240,
+    240
+  ],
+  "sampling": "native floor-centre nearest; sourceuint16//256",
+  "sourceProfile": "providedDS; noAndroid source/model facts",
+  "maxIterationsConfigValue": 7,
+  "maxActualAttempts": 8,
+  "inputImuHash": "SHA256(JSON.stringify(actual header.imu after parse)) before stringbridge; checked againWorker and acrossprefix",
+  "prefixPairs": 101,
+  "nativeParity": "failed",
+  "geometricVerification": null,
+  "nativeQualified": false,
+  "GTRead": false,
+  "runtime": {
+    "calibration": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+    },
+    "config": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json"
+    },
+    "node": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "python": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "opencv": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so"
+    },
+    "numpy": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so"
+    },
+    "cameraIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv"
+    },
+    "imuIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv"
+    }
+  },
+  "artifacts": {
+    "frontend": {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    "backend": {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    }
+  },
+  "licenses": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+    "bytes": 175615,
+    "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt"
+  },
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs",
+      "bytes": 1647,
+      "sha256": "b07fa0fa5474cc7276b8f5a828a9a8f781d0be073d730e6aca7107b544aae6d4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
+      "bytes": 2049,
+      "sha256": "4f78cdf5168f37a79ab16082f28ea9306081fdb2966a9696aea8e3951dae0917"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+      "bytes": 3427,
+      "sha256": "fbcc3d1f5a01ff15243f411829fdfd49620806e2053050d0b6472b2f10c1e977"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+      "bytes": 2685,
+      "sha256": "a6bd73fb16bbb9845ae18fa69d0a8a33d13a8b94e3c2f0e180c5f51206b2fcd6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+      "bytes": 2266,
+      "sha256": "d6cc47e897df138b8de0a831f2bcf4f5d03958703358959413af21b3f8a80b57"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+      "bytes": 3595,
+      "sha256": "b0a7275106dd51d5f81b8ba69a5e85e7cdb2075787ab2066cf155e6f5c74a9fe"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py",
+      "bytes": 4709,
+      "sha256": "2176ed90c519d2c84e6ef6aef0d4140cec352ffaa382926e93ddb1b1366dd43f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/materialize.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/materialize.cjs",
+      "bytes": 5556,
+      "sha256": "f9e1cb400cbc4ed4f27129f1613bd67cdc9cc5ed1b6c57970b339afe90d4933a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
+      "bytes": 10806,
+      "sha256": "15e49f35684f070f4a130d7b83bd26731785e84320564546ffaedc4d25e25075"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer.py",
+      "bytes": 4040,
+      "sha256": "bc08965dc21db0521d22a15e8f5b9ea6a60c05eae1e04945a5132a9a6728992d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.mjs",
+      "bytes": 1100,
+      "sha256": "62a6beda523e7e79148b446b90eaccd0938b17f8d92342d4c70299a4a92ed459"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-entry.mjs",
+      "bytes": 140,
+      "sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/entry.mjs",
+      "bytes": 536,
+      "sha256": "ac36c4b318c82f47d171d167d89c140c2e6f5711d6b90304ec8593a445ae548d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.mjs",
+      "bytes": 5345,
+      "sha256": "858eb19b0761c3fdd0531411a60e4bf0cfc54fed7f226d2a680159636ed4d975"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/pipeline.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/pipeline.mjs",
+      "bytes": 8416,
+      "sha256": "cd6f310a8bd2bc130ac5d198d7daf8fd46048f89ee2615b68158008526391a85"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/contract.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/contract.mjs",
+      "bytes": 2296,
+      "sha256": "efec15a272c85464e14ebdc542e68d6b7606c11fae7ebc497a7659becdcf00e1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge-factory.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge-factory.mjs",
+      "bytes": 5223,
+      "sha256": "733c7b89671d228cab0de97d3f860fc62b00b1113f97fe0f5fc551e8040ea4e5"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-host.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-host.mjs",
+      "bytes": 4917,
+      "sha256": "288409c3c41b2a936ff0fceaf7d50ba0d373450a05ab49b306c661c465619f76"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/telemetry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/telemetry.mjs",
+      "bytes": 899,
+      "sha256": "c0b8b53fafff7bd44dbefca674ad49a9cbc4de754e547e8326e14eb67d1e8a96"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.mjs",
+      "bytes": 6016,
+      "sha256": "b9946460d05d175156cd0e4eb5c1161d2a65dd5bd512986388f204ce83f2fda4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md",
+      "bytes": 5959,
+      "sha256": "0545adbb0388bcab315958fa6b62930041805555872e1174bc80979f27f6540b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/bridge-client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/bridge-client.mjs",
+      "bytes": 4353,
+      "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/data.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs",
+      "bytes": 2550,
+      "sha256": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "bytes": 3102,
+      "sha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs",
+      "bytes": 4358,
+      "sha256": "41f7911d2b26a26c61731c6e8a82db015c223388cf000ec43bd0d50605ad28f1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/public-worker-vio/retirement.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-native-runtime/retirement.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-native-runtime/retirement.mjs",
+      "bytes": 1284,
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/frontend.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/frontend.mjs",
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/producer.py",
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/public-observer-check/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/public-observer-check/producer.py",
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/tracker.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/feature-observations.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/run.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/run.py",
+      "bytes": 17545,
+      "sha256": "479973f3f4c5a51ddecf024ea1fda2ee0dde7fd02a381c8099053464afcf0725"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/esbuild/lib/main.js",
+      "bytes": 97214,
+      "sha256": "8331fe1d8b3a07381f33cc425fcfaa94776e263113653f80ec3ba433e9657e73",
+      "realpath": "/workspace/Walkthu/node_modules/esbuild/lib/main.js"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/@esbuild/linux-x64/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c",
+      "realpath": "/workspace/Walkthu/node_modules/@esbuild/linux-x64/bin/esbuild"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/package.json",
+      "bytes": 2016,
+      "sha256": "f5c873af32da3a56849a77a73eb4e6acf9629d58564ba420077feea88800225c",
+      "realpath": "/workspace/Survey/node_modules/playwright/package.json"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/package.json",
+      "bytes": 1778,
+      "sha256": "d4b8727c495ff2632084e922ee1c7f19a608ed23d86e8f3b0ba0ff317eea58ec",
+      "realpath": "/workspace/Survey/node_modules/playwright-core/package.json"
+    },
+    {
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "bytes": 185257184,
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer-owner.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer-owner.cjs",
+      "bytes": 1088,
+      "sha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/producer-fix/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/producer-fix/receipt.json",
+      "bytes": 944,
+      "sha256": "13f337af338fa7b93841cfc0639daa51411604495b68c48aa2c0e81f2cfd383d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
+      "bytes": 39733,
+      "sha256": "0c45a3fd1b7f6a4f6e92192bcdac6242ebba60967088101129cd2f626c1865eb"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prefix-source-diagnosis.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prefix-source-diagnosis.md",
+      "bytes": 3513,
+      "sha256": "8ac2d637340829641c10ffdb32823cabb53b22f75c8b270607dd8b15d8e6aa13"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-delta.patch",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-delta.patch",
+      "bytes": 16900,
+      "sha256": "722fe948aea7dca9abef2abf5d5871b2b415d9678596812435ff648d951f1286"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/protocol.md",
+      "bytes": 3561,
+      "sha256": "f7f8d81aa593bad5c074d9a2b201b87910450e86f437956c65d3e051740ba37d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prepare.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prepare.py",
+      "bytes": 2939,
+      "sha256": "948d6020e37bd9da851982f78f09d520f8ddb20e7b4f314df0d182353355ebe4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/selection.test.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/selection.test.cjs",
+      "bytes": 948,
+      "sha256": "b829b0dfef9aa5ea393ab229874a8240718355e61e3d7398488159fbf105bb22"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/policy.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/policy.cjs",
+      "bytes": 568,
+      "sha256": "433462ab888fca80985c6ee66070711d9a97b09b8f7ae9ef88c513f07eb772ed"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage-delta.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage-delta.json",
+      "bytes": 2969,
+      "sha256": "b5fe54b5ddd6322cf64e931cf1192f11ab6bab2f12e752f15d9dbe39d386af09"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage.py",
+      "bytes": 10354,
+      "sha256": "bcbb2eb31f5b7ee3c9d59e76fff4c7f1833478851d7ef73e7de22bc6e159e361"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/generate.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/generate.py",
+      "bytes": 3139,
+      "sha256": "f0513aa5ae3fa5401a208a1c3e361ecb89667dedb44d0d5b15f351f5d6bf764d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser.cjs",
+      "bytes": 10441,
+      "sha256": "7197599b592e5c0283ebf89e7d11ecf3a7ba62d694faa02184641840b661588a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/pulse.test.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/pulse.test.cjs",
+      "bytes": 2271,
+      "sha256": "ced8a6974d023193f1a883b0a7126a6ffe41187cf1e745dd44e8cd80cecb756e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-pulse.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-pulse.cjs",
+      "bytes": 2278,
+      "sha256": "f2559f1351132ca609ca688a6db2cb643f76aa69f02b54a96f2a2bd25bd6ef77"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-300dd9e5-7a9c-4197-b1c8-a107bbc3c19f/assets/manifest.json",
+      "bytes": 7693,
+      "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+    }
+  ],
+  "sourceImages": [
+    "9c57c2b85643c2bc0291fdb4fc1aa6cc0018acaa5945e51c56b108fb2bb7e550",
+    "a70a524fccd49a65be59e626368e41dd0a4e3cbe431cea8a1726bcb3c321f56b"
+  ],
+  "runtimeFingerprintLimit": "selected executables/native modules/current WASM bodies; not full OS or historical build attestation",
+  "original4fbdUnchanged": true,
+  "sourcePreparedBeforePublicRows": true,
+  "selection": "provided-public-fixed-negatives/v1",
+  "parentCandidatePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
+    "bytes": 39733,
+    "sha256": "0c45a3fd1b7f6a4f6e92192bcdac6242ebba60967088101129cd2f626c1865eb"
+  },
+  "assetsManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-300dd9e5-7a9c-4197-b1c8-a107bbc3c19f/assets/manifest.json",
+    "bytes": 7693,
+    "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+  },
+  "assetSourcePlanSha256": "0c45a3fd1b7f6a4f6e92192bcdac6242ebba60967088101129cd2f626c1865eb",
+  "reusedAlgorithmBundle": true,
+  "priorSourceRepairControls": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/producer-fix/receipt.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/producer-fix/receipt.json",
+    "bytes": 944,
+    "sha256": "13f337af338fa7b93841cfc0639daa51411604495b68c48aa2c0e81f2cfd383d"
+  },
+  "prefixComparison": "not applicable; no nominal/prefix replay",
+  "historicalPrefixPostComparison": "101/101 exact; original in-stage comparison not executed",
+  "concurrentLoad": "must record actual admitted load; no quiet-host or phone claim",
+  "controlsUnrun": true,
+  "browserUnrun": true,
+  "runtimeAdmission": "parent resource handoff plus same .5s15GiB shared guard/OOM counters; exact passed current5-control receipt; strict inherited source/module/asset/disk guards",
+  "requiredNegativeOutcome": {
+    "empty": {
+      "expectedSourceRejections": 1,
+      "expectedCandidates": 0,
+      "expectedFinitePoseOutputs": 0
+    },
+    "frozen": {
+      "expectedSourceRejections": 1,
+      "expectedCandidates": 0,
+      "expectedFinitePoseOutputs": 1
+    }
+  },
+  "pagePulse": "start/real realm/timeOrigin, every observed gap contributes to retained max/stats, compact phase transitions <=128; no clock reset/gap exclusion; endpoints not causal attribution"
+}

@@ -488,14 +488,14 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/protocol.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/protocol.md",
-      "bytes": 3561,
-      "sha256": "f7f8d81aa593bad5c074d9a2b201b87910450e86f437956c65d3e051740ba37d"
+      "bytes": 4020,
+      "sha256": "48dccdfbd075fcf527be8de60d376aeacbed5dc22f65e2adb926728834775413"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prepare.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/prepare.py",
-      "bytes": 2939,
-      "sha256": "948d6020e37bd9da851982f78f09d520f8ddb20e7b4f314df0d182353355ebe4"
+      "bytes": 3054,
+      "sha256": "c0e6de46cbbe4b41d43a62a585fb64d5d567592d2a6b2cbdeef8734a8867fa36"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/selection.test.cjs",
@@ -512,20 +512,20 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage-delta.json",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage-delta.json",
-      "bytes": 2969,
-      "sha256": "b5fe54b5ddd6322cf64e931cf1192f11ab6bab2f12e752f15d9dbe39d386af09"
+      "bytes": 4631,
+      "sha256": "4060007a7bde4ad574f75e5a80e7f1dbb04dde7841913428f249cb55a54de6ff"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/stage.py",
-      "bytes": 10354,
-      "sha256": "bcbb2eb31f5b7ee3c9d59e76fff4c7f1833478851d7ef73e7de22bc6e159e361"
+      "bytes": 10819,
+      "sha256": "92ae7b93ba822b1e351074049e40cda7e615f535e8b21462d16da4ce1d31bb34"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/generate.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/generate.py",
-      "bytes": 3139,
-      "sha256": "f0513aa5ae3fa5401a208a1c3e361ecb89667dedb44d0d5b15f351f5d6bf764d"
+      "bytes": 4575,
+      "sha256": "3ced2849621996c0e290b84a339b1469dc16ea2c4384495a6835bc5e1ea8cfee"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser.cjs",
@@ -536,8 +536,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/pulse.test.cjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/pulse.test.cjs",
-      "bytes": 2271,
-      "sha256": "ced8a6974d023193f1a883b0a7126a6ffe41187cf1e745dd44e8cd80cecb756e"
+      "bytes": 2297,
+      "sha256": "fd82db090c479b85b9462c012a5681c16ad63d2bdd995ffc7e666a6d69d835ad"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-pulse.cjs",
@@ -559,6 +559,10 @@
   "original4fbdUnchanged": true,
   "sourcePreparedBeforePublicRows": true,
   "selection": "provided-public-fixed-negatives/v1",
+  "executionCpu": 3,
+  "controlNodeHeapMiB": 384,
+  "controlMemoryProjectionBytes": 402653184,
+  "controlSharedMemoryWatch": true,
   "parentCandidatePlan": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/results/public-first/candidate-plan.json",
