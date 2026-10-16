@@ -164,6 +164,7 @@ describe("native frame normalization without added authority", () => {
   for (const key of ["sessionEpoch","cameraBindingEpoch","frameId","frameEpoch","opticalFrameId","opticalEpoch","sensorRegistrationEpoch","gyroscopeRegistrationId"] as const) {
     it(`does not reuse a frame across a changed ${key}`, () => {
       const c = current(); c[key] = "other";
+      if (key === "sessionEpoch") c.sourceClock.epoch = "other";
       const out = qualifyAndroidCaptureFrame(fixture(), c); expect(out.status).toBe("unknown"); expect(out.binding).toBeNull();
     });
   }
