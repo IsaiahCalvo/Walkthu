@@ -1,0 +1,35 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 2.469s
+
+OK
+✔ roundtrip preserves source fields exactly and decodes owned gray8 (26.657766ms)
+✔ receipt is transport only, completion and backend unknown are separate (875.497454ms)
+✔ only explicit callback subset becomes conditional consumed ordinals (24.790125ms)
+✔ realistic 512x384 frame fits frozen transport bound (71.868576ms)
+✔ oversize, malformed padding, sparse IMU and forged calibration fail (143.938396ms)
+✔ native throw delivery unknown poisons sender epoch (15.54018ms)
+✔ timeout and clock reset retire rather than retry (4.070256ms)
+✔ wrong epoch/replayed ACK retires sender (5.681603ms)
+✔ backend failure and close during work never emit completion (50.496871ms)
+✔ changed frame/source context retires receiver (5.62068ms)
+✔ invented consumed ordinal is rejected and receiver retired (1.875348ms)
+✔ unchanged repeated pixels are transported without a freshness claim (14.57965ms)
+✔ retirement detaches handlers before terminate and footer is forwarded-stream only (136.352558ms)
+✔ already queued callback after retirement cannot forward a stale result or trace (677.113959ms)
+✔ pending frontend cancellation cannot turn receipt into completion or consumption (96.983121ms)
+✔ actual late process reply cannot win against a delayed900ms timer (1039.62891ms)
+✔ owned metadata snapshot and count (14.503422ms)
+✔ pixel/pose/coordinate extras and nonfinite/fractional IDs rejected (1.440872ms)
+✔ all512 slots retained and513th fails (76.507062ms)
+✔ late asynchronous trace rejection blocks final success (9.661754ms)
+✔ flush waits every owned write before success (775.004569ms)
+✔ post-footer submission is remembered even when caller ignores rejection (7.139693ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5396.92792

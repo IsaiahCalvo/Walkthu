@@ -1,0 +1,25 @@
+{
+  "uuid": "59f39680-b84e-4053-9eb3-5a767735cbcb",
+  "action": "controls",
+  "status": "pending",
+  "whole_cap_s": 10,
+  "cleanup_reserved_s": 4,
+  "exit_code": null,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": false,
+  "expected_controls": {
+    "reaping": 3,
+    "trace": 6,
+    "worker_lifecycle": 4,
+    "bridge": 12
+  },
+  "expected_cases": null,
+  "freeze_sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 219460,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 219461
+}

@@ -1,0 +1,9 @@
+# Actual worker controls: assertions pass, whole-stage budget fails
+
+Exact source6f2118b/productd614eaf, freeze5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414. Actual stdout retains3 Python tests passing in2.469s and22 Node tests passing in5396.92792ms:25 assertions,0fail/skip/cancel. This is not a passing10s whole control stage.
+
+The outer controller timed out (124), terminated its inner supervisor(-15) and returnedfailed. Complete-inner-process elapsed11.779294084s; outer finalguards/hashes11.802835234s, post-publication11.805164559s. The10s inclusive cap was exceeded and is explicitlyfailed. The inner pending receipt was interrupted before its final status/guards; it remains pending unchanged. Its raw stdout is0B. The actual controls-wrapper child219461 was later adopted/reaped with waitstatus0, consistent with complete passing test stdout, but cannot replace the missing inner terminal receipt.
+
+Both subreapers were configured. Outer cleanup found0active owned processes, reaped its adopted child, left no children; both scoped groups219460/219461 were absent and independent subsequent/proc observation found no entries. All outer source guards passed. No browser/WASM candidate was launched: all3 nominal/1empty/2frozen planned frames are NOT EXECUTED, total6. Native qualified positions0. No input/deadline/clock/algorithm/lab/phone changes or retry occurred.
+
+Parent authorized a separate20s CONTROL-ORCHESTRATION cap, justified by this actual11.805s attempt cost. The original10s failure/source are retained; browser60s, sender1000ms, watchdog1001ms, RPC900ms and initialization5000ms remain unchanged. That amendment is prepared separately and will not execute until the parent CPU handoff after Metro. Earlier failures retain their own historical durations; no reset or retroactive pass.

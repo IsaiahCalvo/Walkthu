@@ -1,0 +1,49 @@
+{
+  "uuid": "59f39680-b84e-4053-9eb3-5a767735cbcb",
+  "action": "controls",
+  "status": "failed",
+  "whole_cap_s": 10,
+  "source_freeze_sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+  "inner_run": "/workspace/scratch/go-webview-vio-bridge-external/runs/59f39680-b84e-4053-9eb3-5a767735cbcb",
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 219457,
+    "historical_pid1_zombies_claimed": false
+  },
+  "supervisor_pid": 219460,
+  "exit_code": 124,
+  "timed_out": true,
+  "cleanup": {
+    "observed_owned_processes": 11,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [
+      {
+        "pid": 219461,
+        "wait_status": 0
+      }
+    ],
+    "signalled": [
+      {
+        "pid": 219461,
+        "signal": 15
+      }
+    ],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "supervisor_actual_exit_code": -15,
+  "complete_inner_process_wall_s": 11.779294084000867,
+  "owned_supervisor_group_absent": true,
+  "final_guards": "passed",
+  "supervisor_stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "wall_s": 11.802835233989754,
+  "measurement_scope": "includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail",
+  "inclusive_deadline_exceeded": true,
+  "post_publication_s": 11.805164558987599
+}

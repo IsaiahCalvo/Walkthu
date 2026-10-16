@@ -1,0 +1,9 @@
+{
+  "scope": "only this new control attempt groups; no global or historical-zombie claim",
+  "groups": [
+    219460,
+    219461
+  ],
+  "observed": [],
+  "live": 0
+}

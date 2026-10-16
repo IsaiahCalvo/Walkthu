@@ -1,0 +1,19 @@
+{
+  "status": "not-executed-control-stage-failed",
+  "expected_frames": 6,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected_frames": 3
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected_frames": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected_frames": 2
+    }
+  },
+  "native_qualified_positions": 0
+}
