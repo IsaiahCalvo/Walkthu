@@ -49,3 +49,6 @@ export { deriveDeclaredCamera2CalibrationPrior } from "./indoor/android-camera-c
 export type {
   DeclaredCamera2Calibration, DeclaredBasaltCamera, DeclaredCamera2CalibrationPrior,
 } from "./indoor/android-camera-calibration-prior";
+
+export { IndoorTranslationDirection } from "./indoor/translation-direction";
+export type { TranslationDirection, TranslationDirectionOptions } from "./indoor/translation-direction";
