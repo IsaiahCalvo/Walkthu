@@ -1,0 +1,47 @@
+{
+  "status": "eight-source-controls-and-one-current-artifact-capture-complete-independent-actual-audit-pending",
+  "source_method_freeze_sha256": "9af323677531efcb06f0eb59af89790dcaf2c8d8a61bedc36bfa1808f39a3ec2",
+  "source_method_independent_audit_sha256": "6b248583c54a20467e8c96dba3539fbab3b5d323e5601ad171d4e0a79c5efaaa",
+  "capture_id": "5663a23b417e4529a1ea10e220cf1543",
+  "metadata_capture_exit_code": 0,
+  "inclusive_capture_wall_s": 3.817366215007496,
+  "metadata_cap_s": 120,
+  "postbuild_source_controls": {
+    "exit_code": 0,
+    "passed": 8,
+    "failed": 0,
+    "reported_test_wall_s": 0.006,
+    "observed_shell_wall_s_including_git": 0.413458071,
+    "cap_s": 20,
+    "command": "timeout --kill-after=2s 18s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_postbuild_admission.py'"
+  },
+  "artifact_manifest_sha256": "cd5642f33b9d4958e70a91aa8cded1d9881dac3078a4956a1dbbdfbcd7ffbc68",
+  "linked_ELF_count": 4,
+  "full_current_dependency_paths": 953,
+  "authority": "post-compilation-pinned-artifacts-and-current-runtime-only",
+  "historically_fully_preattested_build": false,
+  "failed_build_history": {
+    "original_measured_child_wall_s": 176.67261951600085,
+    "continuation_inclusive_wall_s": 137.0446321519994,
+    "charged_historical_wall_s": 313.71725166800024,
+    "charged_scope": "original measured child sum plus separate continuation inclusive wall; original unmeasured metadata not subtracted",
+    "both_build_statuses_remain_failed": true
+  },
+  "system_TBB_is_genuinely_postcompilation_supplement": true,
+  "preserved_scalarFAST_cache_pre_pin_lookup_corrected_only_in_new_authority": true,
+  "all_current_artifact_bytes_and_loaded_graph_match_saved_observation": true,
+  "actual_independent_artifact_audit_still_required": true,
+  "new_explicit_parent_seal_and_runtime_release_still_required": true,
+  "postbuild_runtime_seal_exists": false,
+  "runtime_claims_exist": {
+    "native-admitted-runtime.claim": false,
+    "native-runtime.claim": false
+  },
+  "live_owned_workers": 0,
+  "compiled_or_relinked": false,
+  "public_sensor_rows_or_images_read": false,
+  "authored_target_mains_executed": false,
+  "native_runtime_child_wall_s_spent": 0,
+  "native_qualified_positions": 0,
+  "prior_preparation_pending_states_are_historical_and_resolved_here": true
+}

@@ -1,0 +1,14 @@
+{
+  "status": "post-metadata-capture-independent-process-inspection",
+  "observed_unix_s": 1792148905.586084,
+  "scope": "external-lane and postbuild CLI command lines; inspection excluded; no blanket kernel-group-absence claim",
+  "processes": [],
+  "live_owned_workers": 0,
+  "controller_exited": true,
+  "helper_reported_active_group_after_cleanup": false,
+  "postbuild_runtime_seal_exists": false,
+  "runtime_claims_exist": {
+    "native-admitted-runtime.claim": false,
+    "native-runtime.claim": false
+  }
+}
