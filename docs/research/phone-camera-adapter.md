@@ -127,8 +127,10 @@ Final source SHA-256:
 | `packages/shared/src/indoor/phone-lab.ts` | `550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2` |
 | `packages/shared/src/indoor/phone-lab.test.ts` | `766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874` |
 
-The next executable integration is to export this additive type
-and adapter from the shared package, consume `cameraCandidate` in local recording
-replay/audit, and preserve its unknown geometry in any estimator eligibility
-report. Actual calibrated causal geometry remains a separate estimator lane;
+Parent integration now exports the additive camera types from the shared package
+and consumes `cameraCandidate` in the aggregate-only local audit CLI. Its actual
+native-status-builder smoke test accepted 4/4 synthetic events, retaining three
+camera statuses and zero pose/native acquisition mappings; see
+[the publication and integration evidence](phone-camera-release.md). Unknown
+geometry remains explicit in estimator eligibility. Actual calibrated causal geometry remains a separate estimator lane;
 these summaries contain no correspondences or calibration with which to solve it.

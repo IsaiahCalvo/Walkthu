@@ -1,0 +1,36 @@
+{
+  "evidence": "synthetic recording, boundary mechanics only; no physical position/heading evaluation",
+  "input_sha256": "029094302aa3332b143b7a0c5a58f5c3f49e4ea41603be4ef71a53ad2e8862e7",
+  "adapter_sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+  "source_sha256": {
+    "phone-lab": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "phone-lab-camera": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923"
+  },
+  "raw_event_count": 3,
+  "accepted": 3,
+  "rejected": 0,
+  "reasons": {
+    "phone-camera-pixel-evidence-only-acquisition-unknown": 3
+  },
+  "channels": {},
+  "activity_statuses": {
+    "not-applicable": 3
+  },
+  "tracking_event_kinds": {
+    "signal-status": 3
+  },
+  "mapped_native_observations": 0,
+  "camera_candidates": {
+    "total": 3,
+    "status_observations": 0,
+    "pixel_summaries": 3,
+    "states": {
+      "seeded": 3
+    },
+    "mapped_acquisition_clocks": 0,
+    "known_unobserved_read_attempts": null,
+    "known_unobserved_read_attempts_exact": "27021597764222970",
+    "known_unobserved_read_attempts_overflow": true
+  },
+  "source_qualification": "conditional API hypothesis; native binary/frame qualification unknown"
+}

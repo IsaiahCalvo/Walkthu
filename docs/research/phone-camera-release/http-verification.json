@@ -1,0 +1,75 @@
+{
+  "deploymentId": "dpl_GiiXMTYBwTcvNkKtp8RcFZhnknbU",
+  "projectId": "prj_DCBe23PEJ715PUmqNo5AOFhEcMGk",
+  "target": "production",
+  "state": "READY",
+  "scope": "dedicated phone lab only",
+  "version": "0.4.0",
+  "updateId": "3f1b22ba-3f0b-402c-8282-ff31fd51f003",
+  "runtime": "exposdk:57.0.0",
+  "experience": "exps://walkthu-phone-lab.vercel.app/manifest.json",
+  "manifestProtocol0": true,
+  "manifestNoStore": true,
+  "scopeAndRuntimeUnchanged": true,
+  "qrByteIdentical": true,
+  "previousCompatibleBundleRetained": true,
+  "nativePhysicalExecutionQualified": false,
+  "checks": [
+    {
+      "asset": "after-bundle.js",
+      "bytes": 1039694,
+      "sha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+      "http200": true
+    },
+    {
+      "asset": "after-qr.png",
+      "bytes": 3373,
+      "sha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+      "http200": true
+    },
+    {
+      "asset": "after-index.html",
+      "bytes": 1461,
+      "sha256": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+      "http200": true
+    },
+    {
+      "asset": "retained-old-bundle.js",
+      "bytes": 976518,
+      "sha256": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+      "http200": true
+    }
+  ],
+  "preparedFileList": [
+    {
+      "file": "bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "sha": "74676a8913646d2bc186dbe0df3994101332e7f4",
+      "size": 1039694
+    },
+    {
+      "file": "bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "sha": "2f7d10977a13056f5fcc4fff2ddfb970601edb24",
+      "size": 976518
+    },
+    {
+      "file": "index.html",
+      "sha": "7828adb6cea4f253275ebf8c000276fd6e73f32c",
+      "size": 1461
+    },
+    {
+      "file": "manifest.json",
+      "sha": "21d187f3f456aa0dfca41b50498b3491c4eec074",
+      "size": 675
+    },
+    {
+      "file": "phone-qr.png",
+      "sha": "ad6989b603cfeffbeea317b869961f582f941689",
+      "size": 3373
+    },
+    {
+      "file": "vercel.json",
+      "sha": "4d267d238b5faf0c5730f3e16ae8a81c561e96a9",
+      "size": 773
+    }
+  ]
+}

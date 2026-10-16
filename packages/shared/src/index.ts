@@ -19,4 +19,5 @@ export * from "./indoor/engine";
 
 export * from "./indoor/activity";
 export * from "./indoor/phone-lab";
+export * from "./indoor/phone-lab-camera";
 export * from "./indoor/journal";

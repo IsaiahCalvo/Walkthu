@@ -1,0 +1,52 @@
+{
+  "evidence": "synthetic recording, boundary mechanics only; no physical position/heading evaluation",
+  "input_sha256": "2d5ced00fe13ee85ab9aea25dcbf71c594728118a2486e429007cb499eb328b5",
+  "adapter_sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+  "source_sha256": {
+    "phone-lab": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "phone-lab-camera": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923"
+  },
+  "raw_event_count": 4,
+  "accepted": 4,
+  "rejected": 0,
+  "reasons": {
+    "phone-camera-default-off": 1,
+    "conditional-source-candidates": 1,
+    "phone-camera-camera-denied": 1,
+    "phone-camera-camera-texture-unavailable": 1
+  },
+  "channels": {
+    "acceleration": {
+      "count": 1,
+      "source_clock_semantics": {
+        "acquisition": 1
+      },
+      "units": {
+        "m/s2": 1
+      }
+    }
+  },
+  "activity_statuses": {
+    "not-applicable": 3,
+    "cadence-unqualified": 1
+  },
+  "tracking_event_kinds": {
+    "signal-status": 4
+  },
+  "mapped_native_observations": 0,
+  "camera_candidates": {
+    "total": 3,
+    "status_observations": 3,
+    "pixel_summaries": 0,
+    "states": {
+      "off": 1,
+      "denied": 1,
+      "failed": 1
+    },
+    "mapped_acquisition_clocks": 0,
+    "known_unobserved_read_attempts": 0,
+    "known_unobserved_read_attempts_exact": "0",
+    "known_unobserved_read_attempts_overflow": false
+  },
+  "source_qualification": "conditional API hypothesis; native binary/frame qualification unknown"
+}

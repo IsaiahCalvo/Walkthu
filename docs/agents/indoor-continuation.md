@@ -212,29 +212,39 @@ changes local origins. Frozen RGB falsely tracks on 594/613 desk queries with
 eligible past ground-truth origin exists. Later segment-by-segment oracle
 anchors are diagnostic only. Do not promote v1 into a live provider.
 
-Additional isolated lanes are active at this checkpoint: conservative RGB-D v2
-with stable-origin/loss handling and untouched xyz test; RGB-only essential/
-triangulation/PnP with severe observed drift and false translation during raster
-rotation controls; a speed/reversal magnetic candidate with aliases; and optional
-stock-Go camera capture. Inspect current agents/branch before changing their files.
-Read their final reports/commits rather than treating an in-flight result as final.
+## Executed camera and estimator checkpoint (2026-10-16)
 
-The optional native capture implementation is already reviewable in
-`experiments/iphone-motion-check/camera-observations` and
-[its implementation report](../research/expo-camera-implementation.md). It is
-default off, lazily loads bundled Camera/GL only on an explicit action, records
-1 Hz quality/provenance summaries without images/tracks, and releases capture
-on background/Stop/unmount. Its 19 existing + 12 new tests, SDK range checks and
-plain-JS iPhone export pass; physical Go execution is unknown. Camera acquisition
-time, frame ID, raw dimensions, intrinsics/extrinsics and physical rotation stay
-null. It has not been published at this checkpoint; preserve the stable phone
-site/QR and use STATIC-PHONE.md for any reviewed compatible publication.
+- [Phone v0.4 is published](../research/phone-camera-release.md) on the same lab
+  URL and byte-identical QR. Compatible runtime/scope remain unchanged; the old
+  bundle remains available. Default-off Camera/GL records bounded quality/status
+  summaries, no images or tracks. All 19 recorder + 18 camera tests pass. Actual
+  physical Go execution and acquisition/calibration remain unqualified.
+- The [shared camera decoder](../research/phone-camera-adapter.md) preserves native
+  quality/status, clock/frame unknowns and emits signal status only. Its export
+  and local aggregate audit CLI are integrated. 228 shared tests, all three
+  workspace typechecks and shared build pass at this checkpoint.
+- [RGB-D v2](../research/rgbd-odometry-v2-results.md) rejects frozen pixels and
+  preserves one origin until loss. Untouched xyz: 797/798 tracked, one frame for
+  26.536 s, 794 independently scored, RMSE 0.127781 m; frozen controls zero
+  tracked. Desk loses tracking after 5.936 s; all planar absolute estimates are
+  unscorable at the fixed origin. No phone/gravity/floor/long-walk qualification.
+- [RGB-only odometry](../research/monocular-odometry-results.md) is implemented
+  but **fails qualification**: severe drift and false translation in authored
+  rotation-only raster controls. Units stay arbitrary; no metric live provider.
+- [Speed/reversal magnetic matching](../research/magnetic-speed-reversal-results.md)
+  executes on both existing public logs; all candidate correctness remains unknown
+  under sparse independent truth. Radio+magnetic aliases survive. No auto-fix.
+- Active disjoint agents are advancing a licensed established Basalt source build
+  with actual upstream inertial tests, a predeclared dense-reference magnetic
+  eligibility/replay, and bounded PostgreSQL phase diagnostics. Inspect agents
+  and worktrees before edits. Source builds and short replays are implementation
+  progress, not reliable arbitrary-carry phone positioning.
 
 Finish/audit those lanes, retain negative controls, then qualify a defensible
 visual frame/gravity/scale adapter. Arbitrary monocular units must never be put
 in `xM`; page adjacency supplies no metric transform. Lack of WebXR is not proof
-that free camera capture is unavailable, and missing implementation is not a
-genuine blocker. The reliable cross-device Goal remains unfinished.
+that free camera capture is unavailable. Missing implementation remains work to
+advance. The reliable cross-device Goal remains unfinished.
 
 ## Current implementation and remaining critical dependency
 
@@ -279,8 +289,8 @@ when there is no defensible metric source. No new owner walk is requested.
    references, preserving rights conflicts and source hashes.
 3. Extend actual runtime capture through additional capability-gated providers
    when accessible: native IMU/pressure/magnetics, optional radio/ranging and
-   VIO/depth. The shared phone boundary exists; the stable phone lab is still
-   the original recorder, not silently replaced by a positioning app. Stock
+   VIO/depth. The shared phone boundary exists; the stable phone lab now has a default-off camera observation check alongside
+   the original recorder; neither is silently represented as a positioning app. Stock
    roughly 20Hz capture does not qualify the fixed 50Hz HARTH activity rule.
 4. Keep improving the actual viewer independently: explicitly map physical-floor
    bindings without equating them to storage FloorRecords, consider separately

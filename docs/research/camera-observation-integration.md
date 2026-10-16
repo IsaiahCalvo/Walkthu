@@ -13,7 +13,9 @@ opens another camera or prompts during ordinary page viewing. Pause, readonly,
 inactive viewer and unmount release observation capture. The expanded location
 card and position picker now sit above the floating tool dock; contextual text
 replaces a repeated generic camera paragraph. No lab, stable QR, deployment,
-backend, schema, access/capacity or production behavior was published here.
+backend, schema, access/capacity or production behavior was published in this
+browser checkpoint. A later [compatible optional phone update](phone-camera-release.md)
+is now live through the same lab URL and QR; it does not deploy the parent viewer.
 
 ## Implementation and provenance
 

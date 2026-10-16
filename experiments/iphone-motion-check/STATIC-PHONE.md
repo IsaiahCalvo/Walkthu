@@ -6,7 +6,7 @@ Run `npm run phone:prepare-static` from this isolated experiment to export plain
 
 Stable experience URL: `exps://walkthu-phone-lab.vercel.app/manifest.json`. The website is `https://walkthu-phone-lab.vercel.app`. Verify the assigned domain after deployment. The preparation script accepts a different verified HTTPS origin when necessary.
 
-Current hosting status: READY, deployment `dpl_2Xm3vSS3n23qCRcvGfW9McMXShyj`; stable alias confirmed. Public manifest, bundle, landing page and QR checks passed. See VALIDATION.md for hashes and precise limits. Physical iPhone opening is still to be tested.
+Current hosting status: v0.4.0 READY, deployment `dpl_GiiXMTYBwTcvNkKtp8RcFZhnknbU`; stable alias and byte-identical QR confirmed. Public manifest, new bundle, retained v0.3 bundle and landing page passed exact HTTP/hash checks. See [current publication evidence](../../docs/research/phone-camera-release.md). The owner opened the original recorder; the new optional camera path has not been physically qualified. Initial hosting evidence remains in VALIDATION.md.
 
 Before handing over the QR, remotely check the manifest returns HTTP 200, `expo-protocol-version: 0`, JSON, a UUID, runtime `exposdk:57.0.0`, and a reachable launch asset whose SHA-256 matches the exported file. Verify the landing page and QR are public without a Vercel sign-in. These checks establish hosting correctness, not a successful physical iPhone launch.
 

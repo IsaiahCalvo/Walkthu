@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "checkpoint": "2026-10-16 shared camera export + native v0.4 publication",
+  "implementation_source_before_integration": "069ab95",
+  "inputs": "authored native status-builder recording only; no private trace reread",
+  "checks": {
+    "shared": {
+      "command": "npm run test:shared -- --maxWorkers=2",
+      "exit_code": 0,
+      "passed": 228,
+      "files": 19,
+      "note": "npm consumes the maxWorkers option and warns; this command does not establish a two-worker cap"
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "shared_web_mobile_passed": true
+    },
+    "shared_build": {
+      "command": "npm run build --workspace=@walkthrough/shared",
+      "passed": true
+    },
+    "audit": {
+      "command": "node scripts/audit-phone-lab-adapter.cjs /tmp/walkthu-final-integration/synthetic-native-status-recording.json /tmp/walkthu-final-integration/camera-adapter-audit.json ios synthetic",
+      "exit_code": 0,
+      "accepted": 4,
+      "pose_events": 0,
+      "native_mapping_count": 0
+    },
+    "full_gate": {
+      "command": "VITEST_MAX_WORKERS=2 timeout --signal=TERM 300s npm run verify:lint",
+      "status": "running; exact final result follows before handoff"
+    },
+    "counter_overflow": {
+      "accepted": 3,
+      "expected_exact_total": "27021597764222970",
+      "numeric_total": null,
+      "overflow": true,
+      "passed": true,
+      "evidence": "authored extreme-counter fixture, not physical readings"
+    }
+  },
+  "source_sha256": {
+    "packages/shared/src/index.ts": "4e843ed9abc3a71d8278bb4728680f842a906fd8c8e0a363fefe98be93f31c40",
+    "scripts/audit-phone-lab-adapter.cjs": "b462d64f3c4b40857ecfc63ade06b2ffa89a5b8c3c195163900339f0fa687ff7",
+    "packages/shared/src/indoor/phone-lab.ts": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "packages/shared/src/indoor/phone-lab-camera.ts": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923"
+  },
+  "artifact_sha256": {
+    "shared.log": "f4a442700f7482bf7d07aa79e813ca344435714ce69c59c1d5a88b3d5ee3b617",
+    "http-verification.json": "fac5e32cb6516c837e8b5633f82355d873f975b37546b325116f2f1821aa85c7",
+    "shared-build.log": "b4d5ccf7cbc1d806a275e3059f17b76ac5636961eade9a8a5e6d6bd8755c84d9",
+    "camera-tests.log": "e7f8d1c274f1f3879f34963bf9359f11366c18fa9f7bd5d5751644a0561d3670",
+    "types.log": "6f23c767b3a2e617007b69c6d12992ecf9d5a3708fe323279fafe2c8f1542ea4",
+    "synthetic-adapter-aggregate.json": "ced957bc850ed43f4d193e2301b416633d3754445691db68cae9bb23b2a6eb65",
+    "counter-overflow-aggregate.json": "426f09a9b1dc357a37da0ad00ff7c469303d0f0a8ebbd2438113af9ee36adfaf",
+    "recorder-tests.log": "034345d3df954e66d595e55f1f34c9f80741c49ed3f6a643b4b2a1dba9a24c0f"
+  },
+  "limits": [
+    "No physical phone execution, camera freshness, calibration, floor, heading, long-walk accuracy or full-app gate pass inferred.",
+    "QR unchanged; no private recording/image/coordinate rows included."
+  ]
+}

@@ -1,4 +1,4 @@
-# Optional phone camera release preparation
+# Optional phone camera v0.4 publication
 
 The default-off camera implementation and lifecycle/status follow-up are committed
 in `105a085` (isolated source commits `b7cb293` and `0fd6177`). Source, dependency,
@@ -19,7 +19,7 @@ runtime, scope, backend, access/capacity, normal recorder controls and default-o
 camera behavior remain unchanged. New explicit camera status observations carry
 receipt-only clocks; permission granted means warming, never a position.
 
-The prepared static release is version 0.4.0, update
+The published static release is version 0.4.0, update
 `3f1b22ba-3f0b-402c-8282-ff31fd51f003`. It keeps the stable experience
 `exps://walkthu-phone-lab.vercel.app/manifest.json`. The generated QR is byte-
 identical to the currently published PNG, SHA-256
@@ -30,9 +30,42 @@ bundle so an older fetched manifest can still load. The closed six-file static
 payload is 2,022,494 bytes; no source tree, recording, camera image or customer
 document is included.
 
-Publication and live HTTP verification are still pending at this preparation
-checkpoint. Use only the dedicated existing `walkthu-phone-lab` project, never
-the parent application or Survey. No token, Mac, manual install, restart, paid
-native build, new owner walk, or new QR is required. Local exports/fake GL tests
-do not qualify camera freshness, acquisition timing, calibration, battery cost,
-physical up/floor or walking accuracy.
+Publication completed on 2026-10-16. Dedicated lab deployment
+`dpl_GiiXMTYBwTcvNkKtp8RcFZhnknbU` reached **READY**, target production,
+project `prj_DCBe23PEJ715PUmqNo5AOFhEcMGk`. The stable site is
+https://walkthu-phone-lab.vercel.app. Public manifest HTTP 200 confirmed protocol
+0, no-store, the exact update/version and unchanged runtime/scope. New bundle,
+landing page, QR and retained v0.3 bundle returned HTTP 200 and matched local
+SHA-256 byte-for-byte. No parent application or Survey deployment was published.
+
+[Exact public deployment and HTTP evidence](phone-camera-release/http-verification.json)
+SHA-256: `fac5e32cb6516c837e8b5633f82355d873f975b37546b325116f2f1821aa85c7`.
+The [19-test recorder log](phone-camera-release/recorder-tests.log) and
+[18-test camera log](phone-camera-release/camera-tests.log) are retained.
+The build and HTTP checks establish distributed JavaScript/assets, not physical
+Expo Go capture. No token, Mac, manual install, restart, paid native build,
+new owner walk or new QR was required. Updates load when reopening/reloading;
+they are not forced into an active recording.
+
+The shared native recording decoder is exported and its local aggregate audit
+CLI now loads the camera leaf through a closed dependency list. The CLI accepts
+an explicit evidence class instead of mislabelling authored fixtures as private
+phone evidence. A recording produced with the actual native status builder and
+recorder (off, denied, failed plus one accelerometer event) passes the actual
+TypeScript adapter: **4/4 accepted**, three camera candidates and four signal
+status events, zero pose or native acquisition mappings. Only its
+[aggregate output](phone-camera-release/synthetic-adapter-aggregate.json) is saved.
+No private trace was reread. Camera images/tracks/calibration remain absent.
+
+Local exports/fake GL tests do not qualify camera freshness, acquisition timing,
+calibration, battery cost, physical up/floor or walking accuracy. The reliable
+cross-device Goal remains unfinished; calibrated causal estimator integration
+continues independently of new owner tests.
+
+Independent CLI review also found aggregate integer overflow across individually
+safe read counters. The sum now uses exact integer arithmetic, keeps the legacy
+numeric total null when unsafe, and emits an exact decimal count plus overflow
+state. Three authored epochs require total `27021597764222970`; the retained
+[aggregate regression](phone-camera-release/counter-overflow-aggregate.json)
+preserves it exactly instead of rounding. These extreme counters are authored
+boundary evidence, not physical sensor readings.
