@@ -22,7 +22,7 @@ makes no browser, geometric recovery, calibration or phone-performance claim.
 The minimal generated header patch removes only `<thread>`, constructor thread
 launch, join destructor and its member. Source controls compare the entire body
 from processFrame through trackPoints/trackPoint/addPoints/filterPoints byte for
-byte against pinned original source. Two Python controls pass; this proves
+byte against pinned original source. Three Python controls pass; this proves
 source preservation, not compiled or runtime equivalence. A native authored
 parity probe and CMake recipe are provided but UNCOMPILED/UNEXECUTED.
 

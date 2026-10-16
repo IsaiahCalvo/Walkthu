@@ -3,6 +3,7 @@ import argparse,difflib,hashlib,json,subprocess
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 CACHE=Path('/workspace/scratch/basalt-runtime-external')
+EXTERNAL=Path('/workspace/scratch/basalt-browser-frontend-external')
 SOURCE_PIN='0f3b2b52c807f70ff4e2973ce253c73329eea7bc'
 HEADERS_PIN='aa441ba3e51050c47ba1902537792a2e4db7e43d'
 FRONTEND=CACHE/'source/include/basalt/optical_flow/frame_to_frame_optical_flow.h'
@@ -27,12 +28,16 @@ def describe():
  raw=FRONTEND.read_text();patched=patch_header(raw)
  return {'scope':'source-only feasibility; no compiler, authored/native image generation or sensor rows executed','source_commit':SOURCE_PIN,'headers_commit':HEADERS_PIN,'selected_files_sha256':{str(p):sha(p)for p in selected},'scheduling_patch_sha256':hashlib.sha256(patched.encode()).hexdigest(),'entire_processFrame_track_add_filter_body_exact':True,'new_compiled_or_WASM_qualification':False,'WASM_blocker':'Original detector requires actual OpenCV FAST; only native ELF/headers available, no exact FAST source/WASM dependency closure acquired','native_units':['probe.cpp','source/src/utils/keypoints.cpp'],'native_reuse':'Previously compiled backend archive supplies VioConfig; no backend rebuild needed','WASM_candidate_units':['probe.cpp with prepared header','exact detectKeypoints extraction plus EDGE_THRESHOLD=19','actual matching OpenCV FAST/core source closure (not present; precise downstream unit list unverified)'],'source_clock':'caller-owned exact int64 ns; frontend passes timestamp through but supplies no acquisition/IMU clock validation','native_qualified_positions':0}
 
+def external_root(path):
+ root=Path(path).resolve()
+ if root!=EXTERNAL and EXTERNAL not in root.parents:raise ValueError('Prepared source must stay in this lane external root')
+ return root
+
 def main(external=None):
  receipt=describe();raw=FRONTEND.read_text();patched=patch_header(raw)
  (HERE/'scheduling.patch').write_text(''.join(difflib.unified_diff(raw.splitlines(True),patched.splitlines(True),fromfile='original/frame_to_frame_optical_flow.h',tofile='synchronous/frame_to_frame_optical_flow.h')))
  if external:
-  root=Path(external).resolve()
-  if root==HERE or HERE in root.parents:raise ValueError('Prepared source must remain external')
+  root=external_root(external)
   target=root/'include/basalt/optical_flow/frame_to_frame_optical_flow.h';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(patched);receipt['prepared_header_path']=str(target)
  (HERE/'results/source-feasibility.json').write_text(json.dumps(receipt,indent=2)+'\n')
  return receipt

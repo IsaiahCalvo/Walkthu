@@ -36,7 +36,7 @@
   "source_clock": "caller-owned exact int64 ns; frontend passes timestamp through but supplies no acquisition/IMU clock validation",
   "native_qualified_positions": 0,
   "source_controls": {
-    "passed": 2,
+    "passed": 3,
     "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'"
   },
   "native_probe_compiled": false,

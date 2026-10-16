@@ -8,7 +8,7 @@ and next-task.md before any future build or data attempt.
 
 prepare.py verifies pinned clean original source/header trees and generates an
 external-only header removing thread start/join. Entire processFrame, tracking,
-point replenishment and filtering bytes remain exact. Two cheap Python source
+point replenishment and filtering bytes remain exact. Three cheap Python source
 controls pass. probe.cpp/CMakeLists.txt are an UNCOMPILED native parity recipe,
 not proof of compilation, frontend equivalence or browser functionality.
 

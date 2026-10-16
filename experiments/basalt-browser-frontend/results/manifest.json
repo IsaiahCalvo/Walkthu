@@ -1,16 +1,16 @@
 {
   "status": "source-only-investigation-uncompiled",
   "files_sha256": {
-    "docs/research/basalt-browser-frontend-source.md": "058b5e07b51ba0d75d1f1f78131dd61cfdfa6653bd2ed129df44a81da5ff41eb",
+    "docs/research/basalt-browser-frontend-source.md": "9e8a61c2f8a2a3069bca36d78d971ef816cf031fbe4671f2d2a718676e887b58",
     "experiments/basalt-browser-frontend/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
     "experiments/basalt-browser-frontend/CMakeLists.txt": "1afeb87b7ebcddfa43f17cf5e67f806c0769b6550a5ed724a7e212cf384a7529",
     "experiments/basalt-browser-frontend/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
-    "experiments/basalt-browser-frontend/README.md": "fd5b06cf403d59d0f2754117e833c41ffdddd8b79300c1c70855da611d9becfc",
+    "experiments/basalt-browser-frontend/README.md": "ae84cc4dab41a9209c911588a5b31b6b9551935fa6fdf202c2d4d64fe3ab6019",
     "experiments/basalt-browser-frontend/next-task.md": "f2363ad92c32590c1a84db2965c401a7dcebeebceed8ec8530fde127d58d4896",
-    "experiments/basalt-browser-frontend/prepare.py": "2b646668f80ae495462a596df48ac10a8e490464bb1b8fcd8d4b097fb82bb3a2",
+    "experiments/basalt-browser-frontend/prepare.py": "8a696ac7bcf51cfa27dcb20989c4014cc7dc5bbf118430df4e4ed906dd4b2878",
     "experiments/basalt-browser-frontend/probe.cpp": "c789219798bc503ff1702671616881df6b815be4e22e918a4c585f89996f98da",
-    "experiments/basalt-browser-frontend/results/source-feasibility.json": "51b1a125c786457ce6e31b27897e120a198ec3d0f778aeb4aa2ebe2f1408011b",
+    "experiments/basalt-browser-frontend/results/source-feasibility.json": "2c16c544b873e88c5d6e4c0c246669540ace0fcaba6c825eb5ef3321e2bcbaa3",
     "experiments/basalt-browser-frontend/scheduling.patch": "b4b250cde1e62161bef2be15650387e73cbc4f06de7a57eef15d300def4a71ca",
-    "experiments/basalt-browser-frontend/test_prepare.py": "e67d24524cde74839b7a8423c45f8ca0dfec450fd0122596a316c9ac28354e47"
+    "experiments/basalt-browser-frontend/test_prepare.py": "cef738df3b3101265e930fae209522c29d9b146ed2432b17e2199894cc5597a0"
   }
 }

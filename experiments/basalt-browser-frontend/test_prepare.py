@@ -8,4 +8,8 @@ class SourcePreparation(unittest.TestCase):
   result=m.patch_header(m.FRONTEND.read_text())
   with self.assertRaises(ValueError):m.patch_header(result)
   with self.assertRaises(ValueError):m.patch_header('')
+ def test_external_output_cannot_modify_repository_or_shared_cache(self):
+  for path in [m.HERE,m.CACHE,Path('/workspace/scratch/other-lane')]:
+   with self.assertRaises(ValueError):m.external_root(path)
+  self.assertEqual(m.external_root(m.EXTERNAL/'port'),m.EXTERNAL/'port')
 if __name__=='__main__':unittest.main()
