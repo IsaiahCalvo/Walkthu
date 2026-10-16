@@ -1,0 +1,250 @@
+Pages directory cannot be found at /workspace/scratch/indoor-cloud-worker-diagnostics/pages or /workspace/scratch/indoor-cloud-worker-diagnostics/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx
+   41:33  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:41:33
+  39 |   const [appActive, setAppActive] = useState(AppState.currentState === "active");
+  40 |   const [message, setMessage] = useState("Enable experimental tracking to start.");
+> 41 |   const latest = useRef(props); latest.current = props;
+     |                                 ^^^^^^^^^^^^^^ Cannot update ref during render
+  42 |   useEffect(() => {
+  43 |     const subscription = AppState.addEventListener("change", state => {
+  44 |       setAppActive(state === "active");                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/refs
+   75:33  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:75:33
+  73 | }
+  74 | function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
+> 75 |   const latest = useRef(props); latest.current = props;
+     |                                 ^^^^^^^^^^^^^^ Cannot update ref during render
+  76 |   const [status, setStatus] = useState("Preparing offline tracking.");
+  77 |   const resources = useMemo(() => {
+  78 |     if (++instances > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-instance-overflow");                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/refs
+   79:60  error  Error: Cannot call impure function during render
+
+`performance.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:79:60
+  77 |   const resources = useMemo(() => {
+  78 |     if (++instances > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-instance-overflow");
+> 79 |     return { epoch: "basalt-session-" + instances, origin: performance.now(), mounted: false, retired: false,
+     |                                                            ^^^^^^^^^^^^^^^^^ Cannot call impure function
+  80 |       serial: 0, receipt: 0, context: null as string | null, target: null as bigint | null,
+  81 |       lastRaw: null as BasaltSessionDiagnostic["raw"], sourceInput: null as NativeWorkerSourceEvidence | null,
+  82 |       pendingFrame: null as NativeCaptureFrame | null, workerDiagnostics: createCloudWorkerStatus() };                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      react-hooks/purity
+   91:28  error  Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `resources` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:91:28
+   89 |     publishWorkerDiagnostics(resources.workerDiagnostics.capture(value));
+   90 |   }, [resources, publishWorkerDiagnostics]);
+>  91 |   const emit = useCallback((candidate: BasaltConditionalCandidate | null, reason: string) => {
+      |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  92 |     let receipt = performance.now() - resources.origin;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  93 |     if (!finite(receipt) || receipt < resources.receipt) { if (candidate) return false; receipt = resources.receipt; }
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 113 |     return true;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 114 |   }, [resources]);
+      | ^^^^ This function may (indirectly) reassign or modify `resources` after render
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+  117 |     resources.retired = true; resources.pendingFrame = null;
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:94:5
+  92 |     let receipt = performance.now() - resources.origin;
+  93 |     if (!finite(receipt) || receipt < resources.receipt) { if (candidate) return false; receipt = resources.receipt; }
+> 94 |     resources.receipt = receipt;
+     |     ^^^^^^^^^ This modifies `resources`
+  95 |     if (++resources.serial > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-event-overflow");
+  96 |     const clock = { id: "basalt-js-receipt", epoch: resources.epoch, value: candidate ? receipt : null,
+  97 |       unit: "ms" as const, semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null };                                                                                                      react-hooks/immutability
+   94:5   error  Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:94:5
+  92 |     let receipt = performance.now() - resources.origin;
+  93 |     if (!finite(receipt) || receipt < resources.receipt) { if (candidate) return false; receipt = resources.receipt; }
+> 94 |     resources.receipt = receipt;
+     |     ^^^^^^^^^ `resources` cannot be modified
+  95 |     if (++resources.serial > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-event-overflow");
+  96 |     const clock = { id: "basalt-js-receipt", epoch: resources.epoch, value: candidate ? receipt : null,
+  97 |       unit: "ms" as const, semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null };                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     react-hooks/immutability
+  115:30  error  Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `resources` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:115:30
+  113 |     return true;
+  114 |   }, [resources]);
+> 115 |   const retire = useCallback((reason: string) => {
+      |                              ^^^^^^^^^^^^^^^^^^^^^
+> 116 |     if (resources.retired) return;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 119 |     try { emit(null, reason); }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 120 |     finally { latest.current.onRetire(); }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 121 |   }, [resources, emit, publishWorkerDiagnostics]);
+      | ^^^^ This function may (indirectly) reassign or modify `resources` after render
+  122 |   const onCandidate = useCallback((candidate: BasaltConditionalCandidate | null, sourceInput: NativeWorkerSourceEvidence | null) => {
+  123 |     if (!resources.mounted || resources.retired) return;
+  124 |     try {
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:117:5
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      |     ^^^^^^^^^ This modifies `resources`
+  118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+  119 |     try { emit(null, reason); }
+  120 |     finally { latest.current.onRetire(); }                                                                                                                                                                                                                                                react-hooks/immutability
+  117:5   error  Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:117:5
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      |     ^^^^^^^^^ `resources` cannot be modified
+  118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+  119 |     try { emit(null, reason); }
+  120 |     finally { latest.current.onRetire(); }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/immutability
+  153:5   error  Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:153:5
+  151 |       retire("basalt-world-or-source-order-changed"); return;
+  152 |     }
+> 153 |     resources.context = context; resources.target = target;
+      |     ^^^^^^^^^ `resources` cannot be modified
+  154 |     resources.sourceInput = sourceInput;
+  155 |     if (!emit(candidate, "observer-backed-conditional-unmeasured-model")) { retire("basalt-receipt-clock-invalid"); return; }
+  156 |     setStatus("Conditional camera signal active.");                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/immutability
+  159:31  error  Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `resources` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:159:31
+  157 |     } catch { retire("basalt-candidate-presentation-invalid"); }
+  158 |   }, [resources, retire, emit]);
+> 159 |   const onState = useCallback((state: NativeWorkerState) => {
+      |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 160 |     if (!resources.mounted || resources.retired) return;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 161 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.worker(state));
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 162 |     if (state.phase === "failed") { retire("basalt-worker-failed"); return; }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 163 |     if (!resources.lastRaw) setStatus(state.phase === "waiting-model" ? "Camera model unavailable." : "Looking for a tracking signal.");
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 164 |   }, [resources, retire, publishWorkerDiagnostics]);
+      | ^^^^ This function may (indirectly) reassign or modify `resources` after render
+  165 |   const runtime = useOfflineNativeWorkerProcessor({ enabled: true, onState, onCandidate });
+  166 |   const processor = useMemo<IndoorCaptureProcessor | undefined>(() => runtime.processor ? {
+  167 |     async processFrame(frame) {
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:117:5
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      |     ^^^^^^^^^ This modifies `resources`
+  118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+  119 |     try { emit(null, reason); }
+  120 |     finally { latest.current.onRetire(); }  react-hooks/immutability
+  169:7   error  Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:169:7
+  167 |     async processFrame(frame) {
+  168 |       if (resources.retired) throw Error("basalt-run-retired");
+> 169 |       resources.pendingFrame = frame;
+      |       ^^^^^^^^^ `resources` cannot be modified
+  170 |       try { return await runtime.processor!.processFrame(frame); }
+  171 |       finally { if (resources.pendingFrame === frame) resources.pendingFrame = null; }
+  172 |     },                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react-hooks/immutability
+  178:5   error  Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:178:5
+  176 |   } : undefined, [runtime.processor, retire, resources]);
+  177 |   useLayoutEffect(() => {
+> 178 |     resources.mounted = true;
+      |     ^^^^^^^^^ `resources` cannot be modified
+  179 |     publishWorkerDiagnostics(resources.workerDiagnostics.snapshot());
+  180 |     return () => { resources.mounted = false; retire("basalt-session-retired"); };
+  181 |   }, [resources, retire, publishWorkerDiagnostics]);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/immutability
+  189:6   error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:189:6
+  187 |     {runtime.host}
+  188 |     <Text style={styles.status}>{runtime.availability?.status === "unavailable" ? "Offline tracking unavailable in this build." : status}</Text>
+> 189 |     {processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
+      |      ^^^^^^^^^ Cannot access ref value during render
+  190 |       onClose={() => { retire("basalt-session-closed"); latest.current.onClose(); }} /> :
+  191 |       <Pressable accessibilityRole="button" onPress={() => { retire("basalt-session-closed"); latest.current.onClose(); }}><Text style={styles.text}>Close</Text></Pressable>}
+  192 |   </View>;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/refs
+  190:16  error  Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `resources` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:190:16
+  188 |     <Text style={styles.status}>{runtime.availability?.status === "unavailable" ? "Offline tracking unavailable in this build." : status}</Text>
+  189 |     {processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
+> 190 |       onClose={() => { retire("basalt-session-closed"); latest.current.onClose(); }} /> :
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `resources` after render
+  191 |       <Pressable accessibilityRole="button" onPress={() => { retire("basalt-session-closed"); latest.current.onClose(); }}><Text style={styles.text}>Close</Text></Pressable>}
+  192 |   </View>;
+  193 | }
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:117:5
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      |     ^^^^^^^^^ This modifies `resources`
+  118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+  119 |     try { emit(null, reason); }
+  120 |     finally { latest.current.onRetire(); }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/immutability
+  191:54  error  Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `resources` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:191:54
+  189 |     {processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
+  190 |       onClose={() => { retire("basalt-session-closed"); latest.current.onClose(); }} /> :
+> 191 |       <Pressable accessibilityRole="button" onPress={() => { retire("basalt-session-closed"); latest.current.onClose(); }}><Text style={styles.text}>Close</Text></Pressable>}
+      |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `resources` after render
+  192 |   </View>;
+  193 | }
+  194 | const styles = StyleSheet.create({ container: { flex: 1, backgroundColor: "#101318" }, optin: { padding: 12 },
+
+/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/src/features/capture/BasaltIndoorSession.tsx:117:5
+  115 |   const retire = useCallback((reason: string) => {
+  116 |     if (resources.retired) return;
+> 117 |     resources.retired = true; resources.pendingFrame = null;
+      |     ^^^^^^^^^ This modifies `resources`
+  118 |     if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
+  119 |     try { emit(null, reason); }
+  120 |     finally { latest.current.onRetire(); }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/immutability
+
+✖ 14 problems (14 errors, 0 warnings)
+

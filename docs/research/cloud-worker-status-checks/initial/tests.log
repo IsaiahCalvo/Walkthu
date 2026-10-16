@@ -1,0 +1,29 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile
+
+ ❯ src/features/capture/cloud-worker-status.test.ts (15 tests | 1 failed) 244ms
+     × observes ready only after initialization fulfills, and completed IMU/frame only after processing fulfills 87ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/cloud-worker-status.test.ts > real processor promise/lifecycle with authored client ABI seam; no numerical proof > observes ready only after initialization fulfills, and completed IMU/frame only after processing fulfills
+Error: native-worker-result-scope
+ ❯ retire ../../experiments/native-worker-vio/adapter.mjs:8:75
+      6|  if(typeof deriveProfile!=='function')throw Error('per-frame-declared-…
+      7|  let queued=[],records=0,pending=null,closed=false,sequence=0,lastFram…
+      8|  const retire=reason=>{closed=true;queued=[];records=0;pending=null;th…
+       |                                                                           ^
+      9|  return Object.freeze({
+     10|   acceptImu(batch) {
+ ❯ Object.complete ../../experiments/native-worker-vio/adapter.mjs:27:279
+ ❯ Object.processFrame ../../experiments/native-worker-vio/processor.mjs:51:11
+ ❯ src/features/capture/cloud-worker-status.test.ts:103:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 106 passed (107)
+   Start at  18:11:38
+   Duration  47.55s (transform 8.11s, setup 0ms, import 14.55s, tests 15.09s, environment 13.58s)
+
