@@ -60,7 +60,8 @@ def main():
     receipt = {'status': 'running', 'action': action, 'cap_s': cap,
                'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'paid_build_service': False, 'device_execution': False,
-               'abi': 'arm64-v8a', 'apk': None}
+               'abi': 'arm64-v8a', 'apk': None,
+               'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
     child, proxy, owned = None, None, set()
@@ -147,7 +148,7 @@ def main():
             ' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.*')
         command = [str(gradle), '--project-dir', str(android), '--no-daemon', '--max-workers=1',
                    '--console=plain', '--info', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
-                   '-Pandroid.builder.sdkDownload=false', action]
+                   '-Pandroid.builder.sdkDownload=false', ':app:assembleRelease' if action == 'assembleRelease' else action]
         receipt['command'] = command
         receipt['source_before'] = source_inputs()
         save()
