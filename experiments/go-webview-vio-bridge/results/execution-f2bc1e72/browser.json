@@ -1,0 +1,31 @@
+{
+  "status": "failed",
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expectedFrames": 3,
+      "reason": "page.evaluate: Error: bridge-transaction-timeout-reset-required\n    at eval (eval at evaluate (:302:30), <anonymous>:46:73)"
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expectedFrames": 2
+    }
+  },
+  "expectedFrames": 6,
+  "nativeQualifiedPositions": 0,
+  "runtime": "Chromium-simulated-WebView-string-channel-not-physical-WKWebView",
+  "freezeSha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "frontendBundle": {
+    "bytes": 108335,
+    "sha256": "8d3dd8a643c77a1f1adba059a1efcdb64da79e14c31a1e481b0778470bcd8dfc"
+  },
+  "calibrationAuthority": "explicit-synthetic-pinhole-like-DS-identity-extrinsics-zero-bias-no-phone-authority",
+  "browserVersion": "147.0.7727.15",
+  "reason": "page.evaluate: Error: bridge-transaction-timeout-reset-required\n    at eval (eval at evaluate (:302:30), <anonymous>:46:73)",
+  "browserClosed": true,
+  "finalGuards": "passed"
+}

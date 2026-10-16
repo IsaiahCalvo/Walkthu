@@ -1,0 +1,30 @@
+{
+  "uuid": "f0963193-e7fc-48d2-8028-078b95a7a2bf",
+  "action": "controls",
+  "status": "passed",
+  "whole_cap_s": 10,
+  "cleanup_reserved_s": 4,
+  "exit_code": 0,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": false,
+  "expected_controls": 12,
+  "expected_cases": null,
+  "freeze_sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "pid": 214055,
+  "cleanup": {
+    "observed_owned_processes": 2,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "actual_exit_code": 0,
+  "process_group_absent": true,
+  "post_source_guards": "passed",
+  "retained_files": {
+    "stdout.log": {
+      "bytes": 1021,
+      "sha256": "76d8429b38a1dc4d3eca2bb9b04bfcc470e2ffde850f0142a0d56df21ada497c"
+    }
+  },
+  "wall_s": 1.7584509370062733,
+  "wall_measurement": "lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success"
+}

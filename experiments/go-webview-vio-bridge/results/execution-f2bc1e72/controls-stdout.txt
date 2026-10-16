@@ -1,0 +1,20 @@
+✔ roundtrip preserves source fields exactly and decodes owned gray8 (36.005855ms)
+✔ receipt is transport only, completion and backend unknown are separate (34.204579ms)
+✔ only explicit callback subset becomes conditional consumed ordinals (7.05119ms)
+✔ realistic 512x384 frame fits frozen transport bound (82.829407ms)
+✔ oversize, malformed padding, sparse IMU and forged calibration fail (2.565124ms)
+✔ native throw delivery unknown poisons sender epoch (1.045117ms)
+✔ timeout and clock reset retire rather than retry (5.005561ms)
+✔ wrong epoch/replayed ACK retires sender (1.105765ms)
+✔ backend failure and close during work never emit completion (9.134795ms)
+✔ changed frame/source context retires receiver (3.031884ms)
+✔ invented consumed ordinal is rejected and receiver retired (1.125508ms)
+✔ unchanged repeated pixels are transported without a freshness claim (1.715306ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.907393

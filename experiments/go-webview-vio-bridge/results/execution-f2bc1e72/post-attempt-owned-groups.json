@@ -1,0 +1,13 @@
+{
+  "scope": "only original ownedgroups214055/214085; not a global process assertion",
+  "rows": [
+    {
+      "pid": 214094,
+      "state": "Z",
+      "ppid": 1,
+      "group": 214085,
+      "exe": null
+    }
+  ],
+  "live": 0
+}
