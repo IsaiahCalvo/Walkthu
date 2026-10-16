@@ -3,9 +3,42 @@ import { nativeId, nativeRecord } from "./native-provider-protocol";
 
 export const ORIGINAL_FLOW_BACKEND_SHA256 = "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701";
 export const ORIGINAL_FLOW_FRONTEND_SHA256 = "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9";
+export const GENERIC_ORIGINAL_FLOW_BACKEND_SHA256 = "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516";
+export const GENERIC_ORIGINAL_FLOW_HOST_SHA256 = "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8";
+export const GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256 = "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3";
+// Exact final native pipeline source-manifest digest; software identity only.
+export const GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 = "a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46";
 const ns = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= BigInt("9223372036854775807");
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 export type OriginalFlowViewerEvidence = { target: bigint; consumed: bigint; emission: bigint; captureId: string; context: string };
+
+const softwareKeys=["protocol","source","softwareQualificationScope","moduleSha256","hostSha256","qualificationReceiptSha256","creationContext"];
+const creationKeys=["schema","trust_boundary","calibration_sha256","config_sha256","image_processing_identity","processing_implementation_sha256","profile_restart_key","module_instance_token","owner_binding","loader_generation","module_sha256","host_sha256","source_clock","clock_epoch","frame_epoch","physical_accuracy","native_qualified"];
+const digest=(v:unknown):v is string=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+const uuid=(v:unknown):v is string=>typeof v==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
+const exactKeys=(value:Record<string,unknown>,keys:readonly string[])=>Object.keys(value).sort().join(" ")===[...keys].sort().join(" ");
+/** Trusted native-host software provenance, not an independent hardware/model
+ * attestation. Both the actual-init source witness and emitted wrapper must bind
+ * this same immutable context; changes retire the current viewer source. */
+function genericContext(value:unknown,raw:Record<string,unknown>):string|null {
+  const software=nativeRecord(value),context=nativeRecord(software?.creationContext);
+  if(!software||!context||!exactKeys(software,softwareKeys)||!exactKeys(context,creationKeys)||
+    software.protocol!=="walkthu-generic-native-software-context/v1"||software.source!=="actual-owned-worker-create-before-frame"||
+    software.softwareQualificationScope!=="compiled-public-two-model-context-parity-and-lifecycle"||
+    software.moduleSha256!==GENERIC_ORIGINAL_FLOW_BACKEND_SHA256||software.hostSha256!==GENERIC_ORIGINAL_FLOW_HOST_SHA256||
+    software.qualificationReceiptSha256!==GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256||
+    context.schema!=="basalt-owned-model-context-v1"||context.trust_boundary!=="owned-worker-verified-immutable-wasi-files"||
+    !digest(context.calibration_sha256)||!digest(context.config_sha256)||
+    context.image_processing_identity!=="android-capture-gray8-floor-nearest-originalflow-v1"||
+    !digest(context.processing_implementation_sha256)||context.processing_implementation_sha256!==GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256||
+    typeof context.profile_restart_key!=="string"||!/^native-restart-sha256:[a-f0-9]{64}$/.test(context.profile_restart_key)||
+    !uuid(context.module_instance_token)||!uuid(context.owner_binding)||context.module_instance_token===context.owner_binding||
+    typeof context.loader_generation!=="string"||!/^[1-9][0-9]{0,14}$/.test(context.loader_generation)||
+    context.module_sha256!==GENERIC_ORIGINAL_FLOW_BACKEND_SHA256||context.host_sha256!==GENERIC_ORIGINAL_FLOW_HOST_SHA256||
+    context.source_clock!==raw.sourceClock||context.clock_epoch!==raw.clockEpoch||context.frame_epoch!==raw.frameEpoch||
+    context.physical_accuracy!==null||context.native_qualified!==false)return null;
+  return JSON.stringify([software.protocol,software.source,software.softwareQualificationScope,...creationKeys.map(key=>context[key])]);
+}
 
 function sourceContext(value: unknown, raw: Record<string, unknown>): string | null {
   const input = nativeRecord(value), camera = nativeRecord(input?.rawCameraSourceClock), receipt = nativeRecord(input?.rawCameraReceiptClock), scope = nativeRecord(input?.metadataScope);
@@ -56,15 +89,20 @@ function sourceContext(value: unknown, raw: Record<string, unknown>): string | n
  * source provenance; it cannot attest hardware, matrices or acquisition age. */
 export function originalFlowViewerEvidence(source: NativeSourceEvent, diagnostic: Record<string, unknown> | null, nativeSessionEpoch: string): OriginalFlowViewerEvidence | null {
   const raw = nativeRecord(diagnostic?.raw), projection = nativeRecord(diagnostic?.projectionEvidence);
-  if (source.kind !== "provider-pose" || source.pose.providerId !== "original-flow-observer-conditional" || source.pose.frameId !== "OriginalFlow-configured-world-XY-Z" ||
+  if(!raw||(raw.artifactSha256!==ORIGINAL_FLOW_BACKEND_SHA256&&raw.artifactSha256!==GENERIC_ORIGINAL_FLOW_BACKEND_SHA256))return null;
+  const backend=raw.artifactSha256,generic=backend===GENERIC_ORIGINAL_FLOW_BACKEND_SHA256,input=nativeRecord(diagnostic?.sourceInput);
+  const softwareContext=generic?genericContext(diagnostic?.genericSoftwareContext,raw):null;
+  if(generic&&(softwareContext===null||softwareContext!==genericContext(input?.genericSoftwareContext,raw)))return null;
+  if(!generic&&(diagnostic?.genericSoftwareContext!==undefined||input?.genericSoftwareContext!==undefined))return null;
+  if (source.kind !== "provider-pose" || source.pose.providerId !== (generic?"generic-original-flow-observer-conditional":"original-flow-observer-conditional") || source.pose.frameId !== "OriginalFlow-configured-world-XY-Z" ||
       source.pose.qualification !== "conditional" || source.pose.horizontalHandedness !== "right-handed-up" || source.pose.physicalFloorId != null ||
       source.pose.qualificationEvidenceId !== "explicit-unmeasured-Basalt-model-and-current-graph-lineage" ||
-      source.pose.providerVersion !== `OriginalFlow-observed-reactor:${ORIGINAL_FLOW_BACKEND_SHA256}` ||
+      source.pose.providerVersion !== `${generic?"OriginalFlow-generic-observed-reactor":"OriginalFlow-observed-reactor"}:${backend}` ||
       source.clock.id !== "original-flow-js-receipt" || !nativeId(source.clock.epoch) || source.clock.semantics !== "receipt-only" || source.clock.unit !== "ms" ||
       !finite(source.clock.value) || source.clock.value < 0 || source.clock.mappedSessionMs !== null || source.clock.mappingErrorMs !== null ||
       diagnostic?.state !== "conditional" || diagnostic.nativeQualified !== false || diagnostic.physicalAccuracy !== null ||
       diagnostic.frontendArtifactSha256 !== ORIGINAL_FLOW_FRONTEND_SHA256 || diagnostic.numericalParity !== "failed" || diagnostic.geometricVerification !== null ||
-      raw?.source !== "walkthu-original-flow-viewer-source-v1" || raw.artifactSha256 !== ORIGINAL_FLOW_BACKEND_SHA256 || raw.lineagePolicy !== "rolling-four-mature-sets-v1" ||
+      raw?.source !== "walkthu-original-flow-viewer-source-v1" || raw.lineagePolicy !== "rolling-four-mature-sets-v1" ||
       raw.sessionEpoch !== nativeSessionEpoch || raw.clockEpoch !== nativeSessionEpoch || source.pose.frameEpoch !== raw.frameEpoch ||
       raw.qualification !== "conditional" || raw.qualificationBasis !== "explicit-unmeasured-Basalt-model-and-current-graph-lineage" ||
       raw.coordinateBasis !== "Basalt-world-XY-and-positive-Z-from-configured-gravity-model" || raw.nativeQualified !== false ||
@@ -85,8 +123,9 @@ export function originalFlowViewerEvidence(source: NativeSourceEvent, diagnostic
   if (target <= BigInt(0) || consumed < target || consumed-target > BigInt(10_000_000) || BigInt(raw.receiptSteadyNs as string) < emission) return null;
   const inputContext = sourceContext(diagnostic.sourceInput, raw);
   if (inputContext === null) return null;
-  return { target, consumed, emission, captureId: raw.captureId as string,
-    context: JSON.stringify([source.pose.providerId, source.pose.frameId, source.pose.frameEpoch, source.clock.epoch,
-      raw.sourceClock, raw.clockEpoch, raw.frameEpoch, raw.worldEpoch, raw.profileId, raw.profileRestartKey,
-      raw.artifactSha256, raw.reactorHandle, raw.observerInstanceEpoch, inputContext]) };
+  const context=[source.pose.providerId,source.pose.frameId,source.pose.frameEpoch,source.clock.epoch,
+    raw.sourceClock,raw.clockEpoch,raw.frameEpoch,raw.worldEpoch,raw.profileId,raw.profileRestartKey,
+    raw.artifactSha256,raw.reactorHandle,raw.observerInstanceEpoch,inputContext];
+  if(softwareContext!==null)context.push(softwareContext);
+  return {target,consumed,emission,captureId:raw.captureId as string,context:JSON.stringify(context)};
 }

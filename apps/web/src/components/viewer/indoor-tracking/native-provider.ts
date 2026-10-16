@@ -159,8 +159,8 @@ export function createNativeViewerProvider(options: {
       return;
     }
     let pose: IndoorPose;
-    if (source.pose.providerId === "basalt-observer-conditional" || source.pose.providerId === "original-flow-observer-conditional") {
-      const originalFlow = source.pose.providerId === "original-flow-observer-conditional";
+    if (source.pose.providerId === "basalt-observer-conditional" || source.pose.providerId === "original-flow-observer-conditional" || source.pose.providerId === "generic-original-flow-observer-conditional") {
+      const originalFlow = source.pose.providerId === "original-flow-observer-conditional" || source.pose.providerId === "generic-original-flow-observer-conditional";
       const evidence = originalFlow ? originalFlowViewerEvidence(source, diagnostic, current.nativeSessionEpoch) : basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
       const sourceName = originalFlow ? "original-flow" : "basalt";
       if (!evidence) { if (current.basalt) stop(`native-viewer-${sourceName}-evidence-unavailable`, source, diagnostic);

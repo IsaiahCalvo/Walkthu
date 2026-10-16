@@ -1,3 +1,5 @@
+import {ORIGINAL_FLOW_BACKEND_SHA256} from "./native-provider-original-flow";
+import { originalFlowViewerFixture, genericOriginalFlowViewerFixture } from "./native-provider-original-flow-fixture";
 import { describe, expect, it } from "vitest";
 import { IndoorTrackingEngine, IndoorSessionJournal, type IndoorDecision } from "@walkthrough/shared";
 import { createNativeViewerProvider, type NativeViewerEnvironment, type NativeViewerProviderEvent } from "./native-provider";
@@ -141,5 +143,41 @@ describe("native auxiliary request restart",()=>{
     expect(new Set(h.auxiliaryDecisions.map(decision=>decision.eventId)).size).toBe(2);expect(h.auxiliaryDecisions.map(decision=>decision.reason)).not.toContain("duplicate-event");
     expect(h.journal.export().counts.appendedEvents).toBe(2);expect(h.engine.snapshot(20).pressureHint).toBeNull();expect(h.engine.snapshot(20).localPose).toBeNull();
     expect(h.provider.isRunning()).toBe(true);expect(h.events.some(event=>event.kind==="provider-pose")).toBe(false);h.provider.dispose();
+  });
+});
+
+
+describe("explicit generic native software provenance",()=>{
+  it("admits the exact321a/dc47/594b source while keeping native clocks and physical unknowns",async()=>{
+    const h=setup();await h.provider.start();const value=genericOriginalFlowViewerFixture();h.receive(h.packet(value));
+    expect(h.events).toHaveLength(1);expect(h.events[0]).toMatchObject({kind:"provider-pose",pose:{providerId:"generic-original-flow-observer-conditional",qualification:"conditional",physicalFloorId:null,reportedErrorM:null},clock:{mappedSessionMs:null,mappingErrorMs:null}});
+    expect(h.events[0].nativeViewer.diagnostic).toEqual(value.diagnostic);expect(h.engine.snapshot(10).localPose).toBeNull();expect(h.engine.snapshot(10).lastConfirmedFix).toBeNull();h.provider.dispose();
+  });
+  it.each(["moduleSha256","hostSha256","qualificationReceiptSha256","softwareQualificationScope","source"])("rejects a generic %s mismatch",async key=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();Object.assign(v.diagnostic.genericSoftwareContext,{[key]:"foreign"});h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);h.provider.dispose();
+  });
+  it.each(["module_sha256","host_sha256","processing_implementation_sha256","image_processing_identity","clock_epoch","frame_epoch","source_clock","trust_boundary","physical_accuracy","native_qualified","profile_restart_key","calibration_sha256","config_sha256","module_instance_token","owner_binding","loader_generation"])("rejects unsupported generic creation %s",async key=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();Object.assign(v.diagnostic.genericSoftwareContext.creationContext,{[key]:"foreign"});h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);h.provider.dispose();
+  });
+  it.each(["missing","unknown-field","witness-mismatch","old-version","old-artifact","old-provider","same-owner-token"])("refuses generic masquerade or incomplete witness: %s",async kind=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();
+    if(kind==="missing")Reflect.deleteProperty(v.diagnostic,"genericSoftwareContext");
+    if(kind==="unknown-field")Object.assign(v.diagnostic.genericSoftwareContext.creationContext,{unverifiedHardware:true});
+    if(kind==="witness-mismatch")v.diagnostic.sourceInput.genericSoftwareContext.creationContext.config_sha256="d".repeat(64);
+    if(kind==="old-version")v.nativeEvent.pose.providerVersion=`OriginalFlow-observed-reactor:${ORIGINAL_FLOW_BACKEND_SHA256}`;
+    if(kind==="old-artifact")v.diagnostic.raw.artifactSha256=ORIGINAL_FLOW_BACKEND_SHA256;
+    if(kind==="old-provider")v.nativeEvent.pose.providerId="original-flow-observer-conditional";
+    if(kind==="same-owner-token")v.diagnostic.genericSoftwareContext.creationContext.owner_binding=v.diagnostic.genericSoftwareContext.creationContext.module_instance_token;
+    h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);h.provider.dispose();
+  });
+  it.each(["calibration_sha256","config_sha256","profile_restart_key","module_instance_token","owner_binding","loader_generation"])("retires a live source after generic %s changes even with unchanged raw world scope",async key=>{
+    const h=setup();await h.provider.start();h.receive(h.packet(genericOriginalFlowViewerFixture()));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(1);h.now(30);h.tick();const v=genericOriginalFlowViewerFixture(2,2);
+    const replacement=key==="profile_restart_key"?"native-restart-sha256:"+"e".repeat(64):key==="loader_generation"?"2":["module_instance_token","owner_binding"].includes(key)?"33333333-3333-4333-8333-333333333333":"e".repeat(64);
+    Object.assign(v.diagnostic.genericSoftwareContext.creationContext,{[key]:replacement});Object.assign(v.diagnostic.sourceInput.genericSoftwareContext.creationContext,{[key]:replacement});h.receive(h.packet(v));
+    expect(h.provider.isRunning()).toBe(false);expect(h.events.some(e=>e.kind==="provider-pose"&&e.pose.tracking==="lost")).toBe(true);expect(h.engine.snapshot(30).localPose).toBeNull();h.provider.dispose();
+  });
+  it("preserves baseline659 without a generic marker and rejects attaching one to it",async()=>{
+    const h=setup();await h.provider.start();h.receive(h.packet(originalFlowViewerFixture()));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(1);h.provider.dispose();
+    const other=setup();await other.provider.start();const old=originalFlowViewerFixture();Object.assign(old.diagnostic,{genericSoftwareContext:genericOriginalFlowViewerFixture().diagnostic.genericSoftwareContext});other.receive(other.packet(old));expect(other.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);other.provider.dispose();
   });
 });

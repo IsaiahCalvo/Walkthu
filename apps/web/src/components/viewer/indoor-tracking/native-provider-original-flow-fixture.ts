@@ -1,5 +1,5 @@
 import type { NativeSourceEvent } from "./native-provider-protocol";
-import { ORIGINAL_FLOW_BACKEND_SHA256, ORIGINAL_FLOW_FRONTEND_SHA256 } from "./native-provider-original-flow";
+import { ORIGINAL_FLOW_BACKEND_SHA256, ORIGINAL_FLOW_FRONTEND_SHA256, GENERIC_ORIGINAL_FLOW_BACKEND_SHA256, GENERIC_ORIGINAL_FLOW_HOST_SHA256, GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256, GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 } from "./native-provider-original-flow";
 
 /** Authored current-adapter output, never a native or optimizer qualification. */
 export function originalFlowViewerFixture(xM = 1, ordinal = 1) {
@@ -36,4 +36,16 @@ export function originalFlowViewerFixture(xM = 1, ordinal = 1) {
           unit: "rad/s", coordinateFrame: "android-sensor-device", registrationEvidence: "api-reported-not-physical-attestation" } ],
       consumptionMeaning: "dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop", sourceToHostMapping: null, nativeQualified: false },
     projectionEvidence: { basis: "conditional-configured-basalt-gravity-model", physicalUp: "unknown" } } };
+}
+
+/** Authored wire witness for the separately selected software-only generic source.
+ * Digest-shaped DTOs here are test inputs, not independent artifact/hardware proof. */
+export function genericOriginalFlowViewerFixture(xM=1,ordinal=1){
+  const original=originalFlowViewerFixture(xM,ordinal),raw=original.diagnostic.raw;
+  const genericSoftwareContext={protocol:"walkthu-generic-native-software-context/v1",source:"actual-owned-worker-create-before-frame",softwareQualificationScope:"compiled-public-two-model-context-parity-and-lifecycle",moduleSha256:GENERIC_ORIGINAL_FLOW_BACKEND_SHA256,hostSha256:GENERIC_ORIGINAL_FLOW_HOST_SHA256,qualificationReceiptSha256:GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256,
+    creationContext:{schema:"basalt-owned-model-context-v1",trust_boundary:"owned-worker-verified-immutable-wasi-files",calibration_sha256:"a".repeat(64),config_sha256:"b".repeat(64),image_processing_identity:"android-capture-gray8-floor-nearest-originalflow-v1",processing_implementation_sha256:GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256,profile_restart_key:"native-restart-sha256:"+"c".repeat(64),module_instance_token:"11111111-1111-4111-8111-111111111111",owner_binding:"22222222-2222-4222-8222-222222222222",loader_generation:"1",module_sha256:GENERIC_ORIGINAL_FLOW_BACKEND_SHA256,host_sha256:GENERIC_ORIGINAL_FLOW_HOST_SHA256,source_clock:raw.sourceClock,clock_epoch:raw.clockEpoch,frame_epoch:raw.frameEpoch,physical_accuracy:null,native_qualified:false}};
+  if(original.nativeEvent.kind!=="provider-pose")throw Error("authored generic fixture");
+  return {nativeEvent:{...original.nativeEvent,pose:{...original.nativeEvent.pose,providerId:"generic-original-flow-observer-conditional",providerVersion:`OriginalFlow-generic-observed-reactor:${GENERIC_ORIGINAL_FLOW_BACKEND_SHA256}`}},
+    diagnostic:{...original.diagnostic,raw:{...raw,artifactSha256:GENERIC_ORIGINAL_FLOW_BACKEND_SHA256},genericSoftwareContext,
+      sourceInput:{...original.diagnostic.sourceInput,genericSoftwareContext:JSON.parse(JSON.stringify(genericSoftwareContext)) as typeof genericSoftwareContext}}};
 }
