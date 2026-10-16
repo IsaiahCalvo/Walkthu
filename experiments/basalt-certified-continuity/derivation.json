@@ -1,0 +1,11 @@
+{
+  "source_path": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+  "source_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+  "derived_sha256": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974",
+  "changes": [
+    "require exact externally admitted module SHA rather than historical659 literal",
+    "nonconvergence clears only this separate prospective window and returns no-pose waiting"
+  ],
+  "all_other_positive_checks_byte_identical": true,
+  "strict_source_or_existing_policy_modified": false
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-basalt-trial-continuity-wire-source-evidence-v1",
+  "scope": "source-only-not-artifact-admission",
+  "producer_commit": "9aad8f7e",
+  "producer_freeze_sha256": "5a1d70bed9497c39715750818f1d7737fd6d8a130782dc632d7cceaf9545f606",
+  "actual_create_registration_required": true,
+  "registration_wire": {
+    "frame_sequence_at_registration": 0,
+    "physical_same_world": null
+  },
+  "sources": {
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/core.h": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/continuity_collector.h": "95c08430b347c421b184c07d02423e91f1ce6c252f32bd4e4e698a854550957b",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/protocol.md": "37f1cd810c64dfbcdd8f864020e1116a9af0cc3d698019aa451ef5d7c2246fde",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/prepare.py": "62849e883303bd5c6677cd5b0f434a95dcf90c8d13a2d672aac40c0e1b770bc8"
+  },
+  "actual_producer_artifact_verified": false,
+  "native_qualified_positions": 0
+}

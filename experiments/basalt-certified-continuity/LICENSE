@@ -1,0 +1,3 @@
+SPDX-License-Identifier: MIT
+
+Original experimental consumer code is MIT. The independently generated positive-gate leaf is derived from the repository's MIT rolling provider. Imported geometric packet/quality helpers retain their own MIT notices. No upstream solver source, data rows, binary or cached tool is copied here.

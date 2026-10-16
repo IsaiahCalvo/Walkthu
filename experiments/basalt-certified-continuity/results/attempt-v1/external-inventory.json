@@ -1,0 +1,78 @@
+{
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/receipt.json": {
+    "sha256": "ae440bb42b02d8ce6625f89def5428033f8895252b93f83bcb50414eca15f98d",
+    "bytes": 6926
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/types.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/authored-controls.log": {
+    "sha256": "458515f58d028b51b6bf3f0981cb452ab83b9b99894eb592829e667e9cfad461",
+    "bytes": 3830
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/policy.mjs": {
+    "sha256": "090c53ea45d6881969ee2bab3b01c365a8baa5017a4bc779cbcae53d07f6a647",
+    "bytes": 73756
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/bundle.log": {
+    "sha256": "1c2af3f551bb9a582d92b71ea5d34f87bc812e7f6c31c140f58d2832596fedac",
+    "bytes": 40
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/fixture.json": {
+    "sha256": "f98dc79f90d0f02f6e0a4853a22366ee540e3a17cf4517608ea467557ab6fa6c",
+    "bytes": 29146
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/authored-template.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/run.py": {
+    "sha256": "37da898cd7693d33b72230f9680696c8d7b86229ff90fdeb18e2067763586811",
+    "bytes": 3205
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/PROTOCOL.md": {
+    "sha256": "5312b6c0329372020888c9ad049fcbf7bb7047be395a89907892d0d96c97ac76",
+    "bytes": 4574
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/certificate.ts": {
+    "sha256": "383aef365079dc8fc3d31dfc79bafd61afb3ddbb9c5b03115a184ed7e27d50a7",
+    "bytes": 6823
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/derivation.json": {
+    "sha256": "01048637e7218b5572179b4860dfd41a2e8f7745a79e9aa9649d5f6a2c8ae83b",
+    "bytes": 612
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/policy.ts": {
+    "sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad",
+    "bytes": 8931
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/prepare.py": {
+    "sha256": "fa3c19733d6ce2aab1462b2a3f9ad713c34ce5493cb75551386f4537c4cf3237",
+    "bytes": 1889
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/fixture.ts": {
+    "sha256": "8f058f07b4c29914430eb5da7da7e1ab9a31d6a23a675399b88ca8d6d6a651a5",
+    "bytes": 4044
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/LICENSE": {
+    "sha256": "06cb9c1917c49f9d5e5b743f91b078e91d861f9976818166bbfecf53da81453d",
+    "bytes": 324
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/fixtures.py": {
+    "sha256": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
+    "bytes": 443
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/test-entry.ts": {
+    "sha256": "2cc6a1ef37b4a285cea23ad25febc80c435ca928fcb6f2c69aecd846341309c3",
+    "bytes": 204
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/positive-source.ts": {
+    "sha256": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974",
+    "bytes": 19046
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v1/source-before-wire-alignment/controls.mjs": {
+    "sha256": "3c4c62954f673802772736ac71185600c2495979f36dd3e4ba1f3dd696350081",
+    "bytes": 12872
+  }
+}

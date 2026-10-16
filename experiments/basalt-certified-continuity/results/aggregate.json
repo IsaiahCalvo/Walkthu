@@ -1,0 +1,109 @@
+{
+  "schema": "walkthu-basalt-certified-continuity-authored-results-v1",
+  "status": "passed-authored-controls-only",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "passed",
+      "receipt_sha256": "ae440bb42b02d8ce6625f89def5428033f8895252b93f83bcb50414eca15f98d",
+      "commands": [
+        {
+          "name": "authored-template",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 1.1900192000030074,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "bundle",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 0.8991220720054116,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "authored-controls",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 12.53743784801918,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "types",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 15.520924090989865,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        }
+      ],
+      "source_guarded_files": 13,
+      "no_child_running": true,
+      "within_budget": true
+    },
+    {
+      "attempt": 2,
+      "status": "passed",
+      "receipt_sha256": "355b2e54051ad7ac390cd613c6d9ad101baa1936f2ea7380babbbc5f7e8fe2c5",
+      "commands": [
+        {
+          "name": "authored-template",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 5.47088692401303,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "bundle",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 1.2057153320056386,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "authored-controls",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 13.018481407983927,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        },
+        {
+          "name": "types",
+          "actual_exit_code": 0,
+          "status": "passed",
+          "wall_s": 12.06097724600113,
+          "cleanup_complete": true,
+          "remaining_after_cleanup": []
+        }
+      ],
+      "source_guarded_files": 13,
+      "no_child_running": true,
+      "within_budget": true
+    }
+  ],
+  "actual_authored_groups_per_attempt": 19,
+  "current_wire_aligned_attempt": 2,
+  "actual_elapsed_post_receipt_lower_bounds_s": [
+    30.276283610000974,
+    31.959715116972802
+  ],
+  "combined_elapsed_lower_bound_s": 62.235998726973776,
+  "exit_tails": "unmeasured; final180s return gate in runner",
+  "shared_host_contention": true,
+  "cpu_affinity": [
+    2
+  ],
+  "performance_qualification": false,
+  "actual_producer_artifact_admitted": false,
+  "public_or_private_rows_read": false,
+  "estimator_or_frontend_executed": false,
+  "physical_same_world_recovery_qualified": false,
+  "native_qualified_positions": 0,
+  "strict_or_shared_or_product_files_modified": false
+}

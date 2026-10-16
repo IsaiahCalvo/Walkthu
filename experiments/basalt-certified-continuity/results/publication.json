@@ -1,0 +1,118 @@
+{
+  "schema": "walkthu-basalt-certified-continuity-publication-v1",
+  "scope": "source-and-authored-controls-only",
+  "files": {
+    "experiments/basalt-certified-continuity/controls.mjs": {
+      "sha256": "28fc6cd8be5ff875c6b2e75857f44ff49db8f233e5bc1ade7e942f6bdccb1e85",
+      "bytes": 13015
+    },
+    "experiments/basalt-certified-continuity/positive-source.ts": {
+      "sha256": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974",
+      "bytes": 19046
+    },
+    "experiments/basalt-certified-continuity/test-entry.ts": {
+      "sha256": "2cc6a1ef37b4a285cea23ad25febc80c435ca928fcb6f2c69aecd846341309c3",
+      "bytes": 204
+    },
+    "experiments/basalt-certified-continuity/fixtures.py": {
+      "sha256": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
+      "bytes": 443
+    },
+    "experiments/basalt-certified-continuity/source-policy.json": {
+      "sha256": "d9d33ece28892dbdcd358306cac137f3dd006a2fc226db2ea842e955b7aa9ab1",
+      "bytes": 2775
+    },
+    "experiments/basalt-certified-continuity/LICENSE": {
+      "sha256": "06cb9c1917c49f9d5e5b743f91b078e91d861f9976818166bbfecf53da81453d",
+      "bytes": 324
+    },
+    "experiments/basalt-certified-continuity/fixture.ts": {
+      "sha256": "8f058f07b4c29914430eb5da7da7e1ab9a31d6a23a675399b88ca8d6d6a651a5",
+      "bytes": 4044
+    },
+    "experiments/basalt-certified-continuity/prepare.py": {
+      "sha256": "fa3c19733d6ce2aab1462b2a3f9ad713c34ce5493cb75551386f4537c4cf3237",
+      "bytes": 1889
+    },
+    "experiments/basalt-certified-continuity/README.md": {
+      "sha256": "f8c187088c9648f4ad05c8d5bfd24a5472132e56279af36ba84ddf8ccc9ac7ee",
+      "bytes": 5103
+    },
+    "experiments/basalt-certified-continuity/policy.ts": {
+      "sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad",
+      "bytes": 8931
+    },
+    "experiments/basalt-certified-continuity/derivation.json": {
+      "sha256": "01048637e7218b5572179b4860dfd41a2e8f7745a79e9aa9649d5f6a2c8ae83b",
+      "bytes": 612
+    },
+    "experiments/basalt-certified-continuity/certificate.ts": {
+      "sha256": "11f4579c893419aad04a5707161085f038cf28cd74f5837762608d052bc2bfbd",
+      "bytes": 6871
+    },
+    "experiments/basalt-certified-continuity/producer-wire-evidence.json": {
+      "sha256": "8222d4715b6ff370c29f4dc53b759431955d084d70be0b6e7e81c2e238e656af",
+      "bytes": 1259
+    },
+    "experiments/basalt-certified-continuity/PROTOCOL.md": {
+      "sha256": "ed1510cf407a1673c952d0232988f87f00635343cf41293177cd7e34bcd9d1f1",
+      "bytes": 4724
+    },
+    "experiments/basalt-certified-continuity/run.py": {
+      "sha256": "37da898cd7693d33b72230f9680696c8d7b86229ff90fdeb18e2067763586811",
+      "bytes": 3205
+    },
+    "experiments/basalt-certified-continuity/results/aggregate.json": {
+      "sha256": "9036aa5c9001692ed1b3a42fddd9d03d019a34f11ca6f0246af4ee5bc4add4f0",
+      "bytes": 3222
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/authored-controls.log": {
+      "sha256": "048a9e4791ddbd0ba934a74e2211f30a63bf9297bd2f8b0784ded22b95c7f7d0",
+      "bytes": 3830
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/bundle.log": {
+      "sha256": "623841609af88c9e61fdf07b58f1a5feb8e4a8b0d9e5fe9abc20bee16a1e39dd",
+      "bytes": 40
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/authored-template.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/receipt.json": {
+      "sha256": "355b2e54051ad7ac390cd613c6d9ad101baa1936f2ea7380babbbc5f7e8fe2c5",
+      "bytes": 6924
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v2/external-inventory.json": {
+      "sha256": "a3fed6a7a2d07125041d8c403836ab523db0f3cb1e7d752f01972ee94efa8c26",
+      "bytes": 1254
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/authored-controls.log": {
+      "sha256": "458515f58d028b51b6bf3f0981cb452ab83b9b99894eb592829e667e9cfad461",
+      "bytes": 3830
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/bundle.log": {
+      "sha256": "1c2af3f551bb9a582d92b71ea5d34f87bc812e7f6c31c140f58d2832596fedac",
+      "bytes": 40
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/authored-template.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/receipt.json": {
+      "sha256": "ae440bb42b02d8ce6625f89def5428033f8895252b93f83bcb50414eca15f98d",
+      "bytes": 6926
+    },
+    "experiments/basalt-certified-continuity/results/attempt-v1/external-inventory.json": {
+      "sha256": "7e7df8f5715bb20fa7e151c4e1e7e866fa2b687daccc404092ee70879d1d4c4e",
+      "bytes": 3728
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/receipt.json": {
+    "sha256": "355b2e54051ad7ac390cd613c6d9ad101baa1936f2ea7380babbbc5f7e8fe2c5",
+    "bytes": 6924
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/types.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/authored-controls.log": {
+    "sha256": "048a9e4791ddbd0ba934a74e2211f30a63bf9297bd2f8b0784ded22b95c7f7d0",
+    "bytes": 3830
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/policy.mjs": {
+    "sha256": "90f72a95b135ca0cc97eb2f273613a65c3c8ba7f81b8cbf00e4a98a79135fc10",
+    "bytes": 73808
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/bundle.log": {
+    "sha256": "623841609af88c9e61fdf07b58f1a5feb8e4a8b0d9e5fe9abc20bee16a1e39dd",
+    "bytes": 40
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/fixture.json": {
+    "sha256": "f98dc79f90d0f02f6e0a4853a22366ee540e3a17cf4517608ea467557ab6fa6c",
+    "bytes": 29146
+  },
+  "/tmp/walkthu-basalt-certified-continuity-controls-v2/authored-template.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}
