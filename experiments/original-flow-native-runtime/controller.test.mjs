@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MIT
+// Actual source/profile/interpolation code with explicit authored Worker ABI seams;
+// no mocked estimator is supplied by production defaults or counted as numerical proof.
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createOriginalFlowNativeController} from './controller.mjs';
+import {createOriginalFlowInputAdapter} from './input.mjs';
+import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
+import {createNativeProfile} from '../native-worker-vio/profile.mjs';
+import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';
+import {prior,declaration,frame,initial,batch,sample,stamp} from '../native-worker-vio/fixtures.mjs';
+const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return{promise,resolve,reject};};
+const flush=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
+function setup({createGate,processGate,disposeGate,count=42,mutate}={}){
+ let profile=createNativeProfile(prior(),declaration(),'{}'),now=0,calls=0,disposals=0,creates=0;
+ const actualImu=createImuSynchronizer(profile),seen=[],candidates=[],states=[];
+ const port={async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
+  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
+  async dispose(){disposals++;if(disposeGate)return disposeGate.promise;return{disposed:true};}};
+ const factory={protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,async create(p){creates++;assert.deepEqual(p.files,profile.files);if(createGate)await createGate.promise;return port;}};
+ const controller=createOriginalFlowNativeController({factory,deriveProfile:()=>profile,nowMs:()=>now,onState:s=>states.push(s),onCandidate:(c,s)=>candidates.push({c,s})});
+ const at=ms=>{const f=structuredClone(frame(profile));f.token='authored-frame-'+ms;f.sourceClock.value=stamp(ms);f.receiptClock.value=stamp(ms+1);f.metadataQualification.scope.sourceClock.value=stamp(ms);return f;};
+ return{controller,port,factory,at,seen,states,candidates,get profile(){return profile;},changeProfile:p=>{profile=p;},setNow:n=>{now=n;},get calls(){return calls;},get creates(){return creates;},get disposals(){return disposals;},async ready(){await controller.processFrame(at(0));await flush();assert.equal(controller.snapshot().phase,'ready');}};
+}
+test('factory must explicitly bind native authority,659 artifacts and rolling policy',()=>{
+ for(const change of [{protocol:'public'},{authority:'provided-TUMVI-room1-calibration-no-phone-authority'},{artifacts:{...ARTIFACTS,numericalParity:'passed'}}]){
+  const s=setup();assert.throws(()=>createOriginalFlowNativeController({factory:{...s.factory,...change},deriveProfile:()=>s.profile}),/versioned/);
+ }
+});
+test('unknown model cannot initialize a Worker or substitute source calibration',async()=>{
+ const s=setup();const c=createOriginalFlowNativeController({factory:s.factory,deriveProfile:()=>{throw Error('unknown-K');}});
+ assert.equal((await c.processFrame(s.at(0))).state,'unknown');assert.equal(s.creates,0);assert.equal(c.snapshot().phase,'waiting-model');await c.close();
+});
+for(const change of [f=>f.sourceClock.timestampSource='unknown',f=>f.sourceClock.value=Number(f.sourceClock.value),f=>f.metadataQualification.raw=null,f=>f.metadataQualification.scope.opticalEpoch='foreign'])test('unknown/raw malformed capture provenance stays unadmitted',async()=>{const s=setup();const f=s.at(0);change(f);assert.equal((await s.controller.processFrame(f)).state,'unknown');assert.equal(s.creates,0);await s.controller.close();});
+test('actual startup source remains explicitly unadmitted without hidden raw buffering',async()=>{
+ const g=deferred(),s=setup({createGate:g});await s.controller.processFrame(s.at(0));s.controller.processImu(initial());await s.controller.processFrame(s.at(1));
+ assert.equal(s.controller.snapshot().startupImuRecordsUnknown,7);assert.equal(s.calls,0);g.resolve();await flush();await s.controller.close();
+});
+test('completed frame retains exact above-binary64 ns and independent consumed dependency evidence',async()=>{
+ const s=setup();await s.ready();s.controller.processImu(initial());assert.deepEqual(await s.controller.processFrame(s.at(10)),{state:'observed',featureCount:42,reason:'actual-original-flow-completed-unqualified'});
+ assert.equal(s.seen[0].frame.sourceClock.value,stamp(10));const source=s.candidates.at(-1).s;
+ assert.equal(source.rawCameraSourceClock.value,stamp(10));assert.equal(source.actualBackendConsumedNs,stamp(12));assert.equal(source.sourceToHostMapping,null);assert.equal(source.nativeQualified,false);assert.equal(source.contributingNativeSources[0].registrationEvidence,'api-reported-not-physical-attestation');await s.controller.close();
+});
+test('full512 count is not truncated or presented as a known zero in legacy UI',async()=>{
+ const s=setup({count:512});await s.ready();s.controller.processImu(initial());assert.deepEqual(await s.controller.processFrame(s.at(10)),{state:'unknown',featureCount:0,reason:'original-flow-count-in-versioned-diagnostics'});assert.equal(s.controller.snapshot().observations,512);await s.controller.close();
+});
+for(const change of [b=>b.samples[1].registrationId.value='other',b=>b.samples[1].registrationEpoch.value='other',b=>b.samples[1].coordinateFrame='phone-yaw',b=>b.samples[1].unit='deg/s',b=>b.nativeDiagnostics.droppedSamples.value='1',b=>b.samples[1].timestampNs=1,b=>b.samples[1].values=[0,NaN,0]])test('mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility',async()=>{const s=setup();await s.ready();const b=initial();change(b);assert.throws(()=>s.controller.processImu(b));assert.equal(s.calls,0);await s.controller.close();});
+for(const offset of [-1,0,251])test('camera rollback/replay/gap retires a current source without auto-restart',async()=>{const s=setup();await s.ready();await assert.rejects(s.controller.processFrame(s.at(offset)));await s.controller.close();assert.equal(s.creates,1);await assert.rejects(s.controller.processFrame(s.at(10)),/fresh/);});
+test('receipt rollback retires even when source timestamp advances',async()=>{const s=setup();await s.ready();const f=s.at(10);f.receiptClock.value=stamp(0);await assert.rejects(s.controller.processFrame(f));await s.controller.close();});
+test('changed declared profile/world retires rather than borrowing calibration or old fixes',async()=>{const s=setup();await s.ready();const d=declaration();d.worldEpoch='new-world';s.changeProfile(createNativeProfile(prior(),d,'{}'));await assert.rejects(s.controller.processFrame(s.at(10)));await s.controller.close();assert.equal(s.creates,1);});
+test('IMU source20ms gap stays strict',async()=>{const s=setup();await s.ready();s.controller.processImu(batch([sample('accelerometer',0,1),sample('gyroscope',2,2)]));assert.throws(()=>s.controller.processImu(batch([sample('accelerometer',21,3)])));await s.controller.close();});
+test('actual consumed watermark mismatch retires instead of claiming backend consumption',async()=>{const s=setup({mutate:r=>r.backend.backendConsumedGridTimes=[]});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/consumption/);await s.controller.close();assert.equal(s.controller.snapshot().completedFrames,0);});
+test('reset immediately withdraws candidate but awaits actual in-flight work AND dispose',async()=>{
+ const g=deferred(),d=deferred(),s=setup({processGate:g,disposeGate:d});await s.ready();s.controller.processImu(initial());const frame=s.controller.processFrame(s.at(10));await flush();const close=s.controller.reset();let done=false;close.then(()=>{done=true;});await flush();assert.equal(done,false);assert.equal(s.disposals,0);assert.equal(s.candidates.at(-1).c,null);g.resolve();await assert.rejects(frame);await flush();assert.equal(s.disposals,1);assert.equal(done,false);d.resolve({disposed:true});await close;assert.equal(s.controller.snapshot().phase,'retired');assert.equal(s.controller.snapshot().completedFrames,0);
+});
+test('false dispose ACK remains failed/unknown instead of releasing a runtime',async()=>{const d=deferred(),s=setup({disposeGate:d});await s.ready();const close=s.controller.close();d.resolve({disposed:false});await assert.rejects(close,/unconfirmed/);assert.equal(s.controller.snapshot().phase,'failed');});
+test('late initialization cannot revive a cancelled source and is actually disposed',async()=>{const g=deferred(),s=setup({createGate:g});await s.controller.processFrame(s.at(0));const close=s.controller.close();g.resolve();await close;assert.equal(s.controller.snapshot().phase,'retired');assert.equal(s.disposals,1);assert.equal(s.states.filter(x=>x.phase==='ready').length,0);});
+test('one outstanding frame cannot be bypassed by a second frame',async()=>{const g=deferred(),s=setup({processGate:g});await s.ready();s.controller.processImu(initial());const first=s.controller.processFrame(s.at(10));await flush();await assert.rejects(s.controller.processFrame(s.at(11)),/one-frame/);g.resolve();await assert.rejects(first);await s.controller.close();assert.equal(s.calls,1);});
+test('zero or arbitrarily large IMU batches fail rather than queue unbounded work',async()=>{for(const n of [0,33]){const s=setup();await s.ready();assert.throws(()=>s.controller.processImu(batch(Array.from({length:n},()=>sample('gyroscope',2,1)))));await s.controller.close();}});
+test('bounded source adapter takes owned copies without freezing caller samples',()=>{const s=setup();const a=createOriginalFlowInputAdapter({profile:s.profile,deriveProfile:()=>s.profile}),b=initial();a.acceptImu(b);b.samples[0].values[0]=999;assert.equal(Object.isFrozen(b),false);const p=a.prepareFrame(s.at(10));assert.notEqual(p.rawImuBatches[0].samples[0].values[0],999);a.close();});
+test('first-later wait is rejected at100ms even before its real timer fires',async()=>{const s=setup();await s.ready();s.controller.processImu(batch([sample('accelerometer',0,1),sample('gyroscope',2,2)]));const work=s.controller.processFrame(s.at(10));s.setNow(100);s.controller.processImu(batch([sample('accelerometer',5,3),sample('gyroscope',7,4),sample('accelerometer',10,5),sample('gyroscope',12,6),sample('accelerometer',15,7)]));await assert.rejects(work);assert.equal(s.calls,0);await s.controller.close();});
+test('fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall',async()=>{const g=deferred(),s=setup({processGate:g});await s.ready();s.controller.processImu(initial());const work=s.controller.processFrame(s.at(10));await flush();s.setNow(900);g.resolve();await assert.rejects(work,/late-worker/);await s.controller.close();assert.equal(s.controller.snapshot().completedFrames,0);});
+test('native receipt rollback is rejected independently of increasing sample acquisition ns',async()=>{const s=setup();await s.ready();const b=initial();b.samples[1].receiptElapsedRealtimeNs=stamp(100);assert.throws(()=>s.controller.processImu(b),/receipt-rollback/);await s.controller.close();});

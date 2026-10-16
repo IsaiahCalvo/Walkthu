@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: MIT
+import test from 'node:test';import assert from 'node:assert/strict';
+import {retireOriginalFlowOwners} from './retirement.mjs';
+const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return{promise,resolve};};
+function owners(){let front='active',back='active',frontCalls=0,backCalls=0,finishes=0;return{frontend:{snapshot:()=>({state:front}),dispose(){frontCalls++;front='disposed';return{disposed:true};}},backend:{snapshot:()=>({state:back,qualification:false,sourceToHostMapping:null,reason:null}),dispose(){backCalls++;back='disposed';return{disposed:true,state:back};}},finish(){finishes++;return{status:'finished'};},get calls(){return{frontCalls,backCalls,finishes};}};}
+test('both actual owner dispose receipts are awaited',async()=>{const s=owners();assert.equal((await retireOriginalFlowOwners(s)).disposed,true);assert.deepEqual(s.calls,{frontCalls:1,backCalls:1,finishes:1});});
+test('frontend rejection cannot skip backend finish/dispose',async()=>{const s=owners();s.frontend.dispose=()=>{throw Error('authored-front-failure');};await assert.rejects(retireOriginalFlowOwners(s),/unconfirmed/);assert.equal(s.calls.backCalls,1);});
+test('pending frontend does not prevent actual backend retirement attempt',async()=>{const s=owners(),d=deferred();s.frontend.dispose=()=>d.promise;const p=retireOriginalFlowOwners(s);await Promise.resolve();assert.equal(s.calls.backCalls,1);d.resolve({disposed:false});await assert.rejects(p,/unconfirmed/);});
+test('false frontend ACK remains unknown rather than software-disposed',async()=>{const s=owners();s.frontend.dispose=()=>({disposed:false});await assert.rejects(retireOriginalFlowOwners(s),/unconfirmed/);assert.equal(s.calls.backCalls,1);});
+test('failed backend finish still attempts backend dispose and other owner',async()=>{const s=owners();s.finish=()=>{throw Error('authored-finish-failure');};await assert.rejects(retireOriginalFlowOwners(s),/unconfirmed/);assert.equal(s.calls.frontCalls,1);assert.equal(s.calls.backCalls,1);});
