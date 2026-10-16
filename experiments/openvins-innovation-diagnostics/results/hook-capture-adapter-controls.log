@@ -1,0 +1,9 @@
+test_actual_saved_separate_certificate_is_accepted_without_rewriting_failure (test_capture_admission.CaptureAdmissionTests.test_actual_saved_separate_certificate_is_accepted_without_rewriting_failure) ... ok
+test_missing_failed_smoke_or_nonreject_parser_cannot_admit_capture (test_capture_admission.CaptureAdmissionTests.test_missing_failed_smoke_or_nonreject_parser_cannot_admit_capture) ... ok
+test_nonfinite_boolean_or_overremaining_wall_and_unknown_cleanup_reject (test_capture_admission.CaptureAdmissionTests.test_nonfinite_boolean_or_overremaining_wall_and_unknown_cleanup_reject) ... ok
+test_old_failure_or_new_certificate_cannot_be_relabelled (test_capture_admission.CaptureAdmissionTests.test_old_failure_or_new_certificate_cannot_be_relabelled) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK

@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-openvins-hook-postchecks-acceptance-v1",
+  "accepted": true,
+  "reviewer": "root",
+  "post_receipt_sha256": "92dd16d41de52e3c9b89caaf9360b3a492d17dc2f1e7120e7f6153e802617842",
+  "outer_final_sha256": "4273d4eef428f7f34b6c5b2310e57d1dbc54dbf6cd2514cc49a31f908d524d4a",
+  "post_source_freeze_sha256": "6111ad4504af3dc921afca43f8b725e174027e2c19cf7627eed69e5b7ba2b5a2",
+  "original_failure_preserved": true,
+  "original_failed_receipt_sha256": "b1eeb75c3c973a42453b642bb4fd67a85395657a701d1c4842923d658532dc57",
+  "aggregate_sha256": "dcba21d235aaa82795bee2f253809a48f44a74b1d0dbc3a6fad87a96b776bcd0",
+  "actual_dependency_occurrences": 4219,
+  "actual_distinct_raw_prerequisites": 1699,
+  "actual_loader_exit0": true,
+  "actual_six_smokes_exit0": true,
+  "actual_eight_parser_rejects_exit2": true,
+  "exact_compiled_artifacts": 5,
+  "original_hook_charged_total_s": 187.853919813002,
+  "no_children_remaining": true,
+  "basis": "Root explicit actual PASS ACK and compact read of exact postchecks artifacts/closure/loader/smokes/rejects in agent messages. This is an authored record of root acceptance, not another independent formal audit.",
+  "public_capture_executed": false
+}

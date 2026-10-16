@@ -1,0 +1,401 @@
+{
+  "schema": "walkthu-openvins-innovation-hook-capture-v1",
+  "status": "completed-diagnostics",
+  "phase": "hook-capture",
+  "attempt": "3227d647-d325-4b9e-9fc6-21e43a9dde73",
+  "started_host_monotonic_s": 129374.856830274,
+  "no_children_remaining": true,
+  "original_native_stage_status": "failed",
+  "original_native_cumulative_wall_s": 1508.8604496509797,
+  "native_qualified_positions": 0,
+  "metric_provider_qualified": false,
+  "seed_selected": null,
+  "reference_K_GT_pose_labels_opened": false,
+  "adapter_controls": {
+    "ran": 4,
+    "passed": true,
+    "skipped": 0,
+    "wall_s": 0.006583007998415269
+  },
+  "compiled_artifact_admission_status": "accepted-current-hook-artifact-postchecks",
+  "original_hook_build_status": "failed",
+  "original_hook_method_charged_wall_s": 187.853919813002,
+  "postchecks_receipt": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-only-attempts/5afc7106-b1e2-4906-be5e-dfdb70878d5c/receipt.json",
+    "sha256": "92dd16d41de52e3c9b89caaf9360b3a492d17dc2f1e7120e7f6153e802617842"
+  },
+  "postchecks_outer_final": {
+    "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/hook-post-only-outer-final.stdout.json",
+    "sha256": "4273d4eef428f7f34b6c5b2310e57d1dbc54dbf6cd2514cc49a31f908d524d4a"
+  },
+  "original_hook_failed_receipt": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/receipt.json",
+    "sha256": "b1eeb75c3c973a42453b642bb4fd67a85395657a701d1c4842923d658532dc57"
+  },
+  "historical_extra_raw_alias_chains_attested": false,
+  "cases": [
+    {
+      "index": 0,
+      "focal_fraction": 0.25,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-0-publications.jsonl",
+          "1520530308181901469",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 29.0335984340054,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 231412,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "d991745dcf23fa070255c3acf0aade1688ed0fd9380076e6630d1f648f0e1e39",
+        "output_bytes": 522818,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 1267860,
+        "sha256": "97cd6614c2b6e3d9a384914b6d98e50c0a96ddc82b459e69fb22a8666fd160b2"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-0-summary.json",
+        "summary_sha256": "e7d89c854e0ad9732a1b945f23311d2096806bd2e0c48f96e7a22cb05ff5acbb",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    },
+    {
+      "index": 1,
+      "focal_fraction": 0.25,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-1-publications.jsonl",
+          "1520530308181901469",
+          "0.25",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 39.855412977995,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 231592,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "56378a8fb8025ea030095fbaf9048ae5da8ceb603e648ec893771ef0e7dd9f6d",
+        "output_bytes": 587297,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 3805072,
+        "sha256": "0a4d58706fdf1f6a29dc6ce239f6d4ecb65dd8e195377bca84072dfea61148a0"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-1-summary.json",
+        "summary_sha256": "d4992aeb40e38065536e56cffe9325bc1454ed81d71984d8a49beb2286f5333a",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    },
+    {
+      "index": 2,
+      "focal_fraction": 0.5,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-2-publications.jsonl",
+          "1520530308181901469",
+          "0.5",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 15.140123158998904,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 231740,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "b55e841eb3463cecea0e27dbf57e189bd1e94396d7995898d48539294c04bc6f",
+        "output_bytes": 524637,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 2165705,
+        "sha256": "38fc14e8589904dbc709fc75f2753401d58ee2b9df9f7322050f8768414f940c"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-2-summary.json",
+        "summary_sha256": "f7d6b8bc904907a88bd8abc364ef0bfca84952b934a6a72ede909a8025cb0b4f",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    },
+    {
+      "index": 3,
+      "focal_fraction": 0.5,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-3-publications.jsonl",
+          "1520530308181901469",
+          "0.5",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 24.277240754003287,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 231940,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "a3643d2483c5dbde7f588c7c68e5fb3b4f779a9b7cfa8411a236bb33f9ab71f5",
+        "output_bytes": 589807,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 16630264,
+        "sha256": "27be90e07ee02ff2cd0d349a5b10caf0ffd0bb3c3b5853bbae86879aa34015c2"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-3-summary.json",
+        "summary_sha256": "9e728ee8fb9d42c9f54dc87646bf083ccdb942fc5dfa550b4c534640096911ff",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    },
+    {
+      "index": 4,
+      "focal_fraction": 1.0,
+      "refine": false,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-4-publications.jsonl",
+          "1520530308181901469",
+          "1.0",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 14.431034426001133,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 232099,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "89d184f4fbeae0a5560b980c9a0d06892bc0192ad2e4d7526d89bbf8d7144aef",
+        "output_bytes": 522682,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 508063,
+        "sha256": "5c32e4ea9be28793d1a20dea88dc4b9f40966ab6bce49d8a9d64b5e4bef55383"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-4-summary.json",
+        "summary_sha256": "54de29b734436521d8c6376eb8319540383fc482cc020e4239f391cabfa7e4b2",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    },
+    {
+      "index": 5,
+      "focal_fraction": 1.0,
+      "refine": true,
+      "status": "exited",
+      "query_denominator": 601,
+      "suffix_denominator": 200,
+      "warmup_denominator": 401,
+      "execution": {
+        "command": [
+          "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/refine/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/public-replay-attempts/9a4f5fdb-98f0-4c4a-8f77-0ec29fe4fac7/candidate-input/camera.tsv",
+          "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-5-publications.jsonl",
+          "1520530308181901469",
+          "1.0",
+          "refine",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "status": "exited",
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 0,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 13.924518656989676,
+        "budget_exhausted_before_spawn": false,
+        "cleanup_reserve_s": 4,
+        "pid": 232239,
+        "log_bytes": 34,
+        "log_sha256": "ff155535c9ba70a49391c4b3510557815ef7f4585d387835a24ac2eaf45769d8",
+        "output_sha256": "80aa5492b5d85580dccaefe09cd8f6a887fa3685c8d4c1ecc598e4b2cbf2910f",
+        "output_bytes": 584474,
+        "within_budget": true,
+        "no_children_remaining": true
+      },
+      "diagnostic_stream": {
+        "bytes": 523543,
+        "sha256": "10e7f0743e7297ac0cde931ad40b97ae9bfafe686098088764e6d36e7078faa1"
+      },
+      "diagnostics": {
+        "status": "completed-diagnostics",
+        "cameras": 601,
+        "updates": 469,
+        "cameras_without_msckf_update": 132,
+        "summary_path": "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-5-summary.json",
+        "summary_sha256": "efdc2dee046f16fd1fb31e92242cf9fda9e27bb93d77abd980ca6f522d678766",
+        "seed_selected": null,
+        "metric_provider_qualified": false
+      }
+    }
+  ],
+  "query_denominator": 601,
+  "warmup_denominator": 401,
+  "suffix_denominator": 200,
+  "source_to_session_clock_mapping": null,
+  "target_time_publication": false,
+  "global_observability_certificate": false,
+  "sensor_access_started": true,
+  "all_native_commands_succeeded": true,
+  "completion_semantics": "completed-diagnostics records the fixed experiment; individual native commands/diagnostics may have failed",
+  "freeze_sha256": "e6b9519d1ada7c5115e728976154e8a4195435ec42bac4dfead2e07a1329f7db",
+  "binding_sha256": "ba0ab2e9e1fe4576c3fd6cf8b8349ca6b1a5e489aadc6e64c712b1e74ccedac7",
+  "input_phase": {
+    "started_host_monotonic_s": 129383.74015845,
+    "wall_s": 14.152418925994425,
+    "ended_host_monotonic_s": 129397.892578258,
+    "cap_s": 180,
+    "within_budget": true
+  },
+  "native_batch_wall_s": 136.89136276600766,
+  "derivative_bytes": 33549297,
+  "diagnostic_failures": 0,
+  "native_failures": 0,
+  "wall_s": 169.98913903499488,
+  "cap_s": 1080,
+  "persisted_wall_is_lower_bound": true,
+  "mandatory_postwrite_stdout_required": true,
+  "within_budget": true
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "walkthu-openvins-receiver-actual-v1",
+  "status": "passed",
+  "cap_s": 20,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/timeout",
+        "--signal=TERM",
+        "--kill-after=1s",
+        "17.4816032339877s",
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver",
+        "-p",
+        "test_receive_capture.py",
+        "-v"
+      ],
+      "started": true,
+      "pid": 232522,
+      "exit_code": 0,
+      "wall_s": 0.7160325269942405,
+      "log_sha256": "6acc7cb5e9babe2f594bef22c8dc6292bc094bf0d35fa9ba865adb353284e642"
+    },
+    {
+      "argv": [
+        "/usr/bin/timeout",
+        "--signal=TERM",
+        "--kill-after=1s",
+        "16.76522991199454s",
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver/receive_capture.py",
+        "--receipt",
+        "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/receipt.json",
+        "--receipt-sha256",
+        "b847412aa05a1b8f49cf2e7790e2f5e13581502c760d413806d533dde9c2ee02",
+        "--output",
+        "/workspace/scratch/openvins-innovation-external/hook-capture-display.json"
+      ],
+      "started": true,
+      "pid": 232524,
+      "exit_code": 0,
+      "wall_s": 0.476541357988026,
+      "log_sha256": "1b053ddac56030f0af859f5813fd92e8b4bb7858fa32a0ae59344d66c34694e5"
+    }
+  ],
+  "no_children_remaining": true,
+  "new_native_or_numerical_commands": 0,
+  "provider_eligible": false,
+  "source_freeze_sha256": "d26f9011502616459070ccb9c71e83721b9ed42c53d2ca4240336f46721e3425",
+  "capture_receipt_sha256": "b847412aa05a1b8f49cf2e7790e2f5e13581502c760d413806d533dde9c2ee02",
+  "capture_terminal_sha256": "d92cd3997bdfcb61ad6fbc85f84bf9b260c2abd9108cf4d14192216ea11a04a4",
+  "supervisor_sha256": "bfdf8ea847bd1739e32dff487fc4f9c6b910edcc11ad5608c8332573b55c52c9",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "python_executable_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "timeout_sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1",
+  "source_metadata_pre_pins": {
+    "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver/README.md": "396a55592f8e59276ad79fd11c21f9098c5271488b2122ee2902d36374021ed7",
+    "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver/receive_capture.py": "379d27b003b3f3e2614bd0241fd218fbcadb4d8c165f5ae71d22ee7fa24df1ed",
+    "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver/test_receive_capture.py": "ae004cc2b1f0b1a52ae595fd2878fb1442c73f8a3f3e44ed5cbcb0650f511933",
+    "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/output_receiver/source-freeze.json": "d26f9011502616459070ccb9c71e83721b9ed42c53d2ca4240336f46721e3425",
+    "/workspace/scratch/openvins-innovation-external/hook-post-capture-supervision/d0599612-a695-4502-b7e1-5d293359b5ee/bootstrap-terminal.stdout.json": "d92cd3997bdfcb61ad6fbc85f84bf9b260c2abd9108cf4d14192216ea11a04a4",
+    "/workspace/scratch/openvins-innovation-external/hook-post-capture-supervision/d0599612-a695-4502-b7e1-5d293359b5ee/receipt.json": "b5a9f1f772fa9cd4d04f8ca464a009c955f7a073aa7d03511289ee7017dc16f8",
+    "/workspace/scratch/openvins-innovation-external/hook-post-capture-supervision/d0599612-a695-4502-b7e1-5d293359b5ee/terminal.json": "8ad868a19057157a76b7fa39198bbe3dbb46e42136e0f4c50ae7fcb8ae32110f",
+    "/workspace/scratch/openvins-innovation-external/hook-post-capture-supervision/d0599612-a695-4502-b7e1-5d293359b5ee/outer-final.stdout.json": "63ca1fc46c06acd140060e43e2ab69eb7857f0b123f811b9cdce2b1a7c032f6d",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/receipt.json": "b847412aa05a1b8f49cf2e7790e2f5e13581502c760d413806d533dde9c2ee02",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-0-summary.json": "e7d89c854e0ad9732a1b945f23311d2096806bd2e0c48f96e7a22cb05ff5acbb",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-1-summary.json": "d4992aeb40e38065536e56cffe9325bc1454ed81d71984d8a49beb2286f5333a",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-2-summary.json": "f7d6b8bc904907a88bd8abc364ef0bfca84952b934a6a72ede909a8025cb0b4f",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-3-summary.json": "9e728ee8fb9d42c9f54dc87646bf083ccdb942fc5dfa550b4c534640096911ff",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-4-summary.json": "54de29b734436521d8c6376eb8319540383fc482cc020e4239f391cabfa7e4b2",
+    "/workspace/scratch/openvins-innovation-external/hook-capture-attempts/3227d647-d325-4b9e-9fc6-21e43a9dde73/case-5-summary.json": "efdc2dee046f16fd1fb31e92242cf9fda9e27bb93d77abd980ca6f522d678766"
+  },
+  "authored_controls_passed": 5,
+  "receiver_terminal": {
+    "output": "/workspace/scratch/openvins-innovation-external/hook-capture-display.json",
+    "sha256": "bdb6630f4a718e366b70e6783d1a243e6103af1779b6179b6a016e9394a19aaa",
+    "actual_postwrite_wall_s": 0.2593310419906629,
+    "within20s": true,
+    "provider_eligible": false
+  },
+  "output_sha256": "bdb6630f4a718e366b70e6783d1a243e6103af1779b6179b6a016e9394a19aaa",
+  "output": "/workspace/scratch/openvins-innovation-external/hook-capture-display.json",
+  "source_metadata_after_equal": true,
+  "groups": [
+    232522,
+    232524
+  ],
+  "remaining_members": [],
+  "wall_s": 1.8389240320102545,
+  "persisted_wall_is_lower_bound": true
+}

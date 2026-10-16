@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "receipt": "/workspace/scratch/openvins-innovation-external/receiver-attempts/dd52ec94-d632-442a-a60d-347ee967a5b8/receipt.json",
+  "receipt_sha256": "88a7d2e24485cd21cf950f0b3fa3be17f0ed3c86509cdf1fe34bcdf92b80f4f7",
+  "actual_postwrite_wall_s": 1.842391584010329,
+  "no_children_remaining": true
+}

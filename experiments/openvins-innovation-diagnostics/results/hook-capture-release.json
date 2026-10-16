@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-openvins-innovation-release-v1",
+  "execute": true,
+  "released_phase": "hook-capture",
+  "freeze_sha256": "e6b9519d1ada7c5115e728976154e8a4195435ec42bac4dfead2e07a1329f7db",
+  "source_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-capture-source-review.json",
+    "sha256": "98bb0450273a505be6adeaa417569297da07f9be86e78a461172792cf65ec256"
+  },
+  "controls_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-root-accepted-controls-review.json",
+    "sha256": "5aa5c942a0a2eb480bc71833ccd6a06899fd672a4c776de9665da50765348533"
+  },
+  "postchecks_acceptance": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-postchecks-root-acceptance.json",
+    "sha256": "9f1b4ae747b69b49a29c38b389bf4175c5b8a076a887604da6c15d47ed10fe04"
+  },
+  "execution_condition": "Prepared release binding only; actual entry remains held until explicit root sole CPU lease."
+}

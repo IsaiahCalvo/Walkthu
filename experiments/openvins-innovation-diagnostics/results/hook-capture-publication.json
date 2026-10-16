@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-openvins-hook-capture-publication-v1",
+  "capture_source_commit": "d0303509266caf4ebcca4538b630eb287d53bedb",
+  "capture_source_freeze_sha256": "e6b9519d1ada7c5115e728976154e8a4195435ec42bac4dfead2e07a1329f7db",
+  "receiver_source_commit": "58ca35f803597cfcf29547eae915c7938e292255",
+  "receiver_source_freeze_sha256": "d26f9011502616459070ccb9c71e83721b9ed42c53d2ca4240336f46721e3425",
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-actual.json": "b847412aa05a1b8f49cf2e7790e2f5e13581502c760d413806d533dde9c2ee02",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-terminal.stdout.json": "d92cd3997bdfcb61ad6fbc85f84bf9b260c2abd9108cf4d14192216ea11a04a4",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-outer.json": "b5a9f1f772fa9cd4d04f8ca464a009c955f7a073aa7d03511289ee7017dc16f8",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-outer-terminal.json": "8ad868a19057157a76b7fa39198bbe3dbb46e42136e0f4c50ae7fcb8ae32110f",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-outer-final.stdout.json": "63ca1fc46c06acd140060e43e2ab69eb7857f0b123f811b9cdce2b1a7c032f6d",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-source-review.json": "98bb0450273a505be6adeaa417569297da07f9be86e78a461172792cf65ec256",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-release.json": "ba0ab2e9e1fe4576c3fd6cf8b8349ca6b1a5e489aadc6e64c712b1e74ccedac7",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-postchecks-acceptance.json": "9f1b4ae747b69b49a29c38b389bf4175c5b8a076a887604da6c15d47ed10fe04",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-supervisor.py": "5e11de6b0a0a5193b66d7cd4d8395ad9c68a4342fc5839ea18b1f9222f53d22d",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-adapter-controls.log": "e39fe4e9319ace8119d77c0bed4bdb249f99d8263346419ebcc622ce1044f19b",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-actual.json": "88a7d2e24485cd21cf950f0b3fa3be17f0ed3c86509cdf1fe34bcdf92b80f4f7",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-terminal.json": "96ee2a23caacf4725d045fed67e4d2470b8318abdd443b02c0aa915833e1244d",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-outer-final.stdout.json": "274118dd42d5906218aad4ab3bc689d2b0eb1f401e169bf49b59f7c420147713",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-controls.log": "6acc7cb5e9babe2f594bef22c8dc6292bc094bf0d35fa9ba865adb353284e642",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-terminal.stdout.json": "1b053ddac56030f0af859f5813fd92e8b4bb7858fa32a0ae59344d66c34694e5",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-display.json": "bdb6630f4a718e366b70e6783d1a243e6103af1779b6179b6a016e9394a19aaa",
+    "experiments/openvins-innovation-diagnostics/results/hook-receiver-supervisor.py": "bfdf8ea847bd1739e32dff487fc4f9c6b910edcc11ad5608c8332573b55c52c9",
+    "experiments/openvins-innovation-diagnostics/results/hook-capture-aggregate.json": "74c170d5d02855a440e03729aaa527fa3a9c1cf6f0532c6eb3742fafae42fda3",
+    "docs/research/openvins-innovation-hook-capture-actual.md": "d1a04e4c0a851ea1a15967af83a1e98ee3dd24b36303d3f28400679e4b8392a8"
+  },
+  "source_changed": false,
+  "source_qualified_physical_clocks": false,
+  "seed_selected": null,
+  "metric_provider_qualified": false
+}

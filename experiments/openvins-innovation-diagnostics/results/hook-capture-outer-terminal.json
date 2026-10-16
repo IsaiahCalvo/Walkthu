@@ -1,0 +1,9 @@
+{
+  "receipt": "/workspace/scratch/openvins-innovation-external/hook-post-capture-supervision/d0599612-a695-4502-b7e1-5d293359b5ee/receipt.json",
+  "receipt_sha256": "b5a9f1f772fa9cd4d04f8ca464a009c955f7a073aa7d03511289ee7017dc16f8",
+  "status": "passed",
+  "actual_after_receipt_write_wall_s": 170.45420103298966,
+  "within1080s": true,
+  "no_children_remaining": true,
+  "exit_code": 0
+}

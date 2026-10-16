@@ -1,0 +1,550 @@
+{
+  "schema": "walkthu-openvins-diagnostic-receiver-v1",
+  "experiment_status": "completed-diagnostics",
+  "all_native_commands_succeeded": true,
+  "cases": [
+    {
+      "index": 0,
+      "focal_fraction": 0.25,
+      "refine": false,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 473,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 183,
+          "upstream_rejected": 290
+        },
+        "saved_nis_per_dof_weighted_mean": 147.5741828912947,
+        "saved_local_information_statuses": {
+          "no-active-calibration-columns": 95,
+          "unavailable": 174
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 355,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 31,
+          "upstream_rejected": 324
+        },
+        "saved_nis_per_dof_weighted_mean": 667.6077851525982,
+        "saved_local_information_statuses": {
+          "unavailable": 173,
+          "no-active-calibration-columns": 27
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "e7d89c854e0ad9732a1b945f23311d2096806bd2e0c48f96e7a22cb05ff5acbb",
+      "cameras_without_msckf_update": 132
+    },
+    {
+      "index": 1,
+      "focal_fraction": 0.25,
+      "refine": true,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 1209,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 683,
+          "upstream_rejected": 526
+        },
+        "saved_nis_per_dof_weighted_mean": 12.768128030744702,
+        "saved_local_information_statuses": {
+          "local-linear-accepted-measurements-only": 188,
+          "unavailable": 81
+        },
+        "saved_conditional_rank_counts": {
+          "5/8": 2,
+          "8/8": 34,
+          "0/8": 128,
+          "4/8": 1,
+          "3/8": 8,
+          "1/8": 10,
+          "6/8": 1,
+          "7/8": 4
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 546,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 68,
+          "upstream_rejected": 478
+        },
+        "saved_nis_per_dof_weighted_mean": 381.61474083015946,
+        "saved_local_information_statuses": {
+          "local-linear-accepted-measurements-only": 51,
+          "unavailable": 149
+        },
+        "saved_conditional_rank_counts": {
+          "0/8": 51
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "d4992aeb40e38065536e56cffe9325bc1454ed81d71984d8a49beb2286f5333a",
+      "cameras_without_msckf_update": 132
+    },
+    {
+      "index": 2,
+      "focal_fraction": 0.5,
+      "refine": false,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 622,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 317,
+          "upstream_rejected": 305
+        },
+        "saved_nis_per_dof_weighted_mean": 22.074720788875425,
+        "saved_local_information_statuses": {
+          "no-active-calibration-columns": 102,
+          "unavailable": 167
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 411,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 47,
+          "upstream_rejected": 364
+        },
+        "saved_nis_per_dof_weighted_mean": 252.00226217058312,
+        "saved_local_information_statuses": {
+          "unavailable": 171,
+          "no-active-calibration-columns": 29
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "f7d6b8bc904907a88bd8abc364ef0bfca84952b934a6a72ede909a8025cb0b4f",
+      "cameras_without_msckf_update": 132
+    },
+    {
+      "index": 3,
+      "focal_fraction": 0.5,
+      "refine": true,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 1357,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 1228,
+          "upstream_rejected": 129
+        },
+        "saved_nis_per_dof_weighted_mean": 0.7539130491880338,
+        "saved_local_information_statuses": {
+          "local-linear-accepted-measurements-only": 236,
+          "unavailable": 33
+        },
+        "saved_conditional_rank_counts": {
+          "0/8": 124,
+          "8/8": 93,
+          "1/8": 5,
+          "4/8": 2,
+          "6/8": 1,
+          "3/8": 6,
+          "5/8": 1,
+          "7/8": 3,
+          "2/8": 1
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 690,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 611,
+          "upstream_rejected": 79
+        },
+        "saved_nis_per_dof_weighted_mean": 1.4547453880705885,
+        "saved_local_information_statuses": {
+          "local-linear-accepted-measurements-only": 145,
+          "unavailable": 55
+        },
+        "saved_conditional_rank_counts": {
+          "0/8": 81,
+          "8/8": 44,
+          "1/8": 9,
+          "7/8": 3,
+          "3/8": 3,
+          "4/8": 1,
+          "5/8": 1,
+          "6/8": 3
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "9e728ee8fb9d42c9f54dc87646bf083ccdb942fc5dfa550b4c534640096911ff",
+      "cameras_without_msckf_update": 132
+    },
+    {
+      "index": 4,
+      "focal_fraction": 1.0,
+      "refine": false,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 131,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 13,
+          "upstream_rejected": 118
+        },
+        "saved_nis_per_dof_weighted_mean": 35.532372535219395,
+        "saved_local_information_statuses": {
+          "unavailable": 262,
+          "no-active-calibration-columns": 7
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 57,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 5,
+          "upstream_rejected": 52
+        },
+        "saved_nis_per_dof_weighted_mean": 6273.685146864275,
+        "saved_local_information_statuses": {
+          "unavailable": 197,
+          "no-active-calibration-columns": 3
+        },
+        "saved_conditional_rank_counts": {},
+        "saved_parameter_units": [],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "54de29b734436521d8c6376eb8319540383fc482cc020e4239f391cabfa7e4b2",
+      "cameras_without_msckf_update": 132
+    },
+    {
+      "index": 5,
+      "focal_fraction": 1.0,
+      "refine": true,
+      "native_case_status": "exited",
+      "native_execution_status": "exited",
+      "native_exit_code": 0,
+      "native_no_children_remaining": true,
+      "query_denominator": 601,
+      "warmup_denominator": 401,
+      "suffix_denominator": 200,
+      "diagnostic_status": "completed-diagnostics",
+      "diagnostic_native_completed": true,
+      "warmup": {
+        "camera_denominator": 401,
+        "updates": 269,
+        "cameras_with_updates": 269,
+        "cameras_without_updates": 132,
+        "original_gate_totals": {
+          "valid_original_innovations": 144,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 14,
+          "upstream_rejected": 130
+        },
+        "saved_nis_per_dof_weighted_mean": 30.568761063319513,
+        "saved_local_information_statuses": {
+          "unavailable": 261,
+          "local-linear-accepted-measurements-only": 8
+        },
+        "saved_conditional_rank_counts": {
+          "1/8": 1,
+          "0/8": 7
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "suffix": {
+        "camera_denominator": 200,
+        "updates": 200,
+        "cameras_with_updates": 200,
+        "cameras_without_updates": 0,
+        "original_gate_totals": {
+          "valid_original_innovations": 72,
+          "invalid_original_innovations": 0,
+          "upstream_accepted": 5,
+          "upstream_rejected": 67
+        },
+        "saved_nis_per_dof_weighted_mean": 409.32236163530996,
+        "saved_local_information_statuses": {
+          "unavailable": 196,
+          "local-linear-accepted-measurements-only": 4
+        },
+        "saved_conditional_rank_counts": {
+          "0/8": 4
+        },
+        "saved_parameter_units": [
+          {
+            "calibration_labels": [
+              "intrinsic:camera0:fx",
+              "intrinsic:camera0:fy",
+              "intrinsic:camera0:cx",
+              "intrinsic:camera0:cy",
+              "intrinsic:camera0:d0",
+              "intrinsic:camera0:d1",
+              "intrinsic:camera0:d2",
+              "intrinsic:camera0:d3"
+            ],
+            "parameter_unit_scales": [
+              512.0,
+              512.0,
+              512.0,
+              512.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "global_observability_certificate": false
+      },
+      "provider_eligible": false,
+      "seed_selected": null,
+      "receiver_status": "saved-diagnostics-only",
+      "summary_sha256": "efdc2dee046f16fd1fb31e92242cf9fda9e27bb93d77abd980ca6f522d678766",
+      "cameras_without_msckf_update": 132
+    }
+  ],
+  "seed_selected": null,
+  "provider_eligible": false,
+  "global_observability_certificate": false,
+  "native_qualified_positions": 0,
+  "source_to_session_clock_mapping": null,
+  "limits": [
+    "Read-only view of saved local MSCKF diagnostics; no pose, GT, true K or raw sensor access",
+    "Warmup401 and suffix200 remain separate; suffix can include online adaptation",
+    "Gate means/counts reflect correlated selected innovations, without nominal coverage inference",
+    "Ranks reuse saved frozen units/tolerances; no new solver, threshold, ranking or seed selection",
+    "Native failure and missing diagnostics remain visible; this view never qualifies a location provider"
+  ],
+  "receipt_sha256": "b847412aa05a1b8f49cf2e7790e2f5e13581502c760d413806d533dde9c2ee02",
+  "receiver_source_sha256": "379d27b003b3f3e2614bd0241fd218fbcadb4d8c165f5ae71d22ee7fa24df1ed",
+  "wall_s": 0.24653239999315701,
+  "persisted_wall_is_lower_bound": true
+}

@@ -1,0 +1,10 @@
+test_all_six_unknown_failed_outcomes_and_denominators_are_retained (test_receive_capture.ReceiverTests.test_all_six_unknown_failed_outcomes_and_denominators_are_retained) ... ok
+test_complete_diagnostics_never_recover_a_failed_native_case (test_receive_capture.ReceiverTests.test_complete_diagnostics_never_recover_a_failed_native_case) ... ok
+test_exact401_boundary_and_saved_rank_are_only_counted (test_receive_capture.ReceiverTests.test_exact401_boundary_and_saved_rank_are_only_counted) ... ok
+test_exact_metadata_hash_is_required_without_loading_a_numerical_module (test_receive_capture.ReceiverTests.test_exact_metadata_hash_is_required_without_loading_a_numerical_module) ... ok
+test_misdirected_pose_reference_or_other_case_path_is_not_opened (test_receive_capture.ReceiverTests.test_misdirected_pose_reference_or_other_case_path_is_not_opened) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.012s
+
+OK
