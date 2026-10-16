@@ -46,8 +46,9 @@ describe("actual viewer native provider integration (authored bridge, real engin
     expect(fixes()).toHaveLength(0);tap(100);expect(fixes()).toHaveLength(1);
     expect(fixes()[0]).toMatchObject({page:{documentId:"upload",assetId:"asset",width:1000,height:500,xPct:.1,yPct:.5}});
     deliver(response(3,2));tap(300);expect(fixes()).toHaveLength(2);deliver(response(4,3));
-    expect(screen.getByLabelText("Experimental estimated location")).toHaveStyle({left:"400px",top:"250px"});
-    expect(accept.mock.calls.some(([event])=>event.kind==="provider-pose" && "nativeViewer" in event)).toBe(true);
+    const marker=screen.getByLabelText("Experimental estimated location");
+    expect(parseFloat(marker.style.left)).toBeCloseTo(400,8);expect(parseFloat(marker.style.top)).toBeCloseTo(250,8);
+    expect(accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).some(event=>event.kind==="provider-pose" && "nativeViewer" in event)).toBe(true);
   });
   it("pauses/stops native delivery and requires a fresh request after resume",async()=>{
     vi.useFakeTimers();render(<Host/>);geometry();await start();deliver(response(1,1));const old=response(2,2);
@@ -59,11 +60,12 @@ describe("actual viewer native provider integration (authored bridge, real engin
   });
   it("suspension/readonly/asset revision do not emit a fix or restore a retired pose",async()=>{
     vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");const view=render(<Host/>);geometry();await start();deliver(response(1,1));
-    const old=response(2,2),before=accept.mock.calls.filter(([event])=>event.kind==="provider-pose" && event.pose.tracking==="tracking").length;
+    const events=()=>accept.mock.calls.map(([event])=>event as IndoorTrackingEvent);
+    const old=response(2,2),before=events().filter(event=>event.kind==="provider-pose" && event.pose.tracking==="tracking").length;
     view.rerender(<Host suspended/>);deliver(old);expect(transport.sent.at(-1)?.kind).toBe("stop");
     view.rerender(<Host asset="revision"/>);view.rerender(<Host asset="revision" readOnly/>);deliver(old);
-    expect(accept.mock.calls.filter(([event])=>event.kind==="confirm-location")).toHaveLength(0);
-    expect(accept.mock.calls.filter(([event])=>event.kind==="provider-pose" && event.pose.tracking==="tracking")).toHaveLength(before);
+    expect(events().filter(event=>event.kind==="confirm-location")).toHaveLength(0);
+    expect(events().filter(event=>event.kind==="provider-pose" && event.pose.tracking==="tracking")).toHaveLength(before);
     expect(screen.queryByLabelText("Experimental estimated location")).not.toBeInTheDocument();
   });
   it("never discovers or starts a provider from a readonly public viewer",()=>{

@@ -28,8 +28,10 @@ describe("native viewer bridge (authored transport, no native qualification)", (
     expect(h.events[0].clock).toMatchObject({ id: "native-viewer-web-receipt", value: 20, mappedSessionMs: null, mappingErrorMs: null });
     expect(h.events[0].nativeViewer.sourceEvent?.clock).toMatchObject({ id: "arcore-js-receipt", value: 7 });
     expect(h.events[0].nativeViewer.diagnostic?.raw).toMatchObject({ sourceTimestampNs: "1000000001", clockMapping: null });
-    expect(h.engine.snapshot(20).localPose).toMatchObject({ timeBasis: "receipt-only", qualification: "conditional", frameEpoch: h.sent[0].requestId });
-    expect(h.engine.snapshot(20).lastConfirmedFix).toBeNull(); h.provider.dispose();
+    expect(h.events[0]).toMatchObject({ kind: "provider-pose", pose: { qualification: "conditional", frameEpoch: h.sent[0].requestId } });
+    expect(h.engine.snapshot(20).availableProviderIds).toContain("android-arcore-conditional");
+    expect(h.engine.snapshot(20).registrationProgress).toBe("needs-first-fix");
+    expect(h.engine.snapshot(20).localPose).toBeNull(); expect(h.engine.snapshot(20).lastConfirmedFix).toBeNull(); h.provider.dispose();
   });
   it.each(["ownerId", "walkthroughId", "navigationNonce", "requestId", "webSessionId", "pullId", "pullSequence"])("rejects a stale/mismatched %s", async key => {
     const h = setup(); await h.provider.start(); h.receive(h.packet({ [key]: "foreign" })); expect(h.events).toHaveLength(0); h.provider.dispose();

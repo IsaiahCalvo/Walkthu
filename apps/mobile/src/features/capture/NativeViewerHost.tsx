@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AppState, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { uuid } from "expo-modules-core";
 import { WebView } from "react-native-webview";
 import { NativeViewerHostBridge, type NativeViewerProviderPortProps, type NativeViewerRequest } from "./NativeViewerHostBridge";
@@ -19,6 +19,7 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
   const [model, setModel] = useState<NativeViewerHostBridge | null>(null);
   const [requested, setRequested] = useState<{ owner: NativeViewerHostBridge; request: NativeViewerRequest } | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [navigation, setNavigation] = useState(0);
   const portAvailable = renderProvider !== undefined;
   useLayoutEffect(() => {
     let bridge: NativeViewerHostBridge;
@@ -35,10 +36,10 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
       catch { bridge.fail(); setUnavailable(true); }
     });
     return () => { subscription.remove(); bridge.dispose(); if (current.current === bridge) current.current = null; };
-  }, [viewerUrl, ownerId, walkthroughId, readOnly, portAvailable]);
+  }, [viewerUrl, ownerId, walkthroughId, readOnly, portAvailable, navigation]);
   const request = requested?.owner === model ? requested.request : null;
   return <View style={styles.root}>
-    {model ? <WebView key={`${ownerId}:${walkthroughId}:${viewerUrl}:${readOnly}`} ref={web} style={styles.web} source={{ uri: viewerUrl }}
+    {model ? <WebView key={`${ownerId}:${walkthroughId}:${viewerUrl}:${readOnly}:${navigation}`} ref={web} style={styles.web} source={{ uri: viewerUrl }}
       // All URL schemes reach our explicit policy instead of WebView's external-Linking fallback.
       originWhitelist={["*"]} javaScriptEnabled domStorageEnabled sharedCookiesEnabled thirdPartyCookiesEnabled={false}
       allowFileAccess={false} allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false}
@@ -46,21 +47,26 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
       mediaPlaybackRequiresUserAction mediaCapturePermissionGrantType="deny"
       injectedJavaScriptForMainFrameOnly injectedJavaScriptBeforeContentLoadedForMainFrameOnly
       onShouldStartLoadWithRequest={navigation => {
+        if (current.current !== model) return false;
         if (navigation.isTopFrame === false) return false;
         const allowed = model.allowedNavigation(navigation.url);
         if (!allowed) model.fail();
         return allowed;
       }}
-      onLoadStart={event => { try { if (!model.beginNavigation(event.nativeEvent.url)) setUnavailable(true); } catch { model.fail(); setUnavailable(true); } }}
-      onLoadEnd={event => { try { const script = model.loaded(event.nativeEvent.url); if (script) { web.current?.injectJavaScript(script); setUnavailable(false); } } catch { model.fail(); setUnavailable(true); } }}
-      onMessage={event => model.receive(event.nativeEvent.data, event.nativeEvent.url)}
-      onError={() => { model.fail(); setUnavailable(true); }} onHttpError={() => model.fail()}
-      onContentProcessDidTerminate={() => model.fail()} onRenderProcessGone={() => { model.fail(); setUnavailable(true); }}
-      onOpenWindow={() => model.fail()} /> : null}
+      onLoadStart={event => { if (current.current !== model) return; try { if (!model.beginNavigation(event.nativeEvent.url)) setUnavailable(true); } catch { model.fail(); setUnavailable(true); } }}
+      onLoadEnd={event => { if (current.current !== model) return; try { const script = model.loaded(event.nativeEvent.url); if (script) { web.current?.injectJavaScript(script); setUnavailable(false); } } catch { model.fail(); setUnavailable(true); } }}
+      onMessage={event => { if (current.current === model) model.receive(event.nativeEvent.data, event.nativeEvent.url); }}
+      onError={() => { if (current.current === model) { model.fail(); setUnavailable(true); } }} onHttpError={() => { if (current.current === model) model.fail(); }}
+      onContentProcessDidTerminate={() => { if (current.current === model) model.fail(); }} onRenderProcessGone={() => { if (current.current === model) { model.fail(); setUnavailable(true); } }}
+      onOpenWindow={() => { if (current.current === model) model.fail(); }} /> : null}
     {unavailable ? <Text accessibilityRole="alert" style={styles.notice}>The plan viewer is unavailable. Open the current walkthrough again.</Text> : null}
+    <Pressable accessibilityRole="button" onPress={() => setNavigation(value => value+1)} style={styles.return}>
+      <Text>Open walkthrough</Text><Text style={styles.hint}>Sign in on the web page if asked. Your native camera starts only from this walkthrough.</Text>
+    </Pressable>
     {request && model && renderProvider ? <View key={`${request.navigationNonce}:${request.requestId}`} style={styles.native}>
       {renderProvider({ request, onEvent: (event, diagnostic) => { model.publish(request, event, diagnostic); }, onClose: () => model.close(request) })}
     </View> : null}
   </View>;
 }
-const styles = StyleSheet.create({ root: { flex: 1 }, web: { flex: 1 }, native: { height: 280 }, notice: { padding: 16, color: "#b45309" } });
+const styles = StyleSheet.create({ root: { flex: 1 }, web: { flex: 1 }, native: { height: 280 }, notice: { padding: 16, color: "#b45309" },
+  return: { padding: 12, backgroundColor: "#e5e7eb" }, hint: { fontSize: 11, color: "#4b5563" } });
