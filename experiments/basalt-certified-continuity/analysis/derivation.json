@@ -1,0 +1,6 @@
+{
+  "source_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+  "derived_sha256": "f9465a758ace31404c9c12e1e026c65c208b0b031b6ec11350369f256095e28c",
+  "only_changes": "mandatory externally admitted artifact SHA constructor parameter; no gates or solver-gap semantics changed",
+  "original_source_modified": false
+}

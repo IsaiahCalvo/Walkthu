@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: transport becomes admission only through independently typed current-byte review
+ok 1 - transport becomes admission only through independently typed current-byte review
+  ---
+  duration_ms: 11.751599
+  type: 'test'
+  ...
+# Subtest: prepared source proof cannot impersonate actual independent artifact review
+ok 2 - prepared source proof cannot impersonate actual independent artifact review
+  ---
+  duration_ms: 20.805785
+  type: 'test'
+  ...
+# Subtest: wrong actual module/host/producer/model/context file pin rejects
+ok 3 - wrong actual module/host/producer/model/context file pin rejects
+  ---
+  duration_ms: 16.50558
+  type: 'test'
+  ...
+# Subtest: input target/capture/consumed/ID0 derive from independently recorded PRECALL, not output
+ok 4 - input target/capture/consumed/ID0 derive from independently recorded PRECALL, not output
+  ---
+  duration_ms: 138.697631
+  type: 'test'
+  ...
+# Subtest: mismatched target/capture/index/scopes cannot borrow emission labels
+ok 5 - mismatched target/capture/index/scopes cannot borrow emission labels
+  ---
+  duration_ms: 4.500318
+  type: 'test'
+  ...
+# Subtest: later/reversed/unavailable raw clock cannot be synthesized from certificate
+ok 6 - later/reversed/unavailable raw clock cannot be synthesized from certificate
+  ---
+  duration_ms: 3.408995
+  type: 'test'
+  ...
+# Subtest: changed ordered observations, repeated IDs and foreign handle reject
+ok 7 - changed ordered observations, repeated IDs and foreign handle reject
+  ---
+  duration_ms: 4.496873
+  type: 'test'
+  ...
+# Subtest: scope/metadata accessors are never evaluated
+ok 8 - scope/metadata accessors are never evaluated
+  ---
+  duration_ms: 1.384168
+  type: 'test'
+  ...
+# Subtest: actual input tape seals model bytes and one completed camera/pump
+ok 9 - actual input tape seals model bytes and one completed camera/pump
+  ---
+  duration_ms: 3.576291
+  type: 'test'
+  ...
+# Subtest: partial footer/model/file/ordinal and missing frame denominators fail
+ok 10 - partial footer/model/file/ordinal and missing frame denominators fail
+  ---
+  duration_ms: 5.06414
+  type: 'test'
+  ...
+# Subtest: IMU after camera or duplicate timestamps cannot create future input availability
+ok 11 - IMU after camera or duplicate timestamps cannot create future input availability
+  ---
+  duration_ms: 1.91472
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 819.087956

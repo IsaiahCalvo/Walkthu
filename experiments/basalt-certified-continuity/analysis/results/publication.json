@@ -1,0 +1,86 @@
+{
+  "schema": "walkthu-certified-continuity-analysis-source-publication-v1",
+  "files": {
+    "experiments/basalt-certified-continuity/analysis/controls.mjs": {
+      "sha256": "4a9838e7b5bd6fe1489c0fef75c9a2f56e60ccceda74a05645a3ca217446b7c2",
+      "bytes": 8006
+    },
+    "experiments/basalt-certified-continuity/analysis/eval-entry.ts": {
+      "sha256": "63a73211ae64898d0a92626fb33d760fad02d4436f66967ec1860a1258cd659e",
+      "bytes": 113
+    },
+    "experiments/basalt-certified-continuity/analysis/strict-source.ts": {
+      "sha256": "f9465a758ace31404c9c12e1e026c65c208b0b031b6ec11350369f256095e28c",
+      "bytes": 18881
+    },
+    "experiments/basalt-certified-continuity/analysis/entry.ts": {
+      "sha256": "e31a81d321daa99a152c58d97bd6d235e772e849ff0e3f4e7d7ba3c577ed4880",
+      "bytes": 264
+    },
+    "experiments/basalt-certified-continuity/analysis/run_saved.py": {
+      "sha256": "ecb1ba0ba45c71518761b59a794891894bf4bfa45dbffb7c2e27f9d08f231da3",
+      "bytes": 5137
+    },
+    "experiments/basalt-certified-continuity/analysis/adapter.ts": {
+      "sha256": "64fc993bd100ee749d8b85dfd020083ca3413b28c2d85bd163942a20db11f59e",
+      "bytes": 6190
+    },
+    "experiments/basalt-certified-continuity/analysis/run_checks.py": {
+      "sha256": "1db31d572f626a845886a04588100d473d28948f23cf6e0a0dcf20afdde915d8",
+      "bytes": 2883
+    },
+    "experiments/basalt-certified-continuity/analysis/prepare.py": {
+      "sha256": "037573c09ca706b919148ee2f65248bb5c6eddb7ec878129723520bb80f2244f",
+      "bytes": 1295
+    },
+    "experiments/basalt-certified-continuity/analysis/evaluate.mjs": {
+      "sha256": "8214514d3af0817291acac55e4e7ad3276a4c37b68eefb691263580dba3b4216",
+      "bytes": 11368
+    },
+    "experiments/basalt-certified-continuity/analysis/derivation.json": {
+      "sha256": "e90b1cd1bfdbfb8d564c531d484f05b53e407e49023ee42f86d351a3e46034bc",
+      "bytes": 343
+    },
+    "experiments/basalt-certified-continuity/analysis/PLAN.md": {
+      "sha256": "e31724f7cd87f3a126445baefbd58bb28f1476dd87e930e0e67c48b18fa6f0e9",
+      "bytes": 3917
+    },
+    "experiments/basalt-certified-continuity/analysis/tape.mjs": {
+      "sha256": "181cb36168bb9f8dc4a0772a8d03e104adf7982f30e537478f9d0d52d2459269",
+      "bytes": 2872
+    },
+    "experiments/basalt-certified-continuity/analysis/seal_binding.py": {
+      "sha256": "999c95f0480d8950436b340441240429ac870f158ed280d4d291b45b0470a9f2",
+      "bytes": 6431
+    },
+    "experiments/basalt-certified-continuity/analysis/source-plan.json": {
+      "sha256": "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+      "bytes": 5279
+    },
+    "experiments/basalt-certified-continuity/analysis/results/authored-controls.log": {
+      "sha256": "5cfaf5a09ef3fede4e491702c9f0efb26f89b0f5d8a40c7efda59eb47ef92dcb",
+      "bytes": 2459
+    },
+    "experiments/basalt-certified-continuity/analysis/results/source-checks.json": {
+      "sha256": "7ef6a6407a5a4a1e10a90c0a343def81851072d103393539ab24d563052a09ab",
+      "bytes": 1282
+    },
+    "experiments/basalt-certified-continuity/analysis/results/bundle.log": {
+      "sha256": "b0d18537023c16aa1372599915c67d289a4dcab239ca6a381859c051ba78201c",
+      "bytes": 43
+    },
+    "experiments/basalt-certified-continuity/analysis/results/types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-certified-continuity/analysis/results/receipt.json": {
+      "sha256": "2569f1161dd9b15706302bad56064e611900b6018bdff1332f919a37b3f9493d",
+      "bytes": 6454
+    },
+    "experiments/basalt-certified-continuity/analysis/results/external-inventory.json": {
+      "sha256": "6df636143359005c61485ad872c07a74a5c0c6691b07745a208d435b0d2037a6",
+      "bytes": 893
+    }
+  },
+  "actual_execution_admission": false
+}

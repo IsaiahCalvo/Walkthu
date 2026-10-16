@@ -1,0 +1,22 @@
+{
+  "/tmp/walkthu-certified-continuity-analysis-checks-v1/receipt.json": {
+    "sha256": "2569f1161dd9b15706302bad56064e611900b6018bdff1332f919a37b3f9493d",
+    "bytes": 6454
+  },
+  "/tmp/walkthu-certified-continuity-analysis-checks-v1/types.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "/tmp/walkthu-certified-continuity-analysis-checks-v1/authored-controls.log": {
+    "sha256": "5cfaf5a09ef3fede4e491702c9f0efb26f89b0f5d8a40c7efda59eb47ef92dcb",
+    "bytes": 2459
+  },
+  "/tmp/walkthu-certified-continuity-analysis-checks-v1/analysis.mjs": {
+    "sha256": "775122259dbca2c123eca03f76e75c6f69dfb66f0f49304d94b62bc2a3840482",
+    "bytes": 91403
+  },
+  "/tmp/walkthu-certified-continuity-analysis-checks-v1/bundle.log": {
+    "sha256": "b0d18537023c16aa1372599915c67d289a4dcab239ca6a381859c051ba78201c",
+    "bytes": 43
+  }
+}

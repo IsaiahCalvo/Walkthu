@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-certified-continuity-analysis-source-checks-v1",
+  "status": "passed-authored-adapter-controls-only",
+  "authored_controls": 11,
+  "ES2017_types_passed": true,
+  "actual_commands": [
+    {
+      "name": "bundle",
+      "actual_exit_code": 0,
+      "cleanup_complete": true,
+      "remaining_after_cleanup": [],
+      "wall_s": 0.7939641489938367
+    },
+    {
+      "name": "authored-controls",
+      "actual_exit_code": 0,
+      "cleanup_complete": true,
+      "remaining_after_cleanup": [],
+      "wall_s": 1.7154831410152838
+    },
+    {
+      "name": "types",
+      "actual_exit_code": 0,
+      "cleanup_complete": true,
+      "remaining_after_cleanup": [],
+      "wall_s": 9.746857307996834
+    }
+  ],
+  "wall_s_post_receipt_lower_bound": 12.378483067004709,
+  "whole_cap_s": 180,
+  "no_child_running": true,
+  "source_unchanged_during_controls": true,
+  "shared_host_contention": true,
+  "source_checks_for_later_evaluator": [
+    "Node --check evaluate.mjs",
+    "Python AST text parse for metadata and execution wrappers"
+  ],
+  "actual_metadata_seal_or_consumer_analysis_run": false,
+  "actual_artifact_admission_exists": false,
+  "GT_or_public_rows_read": false,
+  "old_strict_defaults_or_policy_modified": false,
+  "native_qualified_positions": 0
+}

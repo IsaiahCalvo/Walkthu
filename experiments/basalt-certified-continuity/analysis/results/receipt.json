@@ -1,0 +1,124 @@
+{
+  "schema": "walkthu-certified-continuity-analysis-authored-checks-v1",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "bundle",
+      "command": [
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/.bin/esbuild",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/entry.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=esm",
+        "--target=es2017",
+        "--outfile=/tmp/walkthu-certified-continuity-analysis-checks-v1/analysis.mjs"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 325341,
+      "process_group": 325341,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "b0d18537023c16aa1372599915c67d289a4dcab239ca6a381859c051ba78201c",
+      "artifacts_after": {
+        "bytes": 95464,
+        "files": 3
+      },
+      "wall_s": 0.7939641489938367
+    },
+    {
+      "name": "authored-controls",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/controls.mjs"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 325352,
+      "process_group": 325352,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "5cfaf5a09ef3fede4e491702c9f0efb26f89b0f5d8a40c7efda59eb47ef92dcb",
+      "artifacts_after": {
+        "bytes": 98751,
+        "files": 4
+      },
+      "wall_s": 1.7154831410152838
+    },
+    {
+      "name": "types",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--target",
+        "ES2017",
+        "--lib",
+        "ES2022,DOM",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/@types",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/entry.ts"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 90,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 325373,
+      "process_group": 325373,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 99999,
+        "files": 5
+      },
+      "wall_s": 9.746857307996834
+    }
+  ],
+  "budget_s": 180,
+  "cpu_affinity": [
+    2
+  ],
+  "shared_host_contention": true,
+  "timing_qualification": false,
+  "actual_producer_or_public_data_read": false,
+  "native_qualified_positions": 0,
+  "source_pins": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/controls.mjs": "4a9838e7b5bd6fe1489c0fef75c9a2f56e60ccceda74a05645a3ca217446b7c2",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/strict-source.ts": "f9465a758ace31404c9c12e1e026c65c208b0b031b6ec11350369f256095e28c",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/entry.ts": "e31a81d321daa99a152c58d97bd6d235e772e849ff0e3f4e7d7ba3c577ed4880",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/adapter.ts": "64fc993bd100ee749d8b85dfd020083ca3413b28c2d85bd163942a20db11f59e",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/run_checks.py": "1db31d572f626a845886a04588100d473d28948f23cf6e0a0dcf20afdde915d8",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/prepare.py": "037573c09ca706b919148ee2f65248bb5c6eddb7ec878129723520bb80f2244f",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/derivation.json": "e90b1cd1bfdbfb8d564c531d484f05b53e407e49023ee42f86d351a3e46034bc",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/PLAN.md": "0fa739d9c9990cf4c4892b0652596a75fb465490ae0e53c094473b48a902db4b",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/tape.mjs": "181cb36168bb9f8dc4a0772a8d03e104adf7982f30e537478f9d0d52d2459269",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/policy.ts": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/positive-source.ts": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/certificate.ts": "11f4579c893419aad04a5707161085f038cf28cd74f5837762608d052bc2bfbd",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/owned_runner.py": "8628224d4478f0c6f5e3812ebe5ee34ad020240691e11ac9016fa72ea4784b48"
+  },
+  "wall_s_lower_bound": 12.377380886988249,
+  "source_unchanged": true,
+  "no_child_running": true,
+  "within_budget": true
+}
