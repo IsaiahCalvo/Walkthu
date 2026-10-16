@@ -26,10 +26,9 @@ compile, sign, install or publish. Actual acquisition passes:663976775 bytes in1
 verified; computed SHA256
 `33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1`.
 See ndk-acquisition.json. The archive has9277 entries/2053781127 declared
-unpacked bytes, including35 symlinks. `extract-ndk.py` is prepared but unrun;
+unpacked bytes, including35 symlinks. `extract-ndk.py` actually passes in35.865s/180s; see `ndk-extraction.json`. It extracted and checked all9277 entries, including35 internal links;
 it checks exact archive/inventory, paths, link chains, CRCs and revision, uses
-a fresh external prefix and reserves4GiB after extraction. Extraction is held
-until the separate API check releases its8GiB workspace reserve. A subsequent
+a fresh external prefix and reserves4GiB after extraction. Extraction uses its dedicated external prefix; existing API tools/caches were unchanged. A subsequent
 isolated Expo prebuild/native build will use one ABI and local development signing.
 The workspace has no `/dev/kvm`; neither emulator execution nor phone success is
 claimed. Existing tools/Gradle dependencies can be reused read-only where sound;
@@ -41,3 +40,20 @@ Mac switch, new walk, production merge or customer-document upload is required
 for cloud compilation. Eventual distribution must be explicit about native
 installation, updates and platform support; an acquired SDK is not delivered
 tracking. Complete the capture/estimator integration in parallel.
+
+The isolated mobile/shared dependency install passes (788 packages, lifecycle scripts
+disabled), and actual `expo prebuild --platform android --no-install` passes for
+the separately named Android test variant. `prebuild.json` records input/log hashes.
+It adds SDK55 WebView13.16.0, Expo Updates55.0.25 and direct JSfeat0.0.8. Ordinary
+app configuration remains the default. The test variant uses a local native
+fingerprint and a separate self-hosted manifest path; no hosted EAS build/update
+service is invoked. The manifest is not published yet.
+
+`build.py help` resolves/configures the real application; `build.py assembleRelease`
+builds a single arm64-v8a APK using the template's development signing key. Both
+use dedicated Gradle writes, the old dependency cache through Gradle's read-only
+cache facility, verified local NDK/JDK/Gradle/CMake and existing system TLS trust.
+Native downloads use the managed proxy with a1GiB per-attempt transport bound.
+Actual build logs/artifacts stay external; source/tool hashes and process cleanup
+are recorded. Neither command has run yet. A generated APK alone does not verify
+sensor behavior or supply iPhone installation.

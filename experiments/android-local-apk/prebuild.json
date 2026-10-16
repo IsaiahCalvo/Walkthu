@@ -1,0 +1,26 @@
+{
+  "status": "prebuild-passed-not-apk",
+  "npm_ci": {
+    "exit_code": 0,
+    "packages_added": 788,
+    "scope": "mobile/shared only; scripts disabled",
+    "exact_wall_s": null
+  },
+  "prebuild": {
+    "exit_code": 0,
+    "command": "WALKTHU_INDOOR_ANDROID_BUILD=1 CI=1 EXPO_NO_TELEMETRY=1 node ../../node_modules/expo/bin/cli prebuild --platform android --no-install",
+    "cap_s": 120,
+    "native_execution": false
+  },
+  "input_hashes": {
+    "apps/mobile/package.json": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364",
+    "apps/mobile/app.config.ts": "7c1b24817c95fa02f9e80215fcd10e2acfd3b090e3301d26d9d2ad907e618263",
+    "package-lock.json": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099"
+  },
+  "log_hashes": {
+    "npm-ci-mobile.log": "05f44c0b4127d9aa9d27e23e153ecd1fc2e3570e79080a405b04968e788a4dda",
+    "expo-prebuild.log": "fe4abb4f15ca20ae2fdc2d24e31528a2a5ac7835020fb79f407a4f9981610d2b",
+    "npm-lock.log": "99ba92dc3484afc0677576e2eb780b75fff448062f5e48c145ae879e0be7e2a8",
+    "npm-lock-jsfeat.log": "ce7bf91f54adc7390cff6bf1c2572fd00ce9cfbd0611637e273059c4710a80c9"
+  }
+}

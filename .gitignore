@@ -67,3 +67,6 @@ apps/mobile/android/
 /tmp-*.png
 
 .vercel
+
+# Expo local development state
+apps/mobile/.expo/

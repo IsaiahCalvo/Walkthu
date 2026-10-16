@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""MIT. Free local one-ABI build; artifacts and Gradle writes stay external/ignored."""
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+BASE = Path('/workspace/scratch/android-local-apk-delivery')
+TOOLS = Path('/workspace/scratch/walkthu-android-stage-b/tools')
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(REPO/'experiments/basalt-vio-reactor'),
+                str(REPO/'experiments/go-webview-vio-bridge'),
+                str(REPO/'apps/mobile/modules/walkthu-indoor-capture/stage-b')]
+from processes import watch, cleanup
+from reaping import enable_subreaper, cleanup_adopted
+import transport
+from transport import Transport
+
+# Existing PDF dependency resolves its public OSS artifacts through JitPack.
+# TLS verification and the inherited managed proxy remain intact.
+transport.OFFICIAL_HOSTS = transport.OFFICIAL_HOSTS | {'jitpack.io', 'www.jitpack.io'}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def source_inputs():
+    paths = ['package.json', 'package-lock.json', 'apps/mobile/app.json',
+             'apps/mobile/app.config.ts', 'apps/mobile/package.json']
+    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'packages/shared/src']:
+        paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
+                  if p.is_file() and p.suffix in {'.ts', '.tsx', '.kt', '.java', '.gradle', '.xml'}]
+    return {p: digest(REPO/p) for p in sorted(set(paths))}
+
+
+def main():
+    if sys.argv[1:] not in [['help'], ['assembleRelease']]:
+        raise SystemExit('Specify help or assembleRelease')
+    action = sys.argv[1]
+    cap = 300 if action == 'help' else 1200
+    started = time.monotonic()
+    folder = BASE/'builds'/str(uuid.uuid4())
+    folder.mkdir(parents=True)
+    receipt = {'status': 'running', 'action': action, 'cap_s': cap,
+               'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'paid_build_service': False, 'device_execution': False,
+               'abi': 'arm64-v8a', 'apk': None}
+    child, proxy, owned = None, None, set()
+    def save():
+        (folder/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
+    save()
+    try:
+        receipt['subreaper'] = enable_subreaper()
+        receipt['source_before'] = source_inputs()
+        jdk = TOOLS/'unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'
+        gradle = TOOLS/'unpack-gradle-9/gradle-9.0.0/bin/gradle'
+        ndk = BASE/'tools/android-ndk-r27b'
+        cmake = Path('/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data')
+        ninja = Path('/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja')
+        if 'Pkg.Revision = 27.1.12297006' not in (ndk/'source.properties').read_text():
+            raise ValueError('Unexpected NDK revision')
+        sdk = BASE/'sdk'
+        sdk.mkdir(exist_ok=True)
+        for name, target in [('platforms', TOOLS/'sdk/platforms'),
+                             ('build-tools', TOOLS/'sdk/build-tools'),
+                             ('licenses', TOOLS/'sdk/licenses')]:
+            link = sdk/name
+            if not link.exists(): link.symlink_to(target, target_is_directory=True)
+            if link.resolve() != target.resolve(): raise ValueError('Unexpected SDK link')
+        gradle_home = BASE/'gradle-home'
+        gradle_home.mkdir(exist_ok=True)
+        (gradle_home/'gradle.properties').write_text(
+            'org.gradle.java.installations.auto-download=false\n'
+            'android.builder.sdkDownload=false\n'
+            'org.gradle.workers.max=1\norg.gradle.parallel=false\n'
+            'kotlin.compiler.execution.strategy=in-process\n'
+            'org.gradle.java.installations.paths='+str(jdk)+'\n')
+        android = REPO/'apps/mobile/android'
+        (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\ncmake.dir='+str(cmake)+'\n')
+        # An init script supplies verified tools without changing generated or dependency source.
+        init = folder/'tools.gradle'
+        init.write_text('gradle.beforeProject { p ->\n'
+            '  p.ext.set("ndkPath", '+json.dumps(str(ndk))+')\n'
+            '  p.ext.set("ndkVersion", "27.1.12297006")\n'
+            '  p.ext.set("compileSdkVersion", 36)\n'
+            '  p.ext.set("buildToolsVersion", "36.0.0")\n}\n')
+        receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
+            ndk/'source.properties', cmake/'bin/cmake', ninja, Path('/etc/ssl/certs/java/cacerts')]}
+        proxy = Transport(limit=1073741824)
+        port = proxy.start()
+        env = dict(os.environ, JAVA_HOME=str(jdk), ANDROID_HOME=str(sdk), ANDROID_SDK_ROOT=str(sdk),
+                   GRADLE_USER_HOME=str(gradle_home),
+                   GRADLE_RO_DEP_CACHE='/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2',
+                   CMAKE_VERSION='3.31.6', WALKTHU_INDOOR_ANDROID_BUILD='1', CI='1',
+                   EXPO_NO_TELEMETRY='1', CMAKE_BUILD_PARALLEL_LEVEL='1',
+                   PATH=str(ninja.parent)+':'+os.environ['PATH'])
+        env['JAVA_TOOL_OPTIONS'] = ('-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts '
+            '-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+
+            ' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.*')
+        command = [str(gradle), '--project-dir', str(android), '--no-daemon', '--max-workers=1',
+                   '--console=plain', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
+                   '-Pandroid.builder.sdkDownload=false', action]
+        receipt['command'] = command
+        save()
+        with (folder/'gradle.log').open('wb') as log:
+            child = subprocess.Popen(command, cwd=REPO, env=env, stdout=log,
+                                     stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                receipt['exit_code'] = watch(child, cap-15-(time.monotonic()-started), owned)
+            finally:
+                receipt['cleanup'] = cleanup(child, owned)
+                receipt['adopted_cleanup'] = cleanup_adopted()
+        receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
+        if action == 'assembleRelease' and receipt['exit_code'] == 0:
+            apk = android/'app/build/outputs/apk/release/app-release.apk'
+            receipt['apk'] = {'path': str(apk), 'bytes': apk.stat().st_size, 'sha256': digest(apk)}
+    except BaseException as error:
+        receipt.update(status='failed', reason=type(error).__name__+': '+str(error)[:400])
+        if child is not None:
+            receipt['cleanup'] = cleanup(child, owned)
+            receipt['adopted_cleanup'] = cleanup_adopted()
+    finally:
+        if proxy is not None: receipt['transport'] = proxy.close()
+        receipt['source_unchanged'] = receipt.get('source_before') == source_inputs()
+        if not receipt['source_unchanged']: receipt['status'] = 'failed'
+        if receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 0): receipt['status'] = 'failed'
+        if receipt.get('adopted_cleanup', {}).get('remaining_owned_children', []): receipt['status'] = 'failed'
+        receipt['wall_s'] = time.monotonic()-started
+        if receipt['wall_s'] > cap: receipt['status'] = 'failed'
+        save()
+    print(json.dumps({'receipt': str(folder/'receipt.json'), 'status': receipt['status']}))
+    return 0 if receipt['status'] == 'passed' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

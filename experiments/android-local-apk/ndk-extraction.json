@@ -1,0 +1,14 @@
+{
+  "status": "verified-extracted-not-built",
+  "archive_sha256": "33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1",
+  "cap_s": 180,
+  "expected_members": 9277,
+  "expected_unpacked_bytes": 2053781127,
+  "extracted_bytes": 2053780560,
+  "existing_sdk_mutated": false,
+  "build_started": false,
+  "symlinks_verified": 35,
+  "source_properties": "Pkg.Desc = Android NDK\nPkg.Revision = 27.1.12297006\nPkg.BaseRevision = 27.1.12297006\nPkg.ReleaseName = r27b\n",
+  "ndk_path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b",
+  "wall_s_before_receipt_write": 35.86506234899571
+}
