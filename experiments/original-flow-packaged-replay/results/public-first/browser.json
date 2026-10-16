@@ -1,0 +1,205 @@
+{
+  "status": "failed",
+  "expected": 305,
+  "completed": 302,
+  "unknown": 3,
+  "cases": {
+    "nominal": {
+      "status": "passed",
+      "expected": 201,
+      "completed": 201,
+      "acknowledged": 201,
+      "candidates": 2,
+      "emitted": 201,
+      "sourceRejected": 0,
+      "startedUtc": "2026-10-16T20:55:58.191Z",
+      "pageErrors": [],
+      "progressCount": 3055,
+      "initMs": 1695.0164550000009,
+      "productCompletions": 201,
+      "maximumFrameMs": 473.0142270000033,
+      "disposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "researchFooter": {
+          "id": 203,
+          "sha256": "6ab34ab8333fd9a9afbfaed2e3faaf8ccf5300bc7885c9066eadfe4394b07273",
+          "bodyBytes": 552,
+          "journalStartedMs": 68775.30000001192,
+          "journalFinishedMs": 68913.10000002384,
+          "journalWallMs": 137.80000001192093,
+          "timeOrigin": 1792184163859.9,
+          "realm": "original-flow-persistent-worker"
+        },
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-provided-public-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "heartbeat": {
+        "lastMs": 69436.90000000596,
+        "maximumGapMs": 243.2999999821186,
+        "samples": 2796
+      },
+      "browserClosed": true,
+      "pipelineDisposed": true,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 203,
+        "finished": 203,
+        "rawRowsWritten": 201,
+        "traceRecordsWritten": 203,
+        "failedOrAbortedBodies": 0,
+        "currentId": 203,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "wholeWallMs": 72445.152095,
+      "missing": 0
+    },
+    "prefix": {
+      "status": "failed",
+      "expected": 101,
+      "completed": 101,
+      "acknowledged": 101,
+      "candidates": 0,
+      "emitted": 101,
+      "sourceRejected": 0,
+      "startedUtc": "2026-10-16T20:57:17.764Z",
+      "pageErrors": [],
+      "progressCount": 1555,
+      "initMs": 1184.0310469999968,
+      "productCompletions": 101,
+      "maximumFrameMs": 851.0871809999953,
+      "disposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "researchFooter": {
+          "id": 103,
+          "sha256": "a064f5852305de13f99bd7515b534b045c0e7080075d2581f1b5cdfe2e4e49aa",
+          "bodyBytes": 540,
+          "journalStartedMs": 34950,
+          "journalFinishedMs": 34981.30000001192,
+          "journalWallMs": 31.30000001192093,
+          "timeOrigin": 1792184241863.6,
+          "realm": "original-flow-persistent-worker"
+        },
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-provided-public-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "heartbeat": {
+        "lastMs": 35269.60000002384,
+        "maximumGapMs": 475.19999998807907,
+        "samples": 1411
+      },
+      "error": "unchanged-full-ui250",
+      "browserClosed": true,
+      "pipelineDisposed": true,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 103,
+        "finished": 103,
+        "rawRowsWritten": 101,
+        "traceRecordsWritten": 103,
+        "failedOrAbortedBodies": 0,
+        "currentId": 103,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "wholeWallMs": 36635.386643000005,
+      "missing": 0
+    },
+    "empty": {
+      "status": "failed",
+      "expected": 1,
+      "completed": 0,
+      "acknowledged": 0,
+      "candidates": 0,
+      "emitted": 0,
+      "sourceRejected": 0,
+      "startedUtc": "2026-10-16T20:58:02.807Z",
+      "pageErrors": [],
+      "progressCount": 40,
+      "initMs": 1863.7307039999869,
+      "error": "provided-public-frame900",
+      "producerCleanupError": "producer-stop-unknown",
+      "disposalError": "original-flow-webview-disposal-unconfirmed",
+      "heartbeat": {
+        "lastMs": 11663.600000023842,
+        "maximumGapMs": 691.2000000178814,
+        "samples": 261
+      },
+      "browserClosed": true,
+      "pipelineDisposed": false,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 2,
+        "finished": 1,
+        "rawRowsWritten": 1,
+        "traceRecordsWritten": 2,
+        "failedOrAbortedBodies": 0,
+        "currentId": 2,
+        "currentAccepted": true,
+        "currentFinished": false,
+        "unknownUnfinishedTails": 1
+      },
+      "wholeWallMs": 14402.439051000023,
+      "missing": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2,
+      "completed": 0,
+      "acknowledged": 0,
+      "candidates": 0,
+      "emitted": 0,
+      "sourceRejected": 0
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "error": "strict-cleanup-required-before-next-case"
+}

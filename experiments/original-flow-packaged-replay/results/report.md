@@ -1,0 +1,22 @@
+# Provided-public packaged transport: actual first attempt
+
+Whole **FAILED**:159.371s/600, child152.715s/570.302/305 caller completions and durable ACKs;3 unknown/unexecuted. Exact fd775+659 modules accepted the provided DS240-square profile. Current native4fbd/app assets are unchanged. This is Chromium using the real exported string/Worker protocol, with the ReactNativeWebView callback supplied by Playwright; it is not an Android/WKWebView or acquired-device test.
+
+|Fixed case|Caller durable completions|Conditional candidates|Maximum UI gap|Actual result|
+|---|---:|---:|---:|---|
+|Nominal201|201|2|243.3ms|Passed declared software transport gates|
+|Fresh prefix101|101|0|475.2ms|Failed unchanged250ms UI gate|
+|Empty1|0|0|691.2ms|Outer900ms timeout; raw rejected-source row persisted, tail unfinished; disposal unconfirmed|
+|Frozen2|0|0|unknown|Not executed after strict case-cleanup failure|
+
+Nominal accepted3,055 bounded progress records, beyond the old512 lifetime failure. Actual frontend and backend disposal plus Worker-termination witnesses passed in both completed chronological cases. Final whole-attempt subreaper/process-group cleanup passed, owned descendants empty; source/module/bundle guards unchanged. Empty source rejection is present in its retained raw row with0 observations/0 poses, but does not supply the missing caller result/ACK/disposal. Its producer cleanup helper also incorrectly treats terminal `signalCode` with null `exitCode` as still running; that source defect is distinct from the genuine900ms deadline failure and is not a cause attribution.
+
+The in-stage prefix comparison was **not executed** because strict cleanup aborted the case loop. Separately frozen post-only analysis verifies **101/101 exact pairs**, including original input pixels/raw IMU digest, source/consumed clocks, feature IDs/full affines, graph/solver/provider/pose fields. Only declared input.control and actual host receipt/emission timing fields are excluded. The first post-only analyzer failed a trace-line cap; its original failure/plan is retained. Correcting trace408 versus raw201 bounds required no estimator rerun. Shared metadata/Git tool calls stalled; the post-only outer duration is unknown, not a certified30s wall pass.
+
+The nominal model is not sustained motion qualification:2 candidates at indices123–124, then sticky loss125. At loss there were35 current/27 persistent IDs, bbox.616,17 same-packet mature graph keys and a converged4-iteration/0-rejection solve. The unchanged persistent30 gate correctly failed. Across201 frames, original visual support passed65/201; current IDs30–45 (median34), persistent0–38 (median28);153/197 attempted solves converged. Prefix first101 remains waiting. No gates/defaults were changed from these outputs.
+
+The empty frame's retained same-Worker markers measure Flow234.1ms, IMU69.1ms, backend24.4ms and frame RPC783ms, while caller900ms and UI691.2ms gates failed. These are distinct real clocks/intervals; they do not locate the remaining delay or prove a sole cause. Nominal/prefix trace phase summaries are retained; RPC aggregates include initialization and disposal and must not be read as frame-only900ms violations. UI phase at the maximum gap was not retained. Concurrent root verificationCPU1/4, native metadataCPU0 and cheap wrappersCPU3 were declared, with a4-CPU shared quota; no quiet-host or phone performance inference.
+
+Resource watch:268 samples; peak shared anon+shmem+kernel13,007,519,744B below15GiB, helperCPU2.315s, complete OOM/kill counters unchanged0. File-cache pressure/events may exist without OOM; the guard is not a quota/reservation. Output4,649,694B before post-analysis;128MiB aggregate/32MiB file caps and512MiB reserve upheld. Aggregate disk is checked after children, not enforced by a hard filesystem quota.
+
+Controls19/19 passed6.362s/120; final bundle preparation passed3.467s/60. An earlier17/18 authored probe failure and earlier successful18-control bundle snapshot are preserved. All raw rows/trace/IMU/images remain external. No GT was read, new sensor data acquired, binary compiled, or accuracy fit performed. Known regression, provided offline calibration, nearest-sampler <=.5 source-pixel affine residual,8-attempt config7 and geometric verification unknown apply. Native/WASI affine parity remains failed; physical acquisition/mapping/accuracy/native qualification remain unknown/false.

@@ -1,0 +1,517 @@
+{
+  "schema": "walkthu-provided-public-stage/v1",
+  "id": "browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33",
+  "status": "failed",
+  "action": "browser",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33",
+  "cap_s": 600,
+  "plan_sha256": "0c45a3fd1b7f6a4f6e92192bcdac6242ebba60967088101129cd2f626c1865eb",
+  "expectedTransactions": 305,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "samplingMonitor": "none; no inherited100ms /proc+disk polling",
+  "runtimeAuthority": "new provided-public profile only; original4fbd unchanged",
+  "concurrentLoad": {
+    "rootVerificationCpus": [
+      1,
+      4
+    ],
+    "nativeMetadataCpus": [
+      0
+    ],
+    "cheapWrapperCpus": [
+      3
+    ],
+    "effectiveCpuQuota": 4,
+    "isolatedLatency": false
+  },
+  "initialDisk": {
+    "bytes": 1200,
+    "available_bytes": 2110033920,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "preGuard": true,
+  "initialCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "16129781760",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 94731,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 2763517952,
+      "file": 11471089664,
+      "kernel": 1891254272,
+      "kernel_stack": 3948544,
+      "pagetables": 25911296,
+      "sec_pagetables": 0,
+      "percpu": 15792,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 7356092416,
+      "file_mapped": 94396416,
+      "file_dirty": 7491584,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 144703488,
+      "file_thp": 104857600,
+      "shmem_thp": 0,
+      "inactive_anon": 3059376128,
+      "active_anon": 7063441408,
+      "inactive_file": 658817024,
+      "active_file": 3456167936,
+      "unevictable": 0,
+      "slab_reclaimable": 1798073768,
+      "slab_unreclaimable": 62348480,
+      "slab": 1860422248,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12387154,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7394950,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 315550,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 3875415,
+      "pgsteal": 3848836,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 3822381,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 3795807,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 993378728,
+      "pgmajfault": 324133,
+      "pgrefill": 1882807,
+      "pgactivate": 141265136,
+      "pgdeactivate": 1861667,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 15735,
+      "thp_collapse_alloc": 1136,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "resourceAdmission": {
+    "currentMemoryHeadroomBytes": 1050087424,
+    "accountedAnonShmemKernelBytes": 12010864640,
+    "projectedRuntimeBytes": 2415919104,
+    "runtimeAnonLimitBytes": 16106127360,
+    "chromeJsHeapPerIsolateMiB": 256,
+    "chromeIsolates": 2,
+    "nodeJsHeapMiB": 256,
+    "WasmMemoryCapsMiB": [
+      512,
+      512
+    ],
+    "otherProcessAllowanceMiB": 512,
+    "scope": "shared cgroup; file cache excluded; kernel fully included; no reservation/OS quota or isolated cause claim"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
+    "/tmp/walkthu-original-flow-packaged-replay-external/assets-300dd9e5-7a9c-4197-b1c8-a107bbc3c19f/assets",
+    "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/plan.json"
+  ],
+  "child_status": "exited",
+  "exit_code": 1,
+  "child_wall_s": 152.71492195202154,
+  "afterChildDisk": {
+    "bytes": 4649694,
+    "available_bytes": 2097573888,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "resourceWatch": {
+    "samples": 268,
+    "maximumAccountedBytes": 13007519744,
+    "failure": null,
+    "threadCpu_s": 2.315141353
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "postGuard": true,
+  "finalCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "15606681600",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 94783,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 2010030080,
+      "file": 11711434752,
+      "kernel": 1880543232,
+      "kernel_stack": 2523136,
+      "pagetables": 23998464,
+      "sec_pagetables": 0,
+      "percpu": 15792,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 7368552448,
+      "file_mapped": 132087808,
+      "file_dirty": 116465664,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 144703488,
+      "file_thp": 113246208,
+      "shmem_thp": 0,
+      "inactive_anon": 2307166208,
+      "active_anon": 7075123200,
+      "inactive_file": 646504448,
+      "active_file": 3696386048,
+      "unevictable": 0,
+      "slab_reclaimable": 1791789368,
+      "slab_unreclaimable": 61251672,
+      "slab": 1853041040,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12428554,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7422646,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 327775,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 3877583,
+      "pgsteal": 3851004,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 3824549,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 3797975,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 997823406,
+      "pgmajfault": 324162,
+      "pgrefill": 1884471,
+      "pgactivate": 141322895,
+      "pgdeactivate": 1863331,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 15735,
+      "thp_collapse_alloc": 1136,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "noNewSharedOOM": true,
+  "browser": {
+    "status": "failed",
+    "expected": 305,
+    "completed": 302,
+    "unknown": 3,
+    "cases": {
+      "nominal": {
+        "status": "passed",
+        "expected": 201,
+        "completed": 201,
+        "acknowledged": 201,
+        "candidates": 2,
+        "emitted": 201,
+        "sourceRejected": 0,
+        "startedUtc": "2026-10-16T20:55:58.191Z",
+        "pageErrors": [],
+        "progressCount": 3055,
+        "initMs": 1695.0164550000009,
+        "productCompletions": 201,
+        "maximumFrameMs": 473.0142270000033,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "researchFooter": {
+            "id": 203,
+            "sha256": "6ab34ab8333fd9a9afbfaed2e3faaf8ccf5300bc7885c9066eadfe4394b07273",
+            "bodyBytes": 552,
+            "journalStartedMs": 68775.30000001192,
+            "journalFinishedMs": 68913.10000002384,
+            "journalWallMs": 137.80000001192093,
+            "timeOrigin": 1792184163859.9,
+            "realm": "original-flow-persistent-worker"
+          },
+          "workerTerminationRequested": true
+        },
+        "retirement": {
+          "protocol": "walkthu-provided-public-flow-retirement/v1",
+          "workerTerminationRequested": true,
+          "abiDisposalConfirmed": true,
+          "nativeQualified": false
+        },
+        "heartbeat": {
+          "lastMs": 69436.90000000596,
+          "maximumGapMs": 243.2999999821186,
+          "samples": 2796
+        },
+        "browserClosed": true,
+        "pipelineDisposed": true,
+        "inbox": {
+          "closed": true,
+          "receiving": false,
+          "accepted": 203,
+          "finished": 203,
+          "rawRowsWritten": 201,
+          "traceRecordsWritten": 203,
+          "failedOrAbortedBodies": 0,
+          "currentId": 203,
+          "currentAccepted": true,
+          "currentFinished": true,
+          "unknownUnfinishedTails": 0
+        },
+        "wholeWallMs": 72445.152095,
+        "missing": 0
+      },
+      "prefix": {
+        "status": "failed",
+        "expected": 101,
+        "completed": 101,
+        "acknowledged": 101,
+        "candidates": 0,
+        "emitted": 101,
+        "sourceRejected": 0,
+        "startedUtc": "2026-10-16T20:57:17.764Z",
+        "pageErrors": [],
+        "progressCount": 1555,
+        "initMs": 1184.0310469999968,
+        "productCompletions": 101,
+        "maximumFrameMs": 851.0871809999953,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "researchFooter": {
+            "id": 103,
+            "sha256": "a064f5852305de13f99bd7515b534b045c0e7080075d2581f1b5cdfe2e4e49aa",
+            "bodyBytes": 540,
+            "journalStartedMs": 34950,
+            "journalFinishedMs": 34981.30000001192,
+            "journalWallMs": 31.30000001192093,
+            "timeOrigin": 1792184241863.6,
+            "realm": "original-flow-persistent-worker"
+          },
+          "workerTerminationRequested": true
+        },
+        "retirement": {
+          "protocol": "walkthu-provided-public-flow-retirement/v1",
+          "workerTerminationRequested": true,
+          "abiDisposalConfirmed": true,
+          "nativeQualified": false
+        },
+        "heartbeat": {
+          "lastMs": 35269.60000002384,
+          "maximumGapMs": 475.19999998807907,
+          "samples": 1411
+        },
+        "error": "unchanged-full-ui250",
+        "browserClosed": true,
+        "pipelineDisposed": true,
+        "inbox": {
+          "closed": true,
+          "receiving": false,
+          "accepted": 103,
+          "finished": 103,
+          "rawRowsWritten": 101,
+          "traceRecordsWritten": 103,
+          "failedOrAbortedBodies": 0,
+          "currentId": 103,
+          "currentAccepted": true,
+          "currentFinished": true,
+          "unknownUnfinishedTails": 0
+        },
+        "wholeWallMs": 36635.386643000005,
+        "missing": 0
+      },
+      "empty": {
+        "status": "failed",
+        "expected": 1,
+        "completed": 0,
+        "acknowledged": 0,
+        "candidates": 0,
+        "emitted": 0,
+        "sourceRejected": 0,
+        "startedUtc": "2026-10-16T20:58:02.807Z",
+        "pageErrors": [],
+        "progressCount": 40,
+        "initMs": 1863.7307039999869,
+        "error": "provided-public-frame900",
+        "producerCleanupError": "producer-stop-unknown",
+        "disposalError": "original-flow-webview-disposal-unconfirmed",
+        "heartbeat": {
+          "lastMs": 11663.600000023842,
+          "maximumGapMs": 691.2000000178814,
+          "samples": 261
+        },
+        "browserClosed": true,
+        "pipelineDisposed": false,
+        "inbox": {
+          "closed": true,
+          "receiving": false,
+          "accepted": 2,
+          "finished": 1,
+          "rawRowsWritten": 1,
+          "traceRecordsWritten": 2,
+          "failedOrAbortedBodies": 0,
+          "currentId": 2,
+          "currentAccepted": true,
+          "currentFinished": false,
+          "unknownUnfinishedTails": 1
+        },
+        "wholeWallMs": 14402.439051000023,
+        "missing": 1
+      },
+      "frozen": {
+        "status": "not-executed",
+        "expected": 2,
+        "completed": 0,
+        "acknowledged": 0,
+        "candidates": 0,
+        "emitted": 0,
+        "sourceRejected": 0
+      }
+    },
+    "nativeQualified": false,
+    "numericalParity": "failed",
+    "geometricVerification": null,
+    "GTRead": false,
+    "error": "strict-cleanup-required-before-next-case"
+  },
+  "finalDisk": {
+    "bytes": 4649694,
+    "available_bytes": 2097573888,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/stdout.txt",
+      "bytes": 48,
+      "sha256": "6dac127ca0e74d4c1d9136401dc886b43eda061a9fa77bce064d980c30096ee9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/browser.json",
+      "bytes": 5999,
+      "sha256": "af361b74257c41fb590b619ccd211e5fa2626e94614f3f11ec6fab76144a22cd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/empty/trace.jsonl",
+      "bytes": 6994,
+      "sha256": "13b4625f79fd7498d27937c3b9b53d1df5e24b5dc6f01501f852437a6c6c850a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/empty/raw.jsonl",
+      "bytes": 2026,
+      "sha256": "b05fcf277bdc422a709a19b7d729b63429b718245f8309e780640611c941d3b4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/trace.jsonl",
+      "bytes": 188779,
+      "sha256": "6ed33074b3f1327916e95ad4736e39053bda97ed74293e5b782afc87f0e51366"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/raw.jsonl",
+      "bytes": 1271629,
+      "sha256": "edd273ed6e1b592a4b690bd00c4e76f0b15307d0c32079fdd46804cd1765ee22"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/trace.jsonl",
+      "bytes": 371051,
+      "sha256": "61ecce524fac53c38981241379df0fe1f25c204ac707ae045cb8a6426283df2e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/raw.jsonl",
+      "bytes": 2798591,
+      "sha256": "3d64d00253e6261df3c0195b727d460960bc750359fd97ff4acec74c4692300a"
+    }
+  ],
+  "wall_s": 159.30886529301642
+}

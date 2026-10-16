@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-provided-public-stage/v1",
+  "id": "controls-a6a1c915-dbf8-4cf3-8258-124987d04c11",
+  "status": "passed",
+  "action": "controls",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/controls-a6a1c915-dbf8-4cf3-8258-124987d04c11",
+  "cap_s": 120,
+  "plan_sha256": "0c45a3fd1b7f6a4f6e92192bcdac6242ebba60967088101129cd2f626c1865eb",
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "samplingMonitor": "none; no inherited100ms /proc+disk polling",
+  "runtimeAuthority": "new provided-public profile only; original4fbd unchanged",
+  "concurrentLoad": {
+    "rootVerificationCpus": [
+      1,
+      4
+    ],
+    "nativeMetadataCpus": [
+      0
+    ],
+    "cheapWrapperCpus": [
+      3
+    ],
+    "effectiveCpuQuota": 4,
+    "isolatedLatency": false
+  },
+  "initialDisk": {
+    "bytes": 1201,
+    "available_bytes": 2119520256,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "preGuard": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 4.041006562008988,
+  "afterChildDisk": {
+    "bytes": 6609,
+    "available_bytes": 2119512064,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "expected_controls": 19,
+  "all_controls_passed": true,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "postGuard": true,
+  "finalDisk": {
+    "bytes": 6609,
+    "available_bytes": 2119512064,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/controls-a6a1c915-dbf8-4cf3-8258-124987d04c11/stdout.txt",
+      "bytes": 4377,
+      "sha256": "4c10a9902dffceb37d869858829c9829bbf50d93c5c9cc27ea6a214aab6d433f"
+    }
+  ],
+  "wall_s": 6.3575279229844455
+}

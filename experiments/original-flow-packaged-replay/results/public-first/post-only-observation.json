@@ -1,0 +1,31 @@
+{
+  "status": "comparison-completed",
+  "exitCode": 0,
+  "postComparisonExpected": 101,
+  "postComparisonExact": 101,
+  "originalInStageComparison": "not-executed; preserved",
+  "command": [
+    "taskset",
+    "-c",
+    "2",
+    "timeout",
+    "--kill-after=2s",
+    "30s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "analyze.cjs",
+    "post-analysis-plan.json",
+    "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/post-analysis.json"
+  ],
+  "outerWallSeconds": null,
+  "limit": "OS timeout30+2 declared; external tool/Git metadata stalls also seen by root/Mono; no strict outer-duration certification inferred",
+  "metadataAfterCallsResumed": {
+    "pids.current": 1604,
+    "pids.max": "max",
+    "memory.pressure": "unavailable",
+    "memory.events.oom": 0,
+    "memory.events.oom_kill": 0
+  },
+  "cause": "unknown",
+  "GTRead": false,
+  "estimatorExecution": false
+}

@@ -1,0 +1,140 @@
+{
+  "status": "materialized-target-unrun",
+  "manifestSha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc",
+  "bytes": 8348869,
+  "files": {
+    "native-worker.js": {
+      "bytes": 218932,
+      "sha256": "35e8ac12f2ccde84cb02ff0a6fabf5c94429d23d7768b1f1f00f88925b811fb2",
+      "mime": "application/javascript"
+    },
+    "native-host.js": {
+      "bytes": 17983,
+      "sha256": "7baffecd7487b62e6ad7a0abc06182d061043a574fc8364c004a40e10c61092c",
+      "mime": "application/javascript"
+    },
+    "frontend.wasm": {
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+      "mime": "application/wasm"
+    },
+    "calibration.json": {
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+      "mime": "application/json"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "native-worker.html": {
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+      "mime": "text/html; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 826,
+      "sha256": "4dd95e008098f5968304d3c88c630d454b72af7a6d27b3fa48f5c68e9f7a84e8",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "filesSha256": {
+    "calibration.json": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+    "config.json": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "actualBundleInputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/contract.mjs",
+      "bytes": 2296,
+      "sha256": "efec15a272c85464e14ebdc542e68d6b7606c11fae7ebc497a7659becdcf00e1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/telemetry.mjs",
+      "bytes": 899,
+      "sha256": "c0b8b53fafff7bd44dbefca674ad49a9cbc4de754e547e8326e14eb67d1e8a96"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs",
+      "bytes": 2550,
+      "sha256": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "bytes": 3102,
+      "sha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-native-runtime/retirement.mjs",
+      "bytes": 1284,
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/pipeline.mjs",
+      "bytes": 8416,
+      "sha256": "cd6f310a8bd2bc130ac5d198d7daf8fd46048f89ee2615b68158008526391a85"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.mjs",
+      "bytes": 5345,
+      "sha256": "858eb19b0761c3fdd0531411a60e4bf0cfc54fed7f226d2a680159636ed4d975"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/entry.mjs",
+      "bytes": 536,
+      "sha256": "ac36c4b318c82f47d171d167d89c140c2e6f5711d6b90304ec8593a445ae548d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.mjs",
+      "bytes": 6016,
+      "sha256": "b9946460d05d175156cd0e4eb5c1161d2a65dd5bd512986388f204ce83f2fda4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-host.mjs",
+      "bytes": 4917,
+      "sha256": "288409c3c41b2a936ff0fceaf7d50ba0d373450a05ab49b306c661c465619f76"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-entry.mjs",
+      "bytes": 140,
+      "sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f"
+    }
+  ],
+  "nativeQualified": false,
+  "numericalParity": "failed"
+}

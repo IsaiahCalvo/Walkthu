@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+ok 1 - 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+  ---
+  duration_ms: 248.518154
+  type: 'test'
+  ...
+# Subtest: per-request progress overflow still fails the active operation rather than increasing cap
+ok 2 - per-request progress overflow still fails the active operation rather than increasing cap
+  ---
+  duration_ms: 21.39112
+  type: 'test'
+  ...
+# Subtest: explicit retirement preserves the injected disposal and never reopens a closed context
+ok 3 - explicit retirement preserves the injected disposal and never reopens a closed context
+  ---
+  duration_ms: 3.136385
+  type: 'test'
+  ...
+# Subtest: actual API shape keeps product completion and durable footer separate
+ok 4 - actual API shape keeps product completion and durable footer separate
+  ---
+  duration_ms: 15.617379
+  type: 'test'
+  ...
+# Subtest: one outstanding RPC never queues a second packet
+ok 5 - one outstanding RPC never queues a second packet
+  ---
+  duration_ms: 3.921351
+  type: 'test'
+  ...
+# Subtest: 900ms reply loses even when timer callback has not run
+ok 6 - 900ms reply loses even when timer callback has not run
+  ---
+  duration_ms: 2.08957
+  type: 'test'
+  ...
+# Subtest: research footer reception also checks real deadline before delayed timer
+ok 7 - research footer reception also checks real deadline before delayed timer
+  ---
+  duration_ms: 1.23314
+  type: 'test'
+  ...
+# Subtest: malformed/nonfinite footer cannot admit another packet
+ok 8 - malformed/nonfinite footer cannot admit another packet
+  ---
+  duration_ms: 1.179129
+  type: 'test'
+  ...
+# Subtest: missing research tail has finite cancellation and never reports ABI disposal
+ok 9 - missing research tail has finite cancellation and never reports ABI disposal
+  ---
+  duration_ms: 4.655345
+  type: 'test'
+  ...
+# Subtest: fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+ok 10 - fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+  ---
+  duration_ms: 820.949016
+  type: 'test'
+  ...
+# Subtest: actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+ok 11 - actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+  ---
+  duration_ms: 347.926656
+  type: 'test'
+  ...
+# Subtest: provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+ok 12 - provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+  ---
+  duration_ms: 5.64883
+  type: 'test'
+  ...
+# Subtest: native centre-floor indices have no more than.5 source-pixel affine residual
+ok 13 - native centre-floor indices have no more than.5 source-pixel affine residual
+  ---
+  duration_ms: 1.578304
+  type: 'test'
+  ...
+# Subtest: pinhole substitute/invalid geometry cannot masquerade as provided DS
+ok 14 - pinhole substitute/invalid geometry cannot masquerade as provided DS
+  ---
+  duration_ms: 7.128547
+  type: 'test'
+  ...
+# Subtest: causal comparison preserves raw source/consumed/solver/pose values
+ok 15 - causal comparison preserves raw source/consumed/solver/pose values
+  ---
+  duration_ms: 144.024674
+  type: 'test'
+  ...
+# Subtest: conservative shared memory admission fails closed on short headroom/unknown counters/new OOM
+ok 16 - conservative shared memory admission fails closed on short headroom/unknown counters/new OOM
+  ---
+  duration_ms: 106.030899
+  type: 'test'
+  ...
+# Subtest: Android/native profile rejected before module fetch instead of clock/model relabel
+ok 17 - Android/native profile rejected before module fetch instead of clock/model relabel
+  ---
+  duration_ms: 11.97142
+  type: 'test'
+  ...
+# Subtest: provided role cannot use pinhole fallback even with matching declared240 size
+ok 18 - provided role cannot use pinhole fallback even with matching declared240 size
+  ---
+  duration_ms: 1.8511
+  type: 'test'
+  ...
+# Subtest: product result precedes durable record and next packet remains blocked until tail
+ok 19 - product result precedes durable record and next packet remains blocked until tail
+  ---
+  duration_ms: 82.425016
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3852.946565
