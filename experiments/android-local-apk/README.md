@@ -49,7 +49,9 @@ app configuration remains the default. The test variant uses a local native
 fingerprint and a separate self-hosted manifest path; no hosted EAS build/update
 service is invoked. The manifest is not published yet.
 
-`build.py help` resolves/configures the real application; `build.py assembleRelease`
+`build.py help` resolves/configures the real application;
+`build.py planRelease` uses the actual release task graph with `--dry-run`;
+`build.py assembleRelease`
 builds a single arm64-v8a APK using the template's development signing key.
 `build.py assembleRelease --abi x86_64` explicitly selects a separate emulator
 build; the receipt and Gradle argument retain the selected ABI. Android35 ARM64
@@ -116,3 +118,11 @@ help stays15minutes). Earlier20-minute cold dependency/native compile timeouts
 remain failed; their valid cached objects are reused. This is a build-resource
 allowance, not a change to the tracking RPC/frame/UI or test time limits. It does
 not extend an already running attempt or certify any unexecuted task.
+
+Every Android module now restricts NDK and CMake ABI filters in `finalizeDsl`,
+after dependency scripts have configured their defaults. The previous arm64
+property alone did not constrain Expo Updates, which actually began an extra
+armeabi-v7a build after its arm64 library completed. Successful release plans and
+assemblies must report only the requested ABI in actual task/dry-run headers;
+configuration prose about unused ABIs is not counted. A passing dry-run proves
+the configured graph, not compilation or a produced APK.

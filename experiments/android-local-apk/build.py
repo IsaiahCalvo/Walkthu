@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -33,6 +34,13 @@ transport.OFFICIAL_HOSTS = transport.OFFICIAL_HOSTS | {'jitpack.io', 'www.jitpac
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def task_abis(log):
+    # Actual task headers or dry-run task lines, not unused configuration prose.
+    return sorted(set(re.findall(
+        r'^(?:> Task )?:\S*:(?:configureCMake|buildCMake)[^\s\[]*\[(arm64-v8a|armeabi-v7a|x86_64|x86)\]',
+        log, re.MULTILINE)))
 
 
 def watch_build(child, timeout, owned):
@@ -67,14 +75,14 @@ def source_inputs():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['help', 'assembleRelease'])
+    parser.add_argument('action', choices=['help', 'planRelease', 'assembleRelease'])
     parser.add_argument('--abi', choices=['arm64-v8a', 'x86_64'], default='arm64-v8a',
                         help='One Android ABI; x86_64 is for a separate cloud emulator build.')
     parser.add_argument('--self-test', action='store_true',
                         help='Explicitly embed the isolated local indoor self-test entry.')
     args = parser.parse_args()
     action = args.action
-    cap = 900 if action == 'help' else 3600
+    cap = 3600 if action == 'assembleRelease' else 900
     started = time.monotonic()
     folder = BASE/'builds'/str(uuid.uuid4())
     folder.mkdir(parents=True)
@@ -93,7 +101,7 @@ def main():
         (folder/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     save()
     try:
-        if action == 'assembleRelease' and not assets_dir:
+        if action != 'help' and not assets_dir:
             raise ValueError('The offline tracking APK requires WALKTHU_VIO_ASSETS_DIR')
         if assets_dir:
             receipt['assets_before'] = verify_assets(assets_dir)
@@ -150,6 +158,13 @@ def main():
             '      android.ndkPath = '+json.dumps(str(ndk))+'\n'
             '      android.ndkVersion = "27.1.12297006"\n'
             '      android.buildToolsVersion = "36.0.0"\n'
+            '      p.extensions.getByName("androidComponents").finalizeDsl { dsl ->\n'
+            '        dsl.defaultConfig.ndk.abiFilters.clear()\n'
+            '        dsl.defaultConfig.ndk.abiFilters.add('+json.dumps(args.abi)+')\n'
+            '        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.clear()\n'
+            '        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.add('+json.dumps(args.abi)+')\n'
+            '        println("WALKTHU_BUILD_ABI ${p.path} ndk=${dsl.defaultConfig.ndk.abiFilters} cmake=${dsl.defaultConfig.externalNativeBuild.cmake.abiFilters}")\n'
+            '      }\n'
             '    }\n'
             '  }\n}\n')
         receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
@@ -173,7 +188,10 @@ def main():
         command = [str(gradle), '--project-dir', str(android), '--no-daemon', '--max-workers=1',
                    '--console=plain', '--info', '--init-script', str(init),
                    '-PreactNativeArchitectures='+args.abi,
-                   '-Pandroid.builder.sdkDownload=false', ':app:assembleRelease' if action == 'assembleRelease' else action]
+                   '-Pandroid.builder.sdkDownload=false',
+                   ':app:assembleRelease' if action != 'help' else 'help']
+        if action == 'planRelease':
+            command.append('--dry-run')
         receipt['command'] = command
         receipt['source_before'] = source_inputs()
         save()
@@ -186,6 +204,11 @@ def main():
                 receipt['cleanup'] = cleanup(child, owned)
                 receipt['adopted_cleanup'] = cleanup_adopted()
         receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
+        if action != 'help' and receipt['exit_code'] == 0:
+            native_abis = task_abis((folder/'gradle.log').read_text(errors='replace'))
+            receipt['native_task_abis'] = native_abis
+            if native_abis != [args.abi]:
+                raise ValueError('Native task ABI graph differs from the requested ABI')
         if action == 'assembleRelease' and receipt['exit_code'] == 0:
             apk = android/'app/build/outputs/apk/release/app-release.apk'
             receipt['apk'] = {'path': str(apk), 'bytes': apk.stat().st_size, 'sha256': digest(apk)}

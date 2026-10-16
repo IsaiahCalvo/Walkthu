@@ -1,0 +1,10 @@
+{
+  "observed_prior_actual_task_abis": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "prior_log_sha256": "adbac09ee7cb8c4c4561e9eb3a4efd8624b2a01ecc511c98c884ad2324e3a08a",
+  "single_abi_requirement_rejects_prior_actual_log": true,
+  "new_dsl_execution": "not yet executed",
+  "initial_validation_invocation": "runpy caller initially omitted script directory from sys.path and failed before parser execution; corrected caller only, no build or Gradle ran"
+}
