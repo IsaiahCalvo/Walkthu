@@ -1,0 +1,3089 @@
+{
+  "schema": "high-detail-owned-node-stage/v1",
+  "uuid": "worker-smoke-c7ed80a1-47ae-4dd1-a8f9-a01f0120866b",
+  "status": "passed",
+  "action": "smoke",
+  "output": "/tmp/walkthu-native-high-detail-profile-external/worker-smoke-c7ed80a1-47ae-4dd1-a8f9-a01f0120866b",
+  "cpu": 2,
+  "wholeCapSeconds": 120,
+  "childStatus": "exited",
+  "runtimeModuleExecution": true,
+  "nativeQualified": false,
+  "uiResponsiveness": "not-assessed-node-only",
+  "numericalParity": "failed",
+  "remainingOwned": [],
+  "planSha256": "d160bf4eede2928dff583eb4d05eb82e4dabe8c4326f0437fdce1de16c05a4d7",
+  "expectedControls": null,
+  "sourcePreGuard": true,
+  "initialDisk": {
+    "outputBytes": 509,
+    "tmpFreeBytes": 1167810560,
+    "scope": "sampled pre/during/post, no hard aggregate quota"
+  },
+  "initialCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "12374388736",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 46174208,
+      "file": 10448916480,
+      "kernel": 1878441984,
+      "kernel_stack": 524288,
+      "pagetables": 1687552,
+      "sec_pagetables": 0,
+      "percpu": 13888,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 8298315776,
+      "file_mapped": 24576,
+      "file_dirty": 2883584,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 0,
+      "file_thp": 23068672,
+      "shmem_thp": 0,
+      "inactive_anon": 151941120,
+      "active_anon": 8192372736,
+      "inactive_file": 290418688,
+      "active_file": 1860161536,
+      "unevictable": 0,
+      "slab_reclaimable": 1795884360,
+      "slab_unreclaimable": 80299312,
+      "slab": 1876183672,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12969526,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7745547,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 455451,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4193096,
+      "pgsteal": 4166361,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 4140062,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 4113332,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1039882769,
+      "pgmajfault": 328126,
+      "pgrefill": 2272644,
+      "pgactivate": 238930365,
+      "pgdeactivate": 2244450,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 20543,
+      "thp_collapse_alloc": 1228,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "resourceForecast": {
+    "sharedConservativeBytes": 10222931968,
+    "additionalReserveBytes": 1476395008,
+    "ownEngineeringEstimateBytes": 1610612736,
+    "forecastBytes": 13309939712,
+    "limitBytes": 16106127360,
+    "notHardQuotaOrReservation": true
+  },
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/smoke.mjs",
+    "/tmp/walkthu-native-high-detail-profile-external/worker-materialize-91301408-7861-4b7b-b400-d522101d8293/assets",
+    "/tmp/walkthu-native-high-detail-profile-external/worker-smoke-c7ed80a1-47ae-4dd1-a8f9-a01f0120866b/smoke"
+  ],
+  "ownedPG": 360456,
+  "exitCode": 0,
+  "childRusage": {
+    "maxRssLinuxKiB": 189952,
+    "userSeconds": 5.445472,
+    "systemSeconds": 1.823681,
+    "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+  },
+  "childWallSeconds": 7.436245226999745,
+  "afterChildDisk": {
+    "outputBytes": 108006,
+    "tmpFreeBytes": 1167699968,
+    "scope": "sampled pre/during/post, no hard aggregate quota"
+  },
+  "summary": {
+    "protocol": "high-detail-current-profile-authored-node-worker-smoke/v1",
+    "status": "passed",
+    "sourceKind": "authored-native-wire-only",
+    "expectedFrames": 10,
+    "expectedPositiveFrames": 4,
+    "expectedNegativeFrames": 6,
+    "completedPositiveFrames": 4,
+    "negativeInputsObserved": 4,
+    "acquiredSamples": 0,
+    "candidates": 0,
+    "cases": [
+      {
+        "name": "authored-480x480-nominal",
+        "resolution": [
+          480,
+          480
+        ],
+        "kind": "nominal",
+        "expectedFrames": 2,
+        "status": "passed",
+        "completedFrames": 2,
+        "negativeInputsObserved": 0,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789",
+          "1000000000143456789"
+        ],
+        "actualConsumedNs": [
+          "1000000000135456789",
+          "1000000000145456789"
+        ],
+        "frontendObservations": [
+          144,
+          144
+        ],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 925.596371,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 933.412547,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 935.349114,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 936.979133,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 977.942458,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1209.624868,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1280.713832,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1284.934733,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1299.910052,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1304.234402,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1305.210715,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1305.710528,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1314.304748,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1494.343944,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1494.694946,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1541.451927,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1764.264211,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1764.542774,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1767.595272,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1767.894235,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1768.784164,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1775.195002,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1775.289896,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1781.510362,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1781.647269,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1793.9835,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1794.220705,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 1974.830627,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2038.243896,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2140.714074,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2215.39694,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2215.444926,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2223.061897,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2223.287951,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2279.661499,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2283.404418,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2380.789676,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2453.707081,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2507.040407,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2512.820909,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2514.406917,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2514.43481,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2555.929915,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2556.989231,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "worker-dispose-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2558.507816,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "worker-dispose-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2562.757885,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:ad5016f16ca2daa01a0a4bd4d69ec8bccf1e27029e616af2e4298f82a1340000",
+            "module_instance_token": "7adacd7a-521f-4962-bc97-a71f7cd80845",
+            "owner_binding": "3352f217-4381-495c-b798-2d2f7de06722",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x480-nominal",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+        "profileResolution": [
+          480,
+          480
+        ],
+        "attemptedFrames": 2,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 924.83054,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 78184448,
+                  "heapTotal": 19685376,
+                  "heapUsed": 9780400,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 482622,
+                  "systemCPUTime": 443858,
+                  "maxRSS": 76352,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 20014,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 353,
+                  "involuntaryContextSwitches": 360
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "authored-480x480-empty",
+        "resolution": [
+          480,
+          480
+        ],
+        "kind": "empty",
+        "expectedFrames": 1,
+        "status": "passed",
+        "completedFrames": 0,
+        "negativeInputsObserved": 1,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789"
+        ],
+        "actualConsumedNs": [],
+        "frontendObservations": [],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2759.474186,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2764.798194,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2766.856653,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2768.067945,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2784.181321,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2792.761455,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2813.200427,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2815.204796,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2815.225628,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2830.842224,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2968.100669,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2968.355921,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 2999.72469,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3000.538999,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3012.979997,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3013.684373,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3121.161749,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3121.80569,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3121.891364,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3122.077506,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3122.965545,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3129.44091,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3129.527679,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3142.447329,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3148.508756,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3150.782034,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3151.078491,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3308.326884,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3357.744484,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3456.82648,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3511.418844,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3511.466062,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:ad5016f16ca2daa01a0a4bd4d69ec8bccf1e27029e616af2e4298f82a1340000",
+            "module_instance_token": "f31735c1-3b81-4eda-806f-3e4b31b33144",
+            "owner_binding": "32b51e2d-ca94-4abd-9ad4-5014a14c9a53",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x480-empty",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+        "profileResolution": [
+          480,
+          480
+        ],
+        "attemptedFrames": 1,
+        "negativeDisposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false
+        },
+        "expectedSourceRejected": true,
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 2758.864499,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 112017408,
+                  "heapTotal": 19947520,
+                  "heapUsed": 9769096,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 1506839,
+                  "systemCPUTime": 1189263,
+                  "maxRSS": 161196,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 48231,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 1398,
+                  "involuntaryContextSwitches": 1454
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "authored-480x480-frozen",
+        "resolution": [
+          480,
+          480
+        ],
+        "kind": "frozen",
+        "expectedFrames": 2,
+        "status": "passed",
+        "completedFrames": 1,
+        "negativeInputsObserved": 1,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789",
+          "1000000000143456789"
+        ],
+        "actualConsumedNs": [
+          "1000000000135456789"
+        ],
+        "frontendObservations": [
+          144
+        ],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3715.808626,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3721.035047,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3722.976538,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3725.055739,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3737.673082,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3750.697384,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3752.774883,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3757.775679,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3758.246302,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3767.052339,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3858.858354,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3859.082635,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3877.856992,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3895.951617,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3910.601346,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 3935.227808,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4000.184356,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4000.804806,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4000.956637,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4001.017673,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4001.443598,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4007.430273,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4007.515531,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4017.238176,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4017.355747,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4019.711759,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4028.079435,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4176.506467,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4218.211528,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4275.414096,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4345.742552,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4346.674344,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4356.449017,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4356.478765,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4401.125044,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4406.682698,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4434.395404,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4462.39174,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4498.208748,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4498.242367,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:ad5016f16ca2daa01a0a4bd4d69ec8bccf1e27029e616af2e4298f82a1340000",
+            "module_instance_token": "217dfcf8-698a-4255-ae85-9df81840892e",
+            "owner_binding": "0688fcde-2af0-422d-9a9d-3b27aff9f8d0",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x480-frozen",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "dee18af0d2721e818f168c99a76085c8abe1e488438e5a61a9665ef406a4407c",
+        "profileResolution": [
+          480,
+          480
+        ],
+        "attemptedFrames": 2,
+        "negativeDisposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false
+        },
+        "expectedSourceRejected": true,
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 3714.492585,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 127148032,
+                  "heapTotal": 19947520,
+                  "heapUsed": 9769184,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 2218223,
+                  "systemCPUTime": 1424819,
+                  "maxRSS": 189952,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 69733,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 2146,
+                  "involuntaryContextSwitches": 2161
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "authored-480x360-nominal",
+        "resolution": [
+          480,
+          360
+        ],
+        "kind": "nominal",
+        "expectedFrames": 2,
+        "status": "passed",
+        "completedFrames": 2,
+        "negativeInputsObserved": 0,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789",
+          "1000000000143456789"
+        ],
+        "actualConsumedNs": [
+          "1000000000135456789",
+          "1000000000145456789"
+        ],
+        "frontendObservations": [
+          108,
+          108
+        ],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4686.363818,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4691.53386,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4692.996787,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4694.145277,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4706.403918,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4708.955936,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4721.161037,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4721.739255,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4721.757537,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4730.611135,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4838.794173,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4846.648016,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4865.76481,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4872.317766,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4874.300742,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4888.067619,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4981.687867,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4982.373558,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4982.456241,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4982.497323,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4983.339621,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4988.726588,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4988.816154,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4993.877435,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 4994.018742,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5009.070892,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5009.303941,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5231.654422,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5263.735793,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5318.615147,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5357.747508,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5358.065274,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5365.128359,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5365.328834,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5403.381726,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5406.841676,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5423.491715,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5444.645127,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5505.533482,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5505.622224,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5511.849549,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5511.944448,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5525.115436,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5526.513432,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "worker-dispose-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5528.353441,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "worker-dispose-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5532.539666,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:bd69d9d9da5281e2a20d73ff2c14078c62eead43a26bea768157f877cf721e23",
+            "module_instance_token": "fb5b7fe1-bf75-4885-9804-1860abf70adf",
+            "owner_binding": "61ca804e-1a94-43b2-80c5-131128136646",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x360-nominal",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+        "profileResolution": [
+          480,
+          360
+        ],
+        "attemptedFrames": 2,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 4685.088128,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 127033344,
+                  "heapTotal": 19947520,
+                  "heapUsed": 9769176,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 3089886,
+                  "systemCPUTime": 1512343,
+                  "maxRSS": 189952,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 87825,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 2996,
+                  "involuntaryContextSwitches": 2961
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "authored-480x360-empty",
+        "resolution": [
+          480,
+          360
+        ],
+        "kind": "empty",
+        "expectedFrames": 1,
+        "status": "passed",
+        "completedFrames": 0,
+        "negativeInputsObserved": 1,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789"
+        ],
+        "actualConsumedNs": [],
+        "frontendObservations": [],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5710.264829,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5715.691896,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5717.373502,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5718.730921,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5733.775231,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5746.152567,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5748.879687,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5753.803236,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5753.832275,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5794.176534,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5851.024796,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5851.203118,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5886.489427,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5886.510225,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5893.61568,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5905.036674,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5978.482046,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5979.299377,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5979.465854,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5979.508436,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5979.949306,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5985.355315,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 5985.439197,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6000.145862,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6005.140688,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6006.715437,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6006.836327,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6119.245525,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6141.927434,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6195.222634,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6220.247206,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6220.629713,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:bd69d9d9da5281e2a20d73ff2c14078c62eead43a26bea768157f877cf721e23",
+            "module_instance_token": "0df086ad-f57c-4226-8d9b-ff4d3d957bbe",
+            "owner_binding": "b9e71fcc-014b-4456-be54-6980bdd87835",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x360-empty",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+        "profileResolution": [
+          480,
+          360
+        ],
+        "attemptedFrames": 1,
+        "negativeDisposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false
+        },
+        "expectedSourceRejected": true,
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 5709.43119,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 136953856,
+                  "heapTotal": 19685376,
+                  "heapUsed": 9769248,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 4011610,
+                  "systemCPUTime": 1589545,
+                  "maxRSS": 189952,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 103855,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 3905,
+                  "involuntaryContextSwitches": 3816
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "authored-480x360-frozen",
+        "resolution": [
+          480,
+          360
+        ],
+        "kind": "frozen",
+        "expectedFrames": 2,
+        "status": "passed",
+        "completedFrames": 1,
+        "negativeInputsObserved": 1,
+        "workerExitObserved": true,
+        "sourceTargetNs": [
+          "1000000000133456789",
+          "1000000000143456789"
+        ],
+        "actualConsumedNs": [
+          "1000000000135456789"
+        ],
+        "frontendObservations": [
+          108
+        ],
+        "progress": [
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6443.878528,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6452.001908,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6455.202225,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-network-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6456.193404,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6470.469096,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6494.51666,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-header",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6546.653315,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6547.446797,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6547.465412,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6601.692054,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6643.628885,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6643.727782,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6706.821692,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "module-bytes-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6717.125967,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "module-hash-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6717.632016,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "module-hash-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6741.743053,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-encode-files-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6822.433379,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-encode-files-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6822.814675,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6822.866542,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6822.904228,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-compile-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6823.391417,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-compile-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6828.295092,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "frontend-instantiate-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6828.377319,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "frontend-instantiate-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6841.141585,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6841.169052,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6866.677969,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "frontend-client-ready",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 6866.841517,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "worker-create-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7076.02828,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7100.470373,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7149.2071,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7190.825219,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7190.950123,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7203.824699,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7204.148257,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7246.605222,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7248.772407,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7270.195535,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7289.047537,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7342.388694,
+            "timeOrigin": 1792192481315.269
+          },
+          {
+            "protocol": "walkthu-generic-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "high-detail-original-flow-native-worker",
+            "monotonicMs": 7342.506044,
+            "timeOrigin": 1792192481315.269
+          }
+        ],
+        "creationContext": {
+          "protocol": "walkthu-generic-native-software-context/v1",
+          "source": "actual-owned-worker-create-before-frame",
+          "softwareQualificationScope": "compiled-public-two-model-context-parity-and-lifecycle",
+          "moduleSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "hostSha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+          "creationContext": {
+            "schema": "basalt-owned-model-context-v1",
+            "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+            "calibration_sha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "android-capture-gray8-floor-nearest-originalflow-high-detail480/v1",
+            "processing_implementation_sha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+            "profile_restart_key": "native-restart-sha256:bd69d9d9da5281e2a20d73ff2c14078c62eead43a26bea768157f877cf721e23",
+            "module_instance_token": "7f2b9727-0e4f-4915-8d07-94b6f7ac994d",
+            "owner_binding": "f8c29443-8af4-47a4-8525-a9d817b7c499",
+            "loader_generation": "1",
+            "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+            "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+            "source_clock": "android-api-common-timebase-explicit-prior",
+            "clock_epoch": "session",
+            "frame_epoch": "authored-480x360-frozen",
+            "physical_accuracy": null,
+            "native_qualified": false
+          }
+        },
+        "calibrationSha256": "3ec6c67c1cf4b0198e7b242a8e97a622c7af6832806da328379104d58128b4e0",
+        "profileResolution": [
+          480,
+          360
+        ],
+        "attemptedFrames": 2,
+        "negativeDisposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false
+        },
+        "expectedSourceRejected": true,
+        "workerOwners": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "a5c03f8ad0191346d260690c45e3616619e5dacbf990c470bf33bc541a7edff1",
+                "realm": "node-worker-thread",
+                "monotonicMs": 6440.896126,
+                "timeOrigin": 1792192481315.269,
+                "memory": {
+                  "rss": 121389056,
+                  "heapTotal": 19947520,
+                  "heapUsed": 9768880,
+                  "external": 6408584,
+                  "arrayBuffers": 1297367
+                },
+                "usage": {
+                  "userCPUTime": 4651612,
+                  "systemCPUTime": 1675710,
+                  "maxRSS": 189952,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 117243,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 0,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 4650,
+                  "involuntaryContextSwitches": 4525
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "manifestSha256": "b15f96e6467136b071539a26ef443ad7d5b34ca0d89a1ab4d6cff4c7c457647f",
+    "nativeQualified": false,
+    "numericalParity": "failed",
+    "physicalAccuracy": null,
+    "uiResponsiveness": "not-assessed-node-only",
+    "errors": [],
+    "negativeFramesAccounted": 6
+  },
+  "attemptWallObservedSeconds": 7.4377348580164835,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "resourceWatch": {
+    "samples": 14,
+    "peakAccountedBytes": 10359926784,
+    "failure": null,
+    "threadCpuSeconds": 0.051874896000000004
+  },
+  "sourcePostGuard": true,
+  "finalCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "12379471872",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 46759936,
+      "file": 10453188608,
+      "kernel": 1878618112,
+      "kernel_stack": 524288,
+      "pagetables": 1687552,
+      "sec_pagetables": 0,
+      "percpu": 13664,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 8298426368,
+      "file_mapped": 24576,
+      "file_dirty": 2899968,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 0,
+      "file_thp": 23068672,
+      "shmem_thp": 0,
+      "inactive_anon": 152514560,
+      "active_anon": 8192466944,
+      "inactive_file": 291295232,
+      "active_file": 1863471104,
+      "unevictable": 0,
+      "slab_reclaimable": 1796051632,
+      "slab_unreclaimable": 80312528,
+      "slab": 1876364160,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12970555,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7745822,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 455484,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4193096,
+      "pgsteal": 4166361,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 4140062,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 4113332,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1040044653,
+      "pgmajfault": 328132,
+      "pgrefill": 2272644,
+      "pgactivate": 239108005,
+      "pgdeactivate": 2244450,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 20543,
+      "thp_collapse_alloc": 1228,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "noNewOOM": true,
+  "finalDisk": {
+    "outputBytes": 108006,
+    "tmpFreeBytes": 1167699968,
+    "scope": "sampled pre/during/post, no hard aggregate quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/worker-smoke-c7ed80a1-47ae-4dd1-a8f9-a01f0120866b/smoke/summary.json",
+      "bytes": 102861,
+      "sha256": "5b6c4035be4faaed464429739e79b6dca775f7d2d751b0553e0dda6980e8932d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/worker-smoke-c7ed80a1-47ae-4dd1-a8f9-a01f0120866b/stdout.txt",
+      "bytes": 1528,
+      "sha256": "36196471ddcc608e3ca9e064d113518196f00fb8bcb5413a1ff49562e7bc91f8"
+    }
+  ],
+  "wholeSeconds": 8.513600225996925,
+  "postWriteObservationSeconds": 8.51672949900967
+}

@@ -1,5 +1,5 @@
 {
-  "schema": "high-detail-source-stages-publication/v1",
+  "schema": "high-detail-worker-first-publication/v1",
   "files": [
     {
       "path": "results/controls-final/receipt.json",
@@ -42,10 +42,30 @@
       "sha256": "a482073a40aaee70e75222e8bb20e6ac593df1e3fc1e2a27038c8384bb6c0fc2"
     },
     {
+      "path": "results/smoke-first/actual-results.md",
+      "bytes": 2293,
+      "sha256": "21f8f4f0a987d4db09b380eea368f20c09d67415e426e2f5495185ceb91ec373"
+    },
+    {
+      "path": "results/smoke-first/receipt.json",
+      "bytes": 115752,
+      "sha256": "fee935bbeb1af4c1e1f684183f37acefff848f1aeac7f63e54e059ed0d8296c0"
+    },
+    {
+      "path": "results/smoke-first/stdout.txt",
+      "bytes": 1528,
+      "sha256": "36196471ddcc608e3ca9e064d113518196f00fb8bcb5413a1ff49562e7bc91f8"
+    },
+    {
+      "path": "results/smoke-first/summary.json",
+      "bytes": 102861,
+      "sha256": "5b6c4035be4faaed464429739e79b6dca775f7d2d751b0553e0dda6980e8932d"
+    },
+    {
       "path": "results/source-stages-summary.json",
       "bytes": 1292,
       "sha256": "4c60e1657fb5fcc0a51db4d9d43e1c7fd7c1ce846cc821eb83dd54cf3fe568d9"
     }
   ],
-  "noPixelsImuPosesOrBinaries": true
+  "noPixelsRawImuPosesOrBinaries": true
 }
