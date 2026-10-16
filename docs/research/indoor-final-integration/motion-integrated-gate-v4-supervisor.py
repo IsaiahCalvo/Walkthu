@@ -108,6 +108,7 @@ source, post_trees, head = {}, {}, None
 post_clean, subreaper, timed = False, False, False
 child, code, failure = None, None, None
 execution_started, execution_elapsed = None, None
+preflight_elapsed, postcheck_elapsed = None, None
 original_members, remaining, final_members = [], [], None
 cleanup_errors = []
 env = os.environ.copy()
@@ -122,7 +123,11 @@ try:
     source, head = trees(), git('rev-parse', 'HEAD')
     publish({**base, 'state': 'pending', 'source_commit': head, 'source_trees': source})
     with log.open('xb') as stream:
-        execution_started = time.monotonic()
+        preflight_finished = time.monotonic()
+        preflight_elapsed = preflight_finished - start
+        if preflight_elapsed > 30:
+            raise TimeoutError('Actual preflight duration exceeded cap30s')
+        execution_started = preflight_finished
         child = subprocess.Popen(command, cwd=root, env=env, stdout=stream,
                                  stderr=subprocess.STDOUT, start_new_session=True)
         publish({**base, 'state': 'running', 'source_commit': head, 'source_trees': source,
@@ -136,6 +141,8 @@ except Exception as error:
     failure = repr(error)
 finally:
     cleaning = True
+    if preflight_elapsed is None:
+        preflight_elapsed = time.monotonic() - start
     if execution_started is not None:
         execution_elapsed = time.monotonic() - execution_started
     cleanup_started = time.monotonic()
@@ -188,7 +195,8 @@ finally:
         cleanup_errors.append(f'owned-sweep: {error!r}')
     cleanup_elapsed = time.monotonic() - cleanup_started
 
-metadata_deadline = time.monotonic() + 30
+postcheck_started = time.monotonic()
+metadata_deadline = postcheck_started + 30
 log_sha256 = None
 try:
     post_trees, post_clean = trees(), source_clean()
@@ -205,9 +213,19 @@ try:
         log_sha256 = digest.hexdigest()
 except Exception as error:
     failure = failure or f'postcheck: {error!r}'
+postcheck_elapsed = time.monotonic() - postcheck_started
+phase_within_caps = {
+    'preflight': preflight_elapsed <= 30,
+    'execution': execution_elapsed is not None and execution_elapsed <= 2400,
+    'cleanup': cleanup_elapsed <= 20,
+    'postcheck': postcheck_elapsed <= 30,
+}
+phase_cap_failures = [name for name, within in phase_within_caps.items() if not within]
+if phase_cap_failures and failure is None:
+    failure = 'phase-duration-cap-failed: ' + ', '.join(phase_cap_failures)
 unchanged = bool(source) and source == post_trees and post_clean
 cleanup_complete = final_members == [] and not cleanup_errors and cleanup_elapsed <= 20
-passed = code == 0 and not timed and not failure and not interrupt_signals and unchanged and cleanup_complete
+passed = code == 0 and not timed and not failure and not interrupt_signals and unchanged and cleanup_complete and not phase_cap_failures
 result = {**base, 'state': 'finished', 'passed': passed, 'failure': failure,
           'source_commit': head, 'source_trees': source, 'post_source_trees': post_trees,
           'source_trees_unchanged': unchanged, 'execution_cap_s': 2400,
@@ -215,6 +233,8 @@ result = {**base, 'state': 'finished', 'passed': passed, 'failure': failure,
           'preflight_cap_s': 30, 'postcheck_cap_s': 30, 'cleanup_cap_s': 20,
           'process_group_id': child.pid if child is not None else None,
           'elapsed_s': time.monotonic() - start, 'execution_elapsed_s': execution_elapsed,
+          'preflight_elapsed_s': preflight_elapsed, 'postcheck_elapsed_s': postcheck_elapsed,
+          'phase_within_caps': phase_within_caps, 'phase_cap_failures': phase_cap_failures,
           'exit_code': code, 'timed_out': timed, 'interrupt_signals': interrupt_signals,
           'linux_child_subreaper': subreaper, 'cleanup_errors': cleanup_errors,
           'original_members_after_exit': original_members,
