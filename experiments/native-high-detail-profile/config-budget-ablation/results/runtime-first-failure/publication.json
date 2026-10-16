@@ -1,0 +1,52 @@
+{
+  "schema": "config15-first-runtime-failure-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/child-stdout.txt",
+      "bytes": 68,
+      "sha256": "9c1e175de9478b733c7ea0efac9769cd221548abd32795d3a06353c3dcd23f51"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/external-inventory.json",
+      "bytes": 1987,
+      "sha256": "99be2eaa81423e66c87ec631d6cd65e1af37d7ea91520fae0c7d21adfca7d56a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/findings.md",
+      "bytes": 2038,
+      "sha256": "fdea08fe27245566cf5d0095086ec59ae90f9ccce2b19de81378d782278b2736"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/outer-launch.json",
+      "bytes": 486,
+      "sha256": "6763577a24b15dce8f4c3daa724db3cba7a94917ce898c9a6d27b8e98f5dacc1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/outer-stdout.txt",
+      "bytes": 410,
+      "sha256": "748fb12e0a317c5f633633db0aff3c3ab44a0c526fb9f785b5816a41c30ed6d8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/outer-time.txt",
+      "bytes": 29,
+      "sha256": "71e2012ec130f1a7528fa61c007a054f705593222eb5cb5f99ac40eb8ac389bd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/receipt.json",
+      "bytes": 8035,
+      "sha256": "6bd2ce7ba1d92bdd2725a49e91056babc0db8eb3d0e7053f14b7cf064654d78a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/summary.json",
+      "bytes": 5312,
+      "sha256": "21967ea75759f4c3985352aba00632b42c6fd1bfa776ceb4eb3a5f4d95da00b5"
+    }
+  ],
+  "failurePreserved": true,
+  "runtimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "1585903c44fc0809c1d652431a3216281b21571c024e7b9e63b735acde30bd5f"
+  },
+  "cpu2Released": true
+}

@@ -1,0 +1,202 @@
+{
+  "status": "failed",
+  "protocol": "high-detail-provided-node-worker-actual/v1",
+  "expected": 610,
+  "completed": 0,
+  "unknown": 610,
+  "cases": [
+    {
+      "name": "source20Hz-nominal",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "nominal",
+      "expectedFrames": 201,
+      "caseWholeMs": 180000,
+      "status": "failed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0,
+      "startedUtc": "2026-10-16T23:51:15.465Z",
+      "progress": 16,
+      "error": "native-worker-operation-failed:exact-provided-high-detail-profile",
+      "producerCleanup": null,
+      "workerOwners": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1,
+          "observations": [
+            {
+              "nodeOwner": "walkthu-node-owned-public-worker/v1",
+              "stage": "body-installed",
+              "scriptSha256": "8b1d0ff86812cbdf2e100c376eaeeadc6c0e08c03136177232a1a34a04e1b15f",
+              "realm": "node-worker-thread",
+              "monotonicMs": 531.78927,
+              "timeOrigin": 1792194675141.33,
+              "memory": {
+                "rss": 73375744,
+                "heapTotal": 19644416,
+                "heapUsed": 9597432,
+                "external": 6244232,
+                "arrayBuffers": 1133015
+              },
+              "usage": {
+                "userCPUTime": 365321,
+                "systemCPUTime": 182883,
+                "maxRSS": 71656,
+                "sharedMemorySize": 0,
+                "unsharedDataSize": 0,
+                "unsharedStackSize": 0,
+                "minorPageFault": 18950,
+                "majorPageFault": 0,
+                "swappedOut": 0,
+                "fsRead": 0,
+                "fsWrite": 0,
+                "ipcSent": 0,
+                "ipcReceived": 0,
+                "signalsCount": 0,
+                "voluntaryContextSwitches": 350,
+                "involuntaryContextSwitches": 351
+              }
+            }
+          ]
+        }
+      ],
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 0,
+        "finished": 0,
+        "rawRowsWritten": 0,
+        "traceRecordsWritten": 0,
+        "failedOrAbortedBodies": 0,
+        "currentId": 1,
+        "currentAccepted": false,
+        "currentFinished": false,
+        "unknownUnfinishedTails": 0
+      },
+      "pipelineDisposed": false,
+      "wholeMs": 533.763383,
+      "missing": 201
+    },
+    {
+      "name": "source20Hz-prefix",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "prefix",
+      "expectedFrames": 101,
+      "caseWholeMs": 120000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "source20Hz-empty",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "empty",
+      "expectedFrames": 1,
+      "caseWholeMs": 30000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "source20Hz-frozen",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "caseWholeMs": 30000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "authored10Hz-nominal",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "nominal",
+      "expectedFrames": 201,
+      "caseWholeMs": 180000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "authored10Hz-prefix",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "prefix",
+      "expectedFrames": 101,
+      "caseWholeMs": 120000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "authored10Hz-empty",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "empty",
+      "expectedFrames": 1,
+      "caseWholeMs": 30000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    },
+    {
+      "name": "authored10Hz-frozen",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "caseWholeMs": 30000,
+      "status": "not-executed",
+      "completed": 0,
+      "acknowledged": 0,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 0
+    }
+  ],
+  "causalPrefix": {
+    "source20Hz": {
+      "expected": 101,
+      "status": "not-executed",
+      "exact": null
+    },
+    "authored10Hz": {
+      "expected": 101,
+      "status": "not-executed",
+      "exact": null
+    }
+  },
+  "GTRead": false,
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "uiResponsiveness": "NOT ASSESSED Node only",
+  "mapSchedules": "all4 fixed schedules require postsealed evaluator, never outcome-selected",
+  "error": "strict-cleanup-before-next-case"
+}
