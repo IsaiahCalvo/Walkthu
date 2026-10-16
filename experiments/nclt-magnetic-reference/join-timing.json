@@ -1,0 +1,22 @@
+{
+  "evidence": "timing_only_postgeneration_graph_join_diagnostic_no_pose_values_no_label_substitution",
+  "covariance_rows": 1297,
+  "exact_timestamp_joins": 0,
+  "missing_past_dense_row": 1,
+  "nearest_past_dense_row_age_s": {
+    "count": 1296,
+    "minimum": 1e-06,
+    "median": 0.00339,
+    "maximum": 0.011939
+  },
+  "nearest_any_dense_row_absolute_offset_s": {
+    "count": 1296,
+    "median": 0.001747,
+    "maximum": 0.006013
+  },
+  "limits": [
+    "These offsets do not establish source-clock error or exact node poses",
+    "No values substituted into graph-tier score; it remains unknown",
+    "Future rows in nearest-any diagnostic are timing metadata only, never score labels"
+  ]
+}

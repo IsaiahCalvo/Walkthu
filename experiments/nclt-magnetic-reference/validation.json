@@ -1,0 +1,79 @@
+{
+  "base_commit": "4837026",
+  "completed_at_utc": "2026-10-16T05:22:18.793060+00:00",
+  "protocol_sha256": "01257d28732487269339f52b6999298f4922a3188a2c39d8544b6a458d988120",
+  "commands": [
+    {
+      "command": "python experiments/nclt-magnetic-reference/acquire.py --cache /tmp/walkthu-nclt-20120108",
+      "exit_code": 0,
+      "input_download_bytes": 235795292,
+      "signal_extraction_bytes": 50152674
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m unittest discover -s experiments/nclt-magnetic-reference -p 'test_*.py' -v",
+      "exit_code": 0,
+      "checks": 21
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout --signal=TERM 300s python experiments/nclt-magnetic-reference/run_evaluation.py --cache /tmp/walkthu-nclt-20120108 --output /tmp/walkthu-nclt-reference-results.json",
+      "exit_code": 0,
+      "actual_recorded_replay_wall_s": 35.63142388999404,
+      "hard_cap_s": 300
+    },
+    {
+      "command": "python experiments/nclt-magnetic-reference/audit_join_timing.py --cache /tmp/walkthu-nclt-20120108 --output /tmp/walkthu-nclt-join-timing.json",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m py_compile experiments/nclt-magnetic-reference/*.py",
+      "exit_code": 0
+    }
+  ],
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "external_tool_policy": "standard library plus existing free NumPy; no new dependency installs",
+  "independent_review": {
+    "passed": true,
+    "artifact": "independent-audit.json",
+    "tests": 21,
+    "additional_full_grid_parity_pairs": 100,
+    "raw_data_not_independently_rehashed_or_replayed": true
+  },
+  "failed_or_unqualified_states": [
+    "0 of1297exact covariance/dense timestamp joins; primarygraph scoring unknown",
+    "Magnetic calibration/native acquisition/receipt/synchronization/reference/lever-arm error unknown",
+    "Dense reference sourcecorrelated and odometryinterpolated; no populationFPR or pedestrian/carry/floor qualification",
+    "JSON median uses upper-middle convention; report/sidecar explicit without postresult source mutation",
+    "Metadata sourceground_truth_to_rosbag.py returned403; unused; primarypaper+read_ground_truth.py inspected"
+  ],
+  "application_verify": {
+    "ran": false,
+    "reason": "No application/shared paths or installed JS dependencies in isolated checkout"
+  },
+  "publication": {
+    "source_notice": "DATA-NOTICE.md +artifact.license sidecars",
+    "source_data": "ODbL-1.0+DbCL-1.0",
+    "original_code": "MIT",
+    "complete_alteration_methods": "all original source files plus frozen utility/config hashes and public original input URLs/checksums underODbL4.6(b)",
+    "raw_or_derived_coordinate_database_in_git": false
+  },
+  "next_task": "Retain frozen conflicts as regression; separately predeclare graph-node/reference/calibration/source-clock qualification or held-out matcher/veto evaluation. Do not retune on observed40conflicts or substitute nearest dense rows as exact graphtruth.",
+  "sha256": {
+    "experiments/nclt-magnetic-reference/acquire.py": "700dc03242e4a4c5b15d889bfd4151ba784e4052533767f99f4a5474ddb26817",
+    "experiments/nclt-magnetic-reference/audit_join_timing.py": "1816b6feb2142c168822b53acca327b5d56e60f25906faf744b2df55dadd50d9",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/nclt-magnetic-reference/run_evaluation.py": "9599e68dd6a776a0373b49eabb79446a61d14ea6365ec7da1fe97cac21d48a75",
+    "experiments/nclt-magnetic-reference/scoring.py": "72f2e8b2befda8635fa50aa1827f6ac724706c39674df892637fd4e4b643af28",
+    "experiments/nclt-magnetic-reference/test_stressor.py": "891c105bcde0765b85daeb5fe1dfa030e90bee0cfa742e10466952ffda0f4a71",
+    "experiments/nclt-magnetic-reference/acquisition.json": "cf68a63e43c60b2b009f95fd1bae78b49ca507df81607d37c2e8c6a4cd96612f",
+    "experiments/nclt-magnetic-reference/independent-audit.json": "f5deeeea47f5010f5ff3bf6788c51c9dfff05f4a93d3bcf318f8274abc3e0264",
+    "experiments/nclt-magnetic-reference/join-timing.json": "9fbe505c40ffc3cb94aeb60ac844be3dbf9560a4bb9f3eb3dd31bb1413f85f6d",
+    "experiments/nclt-magnetic-reference/results.json": "2969cd9638b908a7a5a80308701922b22ebea467d2999b818810b82ba2216f87",
+    "experiments/nclt-magnetic-reference/source-evidence.json": "baa53bea888eed885fc0ee8a212caa64765d8cf97593b11e5d11d6282a408b8a",
+    "experiments/nclt-magnetic-reference/summary-conventions.json": "9af99bead329af378cb49a269ce46c9c483a7a89bb0a5b01436324b2039b0dd1",
+    "experiments/nclt-magnetic-reference/requirements.txt": "a487cba52951434836dd30645609d414fed613988d2a79a1f8f41786dad4923a",
+    "experiments/nclt-magnetic-reference/tests.txt": "747ea73dbd0f130819a9435547ddb0e479a9b4e4f17dc9c3ab56e9982a2a2a56",
+    "experiments/nclt-magnetic-reference/DATA-NOTICE.md": "bd4f5fc938cfd4d21386ae0d35dd5a3107602a3986aa4fcbbd2ea20153f614f7",
+    "docs/research/nclt-magnetic-reference-results.md": "88cff16ea667fe4f4a14bda882bda89532565f9a836234e1e924f1b3e691040c"
+  }
+}

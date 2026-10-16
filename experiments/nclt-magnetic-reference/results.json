@@ -1,0 +1,439 @@
+{
+  "evidence_class": "actual_robot_magnetic_candidate_source_correlated_reference_stressor",
+  "session": "2012-01-08",
+  "dataset_license": "ODbL-1.0+DbCL-1.0",
+  "source_counts": {
+    "rows": 269979,
+    "invalid_magnetic_rows": 0
+  },
+  "source_duration_s": 5633.142484,
+  "source_interval_us": {
+    "count": 269978,
+    "minimum": 2841,
+    "median": 19986,
+    "maximum": 80729
+  },
+  "clock": {
+    "raw_domain": "source_synchronized_Unix_microseconds_common_logging_computer",
+    "raw_text_and_integer_retained_locally": true,
+    "native_acquisition_semantics": null,
+    "receipt_timestamp": null,
+    "synchronization_error_s": null
+  },
+  "magnetic": {
+    "source_unit": "Gauss",
+    "feature_unit": "uT",
+    "conversion_factor": 100,
+    "source_internal_filter": true,
+    "calibration_state": "unreported_unknown"
+  },
+  "reference": {
+    "counts": {
+      "dense": {
+        "rows": 835469,
+        "nonfinite_position_rows": 1
+      },
+      "covariance": {
+        "rows": 1297
+      },
+      "covariance_unique_timestamps": 1297,
+      "exact_graph_timestamp_joins": 0,
+      "graph_timestamps_without_exact_dense_join": 1297
+    },
+    "frame": "NED_metres_Segway_body",
+    "graph_node_join": "exact_timestamp_only_no_nearest_substitution",
+    "graph_node_proxy_max_age_s": 1,
+    "dense_provided_max_age_s": 0.1,
+    "source_position_error_bound_m": null,
+    "sensor_body_lever_arm_applied": false,
+    "sensor_body_lever_arm_error_m": null,
+    "source_correlation": "wheel_FOG_IMU_odometry_lidar_scan_matching_and_RTK_graph;dense_rows_odometry_interpolated",
+    "floor_identity": null
+  },
+  "config_frozen": {
+    "cadence_s": 0.5,
+    "window_samples": 16,
+    "stride_samples": 4,
+    "max_gap_s": 1.5,
+    "min_separation_s": 30.0,
+    "max_rmse_ut": 1.5,
+    "min_std_ut": 1.0,
+    "min_span_ut": 3.0,
+    "max_index_windows": 1024
+  },
+  "modes": {
+    "frozen_first_half": {
+      "diagnostic": {
+        "mode": "frozen_first_half",
+        "counts": {
+          "rate_limited": 258962,
+          "emitted_windows": 2751,
+          "low_information": 2156,
+          "ambiguous": 277,
+          "candidate": 40,
+          "no_match": 107
+        },
+        "phase_counts": {
+          "first_half": {
+            "low_information": 1203,
+            "enrolled": 171
+          },
+          "midpoint_spanning": {
+            "low_information": 3
+          },
+          "verification": {
+            "low_information": 950,
+            "ambiguous": 277,
+            "candidate": 40,
+            "no_match": 107
+          }
+        },
+        "retained_history_windows": 171,
+        "direction_comparisons": 145008,
+        "safe_envelope_pruned": 126385,
+        "dtw_visited_cells": 2057422,
+        "verification_enrollment": false,
+        "source": {
+          "clock_id": "NCLT_single_logging_computer_synchronized_Unix_us",
+          "timestamp_semantics": "source_synchronized_native_acquisition_or_receipt_unreported",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "sensor_frame": "Microstrain_internal_filtered_sensor_axes_body_extrinsic_not_applied",
+          "calibration_state": "unreported_unknown",
+          "qualified_relocation": false
+        }
+      },
+      "generation_wall_s": 2.8878373869956704,
+      "all_candidates": {
+        "exact_graph_node_past_1s": {
+          "reference_tier": "exact_graph_timestamp_node_position_proxy",
+          "proposed_pairs": 40,
+          "candidate_phases": {
+            "verification": 40
+          },
+          "outcomes": {
+            "unknown_missing_or_stale_past_reference": 40
+          },
+          "scored_proxy_pairs": 0,
+          "conditional_conflicting_proxy_fraction": null,
+          "endpoint_age_s": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "pair_distance_m": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        },
+        "dense_provided_past_0_1s": {
+          "reference_tier": "odometry_interpolated_dense_provided_proxy",
+          "proposed_pairs": 40,
+          "candidate_phases": {
+            "verification": 40
+          },
+          "outcomes": {
+            "conflicting_proxy": 40
+          },
+          "scored_proxy_pairs": 40,
+          "conditional_conflicting_proxy_fraction": 1.0,
+          "endpoint_age_s": {
+            "count": 80,
+            "maximum": 0.000739,
+            "median": 0.0
+          },
+          "pair_distance_m": {
+            "count": 40,
+            "maximum": 377.109038989871,
+            "median": 253.71370927239684
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        }
+      },
+      "verification_candidates": {
+        "exact_graph_node_past_1s": {
+          "reference_tier": "exact_graph_timestamp_node_position_proxy",
+          "proposed_pairs": 40,
+          "candidate_phases": {
+            "verification": 40
+          },
+          "outcomes": {
+            "unknown_missing_or_stale_past_reference": 40
+          },
+          "scored_proxy_pairs": 0,
+          "conditional_conflicting_proxy_fraction": null,
+          "endpoint_age_s": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "pair_distance_m": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        },
+        "dense_provided_past_0_1s": {
+          "reference_tier": "odometry_interpolated_dense_provided_proxy",
+          "proposed_pairs": 40,
+          "candidate_phases": {
+            "verification": 40
+          },
+          "outcomes": {
+            "conflicting_proxy": 40
+          },
+          "scored_proxy_pairs": 40,
+          "conditional_conflicting_proxy_fraction": 1.0,
+          "endpoint_age_s": {
+            "count": 80,
+            "maximum": 0.000739,
+            "median": 0.0
+          },
+          "pair_distance_m": {
+            "count": 40,
+            "maximum": 377.109038989871,
+            "median": 253.71370927239684
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        }
+      }
+    },
+    "continually_learning": {
+      "diagnostic": {
+        "mode": "continually_learning",
+        "counts": {
+          "rate_limited": 258962,
+          "emitted_windows": 2751,
+          "low_information": 2156,
+          "no_match": 67,
+          "candidate": 48,
+          "ambiguous": 480
+        },
+        "phase_counts": {
+          "first_half": {
+            "low_information": 1203,
+            "no_match": 25,
+            "candidate": 14,
+            "ambiguous": 132
+          },
+          "midpoint_spanning": {
+            "low_information": 3
+          },
+          "verification": {
+            "low_information": 950,
+            "ambiguous": 348,
+            "candidate": 34,
+            "no_match": 42
+          }
+        },
+        "retained_history_windows": 595,
+        "direction_comparisons": 342540,
+        "safe_envelope_pruned": 292745,
+        "dtw_visited_cells": 5250353,
+        "verification_enrollment": true,
+        "source": {
+          "clock_id": "NCLT_single_logging_computer_synchronized_Unix_us",
+          "timestamp_semantics": "source_synchronized_native_acquisition_or_receipt_unreported",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "sensor_frame": "Microstrain_internal_filtered_sensor_axes_body_extrinsic_not_applied",
+          "calibration_state": "unreported_unknown",
+          "qualified_relocation": false
+        }
+      },
+      "generation_wall_s": 12.223669361992506,
+      "all_candidates": {
+        "exact_graph_node_past_1s": {
+          "reference_tier": "exact_graph_timestamp_node_position_proxy",
+          "proposed_pairs": 48,
+          "candidate_phases": {
+            "first_half": 14,
+            "verification": 34
+          },
+          "outcomes": {
+            "unknown_missing_or_stale_past_reference": 48
+          },
+          "scored_proxy_pairs": 0,
+          "conditional_conflicting_proxy_fraction": null,
+          "endpoint_age_s": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "pair_distance_m": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        },
+        "dense_provided_past_0_1s": {
+          "reference_tier": "odometry_interpolated_dense_provided_proxy",
+          "proposed_pairs": 48,
+          "candidate_phases": {
+            "first_half": 14,
+            "verification": 34
+          },
+          "outcomes": {
+            "conflicting_proxy": 47,
+            "unknown_missing_or_stale_past_reference": 1
+          },
+          "scored_proxy_pairs": 47,
+          "conditional_conflicting_proxy_fraction": 1.0,
+          "endpoint_age_s": {
+            "count": 94,
+            "maximum": 0.000928,
+            "median": 0.0
+          },
+          "pair_distance_m": {
+            "count": 47,
+            "maximum": 613.767029711591,
+            "median": 256.5625501521434
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        }
+      },
+      "verification_candidates": {
+        "exact_graph_node_past_1s": {
+          "reference_tier": "exact_graph_timestamp_node_position_proxy",
+          "proposed_pairs": 34,
+          "candidate_phases": {
+            "verification": 34
+          },
+          "outcomes": {
+            "unknown_missing_or_stale_past_reference": 34
+          },
+          "scored_proxy_pairs": 0,
+          "conditional_conflicting_proxy_fraction": null,
+          "endpoint_age_s": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "pair_distance_m": {
+            "count": 0,
+            "maximum": null,
+            "median": null
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        },
+        "dense_provided_past_0_1s": {
+          "reference_tier": "odometry_interpolated_dense_provided_proxy",
+          "proposed_pairs": 34,
+          "candidate_phases": {
+            "verification": 34
+          },
+          "outcomes": {
+            "conflicting_proxy": 33,
+            "unknown_missing_or_stale_past_reference": 1
+          },
+          "scored_proxy_pairs": 33,
+          "conditional_conflicting_proxy_fraction": 1.0,
+          "endpoint_age_s": {
+            "count": 66,
+            "maximum": 0.000928,
+            "median": 0.0
+          },
+          "pair_distance_m": {
+            "count": 33,
+            "maximum": 613.767029711591,
+            "median": 271.2369445976953
+          },
+          "reference_error_bound_m": null,
+          "sensor_lever_arm_error_m": null,
+          "source_correlation": "SLAM_graph_with_IMU_FOG_wheel_odometry_lidar_RTK",
+          "qualified_relocation": false,
+          "population_false_positive_rate": null,
+          "warning": "Correlated conditional source-position proxies; not independent source-time sensor truth or FPR"
+        }
+      }
+    }
+  },
+  "graph_spatial_support": {
+    "reference_universe": "finite_exact_join_graph_nodes_first_half_vs_second_half_30s_separation",
+    "first_half_nodes": 0,
+    "second_half_nodes": 0,
+    "pair_counts": {},
+    "maximum_excursion_from_first_finite_node_m": null,
+    "axis_aligned_diameter_upper_bound_m": null,
+    "qualification": "source-correlated graph-position support, not independent pedestrian truth"
+  },
+  "provided_reference_window_support": {
+    "universe": "frozen_first_half_informative_window_history_vs_informative_verification_windows",
+    "anchor_policy": "forward_old_end_to_current_end_for_support_only",
+    "counts": {
+      "eligible_window_pairs": 72504,
+      "finite_reference_pairs": 71649,
+      "compatible_proxy_le3m": 38,
+      "distant_proxy_ge8m": 71531,
+      "unknown_reference": 855
+    },
+    "warning": "Provided odometry-interpolated correlated reference support, not candidate recall or independent FPR"
+  },
+  "source_sha256": {
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/nclt-magnetic-reference/scoring.py": "72f2e8b2befda8635fa50aa1827f6ac724706c39674df892637fd4e4b643af28",
+    "experiments/nclt-magnetic-reference/run_evaluation.py": "9599e68dd6a776a0373b49eabb79446a61d14ea6365ec7da1fe97cac21d48a75",
+    "experiments/nclt-magnetic-reference/acquire.py": "700dc03242e4a4c5b15d889bfd4151ba784e4052533767f99f4a5474ddb26817",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+  },
+  "input_sha256": {
+    "2012-01-08_sen.tar.gz": "13a0d43bd41402a38bbedf7d59e4ebf37bb304f535fdae3e69828dac0f12414c",
+    "groundtruth_2012-01-08.csv": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+    "cov_2012-01-08.csv": "61151fc3ee48067a7711b8555afa5c1a89899fb2d0068e32b6c7acf98bb2ba5f"
+  },
+  "sensor_member_sha256": "a83c295e2f266e915e25fab58e739ea3393707c1807d412cd5c91dec42d6da0c",
+  "python": "3.12.14",
+  "qualified_relocation": false,
+  "independent_population_false_positive_rate": null,
+  "limits": [
+    "Robot mixed indoor/outdoor route; not arbitrary-carry pedestrian/device qualification",
+    "Graph node positions are source-correlated time-offset proxies, not source-time sensor truth",
+    "Dense references include odometry interpolation; no independent-truth assumption",
+    "Unknown acquisition timing, calibration, clock/reference/lever-arm error",
+    "Correlated candidate-pair conflicting fraction is not FPR or recall",
+    "No raw source/pose/covariance/sample/coordinate rows serialized"
+  ],
+  "complete_replay_wall_s": 35.63142388999404
+}

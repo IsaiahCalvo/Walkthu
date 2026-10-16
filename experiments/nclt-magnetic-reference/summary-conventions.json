@@ -1,0 +1,6 @@
+{
+  "applies_to": "results.json source_interval_us/endpoint_age_s/pair_distance_m fields named median",
+  "definition": "For sorted n values, selects values[n//2]; for even n this is the UPPER MEDIAN order statistic, not the arithmetic average of the two central observations.",
+  "reason": "Retain exact executed source/results; report labels values as upper medians. Count/classification outcomes are unaffected.",
+  "population_false_positive_rate": null
+}

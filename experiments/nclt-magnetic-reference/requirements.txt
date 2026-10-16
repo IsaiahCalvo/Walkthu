@@ -1,0 +1,2 @@
+# Free bounded offline arithmetic only; no model or new native app.
+numpy==2.3.5

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "audit": "independent_read_only_NCLT_candidate_reference_stressor",
+  "passed": true,
+  "blocking_defects": [],
+  "findings": [
+    {
+      "severity": "nonblocking_summary_convention",
+      "issue": "JSON median uses sorted[len//2], upper middle order statistic for even counts; not conventional averaged median",
+      "runtime_results_changed": false,
+      "disposition": "Resolved through report/summary convention documenting upper median; frozen results/runtime source retained unchanged"
+    }
+  ],
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 python -m unittest discover -s experiments/nclt-magnetic-reference -p test*.py -v",
+    "python /tmp/walkthu-nclt-independent-audit.py"
+  ],
+  "authored_tests": {
+    "passed": 21,
+    "test_log_sha256": "c2d8492351fcada08a8ee2bc042f0a5bec08c49420445a445613309da3e1b6f2",
+    "independent_full_grid_DTW_parity_pairs": 100,
+    "scorer_numeric_overflow_unknown_probe": true
+  },
+  "checks": {
+    "frozen_protocol_and_runtime_hashes_match": true,
+    "query_before_enroll_source_and_authored_test": true,
+    "first_half_frozen_history_no_verification_enrollment": true,
+    "exact_microsecond_clock_text_and_Gauss_to_uT_contract_preserved": true,
+    "native_clock_receipt_calibration_and_error_unknown": true,
+    "GT_only_after_both_generation_modes": true,
+    "graph_exact_join_unknown_no_dense_substitution": true,
+    "dense_reference_explicit_source_correlated_proxy": true,
+    "no_population_FPR_relocation_or_floor_qualification": true,
+    "window_candidate_scoring_and_support_denominators_reconcile": true,
+    "safe_pruning_has_no_acceptance_change_in_independent_authored_probe": true,
+    "data_grant_commercial_compatibility_and_separate_source_notice_inspected": true,
+    "final_report_upper_median_convention_and_proxy_limits_consistent": true,
+    "acquisition_manifest_counts_and_hashes_match_result": true,
+    "source_and_derived_output_notices_present": true,
+    "timing_only_diagnostic_not_substituted_as_graph_pose": true
+  },
+  "aggregate_recomputed": {
+    "source_rows": 269979,
+    "decimated_rows_from_counts": 11017,
+    "emitted_windows": 2751,
+    "modes": {
+      "frozen_first_half": {
+        "emitted_windows": 2751,
+        "low_information": 2156,
+        "informative_windows": 595,
+        "all_candidates": 40,
+        "verification_candidates": 40,
+        "graph_scored": 0,
+        "dense_verification_outcomes": {
+          "conflicting_proxy": 40
+        }
+      },
+      "continually_learning": {
+        "emitted_windows": 2751,
+        "low_information": 2156,
+        "informative_windows": 595,
+        "all_candidates": 48,
+        "verification_candidates": 34,
+        "graph_scored": 0,
+        "dense_verification_outcomes": {
+          "conflicting_proxy": 33,
+          "unknown_missing_or_stale_past_reference": 1
+        }
+      }
+    },
+    "provided_window_support": {
+      "eligible_window_pairs": 72504,
+      "finite_reference_pairs": 71649,
+      "compatible_proxy_le3m": 38,
+      "distant_proxy_ge8m": 71531,
+      "unknown_reference": 855,
+      "indeterminate_proxy_gt3m_lt8m": 80
+    },
+    "exact_graph_timestamp_joins": 0,
+    "covariance_unique_timestamps": 1297
+  },
+  "protocol_sha256": "01257d28732487269339f52b6999298f4922a3188a2c39d8544b6a458d988120",
+  "runtime_source_sha256": {
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/nclt-magnetic-reference/scoring.py": "72f2e8b2befda8635fa50aa1827f6ac724706c39674df892637fd4e4b643af28",
+    "experiments/nclt-magnetic-reference/run_evaluation.py": "9599e68dd6a776a0373b49eabb79446a61d14ea6365ec7da1fe97cac21d48a75",
+    "experiments/nclt-magnetic-reference/acquire.py": "700dc03242e4a4c5b15d889bfd4151ba784e4052533767f99f4a5474ddb26817",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+  },
+  "result_sha256": "2969cd9638b908a7a5a80308701922b22ebea467d2999b818810b82ba2216f87",
+  "DATA_NOTICE_sha256": "bd4f5fc938cfd4d21386ae0d35dd5a3107602a3986aa4fcbbd2ea20153f614f7",
+  "report_review": "passed final report, notice, source evidence and summary convention review",
+  "limits": [
+    "No raw sensor/reference/covariance/coordinate rows, private data, downloads or complete replay accessed by auditor",
+    "Source input checksums retained in result and acquisition code reviewed; source bytes were not independently rehashed by this aggregate-only audit",
+    "Conditional source-correlated robot reference-position distances are not independent sensor-location truth; native timing, calibration, reference/motion and lever-arm error remain unknown",
+    "Zero exact covariance joins yields entirely unknown primary graph tier; timing-nearest diagnostics cannot substitute graph poses or establish clock error",
+    "Correlated emitted-window fractions and support universes are not population FPR, recall or pedestrian/carry/floor qualification",
+    "No per-pair residuals/orderings can be independently recomputed from aggregate-only summaries; source boundaries, arithmetic and authored probes are evidence",
+    "Frozen protocol/source hash agreement does not independently prove pre-acquisition chronology or absence of unreported runs",
+    "ODbL/DbCL notice and machine-readable alteration method inspected; no general legal guarantee or source-data relicensing claim"
+  ],
+  "documentation_sha256": {
+    "docs/research/nclt-magnetic-reference-results.md": "88cff16ea667fe4f4a14bda882bda89532565f9a836234e1e924f1b3e691040c",
+    "experiments/nclt-magnetic-reference/README.md": "15b7933d9e40e4fee7aa0549a85adad6b54d2db2bc35f002944973166c8766f1",
+    "experiments/nclt-magnetic-reference/DATA-NOTICE.md": "bd4f5fc938cfd4d21386ae0d35dd5a3107602a3986aa4fcbbd2ea20153f614f7",
+    "experiments/nclt-magnetic-reference/summary-conventions.json": "9af99bead329af378cb49a269ce46c9c483a7a89bb0a5b01436324b2039b0dd1",
+    "experiments/nclt-magnetic-reference/source-evidence.json": "baa53bea888eed885fc0ee8a212caa64765d8cf97593b11e5d11d6282a408b8a",
+    "experiments/nclt-magnetic-reference/acquisition.json": "cf68a63e43c60b2b009f95fd1bae78b49ca507df81607d37c2e8c6a4cd96612f",
+    "experiments/nclt-magnetic-reference/results.json.license": "97762cb4ad458ea0880518505899d3875209b62ba64157fd98893a9ad2094ea7",
+    "experiments/nclt-magnetic-reference/join-timing.json.license": "97762cb4ad458ea0880518505899d3875209b62ba64157fd98893a9ad2094ea7"
+  },
+  "postgeneration_timing_diagnostic_sha256": "9fbe505c40ffc3cb94aeb60ac844be3dbf9560a4bb9f3eb3dd31bb1413f85f6d",
+  "independent_probe_runtime": {
+    "python": "3.12.14",
+    "numpy": "2.3.5"
+  }
+}

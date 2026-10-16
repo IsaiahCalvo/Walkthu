@@ -1,0 +1,121 @@
+{
+  "session": "2012-01-08",
+  "protocol_sha256": "01257d28732487269339f52b6999298f4922a3188a2c39d8544b6a458d988120",
+  "data_license": "ODbL-1.0+DbCL-1.0",
+  "total_sensor_reference_download_bytes": 235795292,
+  "new_download_cap_bytes": 250000000,
+  "extracted_signal_bytes": 50152674,
+  "extraction_cap_bytes": 1000000000,
+  "sources": {
+    "2012-01-08_sen.tar.gz": {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/sensor_data/2012-01-08_sen.tar.gz",
+      "status": 200,
+      "etag": "\"79735c4d470702853ed66d7cc745f932-15\"",
+      "last_modified": "Tue, 27 Sep 2022 09:54:30 GMT",
+      "bytes": 119476983,
+      "observed_sha256": "13a0d43bd41402a38bbedf7d59e4ebf37bb304f535fdae3e69828dac0f12414c",
+      "multipart_etag_is_not_raw_md5": true
+    },
+    "groundtruth_2012-01-08.csv": {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/ground_truth/groundtruth_2012-01-08.csv",
+      "status": 200,
+      "etag": "\"59526ce21df8c9fb60a345d9f1c30ee8-14\"",
+      "last_modified": "Tue, 27 Sep 2022 01:00:33 GMT",
+      "bytes": 115860468,
+      "observed_sha256": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+      "multipart_etag_is_not_raw_md5": true
+    },
+    "cov_2012-01-08.csv": {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/covariance/cov_2012-01-08.csv",
+      "status": 200,
+      "etag": "\"10adbe7b6ad42ffbd45c8c58571e928b\"",
+      "last_modified": "Tue, 27 Sep 2022 01:00:19 GMT",
+      "bytes": 457841,
+      "observed_sha256": "61151fc3ee48067a7711b8555afa5c1a89899fb2d0068e32b6c7acf98bb2ba5f",
+      "multipart_etag_is_not_raw_md5": false
+    }
+  },
+  "selected": [
+    {
+      "basename": "ms25.csv",
+      "bytes": 50152674,
+      "sha256": "a83c295e2f266e915e25fab58e739ea3393707c1807d412cd5c91dec42d6da0c"
+    }
+  ],
+  "archive_member_inventory": [
+    {
+      "basename": "2012-01-08",
+      "bytes": 0,
+      "regular": false
+    },
+    {
+      "basename": "gps.csv",
+      "bytes": 3382981,
+      "regular": true
+    },
+    {
+      "basename": "odometry_mu.csv",
+      "bytes": 3839642,
+      "regular": true
+    },
+    {
+      "basename": "odometry_cov.csv",
+      "bytes": 13022503,
+      "regular": true
+    },
+    {
+      "basename": "ms25_euler.csv",
+      "bytes": 20084308,
+      "regular": true
+    },
+    {
+      "basename": "ms25.csv",
+      "bytes": 50152674,
+      "regular": true
+    },
+    {
+      "basename": "wheels.csv",
+      "bytes": 8256834,
+      "regular": true
+    },
+    {
+      "basename": "gps_rtk.csv",
+      "bytes": 1012606,
+      "regular": true
+    },
+    {
+      "basename": "odometry_mu_100hz.csv",
+      "bytes": 68742115,
+      "regular": true
+    },
+    {
+      "basename": "README.txt",
+      "bytes": 1298,
+      "regular": true
+    },
+    {
+      "basename": "kvh.csv",
+      "bytes": 13835770,
+      "regular": true
+    },
+    {
+      "basename": "gps_rtk_err.csv",
+      "bytes": 360823,
+      "regular": true
+    },
+    {
+      "basename": "odometry_cov_100hz.csv",
+      "bytes": 139495323,
+      "regular": true
+    }
+  ],
+  "internal_notices": [
+    {
+      "basename": "README.txt",
+      "sha256": "5d5c1c65eefdecdd29fc539cde149fcbd0f83bce57c8b64cff7fa766beaa46a0",
+      "bytes": 1298
+    }
+  ],
+  "raw_inputs_outside_git": true,
+  "whole_file_publisher_sha256_unavailable": true
+}

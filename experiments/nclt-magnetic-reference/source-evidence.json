@@ -1,0 +1,62 @@
+{
+  "sources": [
+    {
+      "url": "https://robots.engin.umich.edu/nclt/",
+      "metadata_bytes": 51874,
+      "sha256": "dc4b296a883fbd2a256b12994a3535c63db469340062e73de1afdb486e60b81e",
+      "evidence_summary": "Dataset ODbL1.0; individual contents DbCL1.0; source changelog distinguishes graph nodes from odometry-interpolated100Hz reference."
+    },
+    {
+      "url": "https://robots.engin.umich.edu/nclt/nclt.pdf",
+      "metadata_bytes": 3211107,
+      "sha256": "53f3f84dbbba756cbc085e1bb46477355b87df4c6d109b012b993a68250e7c94",
+      "evidence_summary": "Paper sections2.2/4/5.5/6/7: filteredMicrostrainGauss, common logging computer/time synchronization, robot bodyNED, wheel/FOG/IMU+lidar+RTK graph."
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/python/read_ms25.py",
+      "metadata_bytes": 1384,
+      "sha256": "870d9976f84cc7c4e7f24b5dcc8a102751de1a82b378035f3fb4d7875466e579",
+      "evidence_summary": "Magnetic columns1..3, Gauss, utimeus. Read-only contract, author Python2 code not executed/copied."
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/python/read_ground_truth.py",
+      "metadata_bytes": 1764,
+      "sha256": "11080469af2f385978b67e703beaed5f3066ff8265ac99b32b6353acf7b0df81",
+      "evidence_summary": "Nodes about8m; highrate reference interpolated viaodometry; covariance times identify nodes; nearest interpolation in example is convenience, not exact-join guarantee."
+    },
+    {
+      "url": "https://opendatacommons.org/licenses/odbl/1-0/index.html",
+      "metadata_bytes": 51543,
+      "sha256": "1879937103eecd9837a86d1a52132b8b2f42855e90d89409bee54103ffc5d5b6",
+      "evidence_summary": "Section3.1 explicitly includescommercialuse;4.3 ProducedWorknotice;4.4deriveddatasharealike;4.6b offer allalterationmethods."
+    },
+    {
+      "url": "https://opendatacommons.org/licenses/dbcl/1-0/index.html",
+      "metadata_bytes": 28248,
+      "sha256": "e1e8b063fad9ba6eed29e3be99a36b5a09b465e5cebcdc9e2852b18e3c29d772",
+      "evidence_summary": "Section2.1 explicitly commercial;2.2 requiresODbL compliance. Doesnot relicense originalsoftware."
+    }
+  ],
+  "failed_metadata_requests": [
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/python/ground_truth_to_rosbag.py",
+      "http_status": 403,
+      "action": "not used; author read_ground_truth.py+paper inspected instead"
+    }
+  ],
+  "internal_notice": {
+    "basename": "README.txt",
+    "bytes": 1298,
+    "sha256": "5d5c1c65eefdecdd29fc539cde149fcbd0f83bce57c8b64cff7fa766beaa46a0",
+    "contradictory_data_restriction_found": false
+  },
+  "publication_obligations": {
+    "dataset_database_license": "ODbL-1.0",
+    "individual_contents_license": "DbCL-1.0",
+    "original_software_license": "MIT",
+    "aggregate_publication_notice": "DATA-NOTICE.md and associated artifact sidecars",
+    "derived_database_license_if_any": "ODbL-1.0",
+    "complete_alteration_methods_route": "ODbL4.6(b): all original acquisition/conversion/index/scoring/timing scripts plus frozen utility/config hashes and public original inputs",
+    "raw_or_coordinate_subset_published": false
+  }
+}

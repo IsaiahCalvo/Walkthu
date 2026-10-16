@@ -1,0 +1,26 @@
+test_causal_query_prefix_continual (test_stressor.StressControls.test_causal_query_prefix_continual) ... ok
+test_clock_or_frame_change_cannot_match_old_history (test_stressor.StressControls.test_clock_or_frame_change_cannot_match_old_history) ... ok
+test_distinct_signature_collision_is_preserved (test_stressor.StressControls.test_distinct_signature_collision_is_preserved) ... ok
+test_exact_distance_threshold (test_stressor.StressControls.test_exact_distance_threshold) ... ok
+test_exact_epoch_text_without_float_subtraction (test_stressor.StressControls.test_exact_epoch_text_without_float_subtraction) ... ok
+test_gap_and_invalid_magnitude_reset (test_stressor.StressControls.test_gap_and_invalid_magnitude_reset) ... ok
+test_graph_exact_join_excludes_interpolated_or_nearest (test_stressor.StressControls.test_graph_exact_join_excludes_interpolated_or_nearest) ... ok
+test_history_bound_and_fifo_are_real (test_stressor.StressControls.test_history_bound_and_fifo_are_real) ... ok
+test_local_speed_warp (test_stressor.StressControls.test_local_speed_warp) ... ok
+test_missing_reference_is_not_backfilled (test_stressor.StressControls.test_missing_reference_is_not_backfilled) ... ok
+test_no_frozen_verification_enrollment (test_stressor.StressControls.test_no_frozen_verification_enrollment) ... ok
+test_nonincreasing_clock_preserves_unknown_reset (test_stressor.StressControls.test_nonincreasing_clock_preserves_unknown_reset) ... ok
+test_past_only_and_age_boundary (test_stressor.StressControls.test_past_only_and_age_boundary) ... ok
+test_query_before_current_enrollment (test_stressor.StressControls.test_query_before_current_enrollment) ... ok
+test_reference_negative_support_has_denominator (test_stressor.StressControls.test_reference_negative_support_has_denominator) ... ok
+test_repeated_episodes_abstain (test_stressor.StressControls.test_repeated_episodes_abstain) ... ok
+test_reverse_anchors_old_start (test_stressor.StressControls.test_reverse_anchors_old_start) ... ok
+test_safe_pruning_matches_frozen_utility (test_stressor.StressControls.test_safe_pruning_matches_frozen_utility) ... ok
+test_separation_boundary (test_stressor.StressControls.test_separation_boundary) ... ok
+test_source_cannot_claim_native_calibration (test_stressor.StressControls.test_source_cannot_claim_native_calibration) ... ok
+test_units_and_raw_clock_retained (test_stressor.StressControls.test_units_and_raw_clock_retained) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.773s
+
+OK
