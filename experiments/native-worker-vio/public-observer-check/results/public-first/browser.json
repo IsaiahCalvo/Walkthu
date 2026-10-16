@@ -1,0 +1,346 @@
+{
+  "status": "failed",
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expectedFrames": 121,
+      "producerPreprocessingOutsidePagePulse": true,
+      "progress": {
+        "events": 196,
+        "counts": {
+          "nominal:case-start": 1,
+          "nominal:ui-heartbeat-start": 1,
+          "nominal:ui-phase-setup": 1,
+          "nominal:ui-heartbeat": 43,
+          "nominal:ui-phase-init": 1,
+          "nominal:rpc-dispatched": 4,
+          "nominal:rpc-post-begin": 4,
+          "nominal:rpc-post-end": 4,
+          "nominal:worker-script-ready": 1,
+          "nominal:worker-rpc-begin": 4,
+          "nominal:module-network-begin": 1,
+          "nominal:module-header": 1,
+          "nominal:module-bytes-ready": 1,
+          "nominal:module-hash-begin": 1,
+          "nominal:module-hash-end": 1,
+          "nominal:host-create-begin": 1,
+          "nominal:module-bytes-begin": 1,
+          "nominal:module-bytes-end": 1,
+          "nominal:wasm-compile-begin": 1,
+          "nominal:wasm-compile-end": 1,
+          "nominal:wasm-instantiate-begin": 1,
+          "nominal:wasm-instantiate-end": 1,
+          "nominal:wasi-initialize-begin": 1,
+          "nominal:wasi-initialize-end": 1,
+          "nominal:host-create-end": 1,
+          "nominal:kernel-call-begin": 32,
+          "nominal:kernel-call-end": 32,
+          "nominal:ui-phase-ready": 3,
+          "nominal:ui-phase-fixture": 3,
+          "nominal:fixture-preparation-begin": 3,
+          "nominal:worker-rpc-end": 4,
+          "nominal:rpc-returned": 4,
+          "nominal:fixture-preparation-end": 3,
+          "nominal:ui-phase-processing": 3,
+          "nominal:string-post-begin": 3,
+          "nominal:string-post-end": 3,
+          "nominal:iframe-string-received": 3,
+          "nominal:transport-ack-posted": 3,
+          "nominal:transport-ack-received": 3,
+          "nominal:jsfeat-begin": 3,
+          "nominal:jsfeat-end": 3,
+          "nominal:pump-emitted": 3,
+          "nominal:frontend-completion-posted": 2,
+          "nominal:frontend-completion-received": 2,
+          "nominal:transaction-timeout": 1,
+          "nominal:ui-phase-cleanup": 1
+        }
+      },
+      "lastTransaction": 2,
+      "lastStage": "ui-phase-cleanup",
+      "uiHeartbeatLast": {
+        "startNowMs": 369.09999999403954,
+        "previousNowMs": 4771.899999976158,
+        "gapMs": 98.30000001192093,
+        "maximumGapMs": 222.7999999821186,
+        "samples": 43,
+        "fromPhase": "processing",
+        "toPhase": "processing"
+      },
+      "dispatchedFrames": 3,
+      "completedFrames": 2,
+      "retainedRawRecords": 3,
+      "sourceSummary": {
+        "rows": 3,
+        "finiteEmissions": 3,
+        "metadataComplete": 3,
+        "sourceRejected": 0,
+        "originalCurrentSupport": 1,
+        "supportLost": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "conditionalCandidates": 0,
+        "firstConditionalIndex": null,
+        "lastConditionalIndex": null,
+        "providerStates": {
+          "waiting": 3,
+          "conditional": 0,
+          "lost": 0
+        },
+        "providerReasons": {
+          "optimizer-warmup": 3
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "cleanupWitness": false,
+      "primaryReason": "bridge-transaction-timeout-reset-required",
+      "reason": "bridge-transaction-timeout-reset-required",
+      "initializationLifecycle": null,
+      "frames": 2,
+      "transportReceipts": 3,
+      "completions": 2,
+      "emitted": 2,
+      "frontendStates": [
+        {
+          "state": "seeded",
+          "reason": "source-context-seeded",
+          "observations": 0,
+          "emitted": 1,
+          "sourceRejected": false,
+          "integrityValid": true,
+          "providerState": "waiting",
+          "providerReason": "optimizer-warmup",
+          "conditionalCandidatePresent": false
+        },
+        {
+          "state": "tracked",
+          "reason": "pixel-correspondences-only",
+          "observations": 49,
+          "emitted": 1,
+          "sourceRejected": false,
+          "integrityValid": true,
+          "providerState": "waiting",
+          "providerReason": "optimizer-warmup",
+          "conditionalCandidatePresent": false
+        }
+      ],
+      "backendConsumedRecords": 30,
+      "backendUnknownRecords": 0,
+      "nativeQualifiedPositions": 0,
+      "workerLifecycle": {
+        "retired": true,
+        "terminated": true,
+        "handlersDetached": true,
+        "initializationFailed": false,
+        "lastWorkerStage": "worker-rpc-end",
+        "lastStartupPhase": "host-create-end",
+        "lastRpcTiming": {
+          "id": 3,
+          "action": "process-frame",
+          "sentMs": 3703.600000023842,
+          "deadlineMs": 4603.600000023842,
+          "allowanceMs": 900
+        },
+        "primaryError": null,
+        "realm": "iframe",
+        "nowMs": 4665.100000023842,
+        "timeOrigin": 1792164217668.4,
+        "pendingAction": "process-frame",
+        "pendingSentMs": 3703.600000023842,
+        "pendingDeadlineMs": 4603.600000023842
+      },
+      "iframeRemoved": true,
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 369.09999999403954,
+        "previousNowMs": 4870.199999988079,
+        "maximumGapMs": 222.7999999821186,
+        "samples": 43,
+        "previousPhase": "processing"
+      },
+      "cleanupReason": "trace-after-seal-or-cap",
+      "continuationBlocked": true,
+      "continuationReason": "case-cleanup-unproven",
+      "terminalReason": "case-cleanup-unproven"
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expectedFrames": 60
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expectedFrames": 2
+    }
+  },
+  "expectedFrames": 184,
+  "groundTruthRead": false,
+  "sourceRole": "unqualified-source",
+  "prefixComparison": {
+    "status": "not-executed",
+    "expected": 60
+  },
+  "nativeQualifiedPositions": 0,
+  "runtime": "Chromium-simulated-WebView-string-channel-not-physical-WKWebView",
+  "freezeSha256": "4519765d78d9fb4ea87281907f334103b95ae30fb1f2ba4776d6c46abeaad788",
+  "workerRuntimeBundle": {
+    "bytes": 239740,
+    "sha256": "7165adbf8b1db993d845976beb4a28bdd25f3970655de324940f9c4a6d8c9d8c"
+  },
+  "frontendBundle": {
+    "bytes": 11140,
+    "sha256": "adf77bc3782fd6b0827ea8131bef266d8ebd5e5c70e2e264421427dc36e6df7d"
+  },
+  "calibrationAuthority": "provided-offline-TUMVI-DS-extrinsics-q2BOX-identity-exported-IMU-affine-no-phone-authority",
+  "assetAuthority": {
+    "origin": "http://127.0.0.1:33557",
+    "moduleBytes": 4657484,
+    "moduleSha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+    "delivery": "real-loopback-HTTP-standard-Worker-fetch-no-interception-fulfillment"
+  },
+  "browserVersion": "147.0.7727.15",
+  "reason": "case-cleanup-unproven",
+  "assetRequests": {
+    "requests": 11,
+    "unexpected": 0,
+    "active": 0,
+    "receipts": [
+      {
+        "ordinal": 0,
+        "path": "/page.html",
+        "bytes": 249,
+        "sha256": "bc890fa4284125879ff4df2ceb69da2483ca4797fb0fd6c09ffae500549285b1"
+      },
+      {
+        "ordinal": 1,
+        "path": "/contract.js",
+        "bytes": 9155,
+        "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e"
+      },
+      {
+        "ordinal": 2,
+        "path": "/bridge.js",
+        "bytes": 13016,
+        "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+      },
+      {
+        "ordinal": 3,
+        "path": "/trace.js",
+        "bytes": 5496,
+        "sha256": "891aa92346588254424b3ccbfe6afc5df3c238f0eda1488c6202f9c8c313e21f"
+      },
+      {
+        "ordinal": 4,
+        "path": "/cases.js",
+        "bytes": 2436,
+        "sha256": "909b88f422805f2001f7e54a924c71e6cb12b771c01dbba6487d82f15034d965"
+      },
+      {
+        "ordinal": 5,
+        "path": "/frame.html",
+        "bytes": 216,
+        "sha256": "1961cfba12cbdcd42990955e10e39d03a00c5382643972a2035cb2e746487bf7"
+      },
+      {
+        "ordinal": 6,
+        "path": "/contract.js",
+        "bytes": 9155,
+        "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e"
+      },
+      {
+        "ordinal": 7,
+        "path": "/bridge.js",
+        "bytes": 13016,
+        "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+      },
+      {
+        "ordinal": 8,
+        "path": "/entry.js",
+        "bytes": 11140,
+        "sha256": "adf77bc3782fd6b0827ea8131bef266d8ebd5e5c70e2e264421427dc36e6df7d"
+      },
+      {
+        "ordinal": 9,
+        "path": "/worker.js",
+        "bytes": 239740,
+        "sha256": "7165adbf8b1db993d845976beb4a28bdd25f3970655de324940f9c4a6d8c9d8c"
+      },
+      {
+        "ordinal": 10,
+        "path": "/reactor.wasm",
+        "bytes": 4657484,
+        "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+      }
+    ]
+  },
+  "browserClosed": true,
+  "finalGuards": "passed",
+  "networkRequests": 0,
+  "pageErrors": [],
+  "finalTraceIntegrity": "passed",
+  "trace": {
+    "events": 196,
+    "counts": {
+      "nominal:case-start": 1,
+      "nominal:ui-heartbeat-start": 1,
+      "nominal:ui-phase-setup": 1,
+      "nominal:ui-heartbeat": 43,
+      "nominal:ui-phase-init": 1,
+      "nominal:rpc-dispatched": 4,
+      "nominal:rpc-post-begin": 4,
+      "nominal:rpc-post-end": 4,
+      "nominal:worker-script-ready": 1,
+      "nominal:worker-rpc-begin": 4,
+      "nominal:module-network-begin": 1,
+      "nominal:module-header": 1,
+      "nominal:module-bytes-ready": 1,
+      "nominal:module-hash-begin": 1,
+      "nominal:module-hash-end": 1,
+      "nominal:host-create-begin": 1,
+      "nominal:module-bytes-begin": 1,
+      "nominal:module-bytes-end": 1,
+      "nominal:wasm-compile-begin": 1,
+      "nominal:wasm-compile-end": 1,
+      "nominal:wasm-instantiate-begin": 1,
+      "nominal:wasm-instantiate-end": 1,
+      "nominal:wasi-initialize-begin": 1,
+      "nominal:wasi-initialize-end": 1,
+      "nominal:host-create-end": 1,
+      "nominal:kernel-call-begin": 32,
+      "nominal:kernel-call-end": 32,
+      "nominal:ui-phase-ready": 3,
+      "nominal:ui-phase-fixture": 3,
+      "nominal:fixture-preparation-begin": 3,
+      "nominal:worker-rpc-end": 4,
+      "nominal:rpc-returned": 4,
+      "nominal:fixture-preparation-end": 3,
+      "nominal:ui-phase-processing": 3,
+      "nominal:string-post-begin": 3,
+      "nominal:string-post-end": 3,
+      "nominal:iframe-string-received": 3,
+      "nominal:transport-ack-posted": 3,
+      "nominal:transport-ack-received": 3,
+      "nominal:jsfeat-begin": 3,
+      "nominal:jsfeat-end": 3,
+      "nominal:pump-emitted": 3,
+      "nominal:frontend-completion-posted": 2,
+      "nominal:frontend-completion-received": 2,
+      "nominal:transaction-timeout": 1,
+      "nominal:ui-phase-cleanup": 1
+    },
+    "failure": null,
+    "instrumentationMayPerturbTiming": true
+  },
+  "phaseJournal": {
+    "events": 22,
+    "bytes": 4197,
+    "closed": false
+  }
+}

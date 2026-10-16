@@ -1,0 +1,73 @@
+{
+  "origin": "http://127.0.0.1:33557",
+  "requests": [
+    {
+      "ordinal": 0,
+      "path": "/page.html",
+      "bytes": 249,
+      "sha256": "bc890fa4284125879ff4df2ceb69da2483ca4797fb0fd6c09ffae500549285b1"
+    },
+    {
+      "ordinal": 1,
+      "path": "/contract.js",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e"
+    },
+    {
+      "ordinal": 2,
+      "path": "/bridge.js",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "ordinal": 3,
+      "path": "/trace.js",
+      "bytes": 5496,
+      "sha256": "891aa92346588254424b3ccbfe6afc5df3c238f0eda1488c6202f9c8c313e21f"
+    },
+    {
+      "ordinal": 4,
+      "path": "/cases.js",
+      "bytes": 2436,
+      "sha256": "909b88f422805f2001f7e54a924c71e6cb12b771c01dbba6487d82f15034d965"
+    },
+    {
+      "ordinal": 5,
+      "path": "/frame.html",
+      "bytes": 216,
+      "sha256": "1961cfba12cbdcd42990955e10e39d03a00c5382643972a2035cb2e746487bf7"
+    },
+    {
+      "ordinal": 6,
+      "path": "/contract.js",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e"
+    },
+    {
+      "ordinal": 7,
+      "path": "/bridge.js",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "ordinal": 8,
+      "path": "/entry.js",
+      "bytes": 11140,
+      "sha256": "adf77bc3782fd6b0827ea8131bef266d8ebd5e5c70e2e264421427dc36e6df7d"
+    },
+    {
+      "ordinal": 9,
+      "path": "/worker.js",
+      "bytes": 239740,
+      "sha256": "7165adbf8b1db993d845976beb4a28bdd25f3970655de324940f9c4a6d8c9d8c"
+    },
+    {
+      "ordinal": 10,
+      "path": "/reactor.wasm",
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    }
+  ],
+  "unexpected": 0,
+  "active": 0
+}

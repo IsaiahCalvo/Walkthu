@@ -1,0 +1,71 @@
+{
+  "files": [
+    {
+      "path": "analysis.json",
+      "bytes": 2953,
+      "sha256": "daba44787efafb290f19a4163e557d83a6944e12da900dda754440426f17d3c3"
+    },
+    {
+      "path": "asset-requests.json",
+      "bytes": 1922,
+      "sha256": "04c74e28ee4e136eb064e01ff6aeb51c03fd526a5f032005bcc629795c68a4be"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 11208,
+      "sha256": "48873d10370282455e5aa25cc039c2b59f76c070c6540b1e3528408617868668"
+    },
+    {
+      "path": "node-stdout.txt",
+      "bytes": 22,
+      "sha256": "00c2e9c6207ab40be1f2a8306c49d101bfe203d3ce3a78219dd73901abf9d9e5"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1125,
+      "sha256": "b13ed10d4fb2c05e1e8590251f57b59777436dda5dd9ae19a28ea3e7f1852046"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 1246,
+      "sha256": "4e99e459ff195148d9155e89539d4d0b8cf6afaac099c36163eb74a63f3a2801"
+    },
+    {
+      "path": "outer.json",
+      "bytes": 1346,
+      "sha256": "50b393f1e64f4368cedce7a20a440a4b7729df1dddd108cb8998e06797bf919d"
+    },
+    {
+      "path": "phase-metadata.jsonl",
+      "bytes": 4197,
+      "sha256": "36e10320a0a63f71f6b1c716f8ab3fcb715c9f945afdd432528cd0e2fe589ca5"
+    },
+    {
+      "path": "report.md",
+      "bytes": 2943,
+      "sha256": "a7892ee1380ba5dcc8bd6f8a856b9193b201a3b8e1b7a0c00dcb45db3b81f58e"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 62022,
+      "sha256": "4519765d78d9fb4ea87281907f334103b95ae30fb1f2ba4776d6c46abeaad788"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 2791,
+      "sha256": "e800b9f15c46c126e08a5613f4db8c05d0e3ecb1ee249a3dfce2322e3aba0386"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 3156,
+      "sha256": "ba6a683b85d8394129f304137ff11c62ae773b163713f8fffadd2ece42ced151"
+    },
+    {
+      "path": "trace-metadata.jsonl",
+      "bytes": 45842,
+      "sha256": "e915b93a4919b0cfb5213ff51ce2a42b0f36179cff6515b610af43d21c323f49"
+    }
+  ],
+  "no_raw_images_features_poses_truth_rows": true,
+  "nativeQualifiedPositions": 0
+}

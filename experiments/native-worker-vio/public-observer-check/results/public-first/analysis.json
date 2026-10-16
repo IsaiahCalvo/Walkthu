@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "planned_transactions": 184,
+  "planned_unique_source_indices": 121,
+  "frames_dispatched": 3,
+  "transport_completed": 2,
+  "failed_completion": 1,
+  "not_dispatched": 181,
+  "actual_finite_observed_emissions": 3,
+  "complete_observer_packets": 3,
+  "conditional_candidates": 0,
+  "native_qualified_positions": 0,
+  "prefix_comparison": {
+    "status": "not-executed",
+    "required_pairs": 60,
+    "compared": 0
+  },
+  "retained_trace_events": 196,
+  "timings": [
+    {
+      "transaction": 0,
+      "frontend_worker_ms": 151.5,
+      "process_rpc_worker_ms": 229.59999999403954,
+      "process_rpc_iframe_ms": 232.40000000596046,
+      "pump_worker_ms": 45.0,
+      "iframe_rpc_return_to_completion_post_ms": 32.20000001788139,
+      "page_post_to_timeout_ms": null,
+      "page_post_to_completion_ms": 301.90000000596046
+    },
+    {
+      "transaction": 1,
+      "frontend_worker_ms": 315.5,
+      "process_rpc_worker_ms": 356.0,
+      "process_rpc_iframe_ms": 398.2999999821186,
+      "pump_worker_ms": 7.5999999940395355,
+      "iframe_rpc_return_to_completion_post_ms": 436.59999999403954,
+      "page_post_to_timeout_ms": null,
+      "page_post_to_completion_ms": 876.6999999880791
+    },
+    {
+      "transaction": 2,
+      "frontend_worker_ms": 188.40000000596046,
+      "process_rpc_worker_ms": 208.0,
+      "process_rpc_iframe_ms": 234.69999998807907,
+      "pump_worker_ms": 7.799999982118607,
+      "iframe_rpc_return_to_completion_post_ms": null,
+      "page_post_to_timeout_ms": 991.5,
+      "page_post_to_completion_ms": null
+    }
+  ],
+  "maximum_ui_heartbeat": {
+    "startNowMs": 369.09999999403954,
+    "previousNowMs": 3769.5999999940395,
+    "gapMs": 222.7999999821186,
+    "maximumGapMs": 222.7999999821186,
+    "samples": 35,
+    "fromPhase": "fixture",
+    "toPhase": "processing",
+    "transaction": 2,
+    "case": "nominal"
+  },
+  "measurement_scope": "Differences use one realm and identical timeOrigin only; no cross-realm clock subtraction. The sender timer starts before wire encoding, so post-to-watchdog is not timer allowance.",
+  "third_frame_tail": "Actual Worker and iframe RPC completed; third external diagnostic persisted; transport completion unobserved before page watchdog. Exact observer-serialization/Node-binding/filesystem/scheduler tail partition was not instrumented.",
+  "inherited_late_trace_failure": "Page barrier reports trace-after-seal-or-cap after deadline retirement; strict cleanup witness gate blocks remaining cases. Strict whole-attempt OS cleanup separately passes.",
+  "contention": "Root native assembly pinned to one CPU overlapped. No isolated latency or causal attribution. cpu.max observation800000/200000 is four CPUs, not a retrospective timing model.",
+  "resolution_scope": "Public256x256 q2 BOX/provided offline DS/calibrated IMU differs from native sampled160x120/experimentalCamera2 model; this transport failure is not a native1001ms benchmark."
+}
