@@ -128,6 +128,12 @@ def main():
             raise ValueError('kernel-source-object-or-proof-changed')
         import importlib.util, sys
         baseline_source = HERE.parent / 'basalt-vio-wasm'
+        original_build = Path('/workspace/scratch/basalt-vio-wasm-external/build-stage2.json')
+        if sha(original_build) != '512b1dd54598607040a218ad06c4395a20b11972ba05469348fd233dcd679f48':
+            raise ValueError('original-baseline-source-receipt-changed')
+        for name, digest in json.loads(original_build.read_text())['source_freeze'].items():
+            if sha(baseline_source / name) != digest:
+                raise ValueError('current-SDK-verifier-source-closure-changed')
         sys.path.insert(0, str(baseline_source))
         spec = importlib.util.spec_from_file_location('verified_baseline_builder', baseline_source / 'build.py')
         verifier = importlib.util.module_from_spec(spec)
