@@ -538,7 +538,8 @@ scenario restarts the actual panel before an old native grant settles: only the
 new session publishes poses and both sessions end once. Unsupported/manual case
 invents no pose. Inputs are authored XR/WebGL; no hardware, Safari, acquisition,
 drift, floor or phone-accuracy qualification. Raw journals stay external; Git has
-sanitized booleans/counts/identities. New independent actual-result audit is pending.
+sanitized booleans/counts/identities. New independent actual-result audit passes168 checks with41 opaque artifact hashes
+(SHA782412bec15ce72bca8ca6a94e0744bcbcd018c658237ed12fd389a22b926814).
 
 The required new full verify:lint v3 is RUNNING under the root's exclusive CPU
 lease, two workers/2400s, starting source39ce76a. Its versioned supervisor adopts/

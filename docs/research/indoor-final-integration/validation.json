@@ -356,7 +356,7 @@
     "state": "original180s build timed out; two targets linked; all seven runtime jobs not executed",
     "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification",
     "actual_child_wall_s": 176.67261951600085,
-    "separate_continuation": "source-cleared4568b997...,180s with20s final reserve; compiler not started, no runtime admission"
+    "separate_continuation": "held: source14dec9a/4568b997 initially reviewed, later inherited Git subprocess timeout gap found before execution; amendment pending"
   },
   "webxr_cancelled_start": {
     "implementation_commit": "b2f5d9f10253b144208bd81622eb9eccc7b9c623",
@@ -394,7 +394,7 @@
     "orphan_zombie_count": 3
   },
   "full_gate_v3": {
-    "state": "prepared not started; follows actual-browser prelude",
+    "state": "running from39ce76a; no final result yet",
     "command": "python3 docs/research/indoor-final-integration/motion-integrated-gate-v3-supervisor.py /workspace/scratch/indoor-runtime",
     "workers": 2,
     "cap_s": 2400
@@ -406,7 +406,12 @@
     "scenarios_passed": 4,
     "elapsed_s": 125.33871888800059,
     "exit_code": 0,
-    "independent_audit": "pending; no source/device accuracy claim",
+    "independent_audit": {
+      "checks_passed": 168,
+      "sha256": "782412bec15ce72bca8ca6a94e0744bcbcd018c658237ed12fd389a22b926814",
+      "scope": "read-only actual artifacts/source, no rerun/hardware",
+      "artifact_files_hashed": 41
+    },
     "summary": "viewer-ux-browser-results.json"
   }
 }
