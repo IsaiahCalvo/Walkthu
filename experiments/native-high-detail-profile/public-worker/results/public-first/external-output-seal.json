@@ -1,0 +1,170 @@
+{
+  "protocol": "high-detail-provided-public-sealed-output/v1",
+  "sourceWholeStatus": "passed",
+  "sourceReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/receipt.json",
+    "bytes": 879760,
+    "sha256": "1469524a1519e9b0f533d73f805d4562ac6efbc72df1c141983f36f8fab5a8d7"
+  },
+  "summary": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
+    "bytes": 822425,
+    "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+  },
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+    "bytes": 233474,
+    "sha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c"
+  },
+  "contexts": {
+    "source20Hz": {
+      "authority": "provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1",
+      "sourceStep": 1,
+      "owner": {
+        "sourceClock": "TUMVI-author-common-nanoseconds",
+        "clockEpoch": "room1-author-export-1",
+        "frameEpoch": "high-detail-public-source20Hz-world-v1",
+        "worldEpoch": "high-detail-public-source20Hz-world-v1",
+        "reactorHandle": 1,
+        "artifactSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+      },
+      "declaration": {
+        "profileId": "provided-room1-DS480-native-floor-source20Hz",
+        "profileRestartKey": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+        "allowUnmeasuredExperimentalModel": true,
+        "allowConfiguredGravityZUpAssumption": true,
+        "lineagePolicy": "rolling-four-mature-sets-v1"
+      }
+    },
+    "authored10Hz": {
+      "authority": "provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1",
+      "sourceStep": 2,
+      "owner": {
+        "sourceClock": "TUMVI-author-common-nanoseconds",
+        "clockEpoch": "room1-author-export-1",
+        "frameEpoch": "high-detail-public-authored10Hz-world-v1",
+        "worldEpoch": "high-detail-public-authored10Hz-world-v1",
+        "reactorHandle": 1,
+        "artifactSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+      },
+      "declaration": {
+        "profileId": "provided-room1-DS480-native-floor-authored10Hz",
+        "profileRestartKey": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+        "allowUnmeasuredExperimentalModel": true,
+        "allowConfiguredGravityZUpAssumption": true,
+        "lineagePolicy": "rolling-four-mature-sets-v1"
+      }
+    }
+  },
+  "cases": {
+    "source20Hz-nominal": {
+      "expected": 201,
+      "completed": 201,
+      "rawRowsRetained": 201,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+        "bytes": 20563451,
+        "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+      }
+    },
+    "source20Hz-prefix": {
+      "expected": 101,
+      "completed": 101,
+      "rawRowsRetained": 101,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
+        "bytes": 8939943,
+        "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+      }
+    },
+    "source20Hz-empty": {
+      "expected": 1,
+      "completed": 1,
+      "rawRowsRetained": 1,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/raw.jsonl",
+        "bytes": 2086,
+        "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+      }
+    },
+    "source20Hz-frozen": {
+      "expected": 2,
+      "completed": 2,
+      "rawRowsRetained": 2,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/raw.jsonl",
+        "bytes": 61579,
+        "sha256": "56875eebfd4fecbfaaa3c3f03f96a4cfc0266eb8bf33fdd47c61873284c86130"
+      }
+    },
+    "authored10Hz-nominal": {
+      "expected": 201,
+      "completed": 201,
+      "rawRowsRetained": 201,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+        "bytes": 20799646,
+        "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+      }
+    },
+    "authored10Hz-prefix": {
+      "expected": 101,
+      "completed": 101,
+      "rawRowsRetained": 101,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
+        "bytes": 10076889,
+        "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+      }
+    },
+    "authored10Hz-empty": {
+      "expected": 1,
+      "completed": 1,
+      "rawRowsRetained": 1,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/raw.jsonl",
+        "bytes": 2088,
+        "sha256": "b6ef0a77c8886333bf1ffbc7fb24ef9d33a668467385e1e4878a17cfa9f29440"
+      }
+    },
+    "authored10Hz-frozen": {
+      "expected": 2,
+      "completed": 2,
+      "rawRowsRetained": 2,
+      "wholeCaseStatus": "passed",
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/raw.jsonl",
+        "bytes": 64265,
+        "sha256": "f77c449d761bb2a05c04516181597bfb9dc7e663dbc75e59e22a03bef4a18252"
+      }
+    }
+  },
+  "fixedSchedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "GTRead": false,
+  "estimatorRerun": false,
+  "selection": "all8 fixedcases; post only acknowledged prefix, unconfirmed retained tail unknown, no outcome-selected rows"
+}

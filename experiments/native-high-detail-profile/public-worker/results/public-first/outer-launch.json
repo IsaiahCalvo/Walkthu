@@ -1,0 +1,12 @@
+{
+  "conservativeBytes": 10301177856,
+  "forecastOwn2GiBRoot128MiB": 12582879232,
+  "limitBytes": 16106127360,
+  "tmpFreeBytes": 1086619648,
+  "overlayFreeBytes": 281186304,
+  "oom": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "observer": "bash builtin time -p; actual controller process wall/user/system, no gate or numerical change",
+  "observerBashSha256": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f",
+  "runtimePlanSha256": "d053ae74c80770bf4a99624c492a218a84cd7835539e94045f3da8b6cfedefce",
+  "sourcePlanSha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c"
+}

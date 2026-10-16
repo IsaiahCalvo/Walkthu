@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "GTRead": false,
+  "estimatorRerun": false,
+  "moduleExecution": false,
+  "expectedSchedules": 4,
+  "expectedRateCases": 4,
+  "expectedScheduleResults": 16,
+  "sourceWholeStatus": "passed",
+  "forecastBytes": 11854630912,
+  "preGuard": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/post.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+    "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post-seal.json",
+    "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post/aggregate.json"
+  ],
+  "ownedPG": 367004,
+  "exitCode": 0,
+  "maxRssLinuxKiB": 136820,
+  "actualScheduleResults": 16,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "noNewOOM": true,
+  "postGuard": true,
+  "wholeSeconds": 4.098320300021442
+}

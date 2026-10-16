@@ -1,0 +1,105 @@
+{
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/receipt.json",
+      "bytes": 879760,
+      "sha256": "1469524a1519e9b0f533d73f805d4562ac6efbc72df1c141983f36f8fab5a8d7"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
+      "bytes": 822425,
+      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+      "bytes": 233474,
+      "sha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/post.mjs",
+      "bytes": 60189,
+      "sha256": "10aa541edbee7cbf9e12c9787b90a9a28a3624507b0f22bcc9360d3af28ddd69",
+      "mime": "application/javascript"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+      "bytes": 20563451,
+      "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
+      "bytes": 8939943,
+      "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/raw.jsonl",
+      "bytes": 2086,
+      "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/raw.jsonl",
+      "bytes": 61579,
+      "sha256": "56875eebfd4fecbfaaa3c3f03f96a4cfc0266eb8bf33fdd47c61873284c86130"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+      "bytes": 20799646,
+      "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
+      "bytes": 10076889,
+      "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/raw.jsonl",
+      "bytes": 2088,
+      "sha256": "b6ef0a77c8886333bf1ffbc7fb24ef9d33a668467385e1e4878a17cfa9f29440"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/raw.jsonl",
+      "bytes": 64265,
+      "sha256": "f77c449d761bb2a05c04516181597bfb9dc7e663dbc75e59e22a03bef4a18252"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/post-method/evaluate.py",
+      "bytes": 4041,
+      "sha256": "9d9105de770d449a5a7c5aca74c4a45b5f8e0f1e9ab974ec9c5443efbbf8a514"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post-seal.json",
+      "bytes": 6510,
+      "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
+      "bytes": 29244,
+      "sha256": "de60a5bb3849e01c711de6e9561ceeb8f85e454bd920b56dfabbf2e872c0ed73"
+    }
+  ],
+  "schedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "method": "entire acknowledged nominal201+prefix101 at both rates; fixed4schedules; no reference/source rewrite"
+}

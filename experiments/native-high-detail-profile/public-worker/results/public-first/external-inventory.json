@@ -1,0 +1,167 @@
+{
+  "schema": "high-detail-public-first-external-inventory/v1",
+  "immutableAfterSeal": true,
+  "files": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/receipt.json",
+      "bytes": 879760,
+      "sha256": "1469524a1519e9b0f533d73f805d4562ac6efbc72df1c141983f36f8fab5a8d7"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/raw.jsonl",
+      "bytes": 2088,
+      "sha256": "b6ef0a77c8886333bf1ffbc7fb24ef9d33a668467385e1e4878a17cfa9f29440"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/trace.jsonl",
+      "bytes": 6154,
+      "sha256": "b8f9d5e14b0b297868fac195094c83ac7b8723f0b47226d8a76555787c063de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/raw.jsonl",
+      "bytes": 64265,
+      "sha256": "f77c449d761bb2a05c04516181597bfb9dc7e663dbc75e59e22a03bef4a18252"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/trace.jsonl",
+      "bytes": 7399,
+      "sha256": "01df9804c67309aec7a7e10757f96c7c1793853210b63a0c551971f9d9c209cc"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+      "bytes": 20799646,
+      "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/trace.jsonl",
+      "bytes": 257884,
+      "sha256": "21ca821b06bde08d22ee00dd4c11166df0f0c77a9a8151935e38afccfe667f2d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
+      "bytes": 10076889,
+      "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/trace.jsonl",
+      "bytes": 131580,
+      "sha256": "3f0d0fa25bf9727ce0e957f5857bbe0fceeb4354c97d8222db4a9b608e61afef"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post/aggregate.json",
+      "bytes": 32975,
+      "sha256": "e51392bdd00590af2366e80668af4914f61d446fc398ec9dfd9bae1443512cb0"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post/input-seal.json",
+      "bytes": 4606,
+      "sha256": "147faa3fc84e94a33dde03842d50d0c6a59baa23e8ea4a203d202c3bba685d6f"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post/receipt.json",
+      "bytes": 1148,
+      "sha256": "37a09c2f62de993565a3fc3a7c7025e3498af76007a84d525283ba0cef804405"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post/stdout.txt",
+      "bytes": 64,
+      "sha256": "3fcec6b91d16351a6a837c5e247a2240295a841b3a1f9f7bb133fdb8687b6577"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/post-seal.json",
+      "bytes": 6510,
+      "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/raw.jsonl",
+      "bytes": 2086,
+      "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/trace.jsonl",
+      "bytes": 6153,
+      "sha256": "02ac9d8118efda045d524d007654087ac26edd3e8d65205e2f34e837493c107e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/raw.jsonl",
+      "bytes": 61579,
+      "sha256": "56875eebfd4fecbfaaa3c3f03f96a4cfc0266eb8bf33fdd47c61873284c86130"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/trace.jsonl",
+      "bytes": 7398,
+      "sha256": "ec307b7319813f648cb04f4f45662b7a5e9e100465e21df507b5ebaf95d31b00"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+      "bytes": 20563451,
+      "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/trace.jsonl",
+      "bytes": 257258,
+      "sha256": "d84d755a3b7f65597947b312b3cb5e508f71b433887cfe7846d91a20f6fb3f50"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
+      "bytes": 8939943,
+      "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/trace.jsonl",
+      "bytes": 131513,
+      "sha256": "80477c4fd9043d31adfa14c80ea2ef2c06a8088da4c5365fa80481da12f345ce"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
+      "bytes": 822425,
+      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/stdout.txt",
+      "bytes": 940,
+      "sha256": "d3e877a1ad5900debc30fe68e07cc591c2cac3dd3d3a760dd7a0ffec57d2e229"
+    }
+  ],
+  "rawDataRemainsExternal": true
+}

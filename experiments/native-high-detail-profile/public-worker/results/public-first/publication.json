@@ -1,0 +1,68 @@
+{
+  "schema": "high-detail-public-first-publication/v1",
+  "sourcePlanSha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c",
+  "runtimePlanSha256": "d053ae74c80770bf4a99624c492a218a84cd7835539e94045f3da8b6cfedefce",
+  "files": [
+    {
+      "path": "results/public-first/actual-results.md",
+      "bytes": 3811,
+      "sha256": "ed962f73586a3a9b02e3e9874c8debb1eac57e50cb323f4ae2d5793b43282d55"
+    },
+    {
+      "path": "results/public-first/external-inventory.json",
+      "bytes": 8772,
+      "sha256": "8066a309ff8b15b640967fe9698d7d2919901e9f4d073475376bd93cfd4909a0"
+    },
+    {
+      "path": "results/public-first/external-output-seal.json",
+      "bytes": 6510,
+      "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7"
+    },
+    {
+      "path": "results/public-first/fixed-schedules-aggregate.json",
+      "bytes": 32975,
+      "sha256": "e51392bdd00590af2366e80668af4914f61d446fc398ec9dfd9bae1443512cb0"
+    },
+    {
+      "path": "results/public-first/outer-launch.json",
+      "bytes": 636,
+      "sha256": "446089a8b30ba637a3314d8f51a3e100eb4e2b950ce04be8c744ea50b71f945b"
+    },
+    {
+      "path": "results/public-first/outer-stdout.txt",
+      "bytes": 411,
+      "sha256": "0fc38c21e4edbc3f58b8e97d6eabea4c0e11280a2dbe358c2f3ca1e0e70e29e4"
+    },
+    {
+      "path": "results/public-first/outer-time.txt",
+      "bytes": 33,
+      "sha256": "bf63dcb639a3f248077f275ee8a14e4a37171f5ba34b9cefc066e815bb4de6ba"
+    },
+    {
+      "path": "results/public-first/post-input-seal.json",
+      "bytes": 4606,
+      "sha256": "147faa3fc84e94a33dde03842d50d0c6a59baa23e8ea4a203d202c3bba685d6f"
+    },
+    {
+      "path": "results/public-first/post-receipt.json",
+      "bytes": 1148,
+      "sha256": "37a09c2f62de993565a3fc3a7c7025e3498af76007a84d525283ba0cef804405"
+    },
+    {
+      "path": "results/public-first/post-stdout.txt",
+      "bytes": 64,
+      "sha256": "3fcec6b91d16351a6a837c5e247a2240295a841b3a1f9f7bb133fdb8687b6577"
+    },
+    {
+      "path": "results/public-first/receipt.json",
+      "bytes": 879760,
+      "sha256": "1469524a1519e9b0f533d73f805d4562ac6efbc72df1c141983f36f8fab5a8d7"
+    },
+    {
+      "path": "results/public-first/summary.json",
+      "bytes": 822425,
+      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+    }
+  ],
+  "rawPixelsImuPosesBinariesOrProvidedCalibrationStringsInGit": false
+}
