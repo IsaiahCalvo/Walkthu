@@ -1,0 +1,1 @@
+{"status": "passed", "wall_s": 28.635663660999853, "output": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-controls-1db553c5-0380-4e6d-a26c-919aadb051b7"}

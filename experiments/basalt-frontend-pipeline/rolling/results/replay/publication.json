@@ -1,0 +1,26 @@
+{
+  "external-inventory.json": {
+    "bytes": 2701,
+    "sha256": "917e3d4beef0729b0b580dbd5738dff10eb53a03d4d8ca2c657320a4b28ecd71"
+  },
+  "leaf-summary.json": {
+    "bytes": 4270,
+    "sha256": "3e66896d34c773017a923fe9ee4d0dcee8e9fbd6333366984f1570f93b09bc35"
+  },
+  "observation.json": {
+    "bytes": 1433,
+    "sha256": "8f7860ea33c97f8db9b8886b3ceb932a62f38d0bb1c085916124a9a4bb4def9c"
+  },
+  "outer-stdout.txt": {
+    "bytes": 162,
+    "sha256": "fff19a18b33d7b641d9b10f92c6f12347b6f6f16db3fb5dbabe312e7191ae9fb"
+  },
+  "receipt.json": {
+    "bytes": 7556,
+    "sha256": "0f4064cd2aa4936136f5f976b944667a17d912cda6014a0b1765b940518c0e07"
+  },
+  "stdout.txt": {
+    "bytes": 587,
+    "sha256": "330d01f96f3eb78be682e1b9c6d189a55282d3fef2b05f3621e3326dd1b3afa2"
+  }
+}

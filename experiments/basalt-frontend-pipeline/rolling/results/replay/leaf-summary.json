@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "policy": "rolling-four-mature-sets-v1",
+  "numericalBackendExecuted": false,
+  "groundTruthRead": false,
+  "nativeQualified": false,
+  "expected": 610,
+  "processed": 610,
+  "cases": {
+    "jsfeat-nominal": {
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "candidates": 125,
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 24,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 125,
+        "original-current-visual-support-insufficient": 43
+      },
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 157,
+      "firstLostIndex": 158,
+      "outputSha256": "0392c7b0d04a7dff8340e33ff83c351962540ca86f406248ce0b2fc30a8d21c3",
+      "outputBytes": 225646
+    },
+    "jsfeat-prefix": {
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "candidates": 68,
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 24,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 68
+      },
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 100,
+      "outputSha256": "9bb0f0a0f1631b3e38cfb1f133f39b409621f1317a08dc60a9f7cbedc6a3c03b",
+      "outputBytes": 120450,
+      "causalPrefixExact": 101
+    },
+    "jsfeat-empty": {
+      "status": "completed",
+      "expected": 1,
+      "processed": 1,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "firstLostIndex": 0,
+      "reasons": {
+        "source-failure-reset-required": 1
+      },
+      "outputSha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e",
+      "outputBytes": 244
+    },
+    "jsfeat-frozen": {
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "candidates": 0,
+      "reasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "sourceRejected": 1,
+      "firstLostIndex": 1,
+      "outputSha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf",
+      "outputBytes": 479
+    },
+    "basalt-nominal": {
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "candidates": 168,
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 22,
+        "original-current-visual-support-insufficient": 2,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 168
+      },
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 200,
+      "outputSha256": "b189ac9a8255af43e0ab9308273ea15a69a82270718bf5503eb9f144d51bd3e0",
+      "outputBytes": 285135
+    },
+    "basalt-prefix": {
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "candidates": 68,
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 22,
+        "original-current-visual-support-insufficient": 2,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 68
+      },
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 100,
+      "outputSha256": "1a0ab22c8d29fa2b0ed60fd5fb8e4a0430c198704fc6c6d7fecd097a749ae1c6",
+      "outputBytes": 120468,
+      "causalPrefixExact": 101
+    },
+    "basalt-empty": {
+      "status": "completed",
+      "expected": 1,
+      "processed": 1,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "firstLostIndex": 0,
+      "reasons": {
+        "source-failure-reset-required": 1
+      },
+      "outputSha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e",
+      "outputBytes": 244
+    },
+    "basalt-frozen": {
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "candidates": 0,
+      "reasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "sourceRejected": 1,
+      "firstLostIndex": 1,
+      "outputSha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf",
+      "outputBytes": 479
+    }
+  }
+}

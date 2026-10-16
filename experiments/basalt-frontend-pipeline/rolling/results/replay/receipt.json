@@ -1,0 +1,225 @@
+{
+  "status": "passed",
+  "action": "replay",
+  "plan_sha256": "501ee3a074bb354cec4456ffe2517065e04e0d6e3807dfd0fbcda12a77bbb456",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-replay-b684d98e-b3b0-45e1-8a67-3eeb40a0d2be",
+  "whole_cap_s": 120,
+  "numerical_execution": false,
+  "ground_truth_read": false,
+  "native_qualified": false,
+  "contention": "small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim",
+  "expected_cases": 8,
+  "expected_rows": 610,
+  "case_denominators": {
+    "jsfeat-nominal": 201,
+    "jsfeat-prefix": 101,
+    "jsfeat-empty": 1,
+    "jsfeat-frozen": 2,
+    "basalt-nominal": 201,
+    "basalt-prefix": 101,
+    "basalt-empty": 1,
+    "basalt-frozen": 2
+  },
+  "pre_guard_passed": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--experimental-strip-types",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/replay.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/plan.json",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-replay-b684d98e-b3b0-45e1-8a67-3eeb40a0d2be"
+  ],
+  "actual_affinity": [
+    2
+  ],
+  "child_status": "passed",
+  "pid": 285579,
+  "exit_code": 0,
+  "remaining_owned": [],
+  "group_absent": true,
+  "child_wall_s": 3.174762306996854,
+  "leaf_summary": {
+    "status": "passed",
+    "policy": "rolling-four-mature-sets-v1",
+    "numericalBackendExecuted": false,
+    "groundTruthRead": false,
+    "nativeQualified": false,
+    "expected": 610,
+    "processed": 610,
+    "cases": {
+      "jsfeat-nominal": {
+        "status": "completed",
+        "expected": 201,
+        "processed": 201,
+        "candidates": 125,
+        "reasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 24,
+          "optimizer-not-converged": 2,
+          "qualifying-current-graph-lineage": 3,
+          "experimental-current-source-candidate": 125,
+          "original-current-visual-support-insufficient": 43
+        },
+        "firstCandidateIndex": 33,
+        "lastCandidateIndex": 157,
+        "firstLostIndex": 158,
+        "outputSha256": "0392c7b0d04a7dff8340e33ff83c351962540ca86f406248ce0b2fc30a8d21c3",
+        "outputBytes": 225646
+      },
+      "jsfeat-prefix": {
+        "status": "completed",
+        "expected": 101,
+        "processed": 101,
+        "candidates": 68,
+        "reasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 24,
+          "optimizer-not-converged": 2,
+          "qualifying-current-graph-lineage": 3,
+          "experimental-current-source-candidate": 68
+        },
+        "firstCandidateIndex": 33,
+        "lastCandidateIndex": 100,
+        "outputSha256": "9bb0f0a0f1631b3e38cfb1f133f39b409621f1317a08dc60a9f7cbedc6a3c03b",
+        "outputBytes": 120450,
+        "causalPrefixExact": 101
+      },
+      "jsfeat-empty": {
+        "status": "completed",
+        "expected": 1,
+        "processed": 1,
+        "candidates": 0,
+        "sourceRejected": 1,
+        "firstLostIndex": 0,
+        "reasons": {
+          "source-failure-reset-required": 1
+        },
+        "outputSha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e",
+        "outputBytes": 244
+      },
+      "jsfeat-frozen": {
+        "status": "completed",
+        "expected": 2,
+        "processed": 2,
+        "candidates": 0,
+        "reasons": {
+          "optimizer-warmup": 1,
+          "source-failure-reset-required": 1
+        },
+        "sourceRejected": 1,
+        "firstLostIndex": 1,
+        "outputSha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf",
+        "outputBytes": 479
+      },
+      "basalt-nominal": {
+        "status": "completed",
+        "expected": 201,
+        "processed": 201,
+        "candidates": 168,
+        "reasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 22,
+          "original-current-visual-support-insufficient": 2,
+          "optimizer-not-converged": 2,
+          "qualifying-current-graph-lineage": 3,
+          "experimental-current-source-candidate": 168
+        },
+        "firstCandidateIndex": 33,
+        "lastCandidateIndex": 200,
+        "outputSha256": "b189ac9a8255af43e0ab9308273ea15a69a82270718bf5503eb9f144d51bd3e0",
+        "outputBytes": 285135
+      },
+      "basalt-prefix": {
+        "status": "completed",
+        "expected": 101,
+        "processed": 101,
+        "candidates": 68,
+        "reasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 22,
+          "original-current-visual-support-insufficient": 2,
+          "optimizer-not-converged": 2,
+          "qualifying-current-graph-lineage": 3,
+          "experimental-current-source-candidate": 68
+        },
+        "firstCandidateIndex": 33,
+        "lastCandidateIndex": 100,
+        "outputSha256": "1a0ab22c8d29fa2b0ed60fd5fb8e4a0430c198704fc6c6d7fecd097a749ae1c6",
+        "outputBytes": 120468,
+        "causalPrefixExact": 101
+      },
+      "basalt-empty": {
+        "status": "completed",
+        "expected": 1,
+        "processed": 1,
+        "candidates": 0,
+        "sourceRejected": 1,
+        "firstLostIndex": 0,
+        "reasons": {
+          "source-failure-reset-required": 1
+        },
+        "outputSha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e",
+        "outputBytes": 244
+      },
+      "basalt-frozen": {
+        "status": "completed",
+        "expected": 2,
+        "processed": 2,
+        "candidates": 0,
+        "reasons": {
+          "optimizer-warmup": 1,
+          "source-failure-reset-required": 1
+        },
+        "sourceRejected": 1,
+        "firstLostIndex": 1,
+        "outputSha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf",
+        "outputBytes": 479
+      }
+    }
+  },
+  "final_owned": [],
+  "post_guard_passed": true,
+  "disk_bytes": 759328,
+  "retained_files": {
+    "basalt-frozen-leaf.jsonl": {
+      "bytes": 479,
+      "sha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf"
+    },
+    "basalt-empty-leaf.jsonl": {
+      "bytes": 244,
+      "sha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e"
+    },
+    "basalt-prefix-leaf.jsonl": {
+      "bytes": 120468,
+      "sha256": "1a0ab22c8d29fa2b0ed60fd5fb8e4a0430c198704fc6c6d7fecd097a749ae1c6"
+    },
+    "basalt-nominal-leaf.jsonl": {
+      "bytes": 285135,
+      "sha256": "b189ac9a8255af43e0ab9308273ea15a69a82270718bf5503eb9f144d51bd3e0"
+    },
+    "jsfeat-frozen-leaf.jsonl": {
+      "bytes": 479,
+      "sha256": "0928e1a755122b974712f692bc0acf9560593c118c21d7478a03f85a029cbdaf"
+    },
+    "jsfeat-empty-leaf.jsonl": {
+      "bytes": 244,
+      "sha256": "ac95d84bb511caa671e79fdb58d8c200b56bfc9fd5380131ce7c2783a781082e"
+    },
+    "jsfeat-prefix-leaf.jsonl": {
+      "bytes": 120450,
+      "sha256": "9bb0f0a0f1631b3e38cfb1f133f39b409621f1317a08dc60a9f7cbedc6a3c03b"
+    },
+    "jsfeat-nominal-leaf.jsonl": {
+      "bytes": 225646,
+      "sha256": "0392c7b0d04a7dff8340e33ff83c351962540ca86f406248ce0b2fc30a8d21c3"
+    },
+    "leaf-summary.json": {
+      "bytes": 4270,
+      "sha256": "3e66896d34c773017a923fe9ee4d0dcee8e9fbd6333366984f1570f93b09bc35"
+    },
+    "stdout.txt": {
+      "bytes": 587,
+      "sha256": "330d01f96f3eb78be682e1b9c6d189a55282d3fef2b05f3621e3326dd1b3afa2"
+    }
+  },
+  "wall_s": 5.694583410979249
+}

@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "plan_sha256": "501ee3a074bb354cec4456ffe2517065e04e0d6e3807dfd0fbcda12a77bbb456",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-controls-1db553c5-0380-4e6d-a26c-919aadb051b7",
+  "whole_cap_s": 120,
+  "numerical_execution": false,
+  "ground_truth_read": false,
+  "native_qualified": false,
+  "contention": "small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim",
+  "expected_cases": 8,
+  "expected_rows": 610,
+  "case_denominators": {
+    "jsfeat-nominal": 201,
+    "jsfeat-prefix": 101,
+    "jsfeat-empty": 1,
+    "jsfeat-frozen": 2,
+    "basalt-nominal": 201,
+    "basalt-prefix": 101,
+    "basalt-empty": 1,
+    "basalt-frozen": 2
+  },
+  "pre_guard_passed": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--experimental-strip-types",
+    "--test",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/controls.mjs"
+  ],
+  "actual_affinity": [
+    2
+  ],
+  "child_status": "passed",
+  "pid": 285427,
+  "exit_code": 0,
+  "remaining_owned": [],
+  "group_absent": true,
+  "child_wall_s": 3.143947548989672,
+  "final_owned": [],
+  "post_guard_passed": true,
+  "disk_bytes": 2834,
+  "retained_files": {
+    "stdout.txt": {
+      "bytes": 1704,
+      "sha256": "9e52b3fdf64cb72082706f1b8682a8b4d37e3258b999302340e7821d36c44d8f"
+    }
+  },
+  "wall_s": 28.634663451986853
+}

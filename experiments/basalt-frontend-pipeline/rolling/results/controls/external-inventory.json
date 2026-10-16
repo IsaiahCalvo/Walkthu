@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-controls-1db553c5-0380-4e6d-a26c-919aadb051b7/receipt.json",
+    "bytes": 1493,
+    "sha256": "e20ffa5acf440823a8d2507044eb8c80114f630588b0d885fefbff9eb8131447"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-controls-1db553c5-0380-4e6d-a26c-919aadb051b7/stdout.txt",
+    "bytes": 1704,
+    "sha256": "9e52b3fdf64cb72082706f1b8682a8b4d37e3258b999302340e7821d36c44d8f"
+  }
+]

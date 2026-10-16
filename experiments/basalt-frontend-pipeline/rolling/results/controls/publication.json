@@ -1,0 +1,22 @@
+{
+  "external-inventory.json": {
+    "bytes": 477,
+    "sha256": "7fed038fa65246efb4a201d8ea4daf8eed4de5088a6e91dfb7128690bbd2b2a9"
+  },
+  "observation.json": {
+    "bytes": 1440,
+    "sha256": "ada8221181e0acbe4f441bd459fe4ada73be896a3007b607ab79e1c880cc949c"
+  },
+  "outer-stdout.txt": {
+    "bytes": 165,
+    "sha256": "3517f90b66888b6aaa544209703565b31c999697ec01d8ca95c3f94e4bda2c1b"
+  },
+  "receipt.json": {
+    "bytes": 1493,
+    "sha256": "e20ffa5acf440823a8d2507044eb8c80114f630588b0d885fefbff9eb8131447"
+  },
+  "stdout.txt": {
+    "bytes": 1704,
+    "sha256": "9e52b3fdf64cb72082706f1b8682a8b4d37e3258b999302340e7821d36c44d8f"
+  }
+}
