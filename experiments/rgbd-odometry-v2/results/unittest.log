@@ -1,0 +1,19 @@
+test_actual_orb_depth_pnp_consensus_is_still_unknown_under_a_repeated_scene_alias (test_candidate.CandidateTests.test_actual_orb_depth_pnp_consensus_is_still_unknown_under_a_repeated_scene_alias) ... ok
+test_capture_and_clock_history_capacities_fail_closed (test_candidate.CandidateTests.test_capture_and_clock_history_capacities_fail_closed) ... ok
+test_frame_reset_does_not_authorize_clock_rollback_and_explicit_epochs_are_visible (test_candidate.CandidateTests.test_frame_reset_does_not_authorize_clock_rollback_and_explicit_epochs_are_visible) ... ok
+test_future_or_wrong_unit_current_depth_is_ignored_not_borrowed (test_candidate.CandidateTests.test_future_or_wrong_unit_current_depth_is_ignored_not_borrowed) ... ok
+test_gap_blank_or_backwards_time_cannot_reinitialize_in_the_same_world_frame (test_candidate.CandidateTests.test_gap_blank_or_backwards_time_cannot_reinitialize_in_the_same_world_frame) ... ok
+test_missing_current_depth_uses_same_past_3d_reference_with_honest_time (test_candidate.CandidateTests.test_missing_current_depth_uses_same_past_3d_reference_with_honest_time) ... ok
+test_reference_expiration_never_creates_a_new_origin (test_candidate.CandidateTests.test_reference_expiration_never_creates_a_new_origin) ... ok
+test_repeated_pixels_do_not_become_position_even_with_changed_metadata_and_time (test_candidate.CandidateTests.test_repeated_pixels_do_not_become_position_even_with_changed_metadata_and_time) ... ok
+test_returned_pose_and_input_images_do_not_alias_future_state (test_candidate.CandidateTests.test_returned_pose_and_input_images_do_not_alias_future_state) ... ok
+test_zero_depth_and_planar_relocalization_do_not_fabricate_a_pose (test_candidate.CandidateTests.test_zero_depth_and_planar_relocalization_do_not_fabricate_a_pose) ... ok
+test_backward_depth_does_not_refresh_reference_and_keeps_actual_raw_times (test_evidence.EvidenceTests.test_backward_depth_does_not_refresh_reference_and_keeps_actual_raw_times) ... ok
+test_origin_before_truth_stays_explicitly_unanchored (test_evidence.EvidenceTests.test_origin_before_truth_stays_explicitly_unanchored) ... ok
+test_post_mutation_keyframe_count_and_absent_native_qualification_are_explicit (test_evidence.EvidenceTests.test_post_mutation_keyframe_count_and_absent_native_qualification_are_explicit) ... ok
+test_runner_retains_missing_and_duplicate_rgb_queries_and_full_budget_denominator (test_evidence.EvidenceTests.test_runner_retains_missing_and_duplicate_rgb_queries_and_full_budget_denominator) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.595s
+
+OK

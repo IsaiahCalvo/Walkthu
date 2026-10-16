@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "base_revision": "5645427b715101b4534b16efea55104f11d04e6b",
+  "protocol_frozen_before_v2_evaluation_sha256": "0e6dd23b082a4a711b18caadb3a775e6083adaf7ff50300b4260f8b6aa1e6756",
+  "xyz_observed_archive_pinned_before_evaluation": true,
+  "protocol_thresholds_changed_after_evaluation": false,
+  "replay": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/rgbd-odometry-v2/replay_v2.py --cache /workspace/scratch/tum-rgbd-data --xyz-cache /workspace/scratch/tum-rgbd-v2-data --output /tmp/walkthu-rgbd-v2.json --budget-seconds 600",
+    "exit_code": 0,
+    "cases": 6,
+    "combined_wall_s": 309.0972307789925,
+    "unprocessed_source_queries": 0,
+    "method_hashes_checked_before_after": true
+  },
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/rgbd-odometry-v2 -v",
+    "exit_code": 0,
+    "tests": 14,
+    "actual_log": "results/unittest.log",
+    "independent_read_only_rerun": "14 passed; no raw dataset rows accessed by reviewer"
+  },
+  "dependencies": {
+    "pip_check_exit_code": 0,
+    "pip_check_output": "No broken requirements found.",
+    "runtime": {
+      "python": "3.12.14",
+      "opencv": "4.12.0",
+      "numpy": "2.2.6",
+      "opencv_threads": 1,
+      "opencl_enabled": false
+    },
+    "numpy_distribution": "2.2.6",
+    "opencv_python_headless_distribution": "4.12.0.88",
+    "new_dependencies": []
+  },
+  "input_archives": {
+    "desk": {
+      "tier": "known-v1-regression",
+      "archive_sha256": "e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c",
+      "archive_bytes": 344011403,
+      "ground_truth_sha256": "48c4fa61f5d78310ea579f404d31d296738c4210c19c2bdac4a5cdf6bff50831"
+    },
+    "planar": {
+      "tier": "known-v1-regression",
+      "archive_sha256": "e4a921052d342fd52fac74509bb75f65149acbda3d31b25f36402041625fdba9",
+      "archive_bytes": 211008272,
+      "ground_truth_sha256": "29ea902ab62866c77f510b672c32dc1d71c94541836528cde48aae8845904d7e"
+    },
+    "xyz": {
+      "tier": "untouched-test",
+      "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+      "archive_bytes": 448204271,
+      "ground_truth_sha256": "aac0319a6ef4e1cdf61e779d2152b95aa7e9f7b1749d6d18717b43ddabffede2"
+    }
+  },
+  "xyz_acquisition": {
+    "new_network_bytes": 448204271,
+    "network_budget_bytes": 500000000,
+    "extraction_bytes": 479252043,
+    "extraction_members": 1603,
+    "extraction_budget_bytes": 2147483648,
+    "extraction_member_limit": 20000,
+    "included_notice_members": 0,
+    "all_extracted_regular_file_hashes_verified_before_replay": true,
+    "checksum_basis": "observed-author-download-not-publisher-signed"
+  },
+  "xyz_association_audit": {
+    "truth_rows": 3000,
+    "truth_max_gap_ms": 110.1,
+    "rgb_median_gap_ms": 32.107,
+    "tracking_queries_without_past_20ms_truth": 3,
+    "origin_past_truth_age_ms": 9.504,
+    "source_rows_exported": 0
+  },
+  "application_checks": {
+    "run": false,
+    "reason": "Isolated Python-only lane; no node_modules installed in this worktree; no app/shared/mobile/deployment files changed"
+  },
+  "evidence_limits": [
+    "Known desk/planar regressions are not independent validation",
+    "Candidates remain unknown; no oracle restart or automatic relocalization",
+    "First-origin-only past20ms scoring, no future anchor or fitted endpoint",
+    "Changed pixels do not prove capture freshness; legitimate identical images can be rejected",
+    "No phone/up/floor/walking-heading/map-position qualification",
+    "Short Kinect RGB-D evidence; unknown native capture/build and optical-to-gravity relation",
+    "Exact repeated pixels are refused, not a general modified-replay detector",
+    "Planar first origin lacks eligible past truth; all 404 tracked queries remain unscorable",
+    "Desk loses tracking after 5.936 s and never automatically recovers",
+    "All three inputs are known regressions for any future method version"
+  ],
+  "artifact_sha256": {
+    "experiments/rgbd-odometry-v2/.gitignore": "ecf3aa707ecf2870eed189fde023794849678f8194295582883768347fe246e3",
+    "experiments/rgbd-odometry-v2/README.md": "78960319b3be83645013b0fbc3de0b88a61cfa8c2bdf928706c8afc2a2100a03",
+    "experiments/rgbd-odometry-v2/acquire_xyz.py": "1a817fb812a1294bfddeae044b71ffc4d9249e61f479347c98d29f9705c5fb7e",
+    "experiments/rgbd-odometry-v2/baseline.py": "9b2e2ab89bd75009199291612dfda653a18481d1cfb535396785b36c217a0d7e",
+    "experiments/rgbd-odometry-v2/candidate.py": "e2e0ee44fc9000c963f0c94648393e13689bd56695e61f08956d7db0bef1ba51",
+    "experiments/rgbd-odometry-v2/protocol.md": "0e6dd23b082a4a711b18caadb3a775e6083adaf7ff50300b4260f8b6aa1e6756",
+    "experiments/rgbd-odometry-v2/replay_v2.py": "e1d39d630a8bf9e2af160664b2d53fd734b254db93971913d95c7de87cb388a5",
+    "experiments/rgbd-odometry-v2/results/aggregates.json": "d3b52e1c6e987d76962ba7355b814866e7b3bc7c166ac2f497f0632691b2dc31",
+    "experiments/rgbd-odometry-v2/results/unittest.log": "b7e8f19e840e546bbe2f566edcc7f3382c67dfc9ad88a0f3f2b7e53653835c97",
+    "experiments/rgbd-odometry-v2/test_candidate.py": "87fc8355756375a61a19204d7f12b22cba17f155e6307bdf90bbeb8c2bc3db97",
+    "experiments/rgbd-odometry-v2/test_evidence.py": "ebbc46cbce7c18ff10c6b3750d8f491ef08924d965871ef5c7bb7eeb0e32d303",
+    "experiments/rgbd-odometry-v2/xyz-source.json": "ad331fef23161313952ec09e8ebdb783f2bd92216ae76a7c07864e23f3a81932"
+  },
+  "report_sha256": "b231d2aa5d4e7aaff8be497025efd326c01b402ce392e1ce9443caf646f23dcf"
+}

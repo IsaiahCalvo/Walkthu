@@ -1,0 +1,7 @@
+{
+  "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_xyz.tgz",
+  "directory": "rgbd_dataset_freiburg1_xyz",
+  "bytes": 448204271,
+  "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+  "checksum_basis": "observed-author-download-not-publisher-signed"
+}
