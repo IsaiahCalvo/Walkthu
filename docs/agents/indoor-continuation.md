@@ -6,7 +6,8 @@ Windows Surface-class hardware. Keep advancing research, code, UI and cloud
 tests without waiting for another owner phone walk. This is implementation and
 research; another design questionnaire is not the current dependency.
 
-The owner now requests Goal-driven continuation rather than hourly reminders.
+The owner supplied the Goal objective and authorized sustained implementation
+rather than hourly reminders.
 The existing hourly automation was paused, not replaced with another schedule.
 See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md).
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
@@ -56,7 +57,11 @@ work during active execution; do not wait for a scheduler or another phone walk.
 | Fusion checks | `experiments/fusion-evaluation` | Causal toy model and 100-seed matched-input ablations, not a shipping estimator |
 | Runnable OSS | `experiments/oss-indoor-evaluation` | Pinned MIT Fusion/PDR/EKF/WKNN probes plus existing phone orientation replay |
 | Vendor methods | `docs/research/indoor-vendor-techniques.md` | Primary papers and public implementation constraints, not reproduced vendor performance |
-| Page linking | `/dev/indoor-page-links`, reusable `components/viewer/page-links` leaf and optional `ViewerToolbar.afterPin` | Actual SheetEntry/revision boundary and toolbar integration; synthetic session-only demo, no production shell activation/persistence |
+| Page linking | Actual `WalkthroughViewer`, page-links host and IndexedDB store | PDF/image focus, thumbnails, reciprocal links, exact view restoration and device-local transactional persistence; server/shared persistence remains separate |
+| Tracking runtime | `packages/shared/src/indoor`, actual viewer Location control, optional browser WebXR adapter | Real lifecycle implementation; conditional two-fix metric registration, explicit loss and provenance; browser hardware is simulated in integration QA, no physical accuracy claim |
+| Activity qualification | `experiments/activity-eligibility`, shared `IndoorActivityEligibility` | Real permitted HARTH replay exposes severe cycling false activation; no displacement/heading authorization |
+| Phone boundary | Shared `PhoneLabAdapter`, local aggregate audit script | Existing private recording normalized without altering raw data or inventing native/session mapping; stock cadence stays unqualified |
+| Provenance journal | Shared `IndoorSessionJournal`, optional local session export | Bounded raw event/decision memory with explicit gaps; no backend upload or full-walk retention guarantee |
 | Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
 | Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
 | Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
@@ -165,52 +170,66 @@ failures under the indoor feature without justification.
   walking, not wrong-axis counts or a real false-positive rate. Candidates and
   thresholds remain unchanged; 237 focused checks and all 12 aggregate gates
   pass. The [HAPT source audit](../research/dense-motion-source-audit.md) adds a
-  free CC BY 4.0 dense activity reference, not heading/pose truth or a completed
-  real-data replay. No app/browser/physical check was rerun for this slice.
+  website-only activity reference. **That HAPT rights finding is superseded:**
+  the downloaded README prohibits commercial use; HAPT evaluation was stopped.
+  The separate permitted HARTH replay and runtime integration are recorded in
+  `docs/research/motion-activity-results.md` and
+  `docs/research/indoor-runtime-integration.md`. Earlier axis thresholds are unchanged.
 
-## Next bounded work, in priority order
+## Current implementation and remaining critical dependency
 
-1. Build an independent causal activity-eligibility replay from the audited
-   free HAPT reference: bounded anonymous ZIP acquisition, observed hash/CRC,
-   actual README/units/label-boundary checks and official disjoint subject
-   partitions. Predeclare rotation-invariant device-frame features and method
-   before held-out scoring. Report transitions, onset/stop lag and unknowns.
-   HAPT has a nominal index clock, waist mounting and no world attitude/pose;
-   never feed raw XYZ as qualified world acceleration or claim handheld heading
-   qualification. Preserve the frozen authored handling/alias controls. Keep
-   seeking permitted dense carry/heading evidence; sparse IPIN checkpoints
-   cannot supply invented instantaneous directions. Keep both heading signs,
-   strict unavailable mode and x/y unknown until direction/registration are
-   independently justified. Pressure floor-height sensitivity remains open.
-2. Predeclare and compare reversal/speed-tolerant magnetic sequence candidates
-   against the current fixed-index failure baseline. Enrollment is past-only;
-   current gates miss compatible endpoints and can match conflicting ones.
-   Radio agreement can also alias or reject useful pairs. No automatic pose
-   correction is justified. Compare full-log and fresh first-fix modes using the
-   implemented cutoff runner. Do not tune on the exploratory reference-selected
-   audit and then call it independent validation.
-3. Seek permitted denser revisit/carry reference evidence without a new owner
-   walk. Current sparse online pairs are unscorable, both long recordings share
-   one competition environment, and exact logger APK/physical frame identity
-   remains unverified. Public source consistency is a conditional model tier.
-4. Wire the device boundary behind the recorder while preserving raw events.
-   Capture native-build identity, actual cadence and clock provenance; reject
-   silent unit/axis assumptions. Native clock pairs may need a native adapter,
-   unavailable in stock Expo Go. Do not promise an unsupported JS-only fix.
-5. Continue [page-link focus integration](../research/page-link-focus-integration.md)
-   through an explicitly owned production viewer-shell adapter: snapshot the
-   selected real PDF/image preview rectangle, focus it without duplicate canvas
-   registration, hide neighboring presentation and restore scroll/zoom/selection.
-   The reusable leaf, real SheetEntry adapter and optional after-Pin toolbar slot
-   now exist. Owner-selected UI: animate page fit, small 28px visible plus controls
-   with 44px hit areas, thumbnails and muted directional neighbor captions, and
-   Survey's temporary 5px scrollbar (600ms hold/200ms fade). Use a bottom sheet
-   when the edge picker cannot fit. Keep reciprocal replacement/unlink review,
-   loops, readonly, pending physical floors and asset revision guards. Design
-   authenticated/concurrent persistence separately; do not quietly mutate schema.
-6. Add optional native radio/VIO providers behind capability checks when a free
-   build/distribution path exists. Keep manual/IMU functionality usable when
-   absent. Android, Surface and iPad support remain unqualified physically.
+Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)
+and [the actual-host page-link evidence](../research/page-link-host-validation.md).
+The viewer now offers explicit present-location fixes, independent pause/resume,
+optional conditional WebXR metric motion, unknown/lost states and a bounded raw
+journal. Two current explicit fixes on the **same page** establish assumed
+registration. Source display timing remains prediction or receipt-only, never
+acquisition. The receipt-only experimental tier cannot bound acquisition age.
+
+Page links persist in this browser/device via versioned IndexedDB transactions;
+public/readonly views never access those buckets. PDF metadata must prove the
+current asset before loading or discarding links. Cosmetic/node/signed-URL
+refreshes cannot erase unsaved session links. Stale-plan discard is explicit;
+conflicts and unavailable storage are visible. No server schema/RLS changed.
+
+**The reliable cross-device MVP is not complete.** No current validated provider
+supplies arbitrary-carry signed pedestrian displacement on the owner's stock
+Expo Go/iPhone path. A generic native ARKit module cannot be added to Expo Go by
+publishing JavaScript, and a browser without WebXR reports unsupported. Optional
+WebXR source integration is executable but physically unqualified; simulated
+browser success does not resolve this dependency. Existing private data lacks
+independent position truth, the public axis inputs lack dense signed direction,
+and the permitted activity pilot fails many cycling negatives. Keep x/y unknown
+when there is no defensible metric source. No new owner walk is requested.
+
+## Next executable work
+
+1. Resolve the motion-source/distribution dependency using permitted free source
+   and existing public evidence. Verify a concrete free iPhone-compatible
+   provider/distribution path before promising automatic mobile displacement.
+   Keep native build, clock, frame and carry qualification explicit. If no such
+   route is available, retain manual fixes/candidate capture and record that
+   limitation; never substitute phone yaw, activity availability or guessed
+   steps as signed walking direction.
+2. Evaluate pressure-clock/height sensitivity and predeclared speed/reversal
+   magnetic sequence candidates against current false/missed revisit baselines.
+   Use the existing checksummed public logs and fresh-first-fix runner. No
+   automatic correction from sparse or aliased candidates; do not retune and
+   call the same evidence independent. Seek permitted denser pose/carry/revisit
+   references, preserving rights conflicts and source hashes.
+3. Extend actual runtime capture through additional capability-gated providers
+   when accessible: native IMU/pressure/magnetics, optional radio/ranging and
+   VIO/depth. The shared phone boundary exists; the stable phone lab is still
+   the original recorder, not silently replaced by a positioning app. Stock
+   roughly 20Hz capture does not qualify the fixed 50Hz HARTH activity rule.
+4. Keep improving the actual viewer independently: explicitly map physical-floor
+   bindings without equating them to storage FloorRecords, consider separately
+   authorized shared persistence, HEIC/large-document/signed-URL lifecycle, and
+   real touch/accessibility qualification. Current local graphs are not a
+   metric stitch and cannot move the physical estimate.
+5. Resolve unrelated baseline application gate failures separately before any
+   release claim. Required `npm run verify` is attempted for this slice; consult
+   the new report for actual completion/exit status rather than a passing claim.
 
 ## Existing phone access and inbox
 

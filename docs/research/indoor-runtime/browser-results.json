@@ -1,0 +1,120 @@
+{
+  "url": "http://localhost:3031/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "scriptSha256": "0ad3f5ce319c4aa20611122f88edf61ca13d9aa1363f31b63df46e17c25f0bc3",
+  "evidenceLimits": [
+    "All XR hardware and motion are synthetic",
+    "Actual app viewer, PDF rendering, provider and engine execute",
+    "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "evidenceTier": "synthetic-browser-XR-hardware-actual-viewer-and-provider",
+      "physicalAccuracyQualified": false,
+      "setup": {
+        "requests": [
+          {
+            "mode": "immersive-ar",
+            "requiredFeatures": [
+              "local-floor"
+            ],
+            "optionalFeatures": [
+              "dom-overlay"
+            ],
+            "overlayHasLocationControls": true,
+            "overlayHasRecordingControl": true,
+            "overlayIsActualViewer": true
+          }
+        ],
+        "referenceType": "local-floor",
+        "layerWasSet": true
+      },
+      "fix1": {
+        "sourceWidth": 720,
+        "sourceHeight": 480,
+        "xPct": 0.2,
+        "yPct": 0.7
+      },
+      "fix2": {
+        "sourceWidth": 720,
+        "sourceHeight": 480,
+        "xPct": 0.4,
+        "yPct": 0.7
+      },
+      "estimate": {
+        "xPct": 0.6,
+        "yPct": 0.7
+      },
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "evidenceTier": "synthetic-browser-XR-hardware-actual-viewer-and-provider",
+      "physicalAccuracyQualified": false,
+      "setup": {
+        "requests": [
+          {
+            "mode": "immersive-ar",
+            "requiredFeatures": [
+              "local-floor"
+            ],
+            "optionalFeatures": [
+              "dom-overlay"
+            ],
+            "overlayHasLocationControls": true,
+            "overlayHasRecordingControl": true,
+            "overlayIsActualViewer": true
+          }
+        ],
+        "referenceType": "local-floor",
+        "layerWasSet": true
+      },
+      "fix1": {
+        "sourceWidth": 720,
+        "sourceHeight": 480,
+        "xPct": 0.2,
+        "yPct": 0.7
+      },
+      "fix2": {
+        "sourceWidth": 720,
+        "sourceHeight": 480,
+        "xPct": 0.4,
+        "yPct": 0.7
+      },
+      "estimate": {
+        "xPct": 0.6006602860185781,
+        "yPct": 0.6977749067705765
+      },
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "pageErrors": []
+    }
+  ],
+  "unsupported": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browserXRAbsent": true,
+    "manualFixRecorded": true,
+    "inventedMarker": false,
+    "pageErrors": []
+  }
+}

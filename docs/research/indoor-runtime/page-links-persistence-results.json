@@ -1,0 +1,76 @@
+[
+  {
+    "viewport": {
+      "width": 1504,
+      "height": 1046
+    },
+    "controls": [
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      }
+    ],
+    "sourceNumber": 1,
+    "targetNumber": 3,
+    "restoredMountedNodes": true,
+    "restoredTransform": true,
+    "persistence": "device-only",
+    "reopenedSavedLinks": true,
+    "readonlyGuard": true,
+    "revisionExit": true,
+    "pageErrors": []
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "controls": [
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      },
+      {
+        "width": 44,
+        "height": 44,
+        "visual": 28
+      }
+    ],
+    "sourceNumber": 1,
+    "targetNumber": 3,
+    "restoredMountedNodes": true,
+    "restoredTransform": true,
+    "persistence": "device-only",
+    "reopenedSavedLinks": true,
+    "readonlyGuard": true,
+    "revisionExit": true,
+    "pageErrors": []
+  }
+]

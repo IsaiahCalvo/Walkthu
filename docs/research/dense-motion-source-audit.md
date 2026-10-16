@@ -1,4 +1,14 @@
-# A free dense activity reference for the next motion qualifier
+# HAPT website-only activity-source audit — superseded rights finding
+
+**Superseded October 16, 2026 UTC:** bounded acquisition and inspection of the
+actual HAPT archive found README v2.1 stating “Any commercial use is prohibited.”
+That conflicts with the current website's CC BY 4.0 label. HAPT sensor-performance
+evaluation was stopped; this earlier website-only audit does **not** clear reuse.
+See [the archive rights report](hapt-activity-results.md). The separately acquired
+CC BY 4.0 HARTH author v1.2 data was used for the fixed causal activity replay;
+see [actual methods, failures and source hashes](motion-activity-results.md).
+The remainder below is retained as historical website-source evidence, not a
+current licensing recommendation.
 
 Audited October 15, 2026 (America/New_York; October 16 UTC). **UCI HAPT is an actionable independent dataset for
 walking versus static-posture/postural-transition checks. It cannot establish

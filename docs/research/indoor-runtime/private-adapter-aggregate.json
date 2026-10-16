@@ -1,0 +1,114 @@
+{
+  "evidence": "existing private recording, boundary mechanics only; no physical position/heading evaluation",
+  "input_sha256": "f2347fd70993b812338eb6d045ea123c38aed54ee62d7dc25e5cefd047015fc1",
+  "adapter_sha256": "4c74fa727153e8c817baca759530f546db8d6868b11778e48e6bf8005e8dbc86",
+  "raw_event_count": 6567,
+  "accepted": 6555,
+  "rejected": 12,
+  "reasons": {
+    "non-sensor-event-ignored": 12,
+    "conditional-source-candidates": 6555
+  },
+  "channels": {
+    "acceleration": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "m/s2": 1613
+      }
+    },
+    "gyroscope": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "rad/s": 1613
+      }
+    },
+    "magnetometer": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "T": 1613
+      }
+    },
+    "motion:acceleration": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "m/s2": 1613
+      }
+    },
+    "motion:accelerationIncludingGravity": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "m/s2": 1613
+      }
+    },
+    "motion:rotation": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "rad": 1613
+      }
+    },
+    "motion:rotationRate": {
+      "count": 1613,
+      "source_clock_semantics": {
+        "acquisition": 1613
+      },
+      "units": {
+        "rad/s": 1613
+      }
+    },
+    "magnetometerUncalibrated": {
+      "count": 2,
+      "source_clock_semantics": {
+        "acquisition": 2
+      },
+      "units": {
+        "T": 2
+      }
+    },
+    "steps": {
+      "count": 27,
+      "source_clock_semantics": {
+        "receipt-only": 27
+      },
+      "units": {
+        "steps": 27
+      }
+    },
+    "barometer": {
+      "count": 74,
+      "source_clock_semantics": {
+        "acquisition": 74
+      },
+      "units": {
+        "Pa": 74
+      }
+    }
+  },
+  "activity_statuses": {
+    "not-applicable": 4954,
+    "cadence-unqualified": 1613
+  },
+  "tracking_event_kinds": {
+    "signal-status": 11394,
+    "pressure": 74
+  },
+  "mapped_native_observations": 0,
+  "source_qualification": "conditional API hypothesis; native binary/frame qualification unknown"
+}

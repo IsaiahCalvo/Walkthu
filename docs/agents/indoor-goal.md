@@ -9,6 +9,14 @@ tool. A Goal was **not** created by the assistant. The owner can paste the promp
 below into the product's Goal interface. No continuous-runtime guarantee is
 inferred from the existence of that interface.
 
+The owner subsequently supplied this Goal objective and explicitly authorized
+sustained cloud implementation, isolated worktrees and disjoint subagents.
+Current execution follows that instruction; the paused hourly automation remains
+paused. A report or prototype is not completion. The actual viewer and conditional
+tracking runtime now exist; see [the implementation, validation and remaining
+motion-source dependency](../research/indoor-runtime-integration.md). No paid or
+manual-install workaround is implied.
+
 ## Prompt
 
 Build Walkthu's free, open-source indoor tracking MVP in the cloud. Keep

@@ -1,0 +1,100 @@
+{
+  "evidence_boundary": "mechanics and disclosed replay diagnostics; no qualified indoor tracking accuracy",
+  "real_public_input_requested": false,
+  "private_input_requested": false,
+  "upstream_execution_requested": false,
+  "web_checks_requested": false,
+  "suites": [
+    {
+      "suite": "device-contract",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 1.589,
+      "log": "/tmp/walkthu-indoor-runtime-checks/device-contract.log"
+    },
+    {
+      "suite": "replay-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.703,
+      "log": "/tmp/walkthu-indoor-runtime-checks/replay-invariants.log"
+    },
+    {
+      "suite": "fusion-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.644,
+      "log": "/tmp/walkthu-indoor-runtime-checks/fusion-invariants.log"
+    },
+    {
+      "suite": "causal-orientation-join",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.999,
+      "log": "/tmp/walkthu-indoor-runtime-checks/causal-orientation-join.log"
+    },
+    {
+      "suite": "magnetic-revisit-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 1.397,
+      "log": "/tmp/walkthu-indoor-runtime-checks/magnetic-revisit-invariants.log"
+    },
+    {
+      "suite": "carry-heading-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.511,
+      "log": "/tmp/walkthu-indoor-runtime-checks/carry-heading-invariants.log"
+    },
+    {
+      "suite": "activity-eligibility-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.941,
+      "log": "/tmp/walkthu-indoor-runtime-checks/activity-eligibility-invariants.log"
+    },
+    {
+      "suite": "axis-control-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.608,
+      "log": "/tmp/walkthu-indoor-runtime-checks/axis-control-invariants.log"
+    },
+    {
+      "suite": "ipin-axis-adapter-invariants",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 2.553,
+      "log": "/tmp/walkthu-indoor-runtime-checks/ipin-axis-adapter-invariants.log"
+    },
+    {
+      "suite": "carry-heading-fixtures",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.202,
+      "log": "/tmp/walkthu-indoor-runtime-checks/carry-heading-fixtures.log"
+    },
+    {
+      "suite": "axis-false-activity-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 105.606,
+      "log": "/tmp/walkthu-indoor-runtime-checks/axis-false-activity-controls.log"
+    },
+    {
+      "suite": "synthetic-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.276,
+      "log": "/tmp/walkthu-indoor-runtime-checks/synthetic-replay.log"
+    },
+    {
+      "suite": "fusion-ablations",
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 4.912,
+      "log": "/tmp/walkthu-indoor-runtime-checks/fusion-ablations.log"
+    }
+  ]
+}

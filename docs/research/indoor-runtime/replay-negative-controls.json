@@ -1,0 +1,17 @@
+[
+  {
+    "case": "incomplete-history",
+    "exit_code": 1,
+    "expected_failure_detected": true
+  },
+  {
+    "case": "changed-decision",
+    "exit_code": 1,
+    "expected_failure_detected": true
+  },
+  {
+    "case": "changed-last-pose",
+    "exit_code": 1,
+    "expected_failure_detected": true
+  }
+]
