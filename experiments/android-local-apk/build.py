@@ -74,7 +74,7 @@ def main():
                         help='Explicitly embed the isolated local indoor self-test entry.')
     args = parser.parse_args()
     action = args.action
-    cap = 900 if action == 'help' else 1200
+    cap = 900 if action == 'help' else 3600
     started = time.monotonic()
     folder = BASE/'builds'/str(uuid.uuid4())
     folder.mkdir(parents=True)

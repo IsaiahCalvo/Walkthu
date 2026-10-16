@@ -110,3 +110,9 @@ The later rolling-window and solver-outcome corrections require the current
 e5cd bundle. Original visual and three-transition graph gates remain. The native
 Gradle pin and APK verifier must agree before the next assembly. The985d and97d43d
 asset proofs above remain historical; neither is accepted as current APK input.
+
+New assemblies have a declared60-minute whole build allowance (configuration
+help stays15minutes). Earlier20-minute cold dependency/native compile timeouts
+remain failed; their valid cached objects are reused. This is a build-resource
+allowance, not a change to the tracking RPC/frame/UI or test time limits. It does
+not extend an already running attempt or certify any unexecuted task.
