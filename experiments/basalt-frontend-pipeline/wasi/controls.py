@@ -8,7 +8,7 @@ def main():
  start=time.monotonic();sys.dont_write_bytecode=True;sys.path.insert(0,str(BASE))
  parser=argparse.ArgumentParser();parser.add_argument('action',choices=['controls']);parser.add_argument('--plan-sha256',required=True);args=parser.parse_args()
  folder=Path('/tmp/walkthu-basalt-frontend-pipeline-external')/('wasi-'+args.action+'-'+str(uuid.uuid4()));folder.mkdir(parents=True)
- r={'status':'pending','action':args.action,'plan_sha256':args.plan_sha256,'output':str(folder),'whole_cap_s':120,'numerical_execution':False,'ground_truth_read':False,'native_qualified':False,'contention':'small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim','expected_client_controls':10,'future_native_parity_packets_unrun':48}}
+ r={'status':'pending','action':args.action,'plan_sha256':args.plan_sha256,'output':str(folder),'whole_cap_s':120,'numerical_execution':False,'ground_truth_read':False,'native_qualified':False,'contention':'small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim','expected_client_controls':10,'future_native_parity_packets_unrun':48}
  save=lambda:(folder/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
  save();plan=None;runner=None;child=None
  def sha(p):
@@ -32,6 +32,8 @@ def main():
   signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted);signal.signal(signal.SIGALRM,alarm);signal.alarm(max(1,math.ceil(110-(time.monotonic()-start))))
   if sha(HERE/'plan.json')!=args.plan_sha256:raise ValueError('plan-identity')
   plan=json.loads((HERE/'plan.json').read_text())
+  for name in ['controls.py','build.py','freeze.py','prepare_host.py']:compile((HERE/name).read_text(),str(HERE/name),'exec')
+  r['actual_python_syntax_controls']=4
   spec=importlib.util.spec_from_file_location('original_cleanup',BASE/'run.py');runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
   if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or runner.children():raise ValueError('fresh-subreaper-required')
   verify();r['pre_guard_passed']=True;disk();save()

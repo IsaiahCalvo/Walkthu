@@ -1,0 +1,4 @@
+  File "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/controls.py", line 11
+    r={'status':'pending','action':args.action,'plan_sha256':args.plan_sha256,'output':str(folder),'whole_cap_s':120,'numerical_execution':False,'ground_truth_read':False,'native_qualified':False,'contention':'small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim','expected_client_controls':10,'future_native_parity_packets_unrun':48}}
+                                                                                                                                                                                                                                                                                                                                                                                                       ^
+SyntaxError: unmatched '}'

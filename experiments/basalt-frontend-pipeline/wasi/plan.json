@@ -476,8 +476,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/controls.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/controls.py",
-      "bytes": 5169,
-      "sha256": "1b4370e3340e55e0bd85a274189e2a495e774eb79503e738ed4ee95a4a846552"
+      "bytes": 5333,
+      "sha256": "01a92a52b97af6c1dd4dc357419cad6f86a31fd817b3e4071e060d1d69b011e2"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/freeze.py",
@@ -512,8 +512,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/protocol.md",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/protocol.md",
-      "bytes": 4265,
-      "sha256": "5f30074ca78f1e0b0b35499315960bacb01111304c126fe1c6e6d418e284b752"
+      "bytes": 4643,
+      "sha256": "024d7f7daf4f349abb5871b12b1dd1348b5504f1e41978204c8f7d3204568103"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/source-plan.json",
