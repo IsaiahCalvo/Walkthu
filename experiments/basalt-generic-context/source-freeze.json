@@ -1,0 +1,125 @@
+{
+  "schema": "basalt-generic-context-source-checkpoint-v1",
+  "status": "source-implementation-prepared-not-runtime-qualified",
+  "ready": false,
+  "files": [
+    {
+      "path": "experiments/basalt-generic-context/LICENSE",
+      "bytes": 1422,
+      "sha256": "1a9f739a742d1f1424681e65d34772e126a018c111966f41fdcb7507d2dc8b51"
+    },
+    {
+      "path": "experiments/basalt-generic-context/README.md",
+      "bytes": 7107,
+      "sha256": "654f795e659bc8cec6e25e7371aef015f7979e434c64a2c569d7907092266123"
+    },
+    {
+      "path": "experiments/basalt-generic-context/generic_context.h",
+      "bytes": 2994,
+      "sha256": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57"
+    },
+    {
+      "path": "experiments/basalt-generic-context/loader.mjs",
+      "bytes": 12243,
+      "sha256": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca"
+    },
+    {
+      "path": "experiments/basalt-generic-context/loader.test.mjs",
+      "bytes": 11566,
+      "sha256": "87c7cf75838d2810f11db9953b7a83e79dc4b321416946c550fa3c1edded6ad8"
+    },
+    {
+      "path": "experiments/basalt-generic-context/prepare.py",
+      "bytes": 8452,
+      "sha256": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5"
+    },
+    {
+      "path": "experiments/basalt-generic-context/recipe.py",
+      "bytes": 4632,
+      "sha256": "f7d6f95d807489b57157cc1c276ee7ddc74c8d55530d947561f850078b7bfbcb"
+    },
+    {
+      "path": "experiments/basalt-generic-context/registry.mjs",
+      "bytes": 251,
+      "sha256": "fc0e6705b0f1e16aac41c799c0ba789132b17e7e115c00d5c1f703c81926da15"
+    },
+    {
+      "path": "experiments/basalt-generic-context/source-derivation.json",
+      "bytes": 5431,
+      "sha256": "12c9f3c693945b5563581b90403cc659518285f6a03aa1a18dc13e9b6dc41a86"
+    },
+    {
+      "path": "experiments/basalt-generic-context/test_prepare.py",
+      "bytes": 3592,
+      "sha256": "cb45660bcf9d610c5d354d221e14a03fb212f0dc4bf3dc744f064e2c331f69a0"
+    }
+  ],
+  "prepared_source_proof": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/source-proof.json",
+    "sha256": "12c9f3c693945b5563581b90403cc659518285f6a03aa1a18dc13e9b6dc41a86"
+  },
+  "external_compile_recipe": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/compile-recipe-9a714e43.json",
+    "bytes": 906058,
+    "sha256": "b99448e7f28850f868c9306bb7ecebe117c08e42f2ae7e335b3b0357bd347231"
+  },
+  "actual_source_preparation": {
+    "exit_code": 0,
+    "elapsed_s": 0.110775131,
+    "compiler_executed": false
+  },
+  "actual_recipe_emission": {
+    "exit_code": 0,
+    "elapsed_s": 0.893437182,
+    "commands_executed": false
+  },
+  "python_AST_parse_passed": true,
+  "authored_JS_and_Python_controls": "prepared-not-executed; heavy-build-held-while-guest-active",
+  "prior_continuity_source_freeze_all_files_unchanged": true,
+  "queued_05cd_plan_unchanged": true,
+  "generic_runtime_registry_entries": 0,
+  "generic_module_compiled": false,
+  "actual_module_parity": null,
+  "GT_read": false,
+  "app_or_asset_changes": false,
+  "numerical_equations_modified": false,
+  "physical_accuracy": null,
+  "native_qualified": false,
+  "next_control_commands": [
+    [
+      "node",
+      "--test",
+      "experiments/basalt-generic-context/loader.test.mjs"
+    ],
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "experiments/basalt-generic-context",
+      "-p",
+      "test_*.py"
+    ]
+  ],
+  "unresolved_trust_boundary": "Privileged owned Worker bootstrap/registry/evaluator must be reviewed and packaged together; C++ validates but does not hash immutable WASI files. No arbitrary-host attestation.",
+  "new_compile_needed_before_ready": [
+    "one generic wrapper TU",
+    "link exact guarded estimator/bridge/math objects",
+    "actual lifecycle/negative controls",
+    "matched contexts exact numeric parity",
+    "independent compiled-closure review"
+  ],
+  "JS_syntax_checks": {
+    "loader.mjs": {
+      "exit_code": 0,
+      "elapsed_s": 0.269256247
+    },
+    "loader.test.mjs": {
+      "exit_code": 0,
+      "elapsed_s": 0.114552412
+    },
+    "tests_executed": false
+  }
+}

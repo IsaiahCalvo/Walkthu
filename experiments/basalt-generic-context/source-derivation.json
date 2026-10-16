@@ -1,0 +1,91 @@
+{
+  "schema": "basalt-generic-context-source-derivation-v1",
+  "status": "source-prepared-not-compiled",
+  "ready": false,
+  "original_inputs": {
+    "reactor.cpp": "4de3bb35710c65af284728b9f25164a5a008cefb48a99fef3c3f3fccff2a84e7",
+    "residual_integration.h": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
+    "sqrt_keypoint_vio.cpp": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+    "continuity_collector.h": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+  },
+  "estimator_source_modified": false,
+  "collector_or_snapshot_modified": false,
+  "numerical_equations_modified": false,
+  "wrapper_exact_after_reversing_declared_replacements": true,
+  "residual_exact_after_reversing_declared_replacements": true,
+  "replacements": [
+    {
+      "name": "header",
+      "old": "#include \"continuity_collector.h\"",
+      "new": "#include \"continuity_collector.h\"\n#include \"generic_context.h\""
+    },
+    {
+      "name": "session-context",
+      "old": "  Json scope;",
+      "new": "  Json scope;\n  Json genericContext;"
+    },
+    {
+      "name": "one-engine-instance",
+      "old": "    require(!current && usedWorlds.size() < 64 && nextHandle <= 2147483647, \"fresh-session-cap\");",
+      "new": "    require(!current && usedWorlds.empty() && nextHandle == 1, \"generic-requires-fresh-module-instance\");"
+    },
+    {
+      "name": "pre-model-load",
+      "old": "    #ifdef WALKTHU_NATIVE_HARNESS",
+      "new": "    session->genericContext = walkthu_generic::load(parse, session->scope);\n    #ifdef WALKTHU_NATIVE_HARNESS"
+    },
+    {
+      "name": "registration-model",
+      "old": "      Json{{\"calibration_sha256\",WALKTHU_GEOMETRIC_CALIBRATION_SHA256},\n           {\"config_sha256\",WALKTHU_GEOMETRIC_CONFIG_SHA256},\n           {\"image_processing_identity\",WALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY}});",
+      "new": "      walkthu_generic::model(current->genericContext));"
+    },
+    {
+      "name": "creation-echo",
+      "old": "    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}});",
+      "new": "    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}, {\"generic_context\",current->genericContext}});"
+    },
+    {
+      "name": "residual-context",
+      "old": "      current->scope.at(\"frame_epoch\").get<std::string>(), current->handle);",
+      "new": "      walkthu_geometric::Context{current->genericContext.at(\"calibration_sha256\").get<std::string>(),\n        current->genericContext.at(\"config_sha256\").get<std::string>(),\n        current->scope.at(\"frame_epoch\").get<std::string>()+\":\"+std::to_string(current->handle),\n        current->genericContext.at(\"image_processing_identity\").get<std::string>()});\n  value[\"generic_context\"] = current->genericContext;"
+    },
+    {
+      "name": "remove-fixed-model-macros",
+      "old": "// A fresh artifact build may supply these only from its verified input manifest.\n// Defaults deliberately leave calibration/config/processing bindings unknown.\n#ifndef WALKTHU_GEOMETRIC_CALIBRATION_SHA256\n#define WALKTHU_GEOMETRIC_CALIBRATION_SHA256 \"\"\n#endif\n#ifndef WALKTHU_GEOMETRIC_CONFIG_SHA256\n#define WALKTHU_GEOMETRIC_CONFIG_SHA256 \"\"\n#endif\n#ifndef WALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY\n#define WALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY \"\"\n#endif\n\n",
+      "new": "// Generic context v1: no fixed public-data model macros.\n"
+    },
+    {
+      "name": "explicit-context-argument",
+      "old": "                               const std::string& frame_epoch,uint32_t handle) noexcept {",
+      "new": "                               const Context& context) noexcept {"
+    },
+    {
+      "name": "remove-fixed-context",
+      "old": "    Context context{WALKTHU_GEOMETRIC_CALIBRATION_SHA256,WALKTHU_GEOMETRIC_CONFIG_SHA256,\n      frame_epoch+\":\"+std::to_string(handle),WALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY};\n",
+      "new": "    // Model identity is supplied by the already-owned engine context.\n"
+    }
+  ],
+  "host_original_sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a",
+  "host_exact_after_reversing_three_file_admission_changes": true,
+  "host_changes": [
+    {
+      "old": "  var ALLOWED = [\"calibration.json\", \"config.json\"];",
+      "new": "  var ALLOWED = [\"calibration.json\", \"config.json\", \"generic-context.json\"];"
+    },
+    {
+      "old": "Object.keys(files).length !== 2 || ALLOWED.some",
+      "new": "Object.keys(files).length !== 3 || ALLOWED.some"
+    },
+    {
+      "old": "      checkedSize(bytes.byteLength);\n      total += bytes.byteLength;",
+      "new": "      checkedSize(bytes.byteLength);\n      if (name === \"generic-context.json\") checkedSize(bytes.byteLength, 8192);\n      total += bytes.byteLength;"
+    }
+  ],
+  "prepared": {
+    "host-binary.js": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+    "generic_context.h": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57",
+    "residual_integration.h": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4",
+    "reactor.cpp": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+  },
+  "trust_boundary": "owned-worker-hashes-files-before-immutable-WASI-instantiation; C++-does-not-hash-files"
+}
