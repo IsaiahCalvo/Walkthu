@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-controls-publication-v1",
+  "source_commit": "c3d6781a3ce163975aaa68901ed8e3a38e412845",
+  "source_freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "actual_controls_passed": 18,
+  "bootstrap_receipt_sha256": "75ca1bf51e63e7ab88b3884236efd1f47f48d4af179bc8cf00e0cabd6095498e",
+  "actual_outer_final_postwrite_wall_s": 3.4736830100009684,
+  "outer_cap_s": 20,
+  "no_owned_children": true,
+  "native_build_or_public_capture_executed": false,
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-actual.json": {
+      "sha256": "75ca1bf51e63e7ab88b3884236efd1f47f48d4af179bc8cf00e0cabd6095498e",
+      "bytes": 716
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-terminal.stdout.json": {
+      "sha256": "975b77649659b6a9e7326df2ed9e49bfd0297ce198a3bd563fefd9e6d2b7da17",
+      "bytes": 442
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-outer.json": {
+      "sha256": "8c770995b61633fd23d42f9a0b5093815b15e434f964cd4f2984f38d60b15614",
+      "bytes": 3118
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-outer-terminal.json": {
+      "sha256": "d53b7ea04eaca7f90405fbbe0565eccb579fad32d34f10442c1a8661e6856b24",
+      "bytes": 391
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-outer-final.stdout.json": {
+      "sha256": "5b5655d73b8d21e733aab38a5c09f6d30242c5c70dfb36a98b136334ddf1719d",
+      "bytes": 607
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-log.txt": {
+      "sha256": "13f8e094f29027c7cb75d970fa76685c71879ade7c4e94cc721771f7d3238653",
+      "bytes": 3219
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-release.json": {
+      "sha256": "b010d844e2ce4329cb1111c0ec6c6e62fab64501458a20b10ec845da3963f886",
+      "bytes": 409
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-supervisor.py": {
+      "sha256": "f17c46d4497d45ede06683ef59fd7194b9bc5dfa6a29c20ad1336ff3302f3ad8",
+      "bytes": 7820
+    },
+    "experiments/openvins-innovation-diagnostics/results/continuation-controls-final-process-audit.json": {
+      "sha256": "dc515902f16262bcddb1f611cb336d27c02955fcfc91ce59be745d46717fca35",
+      "bytes": 248
+    },
+    "docs/research/openvins-innovation-diagnostics-continuation-controls.md": {
+      "sha256": "101b16e0ec2d0cffe3a62bbcdd4982d2c0edbb9bc3d32c31035a6130fd0d0bcd",
+      "bytes": 1843
+    }
+  }
+}

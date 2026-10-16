@@ -1,0 +1,24 @@
+test_actual_make_dependencies_and_empty_phony_rules (__main__.ContinuationControls.test_actual_make_dependencies_and_empty_phony_rules) ... ok
+test_bad_dependency_targets_duplicates_or_nonempty_extra_rule_rejected (__main__.ContinuationControls.test_bad_dependency_targets_duplicates_or_nonempty_extra_rule_rejected) ... ok
+test_boolean_future_target_or_bracket_mapping_rejected (__main__.ContinuationControls.test_boolean_future_target_or_bracket_mapping_rejected) ... ok
+test_bootstrap_hashes_and_parses_the_same_metadata_bytes (__main__.ContinuationControls.test_bootstrap_hashes_and_parses_the_same_metadata_bytes) ... ok
+test_bootstrap_rejects_changed_helper_before_executing_it (__main__.ContinuationControls.test_bootstrap_rejects_changed_helper_before_executing_it) ... ok
+test_capture_has_no_reference_or_seed_selection_call (__main__.ContinuationControls.test_capture_has_no_reference_or_seed_selection_call) ... ok
+test_changed_cache_action_count_rejected (__main__.ContinuationControls.test_changed_cache_action_count_rejected) ... ok
+test_compiler_or_existing_depfile_flag_rejected (__main__.ContinuationControls.test_compiler_or_existing_depfile_flag_rejected) ... ok
+test_direct_entries_refuse_before_any_project_import (__main__.ContinuationControls.test_direct_entries_refuse_before_any_project_import) ... ok
+test_duplicate_compile_database_output_rejected (__main__.ContinuationControls.test_duplicate_compile_database_output_rejected) ... ok
+test_exact_five_actions_reuse34_old_objects (__main__.ContinuationControls.test_exact_five_actions_reuse34_old_objects) ... ok
+test_exact_original_bracket_context_allowed (__main__.ContinuationControls.test_exact_original_bracket_context_allowed) ... ok
+test_exception_after_durable_launch_retains_pid_and_unknown_outcome (__main__.ContinuationControls.test_exception_after_durable_launch_retains_pid_and_unknown_outcome) ... ok
+test_lower_bound_without_matching_final_observation_rejected (__main__.ContinuationControls.test_lower_bound_without_matching_final_observation_rejected) ... ok
+test_moved_updater_retains_original_quoted_sibling_header_search (__main__.ContinuationControls.test_moved_updater_retains_original_quoted_sibling_header_search) ... ok
+test_orphan_attempt_is_not_a_free_retry (__main__.ContinuationControls.test_orphan_attempt_is_not_a_free_retry) ... ok
+test_unreleased_binding_rejects_before_actual_review_access (__main__.ContinuationControls.test_unreleased_binding_rejects_before_actual_review_access) ... ok
+test_verified_loader_executes_checked_cached_bytes_after_disk_changes (__main__.ContinuationControls.test_verified_loader_executes_checked_cached_bytes_after_disk_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.046s
+
+OK
+{"schema": "walkthu-openvins-innovation-terminal-v1", "receipt": "/workspace/scratch/openvins-innovation-external/controls-attempts/4dd3df3d-d5ec-4835-bedb-c385fc60a4c5/receipt.json", "receipt_sha256": "75ca1bf51e63e7ab88b3884236efd1f47f48d4af179bc8cf00e0cabd6095498e", "status": "passed", "whole_stage_wall_s": 0.7032041749916971, "cap_s": 20, "within_budget": true, "after_all_terminal_durable_writes": true, "no_children_remaining": true}

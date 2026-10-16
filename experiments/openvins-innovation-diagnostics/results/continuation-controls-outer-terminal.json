@@ -1,0 +1,9 @@
+{
+  "receipt": "/workspace/scratch/openvins-innovation-external/continuation-controls-supervision/f79f23aa-a5b6-4f64-a4a6-10f031d9b4ac/receipt.json",
+  "receipt_sha256": "8c770995b61633fd23d42f9a0b5093815b15e434f964cd4f2984f38d60b15614",
+  "status": "passed",
+  "actual_after_receipt_write_wall_s": 3.469229536000057,
+  "within20s": true,
+  "no_children_remaining": true,
+  "exit_code": 0
+}

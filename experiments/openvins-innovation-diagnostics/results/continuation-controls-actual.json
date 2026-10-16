@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-openvins-innovation-bootstrap-v1",
+  "phase": "controls",
+  "status": "passed",
+  "started_host_monotonic_s": 125949.536608227,
+  "cap_s": 20,
+  "no_children_remaining": true,
+  "project_imports_started": true,
+  "native_qualified_positions": 0,
+  "seed_selected": null,
+  "freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "binding_sha256": "b010d844e2ce4329cb1111c0ec6c6e62fab64501458a20b10ec845da3963f886",
+  "exit_code": 0,
+  "authored_controls": 18,
+  "prior_continuation_controls_review_required": false,
+  "wall_s": 0.7002013750025071,
+  "persisted_wall_is_lower_bound": true,
+  "mandatory_postwrite_stdout_required": true,
+  "within_budget": true
+}
