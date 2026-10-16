@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+    "--self-test",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+  ],
+  "exit_code": 0,
+  "tool_observed_wall_s": 0.309613114,
+  "actual_stdout": {
+    "authored_checks": 31,
+    "passed": true,
+    "real_sensor_rows_read": false
+  },
+  "executed_before_final_clock_safety_rebuild": true,
+  "counted_in_final_native_tests_candidate_wall_s_sum": true,
+  "execution_evidence": "exec_command tool result chunk86ce07, emitted as recorded; no coordinates or public sensor input"
+}

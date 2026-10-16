@@ -1,0 +1,194 @@
+{
+  "selftest": {
+    "command": [
+      "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+      "--self-test",
+      "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+    ],
+    "exit_code": 0,
+    "wall_s": 0.3190868350066012,
+    "external_log_sha256": "94fab822bd9f475c771c2bf9f528aa3a928b233c56a10591443c3fe00e5f932f"
+  },
+  "selftest_aggregate": {
+    "authored_checks": 31,
+    "passed": true,
+    "real_sensor_rows_read": false
+  },
+  "cases": {
+    "long-prestart-imu": {
+      "execution": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/long-prestart-imu",
+          "mono",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/long-prestart-imu/poses.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/long-prestart-imu/status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.21514783300517593,
+        "external_log_sha256": "8e12870d75689b991e30c22b6902fa552946c677d7e824b073884b6f4676448b"
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 2,
+        "diagnostic_supported": 0,
+        "emitted_states": 2,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 2,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 1,
+        "selected_queries": 2,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 2,
+        "source_integrity_lost": false
+      },
+      "parsed_output_rows": 2,
+      "observed_source_lookahead_ms": {
+        "count": 2,
+        "max": 2.5
+      },
+      "output_sha256": "ba6ef4c2297e46d2a6954a3d32b0f2a4bd01668b6850e806e3469aa89799c21a"
+    },
+    "missing-first-image": {
+      "execution": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-first-image",
+          "mono",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-first-image/poses.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-first-image/status.json"
+        ],
+        "exit_code": 3,
+        "wall_s": 0.16515823800000362,
+        "external_log_sha256": "d7a47aa48d01fc6db861c19d2982e177352642204b079f5855058f7a4d00fe9c"
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 0,
+        "diagnostic_supported": 0,
+        "emitted_states": 0,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "missing-or-unsafe-image-stop-and-abstain-remaining",
+        "frontend_queries": 0,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 2,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 2,
+        "source_integrity_lost": true
+      },
+      "parsed_output_rows": 0,
+      "observed_source_lookahead_ms": {
+        "count": 0,
+        "max": null
+      },
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "missing-second-image": {
+      "execution": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-second-image",
+          "mono",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-second-image/poses.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/missing-second-image/status.json"
+        ],
+        "exit_code": 3,
+        "wall_s": 0.16472154499206226,
+        "external_log_sha256": "59f21fccf33562319144061fa0469a408092d769c6dbfe80fa29040da28c1c6e"
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 1,
+        "diagnostic_supported": 0,
+        "emitted_states": 1,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "missing-or-unsafe-image-stop-and-abstain-remaining",
+        "frontend_queries": 1,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 2,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 2,
+        "source_integrity_lost": true
+      },
+      "parsed_output_rows": 1,
+      "observed_source_lookahead_ms": {
+        "count": 1,
+        "max": 2.5
+      },
+      "output_sha256": "c6afad7e751b0cda09363b0ef5940454a94391501a154fb88a937c494181e494"
+    },
+    "consumed-imu-gap": {
+      "execution": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/consumed-imu-gap",
+          "mono",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/consumed-imu-gap/poses.jsonl",
+          "/workspace/scratch/basalt-public-replay-external/authored-fixtures/consumed-imu-gap/status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.266252336994512,
+        "external_log_sha256": "8e12870d75689b991e30c22b6902fa552946c677d7e824b073884b6f4676448b"
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 4,
+        "diagnostic_supported": 1,
+        "emitted_states": 4,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 4,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 4,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 4,
+        "source_integrity_lost": false
+      },
+      "parsed_output_rows": 4,
+      "observed_source_lookahead_ms": {
+        "count": 4,
+        "max": 2.5
+      },
+      "output_sha256": "4552d0a6a8626db4af6577150f2fd5752274aa584386b9fee3602d538a3b060a"
+    }
+  },
+  "all_passed": true,
+  "public_sensor_rows_read": false,
+  "native_qualified_positions": 0,
+  "candidate_wall_s_sum": 4.19809773000719,
+  "binary_sha256": "725d8f173399d252c192d0a8f11b8e02bc2f56823331dab15ea02d8c24a78255",
+  "opencv_fixture_version": "4.12.0",
+  "numpy_fixture_version": "2.2.6"
+}

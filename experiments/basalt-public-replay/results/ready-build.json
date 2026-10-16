@@ -1,0 +1,24 @@
+{
+  "previous_build_sha256": "a04d16a7ca6eb2fb2dc2a5e9a60acb6c3a586a4a737a694243a335f96e04e249",
+  "previous_total_build_wall_s": 139.1086187070032,
+  "incremental_wall_s": 43.52676517699729,
+  "build_command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "--build",
+    "/workspace/scratch/basalt-public-replay-external/build",
+    "--target",
+    "basalt_public",
+    "-j1"
+  ],
+  "build_exit": 0,
+  "frozen_inputs_sha256": {
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/CMakeLists.txt": "17604555cee1a4beb5a59e881d0126302f2e7f2a741b8317b9dd51e33e2689f2",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/public_vio.cpp": "cee4f3cd2024f1bcc3c9c4418ba432e1a655d5be8da6aa187a6d158c145220d0",
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp": "b49f5e5dc6873bcbcb4cbac4cb9e129575c5fecabe3c492d8bbc25a1ce4b6b1b",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/frame_to_frame_optical_flow.h": "4dcea7e31e8e0bc8cb24e307b46345057caa924f574c81c91460ad6b3365ae5e",
+    "/workspace/scratch/basalt-runtime-external/authored-build/backend/libbasalt_headless_subset.a": "5ff6f9a77d93598cbf8e8ca6301dc4f888217ae204e78a683caf8223ba3a08c6"
+  },
+  "inputs_unchanged": true,
+  "correction": "Pre-data output-failure latch, raw maximum consumed-IMU gap metadata/20ms source guard, image-feature bounds validation. Original estimator/frontend math/config unchanged; public sensor still not acquired.",
+  "total_build_wall_s": 182.63538388400048
+}

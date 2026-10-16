@@ -1,0 +1,17 @@
+{
+  "scope": "mechanical extraction only; original207 candidate/scorer/runtime inputs unchanged",
+  "source_and_allowlist_saved_before_extractor_command_launch": true,
+  "checksum_receipt_captured_during_execution_not_claimed_prelaunch_timestamp": true,
+  "source_not_edited_after_launch": true,
+  "sha256": {
+    "experiments/basalt-public-replay/extract_room1.py": "69b3279fa7507db97e6908dcb6e08734fcda528117f6bd5d7030b78ad16f54aa",
+    "experiments/basalt-public-replay/extraction-variant.md": "d2041aa22ff1a5270be2513a5b63beab945d6c8711f38006e32ff4e0182df97c"
+  },
+  "exact_allowlist": {
+    "dataset-room1_512_16/dso/cam0/images": "../../mav0/cam0/data",
+    "dataset-room1_512_16/dso/cam1/images": "../../mav0/cam1/data"
+  },
+  "action": "skip only, never create/follow links; reject others",
+  "network_expansion": false,
+  "algorithm_config_threshold_scoring_expansion": false
+}

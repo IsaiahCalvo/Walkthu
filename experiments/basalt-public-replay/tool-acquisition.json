@@ -1,0 +1,151 @@
+{
+  "signature_verified": true,
+  "signature_command": [
+    "sqv",
+    "--keyring",
+    "/usr/share/keyrings/debian-archive-keyring.pgp",
+    "--output",
+    "/workspace/scratch/basalt-public-replay-external/debian/Release",
+    "--cleartext",
+    "/workspace/scratch/basalt-public-replay-external/debian/InRelease"
+  ],
+  "signature_log_sha256": "9fb1e564bc75479f3a55496684b8d72b3c91d182d32a8bba3324354de4ae04c0",
+  "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+  "acquisitions": [
+    {
+      "url": "https://deb.debian.org/debian/dists/trixie/InRelease",
+      "bytes": 140421,
+      "sha256": "0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"
+    },
+    {
+      "url": "https://deb.debian.org/debian/dists/trixie/main/binary-amd64/Packages.xz",
+      "bytes": 9678380,
+      "sha256": "7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-core-dev_4.10.0+dfsg-5_amd64.deb",
+      "bytes": 2013996,
+      "sha256": "06ecdfca0a8ce36c1120f5467d64ad258e128b03419c90dec90e863529d11927"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-imgproc-dev_4.10.0+dfsg-5_amd64.deb",
+      "bytes": 1871608,
+      "sha256": "7fca2f9b4298240100978ddbfd6f1c72954d4cbd0c847d2809658ffe1c4472fb"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-features2d-dev_4.10.0+dfsg-5_amd64.deb",
+      "bytes": 367816,
+      "sha256": "351404fb3d68b38ad5cbf2a0928b51896ab15cd14058461442db19f5b4436d37"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-flann-dev_4.10.0+dfsg-5_amd64.deb",
+      "bytes": 204160,
+      "sha256": "f212723891375714b6354645df54d86d361f9aaf47240f0fd9afc0cc9d2dede1"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-imgcodecs-dev_4.10.0+dfsg-5_amd64.deb",
+      "bytes": 211636,
+      "sha256": "c4af24bbe24e588de336e241ef45b49354186a84f091fd011fbb2ce250d09a46"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opengv/libopengv-dev_1.0+1git91f4b1-8+b2_amd64.deb",
+      "bytes": 34712,
+      "sha256": "c195be80ec28d4cbeeadd30bdc7f2047eb2e4f6cbe38123393539ca6f2023f14"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opengv/libopengv-doc_1.0+1git91f4b1-8_all.deb",
+      "bytes": 790412,
+      "sha256": "f5a0400f69db9ae3afe5ffdbbc0de11248bb9f168ff60458d7af65910db45a8b"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opengv/libopengv1t64_1.0+1git91f4b1-8+b2_amd64.deb",
+      "bytes": 667724,
+      "sha256": "97161d56c89bce5672db74014ccab5a9b64354b55b43dba2adbd71d29eb3c50f"
+    }
+  ],
+  "download_bytes": 15980865,
+  "extracted_regular_bytes": 45469356,
+  "packages": [
+    {
+      "Package": "libopencv-core-dev",
+      "Version": "4.10.0+dfsg-5",
+      "Source": "opencv",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opencv/libopencv-core-dev_4.10.0+dfsg-5_amd64.deb",
+      "Size": "2013996",
+      "SHA256": "06ecdfca0a8ce36c1120f5467d64ad258e128b03419c90dec90e863529d11927",
+      "Depends": "libopencv-core410 (= 4.10.0+dfsg-5), libtbb-dev, zlib1g-dev"
+    },
+    {
+      "Package": "libopencv-imgproc-dev",
+      "Version": "4.10.0+dfsg-5",
+      "Source": "opencv",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opencv/libopencv-imgproc-dev_4.10.0+dfsg-5_amd64.deb",
+      "Size": "1871608",
+      "SHA256": "7fca2f9b4298240100978ddbfd6f1c72954d4cbd0c847d2809658ffe1c4472fb",
+      "Depends": "libopencv-core-dev (= 4.10.0+dfsg-5), libopencv-imgproc410 (= 4.10.0+dfsg-5)"
+    },
+    {
+      "Package": "libopencv-features2d-dev",
+      "Version": "4.10.0+dfsg-5",
+      "Source": "opencv",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opencv/libopencv-features2d-dev_4.10.0+dfsg-5_amd64.deb",
+      "Size": "367816",
+      "SHA256": "351404fb3d68b38ad5cbf2a0928b51896ab15cd14058461442db19f5b4436d37",
+      "Depends": "libopencv-features2d410 (= 4.10.0+dfsg-5), libopencv-flann-dev (= 4.10.0+dfsg-5), libopencv-highgui-dev (= 4.10.0+dfsg-5), libopencv-ml-dev (= 4.10.0+dfsg-5)"
+    },
+    {
+      "Package": "libopencv-flann-dev",
+      "Version": "4.10.0+dfsg-5",
+      "Source": "opencv",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opencv/libopencv-flann-dev_4.10.0+dfsg-5_amd64.deb",
+      "Size": "204160",
+      "SHA256": "f212723891375714b6354645df54d86d361f9aaf47240f0fd9afc0cc9d2dede1",
+      "Depends": "libopencv-core-dev (= 4.10.0+dfsg-5), libopencv-flann410 (= 4.10.0+dfsg-5)"
+    },
+    {
+      "Package": "libopencv-imgcodecs-dev",
+      "Version": "4.10.0+dfsg-5",
+      "Source": "opencv",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opencv/libopencv-imgcodecs-dev_4.10.0+dfsg-5_amd64.deb",
+      "Size": "211636",
+      "SHA256": "c4af24bbe24e588de336e241ef45b49354186a84f091fd011fbb2ce250d09a46",
+      "Depends": "libgdcm-dev, libopencv-imgcodecs410 (= 4.10.0+dfsg-5), libopencv-imgproc-dev (= 4.10.0+dfsg-5)"
+    },
+    {
+      "Package": "libopengv-dev",
+      "Version": "1.0+1git91f4b1-8+b2",
+      "Source": "opengv (1.0+1git91f4b1-8)",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opengv/libopengv-dev_1.0+1git91f4b1-8+b2_amd64.deb",
+      "Size": "34712",
+      "SHA256": "c195be80ec28d4cbeeadd30bdc7f2047eb2e4f6cbe38123393539ca6f2023f14",
+      "Depends": "libopengv1t64 (= 1.0+1git91f4b1-8+b2)"
+    },
+    {
+      "Package": "libopengv-doc",
+      "Version": "1.0+1git91f4b1-8",
+      "Source": "opengv",
+      "Architecture": "all",
+      "Filename": "pool/main/o/opengv/libopengv-doc_1.0+1git91f4b1-8_all.deb",
+      "Size": "790412",
+      "SHA256": "f5a0400f69db9ae3afe5ffdbbc0de11248bb9f168ff60458d7af65910db45a8b",
+      "Depends": null
+    },
+    {
+      "Package": "libopengv1t64",
+      "Version": "1.0+1git91f4b1-8+b2",
+      "Source": "opengv (1.0+1git91f4b1-8)",
+      "Architecture": "amd64",
+      "Filename": "pool/main/o/opengv/libopengv1t64_1.0+1git91f4b1-8+b2_amd64.deb",
+      "Size": "667724",
+      "SHA256": "97161d56c89bce5672db74014ccab5a9b64354b55b43dba2adbd71d29eb3c50f",
+      "Depends": "libc6 (>= 2.32), libgcc-s1 (>= 4.0), libstdc++6 (>= 13.1)"
+    }
+  ],
+  "system_runtime_versions": "libopencv-calib3d410 4.10.0+dfsg-5\nlibopencv-contrib410 4.10.0+dfsg-5\nlibopencv-core4.5 \nlibopencv-core410 4.10.0+dfsg-5\nlibopencv-dnn410 4.10.0+dfsg-5\nlibopencv-features2d410 4.10.0+dfsg-5\nlibopencv-flann410 4.10.0+dfsg-5\nlibopencv-highgui410 4.10.0+dfsg-5\nlibopencv-imgcodecs410 4.10.0+dfsg-5\nlibopencv-imgproc410 4.10.0+dfsg-5\nlibopencv-ml410 4.10.0+dfsg-5\nlibopencv-objdetect410 4.10.0+dfsg-5\nlibopencv-video410 4.10.0+dfsg-5\nlibopencv-videoio410 4.10.0+dfsg-5\n"
+}

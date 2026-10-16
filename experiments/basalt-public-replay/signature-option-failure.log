@@ -1,0 +1,7 @@
+error: unexpected argument '--clearsign' found
+
+  tip: a similar argument exists: '--version'
+
+Usage: sqv --version <--output <FILE>|--signature-file <SIG>|--message|--cleartext|--keyring <FILE>|--not-after <TIMESTAMP>|--not-before <TIMESTAMP>|--signatures <N>|FILE|DATA-FILE|--verbose|--policy-as-of <TIMESTAMP>>
+
+For more information, try '--help'.

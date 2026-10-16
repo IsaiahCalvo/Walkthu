@@ -1,0 +1,87 @@
+{
+  "scope": "Independent read-only PRE-DATA original public-image Basalt runtime/source/protocol and authored-control audit",
+  "status": "predata-pass-with-explicit-evidence-limits",
+  "observed_utc": "2026-10-16T06:04:06.444894+00:00",
+  "runtime_freeze": {
+    "bytes": 40972,
+    "sha256": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501"
+  },
+  "frozen_files_independent_hash_check": {
+    "manifest_sha256": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501",
+    "checked_files": 207,
+    "checked_bytes": 215803556,
+    "hash_wall_s": 0.5969284379971214,
+    "mismatches": [],
+    "all_match": true
+  },
+  "protocol": {
+    "bytes": 7381,
+    "sha256": "34a0df6297cb32485bd2b911e4fdb6c5acafb237f398c3df927e679460202fc2"
+  },
+  "source_trees": {
+    "source": {
+      "commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "clean": true
+    },
+    "headers": {
+      "commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+      "clean": true
+    }
+  },
+  "independent_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -v > /tmp/walkthu-basalt-public-predata-independent-tests.log 2>&1",
+    "exit_code": 0,
+    "passed": 10,
+    "failed": 0,
+    "log": "/tmp/walkthu-basalt-public-predata-independent-tests.log",
+    "log_identity": {
+      "bytes": 1609,
+      "sha256": "037efa76180ddef0f33eee2028009f28f6459e2fac6c5b78b4068f376f1f927c"
+    }
+  },
+  "authored_native_aggregate_checks": {
+    "self_projection_identity_calibration_checks": 31,
+    "fixture_cases": 4,
+    "all_reported_passed": true,
+    "binary_identity_matches": true,
+    "current_candidate_wall_s": 1.130366787998355,
+    "initial_candidate_wall_s": 2.758117828008835,
+    "separate_attempt_wall_s": 0.309613114,
+    "all_attempt_candidate_sum_s": 4.19809773000719,
+    "total_native_build_attempt_wall_s": 182.63538388400048,
+    "native_qualified_positions": 0
+  },
+  "local_acquisition_state_at_audit": {
+    "dataset-room1_512_16.tar": false,
+    "dataset-room1_512_16.tar.partial": true,
+    "room1-extracted": false
+  },
+  "resolved_review_findings": [
+    "First-emission origin now requires safe expected target/time/revision/source clock/frame/units metadata; invalid origin remains unknown without later replacement. Valid support-ineligible initialization may still anchor.",
+    "Independent scorer rejects epoch/frame/units mismatch and latches unsafe output loss; receiver independently latches unsafe clock/pose/revision/source loss.",
+    "Observed maximum raw-consumed IMU gap retained with fixed<=20ms guard, separate from <=10ms target-to-consumed delay.",
+    "Fresh run UUID pending artifacts are published before freeze verification, source access or candidate spawn; unique external run directory prevents old raw output reuse."
+  ],
+  "source_contract_checks": [
+    "Actual unchanged upstream FrameToFrameOpticalFlow<float,Pattern51> matches original factory branch and shipped grid40/pattern51/levels3/skip1 config; original keypoints.cpp and observer-only VIO backend used.",
+    "Candidate reads camera indices, decoded images and raw exported IMU only; no GT path argument/reader/analytic motion. Replay waits for all five candidate processes before loading GT. Not an OS sandbox/data-access attestation.",
+    "Raw source int64 timestamps and exact stereo pair times retained. Full IMU CSV is indexed ahead but metadata watermark observes actual popped source sample before upstream calibration/temporary retimestamp, not queue ingestion. First actual later sample released without fabricated time.",
+    "Unchanged public source body axes; author corrected export receives identity affine input calibration, no duplicate raw bias/marker/time correction. Initial estimator state bias remains original.",
+    "Fixed area resize512x512->160x120, floor(value/256) clipping and uint16 scaling, pixel-center fx/fy/cx/cy transform with unchanged DS distortion/extrinsics. Source timestamps causally decimated by >=125ms; no exactly8Hz synthetic acquisition.",
+    "Bounded indices/queues/image dimensions; missing image/exact stereo pair/later IMU stops source and records remaining unknown queries. Nonfinite/out-of-image observations, zero/identical transformed pixels and support loss cannot acquire native qualification.",
+    "Support uses unique IDs across stereo, shared prior IDs and fixed area/count/gap checks only as diagnostic; metric observability/native positioning always unqualified.",
+    "First-emission-only SE3 reference alignment, nearest-past reference<=20ms inclusive, no interpolation/future-origin/trajectory/scale/endpoint fit; original source GT loader uses same state_groundtruth/gt/mocap0 fallback order.",
+    "Acquisition script verifies frozen source hashes first; fixed one-room author archive size/MD5+observedSHA, streamed total budgets, external-prefix safety, no links/devices/path escape, extraction caps and primary/internal notice review before candidate replay."
+  ],
+  "bookkeeping_note": "A .309613114s separate authored native attempt is correctly included in compute sum but its actual command/exit/duration provenance should be labeled in final durable evidence; owner notified.",
+  "limits": [
+    "NO public archive/image/IMU/GT rows read or downloaded by this audit; no native candidate/build/replay duplicated. Test inputs are authored fixtures only.",
+    "Authored native fixture outcomes reviewed as owner aggregates; only ten Python tests were independently executed. Full real-data results/report/publication remain pending.",
+    "Hash checking existing207 selected files/source Git trees is not full compiler/OS/ABI/runtime attestation. NumPy/Python scorer environment needs actual versions recorded.",
+    "Chronology relies on saved owner exchanges and observed local file states, not an independent transfer monitor or all-machine/cache audit.",
+    "Public known calibrated camera/IMU, center-exposure semantics and offline host replay do not qualify Go/iPhone/Android/Surface timing, native K/extrinsics, physical up, phone yaw as walking direction, carry or real building position.",
+    "Public source benchmark may legitimately abstain or lose support; retain every original failed/partial/unknown result without tuning frozen gates.",
+    "Reference nearest-past association<=20ms introduces temporal uncertainty and must not be presented as exact simultaneous truth."
+  ],
+  "chronology_note": "Owner supplied final runtime freeze before any reported acquisition; auditor independently verified all207 hashes and sent source/test pass before artifact assembly. A .tar.partial exists at artifact persistence, so acquisition has begun by then. Auditor never opened it or public sensor/GT rows; this artifact does not claim no bytes existed at persistence."
+}

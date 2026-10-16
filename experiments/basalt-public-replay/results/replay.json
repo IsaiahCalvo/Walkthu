@@ -1,0 +1,579 @@
+{
+  "run_id": "96bd99335e3b46dc94559b45d5b45b9b",
+  "status": "complete",
+  "execution_integrity_ok": true,
+  "protocol_sha256": "34a0df6297cb32485bd2b911e4fdb6c5acafb237f398c3df927e679460202fc2",
+  "runtime_freeze_sha256": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501",
+  "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy_version": "2.2.6",
+  "cases": {
+    "stereo-nominal": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "stereo",
+        "nominal",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/stereo-nominal-poses.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/stereo-nominal-status.json"
+      ],
+      "source_queries": 2821,
+      "selected_queries": 2821,
+      "skipped_by_decimation_or_prefix": 0,
+      "actual_selected_intervals_source_ms": {
+        "count": 2820,
+        "rmse": 50.0017641870161,
+        "median": 50.002,
+        "max": 51.45814,
+        "last": 50.001
+      },
+      "exit_code": 0,
+      "wall_s": 131.57611824000196,
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 2821,
+        "diagnostic_supported": 513,
+        "emitted_states": 2821,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 2821,
+        "ground_truth_read": false,
+        "mode": "stereo",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 2821,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "aggregate": {
+        "selected_source_queries": 2821,
+        "emitted_states": 2821,
+        "finite_states": 2821,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 513,
+        "reported_support_eligible": 513,
+        "unsupported_outputs": 2308,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 513,
+          "rmse": 0.012320145968424527,
+          "median": 0.007120518464349505,
+          "max": 0.04058039184282916,
+          "last": 0.04058039184282916
+        },
+        "supported_rotation_error_degrees": {
+          "count": 513,
+          "rmse": 0.510238944329169,
+          "median": 0.4493183947932086,
+          "max": 1.0896756477603982,
+          "last": 0.5820527679751367
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 512,
+          "rmse": 0.0011341773664236303,
+          "median": 0.0006869813645264481,
+          "max": 0.005154137667909071,
+          "last": 0.00299368815580576
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 513,
+          "rmse": 2.1034281157093546,
+          "median": 2.076802,
+          "max": 2.911433,
+          "last": 2.532977
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 2821,
+          "rmse": 2.929225316878457,
+          "median": 2.558141,
+          "max": 5.011579,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.036,
+        "same_host_emission_to_receipt_ms": {
+          "count": 2821,
+          "rmse": 1.170777207805289,
+          "median": 0.068323,
+          "max": 33.51047,
+          "last": 0.144833
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "output_sha256": "1a1350fc0fc60b5e30910001ceceb89e55df68610cac6ab4ef8581787626f152",
+      "malformed_output_rows": 0
+    },
+    "mono-nominal": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "mono",
+        "nominal",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-nominal-poses.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-nominal-status.json"
+      ],
+      "source_queries": 2821,
+      "selected_queries": 2821,
+      "skipped_by_decimation_or_prefix": 0,
+      "actual_selected_intervals_source_ms": {
+        "count": 2820,
+        "rmse": 50.0017641870161,
+        "median": 50.002,
+        "max": 51.45814,
+        "last": 50.001
+      },
+      "exit_code": 0,
+      "wall_s": 67.02395203600463,
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 2821,
+        "diagnostic_supported": 513,
+        "emitted_states": 2821,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 2821,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 2821,
+        "skipped_by_fixed_decimation_or_control_prefix": 0,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "aggregate": {
+        "selected_source_queries": 2821,
+        "emitted_states": 2821,
+        "finite_states": 2821,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 513,
+        "reported_support_eligible": 513,
+        "unsupported_outputs": 2308,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 513,
+          "rmse": 0.015022019159090301,
+          "median": 0.008275432421888418,
+          "max": 0.06402460615872826,
+          "last": 0.04000886372287866
+        },
+        "supported_rotation_error_degrees": {
+          "count": 513,
+          "rmse": 0.5421435372182445,
+          "median": 0.4927211461086843,
+          "max": 1.0740978143638855,
+          "last": 0.8194772458381357
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 512,
+          "rmse": 0.003572406949262099,
+          "median": 0.0009994137404442886,
+          "max": 0.07024031749221292,
+          "last": 0.003743922370839755
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 513,
+          "rmse": 2.1034281157093546,
+          "median": 2.076802,
+          "max": 2.911433,
+          "last": 2.532977
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 2821,
+          "rmse": 2.929225316878457,
+          "median": 2.558141,
+          "max": 5.011579,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.036,
+        "same_host_emission_to_receipt_ms": {
+          "count": 2821,
+          "rmse": 2.760238895595117,
+          "median": 0.053299,
+          "max": 97.233465,
+          "last": 0.044185
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "output_sha256": "aaa8f6158e592e15ea451d9a126dd05d1f46e8122b29ff77f551620e4e08b40a",
+      "malformed_output_rows": 0
+    },
+    "lowres-nominal": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "lowres",
+        "nominal",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/lowres-nominal-poses.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/lowres-nominal-status.json"
+      ],
+      "source_queries": 2821,
+      "selected_queries": 941,
+      "skipped_by_decimation_or_prefix": 1880,
+      "actual_selected_intervals_source_ms": {
+        "count": 940,
+        "rmse": 150.00492771615265,
+        "median": 150.005,
+        "max": 151.46214,
+        "last": 150.005
+      },
+      "exit_code": 0,
+      "wall_s": 21.915417463998892,
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 941,
+        "diagnostic_supported": 0,
+        "emitted_states": 941,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 941,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 941,
+        "skipped_by_fixed_decimation_or_control_prefix": 1880,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "aggregate": {
+        "selected_source_queries": 941,
+        "emitted_states": 941,
+        "finite_states": 941,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 941,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 941,
+          "rmse": 2.9471470492000984,
+          "median": 2.575176,
+          "max": 5.010913,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.036,
+        "same_host_emission_to_receipt_ms": {
+          "count": 941,
+          "rmse": 3.0587819844819832,
+          "median": 0.051155,
+          "max": 26.528781,
+          "last": 0.039854
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "output_sha256": "bdc348a938598e1951bdbf148f37996210a317d2ddff9cc7c78b88185b41afb7",
+      "malformed_output_rows": 0
+    },
+    "mono-empty": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "mono",
+        "empty",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-empty-poses.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-empty-status.json"
+      ],
+      "source_queries": 2821,
+      "selected_queries": 121,
+      "skipped_by_decimation_or_prefix": 2700,
+      "actual_selected_intervals_source_ms": {
+        "count": 120,
+        "rmse": 50.002653690696405,
+        "median": 50.002,
+        "max": 50.101,
+        "last": 50.001
+      },
+      "exit_code": 0,
+      "wall_s": 2.9688063360081287,
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "empty",
+        "decoded_queries": 121,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "empty_pixel_queries": 121,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 121,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 120,
+        "selected_queries": 121,
+        "skipped_by_fixed_decimation_or_control_prefix": 2700,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "aggregate": {
+        "selected_source_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 121,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": false,
+        "first_origin_reference_lag_ms": null,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.971190278821424,
+          "median": 2.677843,
+          "max": 5.011,
+          "last": 1.340755
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.027,
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 2.189975262122998,
+          "median": 0.067418,
+          "max": 21.628743,
+          "last": 0.095267
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "output_sha256": "5faccce41e194448ef8a310d6c48d090bec706cfdfdc259baedf75db0e75a184",
+      "malformed_output_rows": 0
+    },
+    "mono-frozen": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "mono",
+        "frozen",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-frozen-poses.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-frozen-status.json"
+      ],
+      "source_queries": 2821,
+      "selected_queries": 121,
+      "skipped_by_decimation_or_prefix": 2700,
+      "actual_selected_intervals_source_ms": {
+        "count": 120,
+        "rmse": 50.002653690696405,
+        "median": 50.002,
+        "max": 50.101,
+        "last": 50.001
+      },
+      "exit_code": 0,
+      "wall_s": 4.450746859001811,
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "frozen",
+        "decoded_queries": 121,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 121,
+        "ground_truth_read": false,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 120,
+        "selected_queries": 121,
+        "skipped_by_fixed_decimation_or_control_prefix": 2700,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "aggregate": {
+        "selected_source_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 121,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.971190278821424,
+          "median": 2.677843,
+          "max": 5.011,
+          "last": 1.340755
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.027,
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 4.416630178876513,
+          "median": 0.078979,
+          "max": 38.166897,
+          "last": 0.254301
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "output_sha256": "327bcd9ca757afe9ff3b3bb6893d6e1dfabe20509d8de2055e3f27a64463828b",
+      "malformed_output_rows": 0
+    }
+  },
+  "candidate_budget_s": 600,
+  "ground_truth_loaded_after_all_candidates": true,
+  "ground_truth_sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+  "ground_truth_relative_path": "mav0/mocap0/data.csv",
+  "reference_pose_count": 16541,
+  "total_candidate_wall_s_including_native_tests": 232.1331386650226,
+  "files_unchanged": true
+}

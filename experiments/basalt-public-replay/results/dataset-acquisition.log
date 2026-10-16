@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/acquire_room1.py", line 75, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/acquire_room1.py", line 65, in main
+    else:raise ValueError('Links/devices/special members rejected')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Links/devices/special members rejected

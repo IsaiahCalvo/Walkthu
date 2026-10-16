@@ -1,0 +1,15 @@
+test_bad_clock_revision_order_and_missing_rows_remain_visible (test_evaluate.PublicScorerTests.test_bad_clock_revision_order_and_missing_rows_remain_visible) ... ok
+test_duplicate_references_rejected (test_evaluate.PublicScorerTests.test_duplicate_references_rejected) ... ok
+test_first_origin_clock_revision_target_and_frame_must_be_safe (test_evaluate.PublicScorerTests.test_first_origin_clock_revision_target_and_frame_must_be_safe) ... ok
+test_frame_loss_latches_unknown_in_independent_scorer (test_evaluate.PublicScorerTests.test_frame_loss_latches_unknown_in_independent_scorer) ... ok
+test_future_only_origin_does_not_borrow_later_anchor (test_evaluate.PublicScorerTests.test_future_only_origin_does_not_borrow_later_anchor) ... ok
+test_nonfinite_first_origin_unknown_and_controls_never_score (test_evaluate.PublicScorerTests.test_nonfinite_first_origin_unknown_and_controls_never_score) ... ok
+test_reference20ms_inclusive_and_no_later_alignment (test_evaluate.PublicScorerTests.test_reference20ms_inclusive_and_no_later_alignment) ... ok
+test_causal_decimation_retains_source_times_and_prefix (test_replay.RuntimeHarnessTests.test_causal_decimation_retains_source_times_and_prefix) ... ok
+test_new_attempt_overwrites_stale_success_with_pending (test_replay.RuntimeHarnessTests.test_new_attempt_overwrites_stale_success_with_pending) ... ok
+test_partial_output_keeps_complete_rows_and_malformed_count (test_replay.RuntimeHarnessTests.test_partial_output_keeps_complete_rows_and_malformed_count) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.027s
+
+OK
