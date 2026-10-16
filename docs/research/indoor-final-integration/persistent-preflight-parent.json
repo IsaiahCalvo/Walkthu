@@ -1,0 +1,58 @@
+{
+  "scope": "parent source/publication verification and authored preflight checks; no duplicated sensor/pose replay",
+  "manifest_entries": {
+    "continuity": 14,
+    "capture_contract": 15,
+    "incremental_native": 37,
+    "profiles": 29,
+    "profile_closure": 3
+  },
+  "total_entries_verified": 98,
+  "checks": [
+    {
+      "lane": "continuity",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-continuity -p 'test_*.py'",
+      "tests_passed": 24,
+      "exit_code": 0
+    },
+    {
+      "lane": "capture contract",
+      "command": "node --test experiments/go-vio-capture-contract/contract.test.cjs",
+      "tests_passed": 21,
+      "exit_code": 0,
+      "warning": "Node reparsed existing TS browser module as ESM; no package config changed"
+    },
+    {
+      "lane": "native incremental source",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-vio-incremental -p 'test_*.py'",
+      "tests_passed": 11,
+      "exit_code": 0
+    },
+    {
+      "lane": "reactor caller and transport",
+      "command": "node --test experiments/basalt-vio-reactor/client-contract.test.mjs experiments/basalt-vio-reactor/inputs.test.cjs experiments/basalt-vio-reactor/sequence.test.cjs",
+      "tests_passed": 14,
+      "exit_code": 0,
+      "numerical_backend": "not exercised; explicit ABI/transport fixtures"
+    },
+    {
+      "lane": "reactor host",
+      "command": "WALKTHU_REACTOR_HOST_TEST_OUTPUT=/tmp/walkthu-reactor-host-parent-20261016-0730 timeout 60s node --test experiments/basalt-vio-reactor/host.test.cjs",
+      "tests_passed": 9,
+      "exit_code": 0,
+      "numerical_backend": "not exercised; real WASI shim and caller with explicitly mocked ABI exports"
+    },
+    {
+      "lane": "reactor process ownership and clock parsing",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-vio-reactor -p 'test_*.py'",
+      "tests_passed": 5,
+      "exit_code": 0,
+      "process_evidence": "specific observed detached TERM-ignoring descendant and timeout schedules, not exhaustive orphan proof"
+    }
+  ],
+  "actual_native_execution_sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+  "native_qualified_positions": 0,
+  "reactor_C_ABI_compiled": false,
+  "application_source_changed": false,
+  "stable_lab_QR_inbox_changed": false
+}

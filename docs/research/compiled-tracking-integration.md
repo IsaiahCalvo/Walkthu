@@ -182,3 +182,48 @@ capture/clock admission, and an isolated OpenVINS initialization experiment.
 Current observations must retain actual consumed watermarks and frame lifecycle;
 capture/calibration/carry unknowns cannot become a qualified pose. Batch/browser
 parity or public calibrated replay alone does not complete live phone tracking.
+
+
+## Persistent kernel and source-clock implementation
+
+The incremental target-at-a-time kernel now executes the existing authored
+cases on native and WASM. Native: 15 API controls, seven subprocess controls,
+five cases/545 states, zero missing targets and unchanged causal prefixes.
+WASM: eight subprocess controls (including 14 API cases inside the normal
+control), five cases/545 states, exact batch-WASM parity and exact 61-query
+prefixes. Native/WASM maximum translation difference is 3.684e-12 authored m.
+These are ideal calibrated fixtures, not phone accuracy. Native eligibility is
+zero. The first compiler timeout and separately bounded stage 2 are retained.
+Source and complete evidence: [incremental report](basalt-vio-incremental-results.md).
+
+The [persistent ABI source](../../experiments/basalt-vio-reactor/README.md)
+initializes a real engine once and uses explicit IMU ingress, one pending
+camera, yield-on-missing-lookahead, immutable emissions and explicit EOF/reset.
+All source and host nanoseconds cross JavaScript as canonical decimal strings;
+ingestion and consumption remain separate. Camera retry identity excludes the
+transport request counter. Missing clocks, revised emissions and unsupported
+eligibility are rejected. Actual numerical C ABI execution is pending its
+thin-wrapper build; the nine real-WASI/mock-ABI host checks and fourteen caller/
+transport checks are deliberately labelled as boundary evidence.
+
+The [device-profile experiment](jsfeat-device-profiles.md) completes 3,845
+queries, but higher resolution does not deliver sustained tracking: 156/1,201
+supported queries at both 320×240 and 512×384, followed by loss after 7.750 s;
+160×120 supports ten queries. Empty/frozen controls qualify zero. The 389-check
+independent final publication audit is additive and preserves the original
+pending snapshot. No repeated run or threshold tuning is claimed. One causal
+feature-replenishment candidate is the next separately frozen implementation.
+
+The [capture contract](go-vio-capture-contract.md) records clock/processing
+unknowns explicitly. Exact mechanical rounding is not acquisition precision;
+receipt-domain intervals do not map CoreMotion or camera exposure timestamps.
+The [continuity audit](basalt-continuity-results.md) retains all 11 prior output
+sets and separates descriptive raw-tail accuracy from provider support. Counts
+alone cannot recover a lost frame, and future observer health is not fabricated.
+
+Parent verifies 98 source/publication entries and reruns 84 authored controls.
+The [parent receipt](indoor-final-integration/persistent-preflight-parent.json)
+records exact commands and evidence limits; no duplicate raw replay, application
+source change, lab/QR/inbox update, paid build or owner phone walk occurred.
+The Goal continues through actual persistent browser execution and capability-
+gated application integration; a report alone is not completion.

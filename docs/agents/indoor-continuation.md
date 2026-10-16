@@ -13,6 +13,45 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
+## Active Goal implementation checkpoint — 2026-10-16
+
+Actual viewer page linking and device-local persistence remain implemented and
+browser tested. The usable cross-device tracking Goal is still active; no new
+phone walk, paid tool or hourly reminder is a dependency.
+
+- The real incremental Basalt kernel now passes native and WASM controls and all
+  five fixed authored cases: 545 states per runtime, zero missing targets, zero
+  eligible empty-vision outputs, native qualification zero. WASM matches prior
+  batch WASM exactly and both 61-query causal prefixes are unchanged. Its first
+  180-second compiler timeout is retained; a separate declared stage 2 succeeds.
+- `experiments/basalt-vio-reactor` implements the actual C ABI, exact-clock
+  JavaScript caller, persistent readonly WASI host and one-event/ACK/pump browser
+  runner. Its thin wrapper is currently compiling against the proved kernel;
+  host/transport controls are not numerical backend or physical-phone proof.
+- Real JSfeat device profiles complete 3,845 queries. At 320×240 and 512×384,
+  only 156/1,201 queries support tracking (7.750 seconds of roughly 60 seconds);
+  160×120 supports 10/1,201. Empty/frozen controls remain zero. Source, fixed
+  inputs, failures and final 389-check independent audit are committed. Next
+  disjoint experiment tests one frozen causal replenishment policy, preserving
+  original flow, current feature identities, confidence gates and loss latch.
+- `experiments/go-vio-capture-contract` preserves actual raw binary64 IMU clocks,
+  exact mechanical nanoseconds and processing provenance. Its receipt interval
+  cannot establish camera acquisition, CoreMotion mapping, camera intrinsics or
+  extrinsics. Twenty-one conformance tests and an independent 1,005-case exact
+  rational oracle pass; native metric eligibility remains false.
+- Continuity diagnostics distinguish raw estimator accuracy from a conservative
+  support latch. Full-resolution lost-tail errors can stay small, but the real
+  JSfeat tail can reach metres. High feature counts cannot authorize recovery.
+  The actual graph/optimizer observer remains separately source-cleared and
+  queued for compilation, rather than represented as proved health telemetry.
+
+Parent source checks verify 98 publication entries and 84 authored controls;
+see `docs/research/indoor-final-integration/persistent-preflight-parent.json`.
+These checks do not repeat a physical walk or a raw numerical replay. The
+application source and stable phone lab/QR/inbox are unchanged by this checkpoint.
+Current compiler priority: persistent reactor, then the remaining source-cleared
+OpenVINS setup retry and graph observer. Do not start a competing compiler.
+
 ## Durable state and boundaries
 
 - Repository: `IsaiahCalvo/Walkthu`, branch `feature/indoor-foundation`.
