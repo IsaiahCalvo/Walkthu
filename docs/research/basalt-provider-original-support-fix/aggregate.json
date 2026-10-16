@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "55ccbe05482dfae325c23317adfe2841350139ce",
+  "sourceSha256": "bdb5f4d2ead1c04cdceb4dc1d5e5bdeabdb49a28d411f7e66bb39d8fdd453f54",
+  "testSha256": "6f554878c52088b64759f316d713ec303d736da752b8e613e680dd56582e075a",
+  "receiptSha256": "2a8a0c254962a6a44b8466e81ce253bbf9adeb33a1fa461394f184186e4f3b23",
+  "testReportSha256": "59bddbc596d2ed398670c62d0f8e9ffe2e20b7efd48bfd419889c909b5b2bd25",
+  "passedTests": 50,
+  "failedTests": 0,
+  "testFiles": 1,
+  "sourcePins": 63,
+  "toolPins": 4,
+  "steps": [
+    {
+      "stage": "new-observer-provider-tests",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 10.586540860997047
+    },
+    {
+      "stage": "shared-types",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 9.451421553007094
+    },
+    {
+      "stage": "public-and-new-leaf-es2017",
+      "state": "passed",
+      "exit_code": 0,
+      "elapsed_s": 27.899111612990964
+    }
+  ],
+  "passed": true,
+  "sourceUnchanged": true,
+  "toolsUnchanged": true,
+  "executionElapsedS": 47.97777857101755,
+  "cleanupElapsedS": 0.3204764630063437,
+  "wholeElapsedS": 48.81764185099746,
+  "capS": 120,
+  "originalOwnedMembers": [],
+  "remainingOwnedMembers": [],
+  "concurrency": "Root full integration check and native Gradle may run concurrently by explicit authorization; no isolated performance inference",
+  "limits": "authored current-support/lineage controls + static types only; no backend/native/device runtime or physical-accuracy evidence"
+}
