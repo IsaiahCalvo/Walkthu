@@ -1,0 +1,21 @@
+{
+  "schema": "generic-native-final-check-command-v1",
+  "plan_sha256": "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130",
+  "functional_source_commit": "53d20efe",
+  "resource_admission_sha256": "2febac654d89bfa80f3ea632694b70d71ea3f223e8d575406695beee5c934ed0",
+  "output": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a",
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/check_run.py",
+    "--plan",
+    "/tmp/walkthu-basalt-generic-native-worker-external/check-plan-source-negative-2193f1db.json",
+    "--sha256",
+    "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130",
+    "--output",
+    "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a"
+  ]
+}

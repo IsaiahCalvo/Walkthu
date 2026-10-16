@@ -1,0 +1,90 @@
+✔ wrong model bytes/current epoch/authority rejected before artifact read (30.963768ms)
+✔ wrong model bytes/current epoch/authority rejected before artifact read (10.186904ms)
+✔ wrong model bytes/current epoch/authority rejected before artifact read (6.539452ms)
+✔ wrong model bytes/current epoch/authority rejected before artifact read (7.830671ms)
+✔ wrong model bytes/current epoch/authority rejected before artifact read (2.03847ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ actual authored current-model UTF8 hashes and independent source scope are bound before first frame (264.686332ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ caller mutation during artifact await cannot replace model bytes (312.836569ms)
+✔ late artifact completion after cancellation never creates a new owner (43.837996ms)
+✔ asset byte mismatch cannot be admitted by a digest-shaped profile (60.010048ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ actual context override hard-retires owner rather than continuing the old stream (150.636939ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ actual raw IMU rollback poisons the owned generic backend (194.028778ms)
+✔ source profile remains explicit unmeasured prior with no automatic physical authority (7.72804ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ static pinned host initializes without JavaScript eval capability (162.122228ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ full native Camera2 restart context above256 bytes is hashed exactly rather than truncated (114.716141ms)
+✔ lossy surrogate restart labels are rejected before artifact acquisition (7.365323ms)
+✔ cancellation during the owned restart hash cannot open a later loader generation (6.825354ms)
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+✔ actual failed visual source retires through a thrown invalid response with poisoned non-ABI cleanup (89.143513ms)
+✔ generic321a rolling wire is copied without modifying unknown authority fields (5.72753ms)
+✔ foreign artifact/policy/authority/watermark cannot cross the native wire: artifactSha256 (2.265269ms)
+✔ foreign artifact/policy/authority/watermark cannot cross the native wire: lineagePolicy (0.530284ms)
+✔ foreign artifact/policy/authority/watermark cannot cross the native wire: walkingHeading (0.478386ms)
+✔ foreign artifact/policy/authority/watermark cannot cross the native wire: consumedImuNs (0.772231ms)
+✔ foreign artifact/policy/authority/watermark cannot cross the native wire: frameEpoch (0.920096ms)
+✔ conditional candidate cannot borrow a different in-range consumed watermark (2.642359ms)
+✔ actual input completion binds published candidate to the backend watermark (8.710745ms)
+✔ factory must explicitly bind native authority,generic321a artifacts and rolling policy (22.735745ms)
+✔ unknown model cannot initialize a Worker or substitute source calibration (5.638076ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (4.136018ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (6.079013ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (6.407392ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (3.495745ms)
+✔ actual startup source remains explicitly unadmitted without hidden raw buffering (65.560365ms)
+✔ completed frame retains exact above-binary64 ns and independent consumed dependency evidence (51.947713ms)
+✔ full512 count is not truncated or presented as a known zero in legacy UI (54.884626ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (23.402719ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (5.766783ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (7.616844ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (2.852105ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (2.555477ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (4.721311ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (4.531285ms)
+✔ camera rollback/replay/gap retires a current source without auto-restart (5.351516ms)
+✔ camera rollback/replay/gap retires a current source without auto-restart (4.826618ms)
+✔ receipt rollback retires even when source timestamp advances (4.008842ms)
+✔ changed declared profile/world retires rather than borrowing calibration or old fixes (5.109368ms)
+✔ IMU source20ms gap stays strict (1.391937ms)
+✔ actual consumed watermark mismatch retires instead of claiming backend consumption (7.127997ms)
+✔ reset immediately withdraws candidate but awaits actual in-flight work AND dispose (10.51423ms)
+✔ false dispose ACK remains failed/unknown instead of releasing a runtime (1.887629ms)
+✔ late initialization cannot revive a cancelled source and is actually disposed (2.188262ms)
+✔ one outstanding frame cannot be bypassed by a second frame (5.891769ms)
+✔ zero or arbitrarily large IMU batches fail rather than queue unbounded work (2.525667ms)
+✔ bounded source adapter takes owned copies without freezing caller samples (2.979768ms)
+✔ first-later wait is rejected at100ms even before its real timer fires (12.610543ms)
+✔ fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall (47.75179ms)
+✔ native receipt rollback is rejected independently of increasing sample acquisition ns (5.439452ms)
+✔ explicit512 native processing returns the full actual count through the declared contract (22.07838ms)
+✔ a gap while real factory initialization is pending is unadmitted startup rather than backend history (2.541986ms)
+✔ startup rollback is still fatal before backend admission (13.054029ms)
+✔ startup owner or clock epoch changes cannot borrow the pending factory (10.944616ms)
+✔ after the first actual backend call a251ms camera gap still retires without a second call (16.052732ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2898.862772

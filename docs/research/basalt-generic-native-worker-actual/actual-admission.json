@@ -1,0 +1,38 @@
+{
+  "schema": "generic-native-check-fresh-resource-admission-v2",
+  "utc": "2026-10-16T22:44:39Z",
+  "cgroup": {
+    "anon": 670851072,
+    "shmem": 8520077312,
+    "kernel": 1866100736
+  },
+  "conservative_bytes": 11057029120,
+  "root_type_full_future_reservation_bytes": 3221225472,
+  "own_estimate_bytes": 1644167168,
+  "metadata_reserve_bytes": 134217728,
+  "forecast_bytes": 16056639488,
+  "limit_bytes": 16106127360,
+  "headroom_bytes": 49487872,
+  "observed_processes_over64MiB": [
+    {
+      "pid": 352858,
+      "name": "node",
+      "rss_bytes": 646909952,
+      "affinity": [
+        1
+      ]
+    }
+  ],
+  "root_only_coordinated_Node_allowed": true,
+  "disk_free_bytes": 946049024,
+  "OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "parent_explicit_latest_v3_full_root_reservation_received": true,
+  "preceding_JS_and_Activity_terminal": true,
+  "plan_sha256": "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130",
+  "previous_held_admission": "admission-491d7bfe.json",
+  "admitted": true
+}

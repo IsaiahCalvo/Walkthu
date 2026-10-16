@@ -1,0 +1,35 @@
+{
+  "schema": "generic-native-check-fresh-resource-admission-v1",
+  "utc": "2026-10-16T22:44:05Z",
+  "cgroup": {
+    "anon": 252334080,
+    "shmem": 8520056832,
+    "kernel": 1852911616
+  },
+  "conservative_bytes": 10625302528,
+  "memory_current_bytes": 12696403968,
+  "root_type_future_reservation_bytes": 3221225472,
+  "root_reservation_retained_even_without_live_Node": true,
+  "own_estimate_bytes": 1644167168,
+  "own_estimate_basis": "512MiB-old-space+512MiB-backend-WASM-max+256MiB-frontend-WASM-estimate+256MiB-native+32MiB-supervisor; not RSS quota",
+  "forecast_bytes": 15490695168,
+  "limit_bytes": 16106127360,
+  "headroom_bytes": 615432192,
+  "observed_processes_over64MiB_RSS": [
+    {
+      "pid": 352834,
+      "name": "node",
+      "rss_bytes": 218050560
+    }
+  ],
+  "disk_free_bytes": 946069504,
+  "disk_reserve_bytes": 536870912,
+  "OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "both_preceding_release_messages_received": true,
+  "plan_sha256": "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130",
+  "admitted": false
+}

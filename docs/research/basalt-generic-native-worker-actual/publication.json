@@ -1,0 +1,87 @@
+{
+  "schema": "generic-native-current-model-publication-v1",
+  "status": "actual-controls-and-authored-real-WASM-smoke-completed",
+  "files": [
+    {
+      "path": "plan.json",
+      "bytes": 55801,
+      "sha256": "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-plan-source-negative-2193f1db.json"
+    },
+    {
+      "path": "initial-held-admission.json",
+      "bytes": 1081,
+      "sha256": "d2f762f45ad3edfbc17ba1378f2e43d969ea0a496e2a9aca1e93497ea0225719",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/admission-491d7bfe.json"
+    },
+    {
+      "path": "actual-admission.json",
+      "bytes": 1044,
+      "sha256": "2febac654d89bfa80f3ea632694b70d71ea3f223e8d575406695beee5c934ed0",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/admission-v2-491d7bfe.json"
+    },
+    {
+      "path": "command.json",
+      "bytes": 972,
+      "sha256": "30384bd9e5e9b0d4048b66fce5b394b04d04d64d53c2d46a2bae4a0a25d05ce5",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/command-v2-491d7bfe.json"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 47569,
+      "sha256": "e9ff682cebe60b8bedf14e460e9eaa602e9acb81d05a623cacba34f7f4522e8f",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/receipt.json"
+    },
+    {
+      "path": "source-controls.txt",
+      "bytes": 101,
+      "sha256": "372ee57a30b8a8b17bb056a0814266786a922da7dcf4139f4f9a2457745d6424",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/source-controls.txt"
+    },
+    {
+      "path": "native-controls.txt",
+      "bytes": 6401,
+      "sha256": "649fb3aee5a9d4f475d3a2c84aa3db2766e6b77f5a4a4c8261f302373e2ca87c",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/native-controls.txt"
+    },
+    {
+      "path": "actual-smoke.txt",
+      "bytes": 1544,
+      "sha256": "3c25ed1ce38825f4a5a8b67573181c28ffe18a387a951edf697721f830f3b458",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/actual-smoke.txt"
+    },
+    {
+      "path": "authored-smoke-summary.json",
+      "bytes": 1702,
+      "sha256": "872e602ad86614b7ab32350123c0e658ed95d63730a75af2349bfe002cca9026",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/authored-smoke/summary.json"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 4739,
+      "sha256": "80a9a6bd66b24e08e27aba5292feaf6fea2c465201d8dca4220b52380a95f79d",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/resource-samples.jsonl"
+    },
+    {
+      "path": "external-inventory.json",
+      "bytes": 1656,
+      "sha256": "858369185f352df2a79d6c2f7d07e8b45f2b64319ae9c0d08ed562bbe80e88b8",
+      "external_source": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/sealed-inventory.json"
+    }
+  ],
+  "functional_source_commit": "53d20efe",
+  "source_pins": 123,
+  "source_unchanged": true,
+  "source_controls": 3,
+  "node_controls": 61,
+  "actual_authored_frames": 4,
+  "acquired_samples": 0,
+  "candidates": 0,
+  "elapsed_s": 10.391856870992342,
+  "post_publication_checkpoint_s": 10.392800036992412,
+  "resource_maximum_observed_gap_s": 1.005499981023604,
+  "existing_apps_or_assets_modified": false,
+  "physical_accuracy": null,
+  "native_qualified": false,
+  "generated_bundle_copied_to_Git": false
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "generic-native-current-model-sealed-inventory-v1",
+  "status": "actual-completed",
+  "functional_source_commit": "53d20efe",
+  "plan": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/check-plan-source-negative-2193f1db.json",
+    "bytes": 55801,
+    "sha256": "97c9fc57493ab814bf2e22b0e0fd71b395bdb337ef79f1359a701d0b02675130"
+  },
+  "receipt": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/receipt.json",
+    "bytes": 47569,
+    "sha256": "e9ff682cebe60b8bedf14e460e9eaa602e9acb81d05a623cacba34f7f4522e8f"
+  },
+  "initial_source_checkpoint": "b9458d79",
+  "restart_key_correction": "82bf467a",
+  "source_invalid_control_and_documentation": "53d20efe",
+  "source_controls": 3,
+  "node_controls": {
+    "tests": 61,
+    "pass": 61,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "actual_smoke": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/authored-smoke/summary.json",
+    "bytes": 1702,
+    "sha256": "872e602ad86614b7ab32350123c0e658ed95d63730a75af2349bfe002cca9026"
+  },
+  "generated_authored_bundle_external_only": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/check-491d7bfe-59f4-46bd-8df6-a4ba6ac1391a/authored-smoke/authored-profile.mjs",
+    "bytes": 84562,
+    "sha256": "4a2782818c818fe801063def205d543a52a6cabdafa0ecc0391c79425cb70ed9"
+  },
+  "expected_authored_smoke_frames": 4,
+  "acquired_samples": 0,
+  "candidates": 0,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "existing_apps_or_assets_modified": false,
+  "remaining_owned": []
+}
