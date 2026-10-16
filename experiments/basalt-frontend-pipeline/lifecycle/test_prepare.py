@@ -13,6 +13,11 @@ class Source(unittest.TestCase):
   self.assertIn('if (everConditional) return lose(reason);',out)
   self.assertIn('flag(d, "support_lost", false)',out)
  def test_host_exact_binary_derivation(self):self.assertEqual(prepare.binary_host(prepare.HOST.read_text()),(prepare.HERE/'host-binary.js').read_text())
+ def test_import_actual_controller_from_subfolder(self):
+  import importlib.util,sys
+  sys.path.insert(0,str(prepare.HERE.parent))
+  spec=importlib.util.spec_from_file_location("authored_import_probe",prepare.HERE.parent/"run.py");value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value)
+  self.assertEqual(value.COUNTS["nominal"],201)
  def test_reject_wrong_boundaries(self):
   for fn in [prepare.reactor,prepare.binary_host]:
    with self.assertRaises((ValueError,IndexError)):fn('')

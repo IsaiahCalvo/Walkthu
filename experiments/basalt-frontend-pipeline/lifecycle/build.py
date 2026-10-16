@@ -6,6 +6,7 @@ BASE=HERE.parent
 
 def main():
  started=time.monotonic();sys.dont_write_bytecode=True
+ sys.path.insert(0,str(BASE))
  cli=argparse.ArgumentParser();cli.add_argument('--plan-sha256',required=True);args=cli.parse_args()
  folder=Path('/tmp/walkthu-basalt-frontend-pipeline-external')/('lifecycle-build-'+str(uuid.uuid4()));folder.mkdir(parents=True)
  r={'status':'pending','id':folder.name,'output':str(folder),'whole_cap_s':420,'execution_cap_s':390,'commands':[],'plan_sha256':args.plan_sha256,'native_qualified_positions':0}

@@ -457,8 +457,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/build.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/build.py",
-      "bytes": 6475,
-      "sha256": "0c0a9d0ff074aa5a932602c353e1a7f30b0d7adfacef28e1ffe58e6202a6a435",
+      "bytes": 6505,
+      "sha256": "2fbdd098f8736039ef1fd04a4672c6692cb34296a4a4b27a515ac296f1d710d3",
       "role": "new-lifecycle-source"
     },
     {
@@ -478,8 +478,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/controls.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/controls.py",
-      "bytes": 5841,
-      "sha256": "cd53648a298f401172227facfb18678935d1fc49babcf39db3be32f70646353f",
+      "bytes": 5874,
+      "sha256": "f352590e3def61af0b2e5840884b1e39209010f08ba4a5a528aa72f842568769",
       "role": "new-lifecycle-source"
     },
     {
@@ -506,8 +506,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/protocol.md",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/protocol.md",
-      "bytes": 3385,
-      "sha256": "1140a8fb54a0fa0fa5517c418fcb3ef52e6746880a8d2d473f77c0b02c094a80",
+      "bytes": 3777,
+      "sha256": "401f1e495753abfe1e5f7050c2dd8d31a5f5d4b07fbd9c9f0b0f25095681bd19",
       "role": "new-lifecycle-source"
     },
     {
@@ -548,8 +548,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/test_prepare.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/test_prepare.py",
-      "bytes": 1231,
-      "sha256": "378bc6ba10013eb5416a0ad56ddd8d19aca006d11babccdaff0463a692c75a44",
+      "bytes": 1585,
+      "sha256": "4a189645b6e127f6042a94b5086bc6c4082b75bdce6d4f56e5cead309911e960",
       "role": "new-lifecycle-source"
     }
   ],

@@ -19,10 +19,11 @@ BASE=HERE.parent
 def main():
     started=time.monotonic()
     sys.dont_write_bytecode=True
+    sys.path.insert(0,str(BASE))
     cli=argparse.ArgumentParser();cli.add_argument('--plan-sha256',required=True);args=cli.parse_args()
     folder=Path('/tmp/walkthu-basalt-frontend-pipeline-external')/('controls-'+str(uuid.uuid4()))
     folder.mkdir(parents=True)
-    receipt={'status':'pending','whole_cap_s':120,'expected_controls':{'Python':4,'Node':8},'public_input':False,'backend_or_browser_execution':False,'native_qualified_positions':0,'jobs':[],'output':str(folder)}
+    receipt={'status':'pending','whole_cap_s':120,'expected_controls':{'Python':5,'Node':8},'public_input':False,'backend_or_browser_execution':False,'native_qualified_positions':0,'jobs':[],'output':str(folder)}
     save=lambda:(folder/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     save();runner=None;plan=None;child=None;current=None
     def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -43,7 +44,7 @@ def main():
         import ctypes
         libc=ctypes.CDLL(None)
         if libc.prctl(36,1,0,0,0)!=0:raise OSError('subreaper-required')
-        jobs=[('Python4',[plan['runtime']['python']['path'],'-m','unittest','-v','test_prepare']),
+        jobs=[('Python5',[plan['runtime']['python']['path'],'-m','unittest','-v','test_prepare']),
               ('Node8',[plan['runtime']['node']['path'],'--experimental-strip-types','--test',str(HERE/'controls.mjs')]),
               ('NodeSyntax',[plan['runtime']['node']['path'],'--check',str(HERE/'case.mjs')])]
         env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1',**{name:'1'for name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS','NUMEXPR_NUM_THREADS','OPENCV_FOR_THREADS_NUM')}}
