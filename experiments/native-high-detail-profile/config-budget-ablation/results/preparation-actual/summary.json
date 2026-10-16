@@ -1,0 +1,88 @@
+{
+  "schema": "high-detail-config15-preparation-actual/v1",
+  "sourceCommit": "6b1fd5a0",
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+    "bytes": 245495,
+    "sha256": "4aaf41ffb5b191a2a11a9fbeaed4eb36fdb8c316f428aafbf9135a6a2fab044b"
+  },
+  "runtimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "1585903c44fc0809c1d652431a3216281b21571c024e7b9e63b735acde30bd5f"
+  },
+  "controls": {
+    "expected": 14,
+    "passed": 14,
+    "failed": 0,
+    "wholeSeconds": 9.464469272003043,
+    "outerDuration": "not retained separately; controller postwrite observations and tool terminal only"
+  },
+  "materialization": {
+    "wholeSeconds": 3.037369618017692,
+    "outerBashBuiltinRealSeconds": 3.15,
+    "assetManifest": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-eb603e76-d8af-46cd-a13c-b60a650580af/assets/manifest.json",
+      "bytes": 29518,
+      "sha256": "45b29bf38097f10df7b7f3ded986c3a026092651d52531041b7ebfebaf3555a3"
+    },
+    "actualBundlerInputs": 29,
+    "assetBytes": 9146556
+  },
+  "actualStages": [
+    {
+      "stage": "controls",
+      "receipt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-controls-6ec2973d-3620-4ac2-b3f5-d3c4324577f5/receipt.json",
+        "bytes": 6844,
+        "sha256": "46af6d6caccb548ed6cca6bd30e1562a8208fb01a34aa91ee4410a613393b795"
+      },
+      "wholeSeconds": 9.464469272003043,
+      "childWallSeconds": 6.221869859989965,
+      "actualPG": 372232,
+      "currentGroupAbsent": true,
+      "remainingOwned": [],
+      "sourceUnchanged": true,
+      "newOOM": false,
+      "childWait4": {
+        "maxRssLinuxKiB": 127732,
+        "userSeconds": 4.443944,
+        "systemSeconds": 1.470745,
+        "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+      }
+    },
+    {
+      "stage": "materialize",
+      "receipt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-eb603e76-d8af-46cd-a13c-b60a650580af/receipt.json",
+        "bytes": 9649,
+        "sha256": "398decae80115d64d5071461930766430e95603d19e94f5376f5784d8312de83"
+      },
+      "wholeSeconds": 3.037369618017692,
+      "childWallSeconds": 0.5250510850164574,
+      "actualPG": 372365,
+      "currentGroupAbsent": true,
+      "remainingOwned": [],
+      "sourceUnchanged": true,
+      "newOOM": false,
+      "childWait4": {
+        "maxRssLinuxKiB": 59136,
+        "userSeconds": 0.16602899999999998,
+        "systemSeconds": 0.16802599999999998,
+        "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+      }
+    }
+  ],
+  "expected610PublicRuntime": "UNRUN and HELD pending root handoff",
+  "noWasmOrEstimatorExecution": true,
+  "noImageOrImuVectorDecode": true,
+  "noGTRead": true,
+  "baselineConfig7VerdictUnchanged": true,
+  "variantConfigSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "perRpcProgressCap": 32,
+  "rpcMs": 900,
+  "initMs": 5000,
+  "config15RuntimeProgressAndTimingSupport": "UNPROVEN until actual run; no preclaim",
+  "cpu2Released": true,
+  "remainingOwned": []
+}

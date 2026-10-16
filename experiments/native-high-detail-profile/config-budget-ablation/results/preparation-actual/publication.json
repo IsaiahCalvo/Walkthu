@@ -1,0 +1,52 @@
+{
+  "schema": "high-detail-config15-preparation-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/asset-inventory.json",
+      "bytes": 9772,
+      "sha256": "34c49e604baf6eb3ff3fb78d02278a3923145403a88cacc1bdd684f687d23e80"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/controls-receipt.json",
+      "bytes": 6844,
+      "sha256": "46af6d6caccb548ed6cca6bd30e1562a8208fb01a34aa91ee4410a613393b795"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/controls-stdout.txt",
+      "bytes": 3141,
+      "sha256": "eb48615c99531bd009a03813725da0737c65c4c40e8f28a835d1e8e07a742959"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/materialize-outer-stdout.txt",
+      "bytes": 416,
+      "sha256": "f8385f334f5eab9e26e626b3dae42bdb3bcf01bb2103326d99595381634970c5"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/materialize-outer-time.txt",
+      "bytes": 29,
+      "sha256": "d0fa2c640885ea380007489874466adf8fd8815424d69d736547d3eeddcb8c00"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/materialize-receipt.json",
+      "bytes": 9649,
+      "sha256": "398decae80115d64d5071461930766430e95603d19e94f5376f5784d8312de83"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/materialize-stdout.txt",
+      "bytes": 1280,
+      "sha256": "eedb12e60f9fc55e4e3d64b4bd805f0d5ae76dcab0a76aae585189f5286eed14"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/preparation-actual/summary.json",
+      "bytes": 3330,
+      "sha256": "1ea394710774318f978ece19d8ea3424dbe085da4c30abe2680c183016ba9f1b"
+    }
+  ],
+  "runtimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "1585903c44fc0809c1d652431a3216281b21571c024e7b9e63b735acde30bd5f"
+  },
+  "oldBaselinePassNotReused": true,
+  "publicRuntime": "UNRUN"
+}
