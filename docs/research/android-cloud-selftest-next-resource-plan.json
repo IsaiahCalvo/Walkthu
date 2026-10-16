@@ -1,0 +1,110 @@
+{
+  "schema": "walkthu-next-guest-resource-admission/v1",
+  "state": "method-frozen-awaiting-new-inspected-APK-and-root-resource-release",
+  "method_commit": "1b8acf15",
+  "method_sources_sha256": {
+    "run.py": "86d003751ab5dbc551492ce871322bd8a9605ab45829aa13f63f11467b175cea",
+    "selftest.py": "5c5164bd7616e909f0ac1640424c9e57a3b0c7b7b5f68e3c733f84349108d921",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce"
+  },
+  "artifact_binding": {
+    "new_immutable_APK_path": null,
+    "sha256": null,
+    "package_activity": "com.kalvoe.walkthu.indoor/.MainActivity",
+    "requirements": [
+      "rootactualbuildpassed/sourceandassetsunchanged",
+      "rootactualZIPinspectionpassed:ELF64x86_64completeJNIandselftestbuildflags",
+      "botholdsevenassetnamespaceandnewOriginalFlownamespaceindependentlymatchedtotheircurrentmanifests",
+      "exactnewAPKbytes+SHAanddebugsignature/fingerprintrecordedbeforelaunch",
+      "noexisting699cAPKblindcoldbootretry"
+    ]
+  },
+  "declared_new_runtime": {
+    "boot_seconds": 1800,
+    "smoke_seconds": 600,
+    "cleanup_seconds": 15,
+    "stopped_avd_retention_seconds": 120,
+    "outer_child_wait_seconds": 2540,
+    "CPU": 0,
+    "cores": 1,
+    "guest_RAM_MiB": 2560,
+    "GPU": "software",
+    "KVM": false,
+    "network": "owneduser/net/mountnamespace;verifiedloonly;skipAdbAuthonlythere",
+    "flags": [
+      "--original-flow-selftest",
+      "--slow-guest-timeout-multiplier",
+      "20",
+      "--retain-stopped-avd"
+    ]
+  },
+  "disk": {
+    "SDK_and_logs_parent": "/tmp/walkthu-android-cloud-runtime",
+    "retention_destination_template": "/tmp/walkthu-android-cloud-runtime/boot-runs/<fresh-run-id>/stopped-avd",
+    "overlay_retention_bytes": 0,
+    "namespace_AVD_logical_bytes": 8589934592,
+    "namespace_AVD_runtime_allocated_cap_bytes": 1073741824,
+    "additional_retained_allocated_cap_bytes": 1073741824,
+    "maximum_simultaneous_AVD_and_retained_allocated_bytes": 2147483648,
+    "parent_tmp_free_admission_bytes": 1610612736,
+    "retention_min_remaining_filesystem_bytes": 134217728,
+    "previous_actual_stopped_AVD_allocated_bytes": 528031744,
+    "old_allocation_is_not_new_APK_size_guarantee": true,
+    "RAM_snapshot_not_requested": true,
+    "no_new_GB_artifact_created_for_plan": true
+  },
+  "memory": {
+    "basis": "sharedcgroup anon+shmem+kernel estimate, notguestRSS or exclusive nonreclaimable proof; includes some reclaimable kernel memory",
+    "admission_requirement": "Beforelaunch remeasure livebaseline and concurrentjobs; baseline+2560MiBguest+1GiBAVD+128MiBlogs shouldfitwithin15GiBguard. Duringretention emulatorRAM mustalreadybereleased; sourceAVD+retainedfilesmaytemporarily2GiB. AbortactualOOMincrease or15GiBestimateguard; highcurrent/filecachealone isnotOOM.",
+    "engineering_stop_estimate_bytes": 16106127360,
+    "current_snapshot_not_launch_admission": {
+      "memory_current": 14121082880,
+      "memory_limit": "17179869184",
+      "stat": {
+        "anon": 295092224,
+        "shmem": 7734587392,
+        "kernel": 2273603584,
+        "file": 11551191040
+      },
+      "events": "low 0\nhigh 0\nmax 76328\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "tmp_free_bytes": 1731538944,
+      "overlay_free_bytes": 884543488
+    },
+    "no_memory_or_latency_qualification": true
+  },
+  "lifecycle_and_unknowns": [
+    "sourceandinputhashesbeforeafter;freshone-shotrunIDreceipts",
+    "actualroot/absentROproperty/stop/set/readback/restartrequiredforrequesteddebugmultiplier;denialorotherexistingROvalueunknown",
+    "retainonlyafteractualownedcleanup;boundedpartialcopiesretainedbutnotqualified",
+    "oldbootfailures+frameworkrestartandunknownkillreasonpreserved",
+    "nativeacquiredmodelUNKNOWNkeptseparatefromauthoredWorkerandnewOriginalFlowtransport",
+    "nopose/floor/walkingheading/physicalupqualificationfromguestorfixturecounts"
+  ],
+  "next_exact_argv_template": [
+    "taskset",
+    "-c",
+    "0",
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "python",
+    "experiments/android-cloud-runtime/run.py",
+    "--run-id",
+    "<fresh-root-coordinated-ID>",
+    "--boot-seconds",
+    "1800",
+    "--smoke-seconds",
+    "600",
+    "--original-flow-selftest",
+    "--slow-guest-timeout-multiplier",
+    "20",
+    "--retain-stopped-avd",
+    "--apk",
+    "<new-root-inspected-immutable-APK>",
+    "--apk-sha256",
+    "<new-exact-SHA256>",
+    "--activity",
+    "com.kalvoe.walkthu.indoor/.MainActivity"
+  ],
+  "new_guest_executed": false
+}
