@@ -1,0 +1,53 @@
+{
+  "scope": "immutable source/report metadata only; no image/pose/tape/reference rows read",
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/two-fix-engine-replay/results.md",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/two-fix-engine-replay/results.md",
+      "bytes": 2983,
+      "sha256": "ec7426f7ca301e4bfed7a697cf24c9bee277ee2555b36b0ae83bc5696fec8063"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/two-fix-engine-replay/freeze.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/two-fix-engine-replay/freeze.json",
+      "bytes": 3653,
+      "sha256": "72d40006aedbbb9d1c6fd62cbb801f36910bb24d0ade450b81563a922709f928"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-profile.md",
+      "realpath": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-profile.md",
+      "bytes": 4963,
+      "sha256": "5b75867e132dfb02ea647a9dc731135a7b724a6b5d4306bc39d4bf6d10160460"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-original-native-profile/plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-original-native-profile/plan.json",
+      "bytes": 1283828,
+      "sha256": "adb8aefb0030250744dbc0b7a7cc6e97b9eb7373d3995af592f7e7f254d1642a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-raster-480.md",
+      "realpath": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-raster-480.md",
+      "bytes": 4304,
+      "sha256": "d220b067dedf11dfbf842e8a40e8d4564fce195f60f6ae4707b658da0f7fc6d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/continuity-compiled-review/consumer-run/results.md",
+      "realpath": "/workspace/scratch/indoor-runtime/docs/research/continuity-compiled-review/consumer-run/results.md",
+      "bytes": 5421,
+      "sha256": "9ee986413644f3c49d905f6ced455fc1f25ee77c9fa7bedcb8e03e94f1175c8a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/results/continuity-actual-build-replay/replay/plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/results/continuity-actual-build-replay/replay/plan.json",
+      "bytes": 431172,
+      "sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    }
+  ]
+}
