@@ -1,0 +1,13 @@
+
+> @walkthrough/web@0.1.0 test
+> vitest run --run src/components/viewer/page-links/use-viewer-page-links.test.tsx --maxWorkers=1
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  04:09:47
+   Duration  5.19s (transform 288ms, setup 84ms, import 612ms, tests 936ms, environment 3.21s)
+

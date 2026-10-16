@@ -1,0 +1,37 @@
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  18 passed (18)
+      Tests  178 passed (178)
+   Start at  04:06:16
+   Duration  5.74s (transform 1.31s, setup 0ms, import 2.29s, tests 1.71s, environment 5ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ src/lib/annotation-mutation-postgres.test.ts (23 tests | 4 failed) 96317ms
+     × keeps the public RPC invoker-only and the privileged body private 5740ms
+     × rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes 20306ms
+     × rejects invalid create/restore targets, shape markers, duplicates, and pending/outsider writes atomically 20301ms
+     × allows an active organization collaborator to create and restore 5859ms
+ ❯ src/lib/audio-rollout-postgres.test.ts (18 tests | 3 failed) 54756ms
+     × refuses live ledger identities orphaned from parents and tombstones 8637ms
+     × refuses completed deletion tombstones that retain live Storage bytes 5101ms
+     × enforces the contract and the tested rollback restores legacy behavior 7105ms

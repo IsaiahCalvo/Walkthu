@@ -1,0 +1,13 @@
+
+> @walkthrough/web@0.1.0 test
+> vitest run --run src/components/viewer/indoor-tracking src/components/viewer/page-links src/components/viewer/walkthrough-viewer.smoke.test.tsx src/components/viewer/pdf-page-pin-rotation.test.ts --maxWorkers=1
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  11 passed (11)
+      Tests  116 passed (116)
+   Start at  04:07:06
+   Duration  43.78s (transform 6.28s, setup 290ms, import 10.99s, tests 12.25s, environment 15.32s)
+
