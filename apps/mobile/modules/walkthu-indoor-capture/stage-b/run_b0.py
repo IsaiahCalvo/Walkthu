@@ -110,7 +110,7 @@ try:
  receipt['b1_receipt_sha256']=A1_SHA
  metadata=json.loads((HERE/'tool-artifacts.json').read_text())
  receipt['source_before']=snapshot(HERE.parent)
- disk_check();tools=BASE/'tools'
+ disk_check();tools=run/'tools'
  if tools.exists():raise RuntimeError('preserve prior tool extraction; new admission required')
  tools.mkdir();expanded=0;selected={}
  for item in acquired['artifacts']:
@@ -136,6 +136,9 @@ try:
  (run/'android-sdk-license.txt').write_text(license_text)
  receipt['tool_paths']={'gradle':str(gradle),'jdk':str(jdk),'sdk':str(sdk)}
  receipt['jdk_inputs']=snapshot(jdk);receipt['sdk_before']=snapshot(sdk)
+ truststore=pathlib.Path('/etc/ssl/certs/java/cacerts')
+ if not truststore.is_file():raise RuntimeError('existing system Java CA store required')
+ receipt['existing_java_truststore']={'path':str(truststore),'sha256':hashlib.sha256(truststore.read_bytes()).hexdigest(),'scope':'existing managed system trust; no CA added or verification disabled'}
  receipt['gradle_inputs']=bounded_inventory(gradle,max_files=1000,max_bytes=536870912);save()
  environment=os.environ.copy();environment.update(JAVA_HOME=str(jdk),ANDROID_HOME=str(sdk),ANDROID_SDK_ROOT=str(sdk),GRADLE_USER_HOME=str(BASE/'gradle-home'))
  command([sys.executable,str(HERE/'prepare.py'),str(run/'harness')],'prepare',environment)
@@ -143,9 +146,9 @@ try:
  gradle_home=BASE/'gradle-home';gradle_home.mkdir(exist_ok=True)
  # These user-home properties also apply to composite plugin builds.
  (gradle_home/'gradle.properties').write_text('org.gradle.java.installations.auto-download=false\nandroid.builder.sdkDownload=false\norg.gradle.java.installations.paths='+str(jdk)+'\nkotlin.compiler.execution.strategy=in-process\n')
- environment['JAVA_TOOL_OPTIONS']='-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false'
+ environment['JAVA_TOOL_OPTIONS']='-Djavax.net.ssl.trustStore='+str(truststore)+' -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false'
  argv=[str(gradle/'bin/gradle'),'--project-dir',str(run/'harness'),'--no-daemon','--max-workers=1',
-  '-Dhttps.proxyHost=127.0.0.1','-Dhttps.proxyPort='+str(port),'-Dhttp.proxyHost=127.0.0.1','-Dhttp.proxyPort='+str(port),
+  '-Djavax.net.ssl.trustStore='+str(truststore),'-Dhttps.proxyHost=127.0.0.1','-Dhttps.proxyPort='+str(port),'-Dhttp.proxyHost=127.0.0.1','-Dhttp.proxyPort='+str(port),
   '-Dhttp.nonProxyHosts=localhost|127.*','-Dorg.gradle.java.installations.auto-download=false',
   '-Pandroid.builder.sdkDownload=false',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']
  command(argv,'gradle-api-compile',environment)

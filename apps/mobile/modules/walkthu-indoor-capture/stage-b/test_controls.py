@@ -1,7 +1,8 @@
 """Authored tiny archive/transport controls; no SDK/compiler/official network."""
 import io,pathlib,socket,tarfile,tempfile,unittest,zipfile
 from safe_extract import extract
-from transport import Meter,Transport
+from transport import Meter,Transport,Upstream
+from unittest import mock
 
 class Extraction(unittest.TestCase):
  def tar(self,root,members):
@@ -53,5 +54,33 @@ class Relay(unittest.TestCase):
     client.sendall(b'CONNECT example.com:443 HTTP/1.1\r\n\r\n');self.assertIn(b'403',client.recv(256))
   finally:result=transport.close()
   self.assertEqual(result['connections'],0);self.assertEqual(result['active_connections'],0);self.assertEqual(result['tls_bytes_read_both_directions'],0)
+
+
+class UpstreamContract(unittest.TestCase):
+ def test_missing_proxy_fails_without_direct_fallback(self):
+  with mock.patch('transport.urllib.request.getproxies',return_value={}):
+   with self.assertRaisesRegex(ValueError,'managed-proxy-configuration-invalid'):Upstream()
+ def test_proxy_connect_keeps_destination_and_credentials_private(self):
+  class Remote:
+   def __init__(self):self.response=bytearray(b'HTTP/1.1 200 Connection established\r\n\r\n');self.sent=b'';self.closed=False
+   def settimeout(self,value):pass
+   def sendall(self,value):self.sent+=value
+   def recv(self,size):self.assert_size=size;return bytes([self.response.pop(0)]) if self.response else b''
+   def close(self):self.closed=True
+  remote=Remote()
+  with mock.patch('transport.urllib.request.getproxies',return_value={'https':'http://authored-user:authored-password@local-proxy.test:8080'}),mock.patch('transport.socket.create_connection',return_value=remote) as connect:
+   upstream=Upstream();result=upstream.connect('repo.maven.apache.org')
+  self.assertIs(result,remote);self.assertEqual(connect.call_args.args[0],('local-proxy.test',8080));self.assertIn(b'CONNECT repo.maven.apache.org:443',remote.sent);self.assertIn(b'Proxy-Authorization: Basic ',remote.sent)
+  self.assertNotIn('authored-password',str(upstream.context));self.assertNotIn('authored-user',str(upstream.context));self.assertNotIn('local-proxy.test',str(upstream.context));self.assertEqual(remote.assert_size,1)
+ def test_upstream_rejection_is_sanitized_and_closed(self):
+  remote=mock.Mock();remote.recv.side_effect=[bytes([c]) for c in b'HTTP/1.1 403 secret-authored-detail\r\n\r\n']
+  with mock.patch('transport.urllib.request.getproxies',return_value={'https':'http://local-proxy.test:8080'}),mock.patch('transport.socket.create_connection',return_value=remote):
+   with self.assertRaisesRegex(OSError,'^managed-upstream-connect-failed$'):Upstream().connect('dl.google.com')
+  remote.close.assert_called_once()
+ def test_tls_proxy_preserves_default_verification(self):
+  remote=mock.Mock();wrapped=mock.Mock();wrapped.recv.side_effect=[bytes([c]) for c in b'HTTP/1.1 200 OK\r\n\r\n'];context=mock.Mock();context.wrap_socket.return_value=wrapped
+  with mock.patch('transport.urllib.request.getproxies',return_value={'https':'https://local-proxy.test:443'}),mock.patch('transport.socket.create_connection',return_value=remote),mock.patch('transport.ssl.create_default_context',return_value=context):
+   result=Upstream().connect('dl.google.com')
+  self.assertIs(result,wrapped);context.wrap_socket.assert_called_once_with(remote,server_hostname='local-proxy.test')
 
 if __name__=='__main__':unittest.main()

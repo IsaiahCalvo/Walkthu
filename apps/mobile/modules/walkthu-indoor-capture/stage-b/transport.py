@@ -1,7 +1,49 @@
 """Original bounded loopback CONNECT relay; no TLS interception or certificate changes."""
-import select,socket,socketserver,threading,time
+import base64,hashlib,select,socket,socketserver,ssl,threading,time,urllib.parse,urllib.request
 
 OFFICIAL_HOSTS=frozenset({'repo.maven.apache.org','repo1.maven.org','dl.google.com','maven.google.com','plugins.gradle.org','plugins-artifacts.gradle.org','repo.gradle.org'})
+
+class Upstream:
+ """Use the existing managed HTTP proxy; never direct-route an Internet destination."""
+ def __init__(self):
+  try:
+   proxies=urllib.request.getproxies();value=proxies.get('https') or proxies.get('http')
+   if not value:raise ValueError('required')
+   parsed=urllib.parse.urlsplit(value)
+   if parsed.scheme not in ['http','https'] or not parsed.hostname or parsed.path not in ['', '/'] or parsed.query or parsed.fragment:raise ValueError('unsupported')
+   self.scheme=parsed.scheme;self.host=parsed.hostname;self.port=parsed.port if parsed.port is not None else (443 if self.scheme=='https' else 80)
+   if not 1<=self.port<=65535:raise ValueError('port')
+   self.authorization=None
+   if parsed.username is not None:
+    raw=(urllib.parse.unquote(parsed.username)+':'+urllib.parse.unquote(parsed.password or '')).encode()
+    self.authorization=b'Basic '+base64.b64encode(raw)
+   self.context={'scheme':self.scheme,'endpoint_sha256':hashlib.sha256((self.scheme+'://'+self.host+':'+str(self.port)).encode()).hexdigest(),'credentials_present':self.authorization is not None,'selection':'inherited urllib.request.getproxies https then http; no direct destination socket'}
+  except Exception:raise ValueError('managed-proxy-configuration-invalid') from None
+ def connect(self,host):
+  if host not in OFFICIAL_HOSTS:raise ValueError('repository-not-allowlisted')
+  remote=None
+  try:
+   deadline=time.monotonic()+5
+   def left():
+    value=deadline-time.monotonic()
+    if value<=0:raise TimeoutError('upstream-deadline')
+    return value
+   remote=socket.create_connection((self.host,self.port),timeout=left());remote.settimeout(left())
+   if self.scheme=='https':remote=ssl.create_default_context().wrap_socket(remote,server_hostname=self.host)
+   headers=[b'CONNECT '+host.encode('ascii')+b':443 HTTP/1.1',b'Host: '+host.encode('ascii')+b':443']
+   if self.authorization is not None:headers.append(b'Proxy-Authorization: '+self.authorization)
+   remote.sendall(b'\r\n'.join(headers)+b'\r\n\r\n');response=b''
+   while not response.endswith(b'\r\n\r\n'):
+    remote.settimeout(left());chunk=remote.recv(1)
+    if not chunk:raise OSError('upstream-closed')
+    response+=chunk
+    if len(response)>8192:raise OSError('upstream-header-cap')
+   parts=response.split(b'\r\n',1)[0].split(b' ')
+   if len(parts)<2 or parts[0] not in [b'HTTP/1.0',b'HTTP/1.1'] or parts[1]!=b'200':raise OSError('upstream-CONNECT-rejected')
+   return remote
+  except BaseException:
+   if remote is not None:remote.close()
+   raise OSError('managed-upstream-connect-failed') from None
 
 class Meter:
  def __init__(self,limit=1073741824):
@@ -43,7 +85,7 @@ class Handler(socketserver.BaseRequestHandler):
    with meter.lock:
     if meter.stopping.is_set() or meter.exhausted:raise ValueError('transport-stopped')
     meter.connections+=1;meter.hosts[host]=meter.hosts.get(host,0)+1
-   remote=socket.create_connection((host,443),timeout=5);remote.settimeout(3)
+   remote=server.upstream.connect(host);remote.settimeout(3)
    if meter.stopping.is_set():return
    with meter.lock:meter.active.add((self.request,remote))
    self.request.sendall(b'HTTP/1.1 200 Connection Established\r\n\r\n')
@@ -66,8 +108,8 @@ class Server(socketserver.ThreadingTCPServer):
  allow_reuse_address=False
  daemon_threads=True
  block_on_close=False
- def __init__(self,meter):
-  self.meter=meter;self.permits=threading.BoundedSemaphore(4)
+ def __init__(self,meter,upstream):
+  self.upstream=upstream;self.meter=meter;self.permits=threading.BoundedSemaphore(4)
   self.guard=threading.Lock();self.requests=set();self.handlers=set()
   super().__init__(('127.0.0.1',0),Handler)
  def process_request(self,request,address):
@@ -92,7 +134,7 @@ class Server(socketserver.ThreadingTCPServer):
 
 class Transport:
  def __init__(self,limit=1073741824):
-  self.meter=Meter(limit);self.server=Server(self.meter)
+  self.upstream=Upstream();self.meter=Meter(limit);self.server=Server(self.meter,self.upstream)
   self.thread=threading.Thread(target=self.server.serve_forever,kwargs={'poll_interval':0.1},daemon=True);self.started=False
  def start(self):self.thread.start();self.started=True;return self.server.server_address[1]
  def close(self):
@@ -113,7 +155,7 @@ class Transport:
    if not handlers and pending==0:break
    for thread in handlers:thread.join(timeout=0.1)
    if not handlers:time.sleep(0.05)
-  result=self.meter.snapshot()
+  result=self.meter.snapshot();result['upstream']=dict(self.upstream.context)
   with self.server.guard:result['pending_handlers']=len(self.server.handlers);result['pending_accepted_connections']=len(self.server.requests)
   result['accept_thread_alive']=self.thread.is_alive()
   return result
