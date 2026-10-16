@@ -198,3 +198,21 @@ only the RN/native host while invoking the actual component and controller:
 explicit start/getter, real onAuxiliary->processor/ACK, old-runtime method absence,
 and app-state retirement/late callbacks. They are software-only tests awaiting a
 bounded lease; no device or bridge execution is claimed.
+
+### Actual metadata consumer focused result on1dd3431
+
+The separately authorized90s phase actually passes all56 tests (40controller,
+4realcomponent-with-authored-host,12unchanged CaptureScreen composition) and full
+mobile types. Test command exits0 in15.069482s; full-mobile-types exits0 in
+13.708733s. Execution28.815304s, cleanup0.075809s, whole28.941608s/90.26 source
+and4 actual tool hashes remain unchanged before/after; original/final owned
+process inventories are both empty. No further runtime followed this pass.
+
+External attempt2043073a-001c-4e57-aac4-906c68143702, actual receipt SHA256
+64ad370c6efe499b176bddfa9a0d791fee951ee152749f10cc9cf03a4a8ea96f.
+Small original receipt/logs/runner/aggregate and a noncircular publication
+inventory are committed in `native-capture-consumer-focused/metadata-passed/`.
+The source-only/unrun statements above describe their historical checkpoint;
+this actual result applies to the corrected frozen1dd3431 source. No native
+bridge, Android device, source synchronization, physical accuracy, qualified K,
+extrinsic or metric-position claim follows from these authored software checks.

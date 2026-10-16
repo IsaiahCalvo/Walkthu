@@ -1,0 +1,29 @@
+{
+  "kind": "Actual56mobile+fullmobiletypes pass; noncircular publication inventory",
+  "files": {
+    "aggregate.json": {
+      "bytes": 840,
+      "sha256": "371fa348ce519901ad46387df4a1d9de7f4225c17f1082fa8955b2f5cb21c242"
+    },
+    "full-mobile-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "metadata-controller-component-composition-tests.log": {
+      "bytes": 12052,
+      "sha256": "3832166f974b2a270bede4ccdfdaf636aee4756cb87a573dea64a8a510e7407d"
+    },
+    "receipt.json": {
+      "bytes": 10127,
+      "sha256": "64ad370c6efe499b176bddfa9a0d791fee951ee152749f10cc9cf03a4a8ea96f"
+    },
+    "run.py": {
+      "bytes": 6814,
+      "sha256": "9b44dce98431be7afab2515bc08b65f2649ece429ba47f66e01f84a6b59b3130"
+    },
+    "source-freeze.json": {
+      "bytes": 2087,
+      "sha256": "68cc665aae1f93f46595d2f8fd6eba4e3376276f9ecb36262897818994689dd2"
+    }
+  }
+}
