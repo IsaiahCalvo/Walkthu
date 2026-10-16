@@ -1,0 +1,24 @@
+{
+  "state": "actual Gradle dependency resolution failed due bounded relay connection admission503; no Android API compilation",
+  "source_commit": "62f8d73",
+  "source_freeze": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546",
+  "total_elapsed_s": 106.73051635699812,
+  "prior_failure_total_elapsed_s": 275.17244434999884,
+  "cumulative_attempt_elapsed_s": 381.90296070699696,
+  "tls_bytes_both_directions": 21323,
+  "connection_cap_rejections": 6,
+  "remaining_owned_members": [],
+  "source_sdk_unchanged": true,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-managed-failed-execution.json",
+      "bytes": 4856735,
+      "sha256": "81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-managed-failed-gradle.log",
+      "bytes": 1593,
+      "sha256": "494566b52230c3239c92b048a676da6f483a318017c5b780313f11a4aac91478"
+    }
+  ]
+}
