@@ -1,0 +1,5 @@
+{
+  "status": "failed-operator-stopped",
+  "reason": "Actual Gradle disabled read-only cache because configured path contained modules-2 twice. Root stopped its owned launcher and supervisor cleaned descendants before retrying corrected parent path. No native compilation or APK claim.",
+  "receipt_sha256": "616d56c693509975d4321ebdb2140ea93f23decc17f6e2ac9bb04015fcd78130"
+}

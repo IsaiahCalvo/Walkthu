@@ -98,7 +98,7 @@ def main():
         port = proxy.start()
         env = dict(os.environ, JAVA_HOME=str(jdk), ANDROID_HOME=str(sdk), ANDROID_SDK_ROOT=str(sdk),
                    GRADLE_USER_HOME=str(gradle_home),
-                   GRADLE_RO_DEP_CACHE='/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2',
+                   GRADLE_RO_DEP_CACHE='/workspace/scratch/walkthu-android-stage-b/gradle-home/caches',
                    CMAKE_VERSION='3.31.6', WALKTHU_INDOOR_ANDROID_BUILD='1', CI='1',
                    EXPO_NO_TELEMETRY='1', CMAKE_BUILD_PARALLEL_LEVEL='1',
                    PATH=str(ninja.parent)+':'+os.environ['PATH'])
