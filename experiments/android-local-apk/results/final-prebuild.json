@@ -1,0 +1,23 @@
+{
+  "status": "prebuild-and-xml-passed-not-apk",
+  "prebuild_exit_code": 0,
+  "source_commit": "eccb66f08191ad83af70fe04dcb561bb32434ed3",
+  "source_modified": false,
+  "native_or_device_execution": false,
+  "cleartext_domains": [
+    "127.0.0.1"
+  ],
+  "all_other_cleartext": false,
+  "input_hashes": {
+    "apps/mobile/app.config.ts": "8ef23c20831ed4712780e71855c9ab76b966a9b93cffba68bd249c75103f4357",
+    "apps/mobile/metro.config.cjs": "96a6255e59ff02baa5c99e3e922e1e214fc6fbf46733656925c642ede460d93f",
+    "apps/mobile/plugins/with-indoor-local-assets.cjs": "01eb37c53d30d5937da928a5a27cd03a07adf258224ac11a4bcced29675e1e85",
+    "apps/mobile/package.json": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364",
+    "package-lock.json": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099"
+  },
+  "generated_hashes": {
+    "manifest": "2adda414a3072f4b22b4c64c8dd7270ff7b11fdbeee299439975de4f681168d8",
+    "network_policy": "1dd10a95bf85fc8ec4ea5ce3f66c13fa7696e6e61e02e9dd07d0cfee174afe5d"
+  },
+  "log_sha256": "fd70cee3f2bdbc0f63437ce793db690d86d3f6f2604073b1f0fd14cf04bc5d9c"
+}

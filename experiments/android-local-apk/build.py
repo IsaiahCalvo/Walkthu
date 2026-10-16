@@ -125,10 +125,15 @@ def main():
             '      def android = p.extensions.getByName("android")\n'
             '      android.ndkPath = '+json.dumps(str(ndk))+'\n'
             '      android.ndkVersion = "27.1.12297006"\n'
+            '      android.buildToolsVersion = "36.0.0"\n'
             '    }\n'
             '  }\n}\n')
         receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
-            ndk/'source.properties', cmake/'bin/cmake', ninja, Path('/etc/ssl/certs/java/cacerts')]}
+            ndk/'source.properties', ndk/'toolchains/llvm/prebuilt/linux-x86_64/bin/clang',
+            cmake/'bin/cmake', ninja, Path('/etc/ssl/certs/java/cacerts'),
+            sdk/'build-tools/36.0.0/source.properties', sdk/'build-tools/36.0.0/aapt2',
+            sdk/'build-tools/36.0.0/lib/d8.jar', sdk/'build-tools/36.0.0/lib/apksigner.jar',
+            sdk/'build-tools/36.0.0/zipalign', sdk/'platforms/android-36/android.jar']}
         proxy = Transport(limit=1073741824)
         port = proxy.start()
         env = dict(os.environ, JAVA_HOME=str(jdk), ANDROID_HOME=str(sdk), ANDROID_SDK_ROOT=str(sdk),

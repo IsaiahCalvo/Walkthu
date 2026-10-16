@@ -1,0 +1,1648 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=60553 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=60553 -Dhttp.nonProxyHosts=localhost|127.*
+Initialized native services in: /workspace/scratch/android-local-apk-delivery/gradle-home/native
+Initialized jansi services in: /workspace/scratch/android-local-apk-delivery/gradle-home/native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: /workspace/scratch/android-local-apk-delivery/gradle-home/daemon/9.0.0 Command: /workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -XX:MaxMetaspaceSize=1536m -Xmx3072m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -cp /workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-daemon-main-9.0.0.jar -javaagent:/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/lib/agents/gradle-instrumentation-agent-9.0.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.0.0
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 7.519 secs.
+The client will now receive all logging from the daemon (pid: 245903). The daemon log file: /workspace/scratch/android-local-apk-delivery/gradle-home/daemon/9.0.0/daemon-245903.out.log
+Daemon will be stopped at the end of the build 
+Shared read-only dependency cache is an incubating feature.
+The read-only dependency cache is enabled 
+The GRADLE_RO_DEP_CACHE environment variable was set to /workspace/scratch/walkthu-android-stage-b/gradle-home/caches
+Using 1 worker leases.
+Received JVM installation metadata from '/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1': {JAVA_HOME=/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1, JAVA_VERSION=17.0.20.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.20.1+1, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.20.1+1, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Not watching /workspace/scratch/indoor-native-apk/apps/mobile/android since the file system is not supported
+File system watching is active
+Starting Build
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('expo-modules-autolinking/package.json', { paths: [require.resolve('expo/package.json')] })
+Successfully started process 'command 'node''
+Not watching /workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin since the file system is not supported
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '0.5.0']
+Not watching /workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin since the file system is not supported
+
+> Configure project :gradle-plugin
+Evaluating project ':gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :gradle-plugin:react-native-gradle-plugin
+Evaluating project ':gradle-plugin:react-native-gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build e5ee9002-7944-4ca3-a8be-0b96cad91a9e is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:settings-plugin
+Evaluating project ':gradle-plugin:settings-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:shared
+Evaluating project ':gradle-plugin:shared' using build file '/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:shared-testutil
+Evaluating project ':gradle-plugin:shared-testutil' using build file '/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Resolved plugin [id: 'com.facebook.react.settings']
+
+> Configure project :expo-gradle-plugin
+Evaluating project ':expo-gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'java-gradle-plugin']
+
+> Configure project :expo-gradle-plugin:expo-autolinking-plugin
+Evaluating project ':expo-gradle-plugin:expo-autolinking-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Build a615e1e8-9715-49fe-802b-d9460ffd6880 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-autolinking-plugin-shared
+Evaluating project ':expo-gradle-plugin:expo-autolinking-plugin-shared' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '1.9.24']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-autolinking-settings-plugin
+Evaluating project ':expo-gradle-plugin:expo-autolinking-settings-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-max-sdk-override-plugin
+Evaluating project ':expo-gradle-plugin:expo-max-sdk-override-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-max-sdk-override-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Resolved plugin [id: 'expo-autolinking-settings']
+Starting process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''. Working directory: /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/tmp-jvm4350883710448235171probe Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''
+Received JVM installation metadata from '/usr/lib/jvm/java-21-openjdk-amd64': {JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, JAVA_VERSION=21.0.12.1, JAVA_VENDOR=Debian, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_VENDOR=Debian, OS_ARCH=amd64}
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin (Thread[included builds,5,main]) started.
+Resolve mutations for :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :gradle-plugin:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:processResources (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:processResources' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:classes (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:classes (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:classes' as it has no actions.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:jar (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:jar (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin-shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:jar' as it is up-to-date.
+work action resolve expo-autolinking-plugin-shared-1.0.jar (project :expo-gradle-plugin:expo-autolinking-plugin-shared) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin (Thread[included builds,5,main]) started.
+
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:shared:compileKotlin' as it is up-to-date.
+Resolve mutations for :gradle-plugin:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:shared:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:processResources NO-SOURCE
+Skipping task ':gradle-plugin:shared:processResources' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:shared:classes (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:classes (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:classes UP-TO-DATE
+Skipping task ':gradle-plugin:shared:classes' as it has no actions.
+Resolve mutations for :gradle-plugin:shared:jar (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:jar (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:shared:jar' as it is up-to-date.
+work action resolve shared.jar (project :gradle-plugin:shared) (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :gradle-plugin:settings-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:settings-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :gradle-plugin:settings-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:settings-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:settings-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :gradle-plugin:settings-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:processResources' as it is up-to-date.
+Resolve mutations for :gradle-plugin:settings-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+Skipping task ':gradle-plugin:settings-plugin:classes' as it has no actions.
+Resolve mutations for :gradle-plugin:settings-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:processResources (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:processResources' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:classes (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:classes (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:classes' as it has no actions.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:jar (Thread[included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:jar (Thread[included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:jar' as it is up-to-date.
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('expo-modules-autolinking/package.json', { paths: [require.resolve('expo/package.json')] })
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --no-warnings --eval require('expo/bin/autolinking') expo-modules-autolinking resolve --platform android --json
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })
+Successfully started process 'command 'node''
+Settings evaluated using settings file '/workspace/scratch/indoor-native-apk/apps/mobile/android/settings.gradle'.
+Not watching /workspace/scratch/indoor-native-apk/node_modules/expo-dev-launcher/expo-dev-launcher-gradle-plugin since the file system is not supported
+Not watching /workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/expo-module-gradle-plugin since the file system is not supported
+Not watching /workspace/scratch/indoor-native-apk/node_modules/expo-updates/expo-updates-gradle-plugin since the file system is not supported
+Projects loaded. Root project using build file '/workspace/scratch/indoor-native-apk/apps/mobile/android/build.gradle'.
+Included projects: [root project 'Walkthu Indoor', project ':app', project ':expo', project ':expo-constants', project ':expo-dev-client', project ':expo-dev-launcher', project ':expo-dev-menu', project ':expo-dev-menu-interface', project ':expo-eas-client', project ':expo-json-utils', project ':expo-log-box', project ':expo-manifests', project ':expo-modules-core', project ':expo-structured-headers', project ':expo-updates', project ':expo-updates-interface', project ':react-native-async-storage_async-storage', project ':react-native-blob-util', project ':react-native-community_netinfo', project ':react-native-gesture-handler', project ':react-native-pdf', project ':react-native-reanimated', project ':react-native-svg', project ':react-native-webview', project ':react-native-worklets', project ':walkthu-arcore-pose', project ':walkthu-camera-handoff', project ':walkthu-indoor-capture', project ':walkthu-vio-assets']
+Registering project ':expo-gradle-plugin' in composite build. Will substitute for module ':expo-gradle-plugin'.
+Registering project ':expo-gradle-plugin:expo-autolinking-plugin' in composite build. Will substitute for module 'expo.modules:expo-autolinking-plugin'.
+Registering project ':expo-gradle-plugin:expo-autolinking-plugin-shared' in composite build. Will substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Registering project ':expo-gradle-plugin:expo-autolinking-settings-plugin' in composite build. Will substitute for module 'expo.modules:expo-autolinking-settings-plugin'.
+Registering project ':expo-gradle-plugin:expo-max-sdk-override-plugin' in composite build. Will substitute for module 'expo.modules:expo-max-sdk-override-plugin'.
+
+> Configure project :expo-dev-launcher-gradle-plugin
+Evaluating project ':expo-dev-launcher-gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-dev-launcher/expo-dev-launcher-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build fea98e3b-db96-475c-a76a-768201ff3e01 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':expo-dev-launcher-gradle-plugin' in composite build. Will substitute for module 'expo.modules:expo-dev-launcher-gradle-plugin'.
+
+> Configure project :expo-module-gradle-plugin
+Evaluating project ':expo-module-gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/expo-module-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build fb07891e-74e7-487a-8d2e-ebcd416ee800 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':expo-module-gradle-plugin' in composite build. Will substitute for module 'expo.modules:expo-module-gradle-plugin'.
+
+> Configure project :expo-updates-gradle-plugin
+Evaluating project ':expo-updates-gradle-plugin' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-updates/expo-updates-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 620b40a5-b654-4867-a757-65ed4ea2a250 is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':expo-updates-gradle-plugin' in composite build. Will substitute for module 'expo.modules:expo-updates-gradle-plugin'.
+Registering project ':gradle-plugin' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':gradle-plugin:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':gradle-plugin:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':gradle-plugin:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':gradle-plugin:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+
+> Configure project :
+Evaluating root project 'Walkthu Indoor' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/android/build.gradle'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin' as substitute for module 'expo.modules:expo-autolinking-plugin'.
+Found project 'project :expo-gradle-plugin:expo-max-sdk-override-plugin' as substitute for module 'expo.modules:expo-max-sdk-override-plugin'.
+Found project 'project :expo-dev-launcher-gradle-plugin' as substitute for module 'expo.modules:expo-dev-launcher-gradle-plugin'.
+Found project 'project :expo-module-gradle-plugin' as substitute for module 'expo.modules:expo-module-gradle-plugin'.
+Found project 'project :expo-updates-gradle-plugin' as substitute for module 'expo.modules:expo-updates-gradle-plugin'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin-shared' as substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin-shared' as substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Ignoring listeners of task graph ready event, as this build (:expo-gradle-plugin) has already executed work.
+Ignoring listeners of task graph ready event, as this build (:gradle-plugin) has already executed work.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 5,5,main]) started.
+
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-dev-launcher-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-dev-launcher-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-dev-launcher-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-dev-launcher-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-dev-launcher-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-dev-launcher-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-dev-launcher-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-dev-launcher-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:compileKotlin' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:processResources' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:classes' as it has no actions.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Configure project :
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:pluginDescriptors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:processResources (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:processResources (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+destroyer locations for task group 0 (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:processResources' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:classes' as it has no actions.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:jar' as it is up-to-date.
+
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':gradle-plugin:react-native-gradle-plugin:classes' as it has no actions.
+
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-updates-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-updates-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Configure project :
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 3,5,main]) started.
+work action resolve expo-autolinking-plugin-shared-1.0.jar (project :expo-gradle-plugin:expo-autolinking-plugin-shared) (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:pluginDescriptors (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:pluginDescriptors (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:processResources (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:processResources (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:compileJava (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:processResources (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:processResources (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:classes (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:classes (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:jar (Thread[included builds Thread 5,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:jar (Thread[included builds Thread 5,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 4,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[included builds Thread 4,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 4,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds Thread 4,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds Thread 4,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:compileKotlin (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:compileKotlin (Thread[included builds Thread 4,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[included builds Thread 3,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 3,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds Thread 3,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:compileKotlin (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:compileKotlin (Thread[included builds Thread 3,5,main]) started.
+
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':expo-module-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+Skipping task ':expo-module-gradle-plugin:classes' as it has no actions.
+
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:jar' as it is up-to-date.
+
+> Configure project :
+Resolve mutations for :expo-module-gradle-plugin:compileJava (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:compileJava (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:classes (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:classes (Thread[included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:jar (Thread[included builds Thread 3,5,main]) started.
+:expo-module-gradle-plugin:jar (Thread[included builds Thread 3,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+
+> Task :expo-dev-launcher-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-dev-launcher-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-dev-launcher-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :expo-dev-launcher-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':expo-dev-launcher-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-dev-launcher-gradle-plugin:classes UP-TO-DATE
+Skipping task ':expo-dev-launcher-gradle-plugin:classes' as it has no actions.
+
+> Task :expo-dev-launcher-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-dev-launcher-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-dev-launcher-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-updates-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-updates-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-updates-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :expo-updates-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':expo-updates-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-updates-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-updates-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-updates-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Configure project :
+Resolve mutations for :expo-dev-launcher-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:classes (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:classes (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-dev-launcher-gradle-plugin:jar (Thread[included builds,5,main]) started.
+:expo-dev-launcher-gradle-plugin:jar (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:compileJava (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:compileJava (Thread[included builds Thread 4,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:pluginDescriptors (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:pluginDescriptors (Thread[included builds Thread 4,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:processResources (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:processResources (Thread[included builds Thread 4,5,main]) started.
+
+> Task :expo-updates-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-updates-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-updates-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :expo-updates-gradle-plugin:classes UP-TO-DATE
+Skipping task ':expo-updates-gradle-plugin:classes' as it has no actions.
+
+> Task :expo-updates-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-updates-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-updates-gradle-plugin:jar' as it is up-to-date.
+
+> Configure project :
+Resolve mutations for :expo-updates-gradle-plugin:classes (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:classes (Thread[included builds Thread 4,5,main]) started.
+Resolve mutations for :expo-updates-gradle-plugin:jar (Thread[included builds Thread 4,5,main]) started.
+:expo-updates-gradle-plugin:jar (Thread[included builds Thread 4,5,main]) started.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m36.0.0[0m
+  - minSdk:      [32m24[0m
+  - compileSdk:  [32m36[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.1.20[0m
+  - ksp:         [32m2.1.20-2.0.1[0m
+
+> Configure project :app
+Evaluating project ':app' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build.gradle'.
+Using default execution profile
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+Build d10952f4-3b32-46f2-875b-303b3c4e4ef0 is started
+Using Kotlin Gradle Plugin gradle85 variant
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-dev-launcher-gradle-plugin[0m'
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-updates-gradle-plugin[0m'
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+
+> Configure project :expo
+Evaluating project ':expo' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+Using expo modules
+
+> Configure project :expo-log-box
+Evaluating project ':expo-log-box' using build file '/workspace/scratch/indoor-native-apk/node_modules/@expo/log-box/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-log-box[0m (55.0.12)
+
+> Configure project :expo-constants
+Evaluating project ':expo-constants' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-constants/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/node_modules/expo-constants/android Command: node -e console.log(require('path').dirname(require.resolve('expo-constants/package.json')));
+Successfully started process 'command 'node''
+
+> Configure project :expo
+  - [32mexpo-constants[0m (55.0.16)
+
+> Configure project :expo-dev-client
+Evaluating project ':expo-dev-client' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-dev-client/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-dev-client[0m (55.0.36)
+
+> Configure project :expo-dev-launcher
+Evaluating project ':expo-dev-launcher' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-dev-launcher/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :expo
+  - [32mexpo-dev-launcher[0m (55.0.37)
+
+> Configure project :expo-dev-menu
+Evaluating project ':expo-dev-menu' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-dev-menu/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :expo
+  - [32mexpo-dev-menu[0m (55.0.31)
+
+> Configure project :expo-dev-menu-interface
+Evaluating project ':expo-dev-menu-interface' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-dev-menu-interface/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo-eas-client
+Evaluating project ':expo-eas-client' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-eas-client/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-dev-menu-interface[0m (55.0.2)
+  - [32mexpo-eas-client[0m (55.0.5)
+
+> Configure project :expo-json-utils
+Evaluating project ':expo-json-utils' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-json-utils/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo-manifests
+Evaluating project ':expo-manifests' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-manifests/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-json-utils[0m (55.0.2)
+  - [32mexpo-manifests[0m (55.0.18)
+
+> Configure project :react-native-worklets
+Evaluating project ':react-native-worklets' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-worklets/android/build.gradle'.
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Using default execution profile
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+Linking react-native-worklets native libs into expo-modules-core build tasks
+task ':react-native-worklets:mergeDebugNativeLibs'
+task ':react-native-worklets:mergeReleaseNativeLibs'
+
+> Configure project :expo
+  - [32mexpo-modules-core[0m (55.0.25)
+
+> Configure project :expo-structured-headers
+Evaluating project ':expo-structured-headers' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-structured-headers/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-structured-headers[0m (55.0.2)
+
+> Configure project :expo-updates
+Evaluating project ':expo-updates' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-updates/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+
+> Configure project :expo-updates-interface
+Evaluating project ':expo-updates-interface' using build file '/workspace/scratch/indoor-native-apk/node_modules/expo-updates-interface/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mexpo-updates[0m (55.0.25)
+  - [32mexpo-updates-interface[0m (55.1.6)
+
+> Configure project :walkthu-arcore-pose
+Evaluating project ':walkthu-arcore-pose' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-arcore-pose/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mwalkthu-arcore-pose[0m (0.0.1)
+
+> Configure project :walkthu-camera-handoff
+Evaluating project ':walkthu-camera-handoff' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-camera-handoff/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mwalkthu-camera-handoff[0m (0.0.1)
+
+> Configure project :walkthu-indoor-capture
+Evaluating project ':walkthu-indoor-capture' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mwalkthu-indoor-capture[0m (0.0.1)
+
+> Configure project :walkthu-vio-assets
+Evaluating project ':walkthu-vio-assets' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-vio-assets/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :expo
+  - [32mwalkthu-vio-assets[0m (0.0.1)
+  - [33m[📦][0m [32mexpo-dom-webview[0m (55.0.6)
+  - [33m[📦][0m [32mexpo-asset[0m (55.0.17)
+  - [33m[📦][0m [32mexpo-audio[0m (55.0.15)
+  - [33m[📦][0m [32mexpo-camera[0m (55.0.20)
+  - [33m[📦][0m [32mexpo-clipboard[0m (55.0.14)
+  - [33m[📦][0m [32mexpo-file-system[0m (55.0.23)
+  - [33m[📦][0m [32mexpo-font[0m (55.0.8)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (55.0.8)
+  - [33m[📦][0m [32mexpo-sqlite[0m (55.0.17)
+
+
+> Configure project :react-native-async-storage_async-storage
+Evaluating project ':react-native-async-storage_async-storage' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/node_modules/@react-native-async-storage/async-storage/android/build.gradle'.
+Using default execution profile
+[AsyncStorage] Config used: {kotlinVersion=2.1.20, kspVersion=1.9.24-1.0.20, roomVersion=2.6.1, minSdkVersion=24, targetSdkVersion=36, compileSdkVersion=36, useNextStorage=false, databaseSizeMB=6, isNewArchitectureEnabled=true, useDedicatedExecutor=false}
+
+> Configure project :react-native-blob-util
+Evaluating project ':react-native-blob-util' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-blob-util/android/build.gradle'.
+Using default execution profile
+
+> Configure project :react-native-community_netinfo
+Evaluating project ':react-native-community_netinfo' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/node_modules/@react-native-community/netinfo/android/build.gradle'.
+Using default execution profile
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+
+> Configure project :react-native-gesture-handler
+Evaluating project ':react-native-gesture-handler' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-gesture-handler/android/build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+
+> Configure project :react-native-pdf
+Evaluating project ':react-native-pdf' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-pdf/android/build.gradle'.
+Using default execution profile
+
+> Configure project :react-native-reanimated
+Evaluating project ':react-native-reanimated' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-reanimated/android/build.gradle'.
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native-worklets/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Using default execution profile
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is /workspace/scratch/android-local-apk-delivery/sdk
+
+> Configure project :react-native-svg
+Evaluating project ':react-native-svg' using build file '/workspace/scratch/indoor-native-apk/apps/mobile/node_modules/react-native-svg/android/build.gradle'.
+Using default execution profile
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+
+> Configure project :react-native-webview
+Evaluating project ':react-native-webview' using build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-webview/android/build.gradle'.
+Caching disabled for Groovy DSL script compilation (proj) because:
+  Build cache is disabled
+  Not worth caching.
+Compiling build file '/workspace/scratch/indoor-native-apk/node_modules/react-native-webview/android/build.gradle' using BuildScriptTransformer.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+All projects evaluated.
+Task name matched 'assembleRelease'
+Selected primary task 'assembleRelease' from project :
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/animated-gif/3.6.0/animated-gif-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-gif/3.6.0/animated-gif-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3764661559742141539bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-gif/3.6.0/animated-gif-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5343998792481128624bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/webpsupport/3.6.0/webpsupport-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/webpsupport/3.6.0/webpsupport-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10788007114248251873bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/webpsupport/3.6.0/webpsupport-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5405373615865350197bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/hermes/hermes-android/0.14.1/hermes-android-0.14.1.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/hermes/hermes-android/0.14.1/hermes-android-0.14.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2891806651771316237bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/hermes/hermes-android/0.14.1/hermes-android-0.14.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17167028707131097017bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.pom]
+Downloading https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18277972360589763787bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/apache/commons/commons-parent/92/commons-parent-92.pom]
+Downloading https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/92/commons-parent-92.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13022046837923328243bin
+Resource missing. [HTTP HEAD: https://dl.google.com/dl/android/maven2/org/apache/apache/35/apache-35.pom]
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/junit/junit-bom/5.13.4/junit-bom-5.13.4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.4/junit-bom-5.13.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17507787867229319754bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.4/junit-bom-5.13.4.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5848649757505624305bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.16.0/core-ktx-1.16.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17894623712765711777bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.16.0/core-ktx-1.16.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1178877945342208751bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/github/zacharee/AndroidPdfViewer/4.0.1/AndroidPdfViewer-4.0.1.pom]
+Resource missing. [HTTP GET: https://repo.maven.apache.org/maven2/com/github/zacharee/AndroidPdfViewer/4.0.1/AndroidPdfViewer-4.0.1.pom]
+Downloading https://www.jitpack.io/com/github/zacharee/AndroidPdfViewer/4.0.1/AndroidPdfViewer-4.0.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12482148081609569781bin
+Downloading https://www.jitpack.io/com/github/zacharee/AndroidPdfViewer/4.0.1/AndroidPdfViewer-4.0.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4704956266787016490bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/io/legere/pdfiumandroid/1.0.32/pdfiumandroid-1.0.32.pom]
+Downloading https://repo.maven.apache.org/maven2/io/legere/pdfiumandroid/1.0.32/pdfiumandroid-1.0.32.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3279098224549361615bin
+Downloading https://repo.maven.apache.org/maven2/io/legere/pdfiumandroid/1.0.32/pdfiumandroid-1.0.32.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17606028477512508993bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5173197061797896430bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/code/gson/gson-parent/2.13.2/gson-parent-2.13.2.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.13.2/gson-parent-2.13.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download826396220919671786bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/transition/transition/1.1.0/transition-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7686269663500687520bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.6.0/core-1.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14409507242460614533bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.6.0/core-1.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12327152773634874585bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/webkit/webkit/1.14.0/webkit-1.14.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14234080962520150258bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/webkit/webkit/1.14.0/webkit-1.14.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13380812782753543882bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.1.0/tracing-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10179593830412893654bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.1.0/tracing-1.1.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3763833973348954618bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/animated-base/3.6.0/animated-base-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-base/3.6.0/animated-base-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4482956698929837546bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-base/3.6.0/animated-base-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16059869499585099658bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.6.0/annotation-1.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9640177832150124608bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.6.0/annotation-1.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6911597537170649529bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.13.0/material-1.13.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1175475357533234652bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-bom/1.8.22/kotlin-bom-1.8.22.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-bom/1.8.22/kotlin-bom-1.8.22.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7347287120646255206bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.13.0/material-1.13.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5782342754275869632bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/databinding/viewbinding/8.12.0/viewbinding-8.12.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12533032789146451518bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/databinding/viewbinding/8.12.0/viewbinding-8.12.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7128519266964510034bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.1/appcompat-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1297919918689006234bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.1/appcompat-1.7.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4240443948780316978bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-runtime/2.6.1/room-runtime-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8268231283178376434bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-runtime/2.6.1/room-runtime-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2747577132751077104bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-ktx/2.6.1/room-ktx-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18438956464976964772bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-ktx/2.6.1/room-ktx-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14468383476719501309bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/squareup/okhttp3/okhttp-brotli/4.9.2/okhttp-brotli-4.9.2.pom]
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-brotli/4.9.2/okhttp-brotli-4.9.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12151910289171713611bin
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-brotli/4.9.2/okhttp-brotli-4.9.2.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11421339377090573624bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/bouncycastle/bcutil-jdk15to18/1.81/bcutil-jdk15to18-1.81.pom]
+Downloading https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk15to18/1.81/bcutil-jdk15to18-1.81.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10665602065009833562bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/ar/core/1.57.0/core-1.57.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2538713947760247316bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/1.8.0/media3-session-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3240850141709426045bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/1.8.0/media3-session-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download409878211513128552bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-ui/1.8.0/media3-ui-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4564756943196980560bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-ui/1.8.0/media3-ui-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1879840971904205910bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.8.0/media3-exoplayer-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13206671660937594747bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.8.0/media3-exoplayer-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4190119810864495733bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-dash/1.8.0/media3-exoplayer-dash-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12567844623676900039bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-dash/1.8.0/media3-exoplayer-dash-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18142615742566680973bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource/1.8.0/media3-datasource-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15514372631984983325bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource/1.8.0/media3-datasource-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18303938577839134028bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource-okhttp/1.8.0/media3-datasource-okhttp-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9531206749389858162bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource-okhttp/1.8.0/media3-datasource-okhttp-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5253959619260057379bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-hls/1.8.0/media3-exoplayer-hls-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3201194379097937704bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-hls/1.8.0/media3-exoplayer-hls-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8733329405774683693bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-smoothstreaming/1.8.0/media3-exoplayer-smoothstreaming-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17678353826528568899bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer-smoothstreaming/1.8.0/media3-exoplayer-smoothstreaming-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8968869953958485797bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-extensions/1.5.1/camera-extensions-1.5.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7419852263533736262bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-extensions/1.5.1/camera-extensions-1.5.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7507156130836450043bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-code-scanner/16.1.0/play-services-code-scanner-16.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download482133505604130401bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/barcode-scanning/17.3.0/barcode-scanning-17.3.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11006563693090623709bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-mlkit-vision/1.5.1/camera-mlkit-vision-1.5.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12696292023301338418bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-mlkit-vision/1.5.1/camera-mlkit-vision-1.5.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9081610794303484593bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.1/exifinterface-1.4.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15120366733819876781bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.1/exifinterface-1.4.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7219414933912597973bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/commons-io/commons-io/1.4/commons-io-1.4.pom]
+Downloading https://repo.maven.apache.org/maven2/commons-io/commons-io/1.4/commons-io-1.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13334945602642929115bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/apache/commons/commons-parent/7/commons-parent-7.pom]
+Downloading https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/7/commons-parent-7.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7252081143010246642bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/apache/apache/4/apache-4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/apache/apache/4/apache-4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download756173569326832432bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-v4/1.0.0/legacy-support-v4-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2401241994444602393bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.1.0/documentfile-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1568716586922653107bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.1.0/documentfile-1.1.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4375796409116468724bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.12.0/core-1.12.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16324057801580371660bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.12.0/core-1.12.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17328456610111904448bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10846778561879642465bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/errorprone/error_prone_parent/2.41.0/error_prone_parent-2.41.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_parent/2.41.0/error_prone_parent-2.41.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download97391425590111361bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.1/core-1.13.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18291321290285621780bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.1/core-1.13.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12609321038891173759bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/vito-options/3.6.0/vito-options-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-options/3.6.0/vito-options-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5076249228213153251bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-options/3.6.0/vito-options-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17631087755051269253bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/animated-drawable/3.6.0/animated-drawable-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-drawable/3.6.0/animated-drawable-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download592793110012992785bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/animated-drawable/3.6.0/animated-drawable-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6278699911670853115bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/transition/transition/1.5.0/transition-1.5.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4951832445965920537bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/transition/transition/1.5.0/transition-1.5.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6526152412900750816bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.8.0/activity-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11273240103801049200bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.8.0/activity-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7064321821444462678bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/cardview/cardview/1.0.0/cardview-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11175140613846954792bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/coordinatorlayout/coordinatorlayout/1.1.0/coordinatorlayout-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16877304788340943881bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout/2.1.0/constraintlayout-2.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12592639169982769494bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout/2.1.0/constraintlayout-2.1.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16882819088905500107bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.1.1/drawerlayout-1.1.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15114253799499836804bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13984708556844387114bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10669917853776824762bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.2.5/fragment-1.2.5.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8438851389397749385bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.2.1/recyclerview-1.2.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6373942151699551334bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.2.1/recyclerview-1.2.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16687925004553756166bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/viewpager2/viewpager2/1.0.0/viewpager2-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15676555477267026190bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.0.1/graphics-shapes-1.0.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2461637057831710858bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.0.1/graphics-shapes-1.0.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1372305602317911148bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.1/appcompat-resources-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5754698882142960492bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.1/appcompat-resources-1.7.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13810357096116476404bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-common/2.6.1/room-common-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15555954049903478359bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/room/room-common/2.6.1/room-common-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10772624987038231042bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite/2.4.0/sqlite-2.4.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14037544630309752230bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite/2.4.0/sqlite-2.4.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11764906524215230839bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework/2.4.0/sqlite-framework-2.4.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15703193149117751616bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework/2.4.0/sqlite-framework-2.4.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13816272484191222008bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/brotli/dec/0.1.2/dec-0.1.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/brotli/dec/0.1.2/dec-0.1.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10755887105104739197bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/brotli/parent/0.1.2/parent-0.1.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/brotli/parent/0.1.2/parent-0.1.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18002637907667896240bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.4.10/kotlin-stdlib-jdk8-1.4.10.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.4.10/kotlin-stdlib-jdk8-1.4.10.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10669651325036498798bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/bouncycastle/bcprov-jdk15to18/maven-metadata.xml]
+Downloading https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk15to18/maven-metadata.xml to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18409823137093178446bin
+Downloading https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk15to18/1.81/bcprov-jdk15to18-1.81.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2725360957069758900bin
+Resource missing. [HTTP GET: https://www.jitpack.io/org/bouncycastle/bcprov-jdk15to18/maven-metadata.xml]
+Failed to get resource: GET. [HTTP HTTP/1.1 403 Forbidden: https://central.sonatype.com/repository/maven-snapshots/org/bouncycastle/bcprov-jdk15to18/maven-metadata.xml)]
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.2.0/collection-1.2.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5546530899684162261bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.2.0/collection-1.2.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1503487228549396270bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media/media/1.7.0/media-1.7.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3193520838749887933bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media/media/1.7.0/media-1.7.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9571242745611841540bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-common/1.8.0/media3-common-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14842430579677159727bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-bom/1.8.0/kotlin-bom-1.8.0.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-bom/1.8.0/kotlin-bom-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14282620936202626894bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-common/1.8.0/media3-common-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9323369984256519622bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.3.0/recyclerview-1.3.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1669633033170777722bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.3.0/recyclerview-1.3.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9150988136486444215bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-container/1.8.0/media3-container-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7263781634357014202bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-container/1.8.0/media3-container-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17602576981364490339bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-decoder/1.8.0/media3-decoder-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16315027646501838083bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-decoder/1.8.0/media3-decoder-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17025113765479850314bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-extractor/1.8.0/media3-extractor-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15124255250008910919bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-extractor/1.8.0/media3-extractor-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12118012798505379140bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-database/1.8.0/media3-database-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16193047088123151757bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/media3/media3-database/1.8.0/media3-database-1.8.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14054612920997343801bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-api/2.2.1/transport-api-2.2.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12476298965789161891bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-backend-cct/2.3.3/transport-backend-cct-2.3.3.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14110904026534754100bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-runtime/2.2.6/transport-runtime-2.2.6.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7990652675453905091bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.1.0/play-services-base-18.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3311975676272318081bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.1.0/play-services-basement-18.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1948263855785281018bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.0.2/play-services-tasks-18.0.2.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10218366447641204646bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-components/16.1.0/firebase-components-16.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14659521574819302592bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders/16.1.0/firebase-encoders-16.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3579379617140981829bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders-json/17.1.0/firebase-encoders-json-17.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2378912350577308867bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/barcode-scanning-common/17.0.0/barcode-scanning-common-17.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download917283782069767630bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/common/18.9.0/common-18.9.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7331517999775996876bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.4.0/play-services-basement-18.4.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13322473971200834034bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/common/18.11.0/common-18.11.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download330056725921366136bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-mlkit-barcode-scanning/18.3.1/play-services-mlkit-barcode-scanning-18.3.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9576938736017469144bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/vision-common/17.3.0/vision-common-17.3.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9367287488999481841bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/vision-interfaces/16.0.0/vision-interfaces-16.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16346245063037158140bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-utils/1.0.0/legacy-support-core-utils-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4218908136877972695bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/legacy/legacy-support-core-ui/1.0.0/legacy-support-core-ui-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14145882998832121904bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/vito-renderer/3.6.0/vito-renderer-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-renderer/3.6.0/vito-renderer-3.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11838406954730331604bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-renderer/3.6.0/vito-renderer-3.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10878498127947778131bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.22/kotlin-stdlib-jdk8-1.8.22.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.22/kotlin-stdlib-jdk8-1.8.22.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15956453180194467653bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout-core/1.0.0/constraintlayout-core-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13643660673936757078bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/constraintlayout/constraintlayout-core/1.0.0/constraintlayout-core-1.0.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11139797220619928062bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.1.0/customview-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2984711609030364368bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes-android/1.0.1/graphics-shapes-android-1.0.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18322496948172186735bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes-android/1.0.1/graphics-shapes-android-1.0.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2961098772226732772bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/guava/guava/33.3.1-android/guava-33.3.1-android.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-android/guava-33.3.1-android.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14775290715336765797bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/google/guava/guava-parent/33.3.1-android/guava-parent-33.3.1-android.pom]
+Downloading https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.3.1-android/guava-parent-33.3.1-android.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10276325113364784297bin
+Downloading https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-android/guava-33.3.1-android.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15979784609897939946bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12587619941319955777bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15336598904569037457bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-annotations/16.0.0/firebase-annotations-16.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4588604772262214092bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.5.0/play-services-base-18.5.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2050713254657380421bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16209773930893054956bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/mlkit/vision-interfaces/16.3.0/vision-interfaces-16.3.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10733696114875066961bin
+Downloading https://dl.google.com/dl/android/maven2/com/google/android/odml/image/1.0.0-beta1/image-1.0.0-beta1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8497145683034967165bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.0.0/localbroadcastmanager-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4132804599883424378bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/print/print/1.0.0/print-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3596961456356533605bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/slidingpanelayout/slidingpanelayout/1.0.0/slidingpanelayout-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1248628822958150408bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/asynclayoutinflater/asynclayoutinflater/1.0.0/asynclayoutinflater-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2886264293863584392bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.2.0/annotation-1.2.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8783161790130238015bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.2.0/annotation-1.2.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9775452393891284776bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15656577014135262978bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6892037663733426413bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.0.0/lifecycle-common-2.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9627985563523925016bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-common/2.0.0/core-common-2.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2914183593384870982bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.3.0/annotation-1.3.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15214527660055843195bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.3.0/annotation-1.3.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5753932260488481545bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.0/core-1.13.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3544032505719191836bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.0/core-1.13.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2290127647336330890bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4980088622566015299bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15642581183439252767bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.1/lifecycle-runtime-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7964055224251866657bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.1/lifecycle-runtime-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3104994093505714113bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-common/1.4.10/kotlin-stdlib-common-1.4.10.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-common/1.4.10/kotlin-stdlib-common-1.4.10.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6787171570514294403bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.4.0/annotation-experimental-1.4.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12327409829071966754bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.4.0/annotation-experimental-1.4.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17379994145390138131bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.1/lifecycle-viewmodel-savedstate-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18258406568608619788bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.1/lifecycle-viewmodel-savedstate-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16341150041799411102bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.4.1/lifecycle-process-2.4.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7887325553737522913bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.4.1/lifecycle-process-2.4.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7249857311412452907bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.5.1/lifecycle-livedata-core-2.5.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10514349910686790169bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.5.1/lifecycle-livedata-core-2.5.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14205026646072637627bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.1/lifecycle-livedata-core-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download12300481861683677541bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.1/lifecycle-livedata-core-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8779410890135884411bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.6.1/lifecycle-process-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6296220086552562142bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.6.1/lifecycle-process-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download18152567294677164585bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.1/lifecycle-common-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16159827950699713010bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.1/lifecycle-common-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download3550792625603804080bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.0.0/annotation-experimental-1.0.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2539898647862522138bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.6.0/annotation-jvm-1.6.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17266627971908807522bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.6.0/annotation-jvm-1.6.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1172238468080282378bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.8.0/kotlin-stdlib-jdk7-1.8.0.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.8.0/kotlin-stdlib-jdk7-1.8.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2958149765131951919bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download5323027729748672442bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.6.4/kotlinx-coroutines-bom-1.6.4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.6.4/kotlinx-coroutines-bom-1.6.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14917163047010906862bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11481312329076389928bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.1/lifecycle-livedata-2.6.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download285344378600851589bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.1/lifecycle-livedata-2.6.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4088204023343108291bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.1/core-ktx-1.13.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2407047577702206853bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.1/core-ktx-1.13.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download9643841817459974895bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.6.4/kotlinx-coroutines-core-1.6.4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.6.4/kotlinx-coroutines-core-1.6.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16719576349718544672bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.6.4/kotlinx-coroutines-core-1.6.4.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download17361660704387688684bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.6.4/kotlinx-coroutines-core-jvm-1.6.4.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.6.4/kotlinx-coroutines-core-jvm-1.6.4.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download2607312938909208508bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.6.4/kotlinx-coroutines-core-jvm-1.6.4.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download6477298956666832789bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0-rc01/annotation-experimental-1.1.0-rc01.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download16945332736033879349bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0-rc01/annotation-experimental-1.1.0-rc01.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download13428001963579560261bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download11345868071026119000bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.7.1/kotlinx-coroutines-bom-1.7.1.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.7.1/kotlinx-coroutines-bom-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download7769201851219430747bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download1543630071932796751bin
+Failed to get resource: GET. [HTTP HTTP/1.1 403 Forbidden: https://central.sonatype.com/repository/maven-snapshots/org/bouncycastle/bcprov-jdk15to18/maven-metadata.xml)]
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.7.1/kotlinx-coroutines-core-1.7.1.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.7.1/kotlinx-coroutines-core-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14733872867135948977bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.7.1/kotlinx-coroutines-core-1.7.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download8119891364885437444bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download15670857145231045789bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download14870918913173413009bin
+Resource missing. [HTTP HEAD: https://dl.google.com/dl/android/maven2/org/bouncycastle/bcprov-jdk15to18/1.81/bcprov-jdk15to18-1.81.pom]
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.16.0/core-1.16.0.pom to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download4375862118310872612bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.16.0/core-1.16.0.module to /workspace/scratch/android-local-apk-delivery/gradle-home/.tmp/gradle_download10306501613029944917bin
+Parsing legacy package: /workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0
+Parsing legacy package: /workspace/scratch/android-local-apk-delivery/sdk/ndk/27.1.12297006
+Parsing legacy package: /workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36
+SDK Manager found the following installed packages: build-tools;36.0.0 platforms;android-36
+Build fea98e3b-db96-475c-a76a-768201ff3e01 is closed
+Build a615e1e8-9715-49fe-802b-d9460ffd6880 is closed
+Build fb07891e-74e7-487a-8d2e-ebcd416ee800 is closed
+Build 620b40a5-b654-4867-a757-65ed4ea2a250 is closed
+Build e5ee9002-7944-4ca3-a8be-0b96cad91a9e is closed
+Build d10952f4-3b32-46f2-875b-303b3c4e4ef0 is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/indoor-native-apk/apps/mobile/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':react-native-gesture-handler:compileReleaseJavaWithJavac'.
+> Failed to find Build Tools revision 35.0.0
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 5m 50s
+36 actionable tasks: 36 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.
