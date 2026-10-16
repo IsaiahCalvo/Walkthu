@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -74,13 +73,19 @@ def inspect(apk, abi):
             raise ValueError('Unexpected inspection output size')
         if run.returncode != 0:
             raise RuntimeError(f'{key} failed: {run.stderr[:1000]}')
-        result['tools'][key] = {'exit_code': run.returncode, 'stdout': run.stdout, 'stderr': run.stderr}
+        result['tools'][key] = {'exit_code': run.returncode, 'stdout': run.stdout, 'stderr': run.stderr,
+                                'executable_sha256': sha(Path(command[0]).read_bytes())}
+        if key == 'signature':
+            result['tools'][key]['apksigner_jar_sha256'] = sha((SDK / 'lib/apksigner.jar').read_bytes())
     badging = result['tools']['badging']['stdout']
     match = re.search(r"^package: name='([^']+)'", badging, re.MULTILINE)
     if not match or match.group(1) != 'com.kalvoe.walkthu.indoor':
         raise ValueError('APK is not the isolated indoor application')
     result['package'] = match.group(1)
     result['development_signing_only'] = 'Android Debug' in result['tools']['signature']['stdout']
+    result['apk_unchanged'] = apk.stat().st_size == result['apk_bytes'] and sha(apk.read_bytes()) == result['apk_sha256']
+    if not result['apk_unchanged']:
+        raise ValueError('APK changed during inspection')
     result['elapsed_s'] = time.monotonic() - started
     result['passed'] = result['elapsed_s'] <= 120
     return result
