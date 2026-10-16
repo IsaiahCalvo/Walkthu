@@ -83,7 +83,13 @@ def main():
                         help='One Android ABI; x86_64 is for a separate cloud emulator build.')
     parser.add_argument('--self-test', action='store_true',
                         help='Explicitly embed the isolated local indoor self-test entry.')
+    parser.add_argument('--jvm-heap-mib', type=int, default=3072,
+                        help='Local build JVM maximum heap; default unchanged.')
+    parser.add_argument('--jvm-metaspace-mib', type=int, default=1536,
+                        help='Local build JVM maximum metaspace; default unchanged.')
     args = parser.parse_args()
+    if not 256 <= args.jvm_heap_mib <= 4096 or not 256 <= args.jvm_metaspace_mib <= 2048:
+        raise ValueError('Build JVM resource limits outside supported engineering range')
     action = args.action
     cap = 3600 if action == 'assembleRelease' else 900
     started = time.monotonic()
@@ -95,6 +101,8 @@ def main():
                'abi': args.abi, 'apk': None,
                'self_test_requested': args.self_test,
                'process_sampling_interval_s': 1.0,
+               'jvm_heap_mib': args.jvm_heap_mib, 'jvm_metaspace_mib': args.jvm_metaspace_mib,
+               'node_heap_options': os.environ.get('NODE_OPTIONS'),
                'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
@@ -150,7 +158,7 @@ def main():
             'org.gradle.java.installations.auto-download=false\n'
             'android.builder.sdkDownload=false\n'
             'org.gradle.workers.max=1\norg.gradle.parallel=false\n'
-            'org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8\n'
+            'org.gradle.jvmargs=-Xmx'+str(args.jvm_heap_mib)+'m -XX:MaxMetaspaceSize='+str(args.jvm_metaspace_mib)+'m -Dfile.encoding=UTF-8\n'
             'kotlin.compiler.execution.strategy=in-process\n'
             'org.gradle.java.installations.paths='+str(jdk)+'\n')
         android = REPO/'apps/mobile/android'
