@@ -1,0 +1,60 @@
+{
+  "state": "passed",
+  "body_cap_bytes": 2097152,
+  "prior_body_bytes": 84508,
+  "new_body_bytes": 8192,
+  "requests": [
+    {
+      "member": "x86_64/system.img",
+      "range": [
+        19587099,
+        19591194
+      ],
+      "status": 206,
+      "etag": "\"35a5d93\"",
+      "last_modified": "Mon, 28 Oct 2024 19:10:11 GMT",
+      "content_range": "bytes 19587099-19591194/690340274",
+      "content_length": "4096",
+      "actual_body_bytes": 4096,
+      "sha256": "79df011e732fcdd2316c7dcae03580b898ec835e00895c8988dea74693369f6c"
+    },
+    {
+      "member": "x86_64/vendor.img",
+      "range": [
+        652732470,
+        652736565
+      ],
+      "status": 206,
+      "etag": "\"35a5d93\"",
+      "last_modified": "Mon, 28 Oct 2024 19:10:11 GMT",
+      "content_range": "bytes 652732470-652736565/690340274",
+      "content_length": "4096",
+      "actual_body_bytes": 4096,
+      "sha256": "9dd0d0f062dbc550f5fc2e97b13801cc7c9eed54e3d6f80176080a836946f214"
+    }
+  ],
+  "filesystems": [
+    {
+      "member": "x86_64/system.img",
+      "zip_declared_bytes": 1622147072,
+      "decoded_prefix_bytes": 4096,
+      "prefix_sha256": "da4f4b0c7b7acd53e2826898fa6c04d334b7b384ee6117bc5125b8725880a16f",
+      "whole_member_crc_verified": false,
+      "format": "unclassified-prefix",
+      "superblock_magic_hex": "7600"
+    },
+    {
+      "member": "x86_64/vendor.img",
+      "zip_declared_bytes": 111149056,
+      "decoded_prefix_bytes": 4096,
+      "prefix_sha256": "f8bc767219a50c114339a597c92b0efec22eb4bfdbff0911de393fa3ffd524e8",
+      "whole_member_crc_verified": false,
+      "format": "unclassified-prefix",
+      "superblock_magic_hex": "7600"
+    }
+  ],
+  "etag": "\"35a5d93\"",
+  "last_modified": "Mon, 28 Oct 2024 19:10:11 GMT",
+  "total_range_body_bytes": 92700,
+  "whole_wall_s": 0.6537565019971225
+}

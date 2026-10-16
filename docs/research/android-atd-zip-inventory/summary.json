@@ -1,0 +1,73 @@
+{
+  "state": "metadata-inspection-complete",
+  "published_archive_identity": {
+    "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/x86_64-35_r01.zip",
+    "bytes": 690340274,
+    "sha1": "e150a7d402da4248f2901989dc856a9caf42a35d",
+    "whole_archive_sha1_verified": false
+  },
+  "range_body_bytes_total": 100892,
+  "additional_primary_source_body_bytes": 20188,
+  "all_new_primary_response_body_bytes": 121080,
+  "whole_task_body_cap_bytes": 2097152,
+  "range_request_count": 26,
+  "range_all_status_206": true,
+  "same_etag": [
+    "\"35a5d93\""
+  ],
+  "same_last_modified": [
+    "Mon, 28 Oct 2024 19:10:11 GMT"
+  ],
+  "central_directory": {
+    "entries": 24,
+    "bytes": 2019,
+    "offset": 690338233,
+    "sha256": "6c42123152612722d258cbe62c15f912dec9ac3d50e02cc1531f1ca705afe5fb",
+    "zip_comment_bytes": 0
+  },
+  "zip_members": 24,
+  "zip_uncompressed_bytes": 1778783536,
+  "main_payload_uncompressed_bytes": 1773449863,
+  "notice_uncompressed_bytes": 5269142,
+  "remaining_small_metadata_data_bytes": 64531,
+  "standard_prior_zip_uncompressed_bytes": 1777735194,
+  "delta_from_standard_prior_bytes": 1048342,
+  "image_header_status": "All four .img decoded first64bytes lack Android sparse magic. system/vendor first4KiB do not match admitted ext orEROFS superblock predicates; actual format remains unclassified. Never equate this with known dense host allocation.",
+  "whole_image_crc_verified": false,
+  "small_metadata_crc_verified": [
+    "source.properties",
+    "build.prop",
+    "advancedFeatures.ini"
+  ],
+  "cached_emulator_source": {
+    "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp?format=TEXT",
+    "decoded_sha256": "9469dc908eb4d1b1866b94bdc87f7816a65dc18070986af4728cc3beb5131cb9",
+    "excerpt_file": "cached-emulator-source-excerpts.txt",
+    "new_download_bytes": 0,
+    "release_binary_attestation": false
+  },
+  "storage_snapshot": [
+    {
+      "path": "/workspace",
+      "available_bytes_at_read": 445767680
+    },
+    {
+      "path": "/tmp",
+      "available_bytes_at_read": 1613336576
+    }
+  ],
+  "not_observed": [
+    "Full image contents/WebView package/Worker feature capability",
+    "Physical disk allocation under extraction or sparse-aware writer",
+    "Mutable AVD/QCOW growth/guest RAM",
+    "Boot speed or runtime software/hardware qualification"
+  ],
+  "attempt_history": [
+    "Initial script failed Python parse before network; fixed typo retained in initial-prepare-failure.json.",
+    "First directory/header stage passed84,508B.",
+    "Two filesystem-prefix refinements used8,192B each, remained unclassified; both exact receipts retained.",
+    "AOSP EROFS header source fetched20,188B for interpretation; no image format inferred from absent match."
+  ],
+  "closure_conclusion": "Keep all24members: retaining configured kernel/system/vendor/ramdisk/encryption payload already costs1,773,449,863 decodedbytes; all other files add only5,333,673,mostlyNOTICE. Do not skip encryption on an image whose packaged feature enablesEncryptUserData. Exact selected release dependency sufficiency still requires actual emulator verification; no runtime occurred.",
+  "publication_note": "Default git diff--check reports the original source.properties final blank line. Exact decoded metadata bytes/CRC are preserved; remaining whitespace check uses core.whitespace=-blank-at-eof."
+}

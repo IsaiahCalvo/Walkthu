@@ -1,0 +1,3 @@
+The two HTTP Range readers and metadata report are original work. Public SDK text is quoted as metadata, not relicensed. The official image remains governed by its SDK terms and included NOTICE; no image/tool binary is redistributed.
+
+`erofs_fs.h.txt` is an unchanged primary source definition carrying its original copyright and `GPL-2.0-only OR Apache-2.0` notice. `cached-emulator-source-excerpts.txt` quotes the previously cached AOSP QEMU source and retains its GNU GPLv2 notice; the original full URL and decoded source hash are in summary.json. No proprietary or permissive-license characterization is assigned to that emulator closure. These research excerpts are not app or build dependencies.

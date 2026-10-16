@@ -1,0 +1,7 @@
+{
+  "stage": "Python parser startup",
+  "status": "failed-before-network",
+  "source_sha256": "de60a84cb523820fc42302bd211604b5b48c434cce1954d5c8d88015ab4b9147",
+  "diagnostic": "SyntaxError: expected else after if expression at final SystemExit line; missing whitespace before else branch literal",
+  "http_requests": 0
+}

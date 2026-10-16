@@ -1,0 +1,208 @@
+Lines1..18
+// Copyright 2015 The Android Open Source Project
+//
+// This software is licensed under the terms of the GNU General Public
+// License version 2, as published by the Free Software Foundation, and
+// may be copied, distributed, and modified under those terms.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+#include "aemu/base/ProcessControl.h"
+#include "aemu/base/StringFormat.h"
+#include "aemu/base/async/ThreadLooper.h"
+#include "aemu/base/files/PathUtils.h"
+#include "aemu/base/memory/ScopedPtr.h"
+#include "aemu/base/system/Win32Utils.h"
+#include "aemu/base/threads/Async.h"
+
+Lines695..735
+                }
+                deviceParam = StringFormat("%s,drive=system",
+                                           kTarget.storageDeviceType);
+                break;
+            case IMAGE_TYPE_VENDOR:
+                if (!m_hw->disk_vendorPartition_path &&
+                    !m_hw->disk_vendorPartition_initPath) {
+                    // we do not have a vendor image to mount
+                    return {};
+                }
+                {
+                    std::unique_ptr<char, void (*)(void*)> avdVendorImagePath(
+                            avdInfo_getVendorImagePath(m_avd), free);
+                    std::unique_ptr<char, void (*)(void*)> vendorInitImagePath(
+                            avdInfo_getVendorInitImagePath(m_avd), free);
+                    vendorImagePath =
+                            std::string(avdVendorImagePath.get()
+                                                ?: vendorInitImagePath.get());
+                }
+                if (writable) {
+                    const char* systemDir = avdInfo_getContentPath(m_avd);
+                    allocatedPath.reset(path_join(
+                            systemDir,
+                            get_qcow2_image_basename(vendorImagePath).c_str()));
+                    filePath = allocatedPath.get();
+                    driveParam +=
+                            StringFormat("index=%d,id=vendor,if=none,file=%s",
+                                         m_driveIndex++, filePath.data());
+                } else {
+                    qCow2Format = false;
+                    filePath = vendorImagePath.c_str();
+                    driveParam += StringFormat(
+                            "index=%d,id=vendor,if=none,file=%s"
+                            ",read-only",
+                            m_driveIndex++, filePath.data());
+                }
+                deviceParam = StringFormat("%s,drive=vendor",
+                                           kTarget.storageDeviceType);
+                break;
+            case IMAGE_TYPE_CACHE:
+                filePath = m_hw->disk_cachePartition_path;
+
+Lines995..1032
+static bool createInitalEncryptionKeyPartition(AndroidHwConfig* hw) {
+    ScopedCPtr<char> userdata_dir(path_dirname(hw->disk_dataPartition_path));
+    if (!userdata_dir) {
+        derror("no userdata_dir");
+        return false;
+    }
+    hw->disk_encryptionKeyPartition_path =
+            path_join(userdata_dir.get(), "encryptionkey.img");
+    if (path_exists(hw->disk_encryptionKeyPartition_path)) {
+        return true;  // keep the existing encryptionkey.img file
+    }
+
+    if (path_exists(hw->disk_systemPartition_initPath)) {
+        ScopedCPtr<char> sysimg_dir(
+                path_dirname(hw->disk_systemPartition_initPath));
+        if (!sysimg_dir.get()) {
+            derror("no sysimg_dir %s", hw->disk_systemPartition_initPath);
+            return false;
+        }
+        ScopedCPtr<char> init_encryptionkey_img_path(
+                path_join(sysimg_dir.get(), "encryptionkey.img"));
+        if (path_exists(init_encryptionkey_img_path.get())) {
+            if (path_copy_file(hw->disk_encryptionKeyPartition_path,
+                               init_encryptionkey_img_path.get()) >= 0) {
+                return true;
+            }
+        } else {
+            derror("no init encryptionkey.img");
+        }
+    } else {
+        derror("no system partition %s", hw->disk_systemPartition_initPath);
+    }
+    return false;
+}
+
+bool handleCpuAccelerationForMinConfig(int argc,
+                                       char** argv,
+                                       CpuAccelMode* accel_mode,
+
+Lines2540..2555
+            }
+        }
+    }
+
+    // create encryptionkey.img file if needed
+    if (fc::isEnabled(fc::EncryptUserData)) {
+        if (hw->disk_encryptionKeyPartition_path == NULL) {
+            if (!createInitalEncryptionKeyPartition(hw)) {
+                derror("Encryption is requested but failed to create "
+                       "encrypt "
+                       "partition.");
+                return 1;
+            }
+        }
+    } else {
+        dwarning("encryption is off");
+
+Lines2750..2798
+        args.addFormat("%d", hw->hw_lcd_density);
+    }
+
+    // Kernel image, ramdisk
+
+// Dedicated IOThread for all disk IO
+#if defined(CONFIG_LINUX) && (defined(TARGET_X86_64) || defined(TARGET_I386))
+    args.add2("-object", "iothread,id=disk-iothread");
+#endif
+
+    // Don't create the default CD drive and floppy disk devices - Android
+    // won't appreciate it.
+    args.add("-nodefaults");
+
+    std::string bootconfigInitrdPath;
+
+    if (hw->hw_arc) {
+        args.add2("-kernel", hw->kernel_path);
+
+        // hw->hw_arc: ChromeOS single disk image, use regular block device
+        // instead of virtio block device
+        args.add("-drive");
+        const char* avd_dir = avdInfo_getContentPath(avd);
+
+        args.addFormat("format=raw,file=cat:%s" PATH_SEP
+                       "system.img.qcow2|"
+                       "%s" PATH_SEP
+                       "userdata-qemu.img.qcow2|"
+                       "%s" PATH_SEP "vendor.img.qcow2",
+                       avd_dir, avd_dir, avd_dir);
+    } else {
+        if (hw->disk_ramdisk_path) {
+            args.add2("-kernel", hw->kernel_path);
+
+            if (fc::isEnabled(fc::AndroidbootProps) ||
+                fc::isEnabled(fc::AndroidbootProps2)) {
+                bootconfigInitrdPath = getWriteableFilename(
+                        hw->disk_dataPartition_path, "initrd");
+                args.add2("-initrd", bootconfigInitrdPath.c_str());
+            } else {
+                args.add2("-initrd", hw->disk_ramdisk_path);
+            }
+        } else {
+            derror("disk_ramdisk_path is required but missing");
+            return 1;
+        }
+
+        // add partition parameters with the sequence pre-defined in
+        // targetInfo.imagePartitionTypes
+
+Lines3390..3410
+        // Get verified boot kernel parameters, if they exist.
+        // If this is not a playstore image, then -writable_system will
+        // disable verified boot.
+        std::vector<std::string> verified_boot_params;
+        if (feature_is_enabled(kFeature_PlayStoreImage) ||
+            !android_op_writable_system ||
+            feature_is_enabled(kFeature_DynamicPartition)) {
+            std::unique_ptr<char, void (*)(void*)> verifiedBootParamsPath(
+                    avdInfo_getVerifiedBootParamsPath(avd), free);
+            android::verifiedboot::getParametersFromFile(
+                    verifiedBootParamsPath.get(),  // NULL here is OK
+                    &verified_boot_params);
+            if (feature_is_enabled(kFeature_DynamicPartition)) {
+                std::string boot_dev("androidboot.boot_devices=");
+                std::unique_ptr<char, void (*)(void*)>
+                        dynamicPartitionBootDevice(
+                                avdInfo_getDynamicPartitionBootDevice(avd),
+                                free);
+                boot_dev.append(dynamicPartitionBootDevice.get());
+                verified_boot_params.push_back(boot_dev);
+            }
+
+Lines3467..3478
+            }
+        }
+
+        std::string systemImageKernelCommandLine =
+                android::qemu::loadKernelCmdLineFromAvd(avd);
+        std::string append_arg = emulator_getKernelParameters(
+                opts, kTarget.androidArch, apiLevel, real_console_tty_prefix,
+                systemImageKernelCommandLine.c_str(), hw->kernel_parameters,
+                hw->kernel_path, &verified_boot_params,
+                rendererConfig.glFramebufferSizeBytes, pstore,
+                hw->hw_arc /* isCros */,
+                std::move(kernelCmdLineUserspaceBootOpts));

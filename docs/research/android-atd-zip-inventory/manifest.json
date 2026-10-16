@@ -1,0 +1,84 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6458,
+      "sha256": "f55eb2e7f2588d24815df17882f60b8eac9468e2a7d5c294de862321be486985"
+    },
+    {
+      "path": "SOURCE-NOTICES.md",
+      "bytes": 703,
+      "sha256": "7dab0ce5baa8985b22e656fb881c0295f41cf1689bb6289c306c52a31acc4268"
+    },
+    {
+      "path": "cached-emulator-source-excerpts.txt",
+      "bytes": 8480,
+      "sha256": "c561f9dbde4e1174521ff5fd75a72f8bc546be1d8421ecea35552f333bb8c54e"
+    },
+    {
+      "path": "erofs-source.json",
+      "bytes": 416,
+      "sha256": "257ed65b3b5d57f554ba58312ba4d46dae421404a503bc9cf680cb44e2c709cd"
+    },
+    {
+      "path": "erofs_fs.h.txt",
+      "bytes": 15140,
+      "sha256": "7bf0138837132fca12acfaf4a1f354ec526b6d8f4c841091850766256dd8e1a9"
+    },
+    {
+      "path": "filesystem-format.json",
+      "bytes": 1825,
+      "sha256": "59278be32ee9d299faba7a41ad3cfe5c7004f217251019d847749655ddeeab01"
+    },
+    {
+      "path": "filesystem-prefix.json",
+      "bytes": 1824,
+      "sha256": "34d823bcbc099fb4c04027a959045f3bc46e8ab4e794a30db8afee3f65f4340f"
+    },
+    {
+      "path": "filesystem_format.py",
+      "bytes": 3756,
+      "sha256": "008addd13aac0b7173ad1b173c9dae9b6b99aa2f0a4b4fe0dcdf55d0141afa84"
+    },
+    {
+      "path": "filesystem_prefix.py",
+      "bytes": 3268,
+      "sha256": "229ca00ee975fb1c7493a074a543510283787e85f550ce658565cbbb2768ad1d"
+    },
+    {
+      "path": "initial-prepare-failure.json",
+      "bytes": 323,
+      "sha256": "49cb4b0056e8964b8297bd0b2d3124835013164395dbf56e9c584e16e90ab404"
+    },
+    {
+      "path": "metadata-advancedFeatures.ini",
+      "bytes": 758,
+      "sha256": "b293a499caf9a3a2b0ba8e95fbc3d9113c8d3c33da27af59c6284e5f81119e5e"
+    },
+    {
+      "path": "metadata-build.prop",
+      "bytes": 4774,
+      "sha256": "a03475e2367f60d68cbf2385314be5d6f88e78aefa3a9c94d7bcc55fa38e0470"
+    },
+    {
+      "path": "metadata-source.properties",
+      "bytes": 296,
+      "sha256": "7c2bd52d9282f53fc24a57c9a1738f17ff2c51d436c0e8f9272ed0208c06abc5"
+    },
+    {
+      "path": "range_inventory.py",
+      "bytes": 6927,
+      "sha256": "5ed54550f1bf375f0c811072c4dd9b626bb7fb340dd790661d2d9c27b8ff479b"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 22764,
+      "sha256": "8e13fb1e1ea09a10b36c5a9a716e1cfb67499cfabe420dba56a61eba40900216"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 3420,
+      "sha256": "d23450867bce04d6aba82707a58fab268706aeef636374d63b049ab69d4a8884"
+    }
+  ]
+}

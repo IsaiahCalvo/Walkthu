@@ -1,0 +1,10 @@
+{
+  "url": "https://android.googlesource.com/platform/external/erofs-utils/+/refs/tags/android-15.0.0_r1/include/erofs_fs.h?format=TEXT",
+  "state": "passed",
+  "cap_bytes": 65536,
+  "status": 200,
+  "body_bytes": 20188,
+  "sha256": "64ce178059c6959ac5d66e85996a9cb19851ad2f01b69ad730ec0b05b4ca7684",
+  "decoded_bytes": 15140,
+  "decoded_sha256": "7bf0138837132fca12acfaf4a1f354ec526b6d8f4c841091850766256dd8e1a9"
+}
