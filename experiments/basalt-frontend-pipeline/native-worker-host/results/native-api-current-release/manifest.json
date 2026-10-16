@@ -1,0 +1,25 @@
+{
+  "schema": "additive-publication/v1",
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/native-api-current-release/summary.json",
+      "bytes": 20341,
+      "sha256": "f4ecc3b06e2b60164bec3061de68ae50712cfe74405b659601a252b95b953ffa"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/native-api-current-release/plan.json",
+      "bytes": 14068,
+      "sha256": "fb49aeee39b1e54cf6978c4a6ecec61d3c15eb4e90140101ad4064225073c95c"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/native-api-current-release/parser.txt",
+      "bytes": 56,
+      "sha256": "6488172a202e309b7531a86073861d646830bb18f0cce01e68b394878791a81e"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/native-api-current-release/receipt.json",
+      "bytes": 23714,
+      "sha256": "6cef2d41bcac942d3b4b8ba73ecb611d60e71939fb9bbc1103a6437444bde72e"
+    }
+  ]
+}

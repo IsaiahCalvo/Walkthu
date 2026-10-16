@@ -1,0 +1,337 @@
+{
+  "status": "passed",
+  "whole_s": 149.55741887300974,
+  "sourceCommit": "98df0b1c",
+  "absentAndInjectedCompiled": true,
+  "parserChecks": 24,
+  "commands": [
+    {
+      "label": "absent",
+      "wall_s": 49.41936070899828,
+      "exit_code": 0,
+      "group_absent": true
+    },
+    {
+      "label": "injected",
+      "wall_s": 96.41072856500978,
+      "exit_code": 0,
+      "group_absent": true
+    },
+    {
+      "label": "parser",
+      "wall_s": 0.6394503320043441,
+      "exit_code": 0,
+      "group_absent": true
+    }
+  ],
+  "pre_guard_passed": true,
+  "post_guard_passed": true,
+  "remaining_owned": [],
+  "final_group_absent": true,
+  "actualCompilerSample": "owned SIGQUIT at37s showed active Kotlin FIR2IR plus JIT compilation, not a demonstrated deadlock",
+  "notFullAPKOrPhoneRuntime": true,
+  "nativeQualified": false,
+  "historicalFailedAPIAttemptUnchanged": "native-api-fdd9c461-7234-40c4-ad9b-10755aae4b2c",
+  "externalArtifacts": [
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/parser.txt",
+      "bytes": 56,
+      "sha256": "6488172a202e309b7531a86073861d646830bb18f0cce01e68b394878791a81e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent.txt",
+      "bytes": 9266,
+      "sha256": "615dfe9a9216f104494215d8fcf90f4876aba2f180d87897b678600672f115eb"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/receipt.json",
+      "bytes": 23714,
+      "sha256": "6cef2d41bcac942d3b4b8ba73ecb611d60e71939fb9bbc1103a6437444bde72e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/BuildConfig.kt",
+      "bytes": 291,
+      "sha256": "2f8d5d1bcab885353d64cfc7fe974b1228f3fb45f0476575da5ec42e87b10f17"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/BuildConfig.kt",
+      "bytes": 163,
+      "sha256": "7b0a83976f422bf024a7680f4deb6863fa80ea86ccc24b3fdf564f7bdad407fe"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/META-INF/main.kotlin_module",
+      "bytes": 85,
+      "sha256": "cb407eaf35a88813739bf6aa075e4d15942f6f51dc3f4706bc76be541f39bbca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/OriginalFlowHttpSelfTestKt.class",
+      "bytes": 4310,
+      "sha256": "8aa1abe1b333402ba477bb811d4f2560d5841f54a458b4b77b7ccf1a4ce748d8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$OnDestroy$1.class",
+      "bytes": 3265,
+      "sha256": "ce4ebb019c80e99d243d5b3298bcd7745bd29a27b66931820b693939360a5abb"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$6.class",
+      "bytes": 3164,
+      "sha256": "ed84bbaf38e4a6fb4659f42c7621b96adcc4a14fb81a3de2073b6a76e2d533a3"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$5.class",
+      "bytes": 1444,
+      "sha256": "60a56d7cc354d4e5a1607c733b84519a95e1b04b87f9177d135c5b2c9dd4bd18"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$4.class",
+      "bytes": 2812,
+      "sha256": "0a56f1f838c2928b4fc88b0c65ffc57034e9678029f8e7a0d941aeff012e53b9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$3.class",
+      "bytes": 3165,
+      "sha256": "ed7c82579f25dcc4132ded8fd82becec59da89ba402aec02249d7e430ccd28a6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$2.class",
+      "bytes": 1444,
+      "sha256": "442e15930430a393e5bdcb8c17710a5f35a1bd861993f18a27fb7829e021ffc7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$1.class",
+      "bytes": 2813,
+      "sha256": "e07ba0d7cd8bfc9f82ef11c46a6f84f95456a6739917e7fe97b0f4eee8337ca9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.class",
+      "bytes": 20005,
+      "sha256": "425d4eae4bb52c8a125ec93c7cecd92a8e111736650c3761564ff07440c4a671"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$OnDestroy$1.class",
+      "bytes": 3445,
+      "sha256": "781534f37b2b0612fd418767555e3438b3cc3cfc9cb7822e949a28c222f999b6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$6.class",
+      "bytes": 3263,
+      "sha256": "3043fc9bad495d2a942d2073aec75a2530ec549d92f8d3097cf4238ae96a1c61"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$5.class",
+      "bytes": 1471,
+      "sha256": "0e1d43154251988a0b2e452cc6ab3f7a1fb927c72c8799d571ddff4c6b4b84ca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$4.class",
+      "bytes": 2911,
+      "sha256": "b0ae7a8017c661a00f0ca327d35b04c84465991e9742f534ce1d484a8ebde28b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$3.class",
+      "bytes": 3264,
+      "sha256": "da536a36a72536a6e4ed2382ef95888230121673310b7d9fa091835362d59cd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$2.class",
+      "bytes": 1471,
+      "sha256": "27369c9ee81b693567ddfa63f8f274e09ca034ff7484bc88e259e8278807f1f5"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$1.class",
+      "bytes": 2912,
+      "sha256": "f89b096a1b8c7be7b39e15453171c8d86b710fa0d9b7200259ebe5fa9c415ed9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunctionWithoutArgs$1.class",
+      "bytes": 2644,
+      "sha256": "fd1bfa382a2b85218abe81b282c9e7bc27fcc40a9290051c2744d49042469419"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.class",
+      "bytes": 23648,
+      "sha256": "3f2688cf034b76960481ec56a74828aaf50f7e36a331431ae1ee1a1e5652c85a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/VioAssetServer$Companion.class",
+      "bytes": 11924,
+      "sha256": "2297413abc0c9937d79c27bb4ce27cfe457c8e4e672d9bfa8656f8255afee488"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/VioAssetServer.class",
+      "bytes": 11782,
+      "sha256": "b14346a7454b9e82347521c35e68f6701823c1723564cfe6ac2548db0fa899e4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer$Companion$Verified.class",
+      "bytes": 3677,
+      "sha256": "2c878e18358063acfe360f17bc6ab3b06c7bc007a79de5791182ac1e9e53e34f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer$Companion.class",
+      "bytes": 13176,
+      "sha256": "c0a50876a00b5754361abd2f27a8058400f93115a1bf2240020072b4f3eb517d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer.class",
+      "bytes": 12052,
+      "sha256": "47f887a3fd6d1560ac8fb64ee97fef24f720cab789d3ba66d721399708165bcc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/OriginalFlowAssetHttp.class",
+      "bytes": 7755,
+      "sha256": "5d79f53d9ddd4903554e4be0013677e12b5233a5509b2608e9452298541e299b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/AssetHttp.class",
+      "bytes": 7522,
+      "sha256": "66bcba85e69c0ec4919e51ae00a8a46dce0b8e1ef35f7881e51f63b2a697d32a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/injected/classes/expo/modules/walkthuvioassets/BuildConfig.class",
+      "bytes": 1045,
+      "sha256": "8c57150e1efed51455bbfb4bd7934490ad20dab91fae30fe124d8328d7730eea"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/META-INF/main.kotlin_module",
+      "bytes": 85,
+      "sha256": "cb407eaf35a88813739bf6aa075e4d15942f6f51dc3f4706bc76be541f39bbca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/OriginalFlowHttpSelfTestKt.class",
+      "bytes": 4310,
+      "sha256": "8aa1abe1b333402ba477bb811d4f2560d5841f54a458b4b77b7ccf1a4ce748d8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$OnDestroy$1.class",
+      "bytes": 3265,
+      "sha256": "ce4ebb019c80e99d243d5b3298bcd7745bd29a27b66931820b693939360a5abb"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$6.class",
+      "bytes": 3164,
+      "sha256": "ed84bbaf38e4a6fb4659f42c7621b96adcc4a14fb81a3de2073b6a76e2d533a3"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$5.class",
+      "bytes": 1444,
+      "sha256": "60a56d7cc354d4e5a1607c733b84519a95e1b04b87f9177d135c5b2c9dd4bd18"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$4.class",
+      "bytes": 2812,
+      "sha256": "0a56f1f838c2928b4fc88b0c65ffc57034e9678029f8e7a0d941aeff012e53b9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$3.class",
+      "bytes": 3165,
+      "sha256": "ed7c82579f25dcc4132ded8fd82becec59da89ba402aec02249d7e430ccd28a6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$2.class",
+      "bytes": 1444,
+      "sha256": "442e15930430a393e5bdcb8c17710a5f35a1bd861993f18a27fb7829e021ffc7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule$definition$lambda$11$$inlined$AsyncFunction$1.class",
+      "bytes": 2813,
+      "sha256": "e07ba0d7cd8bfc9f82ef11c46a6f84f95456a6739917e7fe97b0f4eee8337ca9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.class",
+      "bytes": 19938,
+      "sha256": "19a273c29e41d5c53223e90650c117d0e0ce15c540133a7d48872ec5082db4a8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$OnDestroy$1.class",
+      "bytes": 3445,
+      "sha256": "781534f37b2b0612fd418767555e3438b3cc3cfc9cb7822e949a28c222f999b6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$6.class",
+      "bytes": 3263,
+      "sha256": "3043fc9bad495d2a942d2073aec75a2530ec549d92f8d3097cf4238ae96a1c61"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$5.class",
+      "bytes": 1471,
+      "sha256": "0e1d43154251988a0b2e452cc6ab3f7a1fb927c72c8799d571ddff4c6b4b84ca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$4.class",
+      "bytes": 2911,
+      "sha256": "b0ae7a8017c661a00f0ca327d35b04c84465991e9742f534ce1d484a8ebde28b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$3.class",
+      "bytes": 3264,
+      "sha256": "da536a36a72536a6e4ed2382ef95888230121673310b7d9fa091835362d59cd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$2.class",
+      "bytes": 1471,
+      "sha256": "27369c9ee81b693567ddfa63f8f274e09ca034ff7484bc88e259e8278807f1f5"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunction$1.class",
+      "bytes": 2912,
+      "sha256": "f89b096a1b8c7be7b39e15453171c8d86b710fa0d9b7200259ebe5fa9c415ed9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule$definition$lambda$16$$inlined$AsyncFunctionWithoutArgs$1.class",
+      "bytes": 2644,
+      "sha256": "fd1bfa382a2b85218abe81b282c9e7bc27fcc40a9290051c2744d49042469419"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.class",
+      "bytes": 23581,
+      "sha256": "9a7e5e8a260b8ab6dd45845daf8b4526a9bf06e617fe014f04cca32f63fc2eda"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/VioAssetServer$Companion.class",
+      "bytes": 11924,
+      "sha256": "2297413abc0c9937d79c27bb4ce27cfe457c8e4e672d9bfa8656f8255afee488"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/VioAssetServer.class",
+      "bytes": 11782,
+      "sha256": "b14346a7454b9e82347521c35e68f6701823c1723564cfe6ac2548db0fa899e4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer$Companion$Verified.class",
+      "bytes": 3677,
+      "sha256": "2c878e18358063acfe360f17bc6ab3b06c7bc007a79de5791182ac1e9e53e34f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer$Companion.class",
+      "bytes": 13176,
+      "sha256": "c0a50876a00b5754361abd2f27a8058400f93115a1bf2240020072b4f3eb517d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/OriginalFlowAssetServer.class",
+      "bytes": 12052,
+      "sha256": "47f887a3fd6d1560ac8fb64ee97fef24f720cab789d3ba66d721399708165bcc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/OriginalFlowAssetHttp.class",
+      "bytes": 7755,
+      "sha256": "5d79f53d9ddd4903554e4be0013677e12b5233a5509b2608e9452298541e299b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/AssetHttp.class",
+      "bytes": 7522,
+      "sha256": "66bcba85e69c0ec4919e51ae00a8a46dce0b8e1ef35f7881e51f63b2a697d32a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/native-api-f435f848-dd56-4d89-b380-5ad7d9b135c6/absent/classes/expo/modules/walkthuvioassets/BuildConfig.class",
+      "bytes": 908,
+      "sha256": "537cb9070f61312f389d91de2fff5484c7a7123b5fbce724c3cb58a63b0e2bbc"
+    }
+  ]
+}
