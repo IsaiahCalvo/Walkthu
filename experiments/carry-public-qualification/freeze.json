@@ -1,0 +1,56 @@
+{
+  "protocol": "walkthu-carry-public-check-plan/v1",
+  "source_base": "779ed867f4f85fba5f20378bd0c2b089320f1505",
+  "files": {
+    "experiments/carry-public-qualification/vitest.config.mts": "5c77fa75b4933258ee9c9d7a6204de9bb13ab260d19978c3abcff6f4a576b9f2",
+    "experiments/carry-public-qualification/production-chain.test.ts": "a6e25fe1feed30dddd8fc72da7cc9ba5d80cbd71afad7bbe92c16ed3cbfcfc1d",
+    "experiments/carry-public-qualification/LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "experiments/carry-public-qualification/run_checks.py": "3956e248a0da93f5b13ed2f4b3041cc979c85556965b96d5d0d5b9d864bd44eb",
+    "experiments/carry-public-qualification/catalog.py": "5440c9d3fb21befbf90beb7e4d5179a4d5f9a01479a80607b8b51eea1aa4a707",
+    "experiments/carry-public-qualification/test_catalog.py": "1a24eda3d09a625bb137a6dc8bbcaab16aa210a935e72a19a379e4f1f171d2c2",
+    "packages/shared/src/indoor/engine.ts": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+    "packages/shared/src/indoor/translation-direction.ts": "5eb2a43c15b5dae3e84b952affd7e7606f76330609d7f64bd3696a6947677195",
+    "packages/shared/src/indoor/registration.ts": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+    "packages/shared/src/indoor/types.ts": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+    "apps/web/src/components/viewer/indoor-tracking/movement-estimate.ts": "08a7507c5c9aa1cb4ddff5d5f6e9638424093cb18da0fabae72637d91dedddd9",
+    "experiments/carry-heading/axis_candidate.py": "c929bc3590b5d2786fa32c1cee542ebdbeafe5e219d0174fe564bf22fca5a780",
+    "experiments/carry-heading/qualification.py": "91fb0d3f871a6cc556ccba16b6685cd97915fad8a8fb3417f16ac19a4a7acd68",
+    "experiments/ipin-axis-replay/source-profile.json": "6bc010b82e9898e759cd1bbac6977f38011f2f75219ccf5a1cbd44cc0675cc53",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34"
+  },
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "prior_verified_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "digest_recomputed_this_stage": false,
+    "bytes": 124827920,
+    "mtime_ns": 1790150208000000000,
+    "inode": 1844065
+  },
+  "cached_archive": {
+    "path": "/workspace/scratch/ipin2025-track3/verified-full.zip",
+    "bytes": 148299059,
+    "prior_verified_sha256": "120049c79f0e75bb8de5cb01ce50e299b7b0c29e5b75bad7d88655bd167f2d77",
+    "fresh_sha256_recomputed": false
+  },
+  "limits": {
+    "whole_s": 120,
+    "stdlib_s": 30,
+    "directory_s": 10,
+    "vitest_s": 65,
+    "owned_cleanup_s": 10,
+    "cpu": 2,
+    "node_old_space_mib": 384,
+    "conservative_memory_stop_bytes": 16106127360,
+    "oom_increment": "fail",
+    "per_child_file_bytes": 16777216,
+    "tmp_min_free_bytes": 16777216
+  },
+  "no_public_row_replay": true,
+  "no_download": true,
+  "python": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  }
+}
