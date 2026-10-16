@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "action": "monitor-controls",
+  "whole_cap_s": 60,
+  "safety_observer_cap_s": 68,
+  "freeze": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "public_input": false,
+  "native_qualified_positions": 0,
+  "periodic_proc_sampling": false,
+  "observer_scope": "waits on complete lease process; no third periodic scanner; original final starttick cleanup and fresh subreaper remain mandatory",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 261183,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 261186,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 0,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 2618,
+    "sha256": "f402530c392b4ab90f16831a34f80db18af50b1d3ff0507bf26c7aba1511cde3"
+  },
+  "monitor_accounting": {
+    "sampling_interval_s": 1.0,
+    "cpu_scope": "RUSAGE_SELF user/system only; excludes child CPU",
+    "phase_scope": "watch-total includes ownership/disk/waits; nested phases must not be summed",
+    "ownership_limit": "sampled ancestry with Linux startticks; final original cleanup and fresh subreaper adopted-child cleanup remain mandatory; not continuous process attestation",
+    "disk_limit": "hard32MiB per-file RLIMIT unchanged; aggregate128MiB sampled1Hz and checked at child exit/finalization, not an aggregate filesystem quota",
+    "phases": {
+      "complete-lease-wait": {
+        "calls": 1,
+        "wall_s": 11.383396123012062,
+        "user_s": 0.039567000000000005,
+        "system_s": 0.006598999999999994,
+        "maximum_wall_s": 11.383396123012062
+      },
+      "cleanup": {
+        "calls": 1,
+        "wall_s": 2.2167711459915154,
+        "user_s": 0.696658,
+        "system_s": 0.700668,
+        "maximum_wall_s": 2.2167711459915154
+      },
+      "adopted-cleanup": {
+        "calls": 1,
+        "wall_s": 0.6311782870034222,
+        "user_s": 0.28478800000000015,
+        "system_s": 0.24703000000000008,
+        "maximum_wall_s": 0.6311782870034222
+      }
+    }
+  },
+  "complete_process_wall_s": 14.261981557996478
+}

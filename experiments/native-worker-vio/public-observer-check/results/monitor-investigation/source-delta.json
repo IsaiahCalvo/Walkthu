@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "prior_frozen_sha256": "38b995d93d7fd54fb78f8b530f9611273e74ed3240fefbf63312bf75e6abd07f",
+  "new_frozen_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "changed_existing_pin_paths": [
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/README.md",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/lease.py",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/plan.json",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/supervise.py"
+  ],
+  "new_pin_paths": [
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/source-pins-38b995d9.json",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/monitoring.py",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/monitoring_test.py",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/observe.py"
+  ],
+  "removed_pin_paths": [],
+  "runtime_artifact_declarations_byte_equal": true,
+  "unchanged_existing_pin_count": 225,
+  "all_product_frontend_backend_asset_inputs_unchanged": true,
+  "global_processes_helper_unchanged": true
+}

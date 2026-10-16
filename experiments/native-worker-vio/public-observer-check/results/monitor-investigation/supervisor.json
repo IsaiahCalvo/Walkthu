@@ -1,0 +1,86 @@
+{
+  "uuid": "a1797c9f-30fe-42ab-a1fa-64fd47e2f3a0",
+  "action": "monitor-controls",
+  "status": "passed",
+  "whole_cap_s": 60,
+  "cleanup_reserved_s": 4,
+  "exit_code": 0,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": false,
+  "expected_controls": 4,
+  "expected_cases": null,
+  "all_frame_denominators": 0,
+  "freeze_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 261195,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 261207,
+  "cleanup": {
+    "observed_owned_processes": 4,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "actual_exit_code": 0,
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "process_group_absent": true,
+  "post_source_guards": "passed",
+  "retained_files": {
+    "stdout.txt": {
+      "bytes": 692,
+      "sha256": "529be537a3cc2cf7487625ae3865934a7336ae39fc8271fdf27d1546300e3064"
+    }
+  },
+  "monitor_accounting": {
+    "sampling_interval_s": 1.0,
+    "cpu_scope": "RUSAGE_SELF user/system only; excludes child CPU",
+    "phase_scope": "watch-total includes ownership/disk/waits; nested phases must not be summed",
+    "ownership_limit": "sampled ancestry with Linux startticks; final original cleanup and fresh subreaper adopted-child cleanup remain mandatory; not continuous process attestation",
+    "disk_limit": "hard32MiB per-file RLIMIT unchanged; aggregate128MiB sampled1Hz and checked at child exit/finalization, not an aggregate filesystem quota",
+    "phases": {
+      "ownership-sample": {
+        "calls": 6,
+        "wall_s": 1.0114940589701291,
+        "user_s": 0.22217499999999996,
+        "system_s": 0.23816399999999988,
+        "maximum_wall_s": 0.24465481398510747
+      },
+      "disk-sample": {
+        "calls": 6,
+        "wall_s": 0.009437035012524575,
+        "user_s": 0.001870999999999956,
+        "system_s": 0.000550000000000106,
+        "maximum_wall_s": 0.008227261976571754
+      },
+      "watch-total": {
+        "calls": 1,
+        "wall_s": 4.370160012011183,
+        "user_s": 0.231495,
+        "system_s": 0.242776,
+        "maximum_wall_s": 4.370160012011183
+      },
+      "cleanup": {
+        "calls": 1,
+        "wall_s": 0.4993848390004132,
+        "user_s": 0.20708000000000004,
+        "system_s": 0.1836589999999999,
+        "maximum_wall_s": 0.4993848390004132
+      },
+      "adopted-cleanup": {
+        "calls": 1,
+        "wall_s": 0.6677830500120763,
+        "user_s": 0.15589799999999998,
+        "system_s": 0.15519499999999997,
+        "maximum_wall_s": 0.6677830500120763
+      }
+    }
+  },
+  "wall_s": 6.7346680109912995,
+  "wall_measurement": "lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success"
+}

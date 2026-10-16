@@ -1,0 +1,9 @@
+test_disk_failure_is_propagated_with_cpu_accounting (__main__.MonitoringControls.test_disk_failure_is_propagated_with_cpu_accounting) ... ok
+test_exit_reaps_detached_term_ignoring_adopted_descendant (__main__.MonitoringControls.test_exit_reaps_detached_term_ignoring_adopted_descendant) ... ok
+test_one_hz_waits_and_final_sample_keep_original_deadline (__main__.MonitoringControls.test_one_hz_waits_and_final_sample_keep_original_deadline) ... ok
+test_timeout_retires_detached_term_ignoring_descendant (__main__.MonitoringControls.test_timeout_retires_detached_term_ignoring_descendant) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.505s
+
+OK
