@@ -141,7 +141,7 @@ def main():
             '-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+
             ' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.*')
         command = [str(gradle), '--project-dir', str(android), '--no-daemon', '--max-workers=1',
-                   '--console=plain', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
+                   '--console=plain', '--info', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
                    '-Pandroid.builder.sdkDownload=false', action]
         receipt['command'] = command
         receipt['source_before'] = source_inputs()
