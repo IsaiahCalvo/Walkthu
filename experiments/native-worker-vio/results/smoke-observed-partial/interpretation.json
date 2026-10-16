@@ -1,0 +1,46 @@
+{
+  "scope": "Additive interpretation; original receipts remain byte-exact",
+  "whole_status": "failed",
+  "measured_wall_s": 67.50842128600925,
+  "cap_s": 60,
+  "timeout_exit": 124,
+  "nonempty": {
+    "completed_observed_transactions": 2,
+    "actual_kernel_emissions": 2,
+    "frontend_states": [
+      "seeded",
+      "seeded"
+    ],
+    "emitted_frontend_observations": [
+      0,
+      0
+    ],
+    "provider_states": [
+      "waiting",
+      "waiting"
+    ],
+    "provider_reasons": [
+      "optimizer-warmup",
+      "optimizer-warmup"
+    ],
+    "conditional_candidates": 0,
+    "heartbeat_samples": 31,
+    "maximum_heartbeat_gap_ms": 135,
+    "retirement": "passed"
+  },
+  "empty": {
+    "expected_frames": 1,
+    "outcome": "unknown",
+    "completed_observed_transactions": 0,
+    "original_saved_status": "not-executed",
+    "reason": "No case-start/phase publication before the second case; saved not-executed is not evidence of absence. Outer observed13ownedprocesses vs6 firstcase; no empty-frame result retained."
+  },
+  "limits": [
+    "Two real kernel emissions establish selected new runtime interoperability, not tracked-feature support or conditional positioning. Both frontend packets were seeded with0 emitted observations.",
+    "Full-stage deadline exceeded during supervised timeout/cleanup/postguards; reserve8s is not a hard filesystem/process-call bound. Stage remains failed.",
+    "Saved firstcase finalAssetGuards passed; Node finalizer did not complete after timeout. Outer final guard covers source/disk, not a terminal sevenasset rehash. A separate post-attempt asset identity observation follows.",
+    "Node stdout file retained empty; outer printed receipt observed in tool output but not captured to an independent raw-stdout file.",
+    "Root Gradleconfiguration1worker mayoverlap; no isolation/causal/performance claim.",
+    "No real native camera/IMU, Android WebView or qualified hardware position executed."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "scope": "Sanitized actual partial/failure evidence; no raw pixels/sensorvectors/pose/GT rows",
+  "files": [
+    {
+      "path": "browser.json",
+      "bytes": 6500,
+      "sha256": "83ad09eda3552bebdc6e879b74460ae4ea373346c088ec4c2b3fd4e55f9b3b33"
+    },
+    {
+      "path": "interpretation.json",
+      "bytes": 1959,
+      "sha256": "07b72f3d8b051e384bc45875ed32f739503047a910ee37155eb90b866550e008"
+    },
+    {
+      "path": "post-attempt-assets.json",
+      "bytes": 1372,
+      "sha256": "523a19ca6becbcd1f9521d02b8191f217288007605a93b07a436caad5bf63634"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1796,
+      "sha256": "46cb6175cadbdafcd513523dafeda8637f41a7f54b111d5473e4941b12c2d99f"
+    },
+    {
+      "path": "report.md",
+      "bytes": 921,
+      "sha256": "c9bbd61bf44bdcdb8fbad90c041be08b95ccf8a0d9c8bf1832d541a85f2dea66"
+    },
+    {
+      "path": "smoke-plan.json",
+      "bytes": 1715,
+      "sha256": "f009eebd977086cba0a1d44ccc6388e86935e52c07ce3ecc6aac6f5dfd59233c"
+    },
+    {
+      "path": "source-freeze.json",
+      "bytes": 38368,
+      "sha256": "1de621f675e8ecaf3b705c896035679aeb033de5dda8c0ed5e4a0046a05ec25c"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

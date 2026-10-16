@@ -1,0 +1,234 @@
+{
+  "status": "pending",
+  "scope": "authored Chromium-emulated ReactNativeWebView string channel; actual static host+Worker+observed WASM; not Android/WKWebView/physical proof",
+  "contention": "Parent root Gradle configuration1worker may overlap; no isolated performance or causal attribution claim",
+  "cases": {
+    "nonempty": {
+      "status": "passed",
+      "expectedFrames": 2,
+      "completedFrames": 2,
+      "expectedKernelEmissions": 2,
+      "stage": "dispose",
+      "fixturePreparationNodeMs": 9.552950999999666,
+      "frames": [
+        {
+          "ordinal": 0,
+          "frontendState": "seeded",
+          "frontendCount": 0,
+          "kernelEmission": true,
+          "providerState": "waiting",
+          "providerReason": "optimizer-warmup",
+          "conditionalCandidatePresent": false,
+          "sourceResetRequired": false
+        },
+        {
+          "ordinal": 1,
+          "frontendState": "seeded",
+          "frontendCount": 0,
+          "kernelEmission": true,
+          "providerState": "waiting",
+          "providerReason": "optimizer-warmup",
+          "conditionalCandidatePresent": false,
+          "sourceResetRequired": false
+        }
+      ],
+      "retirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "heartbeat": {
+        "startedMs": 534.9000000059605,
+        "endedMs": 3663.7999999970198,
+        "intervalSamples": 31,
+        "gaps": [
+          {
+            "atMs": 635.4000000059605,
+            "gapMs": 100.5,
+            "phase": "setup"
+          },
+          {
+            "atMs": 770.4000000059605,
+            "gapMs": 135,
+            "phase": "setup"
+          },
+          {
+            "atMs": 835.2000000029802,
+            "gapMs": 64.79999999701977,
+            "phase": "setup"
+          },
+          {
+            "atMs": 935.0999999940395,
+            "gapMs": 99.8999999910593,
+            "phase": "setup"
+          },
+          {
+            "atMs": 1035.5999999940395,
+            "gapMs": 100.5,
+            "phase": "setup"
+          },
+          {
+            "atMs": 1135.4000000059605,
+            "gapMs": 99.80000001192093,
+            "phase": "setup"
+          },
+          {
+            "atMs": 1235.2000000029802,
+            "gapMs": 99.79999999701977,
+            "phase": "setup"
+          },
+          {
+            "atMs": 1335.0999999940395,
+            "gapMs": 99.8999999910593,
+            "phase": "hello"
+          },
+          {
+            "atMs": 1435.2999999970198,
+            "gapMs": 100.20000000298023,
+            "phase": "hello"
+          },
+          {
+            "atMs": 1545.9000000059605,
+            "gapMs": 110.6000000089407,
+            "phase": "init"
+          },
+          {
+            "atMs": 1641.7999999970198,
+            "gapMs": 95.8999999910593,
+            "phase": "init"
+          },
+          {
+            "atMs": 1735.5,
+            "gapMs": 93.70000000298023,
+            "phase": "init"
+          },
+          {
+            "atMs": 1849.9000000059605,
+            "gapMs": 114.40000000596046,
+            "phase": "init"
+          },
+          {
+            "atMs": 1935.2000000029802,
+            "gapMs": 85.29999999701977,
+            "phase": "init"
+          },
+          {
+            "atMs": 2035.2999999970198,
+            "gapMs": 100.09999999403954,
+            "phase": "init"
+          },
+          {
+            "atMs": 2135.2999999970198,
+            "gapMs": 100,
+            "phase": "init"
+          },
+          {
+            "atMs": 2239.4000000059605,
+            "gapMs": 104.1000000089407,
+            "phase": "init"
+          },
+          {
+            "atMs": 2335.0999999940395,
+            "gapMs": 95.69999998807907,
+            "phase": "init"
+          },
+          {
+            "atMs": 2435.0999999940395,
+            "gapMs": 100,
+            "phase": "init"
+          },
+          {
+            "atMs": 2536.4000000059605,
+            "gapMs": 101.30000001192093,
+            "phase": "process"
+          },
+          {
+            "atMs": 2639.0999999940395,
+            "gapMs": 102.69999998807907,
+            "phase": "process"
+          },
+          {
+            "atMs": 2735.2999999970198,
+            "gapMs": 96.20000000298023,
+            "phase": "process"
+          },
+          {
+            "atMs": 2835,
+            "gapMs": 99.70000000298023,
+            "phase": "process"
+          },
+          {
+            "atMs": 2935.2999999970198,
+            "gapMs": 100.29999999701977,
+            "phase": "process"
+          },
+          {
+            "atMs": 3035.0999999940395,
+            "gapMs": 99.79999999701977,
+            "phase": "dispose"
+          },
+          {
+            "atMs": 3135.2000000029802,
+            "gapMs": 100.1000000089407,
+            "phase": "dispose"
+          },
+          {
+            "atMs": 3235.2999999970198,
+            "gapMs": 100.09999999403954,
+            "phase": "retired"
+          },
+          {
+            "atMs": 3335.2000000029802,
+            "gapMs": 99.90000000596046,
+            "phase": "retired"
+          },
+          {
+            "atMs": 3435.2000000029802,
+            "gapMs": 100,
+            "phase": "retired"
+          },
+          {
+            "atMs": 3535.2999999970198,
+            "gapMs": 100.09999999403954,
+            "phase": "retired"
+          },
+          {
+            "atMs": 3635.7000000029802,
+            "gapMs": 100.40000000596046,
+            "phase": "retired"
+          }
+        ],
+        "tail": {
+          "atMs": 3663.7999999970198,
+          "gapMs": 28.099999994039536,
+          "phase": "retired"
+        },
+        "maximumGapMs": 135,
+        "liveWorkers": 0,
+        "pending": false
+      },
+      "processCleanup": {
+        "observed": 6,
+        "remainingLive": [],
+        "scope": "only descendants observed after this case baseline, matched starttime; dead/zombie adoptees reaped by outer subreaper at whole-stage exit",
+        "liveAbsent": true
+      },
+      "finalAssetGuards": "passed",
+      "pageErrors": []
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1,
+      "completedFrames": 0,
+      "expectedKernelEmissions": 0
+    }
+  },
+  "expectedFrames": 3,
+  "publicInput": false,
+  "nativeQualifiedPositions": 0,
+  "externalRequests": 0
+}
