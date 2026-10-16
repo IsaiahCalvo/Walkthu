@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "id": "worker-controls-2f2bd854-c0c0-4066-b25e-13edba7b8701",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-controls-2f2bd854-c0c0-4066-b25e-13edba7b8701",
+  "whole_cap_s": 120,
+  "plan_sha256": "de8a33f2495d8c4a8395fab17878b8cf1c06b8d9f0b3aa1f9c5111545d925240",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 0,
+  "cases": {
+    "authored160x120": {
+      "status": "not-executed",
+      "expected": 2
+    },
+    "authored240square": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/owner.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/webview-host.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/client.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/runtime.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/telemetry.test.mjs"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 1.6129489750019275,
+  "expected_controls": 28,
+  "all28_mobile_controls_passed": true,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "disk_bytes": 8028,
+  "stdout_sha256": "ced1b02c469ddee151a30bb04eb884f33cd29965bdef47e3b40d0274d4026f74",
+  "elapsed_s": 5.745438641024521
+}

@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: actual string receipt separates hello/init/process and exact native source/consumption
+ok 1 - actual string receipt separates hello/init/process and exact native source/consumption
+  ---
+  duration_ms: 35.01171
+  type: 'test'
+  ...
+# Subtest: wrong artifact capability never exposes a current native factory
+ok 2 - wrong artifact capability never exposes a current native factory
+  ---
+  duration_ms: 2.698631
+  type: 'test'
+  ...
+# Subtest: initialized artifact mismatch closes bridge rather than losing owner reference
+ok 3 - initialized artifact mismatch closes bridge rather than losing owner reference
+  ---
+  duration_ms: 2.714958
+  type: 'test'
+  ...
+# Subtest: unhandshaken/fresh-context rule prevents create and silent repeated worlds
+ok 4 - unhandshaken/fresh-context rule prevents create and silent repeated worlds
+  ---
+  duration_ms: 18.366836
+  type: 'test'
+  ...
+# Subtest: retirement witness survives closed channel without becoming successful ABI disposal
+ok 5 - retirement witness survives closed channel without becoming successful ABI disposal
+  ---
+  duration_ms: 9.891813
+  type: 'test'
+  ...
+# Subtest: metadata bound resets for each exact request through130 actual exported string transactions
+ok 6 - metadata bound resets for each exact request through130 actual exported string transactions
+  ---
+  duration_ms: 90.68534
+  type: 'test'
+  ...
+# Subtest: factory descriptor preserves exact native factory authority and failed numerical parity
+ok 7 - factory descriptor preserves exact native factory authority and failed numerical parity
+  ---
+  duration_ms: 8.517529
+  type: 'test'
+  ...
+# Subtest: one outstanding process packet rejects second with no queue
+ok 8 - one outstanding process packet rejects second with no queue
+  ---
+  duration_ms: 2.004139
+  type: 'test'
+  ...
+# Subtest: 900ms delayed result rejected even before timer callback
+ok 9 - 900ms delayed result rejected even before timer callback
+  ---
+  duration_ms: 1.054056
+  type: 'test'
+  ...
+# Subtest: rollback result retires endpoint and detaches handlers before termination
+ok 10 - rollback result retires endpoint and detaches handlers before termination
+  ---
+  duration_ms: 1.402188
+  type: 'test'
+  ...
+# Subtest: timeout cannot publish disposal success and factory never silently restarts
+ok 11 - timeout cannot publish disposal success and factory never silently restarts
+  ---
+  duration_ms: 1.887228
+  type: 'test'
+  ...
+# Subtest: encoded caps reject getters/prototypes/nonfinite while preserving raw ns text
+ok 12 - encoded caps reject getters/prototypes/nonfinite while preserving raw ns text
+  ---
+  duration_ms: 1.651917
+  type: 'test'
+  ...
+# Subtest: retired Worker request is separately witnessed without inventing ABI disposal
+ok 13 - retired Worker request is separately witnessed without inventing ABI disposal
+  ---
+  duration_ms: 1.893664
+  type: 'test'
+  ...
+# Subtest: normal close awaits actual processor disposal before native asset stop
+ok 14 - normal close awaits actual processor disposal before native asset stop
+  ---
+  duration_ms: 15.148723
+  type: 'test'
+  ...
+# Subtest: cancel during pending asset start awaits stop and never mounts a later host
+ok 15 - cancel during pending asset start awaits stop and never mounts a later host
+  ---
+  duration_ms: 0.795106
+  type: 'test'
+  ...
+# Subtest: close during actual owner creation waits and retires it without onReady
+ok 16 - close during actual owner creation waits and retires it without onReady
+  ---
+  duration_ms: 7.495202
+  type: 'test'
+  ...
+# Subtest: failed startup/disposal still stops asset owner and rejects unconfirmed success
+ok 17 - failed startup/disposal still stops asset owner and rejects unconfirmed success
+  ---
+  duration_ms: 7.896593
+  type: 'test'
+  ...
+# Subtest: only actual native profile is passed to factory and raw ns/input are unchanged
+ok 18 - only actual native profile is passed to factory and raw ns/input are unchanged
+  ---
+  duration_ms: 15.114519
+  type: 'test'
+  ...
+# Subtest: oversize native input retires with actual owner disposal and no processing
+ok 19 - oversize native input retires with actual owner disposal and no processing
+  ---
+  duration_ms: 1.246845
+  type: 'test'
+  ...
+# Subtest: native runtime failure never becomes successful process or fake disposal
+ok 20 - native runtime failure never becomes successful process or fake disposal
+  ---
+  duration_ms: 0.882937
+  type: 'test'
+  ...
+# Subtest: concurrent packet retires current work rather than queuing or publishing success
+ok 21 - concurrent packet retires current work rather than queuing or publishing success
+  ---
+  duration_ms: 27.370744
+  type: 'test'
+  ...
+# Subtest: progress retains own-realm clocks and strips unapproved payload rather than source values
+ok 22 - progress retains own-realm clocks and strips unapproved payload rather than source values
+  ---
+  duration_ms: 2.34027
+  type: 'test'
+  ...
+# Subtest: malformed progress cannot make nonfinite/unknown realms into trusted timing
+ok 23 - malformed progress cannot make nonfinite/unknown realms into trusted timing
+  ---
+  duration_ms: 3.773333
+  type: 'test'
+  ...
+# Subtest: foreign progress fails closed without completing a current transport promise
+ok 24 - foreign progress fails closed without completing a current transport promise
+  ---
+  duration_ms: 7.132272
+  type: 'test'
+  ...
+# Subtest: more than64 progress messages on one current request closes without a result
+ok 25 - more than64 progress messages on one current request closes without a result
+  ---
+  duration_ms: 5.632889
+  type: 'test'
+  ...
+# Subtest: capability/current artifact declaration is distinct from actual init and completion receipt
+ok 26 - capability/current artifact declaration is distinct from actual init and completion receipt
+  ---
+  duration_ms: 13.475791
+  type: 'test'
+  ...
+# Subtest: foreign context after hello fails before any native source processing
+ok 27 - foreign context after hello fails before any native source processing
+  ---
+  duration_ms: 1.157025
+  type: 'test'
+  ...
+# Subtest: Android document+window duplicate same event delivers only one request
+ok 28 - Android document+window duplicate same event delivers only one request
+  ---
+  duration_ms: 0.748896
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1468.118123

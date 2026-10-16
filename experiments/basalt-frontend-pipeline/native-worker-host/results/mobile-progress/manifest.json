@@ -1,0 +1,65 @@
+{
+  "schema": "additive-publication/v1",
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/observation.json",
+      "bytes": 2290,
+      "sha256": "7fc40782406c28b7deb14f6128bbdd4a23b51120c98370d42f2161bf49d4435a"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/summary.json",
+      "bytes": 11853,
+      "sha256": "538ae5f1b20808166a86306d3d89114fc00309358f659ef5461bcc6fbbbeecbd"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/initial26-controls-stdout.txt",
+      "bytes": 5911,
+      "sha256": "5b5f3d3ca9dbc191a0fb9a269617a297658eef12f741fb0b29531016b8754205"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/browser.json",
+      "bytes": 64030,
+      "sha256": "f1a58ab1e838fee3a45a4a0fd0ec3d73db4ca6095e6beb9534a2e6343c853115"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/outer-stdout.txt",
+      "bytes": 176,
+      "sha256": "1af43ec94837816927957c9c586a050cae34f8bd80bccd905c0fa0bb4c4568d7"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/initial26-controls-receipt.json",
+      "bytes": 1984,
+      "sha256": "3db88d97c1cf4ef479242fb6a12b92e191997277d26c2839c5942f0bcc402a01"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/browser-receipt.json",
+      "bytes": 69764,
+      "sha256": "e60c0542db6ce098b97b8ccdc0b962fb74c59cb06f3c9240cc5063811a715c8d"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/assets.json",
+      "bytes": 9344,
+      "sha256": "1f75619e7ad92a87a330fcbcabe6e4f2acfe7ad13ad4cce2fac91c4905d9f214"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/controls-stdout.txt",
+      "bytes": 6384,
+      "sha256": "ced1b02c469ddee151a30bb04eb884f33cd29965bdef47e3b40d0274d4026f74"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/plan.json",
+      "bytes": 144342,
+      "sha256": "de8a33f2495d8c4a8395fab17878b8cf1c06b8d9f0b3aa1f9c5111545d925240"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/controls-receipt.json",
+      "bytes": 1986,
+      "sha256": "1344e944c3bd59dba177983fc6c70f3964f045a0d127003d51de967a0564d037"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-progress/assets-receipt.json",
+      "bytes": 1750,
+      "sha256": "4808f525f761319532375c78ce9a4c929d86f9ca252e69a4a3a4e9936c44e02c"
+    }
+  ]
+}

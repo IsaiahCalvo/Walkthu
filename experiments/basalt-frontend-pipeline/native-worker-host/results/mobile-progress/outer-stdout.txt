@@ -1,0 +1,1 @@
+{"status": "passed", "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248", "post_receipt_wall_s": 11.013786914991215}

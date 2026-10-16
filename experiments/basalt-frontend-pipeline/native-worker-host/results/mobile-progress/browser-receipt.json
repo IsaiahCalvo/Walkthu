@@ -1,0 +1,2068 @@
+{
+  "status": "passed",
+  "action": "browser",
+  "id": "worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248",
+  "whole_cap_s": 180,
+  "plan_sha256": "de8a33f2495d8c4a8395fab17878b8cf1c06b8d9f0b3aa1f9c5111545d925240",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 4,
+  "cases": {
+    "authored160x120": {
+      "status": "not-executed",
+      "expected": 2
+    },
+    "authored240square": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-browser.cjs",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/browser",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-plan.json",
+    "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 7.036220626992872,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "browser": {
+    "status": "passed",
+    "expected": 4,
+    "cases": [
+      {
+        "resolution": [
+          160,
+          120
+        ],
+        "expected": 2,
+        "completed": 2,
+        "status": "passed",
+        "fixtureGenerationMs": 79.48283900000001,
+        "pageErrors": [],
+        "progress": [
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 229.19999998807907,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 234.5,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 65.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 82.30000001192093,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 87.59999999403954,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-header",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 164.59999999403954,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-bytes-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 334,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-hash-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 344.09999999403954,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-hash-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 363.30000001192093,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-header",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 370.80000001192093,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-bytes-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 479.69999998807907,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 483,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-hash-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 538.8000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "frontend-encode-files-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 638.3000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "frontend-encode-files-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 645.1999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 647.1999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 647.5999999940395,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "frontend-compile-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 648.4000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-compile-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 756.3000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-instantiate-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 760,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-instantiate-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 764.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 764.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 780.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-client-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 780.9000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "encode-files-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 828.5999999940395,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "encode-files-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 829.6999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "binary-ingress-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 829.6999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "binary-ingress-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 829.6999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "compile-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 837.3000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "compile-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 862.1999999880791,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 28,
+            "stage": "instantiate-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 862.3000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 29,
+            "stage": "instantiate-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 866.4000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 30,
+            "stage": "wasi-initialize-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 867.9000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 31,
+            "stage": "wasi-initialize-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 872.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1201.699999988079,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1255.4000000059605,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1255.5999999940395,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "webview-worker-process-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1255.699999988079,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 994.3000000119209,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1027.699999988079,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1056.0999999940395,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1056.300000011921,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1057.9000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1058,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1091.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1132.5999999940395,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "webview-worker-process-complete",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1409.7999999821186,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1410.0999999940395,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1518,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1523.2999999821186,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 2,
+            "stage": "webview-worker-process-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1527,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1260.4000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1272,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1291.9000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1291.9000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1300.4000000059605,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1300.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1319.300000011921,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1319.800000011921,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 3,
+            "stage": "webview-worker-process-complete",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1594.699999988079,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 4,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1594.7999999821186,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1618.9000000059605,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1619,
+            "timeOrigin": 1792181005729.9
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "worker-dispose-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1348.5,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "worker-dispose-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1356.5999999940395,
+            "timeOrigin": 1792181006002.1
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 2,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1632,
+            "timeOrigin": 1792181005729.9
+          }
+        ],
+        "initMs": 1007.430738,
+        "frames": [
+          {
+            "index": 0,
+            "sourceNs": "1000000000133456789",
+            "consumedNs": "1000000000135456789",
+            "observations": 12,
+            "wallMs": 235.30664100000013,
+            "candidates": 0
+          },
+          {
+            "index": 1,
+            "sourceNs": "1000000000143456789",
+            "consumedNs": "1000000000145456789",
+            "observations": 12,
+            "wallMs": 163.25329499999953,
+            "candidates": 0
+          }
+        ],
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "heartbeat": {
+          "startMs": 114.5,
+          "lastMs": 1654.7999999821186,
+          "maximumGapMs": 48,
+          "gaps": [
+            {
+              "gapMs": 20.799999982118607,
+              "monotonicMs": 135.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 21.100000023841858,
+              "monotonicMs": 156.40000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 18.399999976158142,
+              "monotonicMs": 174.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.100000023841858,
+              "monotonicMs": 194.90000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 214.90000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 30.899999976158142,
+              "monotonicMs": 245.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 9.400000005960464,
+              "monotonicMs": 255.19999998807907,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.80000001192093,
+              "monotonicMs": 276,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19,
+              "monotonicMs": 295,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 315,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 334.90000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 21.799999982118607,
+              "monotonicMs": 356.69999998807907,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 376.59999999403954,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 18.19999998807907,
+              "monotonicMs": 394.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 30.100000023841858,
+              "monotonicMs": 424.90000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 11.099999994039536,
+              "monotonicMs": 436,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19,
+              "monotonicMs": 455,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 474.90000000596046,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.899999976158142,
+              "monotonicMs": 494.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.100000023841858,
+              "monotonicMs": 514.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.299999982118607,
+              "monotonicMs": 538.1999999880791,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 558.1999999880791,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 16.700000017881393,
+              "monotonicMs": 574.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.399999976158142,
+              "monotonicMs": 595.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 615.1999999880791,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.599999994039536,
+              "monotonicMs": 634.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 654.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 674.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.100000023841858,
+              "monotonicMs": 694.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.19999998807907,
+              "monotonicMs": 715.0999999940395,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 735.5,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.5,
+              "monotonicMs": 759,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 17.5,
+              "monotonicMs": 776.5,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 18.299999982118607,
+              "monotonicMs": 794.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.5,
+              "monotonicMs": 818.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 16.5,
+              "monotonicMs": 834.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 854.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.30000001192093,
+              "monotonicMs": 875.0999999940395,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.80000001192093,
+              "monotonicMs": 894.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.899999976158142,
+              "monotonicMs": 914.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 28,
+              "monotonicMs": 942.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 12,
+              "monotonicMs": 954.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 974.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 994.6999999880791,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 1014.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.700000017881393,
+              "monotonicMs": 1038.5,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 22.400000005960464,
+              "monotonicMs": 1060.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 14.599999994039536,
+              "monotonicMs": 1075.5,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.5,
+              "monotonicMs": 1095,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 1114.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.899999976158142,
+              "monotonicMs": 1134.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20.900000005960464,
+              "monotonicMs": 1155.699999988079,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.30000001192093,
+              "monotonicMs": 1179,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 15.900000005960464,
+              "monotonicMs": 1194.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 24.899999976158142,
+              "monotonicMs": 1219.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 15.100000023841858,
+              "monotonicMs": 1234.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 28.799999982118607,
+              "monotonicMs": 1263.699999988079,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 14.599999994039536,
+              "monotonicMs": 1278.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 16.900000005960464,
+              "monotonicMs": 1295.199999988079,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 25.099999994039536,
+              "monotonicMs": 1320.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 14.700000017881393,
+              "monotonicMs": 1335,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.799999982118607,
+              "monotonicMs": 1354.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 48,
+              "monotonicMs": 1402.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 12.100000023841858,
+              "monotonicMs": 1414.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 1434.9000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.899999976158142,
+              "monotonicMs": 1454.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 25.600000023841858,
+              "monotonicMs": 1480.4000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 16.899999976158142,
+              "monotonicMs": 1497.2999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 34.10000002384186,
+              "monotonicMs": 1531.4000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 8,
+              "monotonicMs": 1539.4000000059605,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 15.399999976158142,
+              "monotonicMs": 1554.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 23.900000005960464,
+              "monotonicMs": 1578.699999988079,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 16.400000005960464,
+              "monotonicMs": 1595.0999999940395,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 22,
+              "monotonicMs": 1617.0999999940395,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 17.900000005960464,
+              "monotonicMs": 1635,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 19.799999982118607,
+              "monotonicMs": 1654.7999999821186,
+              "timeOrigin": 1792181005729.9
+            },
+            {
+              "gapMs": 8.900000005960464,
+              "monotonicMs": 1663.699999988079,
+              "timeOrigin": 1792181005729.9
+            }
+          ]
+        },
+        "retirement": {
+          "protocol": "walkthu-original-flow-retirement/v1",
+          "workerTerminationRequested": true,
+          "abiDisposalConfirmed": true,
+          "nativeQualified": false
+        },
+        "browserClosed": true,
+        "abiDisposalConfirmed": true,
+        "workerTerminationRequested": true,
+        "strictCleanup": true,
+        "wholeWallMs": 3191.371733,
+        "missing": 0
+      },
+      {
+        "resolution": [
+          240,
+          240
+        ],
+        "expected": 2,
+        "completed": 2,
+        "status": "passed",
+        "fixtureGenerationMs": 32.9942860000001,
+        "pageErrors": [],
+        "progress": [
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 110.7000000178814,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 115.7000000178814,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 0,
+            "stage": "worker-create-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 29.900000005960464,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 1,
+            "stage": "module-network-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 42.900000005960464,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 2,
+            "stage": "module-network-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 54.400000005960464,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 3,
+            "stage": "module-header",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 108.80000001192093,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 4,
+            "stage": "module-bytes-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 148.7000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 5,
+            "stage": "module-hash-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 148.7000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 6,
+            "stage": "module-hash-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 173.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 7,
+            "stage": "module-header",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 194.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 8,
+            "stage": "module-bytes-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 221.90000000596046,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 9,
+            "stage": "module-hash-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 221.90000000596046,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 10,
+            "stage": "module-hash-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 258.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 11,
+            "stage": "frontend-encode-files-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 334.30000001192093,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 12,
+            "stage": "frontend-encode-files-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 345.5,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 13,
+            "stage": "frontend-binary-ingress-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 345.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 14,
+            "stage": "frontend-binary-ingress-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 345.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 15,
+            "stage": "frontend-compile-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 346.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 16,
+            "stage": "frontend-compile-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 484.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 17,
+            "stage": "frontend-instantiate-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 494,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 18,
+            "stage": "frontend-instantiate-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 500.40000000596046,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 19,
+            "stage": "frontend-wasi-initialize-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 500.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 20,
+            "stage": "frontend-wasi-initialize-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 502.60000002384186,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 21,
+            "stage": "frontend-client-ready",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 503,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 22,
+            "stage": "encode-files-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 544.7000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 23,
+            "stage": "encode-files-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 551.3000000119209,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 24,
+            "stage": "binary-ingress-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 552.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 25,
+            "stage": "binary-ingress-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 552.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 26,
+            "stage": "compile-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 552.9000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 27,
+            "stage": "compile-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 593,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 28,
+            "stage": "instantiate-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 593.5,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 29,
+            "stage": "instantiate-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 604.5,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 30,
+            "stage": "wasi-initialize-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 608.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 1,
+            "ordinal": 31,
+            "stage": "wasi-initialize-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 617,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 875.0999999940395,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 953,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 959.5999999940395,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "webview-worker-process-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 959.5999999940395,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 823.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 870,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 904.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 904.5,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 905.9000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 905.9000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 949.1000000238419,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 2,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 958.1000000238419,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "webview-worker-process-complete",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1102,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1102.9000000059605,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1136.5999999940395,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1140.4000000059605,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 2,
+            "stage": "webview-worker-process-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1141.7000000178814,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 0,
+            "stage": "worker-process-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1005.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 1,
+            "stage": "original-flow-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1027.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 2,
+            "stage": "original-flow-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1048.9000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 3,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1052.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 4,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1052.9000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 5,
+            "stage": "kernel-call-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1054.1000000238419,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 6,
+            "stage": "kernel-call-end",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1073.2000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 3,
+            "ordinal": 7,
+            "stage": "worker-process-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1073.7000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 3,
+            "stage": "webview-worker-process-complete",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1217.300000011921,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 4,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1217.300000011921,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 0,
+            "stage": "webview-request-validated",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1261.300000011921,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 1,
+            "stage": "webview-receipt-posted",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1263.5999999940395,
+            "timeOrigin": 1792181008100.7
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 0,
+            "stage": "worker-dispose-begin",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1125.4000000059605,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 4,
+            "ordinal": 1,
+            "stage": "worker-dispose-complete",
+            "realm": "original-flow-native-worker",
+            "monotonicMs": 1130.7000000178814,
+            "timeOrigin": 1792181008240.3
+          },
+          {
+            "protocol": "walkthu-original-flow-progress/v1",
+            "rpc": 5,
+            "ordinal": 2,
+            "stage": "webview-result-encode-begin",
+            "realm": "original-flow-native-webview",
+            "monotonicMs": 1276.300000011921,
+            "timeOrigin": 1792181008100.7
+          }
+        ],
+        "initMs": 791.2764529999995,
+        "frames": [
+          {
+            "index": 0,
+            "sourceNs": "1000000000133456789",
+            "consumedNs": "1000000000135456789",
+            "observations": 36,
+            "wallMs": 223.13486700000067,
+            "candidates": 0
+          },
+          {
+            "index": 1,
+            "sourceNs": "1000000000143456789",
+            "consumedNs": "1000000000145456789",
+            "observations": 36,
+            "wallMs": 121.11987899999986,
+            "candidates": 0
+          }
+        ],
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "heartbeat": {
+          "startMs": 39.20000001788139,
+          "lastMs": 1299.7000000178814,
+          "maximumGapMs": 77.5,
+          "gaps": [
+            {
+              "gapMs": 21.899999976158142,
+              "monotonicMs": 61.099999994039536,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 18.400000005960464,
+              "monotonicMs": 79.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 99.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 24.80000001192093,
+              "monotonicMs": 124.30000001192093,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.799999982118607,
+              "monotonicMs": 145.09999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 14.600000023841858,
+              "monotonicMs": 159.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 25.299999982118607,
+              "monotonicMs": 185,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 14.900000005960464,
+              "monotonicMs": 199.90000000596046,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.69999998807907,
+              "monotonicMs": 219.59999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 240,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.5,
+              "monotonicMs": 259.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 21.099999994039536,
+              "monotonicMs": 280.59999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19,
+              "monotonicMs": 299.59999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 319.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.30000001192093,
+              "monotonicMs": 339.80000001192093,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 24.099999994039536,
+              "monotonicMs": 363.90000000596046,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 16.19999998807907,
+              "monotonicMs": 380.09999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 23.900000005960464,
+              "monotonicMs": 404,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 15.300000011920929,
+              "monotonicMs": 419.30000001192093,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 33.29999998211861,
+              "monotonicMs": 452.59999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 11,
+              "monotonicMs": 463.59999999403954,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 17.600000023841858,
+              "monotonicMs": 481.2000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 18.299999982118607,
+              "monotonicMs": 499.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 22.30000001192093,
+              "monotonicMs": 521.8000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 21.900000005960464,
+              "monotonicMs": 543.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 15.599999994039536,
+              "monotonicMs": 559.3000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 579.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 599.3000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 619.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 25.099999994039536,
+              "monotonicMs": 644.8000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.299999982118607,
+              "monotonicMs": 665.0999999940395,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 14.300000011920929,
+              "monotonicMs": 679.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.900000005960464,
+              "monotonicMs": 700.3000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 27.400000005960464,
+              "monotonicMs": 727.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 12.5,
+              "monotonicMs": 740.2000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.19999998807907,
+              "monotonicMs": 759.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 77.5,
+              "monotonicMs": 836.9000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 2.4000000059604645,
+              "monotonicMs": 839.3000000119209,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 859.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.69999998807907,
+              "monotonicMs": 879.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 24.30000001192093,
+              "monotonicMs": 903.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 16,
+              "monotonicMs": 919.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 42.19999998807907,
+              "monotonicMs": 961.9000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 27.099999994039536,
+              "monotonicMs": 989,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 11,
+              "monotonicMs": 1000,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.400000005960464,
+              "monotonicMs": 1019.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.900000005960464,
+              "monotonicMs": 1040.300000011921,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19,
+              "monotonicMs": 1059.300000011921,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 28.299999982118607,
+              "monotonicMs": 1087.5999999940395,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 13.200000017881393,
+              "monotonicMs": 1100.800000011921,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 18.599999994039536,
+              "monotonicMs": 1119.4000000059605,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 37.599999994039536,
+              "monotonicMs": 1157,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 3.7000000178813934,
+              "monotonicMs": 1160.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 18.799999982118607,
+              "monotonicMs": 1179.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 20.700000017881393,
+              "monotonicMs": 1200.2000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 24.099999994039536,
+              "monotonicMs": 1224.300000011921,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 15.400000005960464,
+              "monotonicMs": 1239.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 25.099999994039536,
+              "monotonicMs": 1264.800000011921,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 19.69999998807907,
+              "monotonicMs": 1284.5,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 15.200000017881393,
+              "monotonicMs": 1299.7000000178814,
+              "timeOrigin": 1792181008100.7
+            },
+            {
+              "gapMs": 4.899999976158142,
+              "monotonicMs": 1304.5999999940395,
+              "timeOrigin": 1792181008100.7
+            }
+          ]
+        },
+        "retirement": {
+          "protocol": "walkthu-original-flow-retirement/v1",
+          "workerTerminationRequested": true,
+          "abiDisposalConfirmed": true,
+          "nativeQualified": false
+        },
+        "browserClosed": true,
+        "abiDisposalConfirmed": true,
+        "workerTerminationRequested": true,
+        "strictCleanup": true,
+        "wholeWallMs": 1984.231412,
+        "missing": 0
+      }
+    ],
+    "authority": "authored-native-wire-software-only",
+    "nativeQualified": false,
+    "geometricVerification": null,
+    "numericalParity": "failed"
+  },
+  "disk_bytes": 239040,
+  "stdout_sha256": "dd2ed7c16c7c65b6884642d4d8bd712a564e790f538ac056a22d4d58fff34021",
+  "elapsed_s": 11.009317201009253
+}

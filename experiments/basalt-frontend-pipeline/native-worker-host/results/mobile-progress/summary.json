@@ -1,0 +1,314 @@
+{
+  "status": "passed",
+  "sourceCommit": "396e715c",
+  "whole_s": 11.009317201009253,
+  "whole_cap_s": 180,
+  "outerComplete_s": 12.362156724004308,
+  "outerCap_s": 195,
+  "cases": [
+    {
+      "resolution": [
+        160,
+        120
+      ],
+      "status": "passed",
+      "completed": 2,
+      "initMs": 1007.430738,
+      "frames": [
+        {
+          "index": 0,
+          "sourceNs": "1000000000133456789",
+          "consumedNs": "1000000000135456789",
+          "observations": 12,
+          "wallMs": 235.30664100000013,
+          "candidates": 0
+        },
+        {
+          "index": 1,
+          "sourceNs": "1000000000143456789",
+          "consumedNs": "1000000000145456789",
+          "observations": 12,
+          "wallMs": 163.25329499999953,
+          "candidates": 0
+        }
+      ],
+      "disposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "strictCleanup": true,
+      "abiDisposalConfirmed": true,
+      "workerTerminationRequested": true,
+      "uiMaximumGapMs": 48,
+      "heartbeatSamples": 77,
+      "progressRecords": 66,
+      "sameWorkerRealmTimings": [
+        {
+          "rpc": 1,
+          "records": 32
+        },
+        {
+          "rpc": 2,
+          "records": 8,
+          "processMs": 138.2999999821186,
+          "frontendMs": 28.400000005960464
+        },
+        {
+          "rpc": 3,
+          "records": 8,
+          "processMs": 59.400000005960464,
+          "frontendMs": 19.900000005960464
+        },
+        {
+          "rpc": 4,
+          "records": 2,
+          "disposeMs": 8.099999994039536
+        }
+      ]
+    },
+    {
+      "resolution": [
+        240,
+        240
+      ],
+      "status": "passed",
+      "completed": 2,
+      "initMs": 791.2764529999995,
+      "frames": [
+        {
+          "index": 0,
+          "sourceNs": "1000000000133456789",
+          "consumedNs": "1000000000135456789",
+          "observations": 36,
+          "wallMs": 223.13486700000067,
+          "candidates": 0
+        },
+        {
+          "index": 1,
+          "sourceNs": "1000000000143456789",
+          "consumedNs": "1000000000145456789",
+          "observations": 36,
+          "wallMs": 121.11987899999986,
+          "candidates": 0
+        }
+      ],
+      "disposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "strictCleanup": true,
+      "abiDisposalConfirmed": true,
+      "workerTerminationRequested": true,
+      "uiMaximumGapMs": 77.5,
+      "heartbeatSamples": 61,
+      "progressRecords": 66,
+      "sameWorkerRealmTimings": [
+        {
+          "rpc": 1,
+          "records": 32
+        },
+        {
+          "rpc": 2,
+          "records": 8,
+          "processMs": 134.7000000178814,
+          "frontendMs": 34.20000001788139
+        },
+        {
+          "rpc": 3,
+          "records": 8,
+          "processMs": 68.5,
+          "frontendMs": 21.5
+        },
+        {
+          "rpc": 4,
+          "records": 2,
+          "disposeMs": 5.300000011920929
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "expected": 28,
+    "passed": 28,
+    "whole_s": 5.745438641024521
+  },
+  "assetManifest": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/manifest.json",
+    "bytes": 1489,
+    "sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961"
+  },
+  "apkAssetsDir": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets",
+  "exactRawSourceNsPreserved": true,
+  "expectedFrames": 4,
+  "completedFrames": 4,
+  "conditionalCandidates": 0,
+  "unknownFrames": 0,
+  "originalFirstStringChannelAttempt": "FAILED34.170s/180 secondframe900timeout; unchanged and causeUNKNOWN",
+  "sourceAndArtifactPostGuards": true,
+  "remaining_owned": [],
+  "group_absent": true,
+  "outerRemainingOwned": [],
+  "methodLimits": [
+    "authored native-wire pinhole fixtures; not API-acquired calibration",
+    "actual packaged HTML/JS/Worker/modules via standard string bridge in Chromium; not physical Android/WKWebView/Hermes",
+    "failed numerical affine parity and unknown geometric verification remain",
+    "root full verification on other CPUs/artifact relocation may overlap; no isolated latency or causal speedup claim",
+    "metadata instrumentation and ownership fixed; original fourframe900 failure cannot be assigned to lifetime counter defect"
+  ],
+  "nativeQualified": false,
+  "liveLatencyQualified": false,
+  "externalArtifacts": [
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/stdout.txt",
+      "bytes": 40360,
+      "sha256": "dd2ed7c16c7c65b6884642d4d8bd712a564e790f538ac056a22d4d58fff34021"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/receipt.json",
+      "bytes": 69764,
+      "sha256": "e60c0542db6ce098b97b8ccdc0b962fb74c59cb06f3c9240cc5063811a715c8d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/browser/worker-progress.jsonl",
+      "bytes": 29169,
+      "sha256": "fde7709f569965c6e62ba6f527580a151e9837892795f428154c37abdb1e1e58"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/browser/stages.jsonl",
+      "bytes": 2362,
+      "sha256": "56fcb438276cbf749f09f94c4a5a7ccce1218749d063c3bed574ab048aca91f7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/browser/authored-helpers.mjs",
+      "bytes": 101730,
+      "sha256": "367ce59ecdbdfdc60fbd635c0d3649b580b97c70ea0c949403a0b8dc52625398"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-3da77eb8-5130-47f2-a2dd-2f4aa4daf248/browser/browser.json",
+      "bytes": 64030,
+      "sha256": "f1a58ab1e838fee3a45a4a0fd0ec3d73db4ca6095e6beb9534a2e6343c853115"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-4dce52cf-569e-4610-a914-183f01b905dc/outer-stdout.txt",
+      "bytes": 176,
+      "sha256": "1af43ec94837816927957c9c586a050cae34f8bd80bccd905c0fa0bb4c4568d7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-4dce52cf-569e-4610-a914-183f01b905dc/observation.json",
+      "bytes": 2290,
+      "sha256": "7fc40782406c28b7deb14f6128bbdd4a23b51120c98370d42f2161bf49d4435a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-controls-2f2bd854-c0c0-4066-b25e-13edba7b8701/stdout.txt",
+      "bytes": 6384,
+      "sha256": "ced1b02c469ddee151a30bb04eb884f33cd29965bdef47e3b40d0274d4026f74"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-controls-2f2bd854-c0c0-4066-b25e-13edba7b8701/receipt.json",
+      "bytes": 1986,
+      "sha256": "1344e944c3bd59dba177983fc6c70f3964f045a0d127003d51de967a0564d037"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/stdout.txt",
+      "bytes": 7963,
+      "sha256": "f6d732b615a55d6af0d2c2ec8a4ff78a72266cd902f6a08f5e25536b52565b1e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/receipt.json",
+      "bytes": 1750,
+      "sha256": "4808f525f761319532375c78ce9a4c929d86f9ca252e69a4a3a4e9936c44e02c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/assets.json",
+      "bytes": 9344,
+      "sha256": "1f75619e7ad92a87a330fcbcabe6e4f2acfe7ad13ad4cce2fac91c4905d9f214"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/manifest.json",
+      "bytes": 1489,
+      "sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/THIRD-PARTY-NOTICES.txt",
+      "bytes": 992,
+      "sha256": "4a4a683d68c554a57aa6e7a95f650fecdbd6e5d33427e82e191eef14dbccd8aa"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/native-worker.html",
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/backend.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/native-host.js",
+      "bytes": 15327,
+      "sha256": "f80102b55d8115284ecc392f9a116d60e7379ceb5bcdaeb3bb3fadf93c25f368"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/native-worker.js",
+      "bytes": 262511,
+      "sha256": "01654e0b5164b1a17573a88a48f6a331759ff72d38bd08dcf2fbd2661f87eaf7"
+    }
+  ]
+}
