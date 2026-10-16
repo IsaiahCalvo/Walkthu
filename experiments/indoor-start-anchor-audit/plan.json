@@ -1,0 +1,70 @@
+{
+  "protocol": "walkthu-indoor-start-anchor-authored/v1",
+  "preparedOnly": true,
+  "cpu": 4,
+  "wholeCapSeconds": 30,
+  "nodeOldSpaceMiB": 256,
+  "tests": 18,
+  "noPublicRows": true,
+  "noGT": true,
+  "noEstimator": true,
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/indoor-start-anchor-audit/anchor.test.ts",
+      "bytes": 7167,
+      "sha256": "45c2cef2b21cc514e4a7f89de651dfda2c29e8c79fb888dcdf2ff1a23a499a99"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/indoor-start-anchor-audit/README.md",
+      "bytes": 3378,
+      "sha256": "a19c5be3e11e5ae982acdc9fbbf43d4a0e6b262605cfba0838ff5f77aa609540"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "bytes": 20919,
+      "sha256": "daaee63aa25fecb3898a537c801547dd358cc2b4f5a1a939098edb51c993be8d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "bytes": 2908,
+      "sha256": "c99819fb97a95b84d35bf1213a219b1e13ede5f21acf80ce71e598f35ecf08a3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/walkthrough-viewer.tsx",
+      "bytes": 20075,
+      "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/indoor-start-anchor-audit/run.py",
+      "bytes": 5366,
+      "sha256": "23f6242f7d5845c5f258883837f213de0fd4cb08c99edd80efdc7cab8f606088"
+    }
+  ],
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "nodeStat": {
+    "st_size": 124827920,
+    "st_mtime_ns": 1790150208000000000,
+    "st_ino": 1844065
+  },
+  "nodePreviouslyVerifiedSha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+  "esbuild": {
+    "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+    "bytes": 11407472,
+    "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+  }
+}
