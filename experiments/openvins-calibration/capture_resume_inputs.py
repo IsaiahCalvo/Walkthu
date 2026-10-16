@@ -90,7 +90,17 @@ def main():
                 full = Path(name) if Path(name).is_absolute() else CACHE/name
                 key = str(Path(os.path.abspath(full)))
                 if key not in identities: identities[key] = path_identity(full)
-        (output/'header-closure.json').write_text(json.dumps({'objects':deps,'files':identities},indent=2)+'\n')
+        # Freeze the standard include supersets for as-yet-uncompiled units.
+        # Any later dependency outside these/source/prefix pins fails closed.
+        system_roots = [Path(x) for x in ('/usr/include/c++/14','/usr/include/x86_64-linux-gnu',
+                        '/usr/lib/gcc/x86_64-linux-gnu/14/include','/usr/include/linux','/usr/include/asm-generic')]
+        system_files = {str(p) for root in system_roots for p in root.rglob('*') if p.is_file()}
+        system_files.update(str(p) for p in Path('/usr/include').iterdir() if p.is_file())
+        for name in sorted(system_files):
+            if prior_wall + time.monotonic()-started > 55: raise ValueError('Capture deadline')
+            if name not in identities: identities[name] = path_identity(name)
+        (output/'header-closure.json').write_text(json.dumps({'objects':deps,'files':identities,
+                           'system_roots':list(map(str,system_roots)),'system_include_file_set':sorted(system_files)},indent=2)+'\n')
         if native.sha(CACHE/'.ninja_deps') != before_deps: raise ValueError('Ninja dependency database changed during read-only capture')
         result.update(status='captured-needs-source-review',cache=str(CACHE),ninja_deps_sha256=before_deps,
                       recorded_object_count=len(deps),unique_dependency_files=len(identities),
