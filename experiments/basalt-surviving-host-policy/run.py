@@ -3,7 +3,7 @@ from pathlib import Path
 import ctypes,hashlib,json,os,resource,signal,subprocess,sys,time,uuid
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2];START=time.monotonic();planPath=HERE/'plan.json';expected=sys.argv[1];plan=json.loads(planPath.read_bytes());runid=uuid.uuid4().hex
 OUT=Path('/tmp/walkthu-surviving-host-policy')/runid;OUT.mkdir(parents=True);binding=OUT/'binding.json';analysis=OUT/'analysis'
-r={'schema':'walkthu-surviving-host-execution-v2','status':'pending','plan_sha256':expected,'uuid':runid,'binding_path':str(binding),'analysis_output':str(analysis),'stages':[],'memory':[],'phase_caps_s':plan['phase_caps_s'],'whole_cap_s':360,'raw_rows_parsed_by_outer':False,'GT_read':False,'estimator_execution':False,'source_unchanged':False,'contention':'Shared host; guest boot and separately assigned source/check lanes. No runtime-performance qualification.'};groups=[];children=[];baseline=None
+r={'schema':'walkthu-surviving-host-execution-v2','status':'pending','plan_sha256':expected,'uuid':runid,'binding_path':str(binding),'analysis_output':str(analysis),'stages':[],'memory':[],'phase_caps_s':plan['phase_caps_s'],'whole_cap_s':360,'raw_rows_parsed_by_outer':False,'GT_read':False,'estimator_execution':False,'source_unchanged':False,'contention':'Shared host; root typecheck reserves a separate full3GiB forecast; terminated guest must remain absent. No runtime-performance qualification.'};groups=[];children=[];baseline=None
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def save():
  p=OUT/'receipt.tmp';p.write_text(json.dumps(r,indent=2)+'\n');p.replace(OUT/'receipt.json')
@@ -19,9 +19,9 @@ def mem():
  c=Path('/sys/fs/cgroup');s=dict((k,int(v))for k,v in map(str.split,(c/'memory.stat').read_text().splitlines()));e=dict((k,int(v))for k,v in map(str.split,(c/'memory.events').read_text().splitlines()))
  return{'at_s':time.monotonic()-START,'conservative_bytes':sum(s.get(k,0)for k in ['anon','shmem','kernel','file_dirty','file_writeback']),'memory_current_bytes':int((c/'memory.current').read_text()),'oom':e.get('oom',0),'oom_kill':e.get('oom_kill',0),'tmp_free_bytes':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize}
 def guest():
- p=Path('/proc')/str(plan['guest']['pid']);s=(p/'stat').read_text().rsplit(') ',1)[1].split()
- if int(s[19])!=plan['guest']['start_ticks']:raise ValueError('guest-owner-changed-before-admission')
- return int(s[21])*os.sysconf('SC_PAGE_SIZE')
+ p=Path('/proc')/str(plan['guest']['pid'])
+ if plan['guest']['state']!='terminal-absent' or p.exists():raise ValueError('terminated-guest-pid-must-remain-absent')
+ return 0
 def output_size():
  total=0
  for root in [OUT]:
@@ -31,7 +31,7 @@ def output_size():
     if p.is_file():total+=p.stat().st_size
  return total
 def watch():
- m=mem();r['memory'].append(m);r['peak_output_bytes']=max(r.get('peak_output_bytes',0),output_size())
+ guest();m=mem();r['memory'].append(m);r['peak_output_bytes']=max(r.get('peak_output_bytes',0),output_size())
  if m['conservative_bytes']>=15*1024**3 or m['oom']or m['oom_kill']or m['tmp_free_bytes']<512*1024**2:raise RuntimeError('sampled-memory-oom-disk-stop')
  if r['peak_output_bytes']>64*1024**2:raise RuntimeError('sampled-sanitized-output64MiB-stop')
  if time.monotonic()-START>330:raise TimeoutError('shared-work-cap330')
@@ -74,7 +74,7 @@ save();print(json.dumps({'started':str(OUT),'pid':os.getpid(),'binding':str(bind
 try:
  os.sched_setaffinity(0,{4});r['actual_affinity']=sorted(os.sched_getaffinity(0))
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('subreaper-required')
- pins();baseline=mem();r['memory'].append(baseline);rss=guest();remaining=max(0,plan['guest']['target_resident_forecast_bytes']-rss);forecast=baseline['conservative_bytes']+remaining+plan['analysis_additional_forecast_bytes']+plan['root_metadata_forecast_bytes'];r['admission']={'observed_guest_rss_bytes':rss,'remaining_guest_forecast_bytes':remaining,'analysis_additional_forecast_bytes':plan['analysis_additional_forecast_bytes'],'root_metadata_forecast_bytes':plan['root_metadata_forecast_bytes'],'conservative_plus_forecast_bytes':forecast,'forecast_is_not_quota':True};watch()
+ pins();baseline=mem();r['memory'].append(baseline);rss=guest();remaining=max(0,plan['guest']['target_resident_forecast_bytes']-rss);forecast=baseline['conservative_bytes']+remaining+plan['analysis_additional_forecast_bytes']+plan['root_metadata_forecast_bytes']+plan['root_typecheck_forecast_bytes'];r['admission']={'guest_state':'terminal-absent','root_typecheck_forecast_bytes':plan['root_typecheck_forecast_bytes'],'root_typecheck_RSS_subtracted':False,'observed_guest_rss_bytes':rss,'remaining_guest_forecast_bytes':remaining,'analysis_additional_forecast_bytes':plan['analysis_additional_forecast_bytes'],'root_metadata_forecast_bytes':plan['root_metadata_forecast_bytes'],'conservative_plus_forecast_bytes':forecast,'forecast_is_not_quota':True};watch()
  if forecast>=15*1024**3:raise RuntimeError('fresh-guest-plus-analysis-forecast-over15GiB')
  if time.monotonic()-START>20:raise TimeoutError('preflight20')
  baseline_summary=json.loads((Path(plan['baseline_output'])/'summary.json').read_bytes())

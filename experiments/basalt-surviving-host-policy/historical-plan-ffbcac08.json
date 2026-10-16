@@ -1,0 +1,368 @@
+{
+  "schema": "walkthu-surviving-host-prospective-source-plan/v2",
+  "preparedOnly": true,
+  "policy": "post-surviving-host-full-huber-8-host-3-transitions-v2",
+  "consumerPolicy": "source-certified-surviving-host-continuity-v2",
+  "expectedQueries": 1202,
+  "prefixComparisons": 202,
+  "cases": [
+    "tracking240",
+    "exploratory480"
+  ],
+  "oldConsumerSourcePlanSha256": "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+  "oldBindingSha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+  "oldSummarySha256": "a8ff34186d51f25c23b46aaf8e8fd74b77fd6f6d47c34d23fdd60451ceb0bda7",
+  "sourceGenerationOnly": true,
+  "controlsRun": false,
+  "newEvaluationRun": false,
+  "noGT": true,
+  "noEstimator": true,
+  "noOldSourceWrites": true,
+  "prospectiveExecution": {
+    "cpu": 4,
+    "wholeCapSeconds": 360,
+    "controlsCapSeconds": 30,
+    "leafTypesCapSeconds": 60,
+    "bundleCapSeconds": 20,
+    "savedAnalysisCapSeconds": 240,
+    "cleanupReserveSeconds": 10,
+    "postReserveSeconds": 20,
+    "nodeOldSpaceMiB": 1024,
+    "additionalHelperForecastMiB": 256,
+    "sharedSamplePeriodSeconds": 0.5,
+    "conservativeLimitBytes": 16106127360,
+    "tmpReserveBytes": 536870912,
+    "sanitizedOutputBytes": 67108864,
+    "runOnlyAfterMonoTerminalAndRootFreshAdmission": true
+  },
+  "pins": [
+    {
+      "path": "/tmp/walkthu-basalt-certified-continuity-controls-v2/fixture.json",
+      "bytes": 29146,
+      "sha256": "f98dc79f90d0f02f6e0a4853a22366ee540e3a17cf4517608ea467557ab6fa6c"
+    },
+    {
+      "path": "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf/exploratory480-decisions.jsonl",
+      "bytes": 255672,
+      "sha256": "3825059580b722c0434314e37912d08885d896e47378d102be7358b6e91ba4ef"
+    },
+    {
+      "path": "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf/summary.json",
+      "bytes": 3447,
+      "sha256": "a8ff34186d51f25c23b46aaf8e8fd74b77fd6f6d47c34d23fdd60451ceb0bda7"
+    },
+    {
+      "path": "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf/tracking240-decisions.jsonl",
+      "bytes": 247637,
+      "sha256": "c93f3377b1117d2bfd5d02a1b1ecda71e567ac8371348e87148dd128493ee996"
+    },
+    {
+      "path": "/tmp/walkthu-certified-continuity-binding-c595302f1c3e45a8affac1efce2886cf.json",
+      "bytes": 10869,
+      "sha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/PLAN.md",
+      "bytes": 3917,
+      "sha256": "e31724f7cd87f3a126445baefbd58bb28f1476dd87e930e0e67c48b18fa6f0e9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/adapter.ts",
+      "bytes": 6190,
+      "sha256": "64fc993bd100ee749d8b85dfd020083ca3413b28c2d85bd163942a20db11f59e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/controls.mjs",
+      "bytes": 8006,
+      "sha256": "4a9838e7b5bd6fe1489c0fef75c9a2f56e60ccceda74a05645a3ca217446b7c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/derivation.json",
+      "bytes": 343,
+      "sha256": "e90b1cd1bfdbfb8d564c531d484f05b53e407e49023ee42f86d351a3e46034bc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/entry.ts",
+      "bytes": 264,
+      "sha256": "e31a81d321daa99a152c58d97bd6d235e772e849ff0e3f4e7d7ba3c577ed4880"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/eval-entry.ts",
+      "bytes": 113,
+      "sha256": "63a73211ae64898d0a92626fb33d760fad02d4436f66967ec1860a1258cd659e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/evaluate.mjs",
+      "bytes": 11368,
+      "sha256": "8214514d3af0817291acac55e4e7ad3276a4c37b68eefb691263580dba3b4216"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/prepare.py",
+      "bytes": 1295,
+      "sha256": "037573c09ca706b919148ee2f65248bb5c6eddb7ec878129723520bb80f2244f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/run_checks.py",
+      "bytes": 2883,
+      "sha256": "1db31d572f626a845886a04588100d473d28948f23cf6e0a0dcf20afdde915d8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/run_saved.py",
+      "bytes": 5137,
+      "sha256": "ecb1ba0ba45c71518761b59a794891894bf4bfa45dbffb7c2e27f9d08f231da3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/seal_binding.py",
+      "bytes": 6431,
+      "sha256": "999c95f0480d8950436b340441240429ac870f158ed280d4d291b45b0470a9f2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/source-plan.json",
+      "bytes": 5279,
+      "sha256": "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/strict-source.ts",
+      "bytes": 18881,
+      "sha256": "f9465a758ace31404c9c12e1e026c65c208b0b031b6ec11350369f256095e28c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/tape.mjs",
+      "bytes": 2872,
+      "sha256": "181cb36168bb9f8dc4a0772a8d03e104adf7982f30e537478f9d0d52d2459269"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/certificate.ts",
+      "bytes": 6871,
+      "sha256": "11f4579c893419aad04a5707161085f038cf28cd74f5837762608d052bc2bfbd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/controls.mjs",
+      "bytes": 13015,
+      "sha256": "28fc6cd8be5ff875c6b2e75857f44ff49db8f233e5bc1ade7e942f6bdccb1e85"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/policy.ts",
+      "bytes": 8931,
+      "sha256": "9ac03c89aba289d326fe6a0251831b556a366326053ac9fe192fdd2cb8ee4aad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/positive-source.ts",
+      "bytes": 19046,
+      "sha256": "5724985b027f0b45cb947c6533b1ea317deb98e051e52ec826f0576931d53974"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/owned_runner.py",
+      "bytes": 6560,
+      "sha256": "8628224d4478f0c6f5e3812ebe5ee34ad020240691e11ac9016fa72ea4784b48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts",
+      "bytes": 21958,
+      "sha256": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/basalt-surviving-host-policy/README.md",
+      "bytes": 3097,
+      "sha256": "83e7c6c134eb3ae782dcd49e8055f43d21968b1c72b75324f1721487c8c7b130"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/controls.test.ts",
+      "bytes": 5836,
+      "sha256": "609d837b4ecd07d2fd03d3f297766375205fe42eefd6ddd23e70ead692bc8c25"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/derivation.json",
+      "bytes": 1407,
+      "sha256": "08a6072cbe8c12fbc06c1ff4334b94e57f46234a011e43e12a956dcdba069c73"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/eval-entry.ts",
+      "bytes": 633,
+      "sha256": "47f79581ad14f503db22f9ecf7942811d21a027de08a8f5fd1fd111e90dc0b78"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/fixtures.ts",
+      "bytes": 6125,
+      "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/generate.py",
+      "bytes": 5041,
+      "sha256": "0c88d698a4d76435a0e8a63b1b0cabd4c8ab8942cd205dc2fa611f0f9c9c64f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/geometric-quality.ts",
+      "bytes": 23589,
+      "sha256": "20bf3941c887d9f494b17f5c8415666d59cfd43319b5510e6b73de55be20ac2b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/geometric-quality.ts.patch",
+      "bytes": 3539,
+      "sha256": "036bde7c4c278d8e7626ede6eedaedbcac5ff48dfe5639e716a8b22235c26d13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/policy.ts",
+      "bytes": 9160,
+      "sha256": "7b02324107f8882c5d9a631060b27a1c92f5a518a42101ab839dca861bb910e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/policy.ts.patch",
+      "bytes": 1790,
+      "sha256": "33fce18c8bbc2a835e9ecfc8f42f360431e403243683764a6ff3a0162d7299ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-native-raster-480/case.mjs",
+      "bytes": 18083,
+      "sha256": "5be85ee55ba70ea534b3c2d442342293142ad120cfec7d4617845a62ea79f4bd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/compare.py",
+      "bytes": 2647,
+      "sha256": "3c2ef24e0488f498c8bd5dd34750708f8ed82f631e1926fdc4b2da8cf33e6b42"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/consumer-controls.mjs",
+      "bytes": 15611,
+      "sha256": "36b4e32adda7328bb50d826511a872a6896d99fe11d38184d3636df46c5ac794"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/controls.test.ts",
+      "bytes": 5836,
+      "sha256": "609d837b4ecd07d2fd03d3f297766375205fe42eefd6ddd23e70ead692bc8c25"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/derivation.json",
+      "bytes": 1407,
+      "sha256": "08a6072cbe8c12fbc06c1ff4334b94e57f46234a011e43e12a956dcdba069c73"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/eval-entry.ts",
+      "bytes": 633,
+      "sha256": "47f79581ad14f503db22f9ecf7942811d21a027de08a8f5fd1fd111e90dc0b78"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/fixtures.ts",
+      "bytes": 6125,
+      "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/generate.py",
+      "bytes": 5041,
+      "sha256": "0c88d698a4d76435a0e8a63b1b0cabd4c8ab8942cd205dc2fa611f0f9c9c64f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/geometric-quality.ts",
+      "bytes": 23589,
+      "sha256": "20bf3941c887d9f494b17f5c8415666d59cfd43319b5510e6b73de55be20ac2b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/geometric-quality.ts.patch",
+      "bytes": 3539,
+      "sha256": "036bde7c4c278d8e7626ede6eedaedbcac5ff48dfe5639e716a8b22235c26d13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/policy.ts",
+      "bytes": 9160,
+      "sha256": "7b02324107f8882c5d9a631060b27a1c92f5a518a42101ab839dca861bb910e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/policy.ts.patch",
+      "bytes": 1790,
+      "sha256": "33fce18c8bbc2a835e9ecfc8f42f360431e403243683764a6ff3a0162d7299ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/run.py",
+      "bytes": 10705,
+      "sha256": "1a0d022c95c9f78ae339cd9b59c1a4fdee99e604c419c2f6ac413853624ae20e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/test-entry.ts",
+      "bytes": 436,
+      "sha256": "4c30853fa609254400c641dff3611d32a3759216ad4e2a69e74c3eb476ce6baa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/fixture.ts",
+      "bytes": 4044,
+      "sha256": "8f058f07b4c29914430eb5da7da7e1ab9a31d6a23a675399b88ca8d6d6a651a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    }
+  ],
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+  "tsc": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+  "consumer_root": "/workspace/scratch/indoor-basalt-geometric-residual-observer",
+  "baseline_binding": "/tmp/walkthu-certified-continuity-binding-c595302f1c3e45a8affac1efce2886cf.json",
+  "baseline_binding_sha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+  "baseline_output": "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf",
+  "authored_fixture": "/tmp/walkthu-basalt-certified-continuity-controls-v2/fixture.json",
+  "evaluator": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/evaluate.mjs",
+  "phase_caps_s": {
+    "preflight": 20,
+    "controls_each": 30,
+    "types": 60,
+    "bundle_each": 20,
+    "analysis": 240,
+    "comparison": 10,
+    "all_sequential_work_shared": 330,
+    "cleanup": 10,
+    "postcheck": 20,
+    "whole": 360
+  },
+  "guest": {
+    "pid": 344932,
+    "start_ticks": 15888597,
+    "target_resident_forecast_bytes": 3758096384
+  },
+  "analysis_additional_forecast_bytes": 1342177280,
+  "tool_stat": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "st_size": 30894944,
+      "st_mtime_ns": 1791399883000000000,
+      "st_ino": 9223372036854862023
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "st_size": 124827920,
+      "st_mtime_ns": 1790150208000000000,
+      "st_ino": 1844065
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild": {
+      "st_size": 11407472,
+      "st_mtime_ns": 1791930140256614803,
+      "st_ino": 701003
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js": {
+      "st_size": 267,
+      "st_mtime_ns": 1791930113256750306,
+      "st_ino": 1068639
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/_tsc.js": {
+      "st_size": 6213092,
+      "st_mtime_ns": 1791930113248968202,
+      "st_ino": 1068514
+    }
+  },
+  "authored_geometry_controls": 24,
+  "authored_consumer_controls": 29,
+  "frozen_baseline_complete_counts": {
+    "queries": 1202,
+    "certificates": 1202,
+    "prefix": 202,
+    "strictAND": {
+      "tracking240": 1,
+      "exploratory480": 122
+    }
+  },
+  "shared_phase_maxima_do_not_extend_whole_deadline": true,
+  "root_metadata_forecast_bytes": 134217728
+}

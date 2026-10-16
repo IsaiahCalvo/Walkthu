@@ -278,8 +278,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/run.py",
-      "bytes": 10705,
-      "sha256": "1a0d022c95c9f78ae339cd9b59c1a4fdee99e604c419c2f6ac413853624ae20e"
+      "bytes": 10858,
+      "sha256": "f8ccab2a82d566bf3543db47b82f9911395bdb716fb466eb4fd6584796ce7f8a"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/test-entry.ts",
@@ -322,7 +322,9 @@
   "guest": {
     "pid": 344932,
     "start_ticks": 15888597,
-    "target_resident_forecast_bytes": 3758096384
+    "target_resident_forecast_bytes": 0,
+    "state": "terminal-absent",
+    "historical_target_resident_forecast_bytes": 3758096384
   },
   "analysis_additional_forecast_bytes": 1342177280,
   "tool_stat": {
@@ -364,5 +366,10 @@
     }
   },
   "shared_phase_maxima_do_not_extend_whole_deadline": true,
-  "root_metadata_forecast_bytes": 134217728
+  "root_metadata_forecast_bytes": 134217728,
+  "root_typecheck_forecast_bytes": 3221225472,
+  "admission_amendment": {
+    "historical_unexecuted_plan_sha256": "ffbcac08a7c3d81e5ef30b52e987a07740e8f0a037509e38ddb7fe4ced586dc9",
+    "basis": "Root guest terminal; require PID absent, charge full root typecheck3GiB without RSS subtraction plus metadata128MiB."
+  }
 }
