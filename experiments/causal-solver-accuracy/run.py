@@ -102,6 +102,12 @@ finally:
  try:
   pins();r['source_unchanged']=True;watch(work=False)
   r['outputs']={p.name:{'bytes':p.stat().st_size,'sha256':sha(p)}for p in OUT.iterdir()if p.is_file()and p.name not in ['receipt.json','receipt.tmp']}
+  aggregatePath=analysis/'aggregate.json'
+  if aggregatePath.is_symlink():raise RuntimeError('analysis-output-symlink')
+  if aggregatePath.is_file():
+   finalAggregate={'bytes':aggregatePath.stat().st_size,'sha256':sha(aggregatePath)};r['outputs']['analysis/aggregate.json']=finalAggregate
+   if r.get('analysis_summary_sha256')is not None and finalAggregate['sha256']!=r['analysis_summary_sha256']:raise RuntimeError('postcleanup-analysis-output-drift')
+  elif r['status']=='completed':raise RuntimeError('mandatory-aggregate-output-missing')
  except BaseException as error:r.update(status='failed',post_error=str(error)[:400])
  def final_checks():
   sample=watch(work=False);owned=members();elapsed={'post_elapsed_s':time.monotonic()-post,'whole_elapsed_s':time.monotonic()-START}

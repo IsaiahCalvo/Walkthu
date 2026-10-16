@@ -7,8 +7,8 @@
   "pins": [
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/source-proof.json",
-      "bytes": 10509,
-      "sha256": "81100c1259557dd2859d95ed7e637a93ca4b7c1a52472dd9142b266b76c8875c"
+      "bytes": 10635,
+      "sha256": "ea58e08ab2455693e83c3d1be6a74037b11c32c52a5bea740db6783f44ce8ba9"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/LICENSE",
@@ -32,8 +32,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/run.py",
-      "bytes": 11266,
-      "sha256": "df16c3736e42427c462eb7728df292df00873509c79beece99c96a881311f110"
+      "bytes": 11810,
+      "sha256": "2c0264f8d2b413d66ef9593f63d25fbe4daaa6df4058644ada5fb5505d994c3e"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/cli.py",

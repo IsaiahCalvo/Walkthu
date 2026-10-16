@@ -161,7 +161,8 @@
       "Final resource/time checks now cover receipt, terminal write and stdout return; pass requires exact exit0+matching receipt+mandatory terminal+stdout marker.",
       "Declared integer registration/current counters reject bool; four authored regressions.",
       "Parse the same plan bytes whose SHA is checked, with later drift checks retained.",
-      "Remove unused off-by-one ROOT."
+      "Remove unused off-by-one ROOT.",
+      "Known analysis/aggregate.json final bytes/SHA is included after cleanup and compared with its captured analysis SHA."
     ],
     "reviewScope": "Source-only; no original numerical method/selection/policy changes"
   },
