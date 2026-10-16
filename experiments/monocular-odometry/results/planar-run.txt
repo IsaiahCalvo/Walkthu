@@ -1,0 +1,1 @@
+{"gates": {"negative_and_causality_controls_pass": null, "source_files_unchanged": true}, "output": "/tmp/walkthu-monocular/planar-clock-single-final.json", "output_sha256": "1dc94b63d5878a947d72af8441a140f7cc775cf22426ae046901bcb72e4d31a8", "queries": 465, "sequence": "planar", "states": {"initializing": 75, "lost": 4, "tracking": 386}}

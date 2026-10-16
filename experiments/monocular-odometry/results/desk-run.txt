@@ -1,0 +1,1 @@
+{"gates": {"negative_and_causality_controls_pass": true, "source_files_unchanged": true}, "output": "/tmp/walkthu-monocular/desk-clock-single-final.json", "output_sha256": "89d129967b891bf4241fdb3831ad7bcaeb5116a08f81556e79df2b945995f1bb", "queries": 613, "sequence": "desk", "states": {"initializing": 8, "lost": 5, "tracking": 600}}

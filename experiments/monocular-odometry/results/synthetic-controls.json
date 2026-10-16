@@ -1,0 +1,241 @@
+{
+  "fixture_parameters": {
+    "nonplanar-rotation-0015": {
+      "planar": false,
+      "rotation_step": 0.0015,
+      "translation_step": 0.0
+    },
+    "nonplanar-rotation-0030": {
+      "planar": false,
+      "rotation_step": 0.003,
+      "translation_step": 0.0
+    },
+    "planar-rotation-0030": {
+      "planar": true,
+      "rotation_step": 0.003,
+      "translation_step": 0.0
+    },
+    "planar-translation-0025": {
+      "planar": true,
+      "rotation_step": 0.0,
+      "translation_step": 0.025
+    }
+  },
+  "fixtures": {
+    "nonplanar-rotation-0015": {
+      "authored_zero_translation_false_bootstraps": 1,
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 255.0485469999999,
+          "median": 106.70116649999994,
+          "p95": 185.24045184999997,
+          "total": 3019.6020790000002
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 431.56942300265655,
+          "median": 140.24168449395802,
+          "p95": 315.627783603122,
+          "total": 4422.172912018141
+        }
+      },
+      "initializations": 1,
+      "longest_contiguous_tracking_duration_s": 0.39,
+      "longest_contiguous_tracking_queries": 14,
+      "maximum_features": 234,
+      "maximum_landmarks": 216,
+      "metric_position": null,
+      "metric_position_always_unknown": true,
+      "queries": 30,
+      "reasons": {
+        "essential-initialized": 1,
+        "first-frame": 1,
+        "initial-parallax-or-inliers-insufficient": 15,
+        "pnp-tracked": 13
+      },
+      "result_fingerprint_sha256": "d83c23d6b82955b64f3c60b5a59441d27e5665f9c52a0d3ecdd3e6c11f9e8249",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": 0.48,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.39,
+          "tracking_queries": 14
+        }
+      ],
+      "states": {
+        "initializing": 16,
+        "tracking": 14
+      },
+      "tracking_fraction": 0.4666666666666667,
+      "walking_heading": null,
+      "walking_heading_always_unknown": true,
+      "zero_translation_bootstrap_gate_pass": false
+    },
+    "nonplanar-rotation-0030": {
+      "authored_zero_translation_false_bootstraps": 1,
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 282.7392920000005,
+          "median": 49.87502050000003,
+          "p95": 131.5033133999996,
+          "total": 2111.9281779999988
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 347.52854899852537,
+          "median": 68.14225649577565,
+          "p95": 178.25367214754795,
+          "total": 2602.3480239528
+        }
+      },
+      "initializations": 1,
+      "longest_contiguous_tracking_duration_s": 0.63,
+      "longest_contiguous_tracking_queries": 22,
+      "maximum_features": 235,
+      "maximum_landmarks": 195,
+      "metric_position": null,
+      "metric_position_always_unknown": true,
+      "queries": 30,
+      "reasons": {
+        "essential-initialized": 1,
+        "first-frame": 1,
+        "initial-parallax-or-inliers-insufficient": 7,
+        "pnp-tracked": 21
+      },
+      "result_fingerprint_sha256": "a7ad364a5493b10a77fb2eedf3af0e2c3c80f5b96feca714607704b56369f7d6",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": 0.24,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.63,
+          "tracking_queries": 22
+        }
+      ],
+      "states": {
+        "initializing": 8,
+        "tracking": 22
+      },
+      "tracking_fraction": 0.7333333333333333,
+      "walking_heading": null,
+      "walking_heading_always_unknown": true,
+      "zero_translation_bootstrap_gate_pass": false
+    },
+    "planar-rotation-0030": {
+      "authored_zero_translation_false_bootstraps": 1,
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 181.25094699999966,
+          "median": 70.35523099999973,
+          "p95": 145.81905279999975,
+          "total": 2450.5374759999954
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 200.6447370076785,
+          "median": 90.39702900190605,
+          "p95": 186.55797670435274,
+          "total": 3018.4644619876053
+        }
+      },
+      "initializations": 1,
+      "longest_contiguous_tracking_duration_s": 0.57,
+      "longest_contiguous_tracking_queries": 20,
+      "maximum_features": 234,
+      "maximum_landmarks": 139,
+      "metric_position": null,
+      "metric_position_always_unknown": true,
+      "queries": 30,
+      "reasons": {
+        "essential-initialized": 1,
+        "first-frame": 1,
+        "initial-parallax-or-inliers-insufficient": 9,
+        "pnp-tracked": 19
+      },
+      "result_fingerprint_sha256": "ac759a65562e2a4b488b8bb9f8042305d3087261df451d6754ba02d4446ac13f",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": 0.3,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.57,
+          "tracking_queries": 20
+        }
+      ],
+      "states": {
+        "initializing": 10,
+        "tracking": 20
+      },
+      "tracking_fraction": 0.6666666666666666,
+      "walking_heading": null,
+      "walking_heading_always_unknown": true,
+      "zero_translation_bootstrap_gate_pass": false
+    },
+    "planar-translation-0025": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 119.778672999999,
+          "median": 62.06494699999965,
+          "p95": 116.21733424999991,
+          "total": 2021.494489000002
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 169.39484199974686,
+          "median": 87.3716565038194,
+          "p95": 159.16930990206308,
+          "total": 2696.89902299433
+        }
+      },
+      "initializations": 1,
+      "longest_contiguous_tracking_duration_s": 0.6,
+      "longest_contiguous_tracking_queries": 21,
+      "maximum_features": 234,
+      "maximum_landmarks": 203,
+      "metric_position": null,
+      "metric_position_always_unknown": true,
+      "queries": 30,
+      "reasons": {
+        "essential-initialized": 1,
+        "first-frame": 1,
+        "initial-parallax-or-inliers-insufficient": 8,
+        "pnp-tracked": 20
+      },
+      "result_fingerprint_sha256": "8cf0a0cce2af1300bd87cd28e4d0cc198f588d556dc86e6cf20e5e10b327a9c0",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": 0.27,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.6,
+          "tracking_queries": 21
+        }
+      ],
+      "states": {
+        "initializing": 9,
+        "tracking": 21
+      },
+      "tracking_fraction": 0.7,
+      "walking_heading": null,
+      "walking_heading_always_unknown": true
+    }
+  },
+  "gate": {
+    "rotation_only_abstention_pass": false
+  },
+  "limitations": "rounded patch centers and fixed raster patch sizes/orientation; NOT physically validated camera simulation or real-world FPR",
+  "no_threshold_retuning": true,
+  "physical_phone_qualification": false,
+  "schema": "walkthu-monocular-authored-controls/v1",
+  "source_sha256": {
+    "odometry.py": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53",
+    "replay.py": "40180dfa05fd58fb0349d0ecbafa3deb755b7792e18d28c43cfe4964ef40e2ac",
+    "synthetic_controls.py": "b191f70172518b6e434a9258130ba3ae86c84cbb2c89b13ad4728fd32abf0635",
+    "test_odometry.py": "a5624b145340d0672b2a06c717916a7d4855104dba1b8a005d4efc665f1ab77d"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "commands": [
+    {
+      "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/monocular-odometry -v",
+      "exit_code": 0,
+      "log": "experiments/monocular-odometry/results/tests.txt",
+      "tests": 22
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/monocular-odometry/replay.py --cache /workspace/scratch/tum-rgbd-data --sequence desk --controls --output /tmp/walkthu-monocular/desk-clock-single-final.json",
+      "exit_code": 0,
+      "log": "experiments/monocular-odometry/results/desk-run.txt"
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/monocular-odometry/replay.py --cache /workspace/scratch/tum-rgbd-data --sequence planar --output /tmp/walkthu-monocular/planar-clock-single-final.json",
+      "controls_status": "not-requested",
+      "exit_code": 0,
+      "log": "experiments/monocular-odometry/results/planar-run.txt"
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/monocular-odometry/synthetic_controls.py --output /tmp/walkthu-monocular/synthetic-controls-clock-single-final.json",
+      "exit_code": 1,
+      "log": "experiments/monocular-odometry/results/synthetic-run.txt",
+      "qualification_gate": "FAILED-rotation-only-abstention"
+    }
+  ],
+  "current_algorithm_qualified": false,
+  "customer_document_used": false,
+  "depth_used_by_estimator": false,
+  "environment": {
+    "numpy": "2.2.6",
+    "observed_replay_os_threads": 1,
+    "opencv_python_headless": "4.12.0.88",
+    "opencv_threads": 1,
+    "public_cache": "/workspace/scratch/tum-rgbd-data",
+    "python": "3.12.14",
+    "thread_environment": {
+      "BLIS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "venv": "/workspace/scratch/rgbd-odometry-venv"
+  },
+  "execution_base": "cf9e639c3007f4a0c2475beb18af8cb8d8fc92ab",
+  "files": {
+    "docs/research/monocular-odometry-results.md": {
+      "bytes": 11016,
+      "sha256": "f95037ae117bc206d3c5e20fa6e8e27e33c51d9bed77a2f2fadac3d29daf8efe"
+    },
+    "experiments/monocular-odometry/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "experiments/monocular-odometry/LICENSE": {
+      "bytes": 1233,
+      "sha256": "d6cb5f0f084b7ade08175050179d08c2ecb9d64d99b678765a903aa34c57cd58"
+    },
+    "experiments/monocular-odometry/README.md": {
+      "bytes": 5603,
+      "sha256": "58a3de5ee8424ce7e24282b48d7d5f8f1cf37acf9b95a9f86aa64ab11579a45d"
+    },
+    "experiments/monocular-odometry/odometry.py": {
+      "bytes": 14247,
+      "sha256": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53"
+    },
+    "experiments/monocular-odometry/protocol-amendment.md": {
+      "bytes": 763,
+      "sha256": "ca3584a6d1c05e9a096d199f2ed59684341db0e0532602bb8ff746c580fb502e"
+    },
+    "experiments/monocular-odometry/protocol.md": {
+      "bytes": 6133,
+      "sha256": "2f63c9ef1b3123b52d712482f41464b979fa435e374e0d4dba12e46812e178df"
+    },
+    "experiments/monocular-odometry/replay.py": {
+      "bytes": 16427,
+      "sha256": "40180dfa05fd58fb0349d0ecbafa3deb755b7792e18d28c43cfe4964ef40e2ac"
+    },
+    "experiments/monocular-odometry/requirements.txt": {
+      "bytes": 128,
+      "sha256": "6ce5e2dc1157033e33cf2ad4419f43693505870a510fb0599def848259b8cfd7"
+    },
+    "experiments/monocular-odometry/results/desk-run.txt": {
+      "bytes": 335,
+      "sha256": "fbefc15cd87cfa1520d7fe73ae8b2660c3e30c790bd48d0bee996489f3cd15fe"
+    },
+    "experiments/monocular-odometry/results/desk.json": {
+      "bytes": 122508,
+      "sha256": "89d129967b891bf4241fdb3831ad7bcaeb5116a08f81556e79df2b945995f1bb"
+    },
+    "experiments/monocular-odometry/results/planar-run.txt": {
+      "bytes": 340,
+      "sha256": "47b322187786971c7f47a4706f6ce5b935260e8f5e3824d5bf166e3695f5681c"
+    },
+    "experiments/monocular-odometry/results/planar.json": {
+      "bytes": 8904,
+      "sha256": "1dc94b63d5878a947d72af8441a140f7cc775cf22426ae046901bcb72e4d31a8"
+    },
+    "experiments/monocular-odometry/results/synthetic-controls.json": {
+      "bytes": 7784,
+      "sha256": "b5d45a24f4cb213a59ca746c9ba4d2576e79c87de81e370bdb824c43fc084e37"
+    },
+    "experiments/monocular-odometry/results/synthetic-run.txt": {
+      "bytes": 198,
+      "sha256": "6e42adb70fb4e4cf22836206d5e2d6d5d73dc8f07cbb818eb498f707229b4151"
+    },
+    "experiments/monocular-odometry/results/tests.txt": {
+      "bytes": 3154,
+      "sha256": "5bff6be26d455ae494cbdcbbb671e17c00ea9436f0fb2dd60335f6dcb497d8e8"
+    },
+    "experiments/monocular-odometry/synthetic_controls.py": {
+      "bytes": 3779,
+      "sha256": "b191f70172518b6e434a9258130ba3ae86c84cbb2c89b13ad4728fd32abf0635"
+    },
+    "experiments/monocular-odometry/test_odometry.py": {
+      "bytes": 16547,
+      "sha256": "a5624b145340d0672b2a06c717916a7d4855104dba1b8a005d4efc665f1ab77d"
+    }
+  },
+  "groundtruth_used_by_estimator": false,
+  "independent_review": {
+    "agent": "/root/magnetic_revisit",
+    "depth_or_truth_leak_found": false,
+    "final_exit_code": 0,
+    "final_tests": 22,
+    "remaining_research_commit_blocker": false
+  },
+  "metric_scale": "unknown-arbitrary-unit",
+  "next_task": "Preregister multi-model/rotation-degeneracy and temporal bootstrap qualification; retain this baseline and label these recordings development evidence; evaluate separately declared held-out public sequence before improvement claim.",
+  "physical_phone_qualification": false,
+  "private_recording_used": false,
+  "retained_limits": [
+    "Severe first-segment orientation drift on both real sequences",
+    "Authored raster rotation-only false translational bootstrap; not physical simulator/FPR",
+    "No metric output, body heading, gravity/frame qualification or phone execution",
+    "Offline one-scalar future-truth diagnostic is not metric accuracy",
+    "Wall/CPU accept() timings exclude image decode and undistortion; concurrent cloud load",
+    "Prior partial clock-corrected runs were restarted to enforce the frozen single-thread protocol; no algorithm or data tuning"
+  ],
+  "schema": "walkthu-monocular-v1-evidence"
+}

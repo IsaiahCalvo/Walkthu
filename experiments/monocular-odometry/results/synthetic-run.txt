@@ -1,0 +1,1 @@
+{"output": "/tmp/walkthu-monocular/synthetic-controls-clock-single-final.json", "sha256": "b5d45a24f4cb213a59ca746c9ba4d2576e79c87de81e370bdb824c43fc084e37", "rotation_only_abstention_pass": false}

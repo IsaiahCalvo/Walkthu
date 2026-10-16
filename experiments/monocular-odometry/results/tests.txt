@@ -1,0 +1,27 @@
+test_actual_essential_initialization_has_arbitrary_baseline (test_odometry.GeometryTests.test_actual_essential_initialization_has_arbitrary_baseline) ... ok
+test_actual_pnp_recovers_geometry_without_depth_input (test_odometry.GeometryTests.test_actual_pnp_recovers_geometry_without_depth_input) ... ok
+test_behind_camera_and_bad_correspondence_rejected (test_odometry.GeometryTests.test_behind_camera_and_bad_correspondence_rejected) ... ok
+test_camera_pose_is_world_from_optical_camera (test_odometry.GeometryTests.test_camera_pose_is_world_from_optical_camera) ... ok
+test_static_zero_baseline_cannot_create_points (test_odometry.GeometryTests.test_static_zero_baseline_cannot_create_points) ... ok
+test_triangulate_known_nonplanar_transform (test_odometry.GeometryTests.test_triangulate_known_nonplanar_transform) ... ok
+test_authored_rotation_and_planar_stress_retain_unknown_metric_scale (test_odometry.LifecycleTests.test_authored_rotation_and_planar_stress_retain_unknown_metric_scale) ... ok
+test_blank_static_and_exact_duplicate_inputs_never_initialize (test_odometry.LifecycleTests.test_blank_static_and_exact_duplicate_inputs_never_initialize) ... ok
+test_calibration_is_defensively_owned_and_invalid_calibration_rejected (test_odometry.LifecycleTests.test_calibration_is_defensively_owned_and_invalid_calibration_rejected) ... ok
+test_clock_rejection_does_not_advance_last_accepted_frame (test_odometry.LifecycleTests.test_clock_rejection_does_not_advance_last_accepted_frame) ... ok
+test_future_mutation_cannot_change_prefix (test_odometry.LifecycleTests.test_future_mutation_cannot_change_prefix) ... ok
+test_gap_and_source_identity_restart_segments (test_odometry.LifecycleTests.test_gap_and_source_identity_restart_segments) ... ok
+test_geometry_change_cannot_rebase_same_clock (test_odometry.LifecycleTests.test_geometry_change_cannot_rebase_same_clock) ... ok
+test_invalid_image_does_not_authorize_pose (test_odometry.LifecycleTests.test_invalid_image_does_not_authorize_pose) ... ok
+test_new_epoch_or_clock_domain_can_restart_with_lower_clock (test_odometry.LifecycleTests.test_new_epoch_or_clock_domain_can_restart_with_lower_clock) ... ok
+test_noiseless_rotation_geometry_abstains (test_odometry.LifecycleTests.test_noiseless_rotation_geometry_abstains) ... ok
+test_real_image_pipeline_tracks_and_remains_scale_unknown (test_odometry.LifecycleTests.test_real_image_pipeline_tracks_and_remains_scale_unknown) ... ok
+test_returned_pose_is_copy (test_odometry.LifecycleTests.test_returned_pose_is_copy) ... ok
+test_failed_control_is_saved_before_nonzero_exit (test_odometry.ScoringTests.test_failed_control_is_saved_before_nonzero_exit) ... ok
+test_no_tracking_is_explicit (test_odometry.ScoringTests.test_no_tracking_is_explicit) ... ok
+test_truth_is_nearest_past_only_first_segment_and_oracle_scale_explicit (test_odometry.ScoringTests.test_truth_is_nearest_past_only_first_segment_and_oracle_scale_explicit) ... ok
+test_unrequested_controls_remain_unknown (test_odometry.ScoringTests.test_unrequested_controls_remain_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 12.482s
+
+OK
