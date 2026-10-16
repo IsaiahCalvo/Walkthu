@@ -123,7 +123,7 @@ const payloadSpec: Spec = {
   captureResult: structure(resultSpec), sourceDimensions: tuple(2), cropRect: tuple(4),
   sourceRowStride: value => integer(value), sourcePixelStride: value => integer(value),
   rotationDegreesToUpright: value => integer(value), rotationAppliedToPixels: flag, mirroring: text,
-  outputWidth: value => integer(value), outputHeight: value => integer(value), outputRowStride: value => integer(value),
+  outputProfile: text, outputWidth: value => integer(value), outputHeight: value => integer(value), outputRowStride: value => integer(value),
   format: text, pixelTransform: text,
   droppedForUnacknowledgedFrame: nanos, droppedUnmatchedCaptureResults: nanos,
   droppedBeforeCaptureResultWorker: nanos, droppedBeforeMainDispatch: nanos,
@@ -204,7 +204,17 @@ function validateRaster(raw: Data): void {
   if (crop[2] <= crop[0] || crop[3] <= crop[1] || crop[2] > w || crop[3] > h) throw new Invalid("source-crop-bounds");
   const row = integer(raw.sourceRowStride, 1, 1048576), pixel = integer(raw.sourcePixelStride, 1, 16);
   if ((w - 1) * pixel >= row) throw new Invalid("source-stride-bounds");
-  integer(raw.outputWidth, 1, 160); integer(raw.outputHeight, 1, 120);
+  const profile = raw.outputProfile;
+  if (profile !== null && profile !== "diagnostic-160x120" && profile !== "tracking-320x240") throw new Invalid("output-profile-invalid");
+  const maxWidth = profile === "tracking-320x240" ? 320 : 160;
+  const maxHeight = profile === "tracking-320x240" ? 240 : 120;
+  const width = integer(raw.outputWidth, 1, maxWidth), height = integer(raw.outputHeight, 1, maxHeight);
+  if (profile !== null) {
+    const cropWidth = crop[2] - crop[0], cropHeight = crop[3] - crop[1];
+    const scale = Math.min(1, maxWidth / cropWidth, maxHeight / cropHeight);
+    if (width !== Math.max(1, Math.floor(cropWidth * scale)) || height !== Math.max(1, Math.floor(cropHeight * scale))) throw new Invalid("output-profile-sampling-conflict");
+    if (raw.outputRowStride !== width || raw.format !== "gray8" || raw.rotationAppliedToPixels !== false || raw.mirroring !== "unknown" || raw.pixelTransform !== PIXELS) throw new Invalid("output-profile-raster-flags-conflict");
+  }
   if (![0,90,180,270].includes(raw.rotationDegreesToUpright as number)) throw new Invalid("invalid-image-rotation");
   const k = (raw.captureResult as Data | null)?.androidLensIntrinsicCalibration as number[] | null | undefined;
   if (k && (k[0] <= 0 || k[1] <= 0)) throw new Invalid("nonpositive-focal-length");
@@ -221,6 +231,9 @@ export function qualifyAndroidCaptureFrame(event: unknown, current: unknown): An
   try {
     const nested = own(event, "nativeEvent"), payload = nested === null ? event : nested;
     if (own(payload, "protocol") !== "walkthu-android-capture-v1" || own(payload, "kind") !== "camera-frame-candidate") throw new Missing("unsupported-capture-kind");
+    // Only omission denotes the old diagnostic producer. Explicit null/undefined is not a profile.
+    const profileField = Object.getOwnPropertyDescriptor(object(payload), "outputProfile");
+    if (profileField && (!("value" in profileField) || (profileField.value !== "diagnostic-160x120" && profileField.value !== "tracking-320x240"))) throw new Invalid("output-profile-invalid");
     const raw = record(payload, payloadSpec); out.raw = raw;
     const metadata = object(required(raw.sensorMetadata, "sensor-metadata-unavailable"));
     const sensors = required(metadata.sensors, "sensor-registrations-unavailable") as Data[];

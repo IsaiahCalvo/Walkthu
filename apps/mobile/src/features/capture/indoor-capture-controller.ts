@@ -169,7 +169,9 @@ function frame(value: unknown, expectedProfile: NativeCaptureOutputProfile): Nat
   if (!object(value) || value.protocol !== PROTOCOL || value.kind !== "camera-frame-candidate" || !id(value.token) || !id(value.sessionEpoch) || !id(value.frameId) || !ns(value.frameEpoch) || !nativeToken(value.token, value.sessionEpoch, "frame-transport")) return null;
   const sourceClock = clock(value.sourceClock, value.sessionEpoch), receiptClock = clock(value.receiptClock, value.sessionEpoch);
   // Legacy native builds omitted this field and can supply only the original diagnostic budget.
-  const outputProfile = value.outputProfile === undefined ? DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE : value.outputProfile;
+  const profileField = Object.getOwnPropertyDescriptor(value, "outputProfile");
+  if (profileField && !("value" in profileField)) return null;
+  const outputProfile = profileField ? profileField.value : DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE;
   if (!isNativeCaptureOutputProfile(outputProfile) || outputProfile !== expectedProfile) return null;
   const limits = NATIVE_CAPTURE_OUTPUT_PROFILES[outputProfile];
   const width = value.outputWidth, height = value.outputHeight;
@@ -181,6 +183,11 @@ function frame(value: unknown, expectedProfile: NativeCaptureOutputProfile): Nat
     !integer(value.sourceRowStride, 1, 1048576) || !integer(value.sourcePixelStride, 1, 16)) return null;
   const [left, top, right, bottom] = value.cropRect as number[], [sourceWidth, sourceHeight] = value.sourceDimensions as number[];
   if (left >= right || top >= bottom || right > sourceWidth || bottom > sourceHeight) return null;
+  if (profileField) {
+    const cropWidth = right - left, cropHeight = bottom - top;
+    const scale = Math.min(1, limits.maxWidth / cropWidth, limits.maxHeight / cropHeight);
+    if (width !== Math.max(1, Math.floor(cropWidth * scale)) || height !== Math.max(1, Math.floor(cropHeight * scale))) return null;
+  }
   if (value.pixelsBase64 !== null && (typeof value.pixelsBase64 !== "string" || value.pixelsBase64.length > limits.maxBase64Characters || value.pixelsBase64.length !== 4 * Math.ceil(width * height / 3))) return null;
   if (typeof value.pixelTransform !== "string" || value.pixelTransform.length > 512 || value.nativeFrameId !== null || value.mappingErrorNs !== null ||
     value.intrinsics !== null || value.extrinsics !== null || value.acquisitionQualification !== "unknown" || value.backendCalibrationEligible !== false || value.mirroring !== "unknown") return null;

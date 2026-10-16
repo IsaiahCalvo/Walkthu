@@ -28,7 +28,11 @@ on a profile change, stops/reset the old owner, removes the native view and
 requires another Start. Pending old permission grants and callbacks cannot
 start or update the replacement owner. No registration survives by this API.
 
-Controller parsing requires the selected profile and its bounds. Older native
+Controller parsing requires the selected profile and its bounds. The shared
+metadata normalizer independently admits only the two declared profiles, checks
+the exact original isotropic/floored dimensions and native raster flags, and
+retains all existing unknown hardware/geometry/clock authority. Legacy omission
+retains the old diagnostic bounds; explicit null, accessors and mixed flags fail. Older native
 envelopes without `outputProfile` are compatible only with the diagnostic
 selection. An explicit tracking request cannot silently use such an old build.
 Base64 decoding checks allocation bounds and canonical padding. The existing

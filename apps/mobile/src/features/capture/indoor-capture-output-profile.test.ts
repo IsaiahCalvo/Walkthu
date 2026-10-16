@@ -47,6 +47,8 @@ describe("explicit native capture output budget", () => {
     ["tracking-320x240", undefined, 160, 120],
     ["tracking-320x240", "diagnostic-160x120", 160, 120],
     ["diagnostic-160x120", "diagnostic-160x120", 320, 240],
+    ["tracking-320x240", "tracking-320x240", 160, 120],
+    ["tracking-320x240", "tracking-320x240", 320, 200],
     ["tracking-320x240", "tracking-320x240", 321, 240],
     ["tracking-320x240", "tracking-320x240", 320, 241],
   ] as const)("rejects mismatched profile/bounds %s %s %s %s before processing/ACK", async (expected, actual, width, height) => {
@@ -55,7 +57,7 @@ describe("explicit native capture output budget", () => {
     expect(s.controller.snapshot()).toMatchObject({ active: false, phase: "failed", reason: "invalid-frame-envelope" });
   });
   it("rejects oversize transport, invented profile and malformed canonical base64", async () => {
-    for (const mutate of [(raw: Record<string, unknown>) => { raw.pixelsBase64 = "A".repeat(102404); }, (raw: Record<string, unknown>) => { raw.outputProfile = "tracking-1280x720"; }]) {
+    for (const mutate of [(raw: Record<string, unknown>) => { raw.pixelsBase64 = "A".repeat(102404); }, (raw: Record<string, unknown>) => { raw.outputProfile = "tracking-1280x720"; }, (raw: Record<string, unknown>) => { raw.outputProfile = undefined; }, (raw: Record<string, unknown>) => { raw.outputProfile = null; }]) {
       const s = await session("tracking-320x240"), raw = frame("tracking-320x240", 320, 240); mutate(raw);
       await s.controller.receiveFrame(s.ticket, raw); expect(s.processed).toHaveLength(0); expect(s.controller.snapshot().phase).toBe("failed");
     }
