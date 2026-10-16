@@ -15,7 +15,7 @@ function installAuthoredCamera() {
   const fixture = window.__walkthuAuthoredCamera = { requests: [], permissionRequests: 0, filteredNativeMotionCallbacks: 0, admission: [], stopCalls: 0, frames: 0, track: null };
   // Chromium can deliver trusted empty motion callbacks even in headless mode.
   // This authored-input fixture isolates those callbacks before the real source's
-  // listener. The application itself retains all native callbacks as unknown.
+  // listener. The application itself retains these empty native callbacks as unknown.
   window.addEventListener("devicemotion", event => {
     if (event.isTrusted) { fixture.filteredNativeMotionCallbacks++; event.stopImmediatePropagation(); }
   }, true);

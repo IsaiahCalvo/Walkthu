@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-viewer-motion-browser-first-failed-independent-audit-v1",
+  "state": "failed-attempt-retained-not-pass",
+  "attempt": "e2dcb6a0-46b6-4a8e-8422-c8c531d02edb",
+  "source_commit": "3eea693244dfe0dfcff161294e0e6762d070de22",
+  "apps_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+  "script_sha256": "487632e89e81b237e622e5e8d66de27f86cc7212eaf3776d5597a2acfa379e67",
+  "attempt_sha256": "ea912ab86d00025160e8316e314e648c1088e6b3602cbafbae9ba082e2003330",
+  "journal_sha256": "915636b916511298a7ab205a48986c231ab0d142411b91dce96605a070c520f5",
+  "browser_exit": 1,
+  "failure": "14 raw motion signal sample records rather than10 asserted; source received7callbacks not5",
+  "counts": {
+    "motion_signal_samples": 14,
+    "unique_callback_ordinals": 7,
+    "samples_per_ordinal": {
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 2,
+      "7": 2
+    },
+    "all_axes_null_callback_ordinals": 2,
+    "recorded_pause_probe_callbacks": 0,
+    "camera_feature_events": 15,
+    "camera_tracked_feature_events": 6,
+    "camera_current_identity_events": 6
+  },
+  "observed_no_pose": true,
+  "coverage": {
+    "camera_motion_desktop": "failed-count-assertion-after-journal-export",
+    "camera_motion_mobile": "not-executed",
+    "page_link_desktop": "not-executed",
+    "page_link_mobile": "not-executed",
+    "console_error_empty_assertion": "not-reached; no zero-error claim"
+  },
+  "evidence_tier": "authored Canvas and DeviceMotion events plus unsolicited Chromium null motion callbacks; actual viewer/browser sources/JSfeat/engine/journal, not hardware qualification",
+  "limits": [
+    "Only needed local authored journal was inspected; no raw rows/coordinates copied into this aggregate.",
+    "No new browser/device/compile/replay or source edit performed.",
+    "Two all-null callbacks and one callback ordinal perpair support harness ambient-input diagnosis; isTrusted not included by appjournal.",
+    "Native/physical calibration, acquisition mapping, walking direction, floor, accuracy and source cadence remain unqualified."
+  ]
+}

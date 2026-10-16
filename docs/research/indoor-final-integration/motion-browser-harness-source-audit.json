@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-motion-browser-harness-amendment-source-audit-v1",
+  "passed": true,
+  "commit": "afa85aaeda412421bd0cc1b6492bc318d3ff0144",
+  "script_sha256": "4e1d7dd910337ef695fad5d7c73f9721f041804fa76f5d3b316f35a411c643f4",
+  "checks": {
+    "apps_tree_unchanged": true,
+    "count_assertion_unchanged": true,
+    "expected_sequence_unchanged": true,
+    "capture_filter_before_permission_and_app_listener": true,
+    "is_trusted_only_filter": true,
+    "filter_count_reported": true,
+    "evidence_limit_explicit": true
+  },
+  "method": "Read-only exact patch/source and node --check; no browser, hardware, replay, source edits or additional input acquisition",
+  "historical_failure_audit_sha256": "f9d8181ae64b69041114165d36ebc646f51ad97b571dfe1df1ddd2ba56d4b735",
+  "limits": [
+    "Only authored dispatch passes this fixture filter; not hardware/cadence/permission qualification.",
+    "Actual rerun has not executed at this audit checkpoint.",
+    "Original failed attempt and authored journal remain separate and immutable."
+  ]
+}
