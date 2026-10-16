@@ -1,4 +1,6 @@
-"""Run unchanged npm verify:lint once; retain failures and own bounded child cleanup.
+"""Run unchanged verification or an explicit remaining stage with owned cleanup.
+
+Individual stage receipts never establish a successful full verify:lint run.
 
 Expected detached descendants are cleanup responsibility, not a changed npm exit.
 Original residue remains evidence. Final unknown/live/zombie residue fails the gate.
@@ -22,6 +24,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('root')
 parser.add_argument('--label', required=True)
 parser.add_argument('--workers', type=int, choices=[1, 2, 3, 4], default=1)
+parser.add_argument('--stage', choices=['full', 'mobile', 'types', 'build', 'bundle-audit', 'client-bundle-audit'], default='full')
 args = parser.parse_args()
 if not args.label or len(args.label) > 64 or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-_' for c in args.label):
     raise SystemExit('Use a bounded lowercase attempt label')
@@ -37,7 +40,15 @@ attempt = str(uuid.uuid4())
 # Exclusive claim prevents two callers from replacing one another's fresh receipt.
 with receipt.with_suffix('.claim').open('x') as claim:
     claim.write(attempt + '\n')
-command = ['npm', 'run', 'verify:lint']
+commands = {
+    'full': ['npm', 'run', 'verify:lint'],
+    'mobile': ['npm', 'run', 'test:mobile'],
+    'types': ['npm', 'run', 'typecheck'],
+    'build': ['npm', 'run', 'build'],
+    'bundle-audit': ['npm', 'run', 'test:bundle-audit', '-w', '@walkthrough/web'],
+    'client-bundle-audit': ['npm', 'run', 'audit:client-bundles', '-w', '@walkthrough/web'],
+}
+command = commands[args.stage]
 source_paths = ['apps', 'packages', 'package.json', 'package-lock.json',
                 'experiments/native-worker-vio', 'experiments/visual-features']
 metadata_deadline = start + 30
@@ -58,7 +69,7 @@ def publish(value):
     temporary.write_text(json.dumps(value, indent=2) + '\n')
     temporary.replace(receipt)
 
-base = {'schema': 'walkthu-application-gate-v1', 'label': args.label, 'cpu_affinity': sorted(os.sched_getaffinity(0)), 'attempt': attempt,
+base = {'schema': 'walkthu-application-gate-v1', 'label': args.label, 'stage': args.stage, 'full_verification': args.stage == 'full', 'cpu_affinity': sorted(os.sched_getaffinity(0)), 'attempt': attempt,
         'command': command, 'environment_override': {'VITEST_MAX_WORKERS': str(args.workers)},
         'supervisor_sha256': None}
 publish({**base, 'state': 'pending'})
