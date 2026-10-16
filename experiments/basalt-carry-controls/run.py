@@ -35,6 +35,8 @@ def rows(path):
 def reserve(root,megabytes):
  # Four bounded generator files or two native files, plus1MiB for aggregate receipts.
  if sum(p.stat().st_size for p in root.rglob('*')if p.is_file())+megabytes*1024*1024>255*1024*1024:raise ValueError('External output budget reservation')
+def completion_status(integrity,controls):
+ return ('failed',1)if not integrity else ('success',0)if controls else ('controls-failed',2)
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--external',required=True);args=parser.parse_args()
  here=Path(__file__).resolve().parent;repo=here.parents[1];external=Path(args.external).resolve()
@@ -89,6 +91,6 @@ def stage(here,repo,external,root,result,receipt):
  if len(paired)==2:result['basis_pair']=compare_basis(paired['straight-yaw-roll'],paired['co-rotated-basis'])
  result['execution_integrity_ok']=integrity and result['files_unchanged']and len(result['cases'])==10
  result['all_predeclared_controls_passed']=result['execution_integrity_ok']and all(r.get('aggregate',{}).get('all_checks_passed',False)for r in result['cases'].values())and result.get('basis_pair',{}).get('passed',False)
- result['state']='success'if result['execution_integrity_ok']else 'failed';result['phase']='complete';save(receipt,result);save(external/'current.json',result)
- print(json.dumps({'run_id':root.name,'state':result['state'],'all_predeclared_controls_passed':result['all_predeclared_controls_passed'],'result_sha256':sha(receipt),'candidate_s':used,'generation_s':generated}));return 0 if result['execution_integrity_ok']else 1
+ result['execution_complete']=True;result['state'],code=completion_status(result['execution_integrity_ok'],result['all_predeclared_controls_passed']);result['phase']='complete';result['exit_code']=code;save(receipt,result);save(external/'current.json',result)
+ print(json.dumps({'run_id':root.name,'state':result['state'],'all_predeclared_controls_passed':result['all_predeclared_controls_passed'],'result_sha256':sha(receipt),'candidate_s':used,'generation_s':generated}));return code
 if __name__=='__main__':raise SystemExit(main())

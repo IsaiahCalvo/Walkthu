@@ -15,6 +15,14 @@ def pose(row):
 def degrees(R):return math.degrees(math.acos(float(np.clip((np.trace(R)-1)/2,-1,1))))
 def angle_error(a,b):return abs(math.degrees(math.atan2(math.sin(a-b),math.cos(a-b))))
 
+def source_contract(row,s,imu,ordered=True):
+ t=row['target_ns']
+ clock=row['consumed_imu_ns']in imu and 0<=row['consumed_imu_ns']-t<=10000000 and row['receipt_steady_ns']>=row['emission_steady_ns']>=0 and row['revision']==0
+ provenance=row.get('source_clock')=='authored-shared-nanoseconds'and row.get('clock_epoch')=='authored-clock-1'and row.get('frame_epoch')=='authored-initial-imu-world-1'and row.get('frame')=='Basalt-local-world-from-IMU-body-T_world_imu'and row.get('units')=='m'and row.get('sensor_to_host_mapping')is None and row.get('native_build')is None and row.get('physical_up_qualification')is None
+ return ordered and clock and provenance and s is not None and s['source']and row.get('capture_id')==s['capture_id']
+def support_metadata(row,s):
+ return s is not None and row.get('support_count')==s['count']and row.get('persistent_ids')==s['shared']and abs(row.get('pixel_bbox_area_ratio',-1)-s['area'])<1e-10 and row.get('source_valid')==s['source']and row.get('support_lost')==s['lost']
+
 def supports(events):
  cameras=[r for r in events if r.get('type')=='camera'];previous=set();ever=False;lost=False;out={};captures=set();last=None;source=True
  for row in cameras:
@@ -37,18 +45,20 @@ def supports(events):
 def audit(case,events,outputs,truth):
  support=supports(events);labels={r['t_ns']:pose(r)for r in truth};imu={r['t_ns']for r in events if r.get('type')=='imu'}
  alignment=None
- if outputs and outputs[0].get('finite')and outputs[0]['target_ns']in labels:alignment=labels[outputs[0]['target_ns']]@np.linalg.inv(pose(outputs[0]))
+ if outputs:
+  first=outputs[0];s=support.get(first['target_ns'])
+  # The expected first shared-ID count is zero; unsupported is allowed, invalid is not.
+  if first.get('finite')is True and first['target_ns']in labels and source_contract(first,s,imu)and support_metadata(first,s)and not s['lost']:
+   alignment=labels[first['target_ns']]@np.linalg.inv(pose(first))
  estimates={};errors=[];rotations=[];origin_displacement=[];lookahead=[];eligible=0;contract_bad=0;support_mismatch=0;last=None;native_bad=0;mechanical={};raw_finite=0
  for row in outputs:
   t=row['target_ns'];s=support.get(t);ordered=last is None or t>last;last=t if last is None else max(last,t)
-  clock=row['consumed_imu_ns']in imu and 0<=row['consumed_imu_ns']-t<=10000000 and row['receipt_steady_ns']>=row['emission_steady_ns']>=0 and row['revision']==0
   if row['consumed_imu_ns']in imu:lookahead.append((row['consumed_imu_ns']-t)/1e6)
-  provenance=row.get('source_clock')=='authored-shared-nanoseconds'and row.get('clock_epoch')=='authored-clock-1'and row.get('frame_epoch')=='authored-initial-imu-world-1'and row.get('frame')=='Basalt-local-world-from-IMU-body-T_world_imu'and row.get('units')=='m'and row.get('sensor_to_host_mapping')is None and row.get('native_build')is None and row.get('physical_up_qualification')is None
   native_bad+=bool(row.get('native_qualified_position'));raw_finite+=bool(row.get('finite'))
-  contract=ordered and clock and provenance and s is not None
+  contract=source_contract(row,s,imu,ordered)
   contract_bad+=not contract
   good=contract and row.get('finite')is True and s['eligible']
-  matches=s is not None and row.get('support_count')==s['count']and row.get('persistent_ids')==s['shared']and abs(row.get('pixel_bbox_area_ratio',-1)-s['area'])<1e-10 and row.get('source_valid')==s['source']and row.get('support_lost')==s['lost']and row.get('capture_id')==s['capture_id']and row.get('synthetic_support_eligible')==good
+  matches=support_metadata(row,s)and row.get('capture_id')==s['capture_id']and row.get('synthetic_support_eligible')==good
   support_mismatch+=not matches;mechanical[t]=bool(good)
   if not good:continue
   eligible+=1

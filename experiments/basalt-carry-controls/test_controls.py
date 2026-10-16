@@ -42,6 +42,12 @@ class Controls(unittest.TestCase):
  def test_first_origin_only_does_not_fit_endpoint_or_later_restart(self):
   e,o,t=fixture(True);o[-1]['position']=[9.,0.,0.];r,_=audit('straight-yaw',e,o,t);self.assertGreater(r['position_error_m']['max'],5);self.assertFalse(r['all_checks_passed'])
   e,o,t=fixture(True);o[0]['finite']=False;r,_=audit('straight-yaw',e,o,t);self.assertFalse(r['first_emitted_origin_only']);self.assertEqual(r['scorable_eligible'],0)
+ def test_invalid_first_source_cannot_anchor_later_valid_states(self):
+  for key,value in [('clock_epoch','wrong'),('revision',1),('consumed_imu_ns',1002500000),('capture_id','wrong')]:
+   e,o,t=fixture(True);o[0][key]=value;r,_=audit('straight-yaw',e,o,t);self.assertFalse(r['first_emitted_origin_only']);self.assertEqual(r['scorable_eligible'],0);self.assertFalse(r['all_checks_passed'])
+ def test_threshold_failures_do_not_publish_success_or_exit_zero(self):
+  from run import completion_status
+  self.assertEqual(completion_status(True,False),('controls-failed',2));self.assertEqual(completion_status(False,True),('failed',1));self.assertEqual(completion_status(True,True),('success',0))
  def test_lost_visual_counts_cannot_be_overridden_by_reported_eligibility(self):
   e,o,t=fixture(True)
   for row in e:
