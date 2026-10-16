@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-preserved-generated-cache-v1",
+  "started_utc": "2026-10-16T19:59:56.150418+00:00",
+  "source": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates",
+  "destination": "/tmp/walkthu-preserved-native-intermediates-2000",
+  "cap_s": 180,
+  "status": "passed",
+  "source_or_evidence_deleted": false,
+  "open_uses_before": [],
+  "file_bytes": 833860510,
+  "entries": 1560,
+  "source_inventory_sha256": "ad231a7d5625bf024e7e6e472d17b5ed28ebe0ba38aba8c9df5352a747e03a36",
+  "workspace_free_before": 332419072,
+  "open_uses_before_cutover": [],
+  "source_path_preserved_as_symlink": true,
+  "all_entry_identities_equal": true,
+  "destination_inventory_sha256": "ad231a7d5625bf024e7e6e472d17b5ed28ebe0ba38aba8c9df5352a747e03a36",
+  "workspace_free_after": 924884992,
+  "elapsed_s": 20.228399325016653,
+  "within_cap": true,
+  "prior_apk_not_targeted": true,
+  "separate_prior_apk_postcheck": {
+    "measured_utc": "2026-10-16T20:00:42.975732+00:00",
+    "expected_previous_published_sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a",
+    "actual_sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a",
+    "matches_previous_published_sha256": true,
+    "included_in_relocation_elapsed_s": false
+  },
+  "operation_script_sha256": "4f220661e7ea4a33a8a16bf3d1795f80d8ea8a215844b7e479bdd983bc8cf9c0"
+}
