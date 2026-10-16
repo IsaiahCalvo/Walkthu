@@ -1,7 +1,7 @@
-# Exact-cache OpenVINS continuation: source preparation, execution pending
+# OpenVINS cache continuation: linked library and driver timeout
 
 The original 900 s stage remains failed before linking. Its seven configure,
-diagnostic and target-build receipts retain858.8833693039778s whole wall, with
+diagnostic and target-build receipts retain858.8833693039778 s whole wall, with
 41.116630696s nominal left below the60 s reserve. The original 85-file public
 manifest SHA256 118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628
 and every original source/report byte remain unchanged. The independent original
@@ -89,9 +89,9 @@ The final source/binding review described below is complete. Explicit parent
 approval of the separate 600 s execution stage and exclusive CPU release remain
 required before a compiler starts.
 
-No continuation compiler or OpenVINS numerical estimator process has run. The root
-full-app verification retains CPU. If this exact source is cleared and the slot
-released, the next bounded command is:
+At that source checkpoint, no continuation compiler or OpenVINS numerical estimator
+process had run, and the root full-app verification retained CPU. The command
+subsequently released for this exact source was:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/resume_native.py --external /workspace/scratch/openvins-calibration-external --execute
@@ -120,7 +120,61 @@ results/resume-report-at-source-review.md; it is not mislabeled as this later
 additive report's hash. A noncircular continuation publication manifest records
 current files and retains the unchanged original publication manifest.
 
-This is conditional source clearance only. Execution remains unstarted pending
-explicit parent approval/release, and public sensors remain excluded. Actual
-binary, loader, parser and complete postcheck results require a later independent
-audit before any source-bound six-case replay can be released.
+That source clearance did not itself authorize execution. The later explicitly
+approved stage is recorded below. Public sensors remain excluded, and any later
+working driver, loader/parser results and compiled closure require independent
+audit before a separately bound six-case replay can be released.
+
+
+## Actual approved continuation: original library linked, driver unfinished
+
+The parent explicitly approved the separate 600 s stage and released the exclusive
+CPU slot after its app browser checks ended. Exactly source 3d4e5bf / frozen
+5d5d029b... ran once as attempt b94c846a-97c6-48f8-8a23-3568fd11d49a. The exact
+source/cache/header/hook preflight and nine-unit/two-link dry-run passed, without
+CMake regeneration or original cached-object rebuilds.
+
+The continuation completed eight new registered compiler actions, bringing the
+library to all 35 compiled objects, then genuinely linked libov_msckf_lib.so.
+Its SHA256 is
+21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520.
+The driver compilation was still running when its frozen inner deadline expired;
+the driver object/binary does not exist. There was no compiler diagnostic before
+the timeout. Completed Ninja target actions are 35 compiles plus one library link
+(36 of 38); one requested driver compilation and its link remain. Partial compiled
+artifacts do not establish a working estimator.
+
+The actual build-tool child exited -15 with timed_out=true. Whole continuation wall
+was 529.5995182860061 s, within the inclusive 600 s cap because compiler time had
+reserved 20 s for loader/parser checks and 60 s for cleanup/posthash. All original
+858.8833693039778 s remain charged; cumulative original-plus-continuation wall is
+1388.4828875899839 s. Unused reserve is not a retry permission or budget reset.
+The immutable actual receipt SHA256 is
+eb760bf8bad6aa9392a776a8e1c2ef323acfe36de73680650042ee497cb13fc3.
+Compiler_started=true is now supported by eight actual new Ninja/ELF actions,
+not merely the CMake process start or the old 27 cached objects.
+
+The complete frozen-input postcheck passed. All original 27 object hashes,
+original 85 publication entries and frozen 100 source inputs remained unchanged.
+Current cache/log/object/source/command/library identities are preserved in
+results/resume-actual-partial-artifacts.json. The pre-execution report is preserved
+at results/resume-report-before-execution.md to reconstruct the original source
+publication snapshot; its execution-unstarted status is historical, not a current
+claim. Current actual-object dependency closure still needs a separate post-exit
+read-only audit; a passed frozen-input check is not mislabeled as that new proof.
+
+The actual receipt retains no_children_remaining=false: process group 190771
+contained PID 190772 as a PID1-owned zombie without an executable after TERM/KILL.
+The post-exit group audit found zero live non-zombie members. CPU was explicitly
+released to the parent and next queued owner, without rewriting the failed-group
+flag. No further compiler or numerical process was launched.
+
+There is no working driver, actual loaded-library trace, no-sensor parser smoke,
+authored native parser rejection or public IMU/camera/reference replay result.
+All six smokes, eight rejects and six public cases remain unexecuted. Calibration
+convergence, carry/trajectory accuracy and phone qualification remain unknown;
+native-qualified positions remain zero. The actionable next work is an independent
+read-only 35-object/library/dependency audit, then a separately frozen and reviewed
+single-driver completion proposal with the original source/flags and both failed
+stage histories intact. No new compiler budget or public sensor stage follows
+from this partial result alone.
