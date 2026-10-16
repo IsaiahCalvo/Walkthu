@@ -253,6 +253,13 @@ in `xM`; page adjacency supplies no metric transform. Lack of WebXR is not proof
 that free camera capture is unavailable. Missing implementation remains work to
 advance. The reliable cross-device Goal remains unfinished.
 
+Read the [executed estimator checkpoint](../research/indoor-implementation-checkpoint.md)
+for integrated Basalt source execution, monocular v2, actual NCLT distant-place
+counterexamples, scoped PostgreSQL fixture changes and the current full gate.
+The initial build/magnetic/monocular experiments remain outside qualified live
+providers. Active implementation now includes the actual feature+IMU driver,
+bounded persistent feature identities and a source-verified Expo DOM boundary.
+
 ## Current implementation and remaining critical dependency
 
 Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)
