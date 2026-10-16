@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "Read-only page-controller transport-only amendment source audit; no actualreplay",
+  "commit": "54efbcc",
+  "hashes": {
+    "run.cjs": "5ff70056c7c673ce4799f5dc24fc7666419d5d1d7aba6547aa97689fdace0962",
+    "sequence.cjs": "b672d0351d35a59ff6ae3d33f1c3f761bb9409392333ffe24bb76d5820d87372",
+    "inputs.cjs": "851476271a8510df8d671aac62e1011fa629c48edc4689153be554dc413b0860",
+    "page-controller-amendment.md": "db7fde69aaa11695fc813a04aa61d92fde85aae6dbc2771f7166f2c14a6c95c9",
+    "history/run.cjs.before-page-controller.source": "6edac12207dd5241e58e3fe841816fdd993ccfad85b461fd032aaa061fb3a1bc"
+  },
+  "reviewed": [
+    "Same sequence.toString and command.toString functions execute in pagecontroller with only command closure injected; no math change",
+    "Future event array resides in testcontroller only; workerinit payload remains only module+calib/config, each sourcecommand awaits precedingACK/copiedoutput",
+    "Workerdeadline30s and supervisor180s unchanged; controllerplacement removes CDProundtrips, not a sensor/capturelatency claim",
+    "Partial output returned from pagecatch and saved externally with count/hash; failed originalbrowser case partial count remainsunknown",
+    "OriginalpassedNode and failedBrowser remainhistorical; samecurrentsource must execute both before comparison"
+  ],
+  "limits": [
+    "No candidate/browser/Node/compile/scorer execution by auditor",
+    "Actual repairedruntime and parity pending; sourceACK isnot numericalresult",
+    "No raw sourceevent/pose/reference rows parsed",
+    "Original300s compile clock remainsunchanged, module/kernel/calib/bundle/gates fixed"
+  ]
+}

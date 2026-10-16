@@ -1,0 +1,23 @@
+{
+  "scope": "actual persistent C ABI / exact clocks / causal native-Node-browser authored parity, not physical qualification",
+  "module": {
+    "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+    "bytes": 4388298,
+    "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d"
+  },
+  "module_committed": false,
+  "binary_instantiate_or_replay_repeated_by_final_auditor": false,
+  "comparison_sha256": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
+  "actual_independent_audit_sha256": "f897bc9b211cef5d2c079fc9d1a12f31b36706ec4bdcd53b647662a57b0cd38b",
+  "first_browser_failed_case_partial_emission_count": null,
+  "first_browser_failed_case_partial_emission_count_reason": "not retained before transport amendment; initial emitted_states 0 means completed outputs only, actual partial emissions unknown",
+  "same_source_current_runtime_commit": "54efbcc",
+  "owned_process_cleanup_scope": "tracked descendants and exact root run/compiler command scan; not exhaustive proof of every possible orphan schedule",
+  "optional_inbox_metadata_check": {
+    "query": "select id, received_at from public.phone_lab_recordings order by received_at desc limit 5",
+    "rows_returned": 0,
+    "private_sensor_records_retrieved": 0,
+    "initial_created_at_query": "failed: column does not exist; corrected using committed table schema",
+    "access_or_capacity_changed": false
+  }
+}

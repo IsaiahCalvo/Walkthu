@@ -1,0 +1,49 @@
+{
+  "run_id": "566b7b22-03ed-4927-b4fb-de4328a067e0",
+  "runtime": "node",
+  "status": "failed",
+  "passed": false,
+  "native_qualified_positions": 0,
+  "candidate_receives_truth_or_reference": false,
+  "cases": {
+    "stereo": {
+      "status": "not-executed",
+      "expected_queries": 121,
+      "emitted_states": 0
+    },
+    "mono": {
+      "status": "not-executed",
+      "expected_queries": 121,
+      "emitted_states": 0
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected_queries": 121,
+      "emitted_states": 0
+    },
+    "stereo-prefix": {
+      "status": "not-executed",
+      "expected_queries": 61,
+      "emitted_states": 0
+    },
+    "stereo-future": {
+      "status": "not-executed",
+      "expected_queries": 121,
+      "emitted_states": 0
+    }
+  },
+  "controls": {
+    "invalid-gyro-shape": {
+      "status": "not-executed"
+    },
+    "invalid-source-valid": {
+      "status": "not-executed"
+    },
+    "fractional-feature-id": {
+      "status": "not-executed"
+    }
+  },
+  "build_receipt_sha256": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+  "preparation_sha256": "8515a8e179e4c99979a51e801eedd4d016e11b286f2a4dce3ed43ef8d7e81796",
+  "failure": "Error: fixture-role\n    at readEvents (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/inputs.cjs:28:115)\n    at main (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/run.cjs:124:25)\n    at Object.<anonymous> (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/run.cjs:181:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+}

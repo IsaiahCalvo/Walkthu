@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "checks": 365,
+  "failures": [],
+  "scope": "Independent actual persistent C ABI/reactor compiledbinary/savedaggregate/source/receipt audit; report/publication pending",
+  "hashes": {
+    "build": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+    "module": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+    "comparison": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
+    "preparation": "8515a8e179e4c99979a51e801eedd4d016e11b286f2a4dce3ed43ef8d7e81796",
+    "auditor_script": "3dfd97b046055c4df3524f8d7af266528c28ab03ad34ef6cfe1566d84944e2ea"
+  },
+  "actual": {
+    "build_wall_s": 110.81822991371155,
+    "module_bytes": 4388298,
+    "code_section_bytes": 1091809,
+    "outputs_total": 1090,
+    "per_runtime": {
+      "node": {
+        "outputs": 545,
+        "waiting_responses": 545,
+        "duplicate_responses": 1090,
+        "finite_saved": 545,
+        "candidate_wall_ms": 27599.884578,
+        "whole_supervised_wall_s": 28.759642585995607
+      },
+      "browser": {
+        "outputs": 545,
+        "waiting_responses": 545,
+        "duplicate_responses": 1090,
+        "finite_saved": 545,
+        "candidate_wall_ms": 37860.836800000005,
+        "whole_supervised_wall_s": 38.53581973598921
+      }
+    },
+    "exact_saved_prefix_pairs_total": 244,
+    "maximum_saved_native_translation_difference_authored_m": 3.683814569336662e-12,
+    "malformed_controls_per_runtime": 3,
+    "native_qualified_positions": 0
+  },
+  "module_metadata": {
+    "imports": [
+      {
+        "module": "env",
+        "name": "__cxa_allocate_exception"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_throw"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_free_exception"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_begin_catch"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_end_catch"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_rethrow"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "environ_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "environ_sizes_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "clock_time_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_close"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_fdstat_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_fdstat_set_flags"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_prestat_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_prestat_dir_name"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_read"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_seek"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_write"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "path_open"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "proc_exit"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": 2
+      },
+      {
+        "name": "_initialize",
+        "kind": 0
+      },
+      {
+        "name": "walkthu_alloc",
+        "kind": 0
+      },
+      {
+        "name": "walkthu_free",
+        "kind": 0
+      },
+      {
+        "name": "walkthu_result_ptr",
+        "kind": 0
+      },
+      {
+        "name": "walkthu_result_len",
+        "kind": 0
+      },
+      {
+        "name": "walkthu_call",
+        "kind": 0
+      }
+    ],
+    "memory": [
+      [
+        1,
+        67108864,
+        536870912
+      ]
+    ]
+  },
+  "reviewed": [
+    "Actual linker reuses proved incrementalkernel/mathobjects with only newthin ABI object replacing olddriver; actual compiler/SDK/source/linkproof hashes preserved",
+    "ActualNode and offlineChromium147samecurrentruntime source/module/host, exacttargetdenominators, waiting beforelookahead, pending/completedduplicates, explicitEOF/closed/destroy sequence",
+    "Onlycalib/config readonlyWASI files; node/browser loops preserve onecommand/ACK beforelaterworkerinput, rawclockstrings/actualconsumed callbacks retained",
+    "First fixture-role preworkerfailure and CDP-bound30s browserfailure retained; earlierother-sourceNodepass notusedin comparison",
+    "Postcompile changedfiles onlyuncompiled fixture/transport amendments with exacthistoricbytes; no compileclockrestart/rebuild/numeric tuning"
+  ],
+  "limits": [
+    "No estimator/compiler/host/native/Node/browser/scorer replay or WebAssembly instantiation by auditor",
+    "Raw feature/IMU/pose/GT/reference rows notparsed; outputfiles hashed without parsing; savednumericresiduals/prefix/counter results are owner calculations reconciled from aggregates",
+    "Actualbinary imports/exports/memory independently parsed; codebytes/successfulrealcompiler/linksource proof isnot devicequalification",
+    "Initialtimeout browserpartial outputcountunknown despite oldfailedreceipt initializedemitted0; do not label aszeroactualemissions",
+    "Observed process schedules show0trackedsurvivors and absentoriginalgroups; pollingnot exhaustive orphan/container guarantee",
+    "Known ideal authoredfeatures/calibration/sensorclock only; no realcamera frontend/livecapture/nativephone/carry/walkingheading/floor/metricregisteredposition qualification",
+    "Actualbrowser/Node timings arecloudheadless offlinewall, notphoneperformance/capturelatency",
+    "This proves actualpersistent C ABI/browser plumbing, not completedWalkthu trackingMVP orproductiondeployment",
+    "Final report/publication hashes still require separate review"
+  ]
+}

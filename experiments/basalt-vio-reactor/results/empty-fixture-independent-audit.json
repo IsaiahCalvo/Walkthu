@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "scope": "Independent source-only fixture-role mapping amendment after preworker failure; no compiled numerical changes",
+  "build_sha256": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+  "changed_uncompiled_files": [
+    "inputs.cjs",
+    "run.cjs",
+    "sequence.cjs",
+    "sequence.test.cjs"
+  ],
+  "compiled_freeze_history_verified": 4,
+  "failures": [],
+  "module_sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+  "failed_attempt": {
+    "status": "failed",
+    "all_cases_not_executed": true,
+    "queries_not_executed": 545,
+    "all_controls_not_executed": true,
+    "failure_fixture_role": true
+  },
+  "reviewed": [
+    "Raw emptycontrol label preserved, onlycreate mode maps empty\u2192stereo matching originaldriver loadCalibration(mode==mono)",
+    "Rawfixture/module/kernel/calibration/hostbundle/gates and fivecases unchanged; no rebuild/deadline reset",
+    "Changed uncompiledrunner/input/sequence bytes retain exact oldcompiledreceipt hashes underhistory and old/currenthashes in runtime",
+    "Initial preflight failure precedes worker initialization and retains545query plus3control notexecuted denominators"
+  ],
+  "independent_tests": {
+    "command": "node --test experiments/basalt-vio-reactor/inputs.test.cjs experiments/basalt-vio-reactor/sequence.test.cjs",
+    "tests": 4,
+    "result": "PASS inspected separately",
+    "log_sha256": "d433dc146d9f8eb8e84a7e5d9e13b0e8728162076449a6948e6fedae4027a785"
+  },
+  "limits": [
+    "No public/authored fullfixture rows parsed or estimator/native/WASM/browser replay by auditor",
+    "Newactualruntime outcome pending separateaudit",
+    "Authoredtransport fixture proves sequencing contract only, not numericalbackendqualification"
+  ]
+}

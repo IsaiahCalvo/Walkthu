@@ -1,0 +1,11 @@
+page.evaluate: Error: case-timeout
+    at rpc (eval at evaluate (:302:30), <anonymous>:17:84)
+    at window.reactorSend (eval at evaluate (:302:30), <anonymous>:23:35)
+    at eval (eval at evaluate (:302:30), <anonymous>:1:17)
+    at UtilityScript.evaluate (<anonymous>:304:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at send (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/run.cjs:93:32)
+    at call (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/sequence.cjs:7:26)
+    at pump (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/sequence.cjs:18:29)
+    at async sequence (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/sequence.cjs:37:18)
+    at async main (/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/run.cjs:173:27)

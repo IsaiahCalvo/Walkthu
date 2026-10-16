@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "exit_code": 0,
+  "deadline_s": 180,
+  "actual_exit_code": 0,
+  "child_budget_s": 176,
+  "cleanup_reserve_s": 4,
+  "timed_out": false,
+  "supervisor_sha256": "82018faeceb9286cad1eeb8325c752147ff6a8a5f0d750d1bdd792faadb3a7b6",
+  "cleanup": {
+    "observed_owned_processes": 1,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "process_group_absent": true,
+  "wall_s": 28.759642585995607,
+  "within_deadline": true,
+  "log_sha256": "827521b43da0b336adccdb0bfe2fa71ced09487851f1e6372613954a89e53e42"
+}

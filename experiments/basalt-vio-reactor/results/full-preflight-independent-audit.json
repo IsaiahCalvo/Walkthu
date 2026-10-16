@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "scope": "Independent read-only final source preflight for real thin persistent reactor; compile/runtime outcome pending",
+  "checks": 87,
+  "failures": [],
+  "source_commit": "3e1d65f21223fa9169c915e67a2b68a86d2fc1ff",
+  "owned_source_sha256": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "README.md": "d13dda4c4db8df0da101039e99a4362981cb2914d4a364019a1d6c2424d5e5aa",
+    "build.py": "c9a17f229e2ebeb2ef4ef5d94e3e5bb21cc293a900c77af0d7ec5a44b3b04f20",
+    "client-contract.test.mjs": "1b6cebb66a04e9226d79cd3777e9d16855c41cfd924c6ec700d7fc767db512cf",
+    "client.mjs": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+    "host.test.cjs": "bb320026d4c68ef3c21708a55c080ef462ff7406568cc554354452820d464187",
+    "host.ts": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+    "inputs.cjs": "446c71b7bcf85e1dc402509f6d726331668f56214efb093aedec12c335f305ba",
+    "inputs.test.cjs": "26a48628f1b7d6c4890f18a258cfe049ccca619fb98b66d5121cdccaec70945c",
+    "prepare.cjs": "aa77bb3e555b3ffd2e1c3aefd899fa73e354b5c3499be6eb3ff1c0490ad42793",
+    "processes.py": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+    "protocol.md": "2534ae9f0a37a717f7f76b473a566b56d0de42cde6142f73782b5b6620c57786",
+    "reactor.cpp": "6bb294bbac073965753ce8ff2220fe7c13d63045a9547d81f3b807e662b6f2f9",
+    "run.cjs": "26c67df30ed68f820c5a9c322c8cb61998abded62a7d0ffea1140ddcc8b52361",
+    "score.py": "3ed3d79d05b5a186a1caac1747921a5ed73afe714afe819cf94a61181d9b0492",
+    "sequence.cjs": "c830affbbf68d020a863450cf553682bc99def22e2234f85e797b13824fec062",
+    "sequence.test.cjs": "49a3682a6dc694df7fbddefa41e91a6b79e42edc2b7a00f176115436f6c9859c",
+    "supervise.py": "82018faeceb9286cad1eeb8325c752147ff6a8a5f0d750d1bdd792faadb3a7b6",
+    "test_processes.py": "a53d07531b7761e08bcc7f256575e3ff8c4074e53de8c1ff5ec3aa40a8932623",
+    "test_score.py": "436e8dd27dcb0e4e8609467df1c8c3dd795e2916122b3ded1c5e8df7168c68ea"
+  },
+  "actual_current_baseline_closure_files_checked": 44,
+  "baseline_receipt_sha256": "512b1dd54598607040a218ad06c4395a20b11972ba05469348fd233dcd679f48",
+  "independent_authored_tests": {
+    "python": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experiments/basalt-vio-reactor -p 'test_*.py' -v",
+      "tests": 5,
+      "result": "PASS",
+      "reported_wall_s": 3.737,
+      "log_sha256": "c35fa3432c013be748616e8ed4fa4549f7440c9fb5491952ec968b0843329d64"
+    },
+    "node": {
+      "command": "node --test experiments/basalt-vio-reactor/client-contract.test.mjs experiments/basalt-vio-reactor/inputs.test.cjs experiments/basalt-vio-reactor/sequence.test.cjs",
+      "tests": 14,
+      "result": "PASS",
+      "reported_wall_ms": 785.837548,
+      "log_sha256": "81e00fa87f17d14f2b3e93797ffa35b402250af703c1d059c3c4f3e20818b779"
+    }
+  },
+  "resolved_findings": [
+    "Camera semantic identity excludes transportrequest/action/handle, strict exactclock/revision/eligibleflags client validation",
+    "Authoritative numerical linkinput digests never replaced by observedbytes, undeclaredobjects rejected",
+    "Actual currentroot baseline verifier/helper closure pinned before import, full actual SDK verification required plus compilerhash",
+    "Compiledsource/kernelbuild+nativephase/WASMphase proof binding and separate exact hostpreparation/source/bundle binding required",
+    "Declared childfile/core/combinedartifact caps live monitored and final300s cumulative budget invalidates completed",
+    "545fixedquery denominators/allcase control statuses preserved, actual child exits separated fromtimeoutevidence and trackedcleanup",
+    "Scorer hashes full actual transitivebaselineclosure before import and compares actualnative incremental outputs plus priorbatch outputs afterboth candidates exit",
+    "Fresh UUID pending/failed comparison receipts retain no-fullpass until actualscore succeeds"
+  ],
+  "implementation_review": [
+    "Actual typed persistent estimator performs allmath; no JS numerical stub",
+    "Oneownedengine/onependingcamera, no no-data sentinel; source inputs ACKed before next source event is transmitted",
+    "Source ns cross JS as canonical int64 decimalstrings; featureIDs boundedINT32, percam512/twocam, bounded1MiB ABI buffers",
+    "Only calibration/config exposed through readonly bounded WASI directory; no event/reference/GT filesystem path",
+    "Explicit session/world retirement, copied immutable outputs and real rawconsumption/emission callbacks; physicalmetricpose/walkingheading/floor null/nativefalse",
+    "64MiB initial/512MiB inheritedlinkmaximum/8MiB stack; original hardexceptionhost boundary, actualreactor initialization constructors once"
+  ],
+  "conditional_clearance": [
+    "Beforecompile: parent CPUrelease and actual completed sourceunchanged incrementalWASMkernel plus actualnative/WASMcontrol receipts/hashbinding required",
+    "Beforecandidate: complete boundedreactor build and exact actual hostpreparation/module digests required",
+    "Aftercandidate: audit real numerical/lifecycle outputs, all545queries/negativecontrols/native+Node+browser/prefix comparisons; authoredsource pass alone notdeliveredMVP"
+  ],
+  "limits": [
+    "No estimator compiler/preprocessor/modulecandidate/native/Node/browser/scorer replay by auditor",
+    "FivePython controls use tiny authoredchildprocesses;14Node controls ABI-metadata/transport fixtures only, no fakebackend qualification",
+    "Host9actualWASI/client+explicitABIstandin controls reported byowner separately; notrerun or promotedtonumericalproof",
+    "Process ownership proves zero tracked survivors for observed schedules; rapid unobserveddoublefork/reparent canescape; notexhaustivecontainer proof",
+    "No raw feature/IMU/pose/GT/reference rows parsed, no acquisition or network/data download",
+    "Actualthinreactor kernel/ABI remains uncompiled atthissourcecheckpoint; no physicalphone/carry/metriclocalization qualification",
+    "Originalblocked initial fullauditfce1d... and boundaryaudit9c946... remain separate historicalevidence"
+  ]
+}

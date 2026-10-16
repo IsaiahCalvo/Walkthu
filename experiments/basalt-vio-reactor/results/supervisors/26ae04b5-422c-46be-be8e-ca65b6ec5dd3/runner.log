@@ -1,0 +1,17 @@
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+{"run_id":"68844724-5368-4d3e-8847-84cbc12f7f25","status":"candidates-completed-awaiting-independent-comparison","result_path":"/workspace/scratch/basalt-vio-reactor-external/runs/68844724-5368-4d3e-8847-84cbc12f7f25/result.json"}

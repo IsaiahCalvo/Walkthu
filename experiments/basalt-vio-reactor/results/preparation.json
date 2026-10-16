@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "numerical_estimator_executed": false,
+  "upstream_source_modified": false,
+  "sources_sha256": {
+    "experiments/basalt-vio-reactor/host.ts": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+    "experiments/basalt-vio-reactor/host.test.cjs": "bb320026d4c68ef3c21708a55c080ef462ff7406568cc554354452820d464187",
+    "experiments/basalt-vio-reactor/client.mjs": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+    "experiments/basalt-vio-reactor/protocol.md": "2534ae9f0a37a717f7f76b473a566b56d0de42cde6142f73782b5b6620c57786",
+    "experiments/basalt-vio-reactor/prepare.cjs": "aa77bb3e555b3ffd2e1c3aefd899fa73e354b5c3499be6eb3ff1c0490ad42793",
+    "experiments/basalt-vio-browser/host.ts": "171be39644f49df0ff540d4686a36123da2490c08f19b625edfdee2dd0f2e829"
+  },
+  "shim_receipt_sha256": "91f25c416b1aa14007da9ce532aec79df06bad252903542a751225b3a1ea4d08",
+  "esbuild_version": "0.28.1",
+  "bundle_wall_ms": 276.919902,
+  "bundle_path": "/workspace/scratch/basalt-vio-reactor-external/bundle-initial/host.js",
+  "bundle_sha256": "116d8405e5ff12190f1e58bc7fdf178e2eeae2dc8e35a14eb763308b111d193a",
+  "bundle_bytes": 74600
+}

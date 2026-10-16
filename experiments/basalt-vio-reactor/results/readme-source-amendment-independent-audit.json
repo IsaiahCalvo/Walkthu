@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "Supplemental sourcefreeze README historical wording only",
+  "prior_full_source_audit_sha256": "f6777e93eb0a6b85240b0a30788442904cb97d98263d6171eef92a6da71e2fe9",
+  "commit": "d155901",
+  "delta": "README replaces permanently uncompiled wording with initialcheckpoint uncompiled/laterexecutionrecordedseparately; no executable/protocol/math changes",
+  "README_sha256": "10710833285e9167c9e0a8ee6cf2773e08c63387528dde972266c8e4c43e420d",
+  "limits": [
+    "No tests/compiler/candidate rerun",
+    "Actual reactor build/candidate outcome pending; originalsourcepreflight f677... remains historicalsnapshot"
+  ]
+}
