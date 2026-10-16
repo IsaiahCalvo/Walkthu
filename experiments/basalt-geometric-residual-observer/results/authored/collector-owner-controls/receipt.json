@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "wall_s": 2.7937487769813742,
+  "steps": [
+    {
+      "name": "compile",
+      "command": [
+        "taskset",
+        "-c",
+        "3",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=3s",
+        "15s",
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-I/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_collector.cpp",
+        "-pthread",
+        "-o",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/collector-owner-controls/collector-check"
+      ],
+      "actual_exit_code": 0,
+      "wall_s": 2.7547565989953,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "run",
+      "command": [
+        "taskset",
+        "-c",
+        "3",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=3s",
+        "5s",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/collector-owner-controls/collector-check"
+      ],
+      "actual_exit_code": 0,
+      "wall_s": 0.03580179801792838,
+      "log_sha256": "33ad25acba743d2b04ace618ef0aded024ee999ba17bbc8f61a7a19e973e8104"
+    }
+  ],
+  "source_sha256": {
+    "residual_collector.h": "12172ee2cbfb427601879fde54ed98d190be9682dcc5fd764d7bc3c7bbd113d7",
+    "test_collector.cpp": "d7650a670176a16682435818f42151040c714130806d8cf69a27158178c6607b"
+  },
+  "actual_estimator_or_data": false
+}

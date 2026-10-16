@@ -53,6 +53,15 @@ pointer survives it. Duplicate/reordered phases, duplicate owner registration,
 late callbacks after `take`, drops and callback faults cannot yield complete
 metadata. PRE and POST snapshots remain distinct.
 
+A final lifetime review tightened invalid registrations further: after duplicate
+or address-reused registration, subsequent capture is refused and `take()` drains
+the target without exposing any retained PRE/POST rows. Incomplete metadata is
+not permission to publish old scalar rows under a new caller scope. An actual
+stdlib-only C++ control compiled and passed 11 checks in 2.793749s, including
+retained old phases, failed registration, refused new capture, suppressed rows,
+drain and a genuinely fresh registration epoch. Numerical projection/solver code
+and valid-owner phase handling were unchanged.
+
 The new C++ serializer binds to the already sealed original observer emission:
 exact target/consumed clocks, source/clock/frame scope, revision0, reactor
 handle and old instance epoch, plus a separate diagnostic registration epoch.

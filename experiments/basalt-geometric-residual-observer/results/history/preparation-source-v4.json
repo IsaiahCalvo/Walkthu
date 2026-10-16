@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-geometric-residual-source-preparation-v1",
+  "baseline_cpp_sha256": "584631d11fce636774536a60fde9a842118ecdfc55ad24a0afda27106ca51142",
+  "instrumented_cpp_sha256": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4",
+  "baseline_reactor_sha256": "1930fe7264aa6daf22fcd68ab4330b9bf903a8dfeb6138b7a729487a7c5bc12f",
+  "instrumented_reactor_sha256": "a7517644811f95e46755a8cf7c8cda702d85bf4dc10355f9184585d3bdf9bdd5",
+  "reactor_patch_sha256": "e7b6b6c90f238ef32da09410d49ef9c974e543ad350ac675666979e3555de0e8",
+  "patch_sha256": "43dae4f073546fe0dbf1de0b72134476967584ab3d503f30ea729a6e89df2d83",
+  "exact_baseline_reconstruction": true,
+  "header_layout_or_existing_observer_ABI_changed": false,
+  "upstream_cache_or_canonical_runtime_modified": false,
+  "compiler_or_target_import_or_rows": false,
+  "prepared": {
+    "residual_bridge.cpp": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+    "residual_integration.h": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
+    "residual_collector.h": "694ec42a5c496b68f85c911aeadaa6562513b209fe02f086a477e98d8d036799",
+    "residual_observer.inc": "dbf8d0cbceab2f175c60fd1629b1cbf7e0990a737a3bcb8028f3f0af1176c954",
+    "residual_serializer.h": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce",
+    "sqrt_keypoint_vio.cpp": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4",
+    "reactor.cpp": "a7517644811f95e46755a8cf7c8cda702d85bf4dc10355f9184585d3bdf9bdd5",
+    "residual_abi.h": "c4928b9458bdcc8304fa0fe414b72a4b4cc4e8ae1bb061c20148d9f8df646862"
+  }
+}

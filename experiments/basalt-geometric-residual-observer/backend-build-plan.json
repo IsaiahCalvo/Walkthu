@@ -807,7 +807,7 @@
     "compiler_version": "clang version 20.1.8-wasi-sdk (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)\nTarget: wasm32-unknown-wasi\nThread model: posix\nInstalledDir: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin\nConfiguration file: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg"
   },
   "native_compiler_expected_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
-  "new_source_preparation_receipt_sha256": "d5a12711de8679579b05bca953312054697ca7945502048b1cba87f643181314",
+  "new_source_preparation_receipt_sha256": "b484c18d65bfd2247fcf103db9ef0e2f1556e8e6057a2a58d0161c348d2fed1d",
   "calibration_config_processing_binding": "unknown by default; future runtime caller must verify actual files before any complete binding",
   "numerical_or_sensor_or_pose_or_reference_rows": false,
   "existing_cache_or_canonical_outputs_mutated": false,

@@ -132,5 +132,17 @@
     "current_exact_fake_program_live_matches": [],
     "no_global_absence_claim": true,
     "overall_pass_claim": false
+  },
+  "final_invalid_owner_hardening": {
+    "status": "passed",
+    "checks": 11,
+    "wall_s": 2.7937487769813742,
+    "scope": "invalid/address-reused owner cannot capture or export retained phases; fresh registration has new epoch",
+    "source_sha256": {
+      "residual_collector.h": "12172ee2cbfb427601879fde54ed98d190be9682dcc5fd764d7bc3c7bbd113d7",
+      "test_collector.cpp": "d7650a670176a16682435818f42151040c714130806d8cf69a27158178c6607b"
+    },
+    "prior_full_projection_and_bridge_valid_owner_paths": "unchanged algorithm; not needlessly recompiled again",
+    "actual_estimator_rebuilt": false
   }
 }

@@ -3,8 +3,8 @@
   "scope": "current implementation and authored evidence; heavy backend compilation not executed",
   "own_relative_files": {
     "docs/research/basalt-geometric-residual-observer.md": {
-      "sha256": "91384bdbe79b31db9c795a2f2aea9cf9f4a7478c9f67bacba2340d41ca31f3e4",
-      "bytes": 12922
+      "sha256": "f256698a1e19b9445bba4aefbdb4532a4e5351d4a58deda6d197d234e7693fd6",
+      "bytes": 13529
     },
     "experiments/basalt-geometric-residual-observer/LICENSE": {
       "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
@@ -15,7 +15,7 @@
       "bytes": 2043
     },
     "experiments/basalt-geometric-residual-observer/backend-build-plan.json": {
-      "sha256": "e7ed5eaf8678d8c60170be38df605550471a408f52bd4b1f52189908c72b4483",
+      "sha256": "53d0b0064838f6586d504f72ba295be9f8c7f72626439439bf8d45407a827e40",
       "bytes": 57236
     },
     "experiments/basalt-geometric-residual-observer/backend_plan.py": {
@@ -23,8 +23,8 @@
       "bytes": 4015
     },
     "experiments/basalt-geometric-residual-observer/build-plan.json": {
-      "sha256": "df546d84014ea484979ee4fef4804414600bfd394b880ba3bdd470edd178119b",
-      "bytes": 18933
+      "sha256": "7ba0e17ef81262d02c287ec46a1b25a5ebe411442b4b83052f233cdebd047acc",
+      "bytes": 19027
     },
     "experiments/basalt-geometric-residual-observer/build_backend.py": {
       "sha256": "5c516f3fcc09f20f3fcecbe224f15c9a619d30c2be26e727cb69075c77b3bdf8",
@@ -67,8 +67,8 @@
       "bytes": 846
     },
     "experiments/basalt-geometric-residual-observer/residual_collector.h": {
-      "sha256": "694ec42a5c496b68f85c911aeadaa6562513b209fe02f086a477e98d8d036799",
-      "bytes": 7772
+      "sha256": "12172ee2cbfb427601879fde54ed98d190be9682dcc5fd764d7bc3c7bbd113d7",
+      "bytes": 8216
     },
     "experiments/basalt-geometric-residual-observer/residual_integration.h": {
       "sha256": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
@@ -142,6 +142,18 @@
       "sha256": "b81a1e8fe17f1e370dd58c63bae911cf2c0cf886b6e69d990f9ac7360d5b5517",
       "bytes": 1122
     },
+    "experiments/basalt-geometric-residual-observer/results/authored/collector-owner-controls/compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/basalt-geometric-residual-observer/results/authored/collector-owner-controls/receipt.json": {
+      "sha256": "59c4ea01fe44cb3d324d512aa14448fab2a5447f56ae97e05dc49379003bb434",
+      "bytes": 1601
+    },
+    "experiments/basalt-geometric-residual-observer/results/authored/collector-owner-controls/run.log": {
+      "sha256": "33ad25acba743d2b04ace618ef0aded024ee999ba17bbc8f61a7a19e973e8104",
+      "bytes": 90
+    },
     "experiments/basalt-geometric-residual-observer/results/authored/final-python-controls/exact-fake-child-postexit.json": {
       "sha256": "54e21d484a7b390549be9f616f99c67c51c0a4bf89be8bd18a4883e255621b42",
       "bytes": 939
@@ -211,8 +223,8 @@
       "bytes": 4390
     },
     "experiments/basalt-geometric-residual-observer/results/authored-summary.json": {
-      "sha256": "bac2fa5c6db3d390576e7e09ef1770f77c42761707d365bc0abcd33281589cef",
-      "bytes": 6534
+      "sha256": "84bc58afb1bd45986998eab13e100b332d37ff880df0f9396b51a71883ca77fd",
+      "bytes": 7147
     },
     "experiments/basalt-geometric-residual-observer/results/history/build-plan-d742538.json": {
       "sha256": "a9b93c01af6df92504e62402983ad0a2382aa39d7873d093a5405323a46ffc7f",
@@ -230,12 +242,16 @@
       "sha256": "49c42bce40e4d215ca0ac0f673e9332e1ec0a78e8ad182da212f169ec499a28c",
       "bytes": 1615
     },
+    "experiments/basalt-geometric-residual-observer/results/history/preparation-source-v4.json": {
+      "sha256": "d5a12711de8679579b05bca953312054697ca7945502048b1cba87f643181314",
+      "bytes": 1615
+    },
     "experiments/basalt-geometric-residual-observer/results/history/source-pins-d742538.json": {
       "sha256": "baf04cdf4025bf8b474e6405409f7476c68a34471eda1549733a8b6df1f608d8",
       "bytes": 4687
     },
     "experiments/basalt-geometric-residual-observer/results/preparation.json": {
-      "sha256": "d5a12711de8679579b05bca953312054697ca7945502048b1cba87f643181314",
+      "sha256": "b484c18d65bfd2247fcf103db9ef0e2f1556e8e6057a2a58d0161c348d2fed1d",
       "bytes": 1615
     },
     "experiments/basalt-geometric-residual-observer/results/source-preparation-checks.json": {
@@ -249,6 +265,10 @@
     "experiments/basalt-geometric-residual-observer/test_backend.py": {
       "sha256": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97",
       "bytes": 3954
+    },
+    "experiments/basalt-geometric-residual-observer/test_collector.cpp": {
+      "sha256": "d7650a670176a16682435818f42151040c714130806d8cf69a27158178c6607b",
+      "bytes": 1597
     },
     "experiments/basalt-geometric-residual-observer/test_decode.py": {
       "sha256": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
@@ -275,13 +295,13 @@
       "bytes": 1804
     }
   },
-  "count": 68,
+  "count": 73,
   "self_excluded": true,
-  "total_bytes": 305386,
+  "total_bytes": 312047,
   "source_checkpoint_commits": [
     "d742538",
     "2ff7aef"
   ],
-  "actual_authored_summary_sha256": "bac2fa5c6db3d390576e7e09ef1770f77c42761707d365bc0abcd33281589cef",
+  "actual_authored_summary_sha256": "84bc58afb1bd45986998eab13e100b332d37ff880df0f9396b51a71883ca77fd",
   "combined30_python_latest_status": "failed;29 stdout completed,cleanup unknown; no aggregate pass"
 }

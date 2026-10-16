@@ -323,10 +323,11 @@
   "old_abi_or_header_layout_changed": false,
   "filterOutliers_called": false,
   "physical_accuracy_or_statistical_inliers_or_observability_claimed": false,
-  "prepared_source_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/source-v4",
-  "preparation_receipt_sha256": "d5a12711de8679579b05bca953312054697ca7945502048b1cba87f643181314",
+  "prepared_source_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/source-v5",
+  "preparation_receipt_sha256": "b484c18d65bfd2247fcf103db9ef0e2f1556e8e6057a2a58d0161c348d2fed1d",
   "authored_test_source_sha256": {
     "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97",
+    "test_collector.cpp": "d7650a670176a16682435818f42151040c714130806d8cf69a27158178c6607b",
     "test_decode.py": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
     "test_integration.cpp": "0bbd2d714369d155e7727bc0fc702faada61aa24299472f8fdb6bb48301ff8a2",
     "test_prepare.py": "6db82b073912df6cdc21ca70455969e7e88c64c23873c2e605100b73a2809478",

@@ -121,6 +121,7 @@ class Collector {
     auto found=owners_.find(engine);
     if(found==owners_.end()) { ++unregistered_callbacks_; return; }
     auto& o=found->second;
+    if(!o.valid) return; // Never populate a failed/address-reused registration.
     if(target<0 || target<=o.last_taken || phase>1) { o.valid=false; return; }
     auto f=o.frames.find(target);
     if(f==o.frames.end()) {
@@ -143,6 +144,14 @@ class Collector {
     auto& o=found->second;
     result.registered=true; result.local_epoch=o.epoch; result.dropped_frames=o.dropped;
     auto f=o.frames.find(target);
+    if(!o.valid) {
+      // A reused address is not proof that old phases belong to this engine.
+      // Drain this slot without exporting stale rows under a new sealed scope.
+      if(f!=o.frames.end()) o.frames.erase(f);
+      result.registered=false; result.lifecycle_valid=false;
+      if(target>o.last_taken) o.last_taken=target;
+      return result;
+    }
     if(f==o.frames.end() || target<=o.last_taken) {
       if(target>o.last_taken) o.last_taken=target;
       result.lifecycle_valid=false; return result;
