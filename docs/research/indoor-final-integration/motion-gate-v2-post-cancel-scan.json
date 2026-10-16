@@ -1,0 +1,26 @@
+{
+  "kind": "post-interruption-owned-group-scan",
+  "process_group_id": 191620,
+  "members": [
+    {
+      "pid": 191632,
+      "state": "Z",
+      "ppid": 1,
+      "has_exe": false
+    },
+    {
+      "pid": 191665,
+      "state": "Z",
+      "ppid": 1,
+      "has_exe": false
+    },
+    {
+      "pid": 191677,
+      "state": "Z",
+      "ppid": 1,
+      "has_exe": false
+    }
+  ],
+  "live_non_zombie_members": 0,
+  "original_receipt_flag_preserved": true
+}

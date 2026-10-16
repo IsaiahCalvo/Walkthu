@@ -1,0 +1,8 @@
+{
+  "kind": "operator-interruption",
+  "process_group_id": 191620,
+  "verified_command": "npm run verify:lint                                                                      ",
+  "reason": "Independent MVP source audit found two concrete UI lifecycle/registration defects. Stop incomplete gate before revising app source; no current whole-suite success claimed.",
+  "action": "SIGTERM verified owned npm process group",
+  "unix_time_s": 1792141915.4211648
+}
