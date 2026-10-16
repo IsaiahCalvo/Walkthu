@@ -7,6 +7,7 @@ All attempts, including failed preflight, get fresh immutable external receipts.
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import selectors
@@ -20,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 MAX_SECONDS = 900
 MAX_BUILD_BYTES = 2 * 1024**3
 MAX_LOG_BYTES = 128 * 1024**2
+POSTCHECK_RESERVE_SECONDS = 60
 CMAKE = Path('/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake')
 NINJA = Path('/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja')
 
@@ -39,8 +41,10 @@ def tree_bytes(root):
 def terminate_group(process):
     # A tool can exit while a descendant still holds stdout. Terminate the
     # original fresh process group even when its leader has already exited.
+    outcome = {'sigterm_sent': False, 'sigkill_sent': False}
     try:
         os.killpg(process.pid, signal.SIGTERM)
+        outcome['sigterm_sent'] = True
     except ProcessLookupError:
         pass
     if process.poll() is None:
@@ -49,32 +53,53 @@ def terminate_group(process):
         except subprocess.TimeoutExpired:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
+                outcome['sigkill_sent'] = True
             except ProcessLookupError:
                 pass
             process.wait(timeout=2)
     try:
         os.killpg(process.pid, signal.SIGKILL)
+        outcome['sigkill_sent'] = True
     except ProcessLookupError:
         pass
+    outcome['leader_exit_code'] = process.poll()
+    try:
+        os.killpg(process.pid, 0)
+        outcome['original_process_group_still_present'] = True
+    except ProcessLookupError:
+        outcome['original_process_group_still_present'] = False
+    return outcome
+
+
+class ProcessFailure(ValueError):
+    def __init__(self, message, evidence):
+        super().__init__(message)
+        self.evidence = evidence
 
 
 def bounded_process(command, log, deadline, build, env):
-    if time.monotonic() >= deadline:
-        raise ValueError('Whole native-attempt deadline exhausted before spawn')
-    if tree_bytes(build) > MAX_BUILD_BYTES or shutil.disk_usage(build).free < MAX_BUILD_BYTES:
-        raise ValueError('Native output reservation unavailable before spawn')
     process = None
     selector = selectors.DefaultSelector()
     count = 0
     started = time.monotonic()
+    evidence = {'command': command, 'started': False, 'exit_code': None, 'timed_out': False,
+                'termination': None, 'wall_s': 0, 'log_sha256': None, 'log_bytes': 0}
+    failure = None
     try:
+        if time.monotonic() >= deadline:
+            evidence['timed_out'] = True
+            raise ValueError('Whole native-attempt deadline exhausted before spawn')
+        if tree_bytes(build) > MAX_BUILD_BYTES or shutil.disk_usage(build).free < MAX_BUILD_BYTES:
+            raise ValueError('Native output reservation unavailable before spawn')
         with log.open('xb') as stream:
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                        start_new_session=True, env=env)
+            evidence.update(started=True, pid=process.pid)
             selector.register(process.stdout, selectors.EVENT_READ)
             last_disk = started
             while selector.get_map():
                 if time.monotonic() >= deadline:
+                    evidence['timed_out'] = True
                     raise ValueError('Whole native-attempt deadline exceeded')
                 if time.monotonic() - last_disk >= 1:
                     if tree_bytes(build) > MAX_BUILD_BYTES:
@@ -89,17 +114,27 @@ def bounded_process(command, log, deadline, build, env):
                         raise ValueError('Native process log bound exceeded')
                     stream.write(block)
                     count += len(block)
-            returncode = process.wait(timeout=max(0.01, deadline - time.monotonic()))
+            try:
+                returncode = process.wait(timeout=max(0.01, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                evidence['timed_out'] = True
+                raise ValueError('Whole native-attempt deadline exceeded')
         if returncode:
             raise ValueError('Native process returned nonzero: ' + str(returncode))
-        return {'command': command, 'exit_code': returncode, 'wall_s': time.monotonic() - started,
-                'log_sha256': sha(log), 'log_bytes': count}
+    except Exception as error:
+        failure = error
     finally:
         selector.close()
         if process is not None:
-            terminate_group(process)
+            evidence['termination'] = terminate_group(process)
+            evidence['exit_code'] = process.poll()
             if process.stdout:
                 process.stdout.close()
+        evidence.update(wall_s=time.monotonic() - started, log_bytes=count,
+                        log_sha256=sha(log) if log.is_file() else None)
+    if failure:
+        raise ProcessFailure(str(failure), evidence) from failure
+    return evidence
 
 
 def verify_files(root, files):
@@ -107,6 +142,50 @@ def verify_files(root, files):
         path = root / name
         if not path.is_file() or sha(path) != expected:
             raise ValueError('Frozen preflight file mismatch: ' + name)
+
+
+def remaining_budget(previous, started, now):
+    values = [row['wall_s'] for row in previous]
+    if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in values):
+        raise ValueError('Prior attempt wall budget is malformed')
+    if not math.isfinite(now - started) or now < started:
+        raise ValueError('Current attempt monotonic wall clock invalid')
+    return MAX_SECONDS - sum(values) - (now - started)
+
+
+def validate_frozen_inputs(external, freeze):
+    verify_files(HERE, freeze['owned_files'])
+    for name, expected in freeze['tool_files'].items():
+        if sha(name) != expected:
+            raise ValueError('Frozen compiler/build tool changed')
+    observer = json.loads((HERE / 'results/observer-preparation.json').read_text())
+    preparation = json.loads((HERE / 'results/native-preparation.json').read_text())
+    abi = json.loads((HERE / 'results/dependency-audit.json').read_text())
+    source_tree = Path(observer['instrumented_source_directory']).resolve()
+    if source_tree.parent != external or not source_tree.name.startswith('instrumented-source-'):
+        raise ValueError('Instrumented source outside owned external generation')
+    verify_files(source_tree, observer['instrumented_source_hashes'])
+    verify_files(external / 'opencv-real-eight', preparation['real_descriptor'])
+    for case in preparation['seed_configs']:
+        verify_files(Path(case['directory']), case['files'])
+    for row in abi['resolved_elf_closure'].values():
+        if sha(row['path']) != row['sha256']:
+            raise ValueError('Audited runtime changed')
+    prefix_receipt = json.loads((HERE / 'results/prefix-files-freeze.json').read_text())
+    inventory_path = Path(prefix_receipt['external_inventory'])
+    if sha(inventory_path) != prefix_receipt['sha256']:
+        raise ValueError('Dependency prefix inventory changed')
+    inventory = json.loads(inventory_path.read_text())
+    prefix = external / 'native-prefix'
+    verify_files(prefix, inventory['files'])
+    for name, target in inventory['symlinks'].items():
+        path = prefix / name
+        if not path.is_symlink() or os.readlink(path) != target:
+            raise ValueError('Dependency prefix link changed')
+    actual = {str(path.relative_to(prefix)) for path in prefix.rglob('*') if path.is_file() or path.is_symlink()}
+    if actual != set(inventory['files']) | set(inventory['symlinks']):
+        raise ValueError('Dependency prefix file set changed')
+    return source_tree, preparation
 
 
 def main():
@@ -121,38 +200,23 @@ def main():
     attempt.mkdir()
     receipt = {'attempt': attempt.name, 'status': 'pending', 'processes': [],
                'scope': 'Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference',
-               'compiler_started': False, 'benchmark_started': False, 'native_qualified': False}
+               'native_process_started': False, 'compiler_started': False,
+               'benchmark_started': False, 'native_qualified': False}
     receipt_path = attempt / 'receipt.json'
     receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
     started = time.monotonic()
     execution_started = None
+    freeze = None
     try:
         if not args.execute:
             raise ValueError('Explicit compiler-slot execution switch absent')
         previous = [json.loads(path.read_text()) for path in attempts.glob('*/receipt.json') if path != receipt_path]
         if any(row['status'] == 'pending' for row in previous):
             raise ValueError('Prior native attempt still pending; resolve no-child state first')
-        spent = sum(row.get('execution_wall_s', 0) for row in previous)
-        if spent >= MAX_SECONDS:
+        if remaining_budget(previous, started, time.monotonic()) <= POSTCHECK_RESERVE_SECONDS:
             raise ValueError('All-attempt native deadline exhausted')
         freeze = json.loads((HERE / 'preflight-freeze.json').read_text())
-        verify_files(HERE, freeze['owned_files'])
-        for name, expected in freeze['tool_files'].items():
-            if sha(name) != expected:
-                raise ValueError('Frozen compiler/build tool changed')
-        observer = json.loads((HERE / 'results/observer-preparation.json').read_text())
-        preparation = json.loads((HERE / 'results/native-preparation.json').read_text())
-        abi = json.loads((HERE / 'results/dependency-audit.json').read_text())
-        source_tree = Path(observer['instrumented_source_directory']).resolve()
-        if source_tree.parent != external or not source_tree.name.startswith('instrumented-source-'):
-            raise ValueError('Instrumented source outside owned external generation')
-        verify_files(source_tree, observer['instrumented_source_hashes'])
-        verify_files(external / 'opencv-real-eight', preparation['real_descriptor'])
-        for case in preparation['seed_configs']:
-            verify_files(Path(case['directory']), case['files'])
-        for row in abi['resolved_elf_closure'].values():
-            if sha(row['path']) != row['sha256']:
-                raise ValueError('Audited runtime changed before compiler')
+        source_tree, preparation = validate_frozen_inputs(external, freeze)
         build = attempt / 'build'
         build.mkdir()
         if shutil.disk_usage(build).free < MAX_BUILD_BYTES:
@@ -174,8 +238,7 @@ def main():
                      '-DCMAKE_BUILD_RPATH=' + str(libraries)],
                     [str(CMAKE), '--build', str(build), '--target', 'walkthu_calibration_driver', '--parallel', '1']]
         execution_started = time.monotonic()
-        deadline = execution_started + MAX_SECONDS - spent
-        receipt['compiler_started'] = True
+        deadline = time.monotonic() + remaining_budget(previous, started, time.monotonic()) - POSTCHECK_RESERVE_SECONDS
         receipt['freeze_sha256'] = sha(HERE / 'preflight-freeze.json')
         receipt['tools'] = {str(path): sha(path) for path in (CMAKE, NINJA, Path('/usr/bin/g++').resolve())}
         receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
@@ -184,6 +247,11 @@ def main():
             receipt['processes'].append(stage)
             receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
             stage.update(bounded_process(command, attempt / f'process-{index}.log', deadline, build, env), status='passed')
+            receipt['native_process_started'] = True
+            # A configure can invoke compiler detection, but its process start
+            # alone does not prove compilation. Successful fresh target build
+            # plus actual binary below establishes the positive case.
+            receipt['compiler_started'] = True if index == 1 else None
             receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
         binary = build / 'walkthu_calibration_driver'
         for index, case in enumerate(preparation['seed_configs']):
@@ -205,13 +273,42 @@ def main():
         for stage in receipt['processes']:
             if stage['status'] == 'pending':
                 stage.update(status='failed', failure=str(error))
+                if isinstance(error, ProcessFailure):
+                    stage.update(error.evidence)
+                    if error.evidence['started']:
+                        receipt['native_process_started'] = True
+                        if receipt['compiler_started'] is False:
+                            receipt['compiler_started'] = None
                 log = Path(stage['log'])
                 if log.is_file():
                     stage.update(log_sha256=sha(log), log_bytes=log.stat().st_size)
     finally:
+        if freeze is not None:
+            try:
+                validate_frozen_inputs(external, freeze)
+                receipt['frozen_inputs_postcheck'] = {'status': 'passed'}
+            except Exception as error:
+                receipt['frozen_inputs_postcheck'] = {'status': 'failed', 'failure': str(error)}
+                receipt['status'] = 'failed'
+        else:
+            receipt['frozen_inputs_postcheck'] = {'status': 'unavailable', 'reason': 'freeze-not-loaded'}
         receipt['wall_s'] = time.monotonic() - started
         receipt['execution_wall_s'] = time.monotonic() - execution_started if execution_started is not None else 0
+        if 'previous' in locals():
+            try:
+                receipt['aggregate_remaining_wall_s'] = remaining_budget(previous, started, time.monotonic())
+            except Exception as error:
+                receipt['aggregate_remaining_wall_s'] = None
+                receipt['budget_failure'] = str(error)
+                receipt['status'] = 'failed'
+            if receipt['aggregate_remaining_wall_s'] is not None and receipt['aggregate_remaining_wall_s'] < 0:
+                receipt['status'] = 'failed'
+                receipt['whole_attempt_deadline_exceeded'] = True
         receipt['checker_sha256'] = sha(__file__)
+        receipt['no_children_remaining'] = all(not stage.get('termination', {}).get('original_process_group_still_present', False)
+                                               for stage in receipt['processes'] if stage.get('termination') is not None)
+        if not receipt['no_children_remaining']:
+            receipt['status'] = 'failed'
         receipt_path.write_text(json.dumps(receipt, indent=2, allow_nan=False) + '\n')
         print(json.dumps({'receipt': str(receipt_path), 'status': receipt['status'], 'sha256': sha(receipt_path)}))
     return 0 if receipt['status'] == 'passed' else 1

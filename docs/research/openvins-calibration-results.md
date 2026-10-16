@@ -131,6 +131,24 @@ native backend availability. Nonfinite output values are explicit null/failed
 states. All raw images, IMU values, features, poses and coordinate rows stay out
 of Git and messages.
 
+Each per-query snapshot is a **driver publication after the synchronous feed
+returns**, with driver host steady publication/receipt timestamps and revision0.
+It is not an instrumented upstream state-emission callback and cannot prove the
+filter emitted no internal intermediate state/revision. Actual raw IMU numeric-use
+hooks are a separate provenance channel. The real replay report must preserve
+this distinction rather than call driver receipt backend consumption.
+
+Independent review found and corrected two pre-launch bookkeeping defects. A
+failed subprocess now retains structured started/PID, actual exit code, timeout,
+wall time, log hash and process-group TERM/KILL outcome. The aggregate900s charges
+**complete attempt wall time**, including failed preflights, not only compiler
+execution. A fixed60s portion is reserved for post-attempt integrity work; it is
+not extra native time. Every attempted build rechecks frozen owned source,
+generated source/config/descriptor, tool and runtime hashes before and after,
+including failed attempts. Full dependency prefix inventory pins17,344 regular
+files and133 link targets, so headers cannot change behind unchanged package
+receipts. That inventory took19.453s of metadata work; no library was loaded.
+
 ## Checks run and exact remaining task
 
 Executed acquisition/preparation commands, from this worktree:
@@ -145,12 +163,13 @@ PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/patch_observer
 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v
 ```
 
-The final authored run passed **27 tests in0.892s**. These cover exact Git body
+The final authored run passed **29 tests in0.734s**. These cover exact Git body
 checks, extraction bounds/links/overwrites, all six guessed configs, preserved
 source hooks, malformed config/runtime-file rejection, real small authored child
 output, nonzero/timeout/flood termination and pre-spawn disk/deadline/freeze guards.
 No compiler, estimator, benchmark rows or original test images were used by these
-tests. Earlier complete 27-test runs took0.285s and2.283s and also passed; timings are
+tests. Earlier complete 27-test runs took0.285s,0.892s and2.283s and also passed;
+the initial review-amendment28-test run passed in0.295s. Timings are
 execution observations, not estimator performance. No repository-wide app verify
 was rerun for this isolated experiment; parent owns the separate app integration
 gate and compiler/browser queue.

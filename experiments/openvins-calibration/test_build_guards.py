@@ -1,13 +1,15 @@
 """Small authored subprocess/disk/freeze controls; no compiler or estimator."""
 import os
+import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import time
 import unittest
 from unittest.mock import patch
 
-from build_native import bounded_process, sha, verify_files
+from build_native import ProcessFailure, bounded_process, remaining_budget, sha, verify_files
 
 
 class BuildGuards(unittest.TestCase):
@@ -27,13 +29,23 @@ class BuildGuards(unittest.TestCase):
 
     def test_deadline_kills_authored_sleeping_child(self):
         started = time.monotonic()
-        with self.assertRaisesRegex(ValueError, 'deadline exceeded'):
+        with self.assertRaisesRegex(ProcessFailure, 'deadline exceeded') as caught:
             self.run_command('import time; time.sleep(10)', deadline=0.05)
         self.assertLess(time.monotonic() - started, 3)
+        record = caught.exception.evidence
+        self.assertTrue(record['started'])
+        self.assertTrue(record['timed_out'])
+        self.assertLess(record['exit_code'], 0)
+        self.assertTrue(record['termination']['sigterm_sent'])
+        self.assertFalse(record['termination']['original_process_group_still_present'])
+        self.assertGreater(record['wall_s'], 0)
 
     def test_nonzero_native_child_cannot_be_passed(self):
-        with self.assertRaisesRegex(ValueError, 'nonzero: 7'):
+        with self.assertRaisesRegex(ProcessFailure, 'nonzero: 7') as caught:
             self.run_command('raise SystemExit(7)')
+        self.assertEqual(caught.exception.evidence['exit_code'], 7)
+        self.assertFalse(caught.exception.evidence['timed_out'])
+        self.assertTrue(caught.exception.evidence['started'])
 
     def test_expired_or_oversize_pre_spawn_rejects_without_log(self):
         with tempfile.TemporaryDirectory() as t:
@@ -66,6 +78,35 @@ class BuildGuards(unittest.TestCase):
             p.unlink()
             with self.assertRaises(ValueError):
                 verify_files(root, pins)
+
+    def test_aggregate_budget_charges_failed_preflight_and_current_whole_wall(self):
+        attempts = [{'status': 'failed', 'wall_s': 20, 'execution_wall_s': 0},
+                    {'status': 'failed', 'wall_s': 30, 'execution_wall_s': 10}]
+        self.assertEqual(remaining_budget(attempts, 100, 110), 840)
+        self.assertLess(remaining_budget(attempts, 100, 1000), 0)
+        for bad in (-1, float('nan'), float('inf'), True):
+            with self.assertRaises(ValueError):
+                remaining_budget([{'wall_s': bad}], 0, 1)
+
+    def test_actual_cli_without_execution_release_keeps_distinct_failed_receipts(self):
+        script = Path(__file__).with_name('build_native.py')
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            for _ in range(2):
+                result = subprocess.run([sys.executable, str(script), '--external', str(root)],
+                                        capture_output=True, text=True, timeout=3)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(json.loads(result.stdout)['status'], 'failed')
+            receipts = [json.loads(p.read_text()) for p in root.glob('build-attempts/*/receipt.json')]
+            self.assertEqual(len(receipts), 2)
+            self.assertEqual(len({row['attempt'] for row in receipts}), 2)
+            for row in receipts:
+                self.assertEqual(row['processes'], [])
+                self.assertFalse(row['native_process_started'])
+                self.assertFalse(row['compiler_started'])
+                self.assertFalse(row['benchmark_started'])
+                self.assertTrue(row['no_children_remaining'])
+                self.assertGreaterEqual(row['wall_s'], 0)
 
 
 if __name__ == '__main__':

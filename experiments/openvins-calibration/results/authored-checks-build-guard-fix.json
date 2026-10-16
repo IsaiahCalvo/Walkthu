@@ -1,0 +1,17 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+  "exit_code": 0,
+  "tests": 29,
+  "failures": 0,
+  "test_report_wall_s": 0.734,
+  "log_path": "/tmp/walkthu-openvins-build-guard-fix-final.log",
+  "log_sha256": "d0fb53e763fc77cd80e999dcd8677271ac2e3d4e65e6bc5be519d1b345059ad4",
+  "scope": "Authored source/config/acquisition/process guards and actual no-release CLI; no configure/compiler/estimator/benchmark/phone",
+  "preflight_freeze_sha256": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+  "prior_static_prefix_runtime_guard": {
+    "freeze_sha256": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e",
+    "status": "passed",
+    "wall_s": 39.737896552993334,
+    "limits": "Static identities only; later helper bookkeeping/source changes are covered by final source/unit review. Native execution still gated."
+  }
+}

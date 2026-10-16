@@ -1,0 +1,8 @@
+{
+  "external_inventory": "/workspace/scratch/openvins-calibration-external/prefix-files-preflight.json",
+  "sha256": "afece42ff4c36b9ade32b518c1538491a725674270c8c2abffd5c272f9ebe8cb",
+  "regular_files": 17344,
+  "symlinks": 133,
+  "wall_s": 19.453347508009756,
+  "native_or_benchmark_started": false
+}
