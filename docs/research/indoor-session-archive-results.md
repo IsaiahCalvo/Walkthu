@@ -1,6 +1,6 @@
 # Local session archive: focused execution incomplete
 
-Current status: corrected source passed52focused tests, full web types, scoped lint and three harness syntax checks; initial failures remain retained below. The parent actual browser run is separate and pending. Older NOT-RUN sections/inventories describe their immutable historical checkpoints. No actual browser, native phone or hardware validation has run for the archive. This is not a whole-session recording or physical30-minute tracking qualification.
+Current status: corrected archive source passes52 focused tests, full web types and scoped lint. The subsequent parent Chromium attempt completed five actual-viewer/XR/level/archive cases plus two camera/motion cases, both commands exit0 in124.949588s. Its strict supervisor remains failed because an adopted running process required bounded cleanup; final live owned count is zero. The independent [actual browser audit summary](indoor-final-integration/session-viewer-browser-actual-independent-audit-summary.json) records the observed outcomes and limits. These are authored browser/IndexedDB/export checks, not phone hardware, positioning accuracy or a30-minute physical trial. Initial failures and older NOT-RUN checkpoints below remain historical.
 
 ## Concrete implementation and integration API
 
