@@ -1,0 +1,160 @@
+{
+  "schema": "walkthu-actual-session-viewer-functional-results-v1",
+  "attempt": "db42c14b-b807-4cd1-87c5-03b74b4a3b32",
+  "source_commit": "e6cd3fa7aaa2d67b76391806f16e0de94c10f6ea",
+  "source_inputs": {
+    "apps": "122f822e9be49eeb340c9fb94e23a83ec61ddaa2",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+    "scripts/check-indoor-runtime-browser.cjs": "7ac1c26b6ef774c722b6ae44e6f8838f6c24cfa2",
+    "scripts/check-camera-observations-browser.cjs": "d6639d85dbd50f4d6174ae8f16aa91e98b6427b8",
+    "scripts/session-archive-browser-reader.cjs": "46196374882525c717d4948ef1e59eba6418c091",
+    "scripts/check-indoor-session-viewer-browser.py": "0e7efab6f893c3edd7d0bf2703d95c104e8fdbf5"
+  },
+  "functional_browser_commands_passed": 2,
+  "functional_scenarios_passed": 7,
+  "runtime_xr_layouts": [
+    {
+      "physicalAccuracyQualified": false,
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "unknownAndEmulatedPoseRetired": true,
+      "unknownVisibilityRetired": true,
+      "freshPoseRequiredForRecovery": true,
+      "retiredRegistrationRequiresExplicitFixes": true,
+      "confirmedFixCount": 8,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "page_error_count": 0
+    },
+    {
+      "physicalAccuracyQualified": false,
+      "receiptOnlyUnknownTiming": true,
+      "pageBrowsingPreservedPhysicalFix": true,
+      "locationCardContained": true,
+      "compactSelectionUncovered": true,
+      "unknownAndEmulatedPoseRetired": true,
+      "unknownVisibilityRetired": true,
+      "freshPoseRequiredForRecovery": true,
+      "retiredRegistrationRequiresExplicitFixes": true,
+      "confirmedFixCount": 8,
+      "hiddenPoseLost": true,
+      "stopCleanedSessionAndGL": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "page_error_count": 0
+    }
+  ],
+  "cancelled_start": {
+    "actualPanelRestartedBeforeOldGrant": true,
+    "oldGrantCannotPublishOrEndNewSession": true,
+    "bothSessionsEndedExactlyOnce": true,
+    "requests": 2,
+    "poseEvents": 14,
+    "noPhysicalFixOrPageEstimateInvented": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "page_error_count": 0
+  },
+  "unsupported": {
+    "browserXRAbsent": true,
+    "manualFixRecorded": true,
+    "inventedMarker": false,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "page_error_count": 0
+  },
+  "named_levels_and_archive": {
+    "namedLevelCreatedAndReusedOnTwoSheets": true,
+    "bindingAndBrowsingInventedNoPhysicalFix": true,
+    "explicitSelectedLevelFixRequired": true,
+    "catalogAndBindingsRetainedAfterReload": true,
+    "freshEngineAfterReload": true,
+    "actualIndexedDBSavedPrefixExported": true,
+    "savedSnapshotNotInvented": true,
+    "foreignOwnerAndWalkthroughMetadataExcluded": true,
+    "readOnlyArchiveOpenDenied": true,
+    "historicalRawRecords": 3,
+    "historicalGapAttempts": 0,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "page_error_count": 0
+  },
+  "camera_layouts": [
+    {
+      "physicalAccuracyQualified": false,
+      "motionSamples": 5,
+      "motionSignalRecords": 10,
+      "rawMotionUnitsAndClockUnknownsChecked": true,
+      "motionMissingInvalidRollbackAndPauseChecked": true,
+      "motionPermissionOnlyOnExplicitClick": true,
+      "observedFeatureFrames": 15,
+      "trackedFeatureFrames": 6,
+      "missingCaptureClockFrames": 15,
+      "identifiedFeatureFrames": 6,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "page_error_count": 0
+    },
+    {
+      "physicalAccuracyQualified": false,
+      "motionSamples": 5,
+      "motionSignalRecords": 10,
+      "rawMotionUnitsAndClockUnknownsChecked": true,
+      "motionMissingInvalidRollbackAndPauseChecked": true,
+      "motionPermissionOnlyOnExplicitClick": true,
+      "observedFeatureFrames": 8,
+      "trackedFeatureFrames": 5,
+      "missingCaptureClockFrames": 8,
+      "identifiedFeatureFrames": 5,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "page_error_count": 0
+    }
+  ],
+  "supervisor_exit": 1,
+  "elapsed_s": 124.94958826700167,
+  "source_unchanged": true,
+  "original_live_after_stopping_leaders": 1,
+  "final_owned_members": [],
+  "cleanup_elapsed_s": 0.5414429789962014,
+  "overall_supervisor_passed": false,
+  "limits": [
+    "Authored XR/WebGL/Canvas/motion in actual Chromium desktop/mobile-sized viewer, not hardware or physical accuracy.",
+    "Original resource wrapper failure is retained: one adopted running process after leaders stopped, command/cause unknown; bounded cleanup ends with zero owned members. Functional command exits are separately zero.",
+    "Real browser IndexedDB and Blob/gzip exports exercised; native file picker disabled only in fixture.",
+    "No raw event/pose/coordinate/recording payload copied to Git.",
+    "No whole-application test/build pass inferred."
+  ]
+}
