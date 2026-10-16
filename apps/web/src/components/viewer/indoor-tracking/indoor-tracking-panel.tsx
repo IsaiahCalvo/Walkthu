@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { IndoorSessionJournal, IndoorTrackingEngine, IndoorTranslationDirection, type IndoorTrackingEvent, type TranslationDirection } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
 import { createNativeViewerProvider } from "./native-provider";
 import { createCameraObservations } from "./camera-observations";
@@ -12,7 +12,7 @@ import { useSessionArchive } from "./session-archive";
 import { SessionArchiveControls } from "./session-archive-controls";
 import type { ArchiveScope } from "./session-archive-store";
 import { LevelSelect } from "../physical-levels/level-select";
-import { trackingMarkerInViewport, trackingPageAtPoint, type TrackingAssetIds } from "./page-location";
+import { trackingMarkerInViewport, trackingMovementInViewport, trackingPageAtPoint, type TrackingAssetIds } from "./page-location";
 
 const messages: Record<string, string> = {
   "no-location-fix": "Confirm where you are on the plan.",
@@ -32,7 +32,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [session] = useState(() => {
     const origin = performance.now();
     const id = `indoor-${crypto.randomUUID()}`;
-    return { origin, id, journal: new IndoorSessionJournal(id), engine: new IndoorTrackingEngine(
+    return { origin, id, journal: new IndoorSessionJournal(id), movement: new IndoorTranslationDirection(), engine: new IndoorTrackingEngine(
       id, { allowConditionalProviders: true, allowPredictedProviderPoses: true, allowReceiptTimedProviderPoses: true }) };
   });
   const archive = useSessionArchive({ scope: archiveScope, journal: session.journal, diagnostic: () => {
@@ -53,6 +53,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [observationsStarting, setObservationsStarting] = useState(false);
   const [featureSummary, setFeatureSummary] = useState<{ state: string; count: number } | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
+  const direction = useRef<TranslationDirection | null>(null);
+  const [movement, setMovement] = useState<{ left: number; top: number; angleDeg: number } | null>(null);
   const provider = useRef<ReturnType<typeof createWebXRProvider> | ReturnType<typeof createNativeViewerProvider> | null>(null);
   const nativeProvider = useRef<ReturnType<typeof createNativeViewerProvider> | null>(null);
   const [nativeHostAvailable, setNativeHostAvailable] = useState(false);
@@ -71,8 +73,14 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const envelope = () => { const at = now(); return { eventId: `${session.id}:user:${++sequence.current}`,
     receivedSessionMs: at, clock: { id: "browser-performance", epoch: session.id, value: performance.now(),
       unit: "ms" as const, semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null } }; };
-  const send = (event: IndoorTrackingEvent) => { const decision = session.engine.accept(event);
-    appendRecording(event, decision); return decision; };
+  const send = useCallback((event: IndoorTrackingEvent) => {
+    const decision = session.engine.accept(event);
+    if (decision.accepted) {
+      direction.current = session.movement.observe(event, Math.max(0, performance.now()-session.origin));
+      if (direction.current.state !== "conditional") setMovement(null);
+    }
+    appendRecording(event, decision); return decision;
+  }, [session, appendRecording]);
 
   useEffect(() => {
     mounted.current = true;
@@ -86,6 +94,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       const features = latestFeatures.current;
       setFeatureSummary(features ? { state: features.state,
         count: features.state === "seeded" ? features.quality.seeded : features.quality.retained } : null);
+      setMovement(viewportRef.current ? trackingMovementInViewport(viewportRef.current, currentAssets.current, next, direction.current) : null);
       setMarker(viewportRef.current && next.pageEstimate ?
         trackingMarkerInViewport(viewportRef.current, currentAssets.current, next.pageEstimate) : null);
     }, 200);
@@ -99,11 +108,11 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       nowSessionMs: () => Math.max(0, performance.now()-session.origin),
       canReceive: () => mounted.current && receiving.current.enabled && !receiving.current.suspended && !receiving.current.readOnly &&
         session.engine.snapshot(Math.max(0, performance.now()-session.origin)).mode === "tracking",
-      onEvent: event => { if (mounted.current) appendRecording(event, session.engine.accept(event)); } });
+      onEvent: event => { if (mounted.current) send(event); } });
     nativeProvider.current = native;
     return () => { native.dispose(); if (nativeProvider.current === native) nativeProvider.current = null;
       if (provider.current === native) provider.current = null; };
-  }, [enabled, suspended, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, appendRecording]);
+  }, [enabled, suspended, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send]);
 
   useEffect(() => {
     if (!enabled || suspended) onFixingChange(false);
@@ -192,6 +201,14 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   return <>
     {marker && snapshot.pageEstimate && assetIds[snapshot.pageEstimate.documentId] === snapshot.pageEstimate.assetId && <div aria-label="Experimental estimated location" className="pointer-events-none absolute z-30 h-5 w-5 rounded-full border-2 border-dashed border-white bg-blue-500 shadow-lg"
       style={{ left: marker.left, top: marker.top, transform: "translate(-50%, -50%)" }} />}
+    {!activeFixing && movement && snapshot.pageEstimate && assetIds[snapshot.pageEstimate.documentId] === snapshot.pageEstimate.assetId && <div
+      role="img" aria-label="Movement estimate" title="Conditional device translation · accuracy unknown"
+      className="pointer-events-none absolute z-30 text-blue-300"
+      style={{ left: movement.left, top: movement.top, transform: "translate(-50%, -50%)" }}>
+      <svg aria-hidden="true" width="44" height="44" viewBox="-22 -22 44 44" style={{ transform: `rotate(${movement.angleDeg}deg)` }}>
+        <path d="M 11 0 L 20 0 M 15 -4 L 20 0 L 15 4" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    </div>}
     {activeFixing && <div data-testid="physical-location-picker" role="button" tabIndex={0}
       aria-label="Tap your current physical position on a plan" className="absolute inset-0 z-[78] pointer-events-auto cursor-crosshair touch-none"
       onPointerDown={event => { event.preventDefault(); event.stopPropagation(); }}

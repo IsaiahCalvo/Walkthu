@@ -51,6 +51,42 @@ describe("actual viewer native provider integration (authored bridge, real engin
     expect(parseFloat(marker.style.left)).toBeCloseTo(400,8);expect(parseFloat(marker.style.top)).toBeCloseTo(250,8);
     expect(accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).some(event=>event.kind==="provider-pose" && "nativeViewer" in event)).toBe(true);
   });
+  it("renders only a fresh registered Movement estimate and clears loss/fix/stale state",async()=>{
+    vi.useFakeTimers();render(<Host/>);geometry();await start();
+    deliver(response(1,1));tap(100);deliver(response(3,2));tap(300);
+    expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    deliver(response(4,3));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    deliver(response(5,4));const arrow=screen.getByRole("img",{name:"Movement estimate"});
+    expect(arrow).toHaveAttribute("title","Conditional device translation · accuracy unknown");
+    expect(arrow.querySelector("svg")).toHaveStyle({transform:"rotate(0deg)"});
+    screen.getByTestId("plan").getBoundingClientRect=()=>new DOMRect(0,-100,1000,500);
+    act(()=>vi.advanceTimersByTime(200));expect(screen.getByRole("img",{name:"Movement estimate"}).style.top).toBe("150px");
+    screen.getByTestId("plan").dataset.pageKey="upload:1";act(()=>vi.advanceTimersByTime(200));
+    expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    screen.getByTestId("plan").dataset.pageKey="upload:0";act(()=>vi.advanceTimersByTime(200));
+    expect(screen.getByRole("img",{name:"Movement estimate"})).toBeInTheDocument();
+    const active=transport.sent.findLast(row=>row.kind==="start")!;
+    deliver({...active,kind:"loss",reason:"authored-source-loss"});
+    expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    deliver(response(6,5));deliver(response(7,6));
+    // A loss invalidates the engine registration. Fresh directions alone cannot restore an arrow.
+    expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+  });
+  it("hides movement immediately on pause or a new fix",async()=>{
+    vi.useFakeTimers();render(<Host/>);geometry();await start();
+    deliver(response(1,1));tap(100);deliver(response(3,2));tap(300);deliver(response(4,3));deliver(response(5,4));
+    expect(screen.getByRole("img",{name:"Movement estimate"})).toBeInTheDocument();
+    tap(500);expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    deliver(response(6,5));deliver(response(7,6));expect(screen.getByRole("img",{name:"Movement estimate"})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button",{name:"Pause"}));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+  });
+  it("expires the arrow and keeps pull-expiry registration loss until explicit reconfirmation",async()=>{
+    vi.useFakeTimers();render(<Host/>);geometry();await start();
+    deliver(response(1,1));tap(100);deliver(response(3,2));tap(300);deliver(response(4,3));deliver(response(5,4));
+    expect(screen.getByRole("img",{name:"Movement estimate"})).toBeInTheDocument();
+    act(()=>vi.advanceTimersByTime(1200));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+    deliver(response(6,5));deliver(response(7,6));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+  });
   it("pauses/stops native delivery and requires a fresh request after resume",async()=>{
     vi.useFakeTimers();render(<Host/>);geometry();await start();deliver(response(1,1));const old=response(2,2);
     fireEvent.click(screen.getByRole("button",{name:"Pause"}));act(()=>vi.advanceTimersByTime(200));

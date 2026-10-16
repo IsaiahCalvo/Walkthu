@@ -1,4 +1,5 @@
-import { toCanonical, fromCanonical, type IndoorPagePoint } from "@walkthrough/shared";
+import { toCanonical, fromCanonical, type IndoorPagePoint, type IndoorTrackingSnapshot, type TranslationDirection } from "@walkthrough/shared";
+import { registeredMovementVector } from "./movement-estimate";
 import { pageRotation, parsePageKey } from "../pin-layer/pin-coords";
 
 export type TrackingAssetIds = Readonly<Record<string, string>>;
@@ -41,4 +42,23 @@ export function trackingMarkerInViewport(viewport: HTMLElement, assetIds: Tracki
   const left = rect.left + point.pxX - outer.left;
   const top = rect.top + point.pxY - outer.top;
   return left >= 0 && top >= 0 && left <= outer.width && top <= outer.height ? { left, top } : null;
+}
+
+/** Reuse the PDF coordinate transform for the derivative, including page rotation
+ * and actual rendered axis scales. Scroll changes the origin, not direction. */
+export function trackingMovementInViewport(viewport: HTMLElement, assetIds: TrackingAssetIds,
+  snapshot: IndoorTrackingSnapshot, direction: TranslationDirection | null): { left: number; top: number; angleDeg: number } | null {
+  const vector = registeredMovementVector(snapshot, direction), page = snapshot.pageEstimate;
+  if (!vector || !page) return null;
+  const marker = trackingMarkerInViewport(viewport, assetIds, page);
+  if (!marker) return null;
+  const wrapper = [...viewport.querySelectorAll<HTMLElement>("[data-page-key]")]
+    .find(element => element.dataset.pageKey === `${page.documentId}:${page.pageIndex}`);
+  if (!wrapper) return null;
+  const rect = wrapper.getBoundingClientRect(), rotation = pageRotation(wrapper);
+  const origin = fromCanonical({ coord: { pageIndex: page.pageIndex, xPct: 0, yPct: 0 }, pageRect: rect, rotation });
+  const tip = fromCanonical({ coord: { pageIndex: page.pageIndex, xPct: vector.x/page.width, yPct: vector.y/page.height }, pageRect: rect, rotation });
+  const dx = tip.pxX-origin.pxX, dy = tip.pxY-origin.pxY;
+  if (![dx, dy].every(Number.isFinite) || Math.hypot(dx, dy) === 0) return null;
+  return { ...marker, angleDeg: Math.atan2(dy, dx)*180/Math.PI };
 }
