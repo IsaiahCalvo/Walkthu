@@ -1,10 +1,11 @@
 import { webcrypto } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IndoorSessionJournal, serializeIndoorJournalMetadata, type IndoorDecision } from "@walkthrough/shared";
 import { ARCHIVE_CAPS as C, ArchiveError, archiveDigest, openSessionArchive, type ArchiveStore, type ArchiveChunk } from "./session-archive-store";
 import { SessionArchiveWriter, archiveLines } from "./session-archive-writer";
-import { collectArchive, saveArchive } from "./session-archive-export";
+import { browserArchiveSaveEnvironment, collectArchive, saveArchive } from "./session-archive-export";
 
 const key = { ownerId: "authored-owner", walkthroughId: "authored-building", sessionId: "authored-session" };
 const decision = (n: number): IndoorDecision => ({ accepted: n % 11 !== 0, reason: n % 11 ? "accepted" : "authored-rejection",
@@ -18,6 +19,13 @@ const text = async (db: ArchiveStore, k = key) => { let result = ""; for await (
 beforeEach(() => { vi.stubGlobal("crypto", webcrypto); vi.stubGlobal("IDBKeyRange", IDBKeyRange); });
 
 describe("bounded browser-local durable archive (authored IndexedDB protocol, no hardware)", () => {
+  it("roundtrips bounded bytes through the actual platform gzip BufferSource bridge", async () => {
+    const environment = browserArchiveSaveEnvironment(); expect(environment.compress).toBeTypeOf("function");
+    const source = new TextEncoder().encode("authored-current-source-clock-preserved");
+    const compressed = environment.compress!(new ReadableStream({ start(controller) { controller.enqueue(source); controller.close(); } }));
+    const blob = await collectArchive(compressed, 1024);
+    expect(gunzipSync(Buffer.from(await blob.arrayBuffer())).toString("utf8")).toBe(new TextDecoder().decode(source));
+  });
   it("preserves exact sanitized records and rejected decisions after connection reload, never live pose restoration", async () => {
     const factory = new IDBFactory(); const db = await openSessionArchive(factory); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
     const j = new IndoorSessionJournal(key.sessionId, { maxEvents: 1 });

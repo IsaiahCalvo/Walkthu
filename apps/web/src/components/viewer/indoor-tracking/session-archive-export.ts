@@ -11,7 +11,7 @@ export function browserArchiveSaveEnvironment(): ArchiveSaveEnvironment {
   const browser = globalThis as unknown as { showSaveFilePicker?: (options: { suggestedName: string }) => Promise<{ createWritable(): Promise<FileSink> }> };
   return {
     pickFile: browser.showSaveFilePicker ? async suggestedName => (await browser.showSaveFilePicker!({ suggestedName })).createWritable() : undefined,
-    compress: typeof CompressionStream !== "undefined" ? stream => stream.pipeThrough(new TransformStream<Uint8Array, BufferSource>({
+    compress: typeof CompressionStream !== "undefined" && typeof TransformStream !== "undefined" ? stream => stream.pipeThrough(new TransformStream<Uint8Array, BufferSource>({
       // Compression accepts ArrayBuffer-backed BufferSource; copy one bounded chunk.
       transform(chunk, controller) { controller.enqueue(new Uint8Array(chunk)); },
     })).pipeThrough(new CompressionStream("gzip")) : undefined,

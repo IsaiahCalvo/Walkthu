@@ -1,6 +1,6 @@
-# Local session archive: source checkpoint, not executed
+# Local session archive: focused execution incomplete
 
-Status: SOURCE IMPLEMENTATION ONLY. No test, typecheck, lint, package-manager verification, browser, native build or hardware check has run for this checkpoint. The parent full integration gate owns execution. This report is not a durable-recording success or30-minute retention claim.
+Current status: initial focused checks executed, with failures retained below; a corrected resource-controller snapshot is awaiting final focused checks. Older NOT-RUN sections/inventories describe their immutable historical checkpoints. No actual browser, native phone or hardware validation has run for the archive. This is not a whole-session recording or physical30-minute tracking qualification.
 
 ## Concrete implementation and integration API
 
@@ -269,3 +269,34 @@ Independent source-only review of immutable `f54a4688dce970e3b0c863113baedb4fd74
 The following separate source follow-up retains the four existing runtime scenarios and adds a fifth mobile-sized Chromium scenario. It uses the real Link/Sheet level UI to create and reuse one named level on two browsed sheets, checks that those actions emit no physical fix, then requires one explicit map tap with the selected level. Reload checks actual persisted names/bindings, fresh live engine state, metadata-only prior-session selection, real saved archive export, foreign owner/walkthrough metadata exclusion, and no archive open in read-only UI. Two bounded authored foreign metadata rows are created only inside the isolated browser context; no customer records or traces are used. The read-only capability counter observes calls to the real IndexedDB open method without replacing transaction behavior.
 
 Saved-session export has no contemporaneous engine instance, so the reader's new explicit `{requireDiagnostic:false}` historical mode returns `snapshot:null`, all saved source events plus explicit gap metadata and unknown suffix. The default current-session mode remains strict about the actual click-time diagnostic and refuses gaps through M. Historical mode does not manufacture a snapshot or restore source position. The fifth scenario has not executed, and no retained older four-scenario result proves it. All source/runtime limits from this report still apply; execution remains held.
+
+
+## Initial focused execution: incomplete, failures retained
+
+The parent released a single cumulative300-second focused lease. The source-only cache bind used authentic existing fake-indexeddb6.2.5 files, with a complete file hash inventory in the external receipt. Only isolated worktree symlinks were created; no root/Survey cache was modified. The exact offline command was `npm install --package-lock-only --offline --ignore-scripts --no-audit --no-fund`. It exited0 in4.940818s, but npm normalized149unrelated optional-libc metadata lines. Both normalized lock bytes and the patch were saved externally, and the intended original lock was restored byte-for-byte before postchecks. No unrelated lock changes are committed. Offline resolution is not a new registry/tarball authentication claim.
+
+The three immutable external phase receipts share the original deadline; the second/third phases did not receive a reset. The final phase ended at289.757606cumulative seconds, before300s. None is a final all-checks pass:
+
+| External attempt | Actual stage | Result | Wall seconds | Log SHA256 |
+| --- | --- | --- | ---: | --- |
+| `59c428c7-5186-4e0b-8940-baa35de86f01` | Offline lock | exit0, normalization retained/restored |4.940818| `4c2a0edc189edd72682ff8adda87e72f27972256071a3d6d6047b99e6aa11b40` |
+| same | Shared journal tests |14/14pass |2.340688| `77f5d6c1ee020ba62021ae245001c552fffab36dec363f031eb399352783a59d` |
+| same | Four archive test files |35pass/2fail, exit1 |45.305964| `298cc5574d6cd7284ef83cb58ac9028485dcd7d5cccb860655129667f542ad17` |
+| `a0b23d6f-4c90-44d0-9836-7688da3e11a9` | Corrected archive tests |37/37pass |44.577662| `6ae11903801a02ae4c486012cdc31b63d58f7e1efe158ba33c8279044624d865` |
+| same | Shared types |exit0 |10.403567| `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| same | Full web types |8errors, exit2 |72.981573| `d541ad966aa2cc1ece37b056f2644dcc6a367650a16ef922724bed6613de2bed` |
+| `398811ec-6236-452a-a64b-be0c7f5b3d79` | Scoped lint after type source corrections |7errors, exit1 |15.765815| `6e6e41ea95934d457f3c8227ab4e8a92e4bd88735da593a194d312d0830f61bc` |
+
+Receipts/logs are under `/workspace/scratch/session-archive-focused-checks/<attempt>/`. Raw fixture records and failed assertion payloads stay external. Receipts preserve exact commands, source pre/post hashes, cache identity, exit/timing data and previous-phase linkage. The original initial35/37outcome remains a failure. The helper's default parameter had replaced explicitundefined with a normal authored record; the fixture now directly appendsundefined. The deletion API now rejects through its declared Promise rather than throwing synchronously outside `.rejects`. No assertion was removed. Both initial and corrected runs passed the180,000-event logical30-minute/100Hz fixture: exact stored/emitted180,000records, zero gaps, original first/last strings, tiny-ring179,992evictions without archive gaps and logical payload below256MiB were checked. Exact payload byte count, compressed30-minute export size, realtime/background capacity and physical accuracy were not measured.
+
+Actual full-web type failures exposed the native CompressionStream BufferSource variance, five TestingLibrary unsupported `exact` options, an ES2017-incompatible BigInt literal and a possiblyundefined descriptor value. Source fixes in `69a9bedb79623bc89af526c543229ea038d94620` retain exact clock values and assertions, narrow query time strictly, and copy one bounded byte chunk into the native compressor's ArrayBuffer-backed input. These fixes did not receive a passing full type result within the first lease.
+
+The subsequent scoped lint failure identified render-time writer nonce generation, a memoized mutable resource object, synchronous effect state publication and the test's render-time external-handle assignment. They were not disabled or mislabeled passing. The next source-only controller correction below is a separately frozen snapshot and cannot borrow the old37-test result.
+
+## Corrected imperative archive resource: final checks pending
+
+`SessionArchiveRuntime` is an opaque resource with an inert constructor: it only records the scoped key during render. Writer token creation, IndexedDB capability access and writer attachment occur in its client-effect `activate()`. One retained instance owns the writer/store, monotonic lifecycle generation and export AbortController. A Strict Effects cleanup schedules retirement in a microtask; a same-instance second activation cancels that retirement by generation, while true teardown flushes/closes without a whole-session footer. Old async completions and controller-finally paths cannot clear a later export owner.
+
+The React hook exposes only stable producer forwarding and owner-tagged state. Initial status publication is queued asynchronously; polls/list/delete/export results are admitted only for the current resource generation. Changing owner/walkthrough/readOnly immediately hides old status/list entries. The actual panel still has both producer sites and one export action; its export callback still observes M and actual engine/query before any await. The test's imperative handle is now published in an effect. Added assertions require SSR to generate no writer token, unrelated real-panel rerender to add no extra asset event, and an actual platform CompressionStream roundtrip of bounded authored bytes through the new BufferSource bridge. Compression is offered only when both native CompressionStream and TransformStream are present.
+
+This controller snapshot, new codec control and corrected types/lint are not yet executed. Parent owns CPU scheduling; the next separately authorized final focused phase must run all archive cases (now38), the unchanged14journal tests, full web types and scoped lint before actual Chromium5+2cases. Source-only audits and prior37passes are not a substitute for that phase. No phone walk, source install, upload, production merge or lab/QR change is involved.

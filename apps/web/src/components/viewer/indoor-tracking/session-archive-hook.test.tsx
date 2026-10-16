@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { webcrypto } from "node:crypto";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,8 @@ let latest!: ReturnType<typeof useSessionArchive>;
 const fallback = vi.fn();
 function Consumer({ journal, access = scope, diagnostic }: { journal: IndoorSessionJournal; access?: ArchiveScope;
   diagnostic?: () => { queryAtSessionMs: number; snapshot: unknown } }) {
-  const archive = useSessionArchive({ scope: access, journal, diagnostic }); latest = archive;
+  const archive = useSessionArchive({ scope: access, journal, diagnostic });
+  useEffect(() => { latest = archive; }, [archive]);
   return <><button onClick={() => archive.append({ clock: "9007199254740993001", frame: null }, decision)}>Authored source callback</button>
     <SessionArchiveControls archive={archive} fallbackTail={fallback} /></>;
 }
@@ -25,8 +26,9 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("archive consumer hook and local export leaf", () => {
   it("does not open storage or restore source state during SSR", () => {
-    const spy = vi.spyOn(indexedDB, "open"); renderToString(<Consumer journal={new IndoorSessionJournal("ssr")} />);
-    expect(spy).not.toHaveBeenCalled();
+    const spy = vi.spyOn(indexedDB, "open"), token = vi.spyOn(crypto, "randomUUID");
+    renderToString(<Consumer journal={new IndoorSessionJournal("ssr")} />);
+    expect(spy).not.toHaveBeenCalled(); expect(token).not.toHaveBeenCalled();
   });
   it("captures exact journal attempts from the consumer without whole-ring exports, including failed serialization", async () => {
     const journal = new IndoorSessionJournal("consumer"); const exportSpy = vi.spyOn(journal, "export");

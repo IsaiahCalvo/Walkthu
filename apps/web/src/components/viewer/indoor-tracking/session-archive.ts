@@ -1,58 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { serializeIndoorJournalMetadata, type IndoorDecision, type IndoorSessionJournal } from "@walkthrough/shared";
-import { ArchiveError, archiveFailure, openSessionArchive, validArchiveScope,
-  type ArchiveScope, type ArchiveMetadata, type ArchiveStore } from "./session-archive-store";
-import { SessionArchiveWriter, type ArchiveState, type ArchiveDiagnostic } from "./session-archive-writer";
+import { ArchiveError, archiveFailure, validArchiveScope, type ArchiveScope, type ArchiveMetadata } from "./session-archive-store";
+import type { ArchiveState, ArchiveDiagnostic } from "./session-archive-writer";
 import { browserArchiveSaveEnvironment, saveArchive } from "./session-archive-export";
+import { SessionArchiveRuntime } from "./session-archive-runtime";
 
 export function useSessionArchive({ scope, journal, diagnostic }: { scope?: ArchiveScope; journal: IndoorSessionJournal;
   diagnostic?: () => { queryAtSessionMs: number; snapshot: unknown } }) {
   const owner = scope?.ownerId, walkthrough = scope?.walkthroughId, readOnly = scope?.readOnly;
-  const runtime = useMemo(() => {
-    const writer = typeof owner === "string" && typeof walkthrough === "string" && validArchiveScope({ ownerId: owner, walkthroughId: walkthrough }) && !readOnly ?
-      new SessionArchiveWriter({ ownerId: owner, walkthroughId: walkthrough, sessionId: journal.sessionId },
-        `${Date.now()}-${globalThis.crypto?.randomUUID?.() ?? Math.random()}`) : null;
-    return { writer, store: null as Promise<ArchiveStore> | null, generation: 0, active: false, exporting: false, exportAbort: null as AbortController | null };
-  }, [owner, walkthrough, readOnly, journal]);
-  const writer = runtime.writer;
-  const [state, setState] = useState<ArchiveState | null>(null);
-  const [saved, setSaved] = useState<{ owner: typeof runtime; rows: ArchiveMetadata[] } | null>(null);
+  const runtime = useMemo(() => new SessionArchiveRuntime(typeof owner === "string" && typeof walkthrough === "string" &&
+    validArchiveScope({ ownerId: owner, walkthroughId: walkthrough }) && !readOnly ?
+      { ownerId: owner, walkthroughId: walkthrough, sessionId: journal.sessionId } : null), [owner, walkthrough, readOnly, journal]);
+  const [observed, setObserved] = useState<{ owner: SessionArchiveRuntime; value: ArchiveState | null } | null>(null);
+  const state = observed?.owner === runtime ? observed.value : null;
+  const [saved, setSaved] = useState<{ owner: SessionArchiveRuntime; rows: ArchiveMetadata[] } | null>(null);
   const sessions = saved?.owner === runtime ? saved.rows : [];
-  const [exportState, setExportState] = useState<string | null>(null);
-  const lifetime = useRef(0);
+  const [exportStatus, setExportStatus] = useState<{ owner: SessionArchiveRuntime; value: string } | null>(null);
+  const exportState = exportStatus?.owner === runtime ? exportStatus.value : null;
   useEffect(() => {
-    const ticket = ++lifetime.current; setExportState(null);
-    const localTicket = ++runtime.generation; runtime.active = true;
-    if (!writer) { setState(null); setSaved(null); return () => { runtime.active = false; }; }
-    // Strict Effects replay retains the same inert writer/connection. Real teardown flushes
-    // then closes the connection, without inventing a durable closed-session footer.
-    if (!runtime.store) {
-      try { runtime.store = openSessionArchive(globalThis.indexedDB); }
-      catch (error) { runtime.store = Promise.reject(error); }
-    }
-    writer.attach(runtime.store);
-    const refresh = () => setState(writer.snapshot()); refresh();
+    const ticket = runtime.activate();
+    const refresh = () => { if (runtime.isCurrent(ticket)) setObserved({ owner: runtime, value: runtime.snapshot() }); };
+    queueMicrotask(refresh);
     const timer = setInterval(refresh, 500);
-    void runtime.store.then(db => db.list(writer.key)).then(rows => { if (runtime.active && lifetime.current === ticket) setSaved({ owner: runtime, rows }); }).catch(() => {});
-    return () => { runtime.active = false; runtime.exportAbort?.abort(); clearInterval(timer); queueMicrotask(() => {
-      if (!runtime.active && runtime.generation === localTicket) void writer.dispose();
-    }); };
-  }, [writer, runtime]);
+    void runtime.list().then(rows => { if (runtime.isCurrent(ticket)) setSaved({ owner: runtime, rows }); }).catch(() => {});
+    return () => { clearInterval(timer); runtime.retire(ticket); };
+  }, [runtime]);
   const append = useCallback((raw: unknown, decision: IndoorDecision) => {
     const result = journal.append(raw, decision); const attempt = journal.latestAttempt();
-    if (writer && attempt) writer.offer(attempt);
+    if (attempt) runtime.offer(attempt);
     return result;
-  }, [journal, writer]);
+  }, [journal, runtime]);
   const exportLocal = async (sessionId: string | undefined, fallbackTail: () => void) => {
-    if (runtime.exporting) return;
-    runtime.exporting = true; const controller = new AbortController(); runtime.exportAbort = controller;
-    const ticket = lifetime.current; setExportState("Preparing local recording…");
+    const operation = runtime.beginExport(); if (!operation) return;
+    const { ticket, controller } = operation;
+    setExportStatus({ owner: runtime, value: "Preparing local recording…" });
     // Synchronous click observation, before the first await/native picker. Never EOF time.
     const observedThroughSequence = journal.latestAttempt()?.sequence ?? 0;
     let captured: ArchiveDiagnostic = { observedThroughSequence, serialized: null, reason: "not-requested" };
-    if ((!sessionId || sessionId === journal.sessionId) && diagnostic && runtime.active) {
+    if ((!sessionId || sessionId === journal.sessionId) && diagnostic && runtime.isCurrent(ticket)) {
       try { const value = diagnostic();
         const fields = Object.getOwnPropertyDescriptors(value);
         const queryAtSessionMs = fields.queryAtSessionMs?.value;
@@ -63,28 +50,28 @@ export function useSessionArchive({ scope, journal, diagnostic }: { scope?: Arch
       } catch { captured = { observedThroughSequence, serialized: null, reason: "callback-failed" }; }
     }
     try {
-      if (!writer || !runtime.store) throw new ArchiveError("unsupported");
-      const dbPromise = runtime.store;
-      await saveArchive(dbPromise, { ...writer.key, sessionId: sessionId ?? journal.sessionId }, browserArchiveSaveEnvironment(), async () => {
-        if (ticket !== lifetime.current || !runtime.active) throw new ArchiveError("interrupted");
+      const { writer, store } = runtime.context();
+      if (!writer || !store) throw new ArchiveError("unsupported");
+      await saveArchive(store, { ...writer.key, sessionId: sessionId ?? journal.sessionId }, browserArchiveSaveEnvironment(), async () => {
+        if (!runtime.isCurrent(ticket)) throw new ArchiveError("interrupted");
         if (!sessionId || sessionId === journal.sessionId) await writer.flushThrough(observedThroughSequence);
       }, controller.signal, captured);
-      if (runtime.active && ticket === lifetime.current) setExportState("Local archive downloaded. Open sessions remain incomplete.");
+      if (runtime.isCurrent(ticket)) setExportStatus({ owner: runtime, value: "Local archive downloaded. Open sessions remain incomplete." });
     } catch (e) {
-      if (!runtime.active || ticket !== lifetime.current) return;
-      if (e && typeof e === "object" && "name" in e && e.name === "AbortError") setExportState("Export cancelled.");
-      else { fallbackTail(); setExportState(`Current recording recent data only · archive ${archiveFailure(e)}.`); }
-    } finally { runtime.exporting = false; if (runtime.exportAbort === controller) runtime.exportAbort = null; }
+      if (!runtime.isCurrent(ticket)) return;
+      if (e && typeof e === "object" && "name" in e && e.name === "AbortError") setExportStatus({ owner: runtime, value: "Export cancelled." });
+      else { fallbackTail(); setExportStatus({ owner: runtime, value: `Current recording recent data only · archive ${archiveFailure(e)}.` }); }
+    } finally { runtime.finishExport(controller); }
   };
   const deleteLocal = async (sessionId: string) => {
-    const ticket = lifetime.current;
-    if (!writer || !runtime.store || sessionId === journal.sessionId || !runtime.active) return;
-    try { const db = await runtime.store;
-      if (!runtime.active || ticket !== lifetime.current) return;
+    const ticket = runtime.currentTicket(), { writer, store } = runtime.context();
+    if (!writer || !store || sessionId === journal.sessionId || !runtime.isCurrent(ticket)) return;
+    try { const db = await store;
+      if (!runtime.isCurrent(ticket)) return;
       await db.remove({ ...writer.key, sessionId });
       const rows = await db.list(writer.key);
-      if (runtime.active && ticket === lifetime.current) { setSaved({ owner: runtime, rows }); setExportState("Saved recording deleted from this device."); }
-    } catch (e) { if (runtime.active && ticket === lifetime.current) setExportState(`Delete failed · ${archiveFailure(e)}.`); }
+      if (runtime.isCurrent(ticket)) { setSaved({ owner: runtime, rows }); setExportStatus({ owner: runtime, value: "Saved recording deleted from this device." }); }
+    } catch (e) { if (runtime.isCurrent(ticket)) setExportStatus({ owner: runtime, value: `Delete failed · ${archiveFailure(e)}.` }); }
   };
-  return { append, state, sessions, exportState, exportLocal, deleteLocal, currentSessionId: journal.sessionId, close: () => writer?.close() };
+  return { append, state, sessions, exportState, exportLocal, deleteLocal, currentSessionId: journal.sessionId, close: () => runtime.close() };
 }

@@ -20,7 +20,7 @@ describe("actual panel archive producer and click-time diagnostic", () => {
     const encoded: Uint8Array[] = []; const sink = { write: vi.fn(async (value: Uint8Array) => { encoded.push(value.slice()); }),
       close: vi.fn(async () => {}), abort: vi.fn(async () => {}) };
     const picker = vi.fn(async () => ({ createWritable: async () => sink })); vi.stubGlobal("showSaveFilePicker", picker);
-    render(<Host />);
+    const view = render(<Host />); view.rerender(<Host />);
     screen.getByTestId("viewport").getBoundingClientRect = () => new DOMRect(0, 0, 1200, 900);
     screen.getByTestId("plan").getBoundingClientRect = () => new DOMRect(0, 0, 1000, 500);
     fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
