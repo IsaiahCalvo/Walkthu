@@ -195,6 +195,12 @@
       "sha256": "0a8f4ac66abe04d988827f56fabc22ce2a1171b01d9a3eb93900a100cae14f4d"
     },
     {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/.gitignore",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/.gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE",
       "bytes": 1537,
@@ -261,10 +267,40 @@
       "sha256": "1f354dbe04da3c320ce8a6de46749a44ac8456b04dec01e05654fef6fe7ab979"
     },
     {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/executed-supervisor.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/executed-supervisor.py",
+      "bytes": 3299,
+      "sha256": "f2af3536be87f31cde91b7f42707e7d742e6c2928fbf97f9eae7bf2dbd92d7b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/publication.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/publication.json",
+      "bytes": 1072,
+      "sha256": "52dc2affdae91829f4de4d99d26f097968d0a53cc8d5793e7bf44662fffbaa3f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/receipt.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/receipt.json",
+      "bytes": 33047,
+      "sha256": "1df99f74bcae7d063a37fdcddd314a8b63bcd662e572f11ebd9d09621758f738"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-0.log",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-0.log",
+      "bytes": 692,
+      "sha256": "d0fb4ea88528b11a3a7041d2cada0d673afbd3a1b0cf979cfa467378282a9dac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-1.log",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-1.log",
+      "bytes": 7519,
+      "sha256": "38f8026aeb9d19fe9388da88428d8e742198e591d563a0830155032e00393e63"
+    },
+    {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs",
-      "bytes": 6365,
-      "sha256": "d4deaeaec268157bdffda471eeb1199cea07598d9bc59506095ffd26e9f491f5"
+      "bytes": 6391,
+      "sha256": "4d2f4b02f76c19c9abd80996c63e6668dd431b5d1c007945fb7aa823c4acbc8b"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs",
@@ -283,6 +319,18 @@
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/seeded-lk.mjs",
       "bytes": 10766,
       "sha256": "caf24984aeb796376c2fd1570ac57075a34368fe2e63ee6b982297e1ecb6758c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-plan.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-plan.json",
+      "bytes": 26032,
+      "sha256": "66c4a6d6c9324ad8e52703926bb4d7d8e5a6e48ef12a88cbe3c1b00ef6cbf913"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-source-freeze.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-source-freeze.json",
+      "bytes": 7355,
+      "sha256": "1e591251ab620d4201499fe2b52463ad74dcd579850d4a39bfe66dae4186253a"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-pins.json",

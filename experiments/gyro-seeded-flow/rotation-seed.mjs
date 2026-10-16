@@ -57,7 +57,7 @@ export function projectRotation(c,r,xy,width,height,border=12) {
 const unavailable=(state,reason)=>({state,reason,rotation:null,physicalPosition:null,walkingHeading:null,acquisitionQualification:'unknown'});
 export function causalRotation({previousNs,currentNs,samples,scope,expectedScope,rotationImuFromCamera,biasPrior}) {
  try {
-  if(!same(scope,expectedScope)||!scope||Object.keys(scope).sort().join()!=='calibrationId,cameraFrame,clockEpoch,clockId,imuFrame,imageTransformId'||Object.values(scope).some(v=>typeof v!=='string'||!v.trim()||v.length>256))return unavailable('unavailable','source-scope-unknown-or-changed');
+  if(!same(scope,expectedScope)||!scope||Object.keys(scope).sort().join()!==['calibrationId','cameraFrame','clockEpoch','clockId','imuFrame','imageTransformId'].sort().join()||Object.values(scope).some(v=>typeof v!=='string'||!v.trim()||v.length>256))return unavailable('unavailable','source-scope-unknown-or-changed');
   if(!isRotation(rotationImuFromCamera))return unavailable('unavailable','camera-IMU-rotation-unknown');
   if(!biasPrior||biasPrior.kind!=='declared-zero-residual-bias'||!vector(biasPrior.vector,3)||biasPrior.vector.some(v=>v!==0))return unavailable('unavailable','residual-bias-prior-unknown');
   const a=exactNs(previousNs),b=exactNs(currentNs);

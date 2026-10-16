@@ -1,0 +1,70 @@
+{
+  "scope": "noncircular sanitized small-result inventory; no raw rows/images/tapes/coordinates",
+  "artifacts": [
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/aggregate.json",
+      "bytes": 4282,
+      "sha256": "776f5577ee9eee1fb20ba226491bd728f4ddf9a8db480de0c1dc30574e6da3b4"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/derived-metadata.json",
+      "bytes": 34778,
+      "sha256": "26f50a983db4cfe1208845498425b27c1d63985c4498db42a4172bacac543969"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/descriptive-source.json",
+      "bytes": 940,
+      "sha256": "8f223b2c56fd801bb94266cefe1e201bd4318c2f38df771077d90851501c6355"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/external-artifacts.json",
+      "bytes": 16705,
+      "sha256": "2bb270d0ebbff06bff22db213ac25059c1089901e86fed7c60de8e72fd57e78c"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/receipt.json",
+      "bytes": 65595,
+      "sha256": "3e1731d5cd756d3171b6b1537824e333d44e33bafdb072737ce98e8d9fa833a9"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/baseline16-empty.json",
+      "bytes": 1849,
+      "sha256": "d537adc142a24e9641e197e8881737c4b2bee21652baaf6add1185df00464716"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/baseline16-frozen.json",
+      "bytes": 1968,
+      "sha256": "aa9a01d061082b2b36e953821e4eeb891d4bdd6c0e0de419d55a353b56b12c58"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/baseline16-nominal.json",
+      "bytes": 2246,
+      "sha256": "27fc7d8509162785154e54be97aec5916518bffc8c2bc44280e4f74ba38c4321"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/baseline16-prefix.json",
+      "bytes": 2098,
+      "sha256": "d425f8c6ba6dda5ec79989e515ac1f2fe69ad5aa51807f6283393e69832213de"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/gyro16-empty.json",
+      "bytes": 1869,
+      "sha256": "66ce5abf0bb4c28084006a68177701c8d0476b885decc10a9c57e5c77a209d26"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/gyro16-frozen.json",
+      "bytes": 1988,
+      "sha256": "ebd8c312b95c6fe4ca927c161ae5bf698248f3e65457ac1e147490b738f3e5e9"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/gyro16-nominal.json",
+      "bytes": 2293,
+      "sha256": "835ec0a3344d096a86cd0d94b3796f5d30aafc155b8c9472860464d2be66afed"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/public-first/summaries/gyro16-prefix.json",
+      "bytes": 2142,
+      "sha256": "ed230f85fb9a77cd8e4f18bd10cd09d9ad72c3a20dc7dcac1474d2e455c521cb"
+    }
+  ]
+}

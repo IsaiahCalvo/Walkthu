@@ -1,0 +1,351 @@
+{
+  "external_only": true,
+  "raw_or_coordinates_committed": false,
+  "files": [
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/abi-tape.jsonl",
+      "bytes": 8432,
+      "sha256": "614aeac68df907e95faaaa5e22d56093368d6d5bbebf14d32f6ccd3ae0427573"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/raw.jsonl",
+      "bytes": 2759,
+      "sha256": "da79e8af2bf1ca80f686ef6da35ee38ef2cf64a3ff66c29380e153046d893aed"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty/summary.json",
+      "bytes": 1849,
+      "sha256": "d537adc142a24e9641e197e8881737c4b2bee21652baaf6add1185df00464716"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-empty.log",
+      "bytes": 1613,
+      "sha256": "ceaaf134b74e22ec03beba81ff7bea84a4f9a86d588ed862f7bc76e786a5a704"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/abi-tape.jsonl",
+      "bytes": 12272,
+      "sha256": "64e5903b7404ebc488d05e888dbb2f966787727eaf903837573afad7192c6d0c"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/raw.jsonl",
+      "bytes": 9561,
+      "sha256": "0fde8fbc566fe35af4c59c04912fc1066d256349e3976744016714a1269a3898"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen/summary.json",
+      "bytes": 1968,
+      "sha256": "aa9a01d061082b2b36e953821e4eeb891d4bdd6c0e0de419d55a353b56b12c58"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-frozen.log",
+      "bytes": 1708,
+      "sha256": "4cafdb2d604886bacdbf3669d36682f67b76bab0b6eca39cca8e917d23415afb"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/abi-tape.jsonl",
+      "bytes": 1222006,
+      "sha256": "b865e80139578802b57670159f665e2653abcfa9a264985a7cf601740428e609"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/raw.jsonl",
+      "bytes": 3119058,
+      "sha256": "f85409f4fdb1c876cc0d424d056c16fc6e960611d7e3e180f38cc47e2cd513bd"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal/summary.json",
+      "bytes": 2246,
+      "sha256": "27fc7d8509162785154e54be97aec5916518bffc8c2bc44280e4f74ba38c4321"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-nominal.log",
+      "bytes": 1938,
+      "sha256": "f336cb8d7c46dee81d120acc33a70ee2efec5b531779b1ba5fdb15bd29af55c0"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/abi-tape.jsonl",
+      "bytes": 625211,
+      "sha256": "680fb477263599aed76a70b8aac6e0c2cbfab39524a74a62ef45ef274515643b"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/raw.jsonl",
+      "bytes": 1575710,
+      "sha256": "f5b506cc6812fb27769fed571760966e4a1aba1e49394078b781a694f58edec1"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix/summary.json",
+      "bytes": 2098,
+      "sha256": "d425f8c6ba6dda5ec79989e515ac1f2fe69ad5aa51807f6283393e69832213de"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/baseline16-prefix.log",
+      "bytes": 1820,
+      "sha256": "6f075f690961da96610b529cc83c920ca628807643ad3f6d6ca1c78741448d1d"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/configuration/original-8-attempts.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/configuration/preparation.json",
+      "bytes": 786,
+      "sha256": "83db6d38df47e55e9a464658dfe50986086d1284a91886bbc0e02ddf4c86c271"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/configuration/variant-16-attempts.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/derived-metadata.json",
+      "bytes": 34778,
+      "sha256": "26f50a983db4cfe1208845498425b27c1d63985c4498db42a4172bacac543969"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/abi-tape.jsonl",
+      "bytes": 8404,
+      "sha256": "38e3492a5d6b864c7aa91769491cd81d43a3a37de5ab424ac131b883ea8ada84"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/raw.jsonl",
+      "bytes": 2862,
+      "sha256": "f31e07dac591ae9a31e86b186d581c7904e8abc6d0834cdd65ee907769d77904"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty/summary.json",
+      "bytes": 1869,
+      "sha256": "66ce5abf0bb4c28084006a68177701c8d0476b885decc10a9c57e5c77a209d26"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-empty.log",
+      "bytes": 1624,
+      "sha256": "d5dc1545a9c44028cffac95e255811aab25f683ec5b13b0ee9d552b342070ede"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/abi-tape.jsonl",
+      "bytes": 12196,
+      "sha256": "de16e23c9bbb725a8f5ec0565efcff9ae2bb290adad067b9c384c7a0894eb755"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/raw.jsonl",
+      "bytes": 9759,
+      "sha256": "8d2295b6ef999048585ed3600316488cb26ef19650f9eb6b3f3bd43cbef60dc0"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen/summary.json",
+      "bytes": 1988,
+      "sha256": "ebd8c312b95c6fe4ca927c161ae5bf698248f3e65457ac1e147490b738f3e5e9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-frozen.log",
+      "bytes": 1719,
+      "sha256": "eb6273dac73b50d014902cec3eded89b1b5afd55cac86209d0a8472eadbe7780"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/abi-tape.jsonl",
+      "bytes": 1212874,
+      "sha256": "2e106ff28c0b736ca9a31ef11d8c4430b20c182018547a802495be2b2cfb1dc0"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/raw.jsonl",
+      "bytes": 3246775,
+      "sha256": "5d58da321ff5b33c2bc89a54a413c3bc370de66eaa3e71471f66f88def41cd20"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal/summary.json",
+      "bytes": 2293,
+      "sha256": "835ec0a3344d096a86cd0d94b3796f5d30aafc155b8c9472860464d2be66afed"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-nominal.log",
+      "bytes": 1970,
+      "sha256": "b2cb0e69d51fee2f30a79f7e7cc294ec7ed78da82845df5995b8e9844acb76eb"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/abi-tape.jsonl",
+      "bytes": 620160,
+      "sha256": "51c7410e26685ba162d6348e38dc8f0871aca0bf32507965d9f91ea62f02ed35"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/raw.jsonl",
+      "bytes": 1639818,
+      "sha256": "1b2745ab395838208635ab8a41bd67fb14bf6fc42d763ab7d952735d1e29e5cb"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix/summary.json",
+      "bytes": 2142,
+      "sha256": "ed230f85fb9a77cd8e4f18bd10cd09d9ad72c3a20dc7dcac1474d2e455c521cb"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix-runtime-pins.json",
+      "bytes": 3983,
+      "sha256": "5dab871d503500be603d80be743606a0b1cbd5443dd237f56cc2bf6542e25e00"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/gyro16-prefix.log",
+      "bytes": 1849,
+      "sha256": "6d189c79c897d15047cfcfcc2750ff98207f228f94a1365f21559999280521bc"
+    },
+    {
+      "path": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36/receipt.json",
+      "bytes": 65595,
+      "sha256": "3e1731d5cd756d3171b6b1537824e333d44e33bafdb072737ce98e8d9fa833a9"
+    }
+  ]
+}

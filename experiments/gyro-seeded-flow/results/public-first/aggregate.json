@@ -1,0 +1,134 @@
+{
+  "status": "complete-operational-comparison-no-availability-improvement",
+  "source_commit": "ddc77ce",
+  "proof_commit_at_execution": "37ba8a0",
+  "plan_sha256": "f088f7782e31eaa586c62e77a6f3b5df4c1e0122778e84477c28b7afe05c62d6",
+  "external_attempt_directory": "/tmp/walkthu-gyro-seeded-flow-external/71fe07e7-708a-477c-885e-cbf64de38a36",
+  "receipt_sha256": "3e1731d5cd756d3171b6b1537824e333d44e33bafdb072737ce98e8d9fa833a9",
+  "original_control_failure": {
+    "elapsed_s": 10.410105966991978,
+    "python_pass": 4,
+    "node_pass": 8,
+    "node_fail": 6,
+    "cause": "whitelist keys canonical ordering typo; no public query"
+  },
+  "corrected_controls": {
+    "elapsed_s": 8.465177488978952,
+    "tests_passed": 18,
+    "receipt_sha256": "5181ed687a72fb60933841fd31bc443395659e6654b7cc32753cfc13c2cd738f"
+  },
+  "numerical_passed": true,
+  "numerical_elapsed_s": 65.61134891898837,
+  "whole_cap_s": 600,
+  "execution_cap_s": 590,
+  "expected_cases": 8,
+  "completed_cases": 8,
+  "expected_queries": 610,
+  "processed_queries": 610,
+  "independent_fresh_prefixes": 2,
+  "exact_prefix_pairs": 202,
+  "empty_frozen_cases": 4,
+  "empty_frozen_candidates": 0,
+  "same_input_digests": {
+    "nominal": true,
+    "prefix": true,
+    "empty": true,
+    "frozen": true
+  },
+  "source_runtime_pins": 82,
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "metadata_elapsed_s": 1.5872272819979116,
+  "metadata_cap_s": 30,
+  "cells": [
+    {
+      "cell": "baseline16",
+      "processed": 201,
+      "candidates": 125,
+      "candidate_first": 33,
+      "candidate_last": 157,
+      "first_loss": 158,
+      "first_loss_reason": "unexpected-support_lost",
+      "frontend_at_loss": {
+        "seeded": 0,
+        "previous": 44,
+        "forwardAccepted": 43,
+        "retained": 17,
+        "retainedRatio": 0.38636363636363635
+      },
+      "optimizer_finish_at_loss": {
+        "converged": true,
+        "terminated": true,
+        "iterations": 5,
+        "rejected_iterations": 2,
+        "source_reason": "",
+        "reason_bytes": 0,
+        "reason_truncated": false
+      },
+      "seed_diagnostics": {
+        "states": {},
+        "reasons": {},
+        "nonidentity_guesses": 0,
+        "watermark_contract_failures": 0,
+        "forward_used": 0,
+        "backward_used": 0,
+        "fallback_points": 0
+      },
+      "configuration_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "maximum_optimizer_attempts": 16,
+      "tape_sha256": "b865e80139578802b57670159f665e2653abcfa9a264985a7cf601740428e609",
+      "nominal_wall_s": 20.516344896983355
+    },
+    {
+      "cell": "gyro16",
+      "processed": 201,
+      "candidates": 125,
+      "candidate_first": 33,
+      "candidate_last": 157,
+      "first_loss": 158,
+      "first_loss_reason": "unexpected-support_lost",
+      "frontend_at_loss": {
+        "seeded": 0,
+        "previous": 44,
+        "forwardAccepted": 43,
+        "retained": 16,
+        "retainedRatio": 0.36363636363636365
+      },
+      "optimizer_finish_at_loss": {
+        "converged": true,
+        "terminated": true,
+        "iterations": 5,
+        "rejected_iterations": 2,
+        "source_reason": "",
+        "reason_bytes": 0,
+        "reason_truncated": false
+      },
+      "seed_diagnostics": {
+        "states": {
+          "unavailable": 4,
+          "available": 197
+        },
+        "reasons": {
+          "no-current-flow-pair": 4,
+          "declared-calibrated-causal-rotation-guess": 197
+        },
+        "nonidentity_guesses": 197,
+        "watermark_contract_failures": 0,
+        "forward_used": 10855,
+        "backward_used": 10858,
+        "fallback_points": 49
+      },
+      "configuration_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "maximum_optimizer_attempts": 16,
+      "tape_sha256": "2e106ff28c0b736ca9a31ef11d8c4430b20c182018547a802495be2b2cfb1dc0",
+      "nominal_wall_s": 13.061748248001095
+    }
+  ],
+  "ground_truth_read": false,
+  "native_qualified_positions": 0,
+  "accuracy_claim": false,
+  "availability_improved": false,
+  "live_latency_qualified": false,
+  "default_assets_changed": false,
+  "contention": "root viewer checks CPU0,1 and O3 compile CPU3 concurrently; logicalCPU2, not isolated/live latency evidence"
+}

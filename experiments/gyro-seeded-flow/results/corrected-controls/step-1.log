@@ -1,0 +1,22 @@
+✔ irregular exact-ns intervals compose causal held rates and use inverse camera motion (4.418342ms)
+✔ known nonidentity extrinsic rotates body axis; inverse and multiplication order matter (20.035339ms)
+✔ chronological noncommuting rotations preserve order and exact integer subtraction (2.595972ms)
+✔ future rate mutation never changes the current guess; missing prior/tail/gap abstain (4.040818ms)
+✔ units/frames/epochs/reflections/bias/clock rollback remain explicitly unavailable (9.716095ms)
+✔ DoubleSphere roundtrip and rotation inverse preserve rays without pinhole substitution (7.158397ms)
+✔ provided calibration factory requires matching dimensions/extrinsics; no native fallback (6.089759ms)
+✔ disabled fork retains byte-identical original packets across translated/occluded/reseeded streams (2618.84048ms)
+✔ zero rotation matches original flow without silently changing pixels/coordinates/IDs (1292.923678ms)
+✔ known signed camera rotation runs real forward/inverse-seeded LK and retains authored geometric matches (477.242769ms)
+✔ future rate values do not affect current real LK or consumed seed metadata (85.443828ms)
+✔ unknown/mismatched owner cannot seed or backfill a prior frame; rollback remains retired until explicit reset (185.8801ms)
+✔ blank/repeated/gap frames never become observations through a rotation guess (106.43179ms)
+✔ local licensed LK source differs solely by optional coarsest initial-flow branch (3.544503ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5398.085761

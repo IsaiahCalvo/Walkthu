@@ -1,0 +1,723 @@
+{
+  "id": "c69b10e6-b1b8-4ace-b2ec-113d232823ad",
+  "status": "completed",
+  "passed": true,
+  "whole_cap_s": 109,
+  "affinity": [
+    2
+  ],
+  "source_commit": "ddc77ce246a60425f088287e515ecb33c93ba7e0",
+  "prior_failed_attempt_elapsed_s": 10.410105966991978,
+  "cumulative_controls_cap_s": 120,
+  "plan_sha256": "f088f7782e31eaa586c62e77a6f3b5df4c1e0122778e84477c28b7afe05c62d6",
+  "steps": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/gyro-seeded-flow",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 0.5525979840022046,
+      "adopted": [],
+      "remaining_owned": []
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "experiments/gyro-seeded-flow/rotation-seed.test.mjs",
+        "experiments/gyro-seeded-flow/tracker.test.mjs"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "elapsed_s": 5.502776651002932,
+      "adopted": [],
+      "remaining_owned": []
+    }
+  ],
+  "groundTruthRead": false,
+  "contention": "root browser CPU0,1; O3 compiler CPU3; no latency qualification",
+  "source_before": {
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp": {
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.mjs": {
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.test.mjs": {
+      "bytes": 3328,
+      "sha256": "17a250a79a6805e7749603c0756544f6726accabead74131552a9bba01c45fe1"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs": {
+      "bytes": 16881,
+      "sha256": "751cd66288411982c3116e05ad299c3e38e47c25790eddcc8930f93c6c603d1a"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py": {
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/contract.test.mjs": {
+      "bytes": 2800,
+      "sha256": "8869e285331716d00476693acb17f0b470fba59e62abb0ad66bd97a87b7357a9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.json": {
+      "bytes": 2352,
+      "sha256": "5abd7d9cf95ebf42d28367e065b08a8bd5849540b16ae60cf786fa117a49cc64"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.patch": {
+      "bytes": 17681,
+      "sha256": "2f737fd030fb3bb023f10ff85d56010a7fbe386db266c0dc4b77ddb295f754b2"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py": {
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/protocol.md": {
+      "bytes": 7743,
+      "sha256": "1eb631895fa2c75db27e556a7b7e172b8bd6e9846aeb1166a97012d52e8ea515"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py": {
+      "bytes": 14110,
+      "sha256": "30e5c0dff2e5881e9fdc7c7f926fa3caa349fc9928c15afd346152336b4c8bbb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/source-history/e2c300d-source-freeze.json": {
+      "bytes": 2283,
+      "sha256": "bd60512be15d155b2c2c1010faecf3d097eb73f1f880209a1d201c38ed618503"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py": {
+      "bytes": 1845,
+      "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_run.py": {
+      "bytes": 2202,
+      "sha256": "0a8f4ac66abe04d988827f56fabc22ce2a1171b01d9a3eb93900a100cae14f4d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE": {
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/case.mjs": {
+      "bytes": 17989,
+      "sha256": "9cc1313e84445fbba40ca28fe1be572865d8d8f44dc579f46f0fb9ad607e346f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-delta.patch": {
+      "bytes": 1223,
+      "sha256": "617b59526caac7fac1b56fd30cccb7004a20a0a075332f146e8a9d6badb9e70c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-proof.json": {
+      "bytes": 730,
+      "sha256": "d966a638e21ed0f85fe4e2db8b6dc6c4d5a464c8041b5b6768495e0bbfb9025d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/producer.py": {
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/profile.mjs": {
+      "bytes": 1397,
+      "sha256": "d9423d8fa14cc07cad22f70fed0a09d729c808d14d9f63f42c221497e6cfb887"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md": {
+      "bytes": 7034,
+      "sha256": "f53ce46de32a94cc6bd78a10b608362d3c64eecf332fe742591fb75987a37538"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/public-source-delta.patch": {
+      "bytes": 10022,
+      "sha256": "1f354dbe04da3c320ce8a6de46749a44ac8456b04dec01e05654fef6fe7ab979"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/executed-supervisor.py": {
+      "bytes": 3299,
+      "sha256": "f2af3536be87f31cde91b7f42707e7d742e6c2928fbf97f9eae7bf2dbd92d7b6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/publication.json": {
+      "bytes": 1072,
+      "sha256": "52dc2affdae91829f4de4d99d26f097968d0a53cc8d5793e7bf44662fffbaa3f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/receipt.json": {
+      "bytes": 33047,
+      "sha256": "1df99f74bcae7d063a37fdcddd314a8b63bcd662e572f11ebd9d09621758f738"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-0.log": {
+      "bytes": 692,
+      "sha256": "d0fb4ea88528b11a3a7041d2cada0d673afbd3a1b0cf979cfa467378282a9dac"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-1.log": {
+      "bytes": 7519,
+      "sha256": "38f8026aeb9d19fe9388da88428d8e742198e591d563a0830155032e00393e63"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs": {
+      "bytes": 6391,
+      "sha256": "4d2f4b02f76c19c9abd80996c63e6668dd431b5d1c007945fb7aa823c4acbc8b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs": {
+      "bytes": 5068,
+      "sha256": "f7b2e90d04cf4d4ba97ce7896c026a4a2452d64fd8b1181668427ebf7454d2e0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/run.py": {
+      "bytes": 14174,
+      "sha256": "30b168007b27bbfd8fec5939208bd19de02e5ce18ad1ee1cfcc510fed3445bd8"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/seeded-lk.mjs": {
+      "bytes": 10766,
+      "sha256": "caf24984aeb796376c2fd1570ac57075a34368fe2e63ee6b982297e1ecb6758c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-plan.json": {
+      "bytes": 26032,
+      "sha256": "66c4a6d6c9324ad8e52703926bb4d7d8e5a6e48ef12a88cbe3c1b00ef6cbf913"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-source-freeze.json": {
+      "bytes": 7355,
+      "sha256": "1e591251ab620d4201499fe2b52463ad74dcd579850d4a39bfe66dae4186253a"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-pins.json": {
+      "bytes": 2788,
+      "sha256": "ee05cf406d9803c75c807549b798a389df332bee9a4022e29c2db1abfc946c0f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-review.md": {
+      "bytes": 8150,
+      "sha256": "355f51f64f3bf4ded533ad04ec70a07b15b3602389df4153c29f64786660e4b6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/test_run.py": {
+      "bytes": 2411,
+      "sha256": "ef9d9701bdad0a45e8e2c364b8e0e486e642291fa039865edfdf5ea907e417dc"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker-source-delta.patch": {
+      "bytes": 17200,
+      "sha256": "2fa80a18256331377e8a19d660c150a3521a93dbdf420091400d6709d5ffd17f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.mjs": {
+      "bytes": 14044,
+      "sha256": "ec9ae2dce171ca9421099bfa134a0292a63b39095198f2f4383370c46cb39154"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs": {
+      "bytes": 7242,
+      "sha256": "6c01e7d11437ef4a51c6f96af4a27158bf43ae63624bd234906696e96cbc320d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/profiles_vio.cpp": {
+      "bytes": 14723,
+      "sha256": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs": {
+      "bytes": 15818,
+      "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-contract.test.mjs": {
+      "bytes": 2805,
+      "sha256": "698ce24f0d06ce6bf2951edfbedd9e7f4467f98f7f457f2d55df8fd6089ab13c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py": {
+      "bytes": 3594,
+      "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md": {
+      "bytes": 7636,
+      "sha256": "0c4f5fe6e537184e838e64f0447719b32ae0951bc5bd9ddd2f88b80e00ffdcb6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py": {
+      "bytes": 12610,
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/protocol.md": {
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/test_long_run.py": {
+      "bytes": 2207,
+      "sha256": "ee70e444cb8074e481a9edf3010556c112c558d776cea6614d485aed9dfb8cda"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.test.mjs": {
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/frontend.mjs": {
+      "bytes": 6545,
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/test_tracker.mjs": {
+      "bytes": 6006,
+      "sha256": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "remaining_owned": [],
+  "source_after": {
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp": {
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.mjs": {
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.test.mjs": {
+      "bytes": 3328,
+      "sha256": "17a250a79a6805e7749603c0756544f6726accabead74131552a9bba01c45fe1"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs": {
+      "bytes": 16881,
+      "sha256": "751cd66288411982c3116e05ad299c3e38e47c25790eddcc8930f93c6c603d1a"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py": {
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/contract.test.mjs": {
+      "bytes": 2800,
+      "sha256": "8869e285331716d00476693acb17f0b470fba59e62abb0ad66bd97a87b7357a9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.json": {
+      "bytes": 2352,
+      "sha256": "5abd7d9cf95ebf42d28367e065b08a8bd5849540b16ae60cf786fa117a49cc64"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.patch": {
+      "bytes": 17681,
+      "sha256": "2f737fd030fb3bb023f10ff85d56010a7fbe386db266c0dc4b77ddb295f754b2"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py": {
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/protocol.md": {
+      "bytes": 7743,
+      "sha256": "1eb631895fa2c75db27e556a7b7e172b8bd6e9846aeb1166a97012d52e8ea515"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py": {
+      "bytes": 14110,
+      "sha256": "30e5c0dff2e5881e9fdc7c7f926fa3caa349fc9928c15afd346152336b4c8bbb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/source-history/e2c300d-source-freeze.json": {
+      "bytes": 2283,
+      "sha256": "bd60512be15d155b2c2c1010faecf3d097eb73f1f880209a1d201c38ed618503"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py": {
+      "bytes": 1845,
+      "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_run.py": {
+      "bytes": 2202,
+      "sha256": "0a8f4ac66abe04d988827f56fabc22ce2a1171b01d9a3eb93900a100cae14f4d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/BASALT-HEADERS-LICENSE": {
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/case.mjs": {
+      "bytes": 17989,
+      "sha256": "9cc1313e84445fbba40ca28fe1be572865d8d8f44dc579f46f0fb9ad607e346f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-delta.patch": {
+      "bytes": 1223,
+      "sha256": "617b59526caac7fac1b56fd30cccb7004a20a0a075332f146e8a9d6badb9e70c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/lk-source-proof.json": {
+      "bytes": 730,
+      "sha256": "d966a638e21ed0f85fe4e2db8b6dc6c4d5a464c8041b5b6768495e0bbfb9025d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/producer.py": {
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/profile.mjs": {
+      "bytes": 1397,
+      "sha256": "d9423d8fa14cc07cad22f70fed0a09d729c808d14d9f63f42c221497e6cfb887"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/protocol.md": {
+      "bytes": 7034,
+      "sha256": "f53ce46de32a94cc6bd78a10b608362d3c64eecf332fe742591fb75987a37538"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/public-source-delta.patch": {
+      "bytes": 10022,
+      "sha256": "1f354dbe04da3c320ce8a6de46749a44ac8456b04dec01e05654fef6fe7ab979"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/executed-supervisor.py": {
+      "bytes": 3299,
+      "sha256": "f2af3536be87f31cde91b7f42707e7d742e6c2928fbf97f9eae7bf2dbd92d7b6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/publication.json": {
+      "bytes": 1072,
+      "sha256": "52dc2affdae91829f4de4d99d26f097968d0a53cc8d5793e7bf44662fffbaa3f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/receipt.json": {
+      "bytes": 33047,
+      "sha256": "1df99f74bcae7d063a37fdcddd314a8b63bcd662e572f11ebd9d09621758f738"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-0.log": {
+      "bytes": 692,
+      "sha256": "d0fb4ea88528b11a3a7041d2cada0d673afbd3a1b0cf979cfa467378282a9dac"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/results/initial-controls-failure/step-1.log": {
+      "bytes": 7519,
+      "sha256": "38f8026aeb9d19fe9388da88428d8e742198e591d563a0830155032e00393e63"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.mjs": {
+      "bytes": 6391,
+      "sha256": "4d2f4b02f76c19c9abd80996c63e6668dd431b5d1c007945fb7aa823c4acbc8b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs": {
+      "bytes": 5068,
+      "sha256": "f7b2e90d04cf4d4ba97ce7896c026a4a2452d64fd8b1181668427ebf7454d2e0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/run.py": {
+      "bytes": 14174,
+      "sha256": "30b168007b27bbfd8fec5939208bd19de02e5ce18ad1ee1cfcc510fed3445bd8"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/seeded-lk.mjs": {
+      "bytes": 10766,
+      "sha256": "caf24984aeb796376c2fd1570ac57075a34368fe2e63ee6b982297e1ecb6758c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-plan.json": {
+      "bytes": 26032,
+      "sha256": "66c4a6d6c9324ad8e52703926bb4d7d8e5a6e48ef12a88cbe3c1b00ef6cbf913"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-history/4928a80-source-freeze.json": {
+      "bytes": 7355,
+      "sha256": "1e591251ab620d4201499fe2b52463ad74dcd579850d4a39bfe66dae4186253a"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-pins.json": {
+      "bytes": 2788,
+      "sha256": "ee05cf406d9803c75c807549b798a389df332bee9a4022e29c2db1abfc946c0f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/source-review.md": {
+      "bytes": 8150,
+      "sha256": "355f51f64f3bf4ded533ad04ec70a07b15b3602389df4153c29f64786660e4b6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/test_run.py": {
+      "bytes": 2411,
+      "sha256": "ef9d9701bdad0a45e8e2c364b8e0e486e642291fa039865edfdf5ea907e417dc"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker-source-delta.patch": {
+      "bytes": 17200,
+      "sha256": "2fa80a18256331377e8a19d660c150a3521a93dbdf420091400d6709d5ffd17f"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.mjs": {
+      "bytes": 14044,
+      "sha256": "ec9ae2dce171ca9421099bfa134a0292a63b39095198f2f4383370c46cb39154"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs": {
+      "bytes": 7242,
+      "sha256": "6c01e7d11437ef4a51c6f96af4a27158bf43ae63624bd234906696e96cbc320d"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/profiles_vio.cpp": {
+      "bytes": 14723,
+      "sha256": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs": {
+      "bytes": 15818,
+      "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-contract.test.mjs": {
+      "bytes": 2805,
+      "sha256": "698ce24f0d06ce6bf2951edfbedd9e7f4467f98f7f457f2d55df8fd6089ab13c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py": {
+      "bytes": 3594,
+      "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md": {
+      "bytes": 7636,
+      "sha256": "0c4f5fe6e537184e838e64f0447719b32ae0951bc5bd9ddd2f88b80e00ffdcb6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py": {
+      "bytes": 12610,
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/protocol.md": {
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/test_long_run.py": {
+      "bytes": 2207,
+      "sha256": "ee70e444cb8074e481a9edf3010556c112c558d776cea6614d485aed9dfb8cda"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.test.mjs": {
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/frontend.mjs": {
+      "bytes": 6545,
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/test_tracker.mjs": {
+      "bytes": 6006,
+      "sha256": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "source_unchanged": true,
+  "elapsed_s": 8.465177488978952,
+  "artifacts": [
+    {
+      "name": "step-1.log",
+      "sha256": "704d080a10c9530804fd2ef7ec8d6c27b5314369df2173cca551b0d9c2f40b2e",
+      "bytes": 1593
+    },
+    {
+      "name": "step-0.log",
+      "sha256": "05109a55894fde5884c85232e6401de698ef12621064b7007bf65e81c42f8cab",
+      "bytes": 692
+    }
+  ]
+}

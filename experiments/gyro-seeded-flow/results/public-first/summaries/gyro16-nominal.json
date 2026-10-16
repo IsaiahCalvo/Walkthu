@@ -1,0 +1,80 @@
+{
+  "method": "gyro16",
+  "case": "nominal",
+  "status": "completed-offline-source-comparison",
+  "expected": 201,
+  "processed": 201,
+  "emitted": 201,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 4,
+    "tracked": 194,
+    "unknown": 3
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 194,
+    "insufficient-consistent-tracks": 3,
+    "features-reseeded": 3
+  },
+  "providerStates": {
+    "waiting": 33,
+    "conditional": 125,
+    "lost": 43
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 2,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 125,
+    "unexpected-support_lost": 43
+  },
+  "candidates": 125,
+  "firstCandidateIndex": 33,
+  "lastCandidateIndex": 157,
+  "sourceRejected": 0,
+  "originalSupport": 188,
+  "graphBeforeNonempty": 142,
+  "graphAfterNonempty": 146,
+  "maximumBeforeAssociatedIds": 63,
+  "maximumAfterAssociatedIds": 63,
+  "optimizerAttempted": 197,
+  "optimizerConverged": 183,
+  "observedPackets": 194,
+  "maximumCurrentObservations": 68,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 158,
+  "maximumKernelCallWallMs": 91.41752400000041,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "gyroSeedStates": {
+    "unavailable": 4,
+    "available": 197
+  },
+  "gyroSeedForwardUsed": 10855,
+  "gyroSeedFallbackPoints": 49,
+  "inputDigest": "002cd9384c4b8dcadf1a7821f511e7f4c1c6675cfc785d09682bc5d7bbc11a85",
+  "rawBytes": 3246775,
+  "sourceSpanS": 10.001321474,
+  "rawSha256": "5d58da321ff5b33c2bc89a54a413c3bc370de66eaa3e71471f66f88def41cd20",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 1212874,
+    "sha256": "2e106ff28c0b736ca9a31ef11d8c4430b20c182018547a802495be2b2cfb1dc0",
+    "callCount": 2403,
+    "status": "completed-offline-source-comparison"
+  }
+}

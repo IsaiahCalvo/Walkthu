@@ -1,0 +1,160 @@
+✖ irregular exact-ns intervals compose causal held rates and use inverse camera motion (12.569517ms)
+✖ known nonidentity extrinsic rotates body axis; inverse and multiplication order matter (4.105497ms)
+✖ chronological noncommuting rotations preserve order and exact integer subtraction (11.111578ms)
+✔ future rate mutation never changes the current guess; missing prior/tail/gap abstain (4.720524ms)
+✔ units/frames/epochs/reflections/bias/clock rollback remain explicitly unavailable (3.159531ms)
+✔ DoubleSphere roundtrip and rotation inverse preserve rays without pinhole substitution (5.484902ms)
+✔ provided calibration factory requires matching dimensions/extrinsics; no native fallback (8.384418ms)
+✔ disabled fork retains byte-identical original packets across translated/occluded/reseeded streams (3471.999269ms)
+✖ zero rotation matches original flow without silently changing pixels/coordinates/IDs (399.615928ms)
+✖ known signed camera rotation runs real forward/inverse-seeded LK and retains authored geometric matches (601.120858ms)
+✔ future rate values do not affect current real LK or consumed seed metadata (120.852979ms)
+✖ unknown/mismatched owner cannot seed or backfill a prior frame; rollback remains retired until explicit reset (96.21663ms)
+✔ blank/repeated/gap frames never become observations through a rotation guess (185.08293ms)
+✔ local licensed LK source differs solely by optional coarsest initial-flow branch (4.541501ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 8
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5962.579651
+
+✖ failing tests:
+
+test at experiments/gyro-seeded-flow/rotation-seed.test.mjs:10:1
+✖ irregular exact-ns intervals compose causal held rates and use inverse camera motion (12.569517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs:10:136)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/gyro-seeded-flow/rotation-seed.test.mjs:11:1
+✖ known nonidentity extrinsic rotates body axis; inverse and multiplication order matter (4.105497ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs:11:194)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/gyro-seeded-flow/rotation-seed.test.mjs:12:1
+✖ chronological noncommuting rotations preserve order and exact integer subtraction (11.111578ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/rotation-seed.test.mjs:12:200)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/gyro-seeded-flow/tracker.test.mjs:23:1
+✖ zero rotation matches original flow without silently changing pixels/coordinates/IDs (399.615928ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs:25:209)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/gyro-seeded-flow/tracker.test.mjs:27:1
+✖ known signed camera rotation runs real forward/inverse-seeded LK and retains authored geometric matches (601.120858ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs:29:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/gyro-seeded-flow/tracker.test.mjs:37:1
+✖ unknown/mismatched owner cannot seed or backfill a prior frame; rollback remains retired until explicit reset (96.21663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'available'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-jsfeat-long-walk/experiments/gyro-seeded-flow/tracker.test.mjs:39:116)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'available',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,67 @@
+{
+  "method": "gyro16",
+  "case": "empty",
+  "status": "completed-offline-source-comparison",
+  "expected": 1,
+  "processed": 1,
+  "emitted": 0,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "unknown": 1
+  },
+  "frontendReasons": {
+    "insufficient-seed-features": 1
+  },
+  "providerStates": {
+    "lost": 1
+  },
+  "providerReasons": {
+    "source-failure-reset-required": 1
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 1,
+  "originalSupport": 0,
+  "graphBeforeNonempty": 0,
+  "graphAfterNonempty": 0,
+  "maximumBeforeAssociatedIds": 0,
+  "maximumAfterAssociatedIds": 0,
+  "optimizerAttempted": 0,
+  "optimizerConverged": 0,
+  "observedPackets": 0,
+  "maximumCurrentObservations": 0,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 0,
+  "maximumKernelCallWallMs": 53.32018599999992,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "gyroSeedStates": {
+    "unavailable": 1
+  },
+  "gyroSeedForwardUsed": 0,
+  "gyroSeedFallbackPoints": 0,
+  "inputDigest": "7c8ab0cf73a61092a8e2ac8f24faf5b7c21037d3cbb7e4def61abff8fe292acb",
+  "rawBytes": 2862,
+  "sourceSpanS": 0,
+  "rawSha256": "f31e07dac591ae9a31e86b186d581c7904e8abc6d0834cdd65ee907769d77904",
+  "hostRetirement": {
+    "beforeState": "poisoned",
+    "afterState": "poisoned",
+    "reason": "source-failure-reset-required",
+    "activeFinished": false,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 8404,
+    "sha256": "38e3492a5d6b864c7aa91769491cd81d43a3a37de5ab424ac131b883ea8ada84",
+    "callCount": 7,
+    "status": "completed-offline-source-comparison"
+  }
+}

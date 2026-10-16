@@ -1,0 +1,29 @@
+{
+  "status": "actual-failed-controls-no-public-execution",
+  "python_pass": 4,
+  "node_pass": 8,
+  "node_fail": 6,
+  "cause": "scope whitelist key order incorrectly treated imageTransformId after imuFrame",
+  "artifacts": [
+    {
+      "path": "experiments/gyro-seeded-flow/results/initial-controls-failure/executed-supervisor.py",
+      "bytes": 3299,
+      "sha256": "f2af3536be87f31cde91b7f42707e7d742e6c2928fbf97f9eae7bf2dbd92d7b6"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/initial-controls-failure/receipt.json",
+      "bytes": 33047,
+      "sha256": "1df99f74bcae7d063a37fdcddd314a8b63bcd662e572f11ebd9d09621758f738"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/initial-controls-failure/step-0.log",
+      "bytes": 692,
+      "sha256": "d0fb4ea88528b11a3a7041d2cada0d673afbd3a1b0cf979cfa467378282a9dac"
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/initial-controls-failure/step-1.log",
+      "bytes": 7519,
+      "sha256": "38f8026aeb9d19fe9388da88428d8e742198e591d563a0830155032e00393e63"
+    }
+  ]
+}

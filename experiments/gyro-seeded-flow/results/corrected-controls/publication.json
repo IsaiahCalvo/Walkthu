@@ -1,0 +1,34 @@
+{
+  "status": "actual18-authored-controls-pass",
+  "python_tests": 4,
+  "node_tests": 14,
+  "prior_failed_elapsed_s": 10.410105966991978,
+  "corrected_elapsed_s": 8.465177488978952,
+  "execution_intervals_sum_s": 18.87528345597093,
+  "amendment_inclusive_wall_estimate_from_receipt_mtimes_s": 63.60295338499198,
+  "wall_estimate_is_not_independent_monotonic_anchor": true,
+  "cumulative_cap_s": 120,
+  "public_replay_executed": false,
+  "artifacts": [
+    {
+      "path": "experiments/gyro-seeded-flow/results/corrected-controls/executed-supervisor.py",
+      "sha256": "790a6a319cda169120e14cd3adc095380dce5297b7c4eab34d4ecee2ab6ea743",
+      "bytes": 3419
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/corrected-controls/receipt.json",
+      "sha256": "5181ed687a72fb60933841fd31bc443395659e6654b7cc32753cfc13c2cd738f",
+      "bytes": 36832
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/corrected-controls/step-0.log",
+      "sha256": "05109a55894fde5884c85232e6401de698ef12621064b7007bf65e81c42f8cab",
+      "bytes": 692
+    },
+    {
+      "path": "experiments/gyro-seeded-flow/results/corrected-controls/step-1.log",
+      "sha256": "704d080a10c9530804fd2ef7ec8d6c27b5314369df2173cca551b0d9c2f40b2e",
+      "bytes": 1593
+    }
+  ]
+}
