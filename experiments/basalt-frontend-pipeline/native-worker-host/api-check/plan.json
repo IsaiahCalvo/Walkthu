@@ -1,7 +1,7 @@
 {
   "schema": "actual-original-flow-android-expo-api/v1",
-  "whole_cap_s": 120,
-  "compile_cap_s": 85,
+  "whole_cap_s": 300,
+  "compile_cap_s": 240,
   "parser_cap_s": 10,
   "parser_checks": 24,
   "argvPrefix": [
@@ -16,7 +16,7 @@
     "-no-stdlib",
     "-no-reflect",
     "-classpath",
-    "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms/android-36/android.jar:/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar"
+    "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar"
   ],
   "sources": [
     "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetHttp.kt",
@@ -40,8 +40,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.kt",
-      "bytes": 4313,
-      "sha256": "f12f1aa62b4e5aa455663d12f868213bea68bc8e9ac0c8319430171c88535ac5"
+      "bytes": 4646,
+      "sha256": "11f175b986a4fc6b6539c2e43f3c948567cf3bb7a606af96ce9848c5f5820801"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/AssetHttp.kt",
@@ -139,24 +139,24 @@
       "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd"
     },
     {
-      "path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms/android-36/android.jar",
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
       "bytes": 27768026,
       "sha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a"
     },
     {
-      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar",
-      "bytes": 4416561,
-      "sha256": "ea70543d0aa9afdd44a4ee8386b6bf06148ea2766668b47ef26a117429e7d2e6"
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+      "bytes": 4416359,
+      "sha256": "f80905c9cbcdc06c2ad73483bfda744633fc7a990d1ebeb5ae913dfc442b8b7b"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/api-check/prepare.py",
-      "bytes": 1993,
-      "sha256": "b85ca4576f1c11e238512da9ffde50310df71371f05c6d5e1cbccd00d50e47f7"
+      "bytes": 2715,
+      "sha256": "526b6ea14a88e0a65e5f34aa16241b4f000ce79144a6b891caf4488579544fe4"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/api-check/run.py",
-      "bytes": 5644,
-      "sha256": "020a4161f751955a378b22cc2c0fee12623eef21aebea49e1504385e9aca9318"
+      "bytes": 5645,
+      "sha256": "6313612723dee480b10d4f146b362f5ff4699b5a0dd4389f8e42d00a465c200b"
     },
     {
       "path": "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/api-check/continuation-plan.json",
@@ -170,6 +170,11 @@
     }
   ],
   "selectedRuntimeFingerprintNotFullOSAttestation": true,
+  "currentAPKReleaseExpoAPI": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+  "historicalAttemptsRemainFailed": [
+    "native-api-fdd9c461-7234-40c4-ad9b-10755aae4b2c"
+  ],
+  "change": "typed serialized inspection helper and actual current release Expo API; practical finite two-variant compiler allowance",
   "sdkAPIStubsAuthored": false,
   "ownBuildConfigGeneratedFromGradleField": true,
   "moduleOrSensorsExecuted": false,
