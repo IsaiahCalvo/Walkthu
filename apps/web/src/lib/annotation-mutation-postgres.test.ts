@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -32,6 +32,16 @@ const DELETED_THREE = "32323232-3232-4232-8232-323232323232";
 const FLOOR_TWO = "33333334-3333-4333-8333-333333333334";
 const CASED_CREATE = "abababab-abab-4bab-8bab-abababababab";
 const databases: PGlite[] = [];
+let preparedDatabase: PGlite | undefined;
+
+// WASM startup is fixture work: cold readiness exceeded the assertion deadline.
+// Keep migration/security SQL in each test, and retain a fresh database per case.
+beforeEach(async () => {
+  preparedDatabase = new PGlite();
+  databases.push(preparedDatabase);
+  await preparedDatabase.waitReady;
+}, 30_000);
+
 
 const canonicalStroke = {
   points: [
@@ -82,6 +92,7 @@ const outlineStroke = {
 };
 
 afterEach(async () => {
+  preparedDatabase = undefined;
   await Promise.all(databases.splice(0).map((database) => database.close()));
 });
 
@@ -1070,8 +1081,9 @@ function kal358MigrationFileName(): string | undefined {
 }
 
 async function deployedDatabase(): Promise<PGlite> {
-  const database = new PGlite();
-  databases.push(database);
+  const database = preparedDatabase ?? new PGlite();
+  if (!preparedDatabase) databases.push(database);
+  preparedDatabase = undefined;
   await database.exec(baselineSql);
   await database.exec(`
     insert into public.organizations(id, created_by)

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -91,8 +91,19 @@ const LEGACY_WALK_NOTE_OLD = "53535353-5353-4353-8353-535353535353";
 const LEGACY_WALK_NOTE_NEW = "54545454-5454-4454-8454-545454545454";
 
 const databases: PGlite[] = [];
+let preparedDatabase: PGlite | undefined;
+
+// WASM startup is fixture work: cold readiness exceeded the assertion deadline.
+// Keep migration/security SQL in each test, and retain a fresh database per case.
+beforeEach(async () => {
+  preparedDatabase = new PGlite();
+  databases.push(preparedDatabase);
+  await preparedDatabase.waitReady;
+}, 30_000);
+
 
 afterEach(async () => {
+  preparedDatabase = undefined;
   await Promise.all(databases.splice(0).map((database) => database.close()));
 });
 
@@ -1595,8 +1606,9 @@ describe("KAL-187 canonical walkthrough authorization", () => {
 });
 
 async function createDatabase() {
-  const database = new PGlite();
-  databases.push(database);
+  const database = preparedDatabase ?? new PGlite();
+  if (!preparedDatabase) databases.push(database);
+  preparedDatabase = undefined;
   await database.exec(baselineSql);
   await database.exec(authorizationBaselineSql);
   await database.exec(`

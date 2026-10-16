@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -98,10 +98,21 @@ const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTH
 const SURVIVOR_OWNED_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/survivor-owned.pdf`;
 
 const databases: PGlite[] = [];
+let preparedDatabase: PGlite | undefined;
+
+// WASM startup is fixture work: cold readiness exceeded the assertion deadline.
+// Keep migration/security SQL in each test, and retain a fresh database per case.
+beforeEach(async () => {
+  preparedDatabase = new PGlite();
+  databases.push(preparedDatabase);
+  await preparedDatabase.waitReady;
+}, 30_000);
+
 
 vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
+  preparedDatabase = undefined;
   await Promise.all(databases.splice(0).map((database) => database.close()));
 });
 
@@ -1519,8 +1530,9 @@ describe("KAL-362 Supabase Auth account deletion cascade", () => {
 });
 
 async function createDatabase() {
-  const database = new PGlite();
-  databases.push(database);
+  const database = preparedDatabase ?? new PGlite();
+  if (!preparedDatabase) databases.push(database);
+  preparedDatabase = undefined;
   await database.exec(BASELINE_SQL);
   await database.exec(seedSql());
   await installKal187PendingScaffoldGuards(database);
