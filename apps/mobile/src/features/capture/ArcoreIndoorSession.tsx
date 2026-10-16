@@ -3,8 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AppState, BackHandler, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
 import { IndoorTrackingEngine, type IndoorPagePoint, type IndoorTrackingEvent, type IndoorTrackingSnapshot } from "@walkthrough/shared";
-import { getOptionalArcorePoseView, type ArcorePoseHandle } from "../../../modules/walkthu-arcore-pose";
-import { ArcoreCameraHandoff, type ArcoreNativeHandoff } from "./arcore-camera-handoff";
+import { getOptionalArcorePoseView, getOptionalArcoreNativeHandoff, type ArcorePoseHandle } from "../../../modules/walkthu-arcore-pose";
+import { ArcoreCameraHandoff, type ArcoreNativeHandoff, type ArcoreHandoffState } from "./arcore-camera-handoff";
 import { ArcorePoseConsumer, type ArcoreConsumerResult } from "./arcore-pose-consumer";
 
 export type ArcorePlanHost = Readonly<{
@@ -18,6 +18,8 @@ export type ArcoreIndoorSessionProps = {
   /** Must be a real native broker; current plain ARCore start(string) cannot implement this. */
   createNativeHandoff?: (view: ArcorePoseHandle) => ArcoreNativeHandoff | null;
   allowConditionalSdkPlane?: boolean;
+  /** External viewer owns its real PDF, fixes, engine and location UI; this panel shows source readiness only. */
+  locationAuthority?: "local-plan" | "external-viewer";
   plan?: ArcorePlanHost;
   onEvent?: (event: IndoorTrackingEvent, diagnostic: ArcoreConsumerResult | null) => void;
   onClose(): void;
@@ -32,13 +34,15 @@ function validPlan(p: ArcorePlanHost | undefined): p is ArcorePlanHost {
 /** Optional source consumer, not mounted by CaptureScreen until native release proof is implemented.
  * A real plan host supplies page identity/geometry and explicit taps. No equipment-node fallback exists.
  */
-export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowConditionalSdkPlane = false, plan, onEvent, onClose }: ArcoreIndoorSessionProps) {
+export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowConditionalSdkPlane = false, locationAuthority = "local-plan", plan, onEvent, onClose }: ArcoreIndoorSessionProps) {
   const [NativeView, setNativeView] = useState<ReturnType<typeof getOptionalArcorePoseView>>(null);
   const [handle, setHandle] = useState<ArcorePoseHandle | null>(null);
   const [reason, setReason] = useState("not-started");
   const [busy, setBusy] = useState(false);
   const [consented, setConsented] = useState(false);
-  const [snapshot, setSnapshot] = useState<IndoorTrackingSnapshot | null>(null);
+  const [renderedSnapshot, setRenderedSnapshot] = useState<{ owner: object; snapshot: IndoorTrackingSnapshot } | null>(null);
+  const [signal, setSignal] = useState<{ owner: object; state: "conditional" | "unknown" | "failed" } | null>(null);
+  const [handoffState, setHandoffState] = useState<{ owner: ArcoreCameraHandoff; state: ArcoreHandoffState } | null>(null);
   const latest = useRef({ ownerScope, plan, onEvent });
   latest.current = { ownerScope, plan, onEvent };
   const lifecycle = useRef(0);
@@ -49,16 +53,30 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
     const origin = performance.now();
     return { epoch, now: () => Math.max(0, performance.now()-origin),
       consumer: new ArcorePoseConsumer(epoch, allowConditionalSdkPlane),
-      engine: new IndoorTrackingEngine(epoch, { allowConditionalProviders: allowConditionalSdkPlane, allowReceiptTimedProviderPoses: allowConditionalSdkPlane }),
+      engine: locationAuthority === "external-viewer" ? null : new IndoorTrackingEngine(epoch, { allowConditionalProviders: allowConditionalSdkPlane, allowReceiptTimedProviderPoses: allowConditionalSdkPlane }),
       sequence: 0, retiredSessions: new Set<string>() };
-  }, [ownerScope, allowConditionalSdkPlane]);
+  }, [ownerScope, allowConditionalSdkPlane, locationAuthority]);
+  const snapshot = renderedSnapshot?.owner === resources ? renderedSnapshot.snapshot : null;
+  const signalState = signal?.owner === resources ? signal.state : "unknown";
   const currentResources = useRef(resources);
   currentResources.current = resources;
-  const broker = useMemo(() => handle && createNativeHandoff ? createNativeHandoff(handle) : null, [handle, createNativeHandoff]);
-  const coordinator = useMemo(() => new ArcoreCameraHandoff(ownerScope, broker), [ownerScope, broker]);
+  const broker = useMemo<ArcoreNativeHandoff | null>(() => {
+    if (!handle) return null;
+    try { return (createNativeHandoff ?? getOptionalArcoreNativeHandoff)(handle); }
+    catch { return null; }
+  }, [handle, createNativeHandoff]);
+  const coordinator = useMemo(() => {
+    const owned: ArcoreCameraHandoff = new ArcoreCameraHandoff(ownerScope, broker, state => setHandoffState({ owner: owned, state }));
+    return owned;
+  }, [ownerScope, broker]);
+  const cameraState = handoffState?.owner === coordinator ? handoffState.state : coordinator.snapshot();
   const emit = useCallback((event: IndoorTrackingEvent, diagnostic: ArcoreConsumerResult | null = null) => {
-    resources.engine.accept(event);
-    setSnapshot(resources.engine.snapshot(resources.now()));
+    if (currentResources.current !== resources) return;
+    if (resources.engine) {
+      resources.engine.accept(event);
+      setRenderedSnapshot({ owner: resources, snapshot: resources.engine.snapshot(resources.now()) });
+    }
+    if (diagnostic) setSignal({ owner: resources, state: diagnostic.state });
     latest.current.onEvent?.(event, diagnostic);
   }, [resources]);
   const retire = useCallback((why: string) => {
@@ -89,12 +107,12 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
     return () => { subscription.remove(); back.remove(); };
   }, [retire, onClose]);
   useEffect(() => {
-    if (!validPlan(plan)) return;
+    if (locationAuthority === "external-viewer" || !validPlan(plan)) return;
     const now = resources.now();
     emit({ eventId: `${resources.epoch}:plan:${++resources.sequence}`, receivedSessionMs: now,
       clock: { id: "arcore-ui-receipt", epoch: resources.epoch, value: null, unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
       kind: "plan-asset-current", documentId: plan.documentId, assetId: plan.assetId });
-  }, [plan?.documentId, plan?.assetId, resources, emit]);
+  }, [plan?.documentId, plan?.assetId, locationAuthority, resources, emit]);
   const attach = useCallback((view: ArcorePoseHandle | null) => { setHandle(view); }, []);
   async function start() {
     if (busy || !handle || !consented || !active.current || !broker) return;
@@ -117,7 +135,7 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
   }
   async function fix() {
     const captured = plan, ticket = lifecycle.current;
-    if (!validPlan(captured)) return;
+    if (locationAuthority === "external-viewer" || !validPlan(captured)) return;
     let point: IndoorPagePoint | null;
     try { point = await captured.pickCurrentLocation(); }
     catch { if (ticket === lifecycle.current) setReason("current-location-pick-failed"); return; }
@@ -155,7 +173,11 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
     }
   }
   const close = () => { retire("closed"); onClose(); };
+  const external = locationAuthority === "external-viewer";
   const statusCopy = !NativeView ? "Camera unavailable in this build." : !broker ? "Camera unavailable." : busy ? "Starting camera…" :
+    cameraState.phase === "closing" ? "Closing camera…" :
+    cameraState.phase === "unknown" && cameraState.reason === "native-close-closing" ? "Waiting for camera release." :
+    external && coordinator.snapshot().phase === "active" ? signalState === "conditional" ? "Conditional camera signal active." : "Looking for a camera signal." :
     snapshot?.pageEstimate ? "Following your location on this plan." : snapshot?.reason === "physical-floor-reconfirmation-needed" ? "Confirm your current floor and location." :
     snapshot?.availableProviderIds.length ? "Mark your current location." : coordinator.snapshot().phase === "active" ? "Looking for tracking." :
     reason === "user-stopped" || reason === "app-inactive" ? "Stopped. Start again when ready." : reason === "camera-permission-denied" ? "Camera permission is required." :
@@ -165,17 +187,17 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
     {NativeView ? <NativeView ref={attach} enabled planeUpEvidenceEnabled={allowConditionalSdkPlane} style={styles.preview}
       onPose={event => pose(event.nativeEvent)} onPoseStatus={event => status(event.nativeEvent)} /> : null}
     <View style={styles.panel}>
-      <Text style={styles.title}>Indoor tracking{snapshot?.pageEstimate ? " · conditional" : " · position unavailable"}</Text>
+      <Text style={styles.title}>{external ? `Camera source${signalState === "conditional" ? " · conditional" : ""}` : `Indoor tracking${snapshot?.pageEstimate ? " · conditional" : " · position unavailable"}`}</Text>
       <Text style={styles.detail}>{statusCopy}</Text>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} onPress={() => setConsented(v => !v)}><Text style={styles.detail}>{consented ? "☑" : "☐"} Optional Google ARCore service; terms and privacy apply.</Text></Pressable>
       <Pressable onPress={() => { void Linking.openURL("https://developers.google.com/ar/develop/terms"); }}><Text style={styles.link}>ARCore terms</Text></Pressable>
       <View style={styles.controls}>
         <Pressable accessibilityRole="button" disabled={!NativeView || !broker || !consented || busy || coordinator.snapshot().phase === "active"} onPress={() => { void start(); }}><Text style={styles.link}>{busy ? "Starting…" : "Start camera"}</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={() => retire("user-stopped")}><Text style={styles.link}>Stop</Text></Pressable>
-        {validPlan(plan) ? <Pressable accessibilityRole="button" onPress={() => { void fix(); }}><Text style={styles.link}>I am here</Text></Pressable> : null}
+        {!external && validPlan(plan) ? <Pressable accessibilityRole="button" onPress={() => { void fix(); }}><Text style={styles.link}>I am here</Text></Pressable> : null}
         <Pressable accessibilityRole="button" onPress={close}><Text style={styles.link}>Close</Text></Pressable>
       </View>
-      {validPlan(plan) ? <Text style={styles.detail}>{snapshot?.registrationProgress === "needs-separated-fix" ? "Mark a second location after moving." : snapshot?.registrationProgress === "registered" ? "Location linked on this plan." : "Mark your current location on the plan."}</Text> : null}
+      {!external && validPlan(plan) ? <Text style={styles.detail}>{snapshot?.registrationProgress === "needs-separated-fix" ? "Mark a second location after moving." : snapshot?.registrationProgress === "registered" ? "Location linked on this plan." : "Mark your current location on the plan."}</Text> : null}
     </View>
   </View>;
 }

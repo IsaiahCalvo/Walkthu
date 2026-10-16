@@ -3,7 +3,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const host=vi.hoisted(()=>({
-  available:true,clockMethod:true,listeners:new Set<(v:string)=>void>(),
+  available:true,clockMethod:true,order:[] as string[],prepareHandoff:vi.fn(),listeners:new Set<(v:string)=>void>(),
   nativeProps:null as null|{onAuxiliary(e:{nativeEvent:Record<string,unknown>}):void;onCaptureStatus(e:{nativeEvent:Record<string,unknown>}):void},
   requestPermission:vi.fn(async()=>({granted:true})),read:vi.fn(),auxiliaryAck:vi.fn(async()=>true),imuAck:vi.fn(async()=>true),frameAck:vi.fn(async()=>true),
 }));
@@ -21,10 +21,10 @@ vi.mock("../../../modules/walkthu-indoor-capture",async()=>{
     R.useImperativeHandle(ref,()=>({acknowledgeFrame:host.frameAck,acknowledgeImu:host.imuAck,acknowledgeAuxiliary:host.auxiliaryAck,
       ...(host.clockMethod?{readElapsedRealtimeClock:host.read}:{})}),[]);
     R.useLayoutEffect(()=>{host.nativeProps=props;},[props]);
-    R.useEffect(()=>{props.onCaptureStatus({nativeEvent:{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:"authored-native"}});},[]);
+    R.useEffect(()=>{host.order.push("native-mounted");props.onCaptureStatus({nativeEvent:{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:"authored-native"}});},[]);
     return R.createElement("div",{"data-testid":"actual-indoor-native-host"});
   });
-  return {getIndoorCaptureView:()=>host.available?NativeView:null};
+  return {getIndoorCaptureView:()=>host.available?NativeView:null,prepareIndoorCaptureHandoff:host.prepareHandoff};
 });
 import {IndoorCaptureSession} from "./IndoorCaptureSession";
 import type {NativeAuxiliaryBatch} from "./indoor-capture-controller";
@@ -34,7 +34,7 @@ function auxiliary(){return{protocol:"walkthu-android-capture-v1",kind:"auxiliar
   samples:[{kind:"pressure",typeRaw:6,registrationId:"authored-native:registered-pressure",registrationEpoch:"authored-native:sensor-registrations",observationOrdinal:1,
     timestampNs:"9007199254740993",receiptElapsedRealtimeNs:"9007199254740994",values:[1013.25],unit:"hPa",accuracyRaw:3,coordinateFrame:"scalar-pressure",requestedPeriodUs:100000,observedCadence:null,axisTransform:null}]};}
 async function open(){fireEvent.click(await screen.findByRole("button",{name:"Start sources"}));await screen.findByTestId("actual-indoor-native-host");await waitFor(()=>expect(host.nativeProps).not.toBeNull());}
-beforeEach(()=>{cleanup();vi.clearAllMocks();host.available=true;host.clockMethod=true;host.nativeProps=null;host.listeners.clear();host.requestPermission.mockReset().mockResolvedValue({granted:true});
+beforeEach(()=>{cleanup();vi.clearAllMocks();host.available=true;host.clockMethod=true;host.nativeProps=null;host.listeners.clear();host.order=[];host.prepareHandoff.mockReset().mockImplementation(()=>{host.order.push("history-admitted");return"native-participant";});host.requestPermission.mockReset().mockResolvedValue({granted:true});
   host.read.mockReset().mockResolvedValue({status:"available",reason:"native-read",sessionEpoch:"authored-native",clockId:"android-elapsed-realtime",valueNs:"9007199254740993",unit:"ns",semantics:"native-read"});});
 afterEach(cleanup);
 describe("actual IndoorCaptureSession native metadata ports with authored hosts",()=>{
@@ -52,6 +52,12 @@ describe("actual IndoorCaptureSession native metadata ports with authored hosts"
   });
   it("older native binaries without the optional clock getter remain usable with an unknown clock",async()=>{
     host.clockMethod=false;render(React.createElement(IndoorCaptureSession,{onClose:vi.fn()}));await open();expect(host.read).not.toHaveBeenCalled();expect(screen.getByText(/clock unknown/)).toBeTruthy();
+  });
+  it("admits native participant/history before the actual native view mounts and refuses a failed gate",async()=>{
+    const first=render(React.createElement(IndoorCaptureSession,{onClose:vi.fn()}));await open();expect(host.order).toEqual(["history-admitted","native-mounted"]);expect(host.prepareHandoff).toHaveBeenCalledOnce();
+    first.unmount();host.nativeProps=null;host.order=[];host.prepareHandoff.mockImplementation(()=>{throw new Error("authored native registration failure");});
+    render(React.createElement(IndoorCaptureSession,{onClose:vi.fn()}));fireEvent.click(await screen.findByRole("button",{name:"Start sources"}));
+    await screen.findByText(/failed · 0 features/);expect(screen.queryByTestId("actual-indoor-native-host")).toBeNull();expect(host.order).toEqual([]);
   });
   it("background retirement ignores late native clock/auxiliary callbacks and never restarts on foreground",async()=>{
     const wait=deferred<unknown>();host.read.mockReturnValueOnce(wait.promise);render(React.createElement(IndoorCaptureSession,{onClose:vi.fn()}));await open();await waitFor(()=>expect(host.read).toHaveBeenCalledOnce());

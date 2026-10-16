@@ -1,21 +1,10 @@
 // SPDX-License-Identifier: MIT
+import type { NativeArcoreReservation, NativeCameraProof } from "../../../modules/walkthu-camera-handoff";
 /** Application scope is software ownership. Only the native broker may prove hardware release. */
-export type ArcoreNativeProof = Readonly<{
-  kind: "camerax-camera-state-closed" | "arcore-session-close";
-  sourceSessionEpoch: string; cameraBindingEpoch: string; cameraId: string; receiptElapsedRealtimeNs: string;
-}> | Readonly<{
-  kind: "fresh-broker-process-no-registered-camera-history";
-  brokerProcessEpoch: string; receiptElapsedRealtimeNs: string; physicalCameraAbsence: null;
-}>;
-export type ArcoreReservation = Readonly<{
-  reservationId: string;
-  ownerScope: string;
-  requestId: string;
-  selectedCameraId: string;
-  nativeProof: ArcoreNativeProof;
-}>;
+export type ArcoreNativeProof = NativeCameraProof;
+export type ArcoreReservation = NativeArcoreReservation;
 
-/** No implementation is supplied until BOTH native producers enforce this protocol.
+/** The optional native factory implements this port; absence never falls back to caller tokens.
  * A plain ARCore start(string), view unmount, unbind(), or caller assertion cannot implement it.
  */
 export interface ArcoreNativeHandoff {

@@ -153,6 +153,8 @@ export type IndoorCaptureSnapshot = Readonly<{
   transportAcks: number; transportAckFailures: number;
   featureState: FrameProcessing["state"]; featureCount: number; nativeDiagnostics: NativeCaptureDiagnostics;
   nativeClockRead: NativeClockReadDiagnostic | null; frameMetadata: AndroidCaptureQualification | null;
+  /** Implementation/history report only. Neither value is an actual native CLOSED acknowledgement. */
+  cameraHandoffHistory: NativeDiagnostic<"native-participant" | "unbrokered-history-recorded">;
   backendConsumedWatermark: null; cameraCalibration: null; cameraImuExtrinsics: null;
   metricPose: null; walkingHeadingRad: null;
 }>;
@@ -267,9 +269,12 @@ export class IndoorCaptureController {
     framesReceived: 0, framesProcessed: 0, framesSkipped: 0, imuBatchesReceived: 0, imuSamplesReceived: 0, imuBatchesProcessed: 0,
     transportAcks: 0, transportAckFailures: 0, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(),
     auxiliaryBatchesReceived: 0, auxiliarySamplesReceived: 0, auxiliaryBatchesProcessed: 0, nativeClockRead: null, frameMetadata: null,
+    cameraHandoffHistory: Object.freeze({ state: "unknown", value: null, reason: "camera-not-started" }),
     backendConsumedWatermark: null, cameraCalibration: null, cameraImuExtrinsics: null, metricPose: null, walkingHeadingRad: null };
   constructor(private readonly options: { available: boolean | (() => boolean); requestPermission(): Promise<{ granted: boolean }>; processor?: IndoorCaptureProcessor;
-    onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number }) {
+    onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number;
+    /** Synchronous native history/capability admission immediately before mounting the view. */
+    beforeNativeCameraMount?(): "native-participant" | "unbrokered-history-recorded" | "unavailable" }) {
     if (nextHostClockEpoch === Number.MAX_SAFE_INTEGER) throw new RangeError("Host clock epoch exhausted");
     this.hostClockEpoch = `capture-controller-host:${++nextHostClockEpoch}`;
   }
@@ -361,9 +366,21 @@ export class IndoorCaptureController {
     const attempt = Promise.resolve(request).then(permission => {
       if (!this.mounted || !this.appActive || this.pendingStart?.generation !== ticket || this.state.generation !== ticket) return false;
       if (permission?.granted !== true) { this.update({ phase: "denied", reason: "camera-permission-not-granted" }); return false; }
+      let history: "native-participant" | "unbrokered-history-recorded" | "unavailable";
+      try {
+        history = this.options.beforeNativeCameraMount?.() ?? "unavailable";
+        if (!["native-participant", "unbrokered-history-recorded", "unavailable"].includes(history)) throw new Error("invalid-handoff-history-response");
+      } catch {
+        if (this.pendingStart?.generation === ticket && this.state.generation === ticket) this.update({ phase: "failed", reason: "camera-history-registration-failed",
+          cameraHandoffHistory: Object.freeze({ state: "failed", value: null, reason: "native-history-registration-failed" }) });
+        return false;
+      }
+      if (!this.mounted || !this.appActive || this.pendingStart?.generation !== ticket || this.state.generation !== ticket) return false;
       this.nativeEpoch = null; this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
       this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
-      this.update({ phase: "starting", reason: "native-session-pending", active: true, pixelsEnabled: this.options.processor !== undefined });
+      this.update({ phase: "starting", reason: "native-session-pending", active: true, pixelsEnabled: this.options.processor !== undefined,
+        cameraHandoffHistory: history === "unavailable" ? Object.freeze({ state: "unknown", value: null, reason: "native-handoff-capability-unavailable" }) :
+          Object.freeze({ state: "reported", value: history, reason: history === "native-participant" ? "native-participant-implementation-not-release-proof" : "native-history-tightened-not-release-proof" }) });
       return true;
     }, () => {
       if (this.pendingStart?.generation === ticket && this.mounted) this.update({ phase: "failed", reason: "camera-permission-unavailable" });
@@ -378,6 +395,7 @@ export class IndoorCaptureController {
     // In-flight local JS work cannot be preempted. Its eventual completion cannot touch a later owner.
     try { this.options.processor?.reset(); } catch { reason = "processor-reset-failed"; }
     this.update({ active: false, pixelsEnabled: false, phase: "idle", reason, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(), nativeClockRead: null, frameMetadata: null,
+      cameraHandoffHistory: Object.freeze({ state: "unknown", value: null, reason: "capture-retired-release-unproven" }),
       generation: this.state.generation < Number.MAX_SAFE_INTEGER ? this.state.generation + 1 : Number.MAX_SAFE_INTEGER });
   }
   status(ticket: number, value: unknown) {

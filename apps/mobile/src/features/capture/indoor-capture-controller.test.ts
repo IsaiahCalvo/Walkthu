@@ -405,3 +405,27 @@ describe("actual native getter, auxiliary and checked metadata ingress",()=>{
     expect(c.snapshot().frameMetadata?.status).toBe("unknown");expect(c.snapshot().frameMetadata?.estimatorAdmission).toBe(false);
   });
 });
+
+describe("camera mount history admission",()=>{
+  it("records declared participant/unbrokered history synchronously before making the native view active",async()=>{
+    for(const history of ["native-participant","unbrokered-history-recorded"] as const){
+      const order:string[]=[];const c=new IndoorCaptureController({available:true,requestPermission:async()=>({granted:true}),
+        beforeNativeCameraMount:()=>{order.push("native-history");return history;},onChange:s=>{if(s.active)order.push("view-active");}});
+      c.setMounted(true);expect(await c.start()).toBe(true);expect(order).toEqual(["native-history","view-active"]);
+      expect(c.snapshot().cameraHandoffHistory).toMatchObject({state:"reported",value:history});
+      expect(c.snapshot().cameraHandoffHistory.reason).toContain("not-release-proof");
+      c.stop();expect(c.snapshot().cameraHandoffHistory).toMatchObject({state:"unknown",value:null,reason:"capture-retired-release-unproven"});
+    }
+  });
+  it("refuses native mounting when actual history registration fails and never reports closure",async()=>{
+    const c=new IndoorCaptureController({available:true,requestPermission:async()=>({granted:true}),beforeNativeCameraMount:()=>{throw new Error("authored broker failure");}});
+    c.setMounted(true);expect(await c.start()).toBe(false);expect(c.snapshot()).toMatchObject({active:false,phase:"failed",reason:"camera-history-registration-failed",cameraHandoffHistory:{state:"failed",value:null}});
+  });
+  it("cannot register a canceled permission owner or resurrect a synchronously retired mount",async()=>{
+    const wait=deferred<{granted:boolean}>(),gate=vi.fn(()=>"native-participant" as const);
+    const c=new IndoorCaptureController({available:true,requestPermission:()=>wait.promise,beforeNativeCameraMount:gate});c.setMounted(true);const pending=c.start();c.stop();wait.resolve({granted:true});
+    expect(await pending).toBe(false);await microtasks();expect(gate).not.toHaveBeenCalled();
+    const reentrant:IndoorCaptureController=new IndoorCaptureController({available:true,requestPermission:async()=>({granted:true}),beforeNativeCameraMount:()=>{reentrant.stop();return"native-participant";}});
+    reentrant.setMounted(true);expect(await reentrant.start()).toBe(false);expect(reentrant.snapshot().active).toBe(false);
+  });
+});

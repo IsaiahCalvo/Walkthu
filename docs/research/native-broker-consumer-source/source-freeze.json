@@ -1,0 +1,78 @@
+{
+  "schema": "walkthu-native-broker-consumer-integration-v1",
+  "baseCommit": "2081980e44e77d8bc300c6b355b887ce8ab3994b",
+  "status": "SOURCE ONLY; changed tests/types unrun during other CPU lease",
+  "requiredPendingDependency": {
+    "module": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+    "export": "prepareIndoorCaptureHandoff",
+    "result": [
+      "native-participant",
+      "unbrokered-history-recorded",
+      "unavailable"
+    ],
+    "owner": "activity_replay_review",
+    "currentBaseHasExport": false
+  },
+  "declaredSuiteCounts": {
+    "captureController": 43,
+    "captureMetadataComponent": 5,
+    "arcoreComponent": 9,
+    "unchangedArcoreNormalizer": 15,
+    "unchangedArcoreHandoff": 8,
+    "unchangedCaptureScreenComposition": 12
+  },
+  "owned": [
+    {
+      "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
+      "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1",
+      "bytes": 15015
+    },
+    {
+      "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts",
+      "sha256": "ccc9b81a3b1a70400f2bf1cf1874cd9c8c719f31178782981e423f6568d0c272",
+      "bytes": 13785
+    },
+    {
+      "path": "apps/mobile/src/features/capture/arcore-camera-handoff.ts",
+      "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088",
+      "bytes": 8584
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011",
+      "bytes": 52179
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "sha256": "c3ae2586c7bc60888ab0e9fdbfba6ca5d3dd8b7d2d2aed270ad5cc371ccbf184",
+      "bytes": 45008
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "sha256": "418a06e9112cd0ce273eaed07b664c3798935bbc42baf820e395b19da127672b",
+      "bytes": 6006
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+      "sha256": "ab80aeedfeb60612b1b6b0da961b94add3093b0dbba7c87bb0c66b3bc9845ac5",
+      "bytes": 7694
+    }
+  ],
+  "readOnlyDependenciesAtPreparation": [
+    {
+      "path": "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+      "sha256": "c7431b0ee2ba6aa1f3d15722db2257335d7a2c91a04059f27de66763939ab6e0",
+      "bytes": 3619
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-camera-handoff/index.ts",
+      "sha256": "69be31fbba050d603e6a3cae22e8ba58e6ea779c6d90eb21e336e3982d1f0f12",
+      "bytes": 1541
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "sha256": "8577c30ff391cece299ba50167800d15cc06023debccf2f31ed00d8efec3eade",
+      "bytes": 1910
+    }
+  ]
+}

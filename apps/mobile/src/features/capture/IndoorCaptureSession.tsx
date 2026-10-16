@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
 import { getIndoorCaptureView, type IndoorCaptureViewHandle } from "../../../modules/walkthu-indoor-capture";
+import * as NativeCaptureSource from "../../../modules/walkthu-indoor-capture";
 import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot, type NativeDiagnostic } from "./indoor-capture-controller";
 
 function diagnosticText(value: NativeDiagnostic<string | number> | undefined): string {
@@ -19,6 +20,7 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
   const controller = useMemo(() => {
     const next: IndoorCaptureController = new IndoorCaptureController({ available: () => available.current,
       requestPermission: () => Camera.requestCameraPermissionsAsync(), processor,
+      beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
       onChange: snapshot => setRendered({ owner: next, snapshot }) });
     return next;
   }, [processor]);
