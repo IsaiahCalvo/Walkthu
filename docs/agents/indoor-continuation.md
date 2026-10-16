@@ -13,7 +13,67 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 15:04 UTC
+## Current execution checkpoint — 2026-10-16 15:29 UTC
+
+The Goal remains active. Actual viewer linking and the live native/OSS source path
+are implemented; APK delivery and sustained causal qualification remain underway.
+Do not stop at this checkpoint or ask for another phone walk.
+
+- A confirmed startup gap in the conditional Basalt leaf is corrected: the
+  original30current/30persistent/.05coverage gates apply even before the reactor's
+  everSupported latch. Fifty controls/shared/public ES2017 types pass48.818s/120.
+  The8mature-landmark/3consecutive graph-lineage gate and physical unknowns remain.
+- The fixed leaf is actually bundled: seven offline files5,094,358 bytes,
+  manifest985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e,
+  workerSHA04f88d3a301e1e31f0fc590eceed7f980ba4d593af1f623deabb1fc7aba757e6.
+  Materialization passes6.393s/60; new-byte verification rejects the old97d43d
+  bundle. Native Gradle explicitly pins the manifest, so it is a native fingerprint
+  input and stale external assets fail configuration. No APK/device pass yet.
+- Older full Node24 run is preserved as FAILED/superseded after1178.920s, exit130:
+  lint and523shared tests passed; multiple web tests failed, then graceful stop to
+  integrate the confirmed fix/match CI runtime. Source trees unchanged/cleanup0;
+  no full web/mobile/types/build pass follows. CI declares Node22. Official
+  Node22.23.3 archive31,001,304 bytes is publisher-checksummed;37unchanged annotation/
+  native-viewer cases pass21.93s, without timeout or test-source edits. This does
+  not isolate runtime versus load as the sole cause of earlier failures.
+- Final npm run verify:lint is NOW RUNNING on878023ae04b912e1734846167b969198b0d95074,
+  Node22.23.3/two test workers, frozen apps/packages/imported runtime. Actual source
+  and node hash live in native-integrated-gate-v2.json; no newer full pass claimed.
+- First APK assembly failed358.246s because a library defaulted to absent Build
+  Tools35 despite the root ext36. The early Android DSL now explicitly selects
+  verified installed36 for every application/library. Current isolated corrected-
+  source app-only arm64 assembly is running with exact985 assets, Node22 and one
+  CPU. All projects configured and real CMake/native dependency tasks started.
+  Supervisor priority was lowered separately to reduce sampling competition;
+  no device performance or isolated timing claim. Earlier failures remain.
+- New public observed replay actually runs the strict leaf/9224 module, but WHOLE
+  FAILED83.273s/180:3actual emissions/2completed ACKs of184planned transactions,
+  ordinal2hits original1001ms outer transport timeout; graph0/candidate0. Prefix
+  and negative cases were not executed. Same-realm frame2 frontend188.4ms,
+  Worker208.0ms/RPC234.7ms; UI max222.8ms. A research diagnostic drain is inside
+  the completion path (frame1 tail436.6ms); exact frame2 tail remains unknown.
+  A changed bounded one-row telemetry handoff is being implemented, preserving
+  durable drain before producer ACK/next input and all original runtime gates.
+- Magnetic source review corrected an overly strict exact-row join requirement:
+  official NCLT code uses nearest reference timestamps. Exact0joins remains a
+  sampling-grid result, not a detected epoch/parser error. All835469GT/1297cov
+  times parse as exact integral microseconds;1296nearest offsets1–6013us. New
+  independent-of-magnetic-feature full-window reference adapter25controls pass.
+  Actual frozen-heldout run now finishes44.256s/300 with all16orchestration
+  controls:1374queries/171training retained,1127nominal negatives,37false
+  candidates +1090abstentions (3.28305% conditional reference-label rate),22unknown
+  and225not established negative. Not population/mobile/absolute-error FPR;
+  remaining3candidates are not certified true revisits. Raw data stays external.
+
+Next: finish/persist actual reference proof; finish the current Node22 full gate
+and corrected free APK; after its terminal execute the changed public telemetry
+path and diagnose real failures. The estimator remains conditional/unmeasured,
+not qualified walking heading, physical accuracy, floor identity or wall logic.
+No new owner walk, paid service/build/AI, production merge, raw/customer upload,
+or change to the stable Go lab/QR/inbox. Other useful optional signals remain
+candidates. Latest Linear constraints were rechecked; no newer owner decisions.
+
+## Earlier execution checkpoint — 2026-10-16 15:04 UTC
 
 The Goal remains active. Actual-viewer page linking is implemented; the native
 capture-to-estimator-to-viewer path is now wired, rather than a separate demo.
