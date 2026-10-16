@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-observed-command-v1",
+  "source_commit": "4c4208fc54622bbf75d60d69db2664b7ee9b10af",
+  "command": "PATH=/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin:$PATH taskset -c 1 npm run test:shared",
+  "observed_exit_code": 0,
+  "vitest_duration_s": 19.89,
+  "test_files_passed": 29,
+  "tests_passed": 624,
+  "log_sha256": "bdf40b7c7b74b9b4f9d99d29995aa4b9978c591b3d3813d91601f0217c5ed73c",
+  "whole_supervised_duration_s": null,
+  "source_unchanged_instrumentation": null,
+  "owned_cleanup_instrumentation": null,
+  "limits": [
+    "Direct command observed exit0; no owned-process subreaper or source pre/post instrumentation for this run.",
+    "Tests precede newer OriginalFlow mobile mounting. No physical-device evidence or full verify:lint pass."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "unused-npm-download-cache-retirement-v1",
+  "utc": "2026-10-16T19:49:44Z",
+  "path": "/workspace/.npm/_cacache",
+  "scope": "Regenerable package-download cache only; installed node_modules/toolchains, lockfiles, credentials, npm logs, source and all replay/recording/build evidence untouched.",
+  "active_npm_installer_pids": [],
+  "free_before": 186073088,
+  "free_after": 790265856,
+  "elapsed_s": 2.4878403499897104
+}
