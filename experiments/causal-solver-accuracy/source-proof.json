@@ -1,0 +1,229 @@
+{
+  "schema": "walkthu-causal-solver-source-proof/v1",
+  "status": "source-only-no-real-pose-or-GT-row-parse",
+  "upstreamCommit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "primarySources": [
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/receipt.json",
+      "bytes": 1697253,
+      "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "bytes": 22041,
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/generic_context.h",
+      "bytes": 2994,
+      "sha256": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "bytes": 66770,
+      "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+      "bytes": 233474,
+      "sha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/runtime-plan.json",
+      "bytes": 6018,
+      "sha256": "d053ae74c80770bf4a99624c492a218a84cd7835539e94045f3da8b6cfedefce"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/producer.py",
+      "bytes": 3355,
+      "sha256": "ea890b9ef58c3ec88d557bca6cb8421e9a404752d3e1a5f7c3a676299aae737d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/profile.mjs",
+      "bytes": 1960,
+      "sha256": "0fcf357eceff41e973770194c597c764781d22cb1554943461a2d89efe04fb1b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/backend.mjs",
+      "bytes": 3316,
+      "sha256": "e37a6447add16778c5b293e0579eb0e5390aa95cc9bea434125096c20cf78ce0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/pipeline.mjs",
+      "bytes": 6941,
+      "sha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/public-first/publication.json",
+      "bytes": 2416,
+      "sha256": "3065fce0b974d3b3699760998c2b658d63cf83ce419585604f8e8a0705821518"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/public-first/external-output-seal.json",
+      "bytes": 6510,
+      "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/receipt.json",
+      "bytes": 879760,
+      "sha256": "1469524a1519e9b0f533d73f805d4562ac6efbc72df1c141983f36f8fab5a8d7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/source-bindings.json",
+      "bytes": 2753,
+      "sha256": "dee1e060af36168a0fac6949c15e7b46ddf9e2d0ed2f3bec1eccb461b44ebb34"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/publication.json",
+      "bytes": 1402,
+      "sha256": "0ac8d7d63dd9cebecd45c0f421be1e682810d5b53b25c516ee38c6bcc80962c1"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+      "bytes": 3277652,
+      "sha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1"
+    }
+  ],
+  "compiledSerializerBinding": {
+    "reactor": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "bytes": 22041,
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+    },
+    "beforeAfterReceipt": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/receipt.json",
+      "bytes": 1697253,
+      "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9"
+    },
+    "actualArtifact": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+    },
+    "actualHost": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "realpath": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js"
+    },
+    "scope": "Exact serializer/header pins and supplied actual build receipt; not a new full compiler closure review or execution"
+  },
+  "sourceFindings": [
+    {
+      "file": "sqrt_keypoint_vio.cpp",
+      "lines": [
+        484,
+        486,
+        492,
+        1012,
+        1097,
+        1320,
+        1321,
+        1360,
+        1362,
+        1393,
+        1433
+      ],
+      "finding": "Void optimize, inclusive budget, accepted cost-decrease step vs tolerance convergence, explicit maximum damping, unconditional optimize->marginalize->state enqueue. Published state is not an accuracy certificate."
+    },
+    {
+      "file": "reactor.cpp",
+      "lines": [
+        205,
+        206,
+        217,
+        225,
+        226,
+        227
+      ],
+      "finding": "Actual state target equals pending camera target; metres/world-from-IMU translation and WXYZ quaternion serialized directly."
+    },
+    {
+      "file": "tumvi-primary.html",
+      "lines": [
+        6121,
+        6125,
+        6342,
+        6475
+      ],
+      "finding": "Processed common timestamps, corrected GT already in IMU frame, CC BY 4.0 data."
+    },
+    {
+      "file": "dataset_io_euroc.h",
+      "lines": [
+        286,
+        302,
+        305
+      ],
+      "finding": "Original loader reads integer ns, metres, WXYZ GT pose."
+    }
+  ],
+  "modelTimeOffsetsNs": {
+    "cam_time_offset_ns": 0,
+    "mocap_time_offset_ns": 0,
+    "mocap_to_imu_offset_ns": 0
+  },
+  "GTFileHashOnly": {
+    "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+    "bytes": 1876721,
+    "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+  },
+  "rights": {
+    "data": "CC BY 4.0; Schubert et al., The TUM VI Benchmark for Evaluating Visual-Inertial Odometry, IROS 2018",
+    "authorURL": "https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+    "BasaltSource": "BSD-3-Clause; upstream LICENSE pinned",
+    "newEvaluator": "MIT"
+  },
+  "limits": [
+    "No real pose/GT vectors parsed, no source imports/tests/numerical evaluation yet.",
+    "Four-boundary report is context only; all402 source groups will be classified independently.",
+    "No rank/conditioning/physical accuracy inferred from source publication or accepted LM counts.",
+    "Strict candidate policy and geometry gates remain unchanged."
+  ]
+}
