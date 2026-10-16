@@ -1,0 +1,798 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37825 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=37825 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+Initialized native services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+Initialized jansi services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0 Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -Xmx1536m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -cp /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-daemon-main-9.0.0.jar -javaagent:/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/agents/gradle-instrumentation-agent-9.0.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.0.0
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 3.254 secs.
+The client will now receive all logging from the daemon (pid: 223007). The daemon log file: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0/daemon-223007.out.log
+Daemon will be stopped at the end of the build 
+Using 1 worker leases.
+Received JVM installation metadata from '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1': {JAVA_HOME=/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1, JAVA_VERSION=17.0.20.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.20.1+1, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.20.1+1, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness since the file system is not supported
+File system watching is active
+Caching disabled for Groovy DSL script compilation (cp_init) because:
+  Build cache is disabled
+  Not worth caching.
+Compiling initialization script '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle' using SubsetScriptTransformer.
+Caching disabled for Groovy DSL script compilation (init) because:
+  Build cache is disabled
+  Not worth caching.
+Compiling initialization script '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle' using BuildScriptTransformer.
+Starting Build
+Settings evaluated using settings file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/settings.gradle'.
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native since the file system is not supported
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '0.5.0']
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module since the file system is not supported
+Projects loaded. Root project using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+Included projects: [root project 'WalkthuIndoorCaptureApiCompile', project ':expo-modules-core', project ':walkthu-indoor-capture']
+
+> Configure project :react-native
+Evaluating project ':react-native' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :react-native:react-native-gradle-plugin
+Evaluating project ':react-native:react-native-gradle-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/react-native-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 05a5a509-7e55-4894-a840-ad321cb74d3e is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:settings-plugin
+Evaluating project ':react-native:settings-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared
+Evaluating project ':react-native:shared' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared-testutil
+Evaluating project ':react-native:shared-testutil' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared-testutil/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':react-native' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':react-native:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':react-native:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':react-native:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':react-native:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+
+> Configure project :
+Evaluating root project 'WalkthuIndoorCaptureApiCompile' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+
+> Configure project :expo-module
+Evaluating project ':expo-module' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build e49a12fa-1527-43ea-9c9e-3ceed24dd827 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :
+Resolved plugin [id: 'com.android.library', version: '8.12.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.20', apply: false]
+
+> Task :expo-module:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-module:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module:processResources UP-TO-DATE
+Caching disabled for task ':expo-module:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Starting process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/tmp-jvm13738741695585654692probe Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''
+Received JVM installation metadata from '/usr/lib/jvm/java-21-openjdk-amd64': {JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, JAVA_VERSION=21.0.12.1, JAVA_VENDOR=Debian, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_VENDOR=Debian, OS_ARCH=amd64}
+Resolve mutations for :expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:processResources (Thread[included builds,5,main]) started.
+:expo-module:processResources (Thread[included builds,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+
+> Task :react-native:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:shared:compileKotlin' as it is up-to-date.
+
+> Task :react-native:shared:compileJava NO-SOURCE
+Skipping task ':react-native:shared:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:shared:processResources NO-SOURCE
+Skipping task ':react-native:shared:processResources' as it has no source files and no previous output files.
+
+> Task :react-native:shared:classes UP-TO-DATE
+Skipping task ':react-native:shared:classes' as it has no actions.
+
+> Task :react-native:shared:jar UP-TO-DATE
+Caching disabled for task ':react-native:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:shared:jar' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':react-native:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':react-native:react-native-gradle-plugin:classes' as it has no actions.
+
+> Task :react-native:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-module:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module:compileKotlin' as it is up-to-date.
+
+> Task :expo-module:compileJava NO-SOURCE
+Skipping task ':expo-module:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-module:classes UP-TO-DATE
+Skipping task ':expo-module:classes' as it has no actions.
+
+> Task :expo-module:jar UP-TO-DATE
+Caching disabled for task ':expo-module:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:jar' as it is up-to-date.
+
+> Configure project :expo-modules-core
+Resolve mutations for :react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+work action resolve shared.jar (project :react-native:shared) (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileKotlin (Thread[included builds,5,main]) started.
+:expo-module:compileKotlin (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileJava (Thread[included builds,5,main]) started.
+:expo-module:compileJava (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:classes (Thread[included builds,5,main]) started.
+:expo-module:classes (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:jar (Thread[included builds,5,main]) started.
+:expo-module:jar (Thread[included builds,5,main]) started.
+Using default execution profile
+Build 3985939f-04a7-4225-8055-f0eb34150adf is started
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :walkthu-indoor-capture
+Evaluating project ':walkthu-indoor-capture' using build file '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+All projects evaluated.
+Walkthu API harness :expo-modules-core: buildToolsVersion=36.0.0
+Walkthu API harness :walkthu-indoor-capture: buildToolsVersion=36.0.0
+Task path ':walkthu-indoor-capture:compileDebugKotlin' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugKotlin'
+Task path ':walkthu-indoor-capture:compileDebugJavaWithJavac' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugJavaWithJavac'
+Selected primary task 'compileDebugKotlin' from project :walkthu-indoor-capture
+SDK Manager found the following installed packages: build-tools;36.0.0 platforms;android-36
+SDK initialized in 1322 ms
+WARNING: platform-tools package is not installed.
+I/O exception (org.apache.http.NoHttpResponseException) caught when processing request to {tls}->http://127.0.0.1:37825->https://dl.google.com:443: The target server failed to respond
+Retrying request to {tls}->http://127.0.0.1:37825->https://dl.google.com:443
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.10.2/kotlinx-coroutines-core-1.10.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.10.2/kotlinx-coroutines-core-1.10.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download18374206963253790936bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.10.2/kotlinx-coroutines-bom-1.10.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.10.2/kotlinx-coroutines-bom-1.10.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7612287666848499845bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.10.2/kotlinx-coroutines-core-1.10.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12717238982398592353bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download990558295447040680bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4998041813893056207bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8366336338163448683bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1171377631072363844bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.10.2/kotlinx-coroutines-android-1.10.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.10.2/kotlinx-coroutines-android-1.10.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2619705309379296909bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.10.2/kotlinx-coroutines-android-1.10.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11877805460673562614bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download840214614633044152bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14085223685614533319bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.0/kotlin-stdlib-2.1.0.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.0/kotlin-stdlib-2.1.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12244060588232546921bin
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.0/kotlin-stdlib-2.1.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17954284309505667001bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.17.0/core-1.17.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16867002086946042209bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.17.0/core-1.17.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2246453205832755117bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5735617053169101536bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15055309948490197634bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.0/appcompat-1.7.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17854505482942591709bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.0/appcompat-1.7.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8236334813126202722bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/autofill/autofill/1.1.0/autofill-1.1.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4874652698578448284bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/autofill/autofill/1.1.0/autofill-1.1.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5446276959883136967bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/swiperefreshlayout/swiperefreshlayout/1.1.0/swiperefreshlayout-1.1.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11871652424631709994bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fbjni/fbjni/0.7.0/fbjni-0.7.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fbjni/fbjni/0.7.0/fbjni-0.7.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13235917645113944505bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fbjni/fbjni/0.7.0/fbjni-0.7.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4891836899489980341bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/fresco/3.6.0/fresco-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fresco/3.6.0/fresco-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16219595796345571736bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fresco/3.6.0/fresco-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2103385741536263998bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/imagepipeline-okhttp3/3.6.0/imagepipeline-okhttp3-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-okhttp3/3.6.0/imagepipeline-okhttp3-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14925749410178095447bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-okhttp3/3.6.0/imagepipeline-okhttp3-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4707982600986044673bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/middleware/3.6.0/middleware-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/middleware/3.6.0/middleware-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6687429491077179066bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/middleware/3.6.0/middleware-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download245101746713443598bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/ui-common/3.6.0/ui-common-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-common/3.6.0/ui-common-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4756898915342483207bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-common/3.6.0/ui-common-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2050857387650782518bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/infer/annotation/infer-annotation/0.18.0/infer-annotation-0.18.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/infer/annotation/infer-annotation/0.18.0/infer-annotation-0.18.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14525110858626376994bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/soloader/soloader/0.12.1/soloader-0.12.1.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/soloader/0.12.1/soloader-0.12.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1690331588640762650bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/yoga/proguard-annotations/1.19.0/proguard-annotations-1.19.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/yoga/proguard-annotations/1.19.0/proguard-annotations-1.19.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6276887282496965790bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/yoga/proguard-annotations/1.19.0/proguard-annotations-1.19.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12604492366842800799bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/squareup/okhttp3/okhttp-urlconnection/4.9.2/okhttp-urlconnection-4.9.2.pom]
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-urlconnection/4.9.2/okhttp-urlconnection-4.9.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download763168895868061070bin
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-urlconnection/4.9.2/okhttp-urlconnection-4.9.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6574428887791660232bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/squareup/okhttp3/okhttp/4.9.2/okhttp-4.9.2.pom]
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.9.2/okhttp-4.9.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12501812166529116524bin
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.9.2/okhttp-4.9.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3133489427130116355bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/squareup/okio/okio/2.9.0/okio-2.9.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okio/okio/2.9.0/okio-2.9.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13426229917002518295bin
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okio/okio/2.9.0/okio-2.9.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16374141906554824712bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.0/appcompat-resources-1.7.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2904594988958417488bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.0/appcompat-resources-1.7.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3998712084417462041bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.4.2/collection-1.4.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4573258611310784743bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.4.2/collection-1.4.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4106681632060489582bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4862429565440692674bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7421446114009373025bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.2/lifecycle-common-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4371288097534791293bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.2/lifecycle-common-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10518178896079100200bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.2/lifecycle-runtime-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2651204879476799367bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.2/lifecycle-runtime-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15880363559333701219bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13139293425646606185bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures/1.0.0/concurrent-futures-1.0.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5147269969129388829bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.7.0/activity-1.7.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5069971826284794539bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.7.0/activity-1.7.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10727927815776826528bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.2.0/emoji2-views-helper-1.2.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6697723774514754582bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.2.0/emoji2-views-helper-1.2.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download9806961108451968065bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17462045050347868927bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5283013329968575114bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.1/lifecycle-viewmodel-2.6.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download243065987295118503bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.1/lifecycle-viewmodel-2.6.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2624050869049836959bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/1.3.1/profileinstaller-1.3.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3190142688001549102bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/1.3.1/profileinstaller-1.3.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17403510615892916348bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7995363719656953861bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16513625344668839692bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download9766686386401431385bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11111774320131349580bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.3.0/emoji2-1.3.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3717792830862864930bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.3.0/emoji2-1.3.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12607507504265346896bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/soloader/nativeloader/0.10.5/nativeloader-0.10.5.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/nativeloader/0.10.5/nativeloader-0.10.5.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8333157650685804613bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/soloader/nativeloader/0.11.0/nativeloader-0.11.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/nativeloader/0.11.0/nativeloader-0.11.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download9010692842964958016bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/soloader/3.6.0/soloader-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/soloader/3.6.0/soloader-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1118199060678070340bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/soloader/3.6.0/soloader-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14009732956630431337bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/fbcore/3.6.0/fbcore-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fbcore/3.6.0/fbcore-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10001507668752315445bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fbcore/3.6.0/fbcore-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7043480125333430277bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/drawee/3.6.0/drawee-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/drawee/3.6.0/drawee-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download763498641037119270bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/drawee/3.6.0/drawee-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7268947365220017229bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/imagepipeline/3.6.0/imagepipeline-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline/3.6.0/imagepipeline-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17895619286886429949bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline/3.6.0/imagepipeline-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14222086940909572637bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/imagepipeline-native/3.6.0/imagepipeline-native-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-native/3.6.0/imagepipeline-native-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7054528193091381953bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-native/3.6.0/imagepipeline-native-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3091146931610360323bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/memory-type-ashmem/3.6.0/memory-type-ashmem-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-ashmem/3.6.0/memory-type-ashmem-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4767165030666805075bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-ashmem/3.6.0/memory-type-ashmem-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2784020500852261351bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/memory-type-native/3.6.0/memory-type-native-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-native/3.6.0/memory-type-native-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17399336267425584871bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-native/3.6.0/memory-type-native-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1885355641602735389bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/memory-type-java/3.6.0/memory-type-java-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-java/3.6.0/memory-type-java-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11112208590624030215bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-java/3.6.0/memory-type-java-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3036907787306154334bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/nativeimagefilters/3.6.0/nativeimagefilters-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagefilters/3.6.0/nativeimagefilters-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16341510203791341005bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagefilters/3.6.0/nativeimagefilters-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download9241273654692582332bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/nativeimagetranscoder/3.6.0/nativeimagetranscoder-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagetranscoder/3.6.0/nativeimagetranscoder-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16254507738747123772bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagetranscoder/3.6.0/nativeimagetranscoder-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download18314888069533431761bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/ui-core/3.6.0/ui-core-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-core/3.6.0/ui-core-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4354367123097918415bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-core/3.6.0/ui-core-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8371138000438288023bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-annotations-jvm/1.3.72/kotlin-annotations-jvm-1.3.72.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-annotations-jvm/1.3.72/kotlin-annotations-jvm-1.3.72.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3682192350021361739bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/soloader/nativeloader/0.12.1/nativeloader-0.12.1.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/nativeloader/0.12.1/nativeloader-0.12.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2744668445042599095bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/soloader/annotation/0.12.1/annotation-0.12.1.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/annotation/0.12.1/annotation-0.12.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4578415121087302480bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15523328664072321458bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5478185524034099355bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.2/lifecycle-viewmodel-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7721366232418496844bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.2/lifecycle-viewmodel-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1716372248490715822bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2639277375250508872bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3718963512792413783bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.0/kotlin-stdlib-jdk8-1.8.0.pom]
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.0/kotlin-stdlib-jdk8-1.8.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8700384426385616139bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.2/lifecycle-viewmodel-savedstate-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3719024831744061953bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.2/lifecycle-viewmodel-savedstate-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download99766675233215808bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.3.0/emoji2-views-helper-1.3.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download248057607124203881bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.3.0/emoji2-views-helper-1.3.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2276435767145596087bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.0.0/startup-runtime-1.0.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3822468798723289786bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.0.0/startup-runtime-1.0.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15869000772185008269bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.6.2/lifecycle-process-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5902585786960102076bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.6.2/lifecycle-process-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13523822285792207755bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.2/lifecycle-livedata-core-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17233723545360777035bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.2/lifecycle-livedata-core-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12011529516092025855bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12832424566169852648bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10302987821381531172bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/parse/bolts/bolts-tasks/1.4.0/bolts-tasks-1.4.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/parse/bolts/bolts-tasks/1.4.0/bolts-tasks-1.4.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2368552309258981286bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/imagepipeline-base/3.6.0/imagepipeline-base-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-base/3.6.0/imagepipeline-base-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6613096154008178749bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-base/3.6.0/imagepipeline-base-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13457456287339764255bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/urimod/3.6.0/urimod-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/urimod/3.6.0/urimod-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4274714567427466777bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/urimod/3.6.0/urimod-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15475101446944880757bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.2/lifecycle-livedata-2.6.2.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3471907357695643966bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.2/lifecycle-livedata-2.6.2.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1651086097408726307bin
+Resource missing. [HTTP GET: https://dl.google.com/dl/android/maven2/com/facebook/fresco/vito-source/3.6.0/vito-source-3.6.0.pom]
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-source/3.6.0/vito-source-3.6.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7370908120594147840bin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/vito-source/3.6.0/vito-source-3.6.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12218985569207639695bin
+Selected primary task 'compileDebugJavaWithJavac' from project :walkthu-indoor-capture
+Tasks to be executed: [task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors', task ':expo-modules-core:preBuild', task ':expo-modules-core:preDebugBuild', task ':expo-modules-core:generateDebugBuildConfig', task ':expo-modules-core:generateDebugResValues', task ':expo-modules-core:generateDebugResources', task ':expo-modules-core:packageDebugResources', task ':expo-modules-core:parseDebugLocalResources', task ':expo-modules-core:generateDebugRFile', task ':expo-modules-core:compileDebugKotlin', task ':expo-modules-core:javaPreCompileDebug', task ':expo-modules-core:compileDebugJavaWithJavac', task ':expo-modules-core:bundleLibCompileToJarDebug', task ':walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors', task ':walkthu-indoor-capture:preBuild', task ':walkthu-indoor-capture:preDebugBuild', task ':walkthu-indoor-capture:generateDebugResValues', task ':walkthu-indoor-capture:generateDebugResources', task ':walkthu-indoor-capture:packageDebugResources', task ':walkthu-indoor-capture:parseDebugLocalResources', task ':walkthu-indoor-capture:generateDebugRFile', task ':walkthu-indoor-capture:compileDebugKotlin', task ':walkthu-indoor-capture:javaPreCompileDebug', task ':walkthu-indoor-capture:compileDebugJavaWithJavac']
+Tasks that were excluded: []
+Resolve mutations for :expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugBuildConfig
+Caching disabled for task ':expo-modules-core:generateDebugBuildConfig' because:
+  Build cache is disabled
+Task ':expo-modules-core:generateDebugBuildConfig' is not up-to-date because:
+  No history is available.
+Resolve mutations for :expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResValues
+Caching disabled for task ':expo-modules-core:generateDebugResValues' because:
+  Build cache is disabled
+Task ':expo-modules-core:generateDebugResValues' is not up-to-date because:
+  No history is available.
+Resolve mutations for :expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResources
+Caching disabled for task ':expo-modules-core:generateDebugResources' because:
+  Build cache is disabled
+Task ':expo-modules-core:generateDebugResources' is not up-to-date because:
+  No history is available.
+Resolve mutations for :expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:packageDebugResources
+Caching disabled for task ':expo-modules-core:packageDebugResources' because:
+  Build cache is disabled
+Task ':expo-modules-core:packageDebugResources' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':expo-modules-core:packageDebugResources'.
+[MergeResources] Inputs are non-incremental full task action.
+Resolve mutations for :expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+:expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:parseDebugLocalResources
+Caching disabled for PlatformAttrTransform: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36/android.jar because:
+  Build cache is disabled
+Caching disabled for task ':expo-modules-core:parseDebugLocalResources' because:
+  Build cache is disabled
+Task ':expo-modules-core:parseDebugLocalResources' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':expo-modules-core:parseDebugLocalResources'.
+Resolve mutations for :expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugRFile
+Caching disabled for task ':expo-modules-core:generateDebugRFile' because:
+  Build cache is disabled
+Task ':expo-modules-core:generateDebugRFile' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':expo-modules-core:generateDebugRFile'.
+Resolve mutations for :expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+:expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:compileDebugKotlin
+Failed to get resource: GET. [HTTP HTTP/1.1 403 Forbidden: https://repo.reactnative.dev/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar)]
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.7.0/appcompat-resources-1.7.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6969930163482578561bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.appcompat/appcompat-resources/1.7.0/2a42c0283578a8a40fc83b45b5cd06924bd1a385/appcompat-resources-1.7.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.7.0/appcompat-1.7.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12482163833677683363bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.appcompat/appcompat/1.7.0/d44656e67ab2123393e5f3e957ecc3641a600c7b/appcompat-1.7.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17210438598040544844bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.fragment/fragment/1.5.4/de58ea6b5ffbf3ede9ba6919eb448e23353f1e19/fragment-1.5.4.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.7.0/activity-1.7.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2677638774026052376bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.activity/activity/1.7.0/7c28313e2f754db008beb3e8f57118c62c2d080d/activity-1.7.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/loader/loader/1.0.0/loader-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12989837578959209603bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.loader/loader/1.0.0/8af8b6cec0da85c207d03e15840e0722cbc71e70/loader-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.2/lifecycle-livedata-2.6.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12417982227051834340bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.6.2/e7f6d9e232bf035af69c030917c1ccda8e840b57/lifecycle-livedata-2.6.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.2/lifecycle-livedata-core-2.6.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4656446071685178811bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.6.2/23f66885a260f0a2cd6540927ea8795484afd2da/lifecycle-livedata-core-2.6.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.2/lifecycle-viewmodel-2.6.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download646518140532578112bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.6.2/fa35bfdbbe0e7df1573e377cbdd15de35176141d/lifecycle-viewmodel-2.6.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.2/lifecycle-runtime-2.6.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10109891236760831374bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.6.2/f0ef27053faa89b3ec06c4f118cea0a15edde35b/lifecycle-runtime-2.6.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.2/lifecycle-viewmodel-savedstate-2.6.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13192642302972478362bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel-savedstate/2.6.2/483115c35b2926c3780dfdaf3f5d0342855e73b1/lifecycle-viewmodel-savedstate-2.6.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.17.0/core-ktx-1.17.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11627529750123331453bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0/77d65388760e55bd6336907eec271607afb6c62f/core-ktx-1.17.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/swiperefreshlayout/swiperefreshlayout/1.1.0/swiperefreshlayout-1.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12314981630165390908bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.swiperefreshlayout/swiperefreshlayout/1.1.0/2aeac64056fe6cc0420afad0b699a7f9257b8ebe/swiperefreshlayout-1.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.0.0/drawerlayout-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5791057416428394710bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.drawerlayout/drawerlayout/1.0.0/dd02c7e207136e1272b33815cc61e57676ed13a2/drawerlayout-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7753261220585883832bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable-animated/1.1.0/fcda1161354501471c30a4e077af6b5c4d4eddc6/vectordrawable-animated-1.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3980341150843801441bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable/1.1.0/eac7a364fff534035a2a6cb17770a1288315f69f/vectordrawable-1.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/viewpager/viewpager/1.0.0/viewpager-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17664582511206603380bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.viewpager/viewpager/1.0.0/1f90e13820f96c2fb868f9674079a551678d68b2/viewpager-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.0.0/customview-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13962934973187607815bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.customview/customview/1.0.0/30f5ff6075d112f8076e733b24410e68159735b6/customview-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.17.0/core-1.17.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10583954251822357975bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.17.0/1eb461d3499f5bb832dd45edd3982471a11a3f95/core-1.17.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.2/lifecycle-common-2.6.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3783903581576129623bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.10.2/kotlinx-coroutines-android-1.10.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download607480567888288266bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.10.2/c8705d275d81f19e8afaf3ff9b5bf7a4b6b6c19b/kotlinx-coroutines-android-1.10.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fbjni/fbjni/0.7.0/fbjni-0.7.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download891777136913398038bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fbjni/fbjni/0.7.0/582cf77f05905c93da7cdc2bce0f8f208611473e/fbjni-0.7.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/2.1.20/3c1003045c4f2a72f987a147abac8e7058be1183/kotlin-reflect-2.1.20.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.2.0/tracing-1.2.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16823431781417343220bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0/a6ac2cc501278fdc99c56b428548e0cd1e9300f7/tracing-1.2.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/tracing/tracing-ktx/1.2.0/tracing-ktx-1.2.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17634757649882877203bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0/f151f88aed5054c9db05c90acb6b09728d3b1d81/tracing-ktx-1.2.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12451702750337278177bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable/1.1.1/18e18071e7715679e0593c570217edeb5ca48b9e/versionedparcelable-1.1.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1334642973864130249bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.cursoradapter/cursoradapter/1.0.0/74014983a86b83cbce534dec4e7aa9312f5f5d82/cursoradapter-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6707419112369191725bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.savedstate/savedstate/1.2.1/e364fc9dec32aa569d855f85864e50250318a093/savedstate-1.2.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6174548074792452606bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.interpolator/interpolator/1.0.0/8a01fa254a23b9388571eb6334b03707c7d122d7/interpolator-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16944795029416344645bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.arch.core/core-runtime/2.2.0/39705982680d78556b679ef9d5400d4f17509b0b/core-runtime-2.2.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10086962943727567976bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3/core-common-2.2.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7624261669696498485bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.4.2/bc60b5568a66d765a9fe8e266fd0c6c727e0b50b/collection-jvm-1.4.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download7727648834283467421bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fresco/3.6.0/fresco-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download5869698515864156765bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/fresco/3.6.0/bf43d6727c6e5338842cee04cb84b7bf3521de8a/fresco-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-okhttp3/3.6.0/imagepipeline-okhttp3-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16785839836924270763bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/imagepipeline-okhttp3/3.6.0/f75658406fc40624534f34f2037bd9c3ed24b7d1/imagepipeline-okhttp3-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/middleware/3.6.0/middleware-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17762526782894335893bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/middleware/3.6.0/5a98865d88dddc49d9e8e24c096d0542527e762b/middleware-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-common/3.6.0/ui-common-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6791194128608558250bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/ui-common/3.6.0/2eaa03093fef36ac2791dc8367e2193147a3f5b7/ui-common-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-urlconnection/4.9.2/okhttp-urlconnection-4.9.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download44845886844163066bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp-urlconnection/4.9.2/3b9e64d3d56370bc7488ed8b336d17a8013cb336/okhttp-urlconnection-4.9.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.9.2/okhttp-4.9.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download810866482640295308bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp/4.9.2/5302714ee9320b64cf65ed865e5f65981ef9ba46/okhttp-4.9.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/squareup/okio/okio/2.9.0/okio-2.9.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8738631598067647981bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okio/okio/2.9.0/dcc813b08ce5933f8bdfd1dfbab4ad4bd170e7a/okio-jvm-2.9.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.4.1/annotation-experimental-1.4.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download251687136560225270bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1/7851235e2a16ce50270a74b555edaf9209b42864/annotation-experimental-1.4.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11929766304248929564bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/449ba4f495b4d10d18edd01f32f9328be40d5749/core-viewtree-1.0.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/fbcore/3.6.0/fbcore-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1021295876252410754bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/fbcore/3.6.0/c0fc44d0aa3d2c0052986c22fb58d564a779c835/fbcore-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/drawee/3.6.0/drawee-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1587385967477437878bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/drawee/3.6.0/e9d30af378cb2b632af3e35c021e391f0de501b0/drawee-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.0/kotlin-stdlib-jdk8-1.8.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8861536976759904620bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.0/ed04f49e186a116753ad70d34f0ac2925d1d8020/kotlin-stdlib-jdk8-1.8.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/ui-core/3.6.0/ui-core-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2205681228892052310bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/ui-core/3.6.0/11fd4a17710af6437a2c83ef022a84afa8bb113/ui-core-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline/3.6.0/imagepipeline-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download15366179998371407005bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/imagepipeline/3.6.0/4219ff1555b833fdef37a35a6b702361a9525309/imagepipeline-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-base/3.6.0/imagepipeline-base-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3216506514779966848bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/imagepipeline-base/3.6.0/afe3665a8e8672814beb04f94d13f8f37a07c6cf/imagepipeline-base-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/2.1.20/72672df5e83231744c00550955b10acb71ed49d6/kotlin-stdlib-jdk7-2.1.20.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13055330185816063618bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download14463070009458900024bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/autofill/autofill/1.1.0/autofill-1.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13834762253756405267bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.autofill/autofill/1.1.0/d9cdaa22b9c373ba75a35dcc33ee8871543164e5/autofill-1.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/soloader/0.12.1/soloader-0.12.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download335289410872784351bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.soloader/soloader/0.12.1/58f6de7c1a72c5e9198f8a21dfb12fcff9bb688b/soloader-0.12.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/nativeloader/0.12.1/nativeloader-0.12.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11207644938087141686bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.soloader/nativeloader/0.12.1/492cc5082540e19b29328f2f56c53255cb6e7cc6/nativeloader-0.12.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/soloader/annotation/0.12.1/annotation-0.12.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16285954307992954717bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.soloader/annotation/0.12.1/945ada76f62253ba8e72cbf755d0e85ea7362cfe/annotation-0.12.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/infer/annotation/infer-annotation/0.18.0/infer-annotation-0.18.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download760872247290000381bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.infer.annotation/infer-annotation/0.18.0/27539793fe93ed7d92b6376281c16cda8278ab2f/infer-annotation-0.18.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-annotations-jvm/1.3.72/kotlin-annotations-jvm-1.3.72.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download6544332455406291194bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-annotations-jvm/1.3.72/7dba6c57de526588d8080317bda0c14cd88c8055/kotlin-annotations-jvm-1.3.72.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/imagepipeline-native/3.6.0/imagepipeline-native-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download97837618922874130bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/imagepipeline-native/3.6.0/7d95fd14aa68dae994e6c63604d5be4f52e19c4f/imagepipeline-native-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-ashmem/3.6.0/memory-type-ashmem-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download9691350701198441217bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/memory-type-ashmem/3.6.0/bdf111c5d22115c1abd6f4aafcdc7f6b1aaeb7bc/memory-type-ashmem-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-native/3.6.0/memory-type-native-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12001999516150169477bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/memory-type-native/3.6.0/3f23e2cadd63120288cceecb31ddaa9216dc72b8/memory-type-native-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/memory-type-java/3.6.0/memory-type-java-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2070989670650332840bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/memory-type-java/3.6.0/28e5d4fd7f90e8c7f9f5d5c1c82d1437b128f328/memory-type-java-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagefilters/3.6.0/nativeimagefilters-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4322227563730052952bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/nativeimagefilters/3.6.0/62fe003ddbda2d53eef46ae46c52c5bdca71879a/nativeimagefilters-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/fresco/nativeimagetranscoder/3.6.0/nativeimagetranscoder-3.6.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2414564392838996052bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.fresco/nativeimagetranscoder/3.6.0/18d85db89570259afa1b63c1b3aafb1794ed310c/nativeimagetranscoder-3.6.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/com/facebook/yoga/proguard-annotations/1.19.0/proguard-annotations-1.19.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download1764068882138936183bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.yoga/proguard-annotations/1.19.0/fcbbb39052e6490eaaf6a6959c49c3a4fbe87c63/proguard-annotations-1.19.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/javax.inject/javax.inject/1/6975da39a7040257bd51d21a231b76c915872d38/javax.inject-1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download18172006521155704768bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar because:
+  Build cache is disabled
+  Caching not enabled.
+
+> Task :expo-modules-core:compileDebugKotlin FAILED
+Build e49a12fa-1527-43ea-9c9e-3ceed24dd827 is closed
+Build 05a5a509-7e55-4894-a840-ad321cb74d3e is closed
+Build 3985939f-04a7-4225-8055-f0eb34150adf is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':expo-modules-core:compileDebugKotlin'.
+> Error while evaluating property 'friendPathsSet$kotlin_gradle_plugin_common' of task ':expo-modules-core:compileDebugKotlin'.
+   > Could not resolve all files for configuration ':expo-modules-core:debugCompileClasspath'.
+      > Failed to transform react-android-0.83.6-debug.aar (com.facebook.react:react-android:0.83.6) to match attributes {artifactType=android-classes-jar, com.android.build.api.attributes.BuildTypeAttr=debug, org.gradle.category=library, org.gradle.dependency.bundling=external, org.gradle.libraryelements=aar, org.gradle.status=release, org.gradle.usage=java-api}.
+         > Could not download react-android-0.83.6-debug.aar (com.facebook.react:react-android:0.83.6)
+            > Could not get resource 'https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar'.
+               > Could not GET 'https://repo.reactnative.dev/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar'. Received status code 403 from server: Forbidden
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 1s
+17 actionable tasks: 7 executed, 10 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.

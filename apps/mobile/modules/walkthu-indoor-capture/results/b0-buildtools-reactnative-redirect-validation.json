@@ -1,0 +1,58 @@
+{
+  "state": "BuildTools36 and AndroidX passed; actual Core task blocked by official React Native AAR redirect outside relay allowlist",
+  "source_commit": "6da979c",
+  "source_freeze": "c0f77920684530353474f2f92eea6fc33208af007aab3185ed3dcb9245cbf49d",
+  "true_gradle_exit": 1,
+  "wrapper_exit": 1,
+  "core_module_api_qualification": false,
+  "controls_passed": 18,
+  "controls_s": 1.3885521439951845,
+  "execution_s": 159.56921520800097,
+  "cleanup_s": 0.19462721899617463,
+  "postcheck_s": 21.147744075002265,
+  "total_s": 180.91175042600662,
+  "cumulative_b0_wall_s": 1802.7697000949993,
+  "immutable_checks": {
+    "source_unchanged": true,
+    "sdk_unchanged": true,
+    "jdk_unchanged": true,
+    "gradle_unchanged": true,
+    "immutable_harness_inputs_unchanged": true,
+    "immutable_sources_after_unchanged": true
+  },
+  "final_owned": [],
+  "current_tls_bytes": 14279449,
+  "cumulative_maven_preflight_tls_bytes": 246527858,
+  "remaining_maven_tls_bytes": 827213966,
+  "stage_b_accounted_bytes": 704802496,
+  "a1_b_tool_metadata_tls_accounted_bytes": 769018192,
+  "wire_bytes_claim": false,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.json",
+      "bytes": 8167382,
+      "sha256": "a4cc118829c84c59358dd5e55f20e508ce5cf7b1e31db37d29e519ffcaa93c65"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.log",
+      "bytes": 95678,
+      "sha256": "8ea83586a4ac282693dce2c23117227eda184780a21e5c76e6e4768fa9bb2efa"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/buildtools-eighteen-controls.json",
+      "bytes": 788,
+      "sha256": "c9750316995fd7c5e58994f184914c5d45c56ff8e07e20e47b09a93af8d052ca"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/buildtools-eighteen-controls.log",
+      "bytes": 2412,
+      "sha256": "db5db60f034c5dd48884ee893a60a6c6f4bc52e3b1792471bf50bb206a367cf1"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/buildtools-eighteen-controls-runner.py",
+      "bytes": 2642,
+      "sha256": "78fa267cebf45924427d1bb8fdf4a54cf8af61c15c8a083a4a62d37c08c65806"
+    }
+  ],
+  "next": "verify official Maven AAR redirect to repo.reactnative.dev, narrowly admit exact host, freeze same cache with cumulative allowance; API/runtime still unknown, no metadata changes or blind retry"
+}
