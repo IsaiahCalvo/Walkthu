@@ -1,0 +1,15 @@
+This is an UNRELEASED cached x86_64 APK plan. No prebuild, Gradle, SDK fingerprint command or guest has executed. Root owns the existing local build and inspection scripts. The thin runner reuses the exact v12 ResourceWatch and owned/subreaper cleanup sources after same-byte hash verification; it does not copy their implementations.
+
+Before release, update only the isolated Native checkout to the final source batch and bind its clean commit, complete packaging source inventory, all actual tools and transitive helper sources, three complete external asset file maps, and existing preserved symlink targets. Resolve the actual Python executable rather than trusting the template path. The template intentionally contains null hashes, empty inventories, and release:false. Preserve the sparse Native checkout and all ignored build caches. Fresh admission must show conservative anon+shmem+kernel plus prospective3.5GiB under15GiB, unchanged OOM counters, /tmp512MiB and overlay128MiB minimum. This forecast is not reserved physical memory. No other heavy job is permitted during the build.
+
+Exact prospective flow on CPU0: Expo prebuild --platform android --no-install (no --clean), public config and actual autolinking, all within180s; existing build.py assembleRelease --abi x86_64 --self-test --jvm-heap-mib1536 --jvm-metaspace-mib768 --cap-seconds900; strict inspect.py --abi x86_64 --require-self-test --require-original-flow --require-generic-flow within120s; unchanged SDK createUpdatesResources.js android <mobile> <external-output> only-fingerprint <mobile/index.js> within180s. Commands use pinned Node22, Node heap2048, all three asset environments, no telemetry and one Gradle worker. These commands are argv arrays in run.py. Each phase reserves its last20s for owned termination/cleanup inside its stated cap. All phases/admission/copy/publication total1590s; no prior failed work is relabelled or erased.
+
+The generated Android project may change during prebuild. Guarded app, configuration, imported runtimes, packaging helpers and all assets remain byte-exact. The actual fresh build receipt must be newly created, source-unchanged, x86_64/selftest, and contain one executed SDK resource-refresh marker with generated=packaged fingerprint. Separate strict APK inspection and a fresh SDK utility calculation must also pass; fresh SDK=generated=packaged precedes a byte-verified immutable0444 copy. No build/inspection result is a guest or hardware qualification.
+
+After final binding/root release, the executable form is:
+
+```sh
+<exact-python> docs/research/generic-native-apk-build/run.py --plan <released-json> --plan-sha256 <exact-sha256>
+```
+
+The current template is not that released file. `source-only.json` records only syntax parsing and small published-manifest metadata reads; it does not claim fresh validation of asset bodies, SDK tools, final source, resources or aliases. The original5a05 APK and quarantined AVD remain untouched. If root prefers direct existing scripts, this same finite sequence/resource monitor can be used without introducing another build framework.

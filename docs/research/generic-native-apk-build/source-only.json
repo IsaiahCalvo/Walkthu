@@ -1,0 +1,9 @@
+{
+  "status": "source-only-unreleased-not-executed",
+  "wrapper_sha256": "78d5382d54ded4e843e55ff400a20019808d4959a8329e7a509f77ac354789ad",
+  "template_sha256": "dab0a43537fbc8275351347741d0eda36d4736134f67386ce24879e56939efde",
+  "syntax": "stdlib ast.parse passed; no wrapper/helper/build imports",
+  "small_manifest_metadata_reads": 3,
+  "binary_body_rehashes": 0,
+  "prebuild_or_gradle_or_guest_executed": false
+}
