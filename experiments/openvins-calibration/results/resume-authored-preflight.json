@@ -1,0 +1,10 @@
+{
+  "scope": "Authored cache/header/lifecycle controls only; no compiler/native estimator/public data",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_resume.py' -v",
+  "tests": 12,
+  "exit_code": 0,
+  "reported_wall_s": 0.942,
+  "log_path": "/tmp/walkthu-openvins-resume-authored-final.log",
+  "log_sha256": "034bef955251d647d777cd995088902132bcbc0bfd4ce2d54c99de0fdc4f6370",
+  "limits": "Real short Python child tests are process-boundary fixtures, not numerical stubs or estimator emulation."
+}

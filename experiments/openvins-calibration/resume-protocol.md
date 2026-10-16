@@ -5,6 +5,9 @@ Original seven actual attempts remain858.8833693039778s charged and failed befor
 linking, with27 completed requested object actions and9units+2links unfinished.
 Native source/flags/math/priors stay byte-identical to approved a1eadd... source.
 No original receipt is rewritten. Prior zombie group state remains explicit.
+This protocol supersedes the earlier proposal's exclusion of parser rejects:
+the latest owner requires all eight authored rejects, conditional on successful
+linking, inside this same600s allowance and before any public data stage.
 
 Source preparation may run only bounded read-only Ninja metadata queries: deps,
 dry-run verbose requested target. Each query <=10s,8MiB hard pipe cap, metadata

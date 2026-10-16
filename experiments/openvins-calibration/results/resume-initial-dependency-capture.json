@@ -1,0 +1,64 @@
+{
+  "scope": "Read-only post-original-build dependency capture; no historical header attestation or compiler/data",
+  "status": "captured-needs-source-review",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-t",
+        "deps"
+      ],
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.04517356700671371,
+      "log_sha256": "8e594ee8645b5f36e01624503dfb8b68fc4bc2c5b2e0dddead9bc9aaef1c7527",
+      "log_bytes": 1969772,
+      "pid": 186814
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-n",
+        "-v",
+        "walkthu_calibration_driver"
+      ],
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.05994463700335473,
+      "log_sha256": "25ad1739ddd387caae2432232b492dcdc61288ede6fe64b16e22899b67f733dc",
+      "log_bytes": 21053,
+      "pid": 186815
+    }
+  ],
+  "cache": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+  "ninja_deps_sha256": "e6056dc6148715d01fd6bed15eafabe07ae3d2c4995ad7db46d30318b98b4aa7",
+  "recorded_object_count": 27,
+  "unique_dependency_files": 1477,
+  "dependency_bytes": 17690711,
+  "header_closure": "/workspace/scratch/openvins-calibration-external/resume-inputs-c3a9ff21-ae49-4fae-9615-a6a06d57e777/header-closure.json",
+  "header_closure_sha256": "6116d747163ce5c06da7b3cef174914153cbb9d1fc92d88bb4040bb4c4d967d7",
+  "historical_header_attestation": false,
+  "source_profile_qualified": false,
+  "wall_s": 2.272385710995877,
+  "prior_capture_wall_s": 0,
+  "within_60s": true,
+  "program_sha256": "95c017801c1088e28f1e8dcca559f68ed7d71e5979748b8df0d816ba1380fd2f"
+}

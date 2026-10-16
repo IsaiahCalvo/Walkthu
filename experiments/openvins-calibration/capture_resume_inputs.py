@@ -100,7 +100,8 @@ def main():
             if prior_wall + time.monotonic()-started > 55: raise ValueError('Capture deadline')
             if name not in identities: identities[name] = path_identity(name)
         (output/'header-closure.json').write_text(json.dumps({'objects':deps,'files':identities,
-                           'system_roots':list(map(str,system_roots)),'system_include_file_set':sorted(system_files)},indent=2)+'\n')
+                           'system_roots':list(map(str,system_roots)),'system_top':'/usr/include',
+                           'system_include_file_set':sorted(system_files)},indent=2)+'\n')
         if native.sha(CACHE/'.ninja_deps') != before_deps: raise ValueError('Ninja dependency database changed during read-only capture')
         result.update(status='captured-needs-source-review',cache=str(CACHE),ninja_deps_sha256=before_deps,
                       recorded_object_count=len(deps),unique_dependency_files=len(identities),
