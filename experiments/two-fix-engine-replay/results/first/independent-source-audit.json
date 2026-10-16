@@ -1,0 +1,40 @@
+{
+  "schema": "two-fix-engine-independent-readonly-audit/v1",
+  "source_commit": "e33c8575c3af00646073f5ac8a11df8d55c7a8e7",
+  "freeze_sha256": "72d40006aedbbb9d1c6fd62cbb801f36910bb24d0ade450b81563a922709f928",
+  "source_pins_checked": [
+    "experiments/two-fix-engine-replay/run.py",
+    "experiments/two-fix-engine-replay/replay.cjs",
+    "experiments/two-fix-engine-replay/protocol.md",
+    "packages/shared/src/indoor/engine.ts",
+    "packages/shared/src/indoor/registration.ts",
+    "packages/shared/src/indoor/types.ts",
+    "experiments/rolling-translation-score/longer/score.py",
+    "experiments/rolling-translation-score/score.py",
+    "experiments/public-device-translation-score/assess.py",
+    "experiments/iteration-translation-score/score.py",
+    "experiments/rolling-translation-score/direction/assess_direction.py"
+  ],
+  "source_math_status": "no concrete blocker found for declared development diagnostic",
+  "findings": [],
+  "verified_source_facts": [
+    "Only reference XY at fixed33/200 enters engine, no GT or candidate quaternion",
+    "1000px page .5+X/100,.5-Y/100 exactly10px/m; right-handed-up reflection and non-square control agree",
+    "0/.25/1m factors applied only to secondfixX; no later fix/scale fitting",
+    "six cases all601 denominators; forced200 excluded gives400errorrows",
+    "no registration givesNULL notzero; JS lostbefore200 notretapped"
+  ],
+  "clock_limit": "Authored receipt derived from source timestamp difference; not actual consumed bracket availability or native/Web host receipt and no physical freshness proof",
+  "actual_metadata_status": {
+    "receipt_sha256": "78414bd5a874a90640758c9f3fab073d9e19c643322ff7de5a80fc0de1b63daa",
+    "status": "completed-actual-engine-development-replay",
+    "post_write_elapsed_s": 13.109462738008006,
+    "remaining_owned": []
+  },
+  "audit_limits": [
+    "No tests/compiler/engine rerun",
+    "No raw pose/GT/private replay input/output parsed or rehashed",
+    "Aggregate denominators/nulls verified, numerical residuals not independently recomputed",
+    "No hardware/live/carry/heading/field accuracy or heldout qualification"
+  ]
+}

@@ -13,7 +13,59 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 19:22 UTC
+## Current execution checkpoint — 2026-10-16 19:36 UTC
+
+Goal active and unfinished. The next work is actual native Worker/app/viewer
+mounting and solver-health qualification; do not stop at another report.
+
+New completed implementation and evidence:
+
+- Actual app-engine two-fix replay, source e33c857/freeze72d40006, completes
+  all601x6steps in13.109463s, six authored controls, source/input guards and
+  zero owned children. Only reference POSITIONS at fixed33/200 enter as two
+  explicit oracle fixes; no reference orientation/future positions/trajectory
+  fit enters the actual engine. Original401map estimates200..600 yield400
+  post-fix error rows,29.709mm XY RMSE. A.25m second-fix X error gives124.382mm;
+  the1m case stays unregistered/unknown. JS is lost before the fixed second
+  confirmation and never registers. Authored receipt schedule is not actual
+  acquisition/publication freshness. Read experiments/two-fix-engine-replay/results.md
+  and its independent read-only audit; public rig/idealized fix evidence only.
+- Production shared/web build PASS474.497689s; client-bundle audit PASS4.116848s,
+  source trees unchanged and final cleanup0. Together with previous mobile,
+  types and audit passes these are separate stages, NOT a full verify:lint pass.
+  They precede new native/shared integration. Full-v5 six failures stay retained.
+  Its five timed-out suites separately pass41/41 at original deadlines; narrow
+  RTL act imports7tests+lint and deterministic deferred rAF5tests+lint pass.
+- OriginalFlow native source/factory now IMPLEMENTED (7794e3a) with real profile
+  authority, exact consumed-sample equality and independently bound current
+  optical/frame/controller namespaces.45Node+8actual controller tests and leaf
+  lint pass. Actual fd775+659 software processes two authored160x120 and two
+  authored240square frames with correct dimensions, rawns and real disposal,
+  zero candidates; whole2.036202s/finalowned[]. Initial app/helper/cleanup
+  failures are retained. This is a source seam, not mounted delivery or hardware
+  evidence. fd775 ABI supports these declared dimensions; only the PUBLIC
+  factory hardcodes provided320/TUM authority and must not be reused as native.
+- New Worker source-fetch v3 completes ALL305 records,101exact prefix and305
+  exact prior-row matches in109.711558s, cleanup/source guards pass. Prefix and
+  both negatives pass; nominal still FAILS UI250ms limit (observed542.5ms).
+  Algorithms are in Worker and all per-operation caps pass. Wall/phase
+  observations do not prove a blocking cause; no replay retry or default change.
+- Native240vs480 original-grid40/config15 comparison completes1,410/8 in340.463s,
+  both101causal pairs and prior240101 equality pass.480 gives274conditional
+  records34..307/13.650740s, then maximum-damping solver loss308 despite strong
+  feature support.240 retains its one candidate79/loss80. No sustained/native
+  qualification or new app profile/default promotion. Read native-raster-480.
+
+Active disjoint lanes: Activity mounts the native capture/Worker source and
+versioned mobile emitter/80-or512cap; JS supplies actual Worker/asset bootstrap;
+Physical adds the new web decoder/provider branch with cross-boundary tests;
+Dense finishes the typed geometric-quality adapter; Mono audits actual solver
+maximum-damping/rollback semantics and all post-loss statuses without promoting
+recovery. The original1800s cloud guest still runs onCPU0; system_server existed
+at900s but boot is incomplete and APK installation/selftests remain unexecuted.
+No paid services, new owner walk, production merge or lab/QR/inbox change.
+
+## Earlier execution checkpoint — 2026-10-16 19:22 UTC
 
 The Goal is active and unfinished. Actual-viewer page linking has passed both
 owner browser geometries. Sustained device tracking is not yet delivered. No

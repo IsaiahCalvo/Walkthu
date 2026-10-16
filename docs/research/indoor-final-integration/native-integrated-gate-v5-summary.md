@@ -25,7 +25,10 @@ Separate explicit remaining-stage receipts are not a full-gate pass:
 - `post-web-bundle-audit-v1`:pass5.495511s whole, source4644375.
 - `post-web-types-v1`: all shared/web/mobile typechecks pass,323.270665s whole,
   source9c10244.
-- Build/client bundle audit remain pending until their own terminal receipts.
+- `post-web-build-v1`: production shared/web build pass,474.497689s whole.
+- `post-web-client-audit-v1`: client bundle audit pass,4.116848s whole.
+  Both cover the later deterministic fixture tree037b89a2, before new native
+  source integration. They do not establish a full command pass.
 
 The app and package source trees in these receipts are identical to the full
 v5 snapshot. Experimental source-only commits do not change those inputs.
