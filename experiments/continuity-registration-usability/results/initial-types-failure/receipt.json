@@ -1,0 +1,312 @@
+{
+  "schema": "walkthu-readiness-registration-execution-v1",
+  "status": "failed",
+  "plan_sha256": "190e872d6531f98ecc0b883dc1c1f34cfe0c7067019f94d24e820878d0a35a69",
+  "uuid": "bdb228d2860d41548c4f820d48d9316e",
+  "binding_path": "/tmp/walkthu-continuity-registration/bdb228d2860d41548c4f820d48d9316e/binding.json",
+  "analysis_output": "/tmp/walkthu-continuity-registration/bdb228d2860d41548c4f820d48d9316e/analysis",
+  "stages": [
+    {
+      "name": "bundle-authored-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/evaluator.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--log-level=warning",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/tmp/walkthu-continuity-registration/bdb228d2860d41548c4f820d48d9316e/controls.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 354036,
+      "exit_code": 0,
+      "wall_s": 0.5094486509915441,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-engine-and-input-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/tmp/walkthu-continuity-registration/bdb228d2860d41548c4f820d48d9316e/controls.cjs"
+      ],
+      "cap_s": 30,
+      "status": "passed",
+      "pid": 354040,
+      "exit_code": 0,
+      "wall_s": 0.5059611819742713,
+      "log_sha256": "99212d1c46d0ffe5a1c2a734df1d5ab9d0a51bba04e71c214912243822ad9183"
+    },
+    {
+      "name": "isolated-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--types",
+        "node",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/evaluator.test.ts",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/cli.ts"
+      ],
+      "cap_s": 60,
+      "status": "failed-or-interrupted",
+      "pid": 354047,
+      "exit_code": 2,
+      "wall_s": 7.102050550020067,
+      "log_sha256": "9c6c3b198c620cd8a523acb59e63131d96a401a3b65017e569a189c93736c482"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.6792361199914012,
+      "conservative_bytes": 10499039232,
+      "memory_current_bytes": 12493246464,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945414144
+    },
+    {
+      "at_s": 0.6800069340097252,
+      "conservative_bytes": 10499039232,
+      "memory_current_bytes": 12493246464,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945414144
+    },
+    {
+      "at_s": 1.012851245002821,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12526796800,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945414144
+    },
+    {
+      "at_s": 1.0225543520064093,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12533665792,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945414144
+    },
+    {
+      "at_s": 1.7244313950068317,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12570853376,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945205248
+    },
+    {
+      "at_s": 1.7298966720118187,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12573282304,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945205248
+    },
+    {
+      "at_s": 2.4715662759845145,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12616368128,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 944812032
+    },
+    {
+      "at_s": 2.482153046003077,
+      "conservative_bytes": 10574708736,
+      "memory_current_bytes": 12616421376,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 944807936
+    },
+    {
+      "at_s": 2.989685028005624,
+      "conservative_bytes": 10685362176,
+      "memory_current_bytes": 12680429568,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 944148480
+    },
+    {
+      "at_s": 3.4963768819870893,
+      "conservative_bytes": 10500841472,
+      "memory_current_bytes": 12495147008,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945328128
+    },
+    {
+      "at_s": 3.997434371005511,
+      "conservative_bytes": 10522222592,
+      "memory_current_bytes": 12516634624,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945328128
+    },
+    {
+      "at_s": 4.503524170984747,
+      "conservative_bytes": 10527789056,
+      "memory_current_bytes": 12522287104,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 5.00849813799141,
+      "conservative_bytes": 10570887168,
+      "memory_current_bytes": 12565278720,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 5.513162012997782,
+      "conservative_bytes": 10575212544,
+      "memory_current_bytes": 12569735168,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 6.014765284984605,
+      "conservative_bytes": 10581573632,
+      "memory_current_bytes": 12576026624,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 6.517032992996974,
+      "conservative_bytes": 10591035392,
+      "memory_current_bytes": 12585463808,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 7.018723796994891,
+      "conservative_bytes": 10605662208,
+      "memory_current_bytes": 12600143872,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 7.549898210010724,
+      "conservative_bytes": 10607792128,
+      "memory_current_bytes": 12602241024,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 8.064533295982983,
+      "conservative_bytes": 10609590272,
+      "memory_current_bytes": 12604076032,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 8.56694024000899,
+      "conservative_bytes": 10613071872,
+      "memory_current_bytes": 12607483904,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 9.073250835004728,
+      "conservative_bytes": 10613534720,
+      "memory_current_bytes": 12607983616,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945324032
+    },
+    {
+      "at_s": 10.153039622993674,
+      "conservative_bytes": 10440921088,
+      "memory_current_bytes": 12435402752,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945319936
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "controls": 30,
+    "types": 60,
+    "bundles_each": 20,
+    "analysis": 60,
+    "all_sequential_work_shared": 150,
+    "cleanup": 10,
+    "postcheck": 20,
+    "whole": 180
+  },
+  "whole_cap_s": 180,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; root typecheck reserves a separate full3GiB forecast; terminated guest must remain absent. No runtime-performance qualification.",
+  "actual_affinity": [
+    4
+  ],
+  "admission": {
+    "guest_state": "terminal-absent",
+    "dense_additional_forecast_bytes": 1342177280,
+    "root_typecheck_forecast_bytes": 3221225472,
+    "root_typecheck_RSS_subtracted": false,
+    "observed_guest_rss_bytes": 0,
+    "remaining_guest_forecast_bytes": 0,
+    "analysis_additional_forecast_bytes": 805306368,
+    "root_metadata_forecast_bytes": 134217728,
+    "conservative_plus_forecast_bytes": 16001966080,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 61947,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:isolated-types"
+  },
+  "work_elapsed_s": 9.577150394994533,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.3144502910145093,
+  "outputs": {
+    "isolated-types.txt": {
+      "bytes": 212,
+      "sha256": "9c6c3b198c620cd8a523acb59e63131d96a401a3b65017e569a189c93736c482"
+    },
+    "authored-engine-and-input-controls.txt": {
+      "bytes": 4127,
+      "sha256": "99212d1c46d0ffe5a1c2a734df1d5ab9d0a51bba04e71c214912243822ad9183"
+    },
+    "controls.cjs": {
+      "bytes": 52785,
+      "sha256": "a57165418c7260c4b28ffc925487e018bb8121d8e5b3cbe3643b38ae620c9c16"
+    },
+    "bundle-authored-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "post_elapsed_s": 0.26160120000713505,
+  "whole_elapsed_s": 10.153274237993173
+}

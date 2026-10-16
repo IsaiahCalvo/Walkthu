@@ -360,11 +360,12 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/cli.ts",
-      "bytes": 4704,
-      "sha256": "7f93c12dce78d3d25a94841b4e0ff1314452ea1b78fb8a4d94d547539c73f58d"
+      "bytes": 4682,
+      "sha256": "929617c043847304a01b4412b233354a0cba879379be72484b05e97cea57ad7c"
     }
   ],
   "startup_semantics": "Use independently sealed input target for every query; no missing/stale output target or consumed time becomes current. Actual emitted clocks/consumed/capture are required exact only when selected eligible. No source positions have been parsed before this amendment.",
   "dense_additional_forecast_bytes": 1342177280,
-  "withdrawal_clock_correction": "Lost is a withdrawal of the previous sample, not a new acquisition; its authored receipt clock value is explicitly null. New current sample retains logical timestamp. No epoch or acquisition clock fabricated."
+  "withdrawal_clock_correction": "Lost is a withdrawal of the previous sample, not a new acquisition; its authored receipt clock value is explicitly null. New current sample retains logical timestamp. No epoch or acquisition clock fabricated.",
+  "typescript_correction": "Removed duplicate minimumChordM/variant fields before spreading the identical actual evaluator summary. No data/policy change; failed attempt retained, no saved rows evaluated."
 }

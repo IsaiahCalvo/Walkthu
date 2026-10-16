@@ -1,0 +1,2 @@
+cli.ts(17,26): error TS2783: 'minimumChordM' is specified more than once, so this usage will be overwritten.
+cli.ts(17,40): error TS2783: 'variant' is specified more than once, so this usage will be overwritten.
