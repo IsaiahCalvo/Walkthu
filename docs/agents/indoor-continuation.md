@@ -13,7 +13,48 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:42 UTC
+## Current execution checkpoint — 2026-10-16 20:47 UTC
+
+Current whole gate remains full-v10/a621ccaf/PG322438: lint and624shared pass,
+web suite running; no whole-pass claim or source mutation. Guarded Mono's first
+8c3ece41 attempt failed27.030s at dependency admission BEFORE estimator compile:
+actual original magic_enum header was absent from its known map. Failure/source
+guards/owned0 are retained. cf1db0e6 verifies ALL46 actual unit14 dependencies
+and the original header against cached source archive/member. Changed plan
+6e6fed1d now actually runs72c255c4/PG322945/CPU3: original baseline relink is
+byte-exact, SDK/dependency preflight passes, one fresh estimator TU compiles.
+Same900/840s and0.5s15GiB/OOM/512MiB guards apply; no replay yet. Dense prepares
+separate actual-row consumer admission/negative controls without changing strict
+provider verdicts, source equations or physical_same_world:null.
+
+Native metadata repair071c1eb2/5fd02b43 is now integrated. Generated owned Gradle
+init forces only the actual SDK updates-resource task fresh and binds the actual
+release bundle task to the reviewed source-input digest, covering external mjs
+imports missed by upstream RN task input discovery. Currentc7's actual Metro
+bundle was fresh; this second fix prevents future external-only stale bundles.
+The fresh SDK diagnostic used only-fingerprint/external destination, distinct
+from actual release all/generated destination; final qualification requires the
+actual regenerated task output to match the final APK. No corrected repackage,
+guest, OTA or native compatibility pass yet. Tracking queues900s cached build
+after Mono/resources.
+
+ATD archive metadata is now measured through strict bounded206 reads:24 members,
+1,778,783,536 decoded bytes, slightly MORE than standard AOSP. No source-backed
+useful trim or sparse allocation was established; do not download it as a tiny
+guest fix. Exact121,080B primary-source/ZIP records and limits are committed.
+Root safely retired two completed Physical checkouts, retaining all source/proof
+commits/locks and active dependency hardlinks, then restored555MB inactive public
+RGBD archives to original overlay regular files with hashes/reverse tmp symlinks.
+No raw data/evidence was lost and activeTUMVI/native cache stayed untouched.
+Actual/tmp free2.151GB/overlay412MB at that operation permits later fresh resource
+admission; it is not a current immutable free-space guarantee.
+
+Next: finish actual guarded compile, actual final-source gate, SDK-task/bundle
+cache repackage+inspection, resource-admitted changed cloud guest, and separate
+causal public-profile packaged Worker / certificate consumer replays. Goal active;
+stableGoQR/lab/inbox/production unchanged, no paid/new walk/survey/AI/upload/reminder.
+
+## Earlier execution checkpoint — 2026-10-16 20:42 UTC
 
 Full-v10 is ACTUALLY RUNNING on a621ccaf/Node22.23.3/CPU1,4/two workers,
 PG322438, including the real panel interaction correction and committed proof.
