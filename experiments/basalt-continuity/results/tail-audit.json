@@ -1,0 +1,839 @@
+{
+  "run_id": "a8e4ce58b07548938daa884c822a3566",
+  "status": "completed",
+  "execution_integrity_ok": true,
+  "expected_case_count": 11,
+  "completed_case_count": 11,
+  "no_new_candidate_execution": true,
+  "recovered_or_newly_qualified_positions": 0,
+  "native_qualified_positions": 0,
+  "cases": {
+    "original/stereo-nominal": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 2821,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 0,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 513,
+        "original_loss_outputs": 2307,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 2821,
+          "unscorable_rows": 54,
+          "translation_error_m": {
+            "count": 2767,
+            "rmse": 0.16778393398725822,
+            "median": 0.10960266335946277,
+            "max": 0.3811869108030509,
+            "last": 0.3441416239355966
+          },
+          "rotation_error_degrees": {
+            "count": 2767,
+            "rmse": 1.5306104830781648,
+            "median": 0.9668141963607434,
+            "max": 5.791725620331494,
+            "last": 3.776146924917919
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 2307,
+          "unscorable_rows": 54,
+          "translation_error_m": {
+            "count": 2253,
+            "rmse": 0.185847695943238,
+            "median": 0.12807335011241833,
+            "max": 0.3811869108030509,
+            "last": 0.3441416239355966
+          },
+          "rotation_error_degrees": {
+            "count": 2253,
+            "rmse": 1.678680703892674,
+            "median": 1.1864387040145223,
+            "max": 5.791725620331494,
+            "last": 3.776146924917919
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 2800,
+          "unscorable_rows": 50,
+          "translation_error_m": {
+            "count": 2750,
+            "rmse": 0.16737844539460214,
+            "median": 0.10933555421361071,
+            "max": 0.3811869108030509,
+            "last": 0.3441416239355966
+          },
+          "rotation_error_degrees": {
+            "count": 2750,
+            "rmse": 1.528929495928231,
+            "median": 0.9594373197413177,
+            "max": 5.791725620331494,
+            "last": 3.776146924917919
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "original/mono-nominal": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 2821,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 0,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 513,
+        "original_loss_outputs": 2307,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 2821,
+          "unscorable_rows": 54,
+          "translation_error_m": {
+            "count": 2767,
+            "rmse": 0.15394640416023564,
+            "median": 0.09413867737415255,
+            "max": 0.35657687945609273,
+            "last": 0.320431106749524
+          },
+          "rotation_error_degrees": {
+            "count": 2767,
+            "rmse": 1.3339944040669982,
+            "median": 0.7403624276830826,
+            "max": 5.952458453411838,
+            "last": 3.7031737370472
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 2307,
+          "unscorable_rows": 54,
+          "translation_error_m": {
+            "count": 2253,
+            "rmse": 0.17045504425797947,
+            "median": 0.1077982003411229,
+            "max": 0.35657687945609273,
+            "last": 0.320431106749524
+          },
+          "rotation_error_degrees": {
+            "count": 2253,
+            "rmse": 1.4555416820909117,
+            "median": 0.8355964973442291,
+            "max": 5.952458453411838,
+            "last": 3.7031737370472
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 2785,
+          "unscorable_rows": 47,
+          "translation_error_m": {
+            "count": 2738,
+            "rmse": 0.15310814474705856,
+            "median": 0.09362896965434267,
+            "max": 0.35657687945609273,
+            "last": 0.320431106749524
+          },
+          "rotation_error_degrees": {
+            "count": 2738,
+            "rmse": 1.3228685371134512,
+            "median": 0.7379938268975978,
+            "max": 5.952458453411838,
+            "last": 3.7031737370472
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "original/lowres-nominal": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 941,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 0,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 0,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 941,
+          "unscorable_rows": 19,
+          "translation_error_m": {
+            "count": 922,
+            "rmse": 0.5185650200956627,
+            "median": 0.3274620978480738,
+            "max": 1.171980723690818,
+            "last": 0.9714355655836645
+          },
+          "rotation_error_degrees": {
+            "count": 922,
+            "rmse": 2.8679549055152997,
+            "median": 2.3330530399724134,
+            "max": 6.838566735434847,
+            "last": 3.928658563511057
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "original/mono-empty": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": false,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 121,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 121,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "original/mono-frozen": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 120,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 120,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 1,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          },
+          "rotation_error_degrees": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "grid11/nominal": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 941,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 0,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 4,
+        "original_loss_outputs": 932,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 941,
+          "unscorable_rows": 19,
+          "translation_error_m": {
+            "count": 922,
+            "rmse": 0.832368541666617,
+            "median": 0.40933263356898153,
+            "max": 1.9301700507641693,
+            "last": 1.8191497053211336
+          },
+          "rotation_error_degrees": {
+            "count": 922,
+            "rmse": 4.6352864605186115,
+            "median": 4.684490724795372,
+            "max": 8.34620556277069,
+            "last": 5.587102403805076
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 932,
+          "unscorable_rows": 19,
+          "translation_error_m": {
+            "count": 913,
+            "rmse": 0.8364567882017863,
+            "median": 0.42105754373885623,
+            "max": 1.9301700507641693,
+            "last": 1.8191497053211336
+          },
+          "rotation_error_degrees": {
+            "count": 913,
+            "rmse": 4.658067086263422,
+            "median": 4.70360447747912,
+            "max": 8.34620556277069,
+            "last": 5.587102403805076
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 449,
+          "unscorable_rows": 6,
+          "translation_error_m": {
+            "count": 443,
+            "rmse": 0.6739457662807978,
+            "median": 0.2920209173548826,
+            "max": 1.9301700507641693,
+            "last": 1.8450423321376688
+          },
+          "rotation_error_degrees": {
+            "count": 443,
+            "rmse": 4.189568371285285,
+            "median": 4.0293035609455075,
+            "max": 7.9866338633042195,
+            "last": 5.370170112756595
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "grid11/empty": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": false,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 121,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 121,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "grid11/frozen": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 120,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 120,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 1,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          },
+          "rotation_error_degrees": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "jsfeat/nominal": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 941,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 0,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 2,
+        "original_loss_outputs": 869,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 941,
+          "unscorable_rows": 19,
+          "translation_error_m": {
+            "count": 922,
+            "rmse": 2.354829608293856,
+            "median": 0.8912102391360945,
+            "max": 9.081485841340504,
+            "last": 3.530640031239296
+          },
+          "rotation_error_degrees": {
+            "count": 922,
+            "rmse": 2.8552960906277147,
+            "median": 1.4597256641745404,
+            "max": 9.533866090695557,
+            "last": 7.471932689819628
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 869,
+          "unscorable_rows": 19,
+          "translation_error_m": {
+            "count": 850,
+            "rmse": 2.452474941422871,
+            "median": 0.960585367862706,
+            "max": 9.081485841340504,
+            "last": 3.530640031239296
+          },
+          "rotation_error_degrees": {
+            "count": 850,
+            "rmse": 2.9721814394247166,
+            "median": 1.5811809227083717,
+            "max": 9.533866090695557,
+            "last": 7.471932689819628
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 17,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 17,
+            "rmse": 4.860876725907055,
+            "median": 0.854461966201136,
+            "max": 8.956424868443202,
+            "last": 3.5746815473588525
+          },
+          "rotation_error_degrees": {
+            "count": 17,
+            "rmse": 3.4911762386942518,
+            "median": 1.7150541139817719,
+            "max": 7.630379526796449,
+            "last": 7.630379526796449
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "jsfeat/empty": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": false,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 121,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 121,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    },
+    "jsfeat/frozen": {
+      "classification": "exploratory raw unsupported-output diagnostics; no original support/latch modified",
+      "first_emitted_origin_available": true,
+      "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+      "counters": {
+        "outputs": 121,
+        "missing_expected_targets": 0,
+        "unexpected_targets": 0,
+        "nonfinite_outputs": 0,
+        "source_invalid_outputs": 120,
+        "temporal_or_order_invalid_outputs": 0,
+        "original_reported_supported": 0,
+        "original_loss_outputs": 120,
+        "graph_health_available": 0,
+        "recovered_or_newly_qualified_positions": 0,
+        "native_qualified_positions": 0
+      },
+      "groups": {
+        "all_unqualified_raw_temporal_source_valid": {
+          "candidate_rows": 1,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          },
+          "rotation_error_degrees": {
+            "count": 1,
+            "rmse": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "last": 0.0
+          }
+        },
+        "original_loss_tail_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        },
+        "feature_subset_ignoring_latch_UNQUALIFIED": {
+          "candidate_rows": 0,
+          "unscorable_rows": 0,
+          "translation_error_m": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          },
+          "rotation_error_degrees": {
+            "count": 0,
+            "rmse": null,
+            "median": null,
+            "max": null,
+            "last": null
+          }
+        }
+      },
+      "status": "completed"
+    }
+  },
+  "wall_s": 11.921219162992202,
+  "freeze_sha256": "459bf495d18a0e5912802445c60a91d7798dc37ab092585ddb50f416c837ee85"
+}

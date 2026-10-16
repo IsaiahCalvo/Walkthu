@@ -1,0 +1,46 @@
+{
+  "status": "pass-pre-tail-source-only",
+  "scope": "independent read-only continuity contract/offline-tail scorer preflight, no tail rows parsed/scored",
+  "hashes": {
+    "freeze": "459bf495d18a0e5912802445c60a91d7798dc37ab092585ddb50f416c837ee85",
+    "protocol": "b09400acec3d9cfe3e3cf565c1185dbd35090e7a9aaad6c4a12936ba5ff4304b",
+    "recovery": "02d68839d45cb6097d658a342c205e726ab0dd2648606a48ff8191d07f471700",
+    "tail_audit": "c74dd19337063c2c49883c3e1bced85dc52d4a94944922d81d5794918c9c2825",
+    "test_log": "5554660f151c289d4c6ab6f886e10baf1051d7edcce8a4e73e593c700b6a7c78"
+  },
+  "verified_frozen_files": 31,
+  "fixed_cases": [
+    "grid11/empty",
+    "grid11/frozen",
+    "grid11/nominal",
+    "jsfeat/empty",
+    "jsfeat/frozen",
+    "jsfeat/nominal",
+    "original/lowres-nominal",
+    "original/mono-empty",
+    "original/mono-frozen",
+    "original/mono-nominal",
+    "original/stereo-nominal"
+  ],
+  "independent_authored_tests": 24,
+  "resolved_findings": [
+    "Fresh unique UUID+prior receipt history; eleven initialized pending cases and explicit failed/current/not-executed states.",
+    "Exactint clocks/revision guards before inherited int conversions reject bool/fractional metadata.",
+    "Recovery checker requires immutable explicit source_clock/clock_epoch/frame_epoch, terminal mismatch/missing.",
+    "Initial previous-ID set empty, firstshared claim cannot create unchecked prior context; subsequent shared set must match actual current/prior intersection."
+  ],
+  "reviewed_contract": [
+    "First emitted finite sourcevalid initiallynonlost temporal/framevalid pose only; no later origin, future GT, scale or trajectory fit.",
+    "Existing candidate receipts all success/exit0 before reference access; all eleven executed cases and fixedwhole/prefix selection retained.",
+    "All groups clearlyUNQUALIFIED; numeric after-loss feature-subset tails cannot alter original eligible counts, loss latches or native qualification.",
+    "Actual source/graph/optimizer health missing on frozenoldoutputs staysunknown; synthetic3packet verified prelossbridge contract does not implement observer/recovery/provider.",
+    "Strong source/clock/nonfinite/reset failures terminal perworld, softvisual loss recoveryrequiresfrozenprelossgraph+3consecutiveverified optimizer packets; retired IDs rejected.",
+    "120sSIGALRM/shared elapsed budget,20000pose/camera rows percase,500000reference rows,1MiB receipt/8MiB derivedartifact cap; pre/postfrozenhash checks."
+  ],
+  "limits": [
+    "No compiler, candidate/scorer-tail run, download, image/pose/IMU/reference row parsing by independent reviewer. File identities verified by hashing only.",
+    "Authoredtests use limited synthetic records; do not establish genuine geometric observer semantics, real recovery,false-positive rates or calibrated confidence.",
+    "Knownroom1 exploratory taildiagnostics, notheldout; original qualification/gates/latches remain unchanged.",
+    "Actual output/denominator/budget/report requires separate final audit after parentCPUslot authorization."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "a8e4ce58b07548938daa884c822a3566",
+  "method": "Existing-output exploratory diagnostics; original support and world/loss unchanged; zero new qualification",
+  "files_sha256": {
+    "docs/research/basalt-continuity-results.md": "3cdf2c17d4b98c5c17543b56ac728fc2412173057e85f181bd1fd70c1389ee53",
+    "experiments/basalt-continuity/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "experiments/basalt-continuity/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/basalt-continuity/README.md": "aea3fe14eed13df139a6e0e7b3ae6af5686acd3cabe6f692b04f4125a8e92c41",
+    "experiments/basalt-continuity/freeze.json": "459bf495d18a0e5912802445c60a91d7798dc37ab092585ddb50f416c837ee85",
+    "experiments/basalt-continuity/protocol.md": "b09400acec3d9cfe3e3cf565c1185dbd35090e7a9aaad6c4a12936ba5ff4304b",
+    "experiments/basalt-continuity/recovery.py": "02d68839d45cb6097d658a342c205e726ab0dd2648606a48ff8191d07f471700",
+    "experiments/basalt-continuity/results/initial-predata-freeze.json": "22b012f12e5fdeaa89a417698bf0e1aa2b568e978ef03105dc599ee123253eae",
+    "experiments/basalt-continuity/results/preflight-independent-audit.json": "091d3fe9b216ae37ffd3b78be184f7dd5c05a08aaea5e61bc5ea0721c309eb73",
+    "experiments/basalt-continuity/results/runs/a8e4ce58b07548938daa884c822a3566/receipt.json": "c0c74868ab5a698761f961c512c72c9f14e7fb212661966e5d43bc64bfea1f3b",
+    "experiments/basalt-continuity/results/tail-audit.json": "c0c74868ab5a698761f961c512c72c9f14e7fb212661966e5d43bc64bfea1f3b",
+    "experiments/basalt-continuity/tail_audit.py": "c74dd19337063c2c49883c3e1bced85dc52d4a94944922d81d5794918c9c2825",
+    "experiments/basalt-continuity/test_recovery.py": "b9f042ce2b007c17a94a761ef0a029295cd2c7b55cc3feba89a04a30cf7ebad1",
+    "experiments/basalt-continuity/test_tail.py": "db629c4a9a9df29aeff183fe2bad0d8a457e8c9ede4ee29932e725635df267c6"
+  }
+}

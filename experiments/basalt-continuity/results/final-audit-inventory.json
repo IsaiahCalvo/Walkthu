@@ -1,0 +1,7 @@
+{
+  "method": "Additive final audit inventory; original audited 14-entry publication manifest is unchanged",
+  "files_sha256": {
+    "experiments/basalt-continuity/results/manifest.json": "c292fa5cdfafc5e0b90edd54ed9301fbc826c23e4df6bf07ed3ed2fce1dbcd10",
+    "experiments/basalt-continuity/results/final-independent-audit.json": "12338a23ec4b5ef6df7d53a5fdd700a319394b1561212ceee8fc230c9e4be53c"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "status": "frozen-before-unscored-numeric-tail-inspection",
+  "frozen_utc": "2026-10-16T06:47:09.129071+00:00",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy_version": "2.2.6",
+  "source_git_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "cases": [
+    {
+      "lane": "original",
+      "name": "stereo-nominal",
+      "output": "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/stereo-nominal-poses.jsonl",
+      "original_reported_supported": 513
+    },
+    {
+      "lane": "original",
+      "name": "mono-nominal",
+      "output": "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-nominal-poses.jsonl",
+      "original_reported_supported": 513
+    },
+    {
+      "lane": "original",
+      "name": "lowres-nominal",
+      "output": "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/lowres-nominal-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "original",
+      "name": "mono-empty",
+      "output": "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-empty-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "original",
+      "name": "mono-frozen",
+      "output": "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-frozen-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "grid11",
+      "name": "nominal",
+      "output": "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/nominal-poses.jsonl",
+      "original_reported_supported": 4
+    },
+    {
+      "lane": "grid11",
+      "name": "empty",
+      "output": "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/empty-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "grid11",
+      "name": "frozen",
+      "output": "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/frozen-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "jsfeat",
+      "name": "nominal",
+      "output": "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/nominal-poses.jsonl",
+      "original_reported_supported": 2
+    },
+    {
+      "lane": "jsfeat",
+      "name": "empty",
+      "output": "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/empty-poses.jsonl",
+      "original_reported_supported": 0
+    },
+    {
+      "lane": "jsfeat",
+      "name": "frozen",
+      "output": "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/frozen-poses.jsonl",
+      "original_reported_supported": 0
+    }
+  ],
+  "files_sha256": {
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/test_tail.py": "e8a1fe32443776747f5ddb621b31b7bbc43b90eb01bfeb1d7b6e2d3d9fd7c3e0",
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/tail_audit.py": "dbeab791016ee88dce3dac4313979269b797332af0c5e6b7e75ac3166067e139",
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/protocol.md": "c77deb6dfeb4f1554969a914c529168f3e58e47543c424dbc034062081ee055f",
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/recovery.py": "6052e67ddcf03e63ad3690e55714121d730e5f14041b77d9c065f31174c377f5",
+    "/workspace/scratch/indoor-basalt-continuity/experiments/basalt-continuity/test_recovery.py": "4dff3d0ead7da5a33c1d1d69277d73eee727a8b048c709b0b10e65ed41193ef9",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/evaluate.py": "2624427653220294fc70aa05d47f3e14fdd5a28312abfd7737cf3679fcee9e2a",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-runtime/authored/evaluate.py": "805ea87d737d0ad9a09b35ab96b027a43e2457c5610374114d1f01c9463a9caa",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/sqrt_keypoint_vio.h": "1c98d1cb3efeab33d6df6371f4294880678ae854c18a8cd496abf0d0e14522b3",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/vio_estimator.h": "48ca1e3bc8fabc7378ddd8c3b913dca93ea12cba104192145b019c16599ac754",
+    "/workspace/scratch/basalt-runtime-external/authored-build/backend/libbasalt_headless_subset.a": "5ff6f9a77d93598cbf8e8ca6301dc4f888217ae204e78a683caf8223ba3a08c6",
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay/results/replay.json": "eb5f70539135bb846e5749df62dee5ad40de95ee120953cc5233c2471efc95c3",
+    "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/stereo-nominal-poses.jsonl": "1a1350fc0fc60b5e30910001ceceb89e55df68610cac6ab4ef8581787626f152",
+    "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-nominal-poses.jsonl": "aaa8f6158e592e15ea451d9a126dd05d1f46e8122b29ff77f551620e4e08b40a",
+    "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/lowres-nominal-poses.jsonl": "bdc348a938598e1951bdbf148f37996210a317d2ddff9cc7c78b88185b41afb7",
+    "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-empty-poses.jsonl": "5faccce41e194448ef8a310d6c48d090bec706cfdfdc259baedf75db0e75a184",
+    "/workspace/scratch/basalt-public-replay-external/runs/96bd99335e3b46dc94559b45d5b45b9b/mono-frozen-poses.jsonl": "327bcd9ca757afe9ff3b3bb6893d6e1dfabe20509d8de2055e3f27a64463828b",
+    "/workspace/scratch/indoor-basalt-lowres-grid/experiments/basalt-lowres-grid/results/replay.json": "7823e5e46722fb9b940494de9a9e4fc09e5fd7cbda028998bfd3531be9526da0",
+    "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/nominal-poses.jsonl": "682671e9c99896cbb1096b4bcad31033447a32a2afa2222d741e57148b3e0322",
+    "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/empty-poses.jsonl": "ca91f3249dcb9e069234706c7c39b29d641c5fa4b06e67daf55f2243ba48bfb3",
+    "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/frozen-poses.jsonl": "fe0742ffa5f50d9cbb6f845664305739176492dfac25a38b6a906a31f3467e7e",
+    "/workspace/scratch/indoor-jsfeat-basalt-replay/experiments/jsfeat-basalt-replay/results/replay.json": "64f8668d149420686b0d00cea22eea225ec90b9d4f64b507754b5ed9b5853c48",
+    "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/nominal-poses.jsonl": "aba139d11bf5a36b13b2279960b6dff8809440afe10c26213b4e5baaed7875da",
+    "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/empty-poses.jsonl": "fdda6241f252718f545d636f0690469c54eec0880a3f8c1dff00701585a2e36f",
+    "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/frozen-poses.jsonl": "4c0c5e2fb29e58a366c280b5b1374edd9830369d1a38215fc5008b6170db8081"
+  }
+}
