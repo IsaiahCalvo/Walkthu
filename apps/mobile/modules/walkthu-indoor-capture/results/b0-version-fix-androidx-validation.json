@@ -1,0 +1,50 @@
+{
+  "state": "versionName configuration passed; original10 plugin tasks up-to-date; external harness AndroidX flag missing before APIclasses",
+  "source_commit": "50b4584",
+  "source_freeze": "f7da5b6e320a93df054af253b9c878977e0f75cf124b24533cc94d3327a57a8f",
+  "true_gradle_exit": 1,
+  "controls_passed": 17,
+  "controls_elapsed_s": 3.697680195007706,
+  "execution_s": 172.9759033290029,
+  "cleanup_s": 0.31309756700647995,
+  "postcheck_s": 16.319446244000574,
+  "total_s": 189.60878696999862,
+  "cumulative_b0_wall_s": 1526.6372054989915,
+  "final_owned": [],
+  "current_tls_bytes": 214618,
+  "cumulative_maven_preflight_tls_bytes": 232241352,
+  "remaining_maven_tls_bytes": 841500472,
+  "stage_b_accounted_bytes": 690515990,
+  "a1_b_tool_metadata_tls_accounted_bytes": 754731686,
+  "wire_bytes_claim": false,
+  "source_sdk_jdk_gradle_harness_immutable_guards": true,
+  "compiled_api_qualification": false,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json",
+      "bytes": 7900186,
+      "sha256": "9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.log",
+      "bytes": 9177,
+      "sha256": "d6405407d2347c47920366b7d42ae551f370265f38a9eda3ae1bbf1972f7ed18"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/version-fix-seventeen-controls.json",
+      "bytes": 769,
+      "sha256": "02131a6101d7756be07e927e9f58083ebc263dc6f2bc3746f920777a3d5f39c3"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/version-fix-seventeen-controls.log",
+      "bytes": 2271,
+      "sha256": "2dcbac8ce7fc6c1eea3adb297d6cd0d1d03a2d8166f63bc07f394b974ad44b3b"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/version-fix-seventeen-controls-runner.py",
+      "bytes": 2624,
+      "sha256": "caa3fca622446ac1fd91244cfd7b6657f90bcdfcb8c1ae0e45b050cd3b0875af"
+    }
+  ],
+  "next": "explicit reviewed -Pandroid.useAndroidX=true; futurepreparer property; samecache exactre-freeze withremaining841500472B before new actualrun"
+}
