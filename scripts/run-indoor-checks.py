@@ -51,6 +51,7 @@ def main():
         suites.append(('magnetic-public-revisit', [py, 'experiments/magnetic-revisit/run_public.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'magnetic-revisit.json')], ROOT))
         suites.append(('magnetic-native-clock-revisit', [py, 'experiments/magnetic-revisit/run_public.py', '--ipin', str(args.ipin.resolve()), '--feature-clock', 'native', '--output', str(out / 'magnetic-native-revisit.json')], ROOT))
         suites.append(('ipin-axis-public-replay', [py, 'experiments/ipin-axis-replay/run_public.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'ipin-axis.json')], ROOT))
+        suites.append(('fixed-frequency-axis-comparison', [py, 'experiments/ipin-axis-replay/compare_frequency.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'frequency-axis.json')], ROOT))
         suites.append(('entrance-start-ablation', [py, 'experiments/magnetic-revisit/start_at_fix.py', '--ipin', str(args.ipin.resolve()), '--output', str(out / 'entrance-native.json')], ROOT))
     elif args.phone:
         # The CLI supports owner-only input without downloading the public log.
