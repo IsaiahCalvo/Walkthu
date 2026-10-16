@@ -1,0 +1,19 @@
+{
+  "status": "controls-passed-browser-held",
+  "sourceCommit": "9e4c2852",
+  "planSha256": "eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce",
+  "controlsReceipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/results/controls/receipt.json",
+    "sha256": "8977189d736a8deffefa255083bad6622189383e8a941619e6d91baa6e5145c0"
+  },
+  "assetsManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-300dd9e5-7a9c-4197-b1c8-a107bbc3c19f/assets/manifest.json",
+    "bytes": 7693,
+    "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+  },
+  "browserWholeCapSeconds": 120,
+  "childCapSeconds": 90,
+  "expectedTransactions": 3,
+  "runtimeExecuted": false,
+  "requires": "explicit resource handoff plus all existing guard admission; no implicit browser retry"
+}

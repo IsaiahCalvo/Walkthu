@@ -1,0 +1,19 @@
+{
+  "leaves": [
+    {
+      "path": "results/admission-ready.json",
+      "bytes": 888,
+      "sha256": "a946b1662a6dd5ed6ff3938ed66a1256a064ee44d78310fbbe6df61d3e3e30c2"
+    },
+    {
+      "path": "results/controls/receipt.json",
+      "bytes": 7075,
+      "sha256": "8977189d736a8deffefa255083bad6622189383e8a941619e6d91baa6e5145c0"
+    },
+    {
+      "path": "results/controls/stdout.txt",
+      "bytes": 1347,
+      "sha256": "f14a7e8a58932dd15a6c1dd9cb7df68d508afcc3fcf06e96edc5403429a88462"
+    }
+  ]
+}

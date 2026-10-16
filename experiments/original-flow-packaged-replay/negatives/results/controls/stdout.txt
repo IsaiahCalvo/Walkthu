@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: timer starts before awaited work and phase changes do not reset a250ms violation
+ok 1 - timer starts before awaited work and phase changes do not reset a250ms violation
+  ---
+  duration_ms: 5.666136
+  type: 'test'
+  ...
+# Subtest: final authoritative sample includes a stall after last heartbeat callback
+ok 2 - final authoritative sample includes a stall after last heartbeat callback
+  ---
+  duration_ms: 4.625318
+  type: 'test'
+  ...
+# Subtest: actual exported receipt/durable strings mark independent product and research phases
+ok 3 - actual exported receipt/durable strings mark independent product and research phases
+  ---
+  duration_ms: 4.142405
+  type: 'test'
+  ...
+# Subtest: clock rollback and bounded ledger overflow remain visible failures rather than removing max gap
+ok 4 - clock rollback and bounded ledger overflow remain visible failures rather than removing max gap
+  ---
+  duration_ms: 4.779197
+  type: 'test'
+  ...
+# Subtest: negative-only authority admits exactly empty1/frozen2 and rejects nominal/budget/model/gate role changes
+ok 5 - negative-only authority admits exactly empty1/frozen2 and rejects nominal/budget/model/gate role changes
+  ---
+  duration_ms: 13.066983
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 743.291765
