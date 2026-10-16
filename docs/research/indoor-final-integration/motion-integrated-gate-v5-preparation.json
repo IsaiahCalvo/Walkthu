@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-v5-supervisor-literal-only-preparation-v1",
+  "original_source_sha256": "f2862b598d0545221de80f6eaea849ebaf6654c2382e201e11d627d33ebc01f2",
+  "new_source_sha256": "7b54d68b5996592a0f799def697258cd1363236effcfbee8a181f4f6276fa210",
+  "reverse_exact_source_equivalence": true,
+  "changes": [
+    "fresh v5 evidence identity; v4 evidence untouched",
+    "VITEST_MAX_WORKERS=2; proposed PostgreSQL project remains serial"
+  ],
+  "unchanged": [
+    "npm run verify:lint",
+    "all preflight/execution/cleanup/postcheck phase caps",
+    "child ownership and interrupted/pending evidence",
+    "source tree guards and command exit requirement"
+  ],
+  "execution": "UNRUN; requires actual DB candidate validation and committed combined application source first",
+  "limits": [
+    "V4 actual command failed three framework timeouts; this source preparation is not a repaired full result.",
+    "No new supervisor process controls run; semantics are byte-exact to tested V4 after reversing declared literals."
+  ]
+}
