@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-completed-worktree-retirement-v1",
+  "started_utc": "2026-10-16T20:37:18.454553+00:00",
+  "path": "/workspace/scratch/indoor-minimal-cloud-image",
+  "completed_commit": "1c43cbe20d3f3ec22febd466ba974775ae0d9755",
+  "committed_tree": "ece2108b6a2ba6a5007fe12c50e5eedd2aedb1f6",
+  "dirty_or_ignored_status": "",
+  "active_uses": [],
+  "recreation": "git worktree add FRESH_PATH 1c43cbe20d3f3ec22febd466ba974775ae0d9755",
+  "raw_inputs_or_external_artifacts_removed": false,
+  "overlay_free_before": 278040576,
+  "status": "completed",
+  "overlay_free_after": 509321216,
+  "elapsed_s": 6.2657958249910735,
+  "git_commit_still_available": true
+}
