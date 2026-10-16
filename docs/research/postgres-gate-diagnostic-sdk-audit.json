@@ -1,0 +1,68 @@
+{
+  "kind": "Pinned installed SDK source audit; read-only, no runtime experiment",
+  "package": "@electric-sql/pglite",
+  "version": "0.3.14",
+  "package_lock_entries": {
+    "apps/web/node_modules/@electric-sql/pglite": {
+      "version": "0.3.14",
+      "resolved": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.3.14.tgz",
+      "integrity": "sha512-3DB258dhqdsArOI1fIt7cb9RpUOgcDg5hXWVgVHAeqVQ/qxtFy605QKs4gx6mFq3jWsSPqDN8TgSEsqC3OfV9Q=="
+    }
+  },
+  "shipped_file_sha256": {
+    "package.json": "a540c379fd1d820810793681d25fa7ad5dadfcee2b190d14a6553fdb469cfe3c",
+    "dist/index.js": "03bce0708dbe57ab154c75089ded04c47d0a9e713fe397dee33cd3912101cab5",
+    "dist/chunk-3WWIVTCY.js": "144a34c1e07ac2ed140606b6251cba8c1526d050d1c951c91bb38909e30d17b2",
+    "dist/pglite-CntadC_p.d.ts": "aa4bc50bc6ba80c59ad64dd2f58112b873b6b2f255e383dae69f3c4abb4a753b",
+    "dist/index.js.map": "608ad9dd65c16fbb9d4bb4a9383a92777ca2ca993638253eff6a5abb9b1342c9",
+    "dist/chunk-3WWIVTCY.js.map": "bd105cae9b0a905f4e447247599e11ba65a47abe64ad8faff213916555619fea"
+  },
+  "shipped_source_content_sha256": {
+    "../src/pglite.ts": "0f9698c5c504443029f645250c0fc562bdc9572fba0420e350e1cc0d52a46157",
+    "../src/fs/index.ts": "f7b1f63711c02eafe21cddf1a59f33bc8f3234fcf1beab9b7d081902748932d9",
+    "../src/fs/memoryfs.ts": "2b31b7cbd286be5fdb0f4f7899ae8779722978a10511a229092465cc4375816f",
+    "../src/interface.ts": "c3a92c87c0d085a9794d2704cbd4918c3fc5a474ca1d17fc38169cf1a01e8022",
+    "../src/utils.ts": "0ca7b1900dd60bd8e0634eafc848cf12aac2d5c5c40bcf87dd2d78064ec0a154"
+  },
+  "source_maps": {
+    "../src/pglite.ts": "dist/index.js.map",
+    "../src/fs/index.ts": "dist/index.js.map",
+    "../src/fs/memoryfs.ts": "dist/index.js.map",
+    "../src/interface.ts": "dist/index.js.map",
+    "../src/utils.ts": "dist/chunk-3WWIVTCY.js.map"
+  },
+  "findings": [
+    {
+      "source": "../src/interface.ts:89-91",
+      "finding": "initialMemory, wasmModule and fsBundle are public typed options."
+    },
+    {
+      "source": "../src/utils.ts:21-49",
+      "finding": "Module-scoped cachedWasmModule already avoids repeated download/compilation. First Node instantiate(bytes) stores the module; later calls instantiate(module, imports)."
+    },
+    {
+      "source": "../src/pglite.ts:254-260",
+      "finding": "Each new instance calls instantiateWasm(imports, options.wasmModule); an explicit supplied module overrides the same automatic cache."
+    },
+    {
+      "source": "../src/fs/index.ts:15-58",
+      "finding": "Absent dataDir selects fresh MemoryFS; compiled-module caching does not reuse a filesystem or database object."
+    },
+    {
+      "source": "../src/pglite.ts:566-597 and ../src/fs/memoryfs.ts:3-5",
+      "finding": "close sends protocol end, calls _pgl_shutdown, removes callbacks and closes FS. Actual MemoryFS calls Module.FS.quit; the base no-op closeFs is overridden."
+    },
+    {
+      "source": "dist/index.js: generated Emscripten WebAssembly.Memory constructor",
+      "finding": "Default fresh WebAssembly.Memory has 16 MiB initial size and maximum 32768 pages (2 GiB). initialMemory is public configuration; no evidence supports changing it here."
+    }
+  ],
+  "conclusion": "Explicit precompilation does not remove repeated compilation within this file/worker because the SDK already caches the module. The late 30-second startup failure after many successful instances remains undiagnosed. No additional timeout, SDK or application change, or broad replay, is justified by this finding. Preserve the failed setup gate.",
+  "limitations": [
+    "No runtime WebAssembly instrumentation or heap profile at the failed hook; memory leak, filesystem leak, CPU starvation and GC causality remain unproven.",
+    "Source-map declarations agree with shipped bundle cache/close symbols; they do not establish a runtime performance guarantee.",
+    "Compiled modules share code; fresh memory, instance, filesystem and database state remain required and preserved.",
+    "An after-run memory snapshot of 5.4 GB / 16 GiB and no OOM events cannot establish the peak during the failed hook.",
+    "Cache scope follows module-loader instances. Vitest file/worker isolation may create one cold cache per file. Reviewed annotation tests/setup contain no per-case module reset."
+  ]
+}
