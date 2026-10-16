@@ -15,8 +15,8 @@
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts",
-      "sha256": "5826ffaa59a5c71c7eb7eced55f9d9d95ce78a1b84274e5a84a38168529373ae",
-      "bytes": 6018
+      "sha256": "3158ff02fa6fce7f7919d99d25bb33c3214cd06c025f3bb0a579de7b06e31735",
+      "bytes": 6254
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-pose-consumer.ts",
@@ -77,5 +77,5 @@
       "purpose": "actual engine conditional receipt timing and explicit fix logic"
     }
   ],
-  "amendment": "Source-only friendly UI and agreed nativeProof union (actual close vs fresh no-REGISTERED-history with physicalCameraAbsence:null); no runtime."
+  "amendment": "Source-only explicit Vitest mock callback type parameters, preserving all29 controls/gates; nativeProof union and friendly UI unchanged; no runtime."
 }
