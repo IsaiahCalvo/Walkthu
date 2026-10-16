@@ -1,0 +1,10 @@
+{
+  "publication.json": {
+    "bytes": 2849,
+    "sha256": "bece8a044f0ba6befe84a12784fb0cf3fe92783771b7fb5e21c8f134fbf33f23"
+  },
+  "outer-stdout.txt": {
+    "bytes": 155,
+    "sha256": "4fb585ebb6b58f99f12ebc58433ab4d5a21a9cfb0be5466df380e1e4453d8370"
+  }
+}

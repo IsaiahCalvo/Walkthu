@@ -1,0 +1,1 @@
+{"status": "failed", "elapsed_s": 175.64122449801653, "output": "/tmp/walkthu-basalt-frontend-pipeline-external/run-a506760c-91c4-4988-9611-2317dfb1243a"}
