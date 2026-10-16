@@ -1,0 +1,3 @@
+# Exact CameraX source closure (before acquisition)
+
+Source-only APIs may be acquired from Google's public Maven endpoint: exact camera-core and camera-camera2 1.5.1 source JARs and their SHA256 files, at most4 requests, 4MiB/body and8MiB aggregate, no redirects/retries,15s per request. External cache `/tmp/walkthu-android-capture-source`; inspect/extract only selected source members, at most20MiB total expanded and no traversal/symlinks. Keep all URLs/bytes/hashes/failures and Apache notices. This is source evidence, not a native SDK/tool install, compiler, code import or device execution. No third-party body is copied into original module source. It does not authorize any tests/builds while another lane holds CPU.

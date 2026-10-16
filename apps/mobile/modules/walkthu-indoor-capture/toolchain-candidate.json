@@ -1,0 +1,76 @@
+{
+  "jars": [
+    {
+      "group": "org.jetbrains.kotlin",
+      "artifact": "kotlin-compiler-embeddable",
+      "version": "2.1.20",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/kotlin-compiler-embeddable-2.1.20.jar",
+      "bytes": 56909275,
+      "published_sha1": "4ef56b3316798316bfac7a0ae443391c9e900ea1"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "artifact": "kotlin-stdlib",
+      "version": "2.1.20",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar",
+      "bytes": 1724057,
+      "published_sha1": "aa8ca79cd50578314f6d1180c47cbe14c0fee567"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "artifact": "kotlin-script-runtime",
+      "version": "2.1.20",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.20/kotlin-script-runtime-2.1.20.jar",
+      "bytes": 43365,
+      "published_sha1": "f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "artifact": "kotlin-reflect",
+      "version": "1.6.10",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+      "bytes": 3038560,
+      "published_sha1": "1cbe9c92c12a94eea200d23c2bbaedaf3daf5132"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "artifact": "kotlin-daemon-embeddable",
+      "version": "2.1.20",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.1.20/kotlin-daemon-embeddable-2.1.20.jar",
+      "bytes": 345429,
+      "published_sha1": "95670fce77befd02a70a0bc3abe8ee4533521334"
+    },
+    {
+      "group": "org.jetbrains.intellij.deps",
+      "artifact": "trove4j",
+      "version": "1.0.20200330",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.jar",
+      "bytes": 572985,
+      "published_sha1": "3afb14d5f9ceb459d724e907a21145e8ff394f02"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "artifact": "kotlinx-coroutines-core-jvm",
+      "version": "1.8.0",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "bytes": 1548360,
+      "published_sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "group": "org.jetbrains",
+      "artifact": "annotations",
+      "version": "13.0",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+      "bytes": 17536,
+      "published_sha1": "919f0dfe192fb4e063e7dacadee7f8bb9a2672a9"
+    }
+  ],
+  "total_declared_bytes": 64199567,
+  "binary_downloaded": false,
+  "evidence": "metadata-only; no compiler JAR downloaded or executed",
+  "dependency_license_notes": {
+    "trove4j": "LGPL2.1 build tool only; not app runtime",
+    "kotlin-and-coroutines-and-annotations": "Apache2 per inspected POM metadata"
+  },
+  "published_identity_limit": "Seven artifacts have SHA1 sidecars only; these are not publisher-signed SHA256 attestations. Future TLS downloads must also record actual SHA256."
+}

@@ -1,0 +1,437 @@
+{
+  "state": "source-only-unbuilt-unexecuted",
+  "base_commit": "3a1f653896ba37eeface33fa80660b82a90cf291",
+  "owned_source_inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/LICENSE",
+      "bytes": 1077,
+      "sha256": "114f878ae76606da8eea2737674d4a47728011b27aab5fdfdc5fe35905bde6bd"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/README.md",
+      "bytes": 4307,
+      "sha256": "f396e2ff0ac99e41cbe0d7c9c86d90bdbb02e378050e67abd4b4314e05c3f22e"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "bytes": 430,
+      "sha256": "5be0420d308c5c09fc4b04c38515f25e0bf21b50c22789de4a7c64c8fe662a8c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "bytes": 4817,
+      "sha256": "ddd80e91484f09b139dc83e3d6d1e0d4cd6c4aad16f10bb28903cfc769033b6f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml",
+      "bytes": 232,
+      "sha256": "a1aadcf70eb6445f7948e7b8460f1b2ae8731835876392ad9c6577f8cf6edcb1"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 5948,
+      "sha256": "82bbbefecdbecc55e214ddc152fed9ecacbce45341291df915039a1672cd3122"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 22763,
+      "sha256": "fe4eae4cb26eec69af2e53054c7af0035c38b689c332c3cebb0dee26480d0cab"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 858,
+      "sha256": "7e959849e15124f5147a8eff5ae7bc2f2685fa31fc075a0b5f00d7af6b5ac33b"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json",
+      "bytes": 113,
+      "sha256": "1cb82c612ae058fd61acc9b4f7a2be0113ac300d348db39952c82dd15a3a72cb"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "bytes": 1189,
+      "sha256": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/package.json",
+      "bytes": 101,
+      "sha256": "14c17d499545abadd934b6a332c9a4a803bc83d36bf23e5ca3d6b234c080cb67"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/source-protocol.md",
+      "bytes": 726,
+      "sha256": "525d52292799d3761de1ca02225841446c40b5eb32cade12c424dbba2d6aac89"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
+      "bytes": 3262,
+      "sha256": "2dcd26951c7f5ba3b44365af1a0e7bbde2e39476c0c1ccc212e3fe5df9de5c83"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/toolchain-protocol.md",
+      "bytes": 2718,
+      "sha256": "527b884840cb17f34a3c372a3952bf518dc33c73df665729db665accf3646b84"
+    },
+    {
+      "path": "docs/research/android-indoor-capture-source.md",
+      "bytes": 7400,
+      "sha256": "c70c2c9552e14ed04f9c5e77260f03de4f8b315e0618a216ddaf0c87ab4dad35"
+    }
+  ],
+  "installed_reference_sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt",
+      "bytes": 15300,
+      "sha256": "33ad6128f01996ab9e8737bdae4d4b2bce10894012cf50f61977543ecd150e68"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/build.gradle",
+      "bytes": 1335,
+      "sha256": "e4875d4ed2154ecc0d300b5daabc896b988dad87f6243ac5388871a8c0fa83bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt",
+      "bytes": 1624,
+      "sha256": "5f2cf7710f40843847f6e9144d8b114b2dfe84c15e07bf1ade08999511776527"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt",
+      "bytes": 16682,
+      "sha256": "ee6085caa21669de8adc6c678c35ba56cca197d917c2c7274d0998f46d141a3e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/src/NativeViewManagerAdapter.native.tsx",
+      "bytes": 5029,
+      "sha256": "1c754d89b485ecb29257ec3e7b11d1e5f394c29e6c33486a960dd38d91538820"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/commands/autolinkingOptions.ts",
+      "bytes": 10891,
+      "sha256": "63692763a1801a1c8889235a9cccfddbea47f295f53526c2123f04e19c916546"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/dependencies/scanning.ts",
+      "bytes": 5051,
+      "sha256": "cf334e28c1235eead0fe27cdc76829c72865f5647ad1df16a7f399aaccd16e43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/gradle/libs.versions.toml",
+      "bytes": 5168,
+      "sha256": "26e3cbad1320d296cdf9d965aa262327328f1d3b05b2cd83a9468f309b9524f2"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "bytes": 1212,
+      "sha256": "36b8804939e4f135ac0f7a291fa7b4e8d99fd18dd08d05c9b869463c670cdd37"
+    }
+  ],
+  "exact_camerax_source_acquisition": {
+    "requests": 4,
+    "bytes": 1227323,
+    "sources": [
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1-sources.jar",
+        "name": "camera-core-1.5.1-sources.jar",
+        "state": "fetched",
+        "bytes": 802272,
+        "sha256": "0179da2456215e4b82ba5305bc9aaa2979685d3a4e40635cf7288d974754ec16"
+      },
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1-sources.jar.sha256",
+        "name": "camera-core-1.5.1-sources.jar.sha256",
+        "state": "fetched",
+        "bytes": 64,
+        "sha256": "ae0b8663126d4605a7fa7e03060b90f99c2127106b0161f6f07de506c8d48d95"
+      },
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-camera2/1.5.1/camera-camera2-1.5.1-sources.jar",
+        "name": "camera-camera2-1.5.1-sources.jar",
+        "state": "fetched",
+        "bytes": 424923,
+        "sha256": "ff070a388f1c20c98751d2121bd26dce3e49646221247c0d6c61e6c40e307a27"
+      },
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-camera2/1.5.1/camera-camera2-1.5.1-sources.jar.sha256",
+        "name": "camera-camera2-1.5.1-sources.jar.sha256",
+        "state": "fetched",
+        "bytes": 64,
+        "sha256": "b16bd5969feb27643a5370a80ac9733ecc207d7f186f10121920de998c306b8b"
+      }
+    ]
+  },
+  "exact_camerax_source_members": {
+    "expanded_bytes": 135295,
+    "members": [
+      {
+        "archive": "camera-core-1.5.1-sources.jar",
+        "name": "androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+        "bytes": 21951,
+        "sha256": "6bc4bb9ba79c51b8972bd48ef299314f179e6b2cfa077c5530d5b76bc63a8287",
+        "path": "/tmp/walkthu-android-capture-source/ImageAnalysisAbstractAnalyzer.java"
+      },
+      {
+        "archive": "camera-core-1.5.1-sources.jar",
+        "name": "androidx/camera/core/ImageAnalysis.java",
+        "bytes": 81332,
+        "sha256": "f1fb29d47dff538918472f99bfc3acea62227757a06d5bda84ef5b23019aea89",
+        "path": "/tmp/walkthu-android-capture-source/ImageAnalysis.java"
+      },
+      {
+        "archive": "camera-core-1.5.1-sources.jar",
+        "name": "androidx/camera/core/ImageInfo.java",
+        "bytes": 5531,
+        "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206",
+        "path": "/tmp/walkthu-android-capture-source/ImageInfo.java"
+      },
+      {
+        "archive": "camera-core-1.5.1-sources.jar",
+        "name": "androidx/camera/core/ImageAnalysisNonBlockingAnalyzer.java",
+        "bytes": 6152,
+        "sha256": "2d1b35e55e5cd0bfc369cae15cecb5bae2c6486960eb5ac9ba07df1e199b43b1",
+        "path": "/tmp/walkthu-android-capture-source/ImageAnalysisNonBlockingAnalyzer.java"
+      },
+      {
+        "archive": "camera-camera2-1.5.1-sources.jar",
+        "name": "androidx/camera/camera2/interop/Camera2Interop.java",
+        "bytes": 10935,
+        "sha256": "23f1568c7a1cf35c5bbf9882b90d3849d0e540528831e0585608dbc070d24d51",
+        "path": "/tmp/walkthu-android-capture-source/Camera2Interop.java"
+      },
+      {
+        "archive": "camera-camera2-1.5.1-sources.jar",
+        "name": "androidx/camera/camera2/interop/Camera2CameraInfo.java",
+        "bytes": 9394,
+        "sha256": "02e6cecf322bb1e6e2db6d7d8c2f611c5fc5888456551fa6c8a0c6fb8b1b3a58",
+        "path": "/tmp/walkthu-android-capture-source/Camera2CameraInfo.java"
+      }
+    ]
+  },
+  "toolchain_metadata_acquisition": {
+    "requests": 30,
+    "bytes": 16129,
+    "sources": [
+      {
+        "name": "kotlin-compiler-embeddable-2.1.20.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/kotlin-compiler-embeddable-2.1.20.pom",
+        "state": "fetched",
+        "bytes": 2666,
+        "sha256": "227404eac6d809bc0d94def89336dfdf7d9a7d538792a234d52bdbafc2ae85af"
+      },
+      {
+        "name": "kotlin-stdlib-2.1.20.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom",
+        "state": "fetched",
+        "bytes": 2322,
+        "sha256": "6750e1799ee502077dae5c3d599796f667606f60d35e95cb790448dc7912b40b"
+      },
+      {
+        "name": "kotlin-script-runtime-2.1.20.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.20/kotlin-script-runtime-2.1.20.pom",
+        "state": "fetched",
+        "bytes": 1155,
+        "sha256": "0f83b5a90156c61a6ff109557b2d988e2710ee3fbe9f4a4257a6ea0d8748c3d6"
+      },
+      {
+        "name": "kotlin-daemon-embeddable-2.1.20.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.1.20/kotlin-daemon-embeddable-2.1.20.pom",
+        "state": "fetched",
+        "bytes": 1194,
+        "sha256": "b1d38c0afd6e1d15c48c1c5d156ce60578f433136bec523f4eb199f7af3f8229"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/kotlin-compiler-embeddable-2.1.20.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 56909275
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/kotlin-compiler-embeddable-2.1.20.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 1724057
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.20/kotlin-script-runtime-2.1.20.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 43365
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.20/kotlin-script-runtime-2.1.20.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 3038560
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.1.20/kotlin-daemon-embeddable-2.1.20.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 345429
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.1.20/kotlin-daemon-embeddable-2.1.20.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 572985
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 1548360
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar.sha256",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 64,
+        "sha256": "995392e34659f9a11d2017aa76da50e64ebe29e0a6abcd629feafb8ae271c522",
+        "declared_jar_bytes": 1548360
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+        "method": "HEAD",
+        "state": "fetched",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "declared_jar_bytes": 17536
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar.sha256",
+        "method": "GET",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/kotlin-compiler-embeddable-2.1.20.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "9ea8578f3f1574969992310ba2d6058db41742b548ef230f6ed80abcf8ae6ddd"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "b62867eadfe87d28344cb8b34d5f75ccf190f9fc53cf1139f8458374c63e448d"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.20/kotlin-script-runtime-2.1.20.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "ea26fe9afc4633911556a811cd33bc8ac562b6588393277d8aeab6b41c9b7174"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "2eca37005a504dc898d7f7332336a71e6bb12babd88c301a518262bf99df375c"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.1.20/kotlin-daemon-embeddable-2.1.20.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "0f9950a2b86c52cddb7bb386a049cc346753ebb40cba79320a6919da1a6e7e50"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "b04e24a99563eb191d30e4cfdc9e81df0ad6e59a8c55af96240786dbcddd4c7b"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar.sha1",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 40,
+        "sha256": "953f48258f8e55152193ee91e15164c4cea0f420191eb19e7e063040d00b96f5"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.pom",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 1322,
+        "sha256": "87721cbaa65a3c97d8b1ba9d207840f164c9fe38759fc9ea10ffe26565f8d3e9"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 2196,
+        "sha256": "a5633abd53467ceb91622d81f2e982080877145e0b76e1b75788715434885d0b"
+      },
+      {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.pom",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 4930,
+        "sha256": "965aeb2bedff369819bdde1bf7a0b3b89b8247dd69c88b86375d76163bb8c397"
+      }
+    ]
+  },
+  "actual_runtime_checks": [],
+  "not_claimed": [
+    "JVM compilation",
+    "Android API compilation",
+    "app integration",
+    "native module delivered in Go",
+    "hardware camera/IMU timing/calibration",
+    "metric pose",
+    "new owner walk"
+  ]
+}
