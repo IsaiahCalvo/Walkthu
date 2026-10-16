@@ -17,7 +17,7 @@ export function AuthoredOriginalFlowSelfTest(props:{onClose():void;onResult?(sta
   if(++owners>Number.MAX_SAFE_INTEGER)throw Error('authored-flow-owner-overflow');
   const context='authored-original-flow-'+owners,previous=pendingRetirement.current;let live=true,check:ReturnType<typeof createAuthoredOriginalFlowCheck>|null=null;
   const publish=(value:AuthoredFlowState)=>{if(!live)return;setState(value);try{latest.current.onResult?.(value);}catch{}};
-  const close=async()=>{await check?.retire();};cancel.current=close;
+  const close=async()=>{await check?.retire();};const exit=async()=>{await close();if(live)latest.current.onClose();};cancel.current=exit;
   const start=async()=>{
    try{
     await previous;if(!live)return;
@@ -29,8 +29,8 @@ export function AuthoredOriginalFlowSelfTest(props:{onClose():void;onResult?(sta
   };
   const halt=()=>{const done=close();pendingRetirement.current=done;void done.catch(()=>{});return done;};
   const app=AppState.addEventListener('change',value=>{if(value!=='active')void halt();});
-  const back=BackHandler.addEventListener('hardwareBackPress',()=>{void halt().finally(()=>latest.current.onClose());return true;});
-  void start();return()=>{live=false;void halt();if(cancel.current===close)cancel.current=null;app.remove();back.remove();};
+  const back=BackHandler.addEventListener('hardwareBackPress',()=>{if(!live)return false;void exit();return true;});
+  void start();return()=>{live=false;void halt();if(cancel.current===exit)cancel.current=null;app.remove();back.remove();};
  },[]);
  return <View style={styles.root}>
   <Text style={styles.title}>Authored OriginalFlow check</Text>
@@ -38,7 +38,7 @@ export function AuthoredOriginalFlowSelfTest(props:{onClose():void;onResult?(sta
   <Text style={styles.note}>Actual module frames {state.completedFrames}/4 · {state.phase}</Text>
   <Text accessible testID="indoor-authored-original-flow-result" accessibilityLabel={authoredFlowMarker(state)} style={styles.marker}>{authoredFlowMarker(state)}</Text>
   {host?<NativeWorkerHost key={host.key} binding={host.binding} origin={host.origin}/>:null}
-  <Pressable accessibilityRole="button" accessibilityLabel="Close" style={styles.button} onPress={()=>{void Promise.resolve(cancel.current?.()).finally(()=>latest.current.onClose());}}><Text style={styles.text}>Close</Text></Pressable>
+  <Pressable accessibilityRole="button" accessibilityLabel="Close" style={styles.button} onPress={()=>{void cancel.current?.();}}><Text style={styles.text}>Close</Text></Pressable>
  </View>;
 }
 const styles=StyleSheet.create({root:{flex:1,padding:12,backgroundColor:'#101318'},title:{color:'#fff',fontSize:18,fontWeight:'600'},note:{color:'#c2c8d0',fontSize:12,marginTop:8},marker:{color:'#9ca3af',fontSize:10,marginTop:12},button:{padding:12,marginTop:12},text:{color:'#fff'}});
