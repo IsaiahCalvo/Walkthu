@@ -1,0 +1,24 @@
+{
+  "0": {
+    "prior": {
+      "identity": "b0b0bbfcee9e3c49b3eda63da5669b2790556f7ddd932636522812a5977ec763",
+      "sha256": "7495947564b5a87754c89698d3e6ee2a3ceac6efb615323ecb3f951351188976"
+    },
+    "verified_new": {
+      "identity": "3b2165ef258ad7f0916a3bf463b63350d48e66267a8ed0457248c18e1042a9b7",
+      "sha256": "7495947564b5a87754c89698d3e6ee2a3ceac6efb615323ecb3f951351188976"
+    },
+    "unchanged_source_sha256": "9ca99673b558c85863399fd0567335a28e30238a94698fbcfe0567826139f0bc"
+  },
+  "1": {
+    "prior": {
+      "identity": "43d610feddb003c473626fe812a83e09e5d669a225f4d9161dce3cb10c4ad659",
+      "sha256": "3ee366398ca3488f2cfbad5cb40f0895478354e783c0b0e457fbcd410b75e63b"
+    },
+    "verified_new": {
+      "identity": "ec3d9cda72f862c22978c42e3ccbcf340401ea8c4546b351e6a0963fd606b237",
+      "sha256": "3ee366398ca3488f2cfbad5cb40f0895478354e783c0b0e457fbcd410b75e63b"
+    },
+    "unchanged_source_sha256": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787"
+  }
+}

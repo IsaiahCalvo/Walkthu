@@ -1,0 +1,7 @@
+{
+  "source": "birth time of initial build stdout log, includes SDK preflight and all pauses/amendments",
+  "first_attempt_log_created_utc": "2026-10-16 05:55:31.761217328 +0000",
+  "first_start_epoch_s": 1792130131.761217,
+  "deadline_epoch_s": 1792131031.761217,
+  "budget_s": 900
+}

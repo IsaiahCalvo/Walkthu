@@ -1,0 +1,9 @@
+__cxa_allocate_exception
+__cxa_free_exception
+__cxa_throw
+__cxa_begin_catch
+__cxa_end_catch
+__cxa_rethrow
+__cxa_get_exception_ptr
+_Unwind_Resume
+__gxx_personality_v0

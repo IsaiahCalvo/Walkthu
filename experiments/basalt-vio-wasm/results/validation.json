@@ -1,0 +1,12 @@
+{
+  "scope": "source/tooling controls only, no full estimator module or replay",
+  "python_tests": {
+    "passed": 17,
+    "failed": 0,
+    "command": "python3 -m unittest discover -s experiments/basalt-vio-wasm -p 'test_*.py' -v",
+    "log_sha256": "db09d489d8d00fbfdf7bed82db9e5e119a594f807bd9403865d8aadeb6fae258"
+  },
+  "python_syntax": "pass",
+  "node_host_syntax": "pass",
+  "physical_qualification": false
+}

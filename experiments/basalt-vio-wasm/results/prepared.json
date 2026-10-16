@@ -1,0 +1,77 @@
+{
+  "source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "headers_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+  "dependencies": {
+    "eigen": {
+      "archive_sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "regular_files_verified": 1913
+    },
+    "sophus": {
+      "archive_sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c",
+      "regular_files_verified": 107
+    },
+    "cereal": {
+      "archive_sha256": "16a7ad9b31ba5880dac55d62b5d6f243c3ebc8d46a3514149e56b5e7ea81f85f",
+      "regular_files_verified": 209
+    },
+    "fmt": {
+      "archive_sha256": "ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e",
+      "regular_files_verified": 132
+    },
+    "json": {
+      "archive_sha256": "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406",
+      "regular_files_verified": 1090
+    },
+    "magic_enum": {
+      "archive_sha256": "b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7",
+      "regular_files_verified": 64
+    }
+  },
+  "patch_sha256": "f7361e4a8d48e58bd42b86e18e01e515155d04a38d14605b615bbcf7be9d8ce3",
+  "files": {
+    "/workspace/scratch/basalt-vio-wasm-external/port/sqrt_keypoint_vio.cpp": {
+      "original_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "patched_sha256": "9ca99673b558c85863399fd0567335a28e30238a94698fbcfe0567826139f0bc"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/include/basalt/vi_estimator/sqrt_keypoint_vio.h": {
+      "original_sha256": "1c98d1cb3efeab33d6df6371f4294880678ae854c18a8cd496abf0d0e14522b3",
+      "patched_sha256": "9c276da853de54ae247be7ca005db12ea73e5c835a8d5fee5321ad10e94f291a"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/estimate.cpp": {
+      "original_sha256": "6ec6fd64a26afa910c17dd6be1ec3849d291cdd08ce690a9735fbba27c2d5c24",
+      "patched_sha256": "38c24d0e066a7e9e6b3c9ba7302c944fa57337e9643f211d80d31231b888b9a3"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp": {
+      "original_sha256": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e",
+      "patched_sha256": "6fdf01ef6718b789862da7e6a9cdfba4ecc0e89b7487a980efad84d9c7f859d8"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp": {
+      "original_sha256": "470962d82ada104988bc0767fbb81a6aee2e246ca46b40370437ac6aa5f96e22",
+      "patched_sha256": "0f5e4496cf459d3fa776f16e83b20703786361f713802e924d7180f73da15fe2"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp": {
+      "original_sha256": "c899359b0528b9be80be7c65fb20fbe7f60703ff8efa963265992f9b9fb09480",
+      "patched_sha256": "94d15e03febd14fdcae7ceab82fffd1f634c845039d9c71258b0c589c7e13a26"
+    }
+  },
+  "math_suffix_verified_unchanged": true,
+  "common_header_sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+  "protocol_sha256": "db31e7f8307aac75527ebd08d6b0f8b725f3760616126043306a65f047fa60b9",
+  "source_units": {
+    "vi_estimator/sqrt_keypoint_vio.cpp": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "linearization/landmark_block.cpp": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787",
+    "linearization/linearization_abs_qr.cpp": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e",
+    "linearization/linearization_abs_sc.cpp": "470962d82ada104988bc0767fbb81a6aee2e246ca46b40370437ac6aa5f96e22",
+    "linearization/linearization_base.cpp": "ceecd7fa7583ea60ba4dfdba1db9654c87d718939aabf946af0a3e3a68a44803",
+    "linearization/linearization_rel_sc.cpp": "c899359b0528b9be80be7c65fb20fbe7f60703ff8efa963265992f9b9fb09480",
+    "vi_estimator/ba_base.cpp": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+    "vi_estimator/landmark_database.cpp": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d",
+    "vi_estimator/marg_helper.cpp": "5ea4164cbabbb8e3891eea25c366dcac4d16de9c6863f4ae164bf7eefcdb6d77",
+    "vi_estimator/sc_ba_base.cpp": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733",
+    "vi_estimator/sqrt_ba_base.cpp": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4",
+    "utils/time_utils.cpp": "a28fefd329f2b5c52bc09d07d77c0f2337e4cafaef2e0afc7ae66b3126e30707",
+    "utils/vio_config.cpp": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564",
+    "utils/system_utils.cpp": "e908b38624e01dd9ee74cb34d0b0a64ff590189a33bf19bcec11828839addc23"
+  },
+  "scheduling": "offline deferred complete upstream worker; full-range serial reducers; bounded FIFO, never live/step qualification"
+}
