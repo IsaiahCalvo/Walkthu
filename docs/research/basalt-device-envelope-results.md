@@ -55,6 +55,9 @@ original replay results were opened. Implementation was frozen through `16f2c68`
 owner completed all five cases before releasing data access. This lane reuses
 its pinned original frontend/full estimator and acquired licensed room1 data.
 No compiler, dataset download, source/config/gate tuning or new phone walk is needed.
+Independent pre-data review reran14 authored tests in0.151s, verified207 frozen
+runtime/source/config identities and all15 primary-source hashes, and exercised
+two distinct fresh missing-freeze failures (exit1, zero data/native cases).
 
 Three fixed full-sequence cases use identical causal<=8Hz160x120 monocamera
 input: all original nominal200Hz IMU samples, causal minimum10ms retention, and
@@ -68,7 +71,8 @@ nearest-past<=20ms association with no scale/endpoint/trajectory fit.
 Actual replay remains pending source review and the coordinated full-VIO CPU
 lane release. No result is claimed from the authored tests. A later20Hz failure
 will describe this current pipeline/configuration, not a hardware impossibility.
-Unknown phone K/extrinsics/acquisition timing, native build, physical up and real
+Row thinning also does not reproduce a lower-rate hardware sensor's filtering,
+noise or aliasing. Unknown phone K/extrinsics/acquisition timing, native build, physical up and real
 carry remain unqualified throughout this calibrated public-source comparison.
 
 [sources]: ../../experiments/basalt-device-envelope/results/primary-source-identities.json

@@ -1,0 +1,72 @@
+{
+  "scope": "Independent PRE-DATA read-only source/metadata and authored-test review; no TUM sensor/reference/image rows, estimator, compile or download",
+  "reviewed_head": "20272e5f691447dc89a2b8152e7028893d2d03f4",
+  "frozen_python_commit": "16f2c68",
+  "protocol_commit": "c558ec4",
+  "clearance": "No blocking issue found in this bounded source preflight; actual candidate execution still awaits owner CPU release",
+  "source_sha256": {
+    "protocol.md": "58528e58071ac4a7594c84fb45b989d6a713435b32066b46335e9827f05496df",
+    "stage.py": "1fbe3c2882c89ba620c03b3c43430bd3289a1433be24a6325b1d3d8acf39cad3",
+    "run.py": "df7d143a3dfd62e5dd9e6fe68c67707eed210c8505f8e0f16ea66ec503a009e2",
+    "test_stage.py": "cb4e65f6345de62974cb4647f7f997ef85a58017081914b2cc5019eeba5cd376",
+    "test_run.py": "f5a236dc32a24051d82d31d25ce9c63eea7f604dea8e84c5510cc3c8f7f3884d",
+    "results/cadence-source-audit.json": "3d695597f0e0174d2639d6f7d5896709d7d80f29b7703b0bf640bbe3b99587dc",
+    "results/primary-source-identities.json": "e17d4b14318a4e3b2db9d886f89c03354693e53e2e84f5823fa87063fc4047e0"
+  },
+  "authored_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-device-envelope -p test_*.py -v",
+    "tests": 14,
+    "failed": 0,
+    "wall_s": 0.151,
+    "log_sha256": "919d2e5f1f2804d669df1fba41b3b73fdc5153f4c081864b94dd1884c552be5f"
+  },
+  "independent_failed_preflight_probe": {
+    "runs": 2,
+    "nonzero_exit_codes": [
+      1,
+      1
+    ],
+    "fresh_distinct_run_ids": true,
+    "failed_receipts_preserved": true,
+    "cases_spawned": 0,
+    "native_estimator_started": false,
+    "public_data_accessed": false
+  },
+  "frozen_runtime": {
+    "freeze_sha256": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501",
+    "binary_sha256": "725d8f173399d252c192d0a8f11b8e02bc2f56823331dab15ea02d8c24a78255",
+    "verified_file_identities": 207,
+    "mismatches": []
+  },
+  "primary_sources": {
+    "files": 15,
+    "bytes": 406650,
+    "all_byte_hash_matches": true
+  },
+  "checked_invariants": {
+    "retains_verbatim_raw_rows_and_exact_int64_source_ns": true,
+    "minimum_interval_selection_uses_only_last_retained_sample": true,
+    "same_source_camera_index_and_selected_image_bytes_before_after_all_cases": true,
+    "original_binary_frontend_calibration_config_hash_pins_unchanged": true,
+    "candidate_argv_staged_root_has_no_GT_directory_or_reference_argument": true,
+    "truth_reader_reached_only_after_candidate_loop": true,
+    "original_20ms_gap_and10ms_delay_gates_not_relaxed": true,
+    "actual_consumed_clock_membership_independently_checked": true,
+    "source_contract_and_latched_loss_required_for_paired_support": true,
+    "fresh_UUID_pending_then_failed_complete_receipts_with_nonzero_failure": true,
+    "pre_spawn_remaining240s_total100s_case_timeout_and_process_group_kill": true,
+    "pre_stage512MiB_reservation_under1GiB_owned_budget": true,
+    "per_child128MiB_file_rlimit_and64MiB_adapter_input_cap": true,
+    "source_claim_distinguishes_requested_observed_native_unknown": true
+  },
+  "evidence_limits": [
+    "No public replay or data-row inspection occurred in this audit",
+    "No proof of phone hardware/ExpoGo cadence ceiling;50ms is configured source request",
+    "Causal retention simulates sample availability only, not actual slower hardware noise/aliasing/filter behavior",
+    "Source/build/config hashes do not qualify installed native Go binary or acquisition clocks",
+    "Strict gates may yield zero diagnostic-supported poses; preserve that negative outcome",
+    "First-emitted-origin/no later restart and nearest-past20ms scoring reviewed in pinned scorer source, not replayed",
+    "Candidate API excludes GT; this is not OS-level filesystem sandboxing"
+  ],
+  "independent_probe_sha256": "71df5b50d76060ffe0e690fafd0ab9b687f23bf5ff7e48d11620caaba669d142"
+}
