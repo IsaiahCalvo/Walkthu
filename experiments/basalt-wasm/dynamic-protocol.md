@@ -38,3 +38,13 @@ camera permission, module delivered as base64 rather than a multi-million-entry
 JSON number array. Preserve runtime/source/binary/input hashes, actual counts,
 maximum analytic/cross-runtime errors and caller timeout state via checked
 runner. No claim of WKWebView/Go/physical IMU/carry/full VIO qualification.
+
+Pre-compilation amendment: independent source review offfc01c1 found the
+additive cached rotation could be unlocked stale by original native `bp_predict`
+after reset/new input. That symbol is deliberately absent from WASM exports, so
+this was not an observed browser-path defect. Remove the separate cache entirely:
+the guarded rotation getter recomputes actual unchanged upstream prediction from
+the current serial measurement. Add30 native-only original-ABI/reset/new-input
+checks (five repetitions of six checks), bringing native1140; Node/browser1185
+unchanged. Preserve the historical preflight artifact/counts rather than rewrite
+them; freeze this amendment before compiling either target.

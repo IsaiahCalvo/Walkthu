@@ -1,18 +1,20 @@
 // Original additive ABI/fixture only. Unchanged pinned upstream SO3/preintegration.
 #include "component.cpp"
-namespace { double rotation[9] = {}; }
 extern "C" {
 int bp_dynamic_predict() {
   const int code = bp_predict(); if (code) return code;
   basalt::PoseVelState<double> initial, result;
   measurement->predictState(initial, Eigen::Vector3d(0,0,-9.81), result);
   const auto matrix = result.T_w_i.so3().matrix();
-  for (int row=0;row<3;++row) for(int col=0;col<3;++col) rotation[row*3+col]=matrix(row,col);
-  for (double x:rotation) if(!std::isfinite(x))return fail(5);
+  if(!matrix.allFinite())return fail(5);
   return 0;
 }
 double bp_rotation_value(int index) {
-  return valid&&prediction_valid&&index>=0&&index<9?rotation[index]:std::numeric_limits<double>::quiet_NaN();
+  if(!valid||!prediction_valid||index<0||index>=9)return std::numeric_limits<double>::quiet_NaN();
+  // No separate cache: original native bp_predict may also publish a prediction.
+  basalt::PoseVelState<double> initial, result;
+  measurement->predictState(initial,Eigen::Vector3d(0,0,-9.81),result);
+  return result.T_w_i.so3().matrix()(index/3,index%3);
 }
 }
 #ifdef DYNAMIC_NATIVE_MAIN
@@ -33,6 +35,10 @@ int main(){
   std::printf("%s{\"values\":[",which?",":"");
   for(int j=0;j<15;++j){const double actual=j<6?bp_value(j):bp_rotation_value(j-6),error=std::abs(actual-(j<6?expected[j]:matrices[which][j-6]));if(j<6)max_analytic=std::max(max_analytic,error);else max_rotation=std::max(max_rotation,error);check(std::isfinite(actual)&&error<(j<6?(which==4?2e-5:1e-9):1e-10));std::printf("%s%.17g",j?",":"",actual);}
   check(std::isnan(bp_rotation_value(-1)));check(std::isnan(bp_rotation_value(9)));std::printf("]}");
+  // Native-only original ABI mixing is not exported to WASM, but must not unlock an old rotation.
+  check(bp_reset("0")==0);check(bp_predict()==0);check(bp_rotation_value(0)==1);
+  check(bp_accept("5000000",0,0,9.81,0,0,0.7,"authored-body","authored-nanoseconds")==0);
+  check(bp_predict()==0);check(std::abs(bp_rotation_value(0)-std::cos(0.0035))<1e-12);
  }
  std::printf("],\"assertions\":%d,\"maximum_pv_analytic_error\":%.17g,\"maximum_rotation_error\":%.17g}\n",count,max_analytic,max_rotation);
 }
