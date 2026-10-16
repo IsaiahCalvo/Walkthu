@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-openvins-innovation-release-v1",
+  "execute": false,
+  "released_phase": "hook-capture",
+  "freeze_sha256": "COPY_EXACT_FROZEN_METHOD_HASH",
+  "source_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-independent-source-review.json",
+    "sha256": "COPY_EXACT_REVIEW_HASH"
+  },
+  "controls_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-independent-controls-review.json",
+    "sha256": "COPY_EXACT_REVIEW_HASH"
+  },
+  "build_receipt": {
+    "path": "/workspace/scratch/openvins-innovation-external/EXACT_ACTUAL_BUILD_RECEIPT.json",
+    "sha256": "COPY_EXACT_ACTUAL_HASH"
+  },
+  "build_terminal": {
+    "path": "/workspace/scratch/openvins-innovation-external/EXACT_ACTUAL_BUILD_TERMINAL.json",
+    "sha256": "COPY_EXACT_ACTUAL_HASH"
+  },
+  "build_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/EXACT_ACTUAL_BUILD_REVIEW.json",
+    "sha256": "COPY_EXACT_ACTUAL_HASH"
+  }
+}

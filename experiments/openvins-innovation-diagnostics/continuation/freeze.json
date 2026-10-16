@@ -1,0 +1,152 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-freeze-v1",
+  "scope": "SOURCE ONLY separate five-action hooked build and six unchanged GT-free native innovation captures; actual21 Python and authored C++ owner checks are historical distinct results",
+  "parent_source_commit": "79b0fc4226893616c9fc4a73b78b04bfd9ff4560",
+  "parent_source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
+  "parent_source_ack_sha256": "768420f15d231d82f60d41468321480cdde833ba1a75216b5fc0a0178aa97620",
+  "actual_prior_controls_commit": "cebd48ada044244c544814fd606412fed7ed2fad",
+  "source_files": {
+    "PROTOCOL.md": "e255911ffbd3afbb0bd492d36078641e66f4f227f4a811993c92789904d75d6b",
+    "build_plan.py": "8f3df1b1cf7dcc64135b775f61428ed290f40fd89397e981572f9b48f2f7dcae",
+    "common.py": "acfdca02e4718f4614e4a972b92d9884d12276bd577646b450f4dde1d6db9c41",
+    "gt_free_capture.py": "e136664d9988576695b0e5b01aa59848e3a69814bd28bbf0fe4f0f7527239e92",
+    "hook-build-release-example.json": "4fe76c8c8cb0b56364b7ee92653658f37f2e20bebf592e552ca146d461c1cfb4",
+    "hook-capture-release-example.json": "f7c4d1d7049d2be17ccc4df0541b869f78a2099b4a4125f0be51a112dc3d37a7",
+    "input-pins.json": "58571d70a48f98edb4fb0773c0d0775b1017630c1efce536330e19c7e82849ab",
+    "native_build.py": "152acf1e109d7b092edb0f39d13a492d25f25d9ea090b5b9c1b35f501bf32b94",
+    "test_continuation.py": "13305954c5a8a13fe7ad7d1ee9d0c72963e1bcedc941a36ed0e986c822b642fc"
+  },
+  "legacy_source_files": {
+    "acquire_dependencies.py": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
+    "acquire_masks.py": "9f3c1d0f9c329178d07f234dd8ec352129459d01bc1322d22550b1d2149871cd",
+    "acquire_source.py": "7f2a2f33405682afea8dace6ad315ff929f8fc6ad4aba936d53a90edd627d88d",
+    "attest_driver_metadata.py": "423c48f4b51a0a2394d2de5bfcffffecf8e1771c685f247e1a38091611f8f354",
+    "audit_dependencies.py": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767",
+    "build_native.py": "46691e4247aa82d09d0f824e7c45258740c515178bdaa55e9e9f40f3eaa65b22",
+    "capture_driver_inputs.py": "1a159c15d579c77207a127f9f2d6c78a067636b074c6de0e9005850f4aab70ec",
+    "capture_resume_inputs.py": "ac082aa9a6a1747d3f350919272b1b4c9157241aaa16e44645564f39444011a5",
+    "complete_driver_native.py": "4cf3e39b8cad85f8dc8c388e349f83b91bbac9df35205334867fbdb62d93a9b8",
+    "controls.py": "44ba22bd9e0bd94c98f000afd4f229e3a352dbf31105a4b72111ad58c567a9fc",
+    "driver_completion_contract.py": "1e2ae1a91a9b0801accc4253e2e4d4c356a8887f8eb43a33583a492ada17377e",
+    "glog_diagnostic.py": "fee38c5354a1841e411d96c325cce53ea7699c6c796843a44e191439b7c03935",
+    "metrics.py": "fbf8f30c0d24553f324a942725e6a3d208755fe6fbe86fcfb20897b6e1ebbcfa",
+    "patch_observer.py": "49c08fce083346f8b448c5e99b2f38af22f609fee9415936e1be83940fdf2d3b",
+    "posthoc_runtime_contract.py": "76925d725504f7fa88ac21e8b84f7323de9b0cc5180f9c24c60243d522b75ed6",
+    "prepare_native.py": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "replay.py": "02f8c8f5ead411efd1bc2f13511a958dcde7dbc2d61df7f2064e9be222bf41d5",
+    "resume_contract.py": "191f6b3f657d2529c4531005a595676aae049b1cc4d69a248e42f93ae3c8b9cc",
+    "resume_native.py": "d4dfe5866f7d592935057f5f840512fc9828243701bc8b028106f9aa328375ce",
+    "stage.py": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
+    "test_acquisition.py": "c61c86d43f284932bed0b8f2f2e35ec63f5ea55a83ba2ff0d457559ebd85a58a",
+    "test_build_guards.py": "3ad3fc33abb52954a759d382008cae0948a83b4be08a2e810a759cc2ee16c28f",
+    "test_driver_completion.py": "9a1c1e710b9d79abe41d355c466fb589715e62ede850ba3cbed7642371d4fe19",
+    "test_metrics.py": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
+    "test_posthoc_runtime.py": "e199f49cc4659c50e2879db25ae27de5b4cdb261a81f20fa245318a713f2eb3b",
+    "test_preparation.py": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "test_replay.py": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
+    "test_resume.py": "54f058f8f7ab74e8142f4f0cedcef7615880355687ba6026ed4f725ea478ae3c",
+    "test_source_hooks.py": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
+    "test_stage.py": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db"
+  },
+  "report": {
+    "path": "docs/research/openvins-innovation-diagnostics-continuation.md",
+    "sha256": "a3057b18484995773d1a56864b223084b687c6f670b22c5c8bec8af0cde4b19e"
+  },
+  "authored_continuation_controls": 12,
+  "authored_control_names": [
+    "test_exact_five_actions_reuse34_old_objects",
+    "test_changed_cache_action_count_rejected",
+    "test_duplicate_compile_database_output_rejected",
+    "test_compiler_or_existing_depfile_flag_rejected",
+    "test_actual_make_dependencies_and_empty_phony_rules",
+    "test_bad_dependency_targets_duplicates_or_nonempty_extra_rule_rejected",
+    "test_boolean_future_target_or_bracket_mapping_rejected",
+    "test_exact_original_bracket_context_allowed",
+    "test_unreleased_binding_rejects_before_actual_review_access",
+    "test_orphan_attempt_is_not_a_free_retry",
+    "test_lower_bound_without_matching_final_observation_rejected",
+    "test_capture_has_no_reference_or_seed_selection_call"
+  ],
+  "continuation_controls_executed": false,
+  "controls_outer_cap_s": 20,
+  "controls_command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "18s",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/openvins-innovation-diagnostics/continuation",
+    "-p",
+    "test_continuation.py",
+    "-v"
+  ],
+  "new_hooked_native_build_executed": false,
+  "new_public_capture_executed": false,
+  "build_inclusive_cap_s": 300,
+  "build_phases_s": {
+    "preflight": 60,
+    "exact_five_actions": 180,
+    "postchecks": 60
+  },
+  "build_outer_term_s": 305,
+  "build_outer_kill_after_s": 2,
+  "capture_inclusive_cap_s": 1080,
+  "capture_phases_s": {
+    "preflight": 90,
+    "provenance": 180,
+    "six_native_cases": 600,
+    "GT_free_processor": 120,
+    "final": 90
+  },
+  "each_native_case_s": 100,
+  "each_processor_case_s": 18,
+  "capture_outer_term_s": 1085,
+  "capture_outer_kill_after_s": 2,
+  "original_native_stage_status": "failed",
+  "original_native_cumulative_wall_s": 1508.8604496509797,
+  "case_policy": [
+    [
+      0.25,
+      false
+    ],
+    [
+      0.25,
+      true
+    ],
+    [
+      0.5,
+      false
+    ],
+    [
+      0.5,
+      true
+    ],
+    [
+      1.0,
+      false
+    ],
+    [
+      1.0,
+      true
+    ]
+  ],
+  "camera_queries": 601,
+  "warmup": 401,
+  "suffix": 200,
+  "seed_selected": null,
+  "reference_K_GT_pose_labels_access": false,
+  "global_observability_certificate": false,
+  "metric_provider_qualified": false,
+  "native_qualified_positions": 0,
+  "admission": "Independent exact source review; separately leased authored controls and actual review; separately leased one-shot build; actual independent build/closure/loader/parser audit; fresh separately leased capture release",
+  "no_project_imports_or_numerical_execution_during_source_preparation": true
+}
