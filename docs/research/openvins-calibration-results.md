@@ -386,3 +386,44 @@ Nine focused process/freeze/budget guards passed in0.497s. The complete native
 budget remaining is811.057s, not a new900s allowance. This amended source requires
 independent review before another full build. Host target discovery alone does
 not qualify estimation, calibration or native-phone operation.
+
+## Original native-stage deadline: partial build, no estimator replay
+
+The reviewed fifth attempt8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4 finally passed the
+real configure/generate stage. The original serial target build then hit its
+frozen deadline: actual child exit-15/timed_out, whole769.940s, complete input
+posthash passed. The immutable receipt SHA256 is
+92e7a7310a2c5e9b4569c651817dc2056525eac5faecf7f442136a43fa676dbf.
+All prior configure and diagnostic failures remain charged; the first original
+stage has only41.117s left, below its60s postcheck reserve. There is no permitted
+retry within that stage and no implicit budget reset.
+
+Ninja registered27 completed object actions, each verified as a64-bit little-endian
+ELF relocatable with matching exact source/compile-command identity. They total
+3,779,656B. The requested target has36 compile actions plus2 links (38steps);
+nine translation units and both links remain. The compilation database has39
+entries because it includes other upstream executable targets; it is not the
+requested-target denominator. No unregistered object was found. Exact identities,
+actual flags, source hashes, Ninja/cache/compilation-database hashes and the
+inventory program are retained in the partial-inventory evidence. There was no
+source compiler error before the deadline, but partial objects do not establish a
+working estimator or rule out a later compile/link/runtime failure.
+
+No OpenVINS shared library/driver exists. Loader tracing, six no-sensor parser
+smokes, eight actual-native malformed-input rejects, and all six public cases
+remain unexecuted. The lane has opened no TUM-VI sensor/image/reference rows.
+All calibration/trajectory/carry performance remains unknown; native-qualified
+positions remain0. The compiled object hashes establish host build progress only.
+
+The original receipt truthfully retains no_children_remaining=false: after TERM
+and KILL, group183918 still contained PID183919 as a PID1-owned zombie with no
+executable. The supplementary post-exit group audit found0live non-zombie members
+and no owned compiler/build worker. CPU was explicitly released; the original
+receipt was not rewritten into a clean-group success.
+
+The next executable work is an independently reviewed, separately bounded
+continuation of exactly these completed objects and unchanged source/flags/tools,
+with all original858.883s retained as cumulative history. First validate the
+partial inventory and source parity, then freeze a smaller resume cap for the
+nine remaining units/links and original checks. No continuation compiler or sensor
+execution is authorized by this evidence alone; root's app gate owns CPU next.

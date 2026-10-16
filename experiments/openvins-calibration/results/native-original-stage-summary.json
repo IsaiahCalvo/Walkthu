@@ -1,0 +1,65 @@
+{
+  "scope": "Complete first original900s native stage accounting; no reset or continuation execution",
+  "max_whole_stage_wall_s": 900,
+  "attempts": [
+    {
+      "attempt": "18e6c9f5-08d5-4db8-8859-206c7c2712bd",
+      "status": "failed",
+      "scope": "Original glog/Ceres target discovery only; no source target/estimator/sensors",
+      "wall_s": 3.091985527003999,
+      "receipt_sha256": "42115e8a1598ee1b16e180de9384904012bccffcae1d2e3bedf584f8213889e8"
+    },
+    {
+      "attempt": "23978a72-509b-469d-bcb4-0e2ac4d59a24",
+      "status": "failed",
+      "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+      "wall_s": 28.84241453499999,
+      "receipt_sha256": "fedab3af966acfb8b82c698267e5cd4c85b70cabe2fa59d822418198cbe77600"
+    },
+    {
+      "attempt": "4cbdd88e-173f-4f75-ad1e-5791f3da2d3e",
+      "status": "passed",
+      "scope": "Original glog/Ceres target discovery only; no source target/estimator/sensors",
+      "wall_s": 2.3985849669988966,
+      "receipt_sha256": "0bc8f655ea97a43e9b9b0753f0e93e67ddbd4b7fd9d3b21075b7d39bd67e3ae5"
+    },
+    {
+      "attempt": "784e0034-beb9-4df1-8c89-a0055a545b72",
+      "status": "failed",
+      "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+      "wall_s": 20.552588413993362,
+      "receipt_sha256": "b24c13623d744a20331406720d8e02ddee2577e40cb101ad4e878be191a88e1c"
+    },
+    {
+      "attempt": "8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4",
+      "status": "failed",
+      "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+      "wall_s": 769.940313464991,
+      "receipt_sha256": "92e7a7310a2c5e9b4569c651817dc2056525eac5faecf7f442136a43fa676dbf"
+    },
+    {
+      "attempt": "935f4b5b-79ab-4dde-86dc-76653fdaf7fc",
+      "status": "failed",
+      "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+      "wall_s": 16.295338733994868,
+      "receipt_sha256": "fe9869ba00219ce8b99c66698c151e1c9879d52d23f4200ea303ddd834028e8b"
+    },
+    {
+      "attempt": "a8f6bf35-c31d-49f0-bf63-77c086097431",
+      "status": "failed",
+      "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+      "wall_s": 17.76214366199565,
+      "receipt_sha256": "b93992810dc55d73457dea92b28163c58468daf690f1fef9bd0c835aa586d9c8"
+    }
+  ],
+  "charged_whole_wall_s": 858.8833693039778,
+  "nominal_unspent_s": 41.116630696022185,
+  "required_postcheck_reserve_s": 60,
+  "remaining_below_required_reserve": true,
+  "retries_remaining_under_this_stage": 0,
+  "linked_library_or_driver": false,
+  "no_sensor_parser_smokes_executed": 0,
+  "native_malformed_rejects_executed": 0,
+  "public_sensor_image_reference_rows_opened_in_lane": false,
+  "limit": "All signed-package/source preparation and authored Python tests remain separate provenance; all actual CMake configure/diagnostic/build attempt walls are charged here."
+}
