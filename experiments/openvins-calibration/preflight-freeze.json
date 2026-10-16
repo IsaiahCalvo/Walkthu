@@ -1,11 +1,11 @@
 {
-  "scope": "Final pre-data native build/no-sensor parser-smoke freeze after independent receipt/budget/integrity review. metrics.py is unreviewed future benchmark source and is not imported by build. Separate runner/scorer review required before sensor access.",
+  "scope": "Source-only CMake search-path fix after retained actual configure failure. Genuine original estimator/config/priors unchanged; no benchmark row access. Build+six no-sensor smokes only. Scorer/stage WIP excluded.",
   "owned_files": {
     "acquire_dependencies.py": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
     "acquire_masks.py": "9f3c1d0f9c329178d07f234dd8ec352129459d01bc1322d22550b1d2149871cd",
     "acquire_source.py": "7f2a2f33405682afea8dace6ad315ff929f8fc6ad4aba936d53a90edd627d88d",
     "audit_dependencies.py": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767",
-    "build_native.py": "053024ad0a4650ce356a4fc8c3a117e53bd2d4dcc268d140ce645219db869316",
+    "build_native.py": "7ea344636c1d60ea70f37b097968d4592b2c920815d22145438a0ed3f4d29bbf",
     "dependency-pins.json": "9fc4fc7b0237f2e7f0626176f5c356a5cbc5a9e4475ee762c1755339bb14695a",
     "driver.cpp": "787805d27d7a0c1e30f3fc5662136b17dc7c793c93f9ae8c7967b3a0a85c4b78",
     "mask-allowlist.json": "143b080d9a0b5e6d60981e5eb88dab8ed305e1cee8c328191537f028bd362370",
@@ -14,16 +14,21 @@
     "patch_observer.py": "49c08fce083346f8b448c5e99b2f38af22f609fee9415936e1be83940fdf2d3b",
     "prepare_native.py": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
     "protocol.md": "43f9e40f8045204667789e8defc348f7c0cee6a49c063735a6514635304d2183",
+    "results/authored-checks-build-guard-fix.json": "a71b211224be4f499507f78cf34b8399f3154d7e82c827704da759c799f3d8fe",
     "results/authored-checks.json": "82b64eb1c4907dbc18a69d699a7c4df6023ac7a26b7fe329f1bdcbceebf9feb9",
+    "results/cmake-search-correction-source.json": "06e382c1bb7e514bd174ccc065c4ab4f2e99d0a3f45553583f06446e28d6aeaf",
     "results/dependency-abi-initial.json": "aaa10a33e5b013b983da5e0403ef27f8751de1c214ad240e868e08c80ce2b9cb",
     "results/dependency-acquisition.json": "38ce0ed4b013d38c47f95ef119fedaee2ed24d9bef0ee58ba22e4e21158a22bc",
     "results/dependency-audit.json": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+    "results/independent-native-preflight.json": "df052afc763545a78ed6a954363bde97d70ff8691ad13e41bc25f707ef380090",
     "results/mask-acquisition.json": "89b003ca9e040046703abd4e483f4760a2bc156016a9ebbe671834714dae08a2",
+    "results/native-configure-failed-attempt.json": "b24c13623d744a20331406720d8e02ddee2577e40cb101ad4e878be191a88e1c",
     "results/native-preparation.json": "c363c36e76d92003d4c854f38427275ee2b74f7bf578cf03c49fcab1be429290",
     "results/notice-lookup-failed-attempt.json": "803b158fe8b31cd443b054392731cba2c64fd0f000acca228e318d64ec21f5de",
     "results/observer-preparation-initial.json": "a5cae05ddc0e0d7e62ae089e8b3f0456a3110c3036dbe59c372440376622b523",
     "results/observer-preparation.json": "bdd97bd85481a135bcf41976ccd6235b96dd7dd72f71f4c19325d50ca254f35c",
     "results/prefix-files-freeze.json": "995817fb80d69bbfbb6ced0400c4a570ae0ede36203b5690b716d7d754c0c9df",
+    "results/preflight-freeze-before-cmake-search-fix.json": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
     "results/preflight-freeze-budget-amendment.json": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e",
     "results/preflight-freeze-initial.json": "43ce34a1418ee188b94f2a1ca382cb20f32e0daba0bcdf0fe64026ddf8a6477f",
     "results/source-acquisition.json": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
@@ -51,5 +56,6 @@
   "native_execution_authorized_yet": false,
   "compiler_slot": "Wait for incremental no-child release plus parent and independent review",
   "source_revision": "69488123ed9362dd44b6f28e7f4680abbff1442b",
-  "previous_freeze_sha256": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e"
+  "previous_freeze_sha256": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+  "aggregate_prior_attempt_wall_s": 20.552588413993362
 }

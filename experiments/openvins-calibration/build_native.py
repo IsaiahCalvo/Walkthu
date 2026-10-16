@@ -234,7 +234,12 @@ def main():
                      '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -g0',
                      '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', '-DENABLE_ROS=OFF', '-DENABLE_ARUCO_TAGS=OFF',
                      '-DOpenCV_DIR=' + str(external / 'opencv-real-eight'),
-                     '-DCMAKE_PREFIX_PATH=' + str(prefix),
+                     # The initial QUIET OpenCV3 search rejects our genuine4
+                     # descriptor and can replace OpenCV_DIR while searching.
+                     # Keep our4 descriptor discoverable for the subsequent4
+                     # call and ignore the known incomplete stock target map.
+                     '-DCMAKE_PREFIX_PATH=' + str(external / 'opencv-real-eight') + ';' + str(prefix),
+                     '-DCMAKE_IGNORE_PATH=' + str(libraries / 'cmake/opencv4'),
                      '-DCMAKE_BUILD_RPATH=' + str(libraries)],
                     [str(CMAKE), '--build', str(build), '--target', 'walkthu_calibration_driver', '--parallel', '1']]
         execution_started = time.monotonic()

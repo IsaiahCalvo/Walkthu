@@ -1,7 +1,9 @@
 # OpenVINS initial-intrinsics experiment: acquisition and native preflight
 
-This checkpoint has **no OpenVINS build, linked-library execution, benchmark row
-read, estimator result or native-phone qualification**. It prepares an actual
+This checkpoint has **no OpenVINS target build, linked-estimator execution,
+benchmark row read, estimator result or native-phone qualification**. The first
+reviewed CMake configure attempt failed before source-target compilation; compiler
+identification/ABI probes did run. It prepares an actual
 ROS-free OpenVINS executable, rather than a replacement numerical model. Native
 execution requires the separately reviewed compiler slot after the incremental
 Basalt attempt. The later six-case sensor runner/scorer needs its own final
@@ -195,3 +197,33 @@ artifact is copied unchanged at `results/independent-native-preflight.json`, SHA
 This clears only the parent-released native build and six no-sensor option-parser
 smokes. No benchmark execution is authorized by that audit; pending scorer/runner
 source is explicitly outside that frozen native scope.
+
+## First actual configure attempt and source-only correction
+
+After independent clearance and the previous compiler owner's explicit no-child
+release, parent authorized build plus six no-sensor parser smokes. Attempt
+`784e0034-beb9-4df1-8c89-a0055a545b72` exited1 during CMake configure in1.697s;
+whole attempt20.553s includes pre/post integrity checks. Full input postcheck
+passed, original process group was absent, and no OpenVINS target binary or
+sensor/reference row was produced/opened. The exact failed receipt is retained
+at `results/native-configure-failed-attempt.json`, SHA256
+`b24c13623d744a20331406720d8e02ddee2577e40cb101ad4e878be191a88e1c`.
+The external log is pinned by the receipt.879.447s remained in the aggregate900s
+budget after this failure; the budget is not reset by the correction.
+
+OpenVINS first searches OpenCV3 QUIET, then4 REQUIRED. Rejecting the custom genuine4
+descriptor during the3 search caused CMake's search to replace cached OpenCV_DIR
+with the incomplete stock prefix config. The subsequent4 search selected that
+stock config and failed at its absent imported runtime path. The source-only
+correction keeps the real-eight descriptor **first in CMAKE_PREFIX_PATH**, and
+sets CMAKE_IGNORE_PATH to only the known incomplete stock OpenCV config directory.
+The descriptor still truthfully rejects major3; no fake version/target, system
+package deletion or upstream source/algorithm/prior change is introduced.
+
+CMake3.31's installed primary help explicitly says CMAKE_PREFIX_PATH is a
+semicolon-separated package search-prefix list, and CMAKE_IGNORE_PATH excludes
+Config-mode `<Name>Config.cmake` files in listed directories. Exact primary source
+paths/hashes, public documentation links and observed cache value are retained in
+`results/cmake-search-correction-source.json`. No follow-up configure/compiler is
+run until the next compiler owner releases and this correction is independently
+reviewed. Work continues on the separate, still unexecuted benchmark source.

@@ -1,0 +1,64 @@
+{
+  "attempt": "784e0034-beb9-4df1-8c89-a0055a545b72",
+  "status": "failed",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "-S",
+        "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf",
+        "-B",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/784e0034-beb9-4df1-8c89-a0055a545b72/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -g0",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DENABLE_ROS=OFF",
+        "-DENABLE_ARUCO_TAGS=OFF",
+        "-DOpenCV_DIR=/workspace/scratch/openvins-calibration-external/opencv-real-eight",
+        "-DCMAKE_PREFIX_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr",
+        "-DCMAKE_BUILD_RPATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu"
+      ],
+      "status": "failed",
+      "log": "/workspace/scratch/openvins-calibration-external/build-attempts/784e0034-beb9-4df1-8c89-a0055a545b72/process-0.log",
+      "failure": "Native process returned nonzero: 1",
+      "started": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 1,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 1.6969836609932827,
+      "log_sha256": "828bdaa8778263819352a939e5b2a1cdc3b7f024a9597285840875f2a824a8c0",
+      "log_bytes": 1880,
+      "pid": 177840
+    }
+  ],
+  "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+  "native_process_started": true,
+  "compiler_started": null,
+  "benchmark_started": false,
+  "native_qualified": false,
+  "freeze_sha256": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+  "tools": {
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake": "169f99a396ea0aee16600831edbed72ec198daca5f4ef10ae9418cab02d3dc99",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/usr/bin/x86_64-linux-gnu-g++-14": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+  },
+  "failure_type": "ProcessFailure",
+  "failure": "Native process returned nonzero: 1",
+  "no_children_remaining": true,
+  "frozen_inputs_postcheck": {
+    "status": "passed"
+  },
+  "wall_s": 20.552588413993362,
+  "execution_wall_s": 6.672209625990945,
+  "aggregate_remaining_wall_s": 879.4473961780022,
+  "checker_sha256": "053024ad0a4650ce356a4fc8c3a117e53bd2d4dcc268d140ce645219db869316"
+}
