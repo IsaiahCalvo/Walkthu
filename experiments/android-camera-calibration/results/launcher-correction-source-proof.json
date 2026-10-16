@@ -1,0 +1,14 @@
+{
+  "stage": "source-only-launcher-correction-no-tests-or-imports",
+  "geometry_tests_numerical_protocol_identical": {
+    "calibration.ts": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+    "calibration.test.ts": "3efab35018666a9e17a76c47c483b2b3a20d64d172c7f459b4287b27da2f6e9c",
+    "protocol.md": "a845236f65c6e97f49a9bc67ca83a3509913477b035f89859a04aae2fede36a4"
+  },
+  "prior_observed_cost_s": 7.422579542995663,
+  "maximum_new_cap_s": 52.57742045700434,
+  "current_source_freeze_sha256": "735201c0e7310c960873f0eb4d13bdd5796e0767809b7adc405bd7302b8f508f",
+  "current_plan_sha256": "8a5c75e3a82e3bbe4d1552de3175b4a7fb80203a8648e8f0ad874d5d290e6df3",
+  "current_runner_sha256": "b22be500da426d9115ba6b8d2a5442ee6e2879436f4d28012ec10e5f7769a8d8",
+  "correct_direct_ELF_sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+}

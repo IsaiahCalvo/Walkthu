@@ -1,0 +1,13 @@
+{
+  "provenance": "actual completed exec session41559, copied observed terminal; original receipt/ledger/log unchanged",
+  "launch_source_commit": "20dc76c",
+  "outer_actual_exit_code": 1,
+  "stdout": {
+    "status": "failed",
+    "passed": false,
+    "post_publication_wall_lower_bound_s": 7.422579542995663,
+    "no_child_running": true
+  },
+  "failure": "Installed esbuild/bin/esbuild is an ELF executable; passing it to Node caused SyntaxError before bundling. No tests/types/native/data executed.",
+  "elapsed_limit": "same-process terminal observation is a lower bound; final stdout/exit tail not measured"
+}

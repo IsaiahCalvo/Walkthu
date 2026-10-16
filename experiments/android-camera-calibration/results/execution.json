@@ -1,0 +1,63 @@
+{
+  "status": "failed",
+  "passed": false,
+  "authored_cases_expected": 55,
+  "new_stage_cap_s": 60,
+  "commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-android-camera-calibration/experiments/android-camera-calibration/calibration.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/workspace/scratch/android-camera-calibration-checks/calibration.test.cjs"
+      ],
+      "label": "bundle",
+      "exit_code": 1,
+      "actual_exit_code": 1,
+      "timed_out": false,
+      "wall_s": 2.548391103002359,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 15512,
+        "files": 6,
+        "free_bytes": 11199451136
+      },
+      "declared_inclusive_command_cap_s": 50.20487446700281,
+      "pid": 221214,
+      "process_group": 221214,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          221214,
+          12542079
+        ]
+      ],
+      "log_sha256": "16f5528ca1706c92f6bfb25c0805ef5a8d6f07d707aadd18d51ed01cec0c0474",
+      "artifacts_after": {
+        "bytes": 16473,
+        "files": 7,
+        "free_bytes": 11199447040
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "native_hardware_qualification": null,
+  "physical_position_qualification": null,
+  "source_freeze_sha256": "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226",
+  "failure_type": "ValueError",
+  "failure": "Actual authored child failed: bundle",
+  "new_wall_lower_bound_s": 7.420025719999103,
+  "within_budget": true,
+  "no_child_running": true,
+  "ledger_sha256": "4ce35d9e0807bd5f4616dc04ce456f3e971499e0f3622def8722cfb30f837a80"
+}

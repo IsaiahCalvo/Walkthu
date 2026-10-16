@@ -1,7 +1,6 @@
 {
   "status": "prepared-not-executed-await-source-review-and-root-lease",
-  "source_freeze_sha256": "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226",
-  "cumulative_new_stage_cap_s": 60,
+  "source_freeze_sha256": "735201c0e7310c960873f0eb4d13bdd5796e0767809b7adc405bd7302b8f508f",
   "cwd": "/workspace/scratch/indoor-android-camera-calibration",
   "env": {
     "PYTHONDONTWRITEBYTECODE": "1"
@@ -10,7 +9,7 @@
     "/workspace/scratch/rgbd-odometry-venv/bin/python",
     "/workspace/scratch/indoor-android-camera-calibration/experiments/android-camera-calibration/run.py",
     "--expected-freeze-sha256",
-    "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226"
+    "735201c0e7310c960873f0eb4d13bdd5796e0767809b7adc405bd7302b8f508f"
   ],
   "steps": [
     "one external existing-esbuild test bundle",
@@ -18,5 +17,8 @@
     "existing-tsc narrow noEmit"
   ],
   "no_dependency_install_or_native_compile": true,
-  "no_physical_or_estimator_qualification": true
+  "no_physical_or_estimator_qualification": true,
+  "maximum_new_stage_cap_s": 52.57742045700434,
+  "prior_failed_observed_cost_s": 7.422579542995663,
+  "cumulative_original_routine_cap_s": 60
 }

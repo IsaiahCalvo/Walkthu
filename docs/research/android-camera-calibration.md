@@ -88,3 +88,25 @@ hardware/estimator accuracy follows. After actual numerical results, capture's
 separate additive metadata adapter can consume this schema with original raw
 Camera2 integer values preserved; it must not guess enum ordinals or claim
 current frame geometry from an unrelated/default matrix.
+
+## First actual routine invocation: tool-entry failure retained
+
+Source20dc76c/freeze0522a4ea was executed once under the reviewed60s routine
+lease. The bundle child exited1 because the installed esbuild/bin/esbuild entry
+is ELF, while the prepared command incorrectly passed it to Node. Node's actual
+SyntaxError is retained. This was a launcher assumption error, not a calibration
+algorithm/test failure. All55 authored controls and typecheck remain UNRUN.
+
+Actual bundle wall2.548391103s; ledger-close lower bound7.420025720s, terminal
+post-publication lower bound7.422579543s; outer exit1, no child/group remained.
+Original receipt/ledger/log and source snapshots stay unchanged. There was no
+automatic retry or source edit during execution. The exact final exit tail is
+unmeasured, not asserted zero.
+
+Root authorized only a source-only mechanical correction before a later separate
+lease: invoke the same pinned ELF directly. Its ELF magic and exact expected SHA
+were checked without executing it. Geometry, controls and numerical protocol
+bytes are unchanged. The one-shot continuation uses fresh output/receipt/ledger
+paths and at most52.577420457 new seconds, adding prior observed7.422579543s to
+the original60s cumulative routine allowance. No new source-audit loop, tests,
+native/frame/customer/private data or retries occurred during this preparation.

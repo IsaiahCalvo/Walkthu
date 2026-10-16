@@ -1,0 +1,66 @@
+{
+  "budget_s": 60,
+  "attempts": [
+    {
+      "attempt_id": "50fbc5032e254651ad68c0fd41ac8bf4",
+      "status": "failed",
+      "wall_s": 7.420025719999103,
+      "parent_pid": 221213,
+      "started_utc": "2026-10-16T12:46:54.629389+00:00",
+      "started_monotonic_s": 125415.893030916,
+      "deadline_monotonic_s": 125475.893030916,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+            "/workspace/scratch/indoor-android-camera-calibration/experiments/android-camera-calibration/calibration.test.ts",
+            "--bundle",
+            "--platform=node",
+            "--format=cjs",
+            "--target=node22",
+            "--outfile=/workspace/scratch/android-camera-calibration-checks/calibration.test.cjs"
+          ],
+          "label": "bundle",
+          "exit_code": 1,
+          "actual_exit_code": 1,
+          "timed_out": false,
+          "wall_s": 2.548391103002359,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 15512,
+            "files": 6,
+            "free_bytes": 11199451136
+          },
+          "declared_inclusive_command_cap_s": 50.20487446700281,
+          "pid": 221214,
+          "process_group": 221214,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              221214,
+              12542079
+            ]
+          ],
+          "log_sha256": "16f5528ca1706c92f6bfb25c0805ef5a8d6f07d707aadd18d51ed01cec0c0474",
+          "artifacts_after": {
+            "bytes": 16473,
+            "files": 7,
+            "free_bytes": 11199447040
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 7.420025719999103,
+      "within_budget": true
+    }
+  ]
+}
