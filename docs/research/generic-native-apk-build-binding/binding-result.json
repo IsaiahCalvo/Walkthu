@@ -1,0 +1,201 @@
+{
+  "schema": "walkthu-generic-apk-input-binding/v1",
+  "status": "bound-unreleased-not-executed",
+  "project_or_sdk_imports": false,
+  "prebuild_gradle_sdk_or_guest_executed": false,
+  "elapsed_s_lower_bound": 3.050301174982451,
+  "bytes_hashed": 434700598,
+  "missing": [],
+  "generated_android_initial_sha256": {
+    "apps/mobile/android/app/build.gradle": "7af23bdffbe84d141b2200e88d6c02408f53265f5f3841f95c7588faeb818fc1",
+    "apps/mobile/android/app/src/debug/AndroidManifest.xml": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+    "apps/mobile/android/app/src/debugOptimized/AndroidManifest.xml": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+    "apps/mobile/android/app/src/main/AndroidManifest.xml": "2adda414a3072f4b22b4c64c8dd7270ff7b11fdbeee299439975de4f681168d8",
+    "apps/mobile/android/app/src/main/java/com/kalvoe/walkthu/indoor/MainActivity.kt": "882a353de6476060b795e7b57c64eae19d363996f79519e06b70cac43be240a8",
+    "apps/mobile/android/app/src/main/java/com/kalvoe/walkthu/indoor/MainApplication.kt": "d83ce1d4094462d3e15a5a58976f5afa7a85d4a3f8f1fbe93e5947f1e6e3ba15",
+    "apps/mobile/android/app/src/main/res/drawable/ic_launcher_background.xml": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+    "apps/mobile/android/app/src/main/res/drawable/rn_edit_text_material.xml": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+    "apps/mobile/android/app/src/main/res/values-night/colors.xml": "c30a9f37e6b34372e1db8c812d64a18719acf7c52c11ff2f7e5e5ed5e05c2072",
+    "apps/mobile/android/app/src/main/res/values/colors.xml": "dd6af130ce45ccae5c9251013d85014506ecbd233ed30ea8c5d10176c44a3b46",
+    "apps/mobile/android/app/src/main/res/values/strings.xml": "0ad211ef7bb48e83493d4a96429dbe1a093d3d899c8695d893fd75518530e961",
+    "apps/mobile/android/app/src/main/res/values/styles.xml": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+    "apps/mobile/android/app/src/main/res/xml/walkthu_indoor_network_security.xml": "1dd10a95bf85fc8ec4ea5ce3f66c13fa7696e6e61e02e9dd07d0cfee174afe5d",
+    "apps/mobile/android/build.gradle": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+    "apps/mobile/android/gradle.properties": "3fcf70e0b331ebaa9751630e7ba8db8f2971d74f6ae8005396b97f4314a1c63a",
+    "apps/mobile/android/gradle/wrapper/gradle-wrapper.properties": "3e402c9f5eea1b468cf81ffe552757b0190d0a3ade2ee723e65b643109e9d987",
+    "apps/mobile/android/local.properties": "8188ad670f84334f7c97cb9b377a3b4a68cbf2e6faca323d2edeba82d3163f30",
+    "apps/mobile/android/settings.gradle": "834779a5889583d152b5ad8a47b16b701bb68312fd9f8901621ea56468b34673"
+  },
+  "python_local_import_edges": [
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "import": "apk_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/apk_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "import": "original_flow_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/original_flow_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "import": "generic_flow_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/generic_flow_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "apk_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/apk_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "original_flow_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/original_flow_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "generic_flow_assets",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/generic_flow_assets.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "build_processes",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build_processes.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "reaping",
+      "resolved": "/workspace/scratch/indoor-native-apk/experiments/go-webview-vio-bridge/reaping.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "transport",
+      "resolved": "/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py"
+    },
+    {
+      "from": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "import": "transport",
+      "resolved": "/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py"
+    }
+  ],
+  "verified_assets": [
+    {
+      "environment_key": "WALKTHU_VIO_ASSETS_DIR",
+      "manifest_sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+      "files": 7,
+      "bytes": 5094541,
+      "all_actual_body_hashes_match": true
+    },
+    {
+      "environment_key": "WALKTHU_ORIGINAL_FLOW_ASSETS_DIR",
+      "manifest_sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+      "files": 8,
+      "bytes": 8387272,
+      "all_actual_body_hashes_match": true
+    },
+    {
+      "environment_key": "WALKTHU_GENERIC_FLOW_ASSETS_DIR",
+      "manifest_sha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+      "files": 9,
+      "bytes": 9194362,
+      "all_actual_body_hashes_match": true
+    }
+  ],
+  "retained_alias_observations": [
+    {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules",
+      "exists": true,
+      "is_symlink": false,
+      "target": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk/apps/mobile/node_modules",
+      "exists": true,
+      "is_symlink": false,
+      "target": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/tmp/walkthu-preserved-native-intermediates-2000"
+    },
+    {
+      "path": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/licenses",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/licenses"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/ndk/27.1.12297006",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/ninja",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/share",
+      "exists": true,
+      "is_symlink": true,
+      "target": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/share"
+    }
+  ],
+  "preserved_generated_build_dirs": [
+    {
+      "path": "apps/mobile/modules/walkthu-arcore-pose/android/build",
+      "exists": true,
+      "source": "exact fixed-wrapper exclusion"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-camera-handoff/android/build",
+      "exists": true,
+      "source": "exact fixed-wrapper exclusion"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/build",
+      "exists": true,
+      "source": "exact fixed-wrapper exclusion"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-vio-assets/android/build",
+      "exists": true,
+      "source": "exact fixed-wrapper exclusion"
+    }
+  ],
+  "plan_sha256": "9ba4f8ffa2710f260bb60fda8a5077aa9adb0abe48fddf633afe5a1ed6fa7acf",
+  "source_files": 504,
+  "tools": 54,
+  "asset_files": 27,
+  "source_commit": "0d38aa9d8a91299c8c539b19b07f8a4745f1b66d",
+  "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "wrapper_sha256": "cb8f3f92b9be4bd15454879de55b3967e45abe331ae691d830cfdcef44b433cd"
+}

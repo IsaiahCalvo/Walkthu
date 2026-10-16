@@ -1,0 +1,22 @@
+{
+  "observed_utc": "2026-10-16T23:40:56.428604+00:00",
+  "release": false,
+  "admission": "NOT resource-admitted; root full gate active; fresh launch observation required",
+  "memory_current": 13520146432,
+  "components": {
+    "anon": 489152512,
+    "shmem": 8476307456,
+    "kernel": 1906438144,
+    "file": 11106619392
+  },
+  "conservative_bytes": 10871898112,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "disk_free": {
+    "/workspace": 272961536,
+    "/tmp": 989818880
+  }
+}

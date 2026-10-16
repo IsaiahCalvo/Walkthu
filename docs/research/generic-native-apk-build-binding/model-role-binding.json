@@ -1,0 +1,12 @@
+{
+  "status": "actual-source-and-verified-body-role-pins-match",
+  "pins": {
+    "frontend_module_sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+    "backend_module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+    "backend_host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+    "software_qualification_receipt_sha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+    "processing_implementation_sha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30"
+  },
+  "manifest_sha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+  "no_model_or_sdk_execution": true
+}
