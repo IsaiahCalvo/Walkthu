@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-generic-native-web-branding-check-v1",
+  "status": "passed-corrected-attempt",
+  "source_commit": "adaddecd231d54ecc0a50ac4e1d6748e4a509b8d",
+  "scope": "web message contract only; no Worker, WASM, camera, hardware or physical qualification",
+  "counts": {
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "pending": 0,
+    "new_generic_cases": 36
+  },
+  "attempts": [
+    {
+      "id": "166d3e98-0c17-4b8d-b244-e7f557a57d9a",
+      "status": "failed",
+      "wall_s_after_receipt": 22.34656663701753,
+      "reason": "types: missing outer generic dispatcher branch and nullable context push",
+      "no_child_running": true
+    },
+    {
+      "id": "bcc8a295-a597-4885-89ca-2706602e1c02",
+      "status": "passed",
+      "wall_s_after_receipt": 74.84063972398872,
+      "persisted_wall_s_lower_bound": 74.83962214397616,
+      "no_child_running": true
+    }
+  ],
+  "terminal_timing": "Post-receipt observation transcribed from actual tool stdout; process exit tail is not measured. Proof-publication time is outside the check stage. Each attempt retains its original 180s cap.",
+  "authority": {
+    "nativeQualified": false,
+    "physicalAccuracy": null,
+    "independent_camera_model_attestation": false,
+    "numericalParity": "failed",
+    "geometricVerification": null
+  },
+  "software_pins": {
+    "module": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+    "host": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+    "qualification": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+    "processing": "a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46"
+  },
+  "remaining_owned": [],
+  "remaining_group_members": [],
+  "fresh_oom_delta": 0
+}

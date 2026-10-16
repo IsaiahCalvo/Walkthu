@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-owned-evidence-publication-v1",
+  "entries": [
+    {
+      "path": "docs/research/generic-native-web-branding/README.md",
+      "bytes": 2629,
+      "sha256": "382008cd619bb600c8aa9dfa49f630c0af76af5f38f1050a4b48d451b3ad649e"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/corrected-pass/lint.log",
+      "bytes": 251,
+      "sha256": "744133825ab6825d532076e3c2287e06036ea6ce00cf48ba264e7597c0f0e469"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/corrected-pass/receipt.json",
+      "bytes": 51485,
+      "sha256": "b48e5aa53ca1f9a7c5390051a8017bb28544e0156f92d23a2b8e6fa3dc73dbe6"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/corrected-pass/tests.log",
+      "bytes": 536,
+      "sha256": "546a146e143c88fc0f99e8649f83e4d81eb9ff061255227f94238cfc02260ab1"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/corrected-pass/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/corrected-pass/vitest.json",
+      "bytes": 32944,
+      "sha256": "81880283c205c88407d78a5d53b17aefb05b46ab5a70f5acb9c8f4c3e77f4282"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/receipt.json",
+      "bytes": 39714,
+      "sha256": "cea426bf06fe54260ac1c8cc482d5219eb40ff8b22bee2a901aa46a6b231d71c"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/source-before-fix/apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts",
+      "bytes": 7121,
+      "sha256": "a0b78d399205cd06747aed72a4561b94ba3aa3e6c7dec2b832cef00d44078db8"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/source-before-fix/apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts",
+      "bytes": 13714,
+      "sha256": "0c77d7c9458dc2753b3b1caedfdb6f676b792f3a4fa9b9d1f52b95683059675b"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/source-before-fix/apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "bytes": 19715,
+      "sha256": "c889cc9249fe9be6757a2bfaa1d1bd66ebd51ec3aec31baf7c08b07cfc7bd8d2"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/source-before-fix/apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+      "bytes": 16997,
+      "sha256": "b4f7c92e244067f4e4b915fbd5a614422024b359b7407b9f9d22cbabd0b79dcf"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/initial-types-failure/types.log",
+      "bytes": 504,
+      "sha256": "62b4537d10104accd9466627e2bc03b7d5714723eac60d87ebbee7dcfabb7877"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/processing-source.json",
+      "bytes": 889,
+      "sha256": "a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/run.py.source",
+      "bytes": 7899,
+      "sha256": "70e88804797059c5341c598007180ee6ec3b1268b05718dc16ab446fdc419883"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/summary.json",
+      "bytes": 1755,
+      "sha256": "eb53556fe77e85477ce8a5a5090f38214ca127cce3c3dbca4f0ecf5bf3ee31cd"
+    },
+    {
+      "path": "docs/research/generic-native-web-branding/tsconfig.focused.json",
+      "bytes": 496,
+      "sha256": "ed11163bfa56e1aa34e7709d337bc16d5a3a1b6ee0e1992b76d5a8e016d25de7"
+    }
+  ],
+  "total_bytes": 196649,
+  "excludes_self": true
+}
