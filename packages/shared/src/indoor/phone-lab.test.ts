@@ -220,4 +220,21 @@ describe("phone-lab raw event adapter", () => {
     expect(restarted.accepted).toBe(true);
     expect(restarted.observations[0].clock.epoch).toBe("new-recording");
   });
+
+  it("camera status interleaving leaves existing IMU candidates and acceleration ordinals unchanged", () => {
+    const a = adapter();
+    const first = a.accept(acceleration(1), 0);
+    const camera = a.accept(event("camera-status", { kind: "camera-status", status: "warming", reason: "permission-granted",
+      sessionKey: "authored-session", state: "unknown", receivedSessionMs: 10,
+      receiptClock: { id: "expo-js-performance", epoch: "authored-session:camera-status", value: 100, unit: "ms",
+        semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null, acquisitionQualified: false },
+      captureTimestamp: null, nativeFrameId: null, acquisitionQualification: "unknown", metricPose: null, walkingHeadingRad: null }), 1);
+    const second = a.accept(event("acceleration", { x: 0.1, y: -0.2, z: 1, timestamp: 2 }, 11), 2);
+    expect(first.cameraCandidate).toBeNull(); expect(second.cameraCandidate).toBeNull();
+    expect(camera.accepted).toBe(true); expect(camera.observations).toEqual([]); expect(camera.activityInput).toBeNull();
+    expect(camera.trackingEvents).toHaveLength(1); expect(camera.trackingEvents[0]).toMatchObject({ signal: "camera", status: "unknown" });
+    expect(first.activityInput?.sample_index).toBe(0); expect(second.activityInput?.sample_index).toBe(1);
+    expect(first.observations[0].measurement).toEqual(second.observations[0].measurement);
+    expect(first.observations[0].clock.value).toBe(1); expect(second.observations[0].clock.value).toBe(2);
+  });
 });

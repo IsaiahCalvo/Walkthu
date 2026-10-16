@@ -1,4 +1,6 @@
 import type { IndoorActivitySample } from "./activity";
+import { PhoneLabCameraAdapter } from "./phone-lab-camera";
+import type { PhoneLabCameraCandidate } from "./phone-lab-camera";
 import type { IndoorClock, IndoorSignal, IndoorTrackingEvent } from "./types";
 
 type ObjectValue = Record<string, unknown>;
@@ -14,7 +16,7 @@ const vector = (value: ObjectValue, keys = ["x", "y", "z"], scale = 1) => {
 };
 const SIGNAL: Record<string, IndoorSignal> = { acceleration: "acceleration", gyroscope: "gyroscope",
   motion: "acceleration", magnetometer: "magnetic", magnetometerUncalibrated: "magnetic",
-  barometer: "pressure", location: "location", steps: "steps" };
+  barometer: "pressure", location: "location", steps: "steps", "camera-observation": "camera", "camera-status": "camera" };
 
 export type PhoneLabObservation = {
   eventId: string;
@@ -41,6 +43,7 @@ export type PhoneLabAdapterResult = {
   reason: string;
   observations: PhoneLabObservation[];
   trackingEvents: IndoorTrackingEvent[];
+  cameraCandidate: PhoneLabCameraCandidate | null;
   /** Native-clock contract candidate only. Do not feed the fixed 50 Hz rule until cadence is qualified. */
   activityInput: IndoorActivitySample | null;
   activityStatus: { status: "not-applicable" | "unknown" | "cadence-unqualified"; reason: string };
@@ -63,6 +66,7 @@ export class PhoneLabAdapter {
   private lastReceipt = -1;
   private accelerationOrdinal = -1;
   private readonly nativeWatermarks = new Map<string, number>();
+  private readonly camera = new PhoneLabCameraAdapter();
   private readonly sessionId: string;
   private readonly epoch: string;
   private readonly platform: "ios" | "android";
@@ -89,7 +93,7 @@ export class PhoneLabAdapter {
 
   accept(input: unknown, eventIndex: number): PhoneLabAdapterResult {
     const result: PhoneLabAdapterResult = { accepted: false, reason: "invalid-event-envelope", observations: [],
-      trackingEvents: [], activityInput: null, activityStatus: { status: "not-applicable", reason: "not-acceleration" } };
+      trackingEvents: [], cameraCandidate: null, activityInput: null, activityStatus: { status: "not-applicable", reason: "not-acceleration" } };
     if (!object(input) || !id(input.type) || !finite(input.elapsedMs) || input.elapsedMs < 0 ||
         !Number.isSafeInteger(eventIndex) || eventIndex < 0) return result;
     const type = input.type;
@@ -133,6 +137,15 @@ export class PhoneLabAdapter {
     // User walking/turn/back-at-start labels and note/page events are not sensor observations or fixes.
     if (!signal) { result.reason = "non-sensor-event-ignored"; return result; }
     if (this.metadata.os !== null && this.metadata.os !== this.platform) return fail("reported-platform-conflict");
+    if (type === "camera-observation" || type === "camera-status") {
+      const camera = this.camera.accept(type, data, { eventId, recordingEventIndex: eventIndex,
+        receivedSessionMs: received, receiptClock });
+      result.cameraCandidate = camera.candidate;
+      result.accepted = camera.candidate !== null;
+      result.reason = camera.reason;
+      status("camera", camera.status, camera.reason);
+      return result;
+    }
 
     const observe = (channel: string, target: IndoorSignal, value: ObjectValue,
       measurement: Record<string, number | null>, sourceUnit: string, unit: string,
