@@ -104,7 +104,7 @@ def main():
             'kotlin.compiler.execution.strategy=in-process\n'
             'org.gradle.java.installations.paths='+str(jdk)+'\n')
         android = REPO/'apps/mobile/android'
-        (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\nndk.dir='+str(ndk)+'\ncmake.dir='+str(cmake)+'\n')
+        (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\ncmake.dir='+str(cmake)+'\n')
         # An init script supplies verified tools without changing generated or dependency source.
         init = folder/'tools.gradle'
         init.write_text('gradle.beforeProject { p ->\n'

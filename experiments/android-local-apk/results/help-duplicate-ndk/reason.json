@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "actual_error": "CXX1100: Both android.ndkPath and ndk.dir in local.properties are set.",
+  "fix": "Keep explicit early Android DSL ndkPath/ndkVersion and standard SDK layout; remove deprecated duplicate local ndk.dir. All36 composite tasks already cached.",
+  "scope": "No APK/native application compilation; verified actual loopback XML/prebuild and local autolinking27modules/fourWalkthu modules separately."
+}
