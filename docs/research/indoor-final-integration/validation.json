@@ -1,0 +1,57 @@
+{
+  "kind": "executed-application-and-estimator-integration-checkpoint",
+  "full_gate": {
+    "command": "VITEST_MAX_WORKERS=1 timeout --signal=TERM 1200s npm run verify:lint",
+    "exit": 1,
+    "app_source_snapshot": "8fdabf1",
+    "web_test_files": 284,
+    "web_tests_passed": 1975,
+    "shared_tests_passed": 228,
+    "mobile_tests_passed": 172,
+    "node_bundle_checks_passed": 11,
+    "lint": "passed",
+    "all_workspace_types": "passed",
+    "shared_build": "passed",
+    "failure": "Next Turbopack external node_modules symlink outside filesystem root",
+    "production_client_bundle_audit": "not reached",
+    "source_snapshot_note": "The application/shared source snapshot was frozen while the long test gate ran; subsequent estimator/docs-only changes did not alter it. The new viewer consumer was added after this run and has its separate 40-test parent check.",
+    "app_tree_sha_at_8fdabf1": "74dc18197dc2d467360854849eafb7b386d3eaba"
+  },
+  "new_viewer_consumer": {
+    "commit": "b122b50",
+    "parent_focused_tests_passed": 40,
+    "parent_focused_duration_seconds": 4.08,
+    "hardware": "authored mocks; actual frontend/adapter/engine/journal",
+    "physical_accuracy": "not qualified"
+  },
+  "parent_additional_checks": {
+    "authored_basalt_controls_passed": 10,
+    "feature_adapter_controls_passed": 26,
+    "source_manifest_entries_verified": 43
+  },
+  "build_retry": {
+    "status": "passed",
+    "source": "f3408aa",
+    "setup": "existing installed dependencies copied into isolated checkout; no install, config or lockfile changes",
+    "limit": "supervised 600-second maximum; exact result will be appended",
+    "exit": 0,
+    "compile_seconds": 38.5,
+    "typecheck_seconds": 39.6,
+    "static_pages": 18
+  },
+  "files": {
+    "verify-lint-fixture-fix.log": "5a45993828c138c493a2a21f03fa2ffbfc1cae97d2a4528fd0d3e11217379b84",
+    "viewer-feature-focused.log": "51976d17cadcd714535a03138e7313b97fbfe95602e61749286c4c924287c6f6",
+    "build-local-dependencies.log": "7b705f8d115ff9085f5d130bebc38022ec433631c2965186948d99ad46e3e3be",
+    "basalt-authored-controls.log": "765b77714b5f2d0437ba10c3f4ad18946e555a83717e7a1b72f4e8638691e7b2",
+    "client-bundle-audit.log": "41f258dc3c339ec02a846aa4228c7031266569e2aeb7ab96de043335b50c7886",
+    "local-dependencies.json": "e4873b51d0e2faffef69c20c10797837cd139bb2bd7bef2b6bbce8868b338927",
+    "feature-adapter.log": "a7f5f699846524ee51e59360f66f9abf0c349e7285ad53e7502e557ebd2d498c"
+  },
+  "production_client_bundle_audit": {
+    "exit": 0,
+    "routes": 4,
+    "heavy_entry_markers": "none",
+    "no_single_command_full_gate_pass_claimed": true
+  }
+}

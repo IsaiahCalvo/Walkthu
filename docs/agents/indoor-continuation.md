@@ -260,6 +260,24 @@ The initial build/magnetic/monocular experiments remain outside qualified live
 providers. Active implementation now includes the actual feature+IMU driver,
 bounded persistent feature identities and a source-verified Expo DOM boundary.
 
+Read [the compiled tracking integration](../research/compiled-tracking-integration.md)
+for the newer executed checkpoint. Current feature identities are wired into
+the actual viewer journal, the original Basalt stereo/mono authored estimator
+executes with explicit off-grid IMU consumption, and its real inertial component
+matches native output in browser WebAssembly. All application test stages now
+pass (228 shared / 1,975 web / 172 mobile plus 11 Node checks). The required
+command failed at production build because of cloud dependency symlinks; after
+localizing existing dependencies without source/config changes, the separate
+production build and production client-bundle audit both succeed. Consult
+the exact manifest for actual stage results; no single-command full pass or
+reliable phone-positioning claim follows.
+
+Current disjoint implementation: original-image TUM-VI replay, bounded full VIO
+WASM scheduling port, checked-runner freshness repair and rotational component
+parity. Inspect live agents and ownership before writing those paths. The phone
+lab/QR remain unchanged; no owner walk is a dependency. Existing negative
+magnetic, monocular and empty-vision controls remain relevant.
+
 ## Current implementation and remaining critical dependency
 
 Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)

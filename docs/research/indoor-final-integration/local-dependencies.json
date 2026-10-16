@@ -1,0 +1,9 @@
+{
+  "operation": "isolated-local-dependency-copy",
+  "elapsedSeconds": 33.152613466998446,
+  "source": "existing installed /workspace/Walkthu dependencies",
+  "packageInstall": false,
+  "lockfileOrConfigChange": false,
+  "sharedHardlinks": false,
+  "oldSymlinkFarmRetained": "/workspace/scratch/indoor-runtime-external-dependency-links-backup"
+}
