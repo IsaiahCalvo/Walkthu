@@ -1,0 +1,1 @@
+{"status": "completed-authored-controls", "actual_post_write_wall_s": 1.8252656039840076, "owned_children_remaining": [], "output": "/workspace/scratch/rolling-longer-score-controls-external/f421f055-198c-4ebc-9859-2c69eb6303e7/score"}

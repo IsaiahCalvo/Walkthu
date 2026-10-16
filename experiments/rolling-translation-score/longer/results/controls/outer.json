@@ -1,0 +1,25 @@
+{
+  "schema": "rolling-longer-controls-outer/v1",
+  "status": "completed",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "experiments/rolling-translation-score/longer/run.py",
+    "--controls-only",
+    "--output",
+    "/workspace/scratch/rolling-longer-score-controls-external/f421f055-198c-4ebc-9859-2c69eb6303e7/score",
+    "--freeze-sha256",
+    "a7b68d31822b0bbfa4d578f6aefca3b517effa61df79b8ba5b1c76235a2fdb12"
+  ],
+  "cwd": "/workspace/scratch/indoor-rolling-translation-score",
+  "child_cap_s": 20,
+  "outer_cap_s": 25,
+  "term_grace_s": 2,
+  "kill_grace_s": 2,
+  "concurrency": "root full verify CPU1,4; native/JS/Dense other assigned cores; shared memory, no quiet performance claim",
+  "start_utc": "2026-10-16T18:54:15Z",
+  "pid": 291488,
+  "exit_code": 0,
+  "group_members_after": [],
+  "wall_s": 3.5917853630089667,
+  "stdout_sha256": "16b1414ff2e5d742198b9a9791ac6e733664a665452dacb8f8e29fea2dec8de0"
+}

@@ -1,0 +1,37 @@
+test_common_uses_full_anchor_without_refitting (longer_controls.LongerControls.test_common_uses_full_anchor_without_refitting) ... ok
+test_complete601_unknown_never_backfilled (longer_controls.LongerControls.test_complete601_unknown_never_backfilled) ... ok
+test_direction_all601_and_common_intersection (longer_controls.LongerControls.test_direction_all601_and_common_intersection) ... ok
+test_exact_index_and_clock (longer_controls.LongerControls.test_exact_index_and_clock) ... ok
+test_full601_extent_and_denominator (longer_controls.LongerControls.test_full601_extent_and_denominator) ... ok
+test_hardware_and_wrong_quaternion_forbidden (longer_controls.LongerControls.test_hardware_and_wrong_quaternion_forbidden) ... ok
+test_mixed_world_rejected (longer_controls.LongerControls.test_mixed_world_rejected) ... ok
+test_partial601_rejected (longer_controls.LongerControls.test_partial601_rejected) ... ok
+test_raw_pose_and_watermark_identity (longer_controls.LongerControls.test_raw_pose_and_watermark_identity) ... ok
+test_sticky_loss_and_no_waiting_recovery (longer_controls.LongerControls.test_sticky_loss_and_no_waiting_recovery) ... ok
+test_arbitrary_first_rotation_translation_only (geometry_controls.RigidAssessment.test_arbitrary_first_rotation_translation_only) ... ok
+test_bracket_bound_exact_inclusive (geometry_controls.RigidAssessment.test_bracket_bound_exact_inclusive) ... ok
+test_duplicate_reference_and_target_rejected (geometry_controls.RigidAssessment.test_duplicate_reference_and_target_rejected) ... ok
+test_large_ns_small_differences_are_exact (geometry_controls.RigidAssessment.test_large_ns_small_differences_are_exact) ... ok
+test_malformed_ns_and_orientation_rejected (geometry_controls.RigidAssessment.test_malformed_ns_and_orientation_rejected) ... ok
+test_missing_first_reference_never_borrows_later_anchor (geometry_controls.RigidAssessment.test_missing_first_reference_never_borrows_later_anchor) ... ok
+test_missing_reference_gap_not_bridged_for_path (geometry_controls.RigidAssessment.test_missing_reference_gap_not_bridged_for_path) ... ok
+test_no_endpoint_extrapolation (geometry_controls.RigidAssessment.test_no_endpoint_extrapolation) ... ok
+test_no_oracle_scale_or_future_endpoint_fit (geometry_controls.RigidAssessment.test_no_oracle_scale_or_future_endpoint_fit) ... ok
+test_rigid_rotation_composition_preserves_metric_length (geometry_controls.RigidAssessment.test_rigid_rotation_composition_preserves_metric_length) ... ok
+test_sign_equivalent_quaternion_shortest_arc (geometry_controls.RigidAssessment.test_sign_equivalent_quaternion_shortest_arc) ... ok
+test_stationary_denominator_is_unknown (geometry_controls.RigidAssessment.test_stationary_denominator_is_unknown) ... ok
+test_500ms_history_and_no_future_endpoint_interpolation (direction_controls.DirectionControls.test_500ms_history_and_no_future_endpoint_interpolation) ... ok
+test_bounded_history_and_invalid_context (direction_controls.DirectionControls.test_bounded_history_and_invalid_context) ... ok
+test_clock_rollback_or_index_gap_sticky_unknown (direction_controls.DirectionControls.test_clock_rollback_or_index_gap_sticky_unknown) ... ok
+test_exact_50mm_is_eligible (direction_controls.DirectionControls.test_exact_50mm_is_eligible) ... ok
+test_fixed_rotation_changes_basis_not_person_yaw (direction_controls.DirectionControls.test_fixed_rotation_changes_basis_not_person_yaw) ... ok
+test_known_axis_forward_reverse_perpendicular (direction_controls.DirectionControls.test_known_axis_forward_reverse_perpendicular) ... ok
+test_loss_and_epoch_change_need_new_explicit_owner (direction_controls.DirectionControls.test_loss_and_epoch_change_need_new_explicit_owner) ... ok
+test_prefix_causal_with_future_modified (direction_controls.DirectionControls.test_prefix_causal_with_future_modified) ... ok
+test_reference_minimum_is_only_an_assessment_gate (direction_controls.DirectionControls.test_reference_minimum_is_only_an_assessment_gate) ... ok
+test_stationary_and_subthreshold_are_unknown (direction_controls.DirectionControls.test_stationary_and_subthreshold_are_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.476s
+
+OK

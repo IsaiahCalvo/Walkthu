@@ -1,0 +1,154 @@
+{
+  "status": "completed-authored-controls",
+  "phase": "controls-before-real-rows",
+  "execution_cap_s": 170,
+  "whole_cap_s": 180,
+  "controls_only": true,
+  "GT_previously_read_for_development": true,
+  "real_pose_rows_read": false,
+  "reference_rows_read": false,
+  "estimator_or_native_executed": false,
+  "raw_rows_published": false,
+  "subprocesses_created": 0,
+  "affinity": [
+    1
+  ],
+  "python": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "version": "3.12.14",
+    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "freeze_sha256": "a7b68d31822b0bbfa4d578f6aefca3b517effa61df79b8ba5b1c76235a2fdb12",
+  "source_before": {
+    "score.py": {
+      "bytes": 6717,
+      "sha256": "b6b83c3f833033b62adc7755fa97ff011d1504c53085069d389cc8f131121050"
+    },
+    "run.py": {
+      "bytes": 11596,
+      "sha256": "89fee4cbccd831d82b174fe762c24f348b916f56b23aaa8d95c5e361ed1f7a10"
+    },
+    "test_score.py": {
+      "bytes": 4862,
+      "sha256": "6c676a8ec92555915838b8f80d92ca03831d9a83de9d3ca43292bc943efd8965"
+    },
+    "protocol.md": {
+      "bytes": 4800,
+      "sha256": "d538b8381d9d1a37d1161a5f7960c34087dfd24695e4be9cf508e68a4c358869"
+    },
+    "plan.json": {
+      "bytes": 1457,
+      "sha256": "152a82bffd22de7bfb0df7cf682afaac4e305e95abf83e3bb0e998ac90c327af"
+    },
+    "../score.py": {
+      "bytes": 6615,
+      "sha256": "83527dfea3460032c8317ec776e6ab11abb56b4e52253549611f04a00642ccfc"
+    },
+    "../inputs.json": {
+      "bytes": 5295,
+      "sha256": "ff25182dd03dafffd382fc562be2b5ea006ffaf1eba9f909002ca8b55d9c40de"
+    },
+    "../direction/assess_direction.py": {
+      "bytes": 6481,
+      "sha256": "f73f7bb721a4b060f9323a79c9fc5200f9afbf3d410f2c4207c8f52de78ef368"
+    },
+    "../direction/test_direction.py": {
+      "bytes": 3393,
+      "sha256": "8d39a6f2b9c127f285ec0638af9761d3136286d9a6be9a7097c3812ccb830a47"
+    },
+    "../../public-device-translation-score/assess.py": {
+      "bytes": 11101,
+      "sha256": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd"
+    },
+    "../../public-device-translation-score/test_assess.py": {
+      "bytes": 4348,
+      "sha256": "ea890a33300dc2a623ef1869a0f36113c9f9e12e9127c2e8b4cb712db04e952a"
+    },
+    "../../iteration-translation-score/score.py": {
+      "bytes": 6227,
+      "sha256": "f5640e6832b3e0210e1bc971a07a47da9d36bb2a8541501fead1f3d04ccb8d65"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/reactor.cpp": {
+      "bytes": 19335,
+      "sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/plan.json": {
+      "bytes": 1604286,
+      "sha256": "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/results/build/receipt.json": {
+      "bytes": 238722,
+      "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+    }
+  },
+  "controls": {
+    "tests": 32,
+    "passed": true,
+    "failures": 0,
+    "errors": 0
+  },
+  "source_after": {
+    "score.py": {
+      "bytes": 6717,
+      "sha256": "b6b83c3f833033b62adc7755fa97ff011d1504c53085069d389cc8f131121050"
+    },
+    "run.py": {
+      "bytes": 11596,
+      "sha256": "89fee4cbccd831d82b174fe762c24f348b916f56b23aaa8d95c5e361ed1f7a10"
+    },
+    "test_score.py": {
+      "bytes": 4862,
+      "sha256": "6c676a8ec92555915838b8f80d92ca03831d9a83de9d3ca43292bc943efd8965"
+    },
+    "protocol.md": {
+      "bytes": 4800,
+      "sha256": "d538b8381d9d1a37d1161a5f7960c34087dfd24695e4be9cf508e68a4c358869"
+    },
+    "plan.json": {
+      "bytes": 1457,
+      "sha256": "152a82bffd22de7bfb0df7cf682afaac4e305e95abf83e3bb0e998ac90c327af"
+    },
+    "../score.py": {
+      "bytes": 6615,
+      "sha256": "83527dfea3460032c8317ec776e6ab11abb56b4e52253549611f04a00642ccfc"
+    },
+    "../inputs.json": {
+      "bytes": 5295,
+      "sha256": "ff25182dd03dafffd382fc562be2b5ea006ffaf1eba9f909002ca8b55d9c40de"
+    },
+    "../direction/assess_direction.py": {
+      "bytes": 6481,
+      "sha256": "f73f7bb721a4b060f9323a79c9fc5200f9afbf3d410f2c4207c8f52de78ef368"
+    },
+    "../direction/test_direction.py": {
+      "bytes": 3393,
+      "sha256": "8d39a6f2b9c127f285ec0638af9761d3136286d9a6be9a7097c3812ccb830a47"
+    },
+    "../../public-device-translation-score/assess.py": {
+      "bytes": 11101,
+      "sha256": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd"
+    },
+    "../../public-device-translation-score/test_assess.py": {
+      "bytes": 4348,
+      "sha256": "ea890a33300dc2a623ef1869a0f36113c9f9e12e9127c2e8b4cb712db04e952a"
+    },
+    "../../iteration-translation-score/score.py": {
+      "bytes": 6227,
+      "sha256": "f5640e6832b3e0210e1bc971a07a47da9d36bb2a8541501fead1f3d04ccb8d65"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/reactor.cpp": {
+      "bytes": 19335,
+      "sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/plan.json": {
+      "bytes": 1604286,
+      "sha256": "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/results/build/receipt.json": {
+      "bytes": 238722,
+      "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+    }
+  },
+  "owned_children_remaining": [],
+  "receipt_wall_lower_bound_s": 1.8062835469900165
+}

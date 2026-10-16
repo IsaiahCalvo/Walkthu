@@ -1,0 +1,31 @@
+{
+  "schema": "rolling-longer-authored-controls-publication/v1",
+  "source_commit": "d2805e2",
+  "freeze_sha256": "a7b68d31822b0bbfa4d578f6aefca3b517effa61df79b8ba5b1c76235a2fdb12",
+  "files": {
+    "controls.log": {
+      "bytes": 4189,
+      "sha256": "0935770408c560eb59675197176842eb952ea5199b585e62c3399a944e25b55a"
+    },
+    "outer-supervisor.py": {
+      "bytes": 2424,
+      "sha256": "6cf9320b85deece63c506cf244a7b02abec7eced5ca51575bd701be0db77c269"
+    },
+    "outer.json": {
+      "bytes": 944,
+      "sha256": "cdc03a4a98dbbe0057823750eb7e3ebc359d67e98bb3ed2a67fe422f216c4f5a"
+    },
+    "receipt.json": {
+      "bytes": 5788,
+      "sha256": "a8ddc5ccf3ac66c5af930a7048515cca7cca520a0f1f6679e9051390c284120b"
+    },
+    "stdout.txt": {
+      "bytes": 236,
+      "sha256": "16b1414ff2e5d742198b9a9791ac6e733664a665452dacb8f8e29fea2dec8de0"
+    }
+  },
+  "real_pose_rows_read": false,
+  "reference_rows_read": false,
+  "producer_still_unadmitted": true,
+  "native_or_estimator_execution": false
+}
