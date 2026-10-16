@@ -51,6 +51,7 @@ async function scenario(browser, viewport) {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage(), errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.route("**/api/walkthroughs/synthetic-page-link-host/annotations?**", route => route.fulfill({ json: { annotations: [] } }));
   await page.addInitScript(installAuthoredCamera);
   try {

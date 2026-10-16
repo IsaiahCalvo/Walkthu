@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-observer-replenishment-publication-recheck-v1",
+  "state": "pass",
+  "assertions": 219,
+  "observer_manifest": {
+    "worktree": "/workspace/scratch/indoor-runtime",
+    "snapshot_commit": "eb9d28aed6fde5b6dad3b81be7fb446ff7ba24cf",
+    "manifest_path": "experiments/basalt-support-observer/results/publication-manifest.json",
+    "manifest_sha256": "2afd711849135e9271da4cbf0ff5af4129e7ae9af1efc3743dd32ceff758af42",
+    "leaves_verified_current_and_commit": 80
+  },
+  "replenishment_manifest": {
+    "worktree": "/workspace/scratch/indoor-jsfeat-replenishment",
+    "snapshot_commit": "49c65ee01f59a8d44ff540d9697fbd66d2790a72",
+    "manifest_path": "experiments/jsfeat-replenishment/results/manifest.json",
+    "manifest_sha256": "dfdc5c0bc9e6b3f1f37c5494ab86e0c8607033dea4b1a48b741fb08ce1acb4fc",
+    "leaves_verified_current_and_commit": 21
+  },
+  "replenishment_additive_closure": {
+    "worktree": "/workspace/scratch/indoor-jsfeat-replenishment",
+    "snapshot_commit": "49c65ee01f59a8d44ff540d9697fbd66d2790a72",
+    "manifest_path": "experiments/jsfeat-replenishment/results/audit-closure-inventory.json",
+    "manifest_sha256": "49e128c01780f540490fb1092d84d0b14e3e15929ed15037731cfba3abc6d43c",
+    "leaves_verified_current_and_commit": 3
+  },
+  "replenishment_428_check_proof": {
+    "sha256": "fd97f1e4e70ea2eccb9af946a40239758f314d55d96d52f2d469ba831b51d66e",
+    "copied_bytes_equal_original": true,
+    "original_snapshot": "baa43db80503a119d2d77569d575e92af75b2d04",
+    "original_assertions": 428,
+    "original_result_preserved": "no support extension;156/1201 nominal, controls0, native0"
+  },
+  "new_executed_authored_commands": [
+    {
+      "command": "timeout 20s python -m unittest discover -s experiments/basalt-support-observer -p 'test_controls.py'",
+      "cwd": "/workspace/scratch/indoor-runtime",
+      "passed": 3,
+      "failed": 0,
+      "test_wall_s": 0.011
+    },
+    {
+      "command": "timeout 20s python -m unittest discover -s experiments/basalt-support-observer -p 'test_analyze.py'",
+      "cwd": "/workspace/scratch/indoor-runtime",
+      "passed": 5,
+      "failed": 0,
+      "test_wall_s": 0.001
+    }
+  ],
+  "limits": [
+    "Only current/committed source and derived publication identities plus8 cheap authored observer controls were checked.",
+    "No numerical dataset, original estimator, residual scorer, compiler, browser or phone execution was repeated.",
+    "The428-check proof remains scoped to its original baa43db snapshot and saved aggregate/opaque-hash review, with no independent raw residual reconstruction."
+  ],
+  "source_changes": false,
+  "blocking_findings": []
+}
