@@ -1,0 +1,65 @@
+{
+  "source_commit": "4cf5976a779b90601bb7385f2aaf6de292b322bd",
+  "artifacts": [
+    {
+      "path": "docs/research/indoor-db-integration-focused/actual-files.json",
+      "bytes": 29280,
+      "sha256": "b7acc1fab7ca40282229753826cb4954001a1763a5a1481b7005345f8149b808"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/collect.mjs",
+      "bytes": 2806,
+      "sha256": "6988faf4081422b4b4e52b93ba4897c04c7f5ab77a38b877359bd1b5394c0e2a"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/collected-db-case-budgets.json",
+      "bytes": 37069,
+      "sha256": "d18fa0cedf374406f664427f28edf5ae60800ced3e62a8f7819ce3d71cc59983"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/collection-summary.json",
+      "bytes": 166,
+      "sha256": "41637ae2ddadb28546d58d86be2949e237e8926260420d16f67fba963942ce45"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/collection.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/receipt.json",
+      "bytes": 5136,
+      "sha256": "94ece49d3ca93d462f3a09f4612a68cd04cd79d8b5be52cd042b749a038270c2"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/resolved-settings.json",
+      "bytes": 2032,
+      "sha256": "65cfe9b9b491ddd4669594151f474dd1b07547bea0674a825a9e6c6c896ac193"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/run.py",
+      "bytes": 3647,
+      "sha256": "8cbc73267d93b0fd217c9fca52c39eea369c4569f3c5d2a30dc7ed46a1ab77b8"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/scoped-lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/selected-three.json",
+      "bytes": 18292,
+      "sha256": "10f47297b217133b7ed0498ef77658e3b0a0b0d20493a8569ded4da03c30a44b"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/selected-three.log",
+      "bytes": 10246,
+      "sha256": "d4207dc746874dc776059807eeeaeb41949cbed3232c752e703258f4b05378a1"
+    },
+    {
+      "path": "docs/research/indoor-db-integration-focused/summary.json",
+      "bytes": 2561,
+      "sha256": "5250cb306a80921997e0b65c744e8ae79ce5bb8e0340d4ebb4e74cb5b4f4f506"
+    }
+  ]
+}

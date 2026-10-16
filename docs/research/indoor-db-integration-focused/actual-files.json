@@ -1,0 +1,1178 @@
+[
+  {
+    "file": "src/proxy.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/page.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/share-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dynamic-load-error-boundary.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/account-deletion.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/account-plan.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/ai-job-lifecycle.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/ai-job-read-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/ai-job-repository.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/annotation-mutation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/audio-duration-verification.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/audio-finalization-database-boundary.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/audio-transcription-server.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/audio-upload-authorization.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/audio-upload-finalization.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/billing-usage-events.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/email-server.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/enterprise-billing.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/env.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/floor-asset-object-cleanup.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/generated-asset-cleanup.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edit-contract.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/indoor-page-links.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/local-transcription-normalize.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/local-transcription.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/meeting-intelligence-server.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/meeting-notes-job-worker.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/observability.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/organizations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/paid-ai-guard.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-preview-validation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pin-audio.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/server-env.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/share-links.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/storage-quota.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/storage-signed-url-proxy.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/storage-upload-policy.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/stripe-deployment-env.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/supabase-rls-policy.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/tiptap-content-security.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/transcript-cleanup-repository.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/transcript-cleanup.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/transcription-job-worker.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/tts-job-repository.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/upload-flow.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/uploaded-object-validation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-access.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-action-access.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-deletion-cleanup.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-events.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/account-actions-delete.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/annotation-actions.access.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/audio-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/imported-pdf-annotation-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/media-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/meeting-note-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/node-actions-notes.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/template-library-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/transcript-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/tts-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/actions/walkthrough-upload-actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/auth/actions.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dev/embedpdf-prototype-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dev/embedpdf-prototype-render-cache.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dev/embedpdf-prototype-render-queue.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/dropzone.accessibility.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home-stats.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home-tab-content.settings.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates-panel-behavior.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/walkthrough-thumbnail.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/deferred-walkthrough-viewer.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-shell-close-integration.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-shell-close.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-shell-loading.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-shell-payload.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-state-startup.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/tab-state.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/use-home-stat-deltas.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/use-tab-activation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/use-tab-shell-hydration.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/use-walkthrough-viewer-registry.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/walkthrough-mount.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/tab-shell/walkthrough-viewer-registry-asset-urls.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/annotation-mapping.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/annotation-snapshot.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/assemble-floor-export.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/bake-annotations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/bake-in-worker.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/coordinate-space.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/download-export-browser.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/download-export.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/imported-edit-bake.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/imported-edit-snapshot.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/native-annotation-dedupe.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/pdf-export-shared.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/shape-export-read-back.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/snapshot-budget.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/snapshot-stream.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/pdf-export/source-structure-preflight.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/performance/server-timing.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/annotation-tool-dock.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/favorite-tools-dock.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/favorite-tools-store.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-bookmark-reorder.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-bookmarks-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-bookmarks-panel.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-pdf.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-search-panel.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/floor-rail-sheets-panel.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/node-dock-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-base-scale-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-export-button.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-export-lazy-boundary.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-high-fidelity-tiles-lifecycle.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-high-fidelity-tiles.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-canvas.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-edits.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-fixture.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-overlay-edit-context.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-overlay-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotation-rendering.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-imported-annotations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-page-geometry.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-page-pin-rotation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-page-visibility-registry.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-page-window.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-render-math.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-render-queue.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-renderer-geometry.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-renderer-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-renderer-pages-performance.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pdf-search-highlight-overlay.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/playback-range.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/public-share-viewer.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/recording-toggle-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/share-modal-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-active-page-observer.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-floor-rail-thumbnails.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-imported-annotation-edit-actions.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-node-dock-selection.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-pdf-high-fidelity-tiles.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-pdf-renderer-registry.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-pdf-sharp-page-bitmap.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-viewer-audio-session.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-viewer-initial-centering.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-viewer-page-navigation.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-viewer-tool-state.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/use-viewer-transform-session.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-dom-navigation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-hotkeys.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-rail-actions.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-session.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-sheet-navigation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-toolbar-layout.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-toolbar-readonly.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-toolbar-stroke-styles.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-toolbar-undo-redo.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-toolbar.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/viewer-transform.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/walkthrough-viewer-empty-state.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/zoom-controls-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/asset-url-refresh.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details-annotations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details-audio.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details-mappers.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details-templates.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details-transcripts.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/details.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/floor-asset-proxy-url.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/list.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/public-share-assembler.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/walkthrough-read-model/storage-urls.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/shared/[token]/page.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/dev/indoor-page-links/page-link-sheet-adapter.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/home-formatters.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/home-index.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-account-section.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-capture-section.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-controls-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-manage-account-section.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-plan-picker-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-plan-picker.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/home/settings-view.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-appearance-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-category-grid.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-client-state.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-editor-header.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-icon-upload.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-navigation.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/template-node-appearance.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/use-template-appearance-editor-state.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/upload/templates/use-template-editor-actions.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/walkthroughs/[id]/page.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/browser-camera-frames.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/browser-motion-observations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/camera-observations.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/page-location.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/session-archive.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/indoor-tracking/webxr-provider.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/focus-layout.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/page-link-focus-view.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/page-link-local-store.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/page-preview-session.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/temporary-scroll-list.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/page-links/use-viewer-page-links.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/physical-levels/level-select.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/physical-levels/link-conflicts.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/physical-levels/local-store.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/physical-levels/use-physical-levels.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/audio-carousel-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/deferred-tiptap-editor.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/global-workspace-audio-tab.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/global-workspace-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/global-workspace-rail.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/global-workspace-recording-pager.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/global-workspace-transcript.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/marquee-selection.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/media-carousel-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-layer-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-layer.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-overlay-cursor.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-sidebar.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-state-media.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin-state-nodes.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/pin.accessibility.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/popup-pill-head.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/popup-tab-strip.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/tiptap-drawing-node.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/tiptap-image-node.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/tiptap-list-styles.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-global-workspace-audio.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-global-workspace-notes.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-global-workspace-transcript-edit.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-global-workspace-transcription.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-pin-layer-selection-events.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-pin-layer-smart-delete.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-popup-audio-upload.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-popup-floating-position.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-popup-media-upload.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/pin-layer/use-popup-notes.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/annotation-history-mutation.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/annotation-history.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/annotation-mutation-concurrency.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/geometry-eraser.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/shape-geometry.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-layer-coordinate.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-layer-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-layer-shapes.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-layer.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-path.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/stroke-style-store.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/undo-command-bus.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-annotation-history-actions.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-eraser-drag.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-live-stroke-state.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-stroke-annotation-actions.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-stroke-annotation-state.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/stroke-layer/use-undo-stack.test.tsx",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/selection/selection-handle-visibility.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/selection/stroke-selection-model.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/components/viewer/selection/stroke-transform-interaction.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/internal/audio-cleanup/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/home/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/dev/save-logs/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/floor-assets/[assetId]/file/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/ai-jobs/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/asset-urls/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/details/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/first-page-preview/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/floor-assets/[assetId]/preview/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/annotations/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/shared/[token]/asset/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/recordings/[recordingId]/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/app/api/walkthroughs/[id]/recordings/[recordingId]/finalize-upload/route.test.ts",
+    "project": "unit"
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "project": "postgres-integration"
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "project": "postgres-integration"
+  }
+]

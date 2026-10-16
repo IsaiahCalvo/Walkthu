@@ -1,0 +1,92 @@
+{
+  "source_commit": "4cf5976a779b90601bb7385f2aaf6de292b322bd",
+  "before": {
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": "7332d6facb20a34ae090c3ad746c8d555d93cc637ca8bbac94d0f709444aeca9",
+    "apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts": "a0e0cfda15f504f09131cc9e9e5060579aed2368c406bf095e23b631cb7d8c25",
+    "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts": "df6c670b2ce7a2fe4830620848fc76d993322f6a955895a9b6a4dc00b59261ab",
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+    "apps/web/src/lib/audio-rollout-postgres.test.ts": "31f34aafb0da807978a9b68f11478a0181764d9acd97f2209c06b9b17f011087",
+    "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts": "00bd5cc2443bfe1935e0367864970ae0410e17a168750bd866acb74b14b82072",
+    "apps/web/src/lib/transcript-cleanup-postgres.test.ts": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+    "apps/web/src/lib/walkthrough-authorization-postgres.test.ts": "59ac6d206af64bbeb99dc7ee9db495d493b1b7ee014140ecf858bbbabc807398",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/web/package.json": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+  },
+  "steps": [
+    {
+      "stage": "collection",
+      "command": [
+        "node",
+        "/workspace/scratch/db-integration-focused/9517806a-3fb6-408e-bc62-ddbac2d44378/collect.mjs"
+      ],
+      "status": "passed",
+      "pid": 207643,
+      "exit_code": 0,
+      "group_present_after_leader": false,
+      "elapsed_seconds": 6.784850983007345
+    },
+    {
+      "stage": "selected-three",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--project",
+        "postgres-integration",
+        "src/lib/audio-rollout-postgres.test.ts",
+        "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+        "src/lib/transcript-cleanup-postgres.test.ts",
+        "-t",
+        "refuses live ledger identities orphaned from parents and tombstones|fails closed before mutation when KAL-353 or KAL-358 catalog state drifts|keeps one SQL built-in manifest in exact parity with the runtime",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/workspace/scratch/db-integration-focused/9517806a-3fb6-408e-bc62-ddbac2d44378/selected-three.json"
+      ],
+      "status": "passed",
+      "pid": 207740,
+      "exit_code": 0,
+      "group_present_after_leader": false,
+      "elapsed_seconds": 30.326826067001093
+    },
+    {
+      "stage": "scoped-lint",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "vitest.config.ts",
+        "src/lib/composite-database-rollback-postgres.test.ts",
+        "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+        "src/lib/pdf-first-page-preview-postgres.test.ts",
+        "src/lib/annotation-mutation-postgres.test.ts",
+        "src/lib/audio-rollout-postgres.test.ts",
+        "src/lib/auth-account-delete-cascade-postgres.test.ts",
+        "src/lib/transcript-cleanup-postgres.test.ts",
+        "src/lib/walkthrough-authorization-postgres.test.ts"
+      ],
+      "status": "passed",
+      "pid": 207872,
+      "exit_code": 0,
+      "group_present_after_leader": false,
+      "elapsed_seconds": 23.702369639999233
+    }
+  ],
+  "passed": true,
+  "selected_phase_elapsed_seconds": 54.034158552007284,
+  "after": {
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "apps/web/src/lib/composite-database-rollback-postgres.test.ts": "7332d6facb20a34ae090c3ad746c8d555d93cc637ca8bbac94d0f709444aeca9",
+    "apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts": "a0e0cfda15f504f09131cc9e9e5060579aed2368c406bf095e23b631cb7d8c25",
+    "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts": "df6c670b2ce7a2fe4830620848fc76d993322f6a955895a9b6a4dc00b59261ab",
+    "apps/web/src/lib/annotation-mutation-postgres.test.ts": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+    "apps/web/src/lib/audio-rollout-postgres.test.ts": "31f34aafb0da807978a9b68f11478a0181764d9acd97f2209c06b9b17f011087",
+    "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts": "00bd5cc2443bfe1935e0367864970ae0410e17a168750bd866acb74b14b82072",
+    "apps/web/src/lib/transcript-cleanup-postgres.test.ts": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+    "apps/web/src/lib/walkthrough-authorization-postgres.test.ts": "59ac6d206af64bbeb99dc7ee9db495d493b1b7ee014140ecf858bbbabc807398",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/web/package.json": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+  },
+  "source_unchanged": true,
+  "elapsed_seconds": 60.830367636008305,
+  "live_owned_processes": []
+}

@@ -1,0 +1,812 @@
+[
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > exists as one additive transaction with minimum RPC grants",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > keeps the public RPC invoker-only and the privileged body private",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > executes and returns authoritative disconnected geometry and revisions",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > enforces SQL nested and payload budgets at their boundaries",
+    "timeout": 60000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > commits a valid mixed batch atomically and returns input order",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > allows active organization collaborators and denies outsiders",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > keeps receipts private and RPC execution authenticated-only",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects every pending scaffold actor before receipt or annotation writes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case +0)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 1)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 2)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 3)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 4)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 5)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 6)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case 7)",
+    "timeout": 20000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-351 annotation mutation migration > keeps queued same-session replays deterministic and rejects key reuse",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > is additive, bounded, hardened, and authenticated-only",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > creates with deterministic identity and replays after response loss",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > restores the exact tombstone payload and replays its durable result",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > commits create, restore, update, and delete atomically in request order",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case +0)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 1)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 2)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 3)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 4)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 5)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 6)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects invalid create/restore targets atomically (case 7)",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects pending and outsider annotation creation atomically",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > allows an active organization collaborator to create and restore",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > enforces aggregate restore points at the exact boundary before writes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rolls back restore when durable receipt metadata exceeds its cap",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > locks all create floors in UUID order independent of operation order",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > rejects restoring a tombstone anchored to a deleted floor",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > canonicalizes uppercase UUID output and rejects case-variant duplicates",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > restores and replays a bounded legacy flat stroke without rewriting storage",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/annotation-mutation-postgres.test.ts",
+    "name": "KAL-352 annotation create and restore migration > fails closed on a malformed stored legacy tombstone",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > wraps top-level table locks in one explicit migration transaction",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > executes the complete expand migration and preserves legacy client mutations",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > backfills exact counters without charging an organization for poisoned paths",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > rejects every tombstoned recording object name before and after purge identity loss",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > serializes quota reservations and finalization claims through executable functions",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > atomically schedules, claims, and completes recording deletion and purge",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > refuses contract enforcement for each incomplete deletion cleanup invariant",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > detects classified tenant poison before contract enforcement",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > revalidates object-name resurrection against the new object creation time",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > does not let a removed organization creator bypass membership time",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > reconciles exact references created after their Storage object",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > rejects conflicting exact references without rejecting identical duplicates",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > refuses live ledger identities orphaned from parents and tombstones",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > refuses completed deletion tombstones that retain live Storage bytes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > refuses Storage byte and workspace counter drift",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > allows rolled-back Storage permission probes but rejects committed invalid bytes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > rolls back every contract change when a late statement fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/audio-rollout-postgres.test.ts",
+    "name": "KAL-321 executable PostgreSQL 17 rollout contract > enforces the contract and the tested rollback restores legacy behavior",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > serializes prepare against the Auth cascade and rechecks user existence",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > keeps the Auth exception local to prepared nested deletion triggers",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > reproduces the protected-trigger failure before the successor migration",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > allows only the nested GoTrue FK cascade and preserves unrelated organization data",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > rejects direct and merely nested Auth-role hard deletes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > does not broaden existing trusted service cleanup or public function access",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > transfers collaborator-owned audio while preserving its survivor-owned organization walkthrough",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > fails preparation atomically when a survivor-organization owner row cannot transfer",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > transfers a creator-owned organization to a deterministic survivor and preserves its graph",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > prepares surviving organization ownership through the KAL-321 Storage reconciliation chain",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > allows only exact Storage no-op reconciliation while deletion is pending",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > cascades a prepared Auth deletion through a pending upload scaffold",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > keeps unprepared pending-scaffold Auth deletes blocked",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > restores strict pending-scaffold guards on rollback and re-forward",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > rolls the generated-column Storage no-op back and restores it after re-forward",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > fails closed when shared organization content appears after preparation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > fails closed when a survivor organization appears after preparation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > fails closed when the prepared successor is no longer active",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > deletes a creator-only organization when no active survivor exists",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > prepares an exact Storage-owner manifest without selecting survivor-owned organization assets",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > blocks privileged Storage writes owned by the deleting user after preparation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > freezes signed-audio reservation writes while account deletion is pending",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > fails closed unless both protected triggers retain their exact functions and event contracts",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "name": "KAL-362 Supabase Auth account deletion cascade > restores the account-deletion boundary after KAL-355 rollback and re-forward",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > keeps the KAL-357 cleanup bounded to two guarded policy drops",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > removes the 42501 failure while preserving the pending guard",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > fails closed before removing policies when prerequisites are absent",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > fails KAL-358 closed when KAL-321 or canonical-only KAL-357 state is absent",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > is one guarded transaction and contains no destructive application-data DDL",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > preserves receipts through forward, rollback, and re-forward",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > rolls back every change when an in-transaction step fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > rejects rollback and re-forward when the KAL-352 marker is absent",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > fails the KAL-362 re-forward closed when path_tokens becomes writable",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > fails rollback and re-forward closed when RPC execute ACLs drift",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/composite-database-rollback-postgres.test.ts",
+    "name": "KAL-355 composite database rollback > keeps legacy soft deletes available during capability rollback",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-359 imported PDF annotation RPC boundary > is a bounded additive transaction with an invoker-only public entrypoint",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-359 imported PDF annotation RPC boundary > keeps the exact public signature and body behavior behind a private definer",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-359 imported PDF annotation RPC boundary > grants only authenticated execution and leaves no exposed authenticated definer",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-359 imported PDF annotation RPC boundary > fails closed before mutation when KAL-353 or KAL-358 catalog state drifts",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-363 aspect-truthful imported PDF annotation bounds > is a bounded focused migration that removes the square-coordinate checks",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-363 aspect-truthful imported PDF annotation bounds > changes only the false table constraint and internal validation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-363 aspect-truthful imported PDF annotation bounds > persists landscape and portrait per-axis geometry unchanged",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-363 aspect-truthful imported PDF annotation bounds > keeps finite axis bounds and the invoker-only RPC access boundary",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > deploys as one additive transaction with minimum explicit grants",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > commits atomically for collaborators, replays exact response loss, and returns complete conflicts",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > enforces authenticated edit-row RLS for owner, collaborator, and outsider",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > isolates identical source ids across PDF pages",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > rejects cross-scope, malformed, non-finite, oversized, and axis-overflow inputs",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > serializes concurrent same-revision contenders into one commit and one complete conflict",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > isolates stale source generations and decrements quota on asset cascade",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > enforces the walkthrough quota in the table trigger",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > enforces the per-page quota before creating another overlay row",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > keeps only the newest 512 completed receipts per actor and walkthrough",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > replays the oldest retained mutation without evicting its receipt",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > rejects a different payload for the oldest retained mutation key",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > does not evict a completed receipt when a new mutation conflicts",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "name": "KAL-353 imported PDF annotation edit migration > hydrates only exact live token-bound edits through the existing service bundle",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > is transactional, JPEG-scoped, service-only, and preserves PDF raster derivatives",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > installs over an active legacy PDF without a preview so rollout can backfill it",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > keeps legacy PDF scaffolds compatible until explicit enforcement activation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > refuses activation when an active preview object has no byte attestation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > creates the PDF and bounded JPEG preview atomically and enforces their relationship",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > invalidates an attestation when the stored preview object version changes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > refuses to attest bytes when the storage version changed during validation",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > binds validation to an opaque server token for the exact storage version",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > keeps token, atomic publication, and cleanup acknowledgement service-only",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > atomically switches, attests, and queues the old preview object",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > rejects unbounded client IDs and preview identity drift before publication",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > rolls back the preview switch and cleanup record when attestation fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > never publishes a new preview row when atomic attestation fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > rebinds and finalizes only when both exact storage objects exist",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > enforces exactly one live marker preview for every newly activated PDF across direct writes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > rolls back an exact PDF-preview pair and tombstones both object paths",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > refuses rollback when non-preview raster derivatives exist",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > supports soft preview replacement and cascades source soft deletion",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > hard-deletes source and walkthrough rows without an FK-trigger deadlock",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > returns source_asset_id for the token-bound public preview payload",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > makes a finalized preview object immutable without changing source or other raster workflows",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > lets a rollout-era previewless PDF upload be canceled",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > supports multiple atomic existing-floor uploads and exact object finalization",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > cancels only the proven existing-floor upload and is repeat-safe",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > durably queues only unreferenced replaced preview objects",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > leases, backs off, and fairly claims 'existing_floor_upload_cleanup_outbox' jobs",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "name": "KAL-360 persisted PDF first-page preview database boundary > leases, backs off, and fairly claims 'pdf_preview_object_cleanup_outbox' jobs",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > keeps one SQL built-in manifest in exact parity with the runtime",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > indexes every application foreign key used for tenant and cascade lookups",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > enforces actor integrity and removes owner-scoped cleanup data with the user",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > isolates personal rules while sharing organization rules with active members",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > persists only cleaned transcript corrections and rejects rule chains",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > enforces the 200-rule effective budget including built-ins transactionally",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > validates every rule that a save reactivates from a disabled personal profile",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > locks one actor before graph validation and rejects serialized chains",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > aligns SQL source and replacement validation for personal and org writes",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/transcript-cleanup-postgres.test.ts",
+    "name": "KAL-37 transcript cleanup persistence > publishes transcript rows and bounded application traces in one RPC",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > is one transaction and refuses to precede the KAL-321 contract",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > repairs the production transcript insight organization schema",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > consolidates public RLS policies without direct auth init plans",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > rolls back the entire consolidation when cutover fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > retains KAL-321 audio attribution and no-client-delete guards",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > preserves invite, share, anonymous, and service-role boundaries",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > enforces the actor matrix across rows, sharing, and Storage",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > requires and consumes a server-minted upload scaffold proof",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > commits transcript cue edits atomically with revision CAS",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > rolls back every transcript edit write when cue insertion fails",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > atomically upserts one live note per node or walkthrough",
+    "timeout": 30000
+  },
+  {
+    "file": "src/lib/walkthrough-authorization-postgres.test.ts",
+    "name": "KAL-187 canonical walkthrough authorization > publishes AI outputs atomically against current access and source",
+    "timeout": 30000
+  }
+]

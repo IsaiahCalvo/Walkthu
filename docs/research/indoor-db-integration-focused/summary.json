@@ -1,0 +1,62 @@
+{
+  "schema": "walkthu-db-integration-focused-v1",
+  "source_commit": "4cf5976a779b90601bb7385f2aaf6de292b322bd",
+  "source_independent_audit": {
+    "path": "/tmp/walkthu-db-integration-candidate-final-independent-source-audit.json",
+    "sha256": "471a773b8f871eefd9e7deb934bc386379a4fb2230ef3aa4bc8d7aef31f962a5"
+  },
+  "v4_failure": {
+    "receipt_sha256": "922a98dd57686e37dd95ac8db1a838874a30a429a038e4a45e4133d041ed28eb",
+    "log_sha256": "0b02204aeff3034678c49b4b62bdaa86e2676f5f078e0ccbfa64b20ddac83950",
+    "result": "exit1; exact framework test timeouts audio15000ms/imported15000ms/transcript5000ms;2111webpassed/3failed;235sharedpassed;mobile/types/buildnotreached"
+  },
+  "actual_collection": {
+    "passed": true,
+    "files": 294,
+    "unit": 286,
+    "postgres": 8,
+    "collectedCases": 162,
+    "caseBudgets": {
+      "20000": 8,
+      "30000": 153,
+      "60000": 1
+    }
+  },
+  "discovery_method": "actual Vitest Node API getRelevantTestSpecifications, same installed function used by CLI list --filesOnly; not a literal CLI list invocation",
+  "actual_selected": {
+    "passed": 3,
+    "skipped": 47,
+    "failed": 0,
+    "cases": [
+      {
+        "title": "refuses live ledger identities orphaned from parents and tombstones",
+        "duration_ms": 8923.316696,
+        "status": "passed"
+      },
+      {
+        "title": "fails closed before mutation when KAL-353 or KAL-358 catalog state drifts",
+        "duration_ms": 11925.261497,
+        "status": "passed"
+      },
+      {
+        "title": "keeps one SQL built-in manifest in exact parity with the runtime",
+        "duration_ms": 4684.414122,
+        "status": "passed"
+      }
+    ]
+  },
+  "collection_seconds": 6.784850983007345,
+  "collection_cap_seconds": 60,
+  "selected_and_lint_seconds": 54.034158552007284,
+  "selected_and_lint_cap_seconds": 180,
+  "source_unchanged": true,
+  "live_owned_processes": [],
+  "limits": [
+    "three selected functional cases only; all8modules imported but other159 DBcases not executed",
+    "this focused run measured below prior case budgets; it does not prove those original budgets pass under full matrix contention",
+    "all8 suite execution and complete integrated verify:lint remain required",
+    "no SQL/assertion/migration/production/estimator modifications; normal unit5s/hook10s unchanged",
+    "no typecheck/build execution in this focused phase; config was actually loaded/collected and scoped ESLintpassed",
+    "local symlinks reused existing root dependency directories; no package/lock install/network changes"
+  ]
+}

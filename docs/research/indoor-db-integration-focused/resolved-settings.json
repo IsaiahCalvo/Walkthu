@@ -1,0 +1,77 @@
+[
+  {
+    "name": "unit",
+    "testTimeout": 5000,
+    "hookTimeout": 10000,
+    "maxWorkers": 1,
+    "groupOrder": 1,
+    "include": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/.git/**",
+      "src/**/*-postgres.test.ts"
+    ],
+    "setupFiles": [
+      "/workspace/scratch/indoor-db-integration-plan/apps/web/src/test/web-storage.ts"
+    ],
+    "environment": "node",
+    "alias": [
+      {
+        "find": "@",
+        "replacement": "/workspace/scratch/indoor-db-integration-plan/apps/web/src"
+      },
+      {
+        "find": "server-only",
+        "replacement": "/workspace/scratch/indoor-db-integration-plan/apps/web/src/test/server-only.ts"
+      },
+      {
+        "find": {},
+        "replacement": "/@fs/workspace/scratch/indoor-runtime/node_modules/vite/dist/client/env.mjs"
+      },
+      {
+        "find": {},
+        "replacement": "/@fs/workspace/scratch/indoor-runtime/node_modules/vite/dist/client/client.mjs"
+      }
+    ]
+  },
+  {
+    "name": "postgres-integration",
+    "testTimeout": 30000,
+    "hookTimeout": 30000,
+    "fileParallelism": false,
+    "maxWorkers": 1,
+    "groupOrder": 2,
+    "include": [
+      "src/**/*-postgres.test.ts"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/.git/**"
+    ],
+    "setupFiles": [
+      "/workspace/scratch/indoor-db-integration-plan/apps/web/src/test/web-storage.ts"
+    ],
+    "environment": "node",
+    "alias": [
+      {
+        "find": "@",
+        "replacement": "/workspace/scratch/indoor-db-integration-plan/apps/web/src"
+      },
+      {
+        "find": "server-only",
+        "replacement": "/workspace/scratch/indoor-db-integration-plan/apps/web/src/test/server-only.ts"
+      },
+      {
+        "find": {},
+        "replacement": "/@fs/workspace/scratch/indoor-runtime/node_modules/vite/dist/client/env.mjs"
+      },
+      {
+        "find": {},
+        "replacement": "/@fs/workspace/scratch/indoor-runtime/node_modules/vite/dist/client/client.mjs"
+      }
+    ]
+  }
+]

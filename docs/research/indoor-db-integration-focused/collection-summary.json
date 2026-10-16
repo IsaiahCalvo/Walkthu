@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "files": 294,
+  "unit": 286,
+  "postgres": 8,
+  "collectedCases": 162,
+  "caseBudgets": {
+    "20000": 8,
+    "30000": 153,
+    "60000": 1
+  }
+}
