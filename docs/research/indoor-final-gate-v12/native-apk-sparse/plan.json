@@ -45,5 +45,6 @@
     "Future4actualruntime folders are absent in oldfbc and are predeclared cones for later latest-source update; skip-checks permits these paths only, no dirty-file force.",
     "Entiremobile/rootnode_modules preserved to prevent ignored-only sparse deletion.",
     "OldHEAD/ref and all originaltrackedobjects retained, all untracked/generated/dependency paths preserved."
-  ]
+  ],
+  "assessment_script_sha256": "dc4445536b6347baf9ac14efe5d58066a1e5c2491f800d82ca658a6890847d0f"
 }

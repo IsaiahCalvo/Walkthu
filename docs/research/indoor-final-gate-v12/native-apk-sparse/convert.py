@@ -74,6 +74,12 @@ try:
  aliases=[root/'node_modules',root/'apps/mobile/node_modules',root/'packages/shared/node_modules',alias,oldlib]
  result['aliases_before']={str(p):metadata(p) for p in aliases if p.exists() or p.is_symlink()}
  assert oldlib.is_symlink() and os.readlink(oldlib)=='/workspace/scratch/walkthu-preserved-merged-native-libs-20261016'
+ assert hashfile(HERE/'assess.py')==plan['assessment_script_sha256']
+ with (out/'fresh-assessment.log').open('w') as log:
+  subprocess.run([os.sys.executable,'-B',str(HERE/'assess.py')],cwd=HERE,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=max(.1,110-(time.monotonic()-start)))
+ fresh_path=pathlib.Path('/tmp/walkthu-native-apk-sparse-assessment.json');fresh=json.loads(fresh_path.read_text())
+ assert fresh['head']==plan['head'] and fresh['cones']==cones and not fresh['candidate_process_references'] and not fresh['removed_path_dependency_aliases']
+ result['fresh_scope']=fresh;write('fresh_assessment',fresh)
  result['immediate_resources']=resources();check()
  # Only normal Git decides tracked skip-worktree materialization. No unlink/rmtree/checkout/build.
  result['command_started']=True;save()
