@@ -138,5 +138,26 @@
     "independent_actual_replay_checks": 1761,
     "independent_audit_sha256": "3c8038317eb35c3f4d589cd6285f52730630b8edc3597ae1e7eef2d305673f93",
     "actual_estimator_not_rerun_by_parent": true
+  },
+  "full_estimator_browser_checkpoint": {
+    "app_source_changed": false,
+    "apps_tree_sha": "4fe37f78815d7cce275c0a734dcd3bac0567ffdd",
+    "full_vio_stage2_manifest_sha256": "96db9b61855ec7b032c98b0023b49a0faac315d748b95193e5acaca5faf5a630",
+    "browser_manifest_sha256": "37867991f0db6c427153efec452b3fd6d28cbd8f03a51db3c807a93daffb796d",
+    "browser_candidates": 5,
+    "browser_finite_states": 545,
+    "browser_native_qualified_positions": 0,
+    "browser_node_numeric_difference_max": 0,
+    "browser_prefix_component_difference_max": 0,
+    "browser_initial_final_memory_bytes": 67108864,
+    "browser_peak_memory": "not measured; linked maximum512MiB",
+    "browser_supervisor_exit": 0,
+    "browser_supervisor_wall_seconds": 34.38806753400422,
+    "parent_receipt": "browser-runtime-lanes-parent.json",
+    "parent_receipt_sha256": "56678460676164cf92a0066f64cf75b5cc41b31df50af0aff07c6d3a07828c0c",
+    "parent_focused_checks_passed": 54,
+    "parent_publication_source_entries_verified": 121,
+    "preserved_setup_failure": "default Python missing cached cv2; documented existing scientific interpreter passes without install",
+    "goal": "unfinished: genuinely incremental live kernel, capture/calibration admission and continuity qualification remain active"
   }
 }

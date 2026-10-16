@@ -1,0 +1,27 @@
+test_duplicates_and_reordered_source_targets_fail (test_guards.GuardTests.test_duplicates_and_reordered_source_targets_fail) ... ok
+test_first_budget_anchor_is_persisted_and_retries_cannot_reset_it (test_guards.GuardTests.test_first_budget_anchor_is_persisted_and_retries_cannot_reset_it) ... ok
+test_invalid_extended_budget_is_rejected (test_guards.GuardTests.test_invalid_extended_budget_is_rejected) ... ok
+test_missing_retry_anchor_fails_closed (test_guards.GuardTests.test_missing_retry_anchor_fails_closed) ... ok
+test_negative_host_emission_and_receipt_cannot_pass (test_guards.GuardTests.test_negative_host_emission_and_receipt_cannot_pass) ... ok
+test_prefix_extra_and_future_tail_missing_counts_fail (test_guards.GuardTests.test_prefix_extra_and_future_tail_missing_counts_fail) ... ok
+test_clang_amendment_changes_only_four_disambiguator_keywords (test_prepare.PatchTests.test_clang_amendment_changes_only_four_disambiguator_keywords) ... ok
+test_driver_preserves_support_and_raw_clock_logic (test_prepare.PatchTests.test_driver_preserves_support_and_raw_clock_logic) ... ok
+test_estimator_suffix_is_identical_except_observer (test_prepare.PatchTests.test_estimator_suffix_is_identical_except_observer) ... ok
+test_header_has_one_shot_deferred_call_not_thread_emulation (test_prepare.PatchTests.test_header_has_one_shot_deferred_call_not_thread_emulation) ... ok
+test_host_exception_paths_never_return (test_prepare.PatchTests.test_host_exception_paths_never_return) ... ok
+test_nonunique_or_already_patched_sources_fail_closed (test_prepare.PatchTests.test_nonunique_or_already_patched_sources_fail_closed) ... ok
+test_authored_prefix_and_future_controls_keep_past_values_and_input_owned (test_replay.EvaluationTests.test_authored_prefix_and_future_controls_keep_past_values_and_input_owned) ... ok
+test_exact_large_integer_clock_and_quaternion_sign (test_replay.EvaluationTests.test_exact_large_integer_clock_and_quaternion_sign) ... ok
+test_future_changed_pose_exposes_prefix_failure (test_replay.EvaluationTests.test_future_changed_pose_exposes_prefix_failure) ... ok
+test_malformed_finite_pose_never_passes (test_replay.EvaluationTests.test_malformed_finite_pose_never_passes) ... ok
+test_missing_rows_and_unsafe_float_clock_fail (test_replay.EvaluationTests.test_missing_rows_and_unsafe_float_clock_fail) ... ok
+test_driver_extra_flag_has_distinct_unit_identity (test_stage2.Stage2Tests.test_driver_extra_flag_has_distinct_unit_identity) ... ok
+test_object_bytes_source_and_common_identity_all_required (test_stage2.Stage2Tests.test_object_bytes_source_and_common_identity_all_required) ... ok
+test_retry_missing_anchor_and_extension_rejected (test_stage2.Stage2Tests.test_retry_missing_anchor_and_extension_rejected) ... ok
+test_separate_persisted_stage_does_not_change_original_anchor (test_stage2.Stage2Tests.test_separate_persisted_stage_does_not_change_original_anchor) ... ok
+test_stale_success_is_replaced_before_long_preflight_with_history (test_stage2.Stage2Tests.test_stale_success_is_replaced_before_long_preflight_with_history) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.033s
+
+OK

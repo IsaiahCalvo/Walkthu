@@ -19,8 +19,13 @@ provider. Physical pose/floor remains separate from browsing and page links.
 | [Bounded browser/Expo DOM contract](go-vio-runtime-parent.md) | Exact decimal source ns and separate receipt/consumption acknowledgement; 16 contract tests | Source capability and cloud browser evidence do not identify an installed phone binary |
 | [Actual-estimator carry controls](basalt-carry-controls-results.md) | Ten fixed cases pass; 14 parent controls and independent 1,761-check raw-row audit pass | Ideal calibrated features/IMU; wrong gravity can still produce plausible supported poses |
 | [Full VIO WASM port stage 1](basalt-vio-wasm-results.md) | Six real objects compiled; original 900-second deadline retained | Partial build only: no linked module, source-row execution or full-estimator WASM result |
+| [Full VIO WASM stage 2](basalt-vio-wasm-results.md) | Actual 4,370,034B full-estimator module; all five Node/native authored cases pass, 545 finite states | Separately bounded incremental build, offline batch scheduling; no live/phone qualification |
+| [Actual full-estimator browser host](basalt-vio-browser-results.md) | Five offline Chromium cases, 545 outputs, Node/browser numerical differences zero; both causal prefixes unchanged | Known authored calibration/features; empty vision authorizes zero; no capture/phone accuracy inferred |
 | [Original-image public replay](basalt-public-replay-results.md) | Five actual candidates finish; stereo/mono each support a 25.601-second prefix, low-resolution and empty/frozen controls support zero | Known recording calibration; conservative loss latch stays unknown afterward; no whole-walk or phone accuracy |
 | [Online calibration source paths](online-calibration-source-audit.md) | Parent verifies 37 pinned files, 32 path assertions and five rejected plumbing mutations | Source audit only; supplied models/priors remain necessary; inspected OpenVINS startup calibration copy-back is unfinished |
+| [Actual JSfeat→Basalt replay](jsfeat-basalt-replay-results.md) | Real frontend/current IDs feed original backend; 941 nominal outputs, 2 supported | Known regression calibration, then conservative loss; empty/frozen zero; insufficient sustained availability |
+| [Scaled-grid replay](basalt-lowres-grid-results.md) | Grid40→11 increases current IDs from7–19 to11–74; 4/941 supported | Only0.450s support; density alone does not qualify continuity; original baseline preserved |
+| [IMU device-envelope replay](basalt-device-envelope-results.md) | Fixed200/100/20Hz retention each emits941 finite/zero supported states; 2,923 independent row checks | Visual baseline already fails; thinned timing also violates gates; no rate-effect accuracy claim |
 
 The authored estimator records actual popped IMU source time before upstream
 temporary timestamp substitution. All 363 outputs consume an IMU sample 2.5 ms
@@ -137,11 +142,14 @@ this is a concrete starvation mechanism, not proof that input lacks texture.
 Separate frozen lanes test grid11, actual JSfeat→backend observations and
 200/100/20 Hz source retention. Room1 is now regression data, not held-out evidence.
 
-The separately bounded full-estimator WASM stage 2 has compiled all 16 objects
-but has not yet linked/executed. A driver exception-ABI link failure is retained;
-an explicit driver-only compiler compatibility variant is underway. Unchanged
-math units and real throw-failure controls must precede any runtime claim.
-Component parity is not substituted for full-estimator execution.
+The separately bounded full-estimator WASM stage 2 now links and executes all
+five authored cases, with545 outputs and native parity within2.065e-14m. Its
+746.366-second build retains the first exception-ABI link failure; the reviewed
+driver-only compiler amendment leaves math units unchanged and actual throw/
+malformed controls fail hard. The same module executes all five cases in offline
+Chromium, with Node/browser numerical differences0 and both first61 prefixes
+unchanged. Browser candidate orchestration27.346s, supervisor34.388s; these are
+cloud authored runs, not phone latency. Stage1 remains an unchanged partial run.
 Compiler handoffs are coordinated. The first full-port attempt records a possible
 overlap caused by a process-boundary handoff race; universal nonoverlap is not
 claimed. Later handoffs wait for a complete attempt exit. Protocols/budgets precede data or expensive
@@ -154,11 +162,23 @@ stable v0.4 phone lab, compatible runtime, QR and private inbox are unchanged by
 this checkpoint. No new phone test, paid service/build, AI, customer upload,
 hourly reminder or production merge is required or performed.
 
-The reliable cross-device MVP remains unfinished. Active new lanes scale the
-original low-resolution feature grid and connect the existing real JSfeat frontend
-to the actual backend, preserving the unmodified failed baseline and gates.
-Next integration must feed
-current observations into an actual backend with explicit consumption and frame
-lifecycle, retaining unknown output when capture clocks/calibration/carry are
-unqualified. A batch port or public calibrated replay alone cannot complete the
-live phone requirement.
+The reliable cross-device MVP remains unfinished. The actual JSfeat→backend
+connection is executed, but only2/941 nominal queries qualify; grid11 improves
+density yet only4/941 qualify. Empty/frozen controls remain zero. The completed
+cadence comparison cannot isolate accuracy: every case already lacks sufficient
+visual support;100Hz has five lookahead violations and20Hz violates the20ms gap
+bound throughout. Preserve these failures rather than lowering gates.
+
+Parent integration verifies121 source/publication entries across these four
+lanes and reruns22 full-port,10 JS integration,14 envelope,6 grid and2 real-JS
+controls. An initial default-Python JS test invocation fails importing the
+already-installed cv2; the exact documented cached scientific interpreter passes,
+without install or source change. Both logs remain in
+[the parent receipt](indoor-final-integration/browser-runtime-lanes-parent.json).
+
+Next code is a genuinely incremental one-target estimator kernel, graph/solver
+support telemetry plus a fixed continuity contract, source-backed stock-Go
+capture/clock admission, and an isolated OpenVINS initialization experiment.
+Current observations must retain actual consumed watermarks and frame lifecycle;
+capture/calibration/carry unknowns cannot become a qualified pose. Batch/browser
+parity or public calibrated replay alone does not complete live phone tracking.

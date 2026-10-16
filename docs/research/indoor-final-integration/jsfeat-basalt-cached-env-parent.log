@@ -1,0 +1,15 @@
+test_bad_clock_and_path_fail (test_prepare.Staging.test_bad_clock_and_path_fail) ... ok
+test_bit_conversion_exact_constants (test_prepare.Staging.test_bit_conversion_exact_constants) ... ok
+test_causal_selection_retains_exact_large_decimal_ns (test_prepare.Staging.test_causal_selection_retains_exact_large_decimal_ns) ... ok
+test_pixel_center_transform_is_area_resize_for_linear_ramp (test_prepare.Staging.test_pixel_center_transform_is_area_resize_for_linear_ramp) ... ok
+test_child_failure_cannot_return_success_and_stale_build_is_replaced (test_runner.FailClosed.test_child_failure_cannot_return_success_and_stale_build_is_replaced) ... ok
+test_child_file_cap_is_enforced (test_runner.FailClosed.test_child_file_cap_is_enforced) ... ok
+test_contract_failure_is_nonzero_with_failed_receipt (test_runner.FailClosed.test_contract_failure_is_nonzero_with_failed_receipt) ... ok
+test_disk_reservation_does_not_spawn (test_runner.FailClosed.test_disk_reservation_does_not_spawn) ... ok
+test_exception_is_failed_receipt (test_runner.FailClosed.test_exception_is_failed_receipt) ... ok
+test_exhausted_budget_does_not_spawn (test_runner.FailClosed.test_exhausted_budget_does_not_spawn) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.845s
+
+OK

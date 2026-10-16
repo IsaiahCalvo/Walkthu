@@ -1,0 +1,19 @@
+test_actual_retained_clock_membership_and_strict_existing_gap_delay_gates (test_run.RunTests.test_actual_retained_clock_membership_and_strict_existing_gap_delay_gates) ... ok
+test_missing_and_partial_output_rows_remain_unknown_or_malformed (test_run.RunTests.test_missing_and_partial_output_rows_remain_unknown_or_malformed) ... ok
+test_paired_comparison_requires_contract_and_latches_loss_not_reported_flag (test_run.RunTests.test_paired_comparison_requires_contract_and_latches_loss_not_reported_flag) ... ok
+test_subprocess_failure_and_deadline_preserve_nonzero (test_run.RunTests.test_subprocess_failure_and_deadline_preserve_nonzero) ... ok
+test_100hz_retains_causally_from_last_retained_not_modulo_or_future (test_stage.StageTests.test_100hz_retains_causally_from_last_retained_not_modulo_or_future) ... ok
+test_20hz_keeps_exact_boundary_and_preserves_large_source_integers (test_stage.StageTests.test_20hz_keeps_exact_boundary_and_preserves_large_source_integers) ... ok
+test_baseline_exact_bytes_including_headers_crlf_and_high_ns (test_stage.StageTests.test_baseline_exact_bytes_including_headers_crlf_and_high_ns) ... ok
+test_camera_selection_exact125ms_causal_boundary (test_stage.StageTests.test_camera_selection_exact125ms_causal_boundary) ... ok
+test_existing_output_not_overwritten (test_stage.StageTests.test_existing_output_not_overwritten) ... ok
+test_no_averaging_or_numeric_reformat (test_stage.StageTests.test_no_averaging_or_numeric_reformat) ... ok
+test_nonfinite_and_noncanonical_clock_rejected (test_stage.StageTests.test_nonfinite_and_noncanonical_clock_rejected) ... ok
+test_selected_image_identity_changes_only_with_selected_source_bytes (test_stage.StageTests.test_selected_image_identity_changes_only_with_selected_source_bytes) ... ok
+test_stage_exposes_only_camera_and_retained_imu_no_gt (test_stage.StageTests.test_stage_exposes_only_camera_and_retained_imu_no_gt) ... ok
+test_unknown_case_and_duplicate_clock_fail_without_success (test_stage.StageTests.test_unknown_case_and_duplicate_clock_fail_without_success) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.234s
+
+OK

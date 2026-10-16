@@ -1,0 +1,109 @@
+{
+  "scope": "parent focused authored tests and source/publication identities only; no rawdata/images/pose reads or candidate rerun",
+  "tests": [
+    {
+      "name": "full-vio-stage2",
+      "exit_code": 0,
+      "log": "full-vio-stage2-parent.log",
+      "log_sha256": "5464eeba57d832e8ef934b13dd63c1221c0ba9c79f514246691fb805c932d8c2",
+      "note": "22 pass"
+    },
+    {
+      "name": "jsfeat-basalt",
+      "exit_code": 1,
+      "log": "jsfeat-basalt-parent.log",
+      "log_sha256": "780b04a65a069e2f769126c8f79372fd25b27c0983e543588f42386abb00b8e1",
+      "note": "default interpreter missing already-installed cv2; six runner controls pass, staging module loader fails"
+    },
+    {
+      "name": "jsfeat-basalt-cached-env",
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/jsfeat-basalt-replay",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 28.163422983998316,
+      "log": "jsfeat-basalt-cached-env-parent.log",
+      "log_sha256": "8520dbff86431dcf14b8fcdae402805673671061aa08612f713a5fa7f37e6589"
+    },
+    {
+      "name": "device-envelope",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/basalt-device-envelope",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.6327919220057083,
+      "log": "device-envelope-parent.log",
+      "log_sha256": "a923557f158b885e76ccd82f2760d50004a6cfa7658c84e1ed3dac47306d3867"
+    },
+    {
+      "name": "lowres-grid",
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/basalt-lowres-grid",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5289724859903799,
+      "log": "lowres-grid-parent.log",
+      "log_sha256": "f879ee573373bbb00fd5a79109713a62ceac93287b1ae5066ff93ec2701d25ae"
+    },
+    {
+      "name": "jsfeat-real-frontend",
+      "argv": [
+        "node",
+        "--test",
+        "experiments/jsfeat-basalt-replay/test_frontend.mjs"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5608743100019637,
+      "log": "jsfeat-real-frontend-parent.log",
+      "log_sha256": "7bd00c5829b0e7185d6038bb1b83643c993d8f287921066ae2a3fc07bf258a58"
+    }
+  ],
+  "verified_manifests": [
+    {
+      "lane": "jsfeat-basalt-replay",
+      "entries": 24,
+      "manifest_sha256": "ad29c012a93efc916a2c68e5f5cf98497dbb4179e5dec27196223e4b9099bb3b"
+    },
+    {
+      "lane": "basalt-lowres-grid",
+      "entries": 29,
+      "manifest_sha256": "4beaaa29cb36efc17e7f11d62b78bb5d0906157d849c7d4bbb30af630dc35b63"
+    },
+    {
+      "lane": "basalt-device-envelope",
+      "entries": 17,
+      "manifest_sha256": "18f0018464b268ac46f2ad938d96c402f48b8b6613aa66cb3ace8a86f7026b6d"
+    },
+    {
+      "lane": "basalt-vio-wasm-stage2",
+      "source_entries": 44,
+      "aggregate_entries": 7,
+      "manifest_sha256": "96db9b61855ec7b032c98b0023b49a0faac315d748b95193e5acaca5faf5a630"
+    }
+  ],
+  "source_commit": "eb65de5"
+}

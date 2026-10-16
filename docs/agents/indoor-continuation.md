@@ -308,6 +308,33 @@ replay, 200/100/20 Hz device-envelope comparison, and source-audited online
 calibration. The earlier private 20 Hz capture was requested at 50 ms, not a
 demonstrated hardware ceiling. No phone-lab/QR/inbox change or new walk is needed.
 
+Most recent executed checkpoint: full VIO WASM stage2 and the
+[real offline browser host](../research/basalt-vio-browser-results.md) now pass
+all five authored cases. The original4,370,034B module emits545 states in Node
+and Chromium; browser/Node numerical differences0, both future-prefix checks0,
+empty vision authorizes0, native qualification0. Browser host supervisor exits0
+in34.388s, candidate orchestration27.346s. Original stage1 partial/link failure
+remain retained, not overwritten. Incremental live input is the next source task.
+
+The real [JSfeat→Basalt replay](../research/jsfeat-basalt-replay-results.md) is
+implemented and executes, but supports only2/941 nominal queries. The
+[grid11 variant](../research/basalt-lowres-grid-results.md) increases landmark
+density yet supports only4/941 over0.450s. Empty/frozen controls stay0. The
+[device-envelope replay](../research/basalt-device-envelope-results.md) executes
+all three cases; the visual baseline fails in all,100Hz additionally violates
+lookahead five times and20Hz violates consumed-gap bounds throughout. There is
+no defensible accuracy comparison across rates. Parent focused54 checks pass
+with the documented cached scientific interpreter; initial default-Python cv2
+import failure is retained. All121 lane publication/source identities verify.
+
+Inspect live agents before edits. Current disjoint next code: incremental
+one-target pump/EOF/reset with unchanged original math; actual graph/optimizer
+support observer plus fixed recovery contract; stock-Go camera/IMU/DOM admission;
+bounded GPL local OpenVINS initial-focal experiment. No live provider is promoted
+from authored parity, finite states or recovered raw ID counts. In particular,
+upstream visualization `get_current_points` emits dummy point_ids=1 and cannot
+prove landmark continuity; original frontend IDs narrow to signed int internally.
+
 ## Current implementation and remaining critical dependency
 
 Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)
@@ -353,15 +380,19 @@ when there is no defensible metric source. No new owner walk is requested.
    when accessible: native IMU/pressure/magnetics, optional radio/ranging and
    VIO/depth. The shared phone boundary exists; the stable phone lab now has a default-off camera observation check alongside
    the original recorder; neither is silently represented as a positioning app. Stock
-   roughly 20Hz capture does not qualify the fixed 50Hz HARTH activity rule.
+   configured roughly20Hz capture does not qualify the fixed50Hz HARTH activity
+   rule and is not evidence of a hardware ceiling.
 4. Keep improving the actual viewer independently: explicitly map physical-floor
    bindings without equating them to storage FloorRecords, consider separately
    authorized shared persistence, HEIC/large-document/signed-URL lifecycle, and
    real touch/accessibility qualification. Current local graphs are not a
    metric stitch and cannot move the physical estimate.
-5. Resolve unrelated baseline application gate failures separately before any
-   release claim. Required `npm run verify` is attempted for this slice; consult
-   the new report for actual completion/exit status rather than a passing claim.
+5. Retain exact application gate results. The full test/type/lint stages pass;
+   initial dependency-link production build fails, then localized dependencies
+   permit successful build/bundle audit. Hydration repair has scoped tests,
+   console-error browser regressions and rebuilt application evidence. No
+   single-command full pass is claimed. Further application edits need their
+   appropriate fresh checks before release; experiments alone are not a release.
 
 ## Existing phone access and inbox
 

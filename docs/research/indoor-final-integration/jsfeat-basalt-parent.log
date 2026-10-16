@@ -1,0 +1,29 @@
+test_prepare (unittest.loader._FailedTest.test_prepare) ... ERROR
+test_child_failure_cannot_return_success_and_stale_build_is_replaced (test_runner.FailClosed.test_child_failure_cannot_return_success_and_stale_build_is_replaced) ... ok
+test_child_file_cap_is_enforced (test_runner.FailClosed.test_child_file_cap_is_enforced) ... ok
+test_contract_failure_is_nonzero_with_failed_receipt (test_runner.FailClosed.test_contract_failure_is_nonzero_with_failed_receipt) ... ok
+test_disk_reservation_does_not_spawn (test_runner.FailClosed.test_disk_reservation_does_not_spawn) ... ok
+test_exception_is_failed_receipt (test_runner.FailClosed.test_exception_is_failed_receipt) ... ok
+test_exhausted_budget_does_not_spawn (test_runner.FailClosed.test_exhausted_budget_does_not_spawn) ... ok
+
+======================================================================
+ERROR: test_prepare (unittest.loader._FailedTest.test_prepare)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_prepare
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/indoor-runtime/experiments/jsfeat-basalt-replay/test_prepare.py", line 3, in <module>
+    from prepare import select,transform
+  File "/workspace/scratch/indoor-runtime/experiments/jsfeat-basalt-replay/prepare.py", line 4, in <module>
+    import cv2,numpy as np
+ModuleNotFoundError: No module named 'cv2'
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.382s
+
+FAILED (errors=1)

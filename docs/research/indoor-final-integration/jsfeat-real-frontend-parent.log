@@ -1,0 +1,10 @@
+✔ source ns retain precision; envelopes explicitly synthetic without native IDs (12.688123ms)
+✔ actual unchanged tracker and identity adapter emit current IDs, repeated/empty controls abstain (192.457575ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.86345
