@@ -1,0 +1,482 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=44685 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=44685 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+Initialized native services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+Initialized jansi services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0 Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -Xmx1536m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -cp /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-daemon-main-9.0.0.jar -javaagent:/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/agents/gradle-instrumentation-agent-9.0.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.0.0
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 3.074 secs.
+The client will now receive all logging from the daemon (pid: 229247). The daemon log file: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0/daemon-229247.out.log
+Daemon will be stopped at the end of the build 
+Using 1 worker leases.
+Received JVM installation metadata from '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1': {JAVA_HOME=/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1, JAVA_VERSION=17.0.20.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.20.1+1, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.20.1+1, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness since the file system is not supported
+File system watching is active
+Starting Build
+Settings evaluated using settings file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/settings.gradle'.
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native since the file system is not supported
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '0.5.0']
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module since the file system is not supported
+Projects loaded. Root project using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+Included projects: [root project 'WalkthuIndoorCaptureApiCompile', project ':expo-modules-core', project ':walkthu-indoor-capture']
+
+> Configure project :react-native
+Evaluating project ':react-native' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :react-native:react-native-gradle-plugin
+Evaluating project ':react-native:react-native-gradle-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/react-native-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 550fd952-8394-4263-9812-6ded95bb847e is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:settings-plugin
+Evaluating project ':react-native:settings-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared
+Evaluating project ':react-native:shared' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared-testutil
+Evaluating project ':react-native:shared-testutil' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared-testutil/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':react-native' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':react-native:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':react-native:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':react-native:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':react-native:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+
+> Configure project :
+Evaluating root project 'WalkthuIndoorCaptureApiCompile' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+
+> Configure project :expo-module
+Evaluating project ':expo-module' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 90960192-04d8-45de-8efe-3c265bed615c is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :
+Resolved plugin [id: 'com.android.library', version: '8.12.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.20', apply: false]
+
+> Task :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Starting process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/tmp-jvm9322367081878397952probe Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''
+Received JVM installation metadata from '/usr/lib/jvm/java-21-openjdk-amd64': {JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, JAVA_VERSION=21.0.12.1, JAVA_VENDOR=Debian, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_VENDOR=Debian, OS_ARCH=amd64}
+Resolve mutations for :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-module:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-module:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module:processResources UP-TO-DATE
+Caching disabled for task ':expo-module:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:processResources' as it is up-to-date.
+
+> Task :react-native:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:shared:compileKotlin' as it is up-to-date.
+
+> Task :react-native:shared:compileJava NO-SOURCE
+Skipping task ':react-native:shared:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:shared:processResources NO-SOURCE
+Skipping task ':react-native:shared:processResources' as it has no source files and no previous output files.
+
+> Task :react-native:shared:classes UP-TO-DATE
+Skipping task ':react-native:shared:classes' as it has no actions.
+
+> Task :react-native:shared:jar UP-TO-DATE
+Caching disabled for task ':react-native:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:shared:jar' as it is up-to-date.
+
+> Configure project :expo-modules-core
+Resolve mutations for :expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:processResources (Thread[included builds,5,main]) started.
+:expo-module:processResources (Thread[included builds,5,main]) started.
+Resolve mutations for :react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+work action resolve shared.jar (project :react-native:shared) (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+
+> Task :react-native:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':react-native:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':react-native:react-native-gradle-plugin:classes' as it has no actions.
+
+> Task :react-native:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-module:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module:compileKotlin' as it is up-to-date.
+
+> Task :expo-module:compileJava NO-SOURCE
+Skipping task ':expo-module:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-module:classes UP-TO-DATE
+Skipping task ':expo-module:classes' as it has no actions.
+
+> Task :expo-module:jar UP-TO-DATE
+Caching disabled for task ':expo-module:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:jar' as it is up-to-date.
+
+> Configure project :expo-modules-core
+Resolve mutations for :react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileKotlin (Thread[included builds,5,main]) started.
+:expo-module:compileKotlin (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileJava (Thread[included builds,5,main]) started.
+:expo-module:compileJava (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:classes (Thread[included builds,5,main]) started.
+:expo-module:classes (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:jar (Thread[included builds,5,main]) started.
+:expo-module:jar (Thread[included builds,5,main]) started.
+Using default execution profile
+Build 736d975b-024e-45ca-bb7f-bf39911611b5 is started
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :walkthu-indoor-capture
+Evaluating project ':walkthu-indoor-capture' using build file '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+All projects evaluated.
+Walkthu API harness :expo-modules-core: buildToolsVersion=36.0.0
+Walkthu API harness :walkthu-indoor-capture: buildToolsVersion=36.0.0
+Task path ':walkthu-indoor-capture:compileDebugKotlin' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugKotlin'
+Task path ':walkthu-indoor-capture:compileDebugJavaWithJavac' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugJavaWithJavac'
+Selected primary task 'compileDebugKotlin' from project :walkthu-indoor-capture
+SDK Manager found the following installed packages: build-tools;36.0.0 platforms;android-36
+SDK initialized in 343 ms
+WARNING: platform-tools package is not installed.
+Selected primary task 'compileDebugJavaWithJavac' from project :walkthu-indoor-capture
+Tasks to be executed: [task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors', task ':expo-modules-core:preBuild', task ':expo-modules-core:preDebugBuild', task ':expo-modules-core:generateDebugBuildConfig', task ':expo-modules-core:generateDebugResValues', task ':expo-modules-core:generateDebugResources', task ':expo-modules-core:packageDebugResources', task ':expo-modules-core:parseDebugLocalResources', task ':expo-modules-core:generateDebugRFile', task ':expo-modules-core:compileDebugKotlin', task ':expo-modules-core:javaPreCompileDebug', task ':expo-modules-core:compileDebugJavaWithJavac', task ':expo-modules-core:bundleLibCompileToJarDebug', task ':walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors', task ':walkthu-indoor-capture:preBuild', task ':walkthu-indoor-capture:preDebugBuild', task ':walkthu-indoor-capture:generateDebugResValues', task ':walkthu-indoor-capture:generateDebugResources', task ':walkthu-indoor-capture:packageDebugResources', task ':walkthu-indoor-capture:parseDebugLocalResources', task ':walkthu-indoor-capture:generateDebugRFile', task ':walkthu-indoor-capture:compileDebugKotlin', task ':walkthu-indoor-capture:javaPreCompileDebug', task ':walkthu-indoor-capture:compileDebugJavaWithJavac']
+Tasks that were excluded: []
+Resolve mutations for :expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResValues UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugResValues' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugResValues' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:packageDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+:expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+:expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:compileDebugKotlin UP-TO-DATE
+Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :expo-modules-core:compileDebugAndroidTestKotlin
+Caching disabled for task ':expo-modules-core:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :expo-modules-core:javaPreCompileDebug (Thread[included builds,5,main]) started.
+:expo-modules-core:javaPreCompileDebug (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':expo-modules-core:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :expo-modules-core:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+:expo-modules-core:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:compileDebugJavaWithJavac UP-TO-DATE
+Custom actions are attached to task ':expo-modules-core:compileDebugJavaWithJavac'.
+Caching disabled for task ':expo-modules-core:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:compileDebugJavaWithJavac' as it is up-to-date.
+No compile result for :expo-modules-core:compileDebugJavaWithJavac
+No compile result for :expo-modules-core:compileDebugJavaWithJavac
+No compile result for :expo-modules-core:compileDebugJavaWithJavac
+Resolve mutations for :expo-modules-core:bundleLibCompileToJarDebug (Thread[included builds,5,main]) started.
+:expo-modules-core:bundleLibCompileToJarDebug (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':expo-modules-core:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':expo-modules-core:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :expo-modules-core) (Thread[included builds,5,main]) started.
+Resolve mutations for :walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :walkthu-indoor-capture:preBuild (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:preBuild (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:preBuild UP-TO-DATE
+Skipping task ':walkthu-indoor-capture:preBuild' as it has no actions.
+Resolve mutations for :walkthu-indoor-capture:preDebugBuild (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:preDebugBuild (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:preDebugBuild UP-TO-DATE
+Skipping task ':walkthu-indoor-capture:preDebugBuild' as it has no actions.
+Resolve mutations for :walkthu-indoor-capture:generateDebugResValues (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugResValues (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugResValues UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:generateDebugResValues' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:generateDebugResValues' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:generateDebugResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugResources UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:generateDebugResources' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:packageDebugResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:packageDebugResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:packageDebugResources UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:packageDebugResources' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:parseDebugLocalResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:parseDebugLocalResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:generateDebugRFile (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugRFile (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:compileDebugKotlin (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:compileDebugKotlin (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:compileDebugKotlin
+Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :walkthu-indoor-capture:compileDebugAndroidTestKotlin
+Caching disabled for task ':walkthu-indoor-capture:compileDebugKotlin' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:compileDebugKotlin' is not up-to-date because:
+  Input property 'sources' file /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt has changed.
+  Input property 'sources' file /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt has changed.
+  Input property 'sources' file /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt has changed.
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+Kotlin source files: /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt, /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt, /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt
+Java source files: 
+Script source files: 
+Script file extensions: 
+Using Kotlin/JVM incremental compilation
+[KOTLIN] Kotlin compilation 'jdkHome' argument: null
+Finished executing kotlin compiler using IN_PROCESS strategy
+destroyer locations for task group 0 (Thread[included builds,5,main]) started.
+Resolve mutations for :walkthu-indoor-capture:javaPreCompileDebug (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:javaPreCompileDebug (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':walkthu-indoor-capture:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':walkthu-indoor-capture:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :walkthu-indoor-capture:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:compileDebugJavaWithJavac NO-SOURCE
+Skipping task ':walkthu-indoor-capture:compileDebugJavaWithJavac' as it has no source files and no previous output files.
+Build 90960192-04d8-45de-8efe-3c265bed615c is closed
+Build 550fd952-8394-4263-9812-6ded95bb847e is closed
+Build 736d975b-024e-45ca-bb7f-bf39911611b5 is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 30s
+27 actionable tasks: 1 executed, 26 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html

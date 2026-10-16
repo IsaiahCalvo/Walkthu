@@ -1,3 +1,5 @@
+> Latest source512f8ca:81 pure helper assertions + actual metadata/auxiliary/native-clock Android API compilation PASSED. See results/metadata-actual-api-validation.json; no JNI/APK/bridge/hardware/metric qualification. Older pending/source-only notes below are retained historical checkpoints.
+
 > Latest metadata/auxiliary/native-clock extension512f8ca: source-reviewed and81 pure JVM helper assertions passed; extension Android API compile/hardware execution still pending. Baseline API checkpoint below remains separate.
 
 > Current API checkpoint494f37d: actual original Expo Core + this module Java/Kotlin API compile PASSED (results/b0-actual-core-capture-api-validation.json). Initial source-only/UNBUILT notes below are historical. No JNI/APK/device/capture accuracy qualification.
