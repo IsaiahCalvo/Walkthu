@@ -81,7 +81,7 @@ export class SessionArchiveWriter {
     this.schedule();
   }
   private schedule() {
-    if (this.queue.length >= C.chunkEntries) { this.pump(); return; }
+    if (this.queue.length >= C.chunkEntries || this.waiters.length > 0) { this.pump(); return; }
     if (!this.timer && (this.queue.length || this.pendingGap)) this.timer = setTimeout(() => { this.timer = null; this.pump(); }, 200);
   }
   private pump() {
