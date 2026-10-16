@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "scope": "Source-only actual existing BLAS/LAPACK discovery/loader identity correction prebuild review",
+  "freeze_sha256": "8ca3f261b59d3b2c19427d375c91a6eee3509b1b72018da3a782a1226682ed66",
+  "owned_pins_checked": 42,
+  "failures": [],
+  "reviewed": [
+    "Exact existing authenticated nestedblas/lapack prefix directories added to CMAKE_LIBRARY_PATH/LD_LIBRARY_PATH/RPATH; no skippedprobes or BLAS_FOUND stub",
+    "Actual freshlybuilt binary ldd under sameenvironment required and everyresolvedELF path/hash mustmatch pinned205closure plusneworiginalcompiledlibrary",
+    "Actual unresolved/malformed/changed loader observations reject before six no-sensor smokes",
+    "Two prior configurefailures38.315s retained/charged; same cumulative900s, no reset; no numerical/prior change"
+  ],
+  "tests": {
+    "tests": 9,
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_build_guards.py' -v",
+    "log_sha256": "b0e2bfda4f01db6d5399bae5ee3d7eef0934969c0ee96556bd85c7d3096a7b8c",
+    "result": "PASS inspected separately"
+  },
+  "limits": [
+    "No compiler/configure/target/ldd/nativeparser/sensor run by auditor",
+    "This acknowledges source repair, not actual successful build; retry requires parentCPUrelease",
+    "Benchmark scorer/runner remains separately unreviewed; no calibrated/nativephonequalification"
+  ]
+}
