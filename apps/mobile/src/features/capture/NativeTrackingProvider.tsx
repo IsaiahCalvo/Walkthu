@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ArcoreIndoorSession } from "./ArcoreIndoorSession";
 import { OriginalFlowIndoorSession } from "./OriginalFlowIndoorSession";
-import { ARTIFACTS } from "../../../../../experiments/original-flow-native-runtime/pins.mjs";
+import { hasOriginalFlowAssetCapability } from "./original-flow-asset-capability";
 import { probeOriginalFlowAssetCapability } from "../../../modules/walkthu-vio-assets/original-flow";
 import { BasaltIndoorSession } from "./BasaltIndoorSession";
 import type { NativeViewerProviderPortProps } from "./NativeViewerHostBridge";
@@ -16,7 +16,7 @@ function NativeSourceChoice({ request, onEvent, onClose }: NativeViewerProviderP
   const [choice, setChoice] = useState<"basalt" | "arcore" | "original-flow" | null>(null);
   const [originalFlowAvailable,setOriginalFlowAvailable]=useState(false);
   useEffect(()=>{let live=true;void probeOriginalFlowAssetCapability().then(value=>{
-    if(live)setOriginalFlowAvailable(value.status==="available"&&value.assetsVerified===true&&value.runtimeProtocol==="walkthu-original-flow-native-worker-assets/v1"&&value.frontendSha256===ARTIFACTS.frontend.sha256&&value.backendSha256===ARTIFACTS.backend.sha256);
+    if(live)setOriginalFlowAvailable(hasOriginalFlowAssetCapability(value));
   },()=>{if(live)setOriginalFlowAvailable(false);});return()=>{live=false;};},[]);
   if (choice === "original-flow") return <OriginalFlowIndoorSession ownerScope={request.requestId} onEvent={onEvent} onClose={onClose} />;
   if (choice === "basalt") return <BasaltIndoorSession ownerScope={request.requestId} onEvent={onEvent} onClose={onClose} />;

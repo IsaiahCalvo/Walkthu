@@ -5,10 +5,11 @@ import type {IndoorTrackingEvent} from "@walkthrough/shared";
 import {useOfflineOriginalFlowNativeSource} from "../../../../../experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost";
 import type {OriginalFlowNativeState,OriginalFlowSourceEvidence} from "../../../../../experiments/original-flow-native-runtime/controller.mjs";
 import type {BasaltConditionalCandidate} from "../../../../../experiments/basalt-frontend-pipeline/rolling/provider";
-import {IndoorCaptureSession} from "./IndoorCaptureSession";
+import {createOriginalFlowWorkerStatus,type OriginalFlowWorkerStatus} from "./original-flow-worker-status";
+import {IndoorCaptureSession,type IndoorCaptureDiagnostics} from "./IndoorCaptureSession";
 import type {IndoorCaptureProcessor,NativeCaptureFrame} from "./indoor-capture-controller";
 import {createOriginalFlowViewerSource,type OriginalFlowSessionDiagnostic} from "./original-flow-viewer-source";
-export type OriginalFlowIndoorSessionProps={ownerScope:string;onEvent(event:IndoorTrackingEvent,diagnostic:OriginalFlowSessionDiagnostic):void;onClose():void};
+export type OriginalFlowIndoorSessionProps={ownerScope:string;onEvent(event:IndoorTrackingEvent,diagnostic:OriginalFlowSessionDiagnostic):void;onClose():void;onWorkerDiagnostics?(status:OriginalFlowWorkerStatus):void};
 export function OriginalFlowIndoorSession(props:OriginalFlowIndoorSessionProps){
   if(!props.ownerScope||props.ownerScope.length>256)return <Text>Camera tracking unavailable.</Text>;
   return <OriginalFlowOwner key={props.ownerScope} {...props}/>;
@@ -32,31 +33,37 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
   const epoch=useId(),latest=useRef(props);useLayoutEffect(()=>{latest.current=props;},[props]);
   const [status,setStatus]=useState("Preparing camera tracking."),[stopping,setStopping]=useState(false);
   const state=useRef({mounted:false,retired:false,frame:null as NativeCaptureFrame|null,emitter:null as ReturnType<typeof createOriginalFlowViewerSource>|null,
-    close:null as Promise<boolean>|null,closeMenu:false});
+    close:null as Promise<boolean>|null,closeMenu:false,hasCandidate:false,workerStatus:createOriginalFlowWorkerStatus()});
   const runtimeRef=useRef<ReturnType<typeof useOfflineOriginalFlowNativeSource>|null>(null);
+  const publishDiagnostics=useCallback((value:OriginalFlowWorkerStatus)=>{try{latest.current.onWorkerDiagnostics?.(value);}catch{/* Diagnostics cannot alter a native ACK or ABI result. */}},[]);
+  const captureDiagnostics=useCallback((value:IndoorCaptureDiagnostics)=>{const owner=state.current;if(owner.mounted&&!owner.retired)publishDiagnostics(owner.workerStatus.capture(value));},[publishDiagnostics]);
   const retire=useCallback((reason:string,closeMenu=false)=>{
     const owner=state.current;
     owner.closeMenu=owner.closeMenu||closeMenu;
     if(!owner.close){owner.retired=true;owner.frame=null;try{owner.emitter?.retire(reason);}catch{/* The viewer cannot retain authority after source retirement. */}
-      if(owner.mounted){setStopping(true);setStatus("Stopping camera tracking.");}
+      if(owner.mounted){publishDiagnostics(owner.workerStatus.retire(reason));setStopping(true);setStatus("Stopping camera tracking.");}
       owner.close=(async()=>{try{const response=await runtimeRef.current?.close();return response?.disposed===true;}catch{return false;}})();
-      void owner.close.then(confirmed=>{if(!owner.mounted)return;if(owner.closeMenu)latest.current.onClose();else latest.current.onRetire(confirmed);});
+      void owner.close.then(confirmed=>{if(!owner.mounted)return;publishDiagnostics(owner.workerStatus.closed(confirmed));if(owner.closeMenu)latest.current.onClose();else latest.current.onRetire(confirmed);});
     }
     return owner.close;
-  },[]);
+  },[publishDiagnostics]);
   const onCandidate=useCallback((candidate:BasaltConditionalCandidate|null,evidence:OriginalFlowSourceEvidence|null)=>{
     const owner=state.current;if(!owner.mounted||owner.retired)return;
-    if(!owner.emitter?.accept(candidate,evidence,owner.frame)||owner.emitter.isRetired())void retire("original-flow-current-evidence-lost");
-  },[retire]);
+    publishDiagnostics(owner.workerStatus.consumed(evidence,owner.frame));
+    if(!owner.emitter?.accept(candidate,evidence,owner.frame)||owner.emitter.isRetired()){void retire("original-flow-current-evidence-lost");return;}
+    if(candidate){owner.hasCandidate=true;setStatus("Experimental camera signal active.");}
+  },[retire,publishDiagnostics]);
   const onState=useCallback((value:OriginalFlowNativeState)=>{const owner=state.current;if(!owner.mounted||owner.retired)return;
+    publishDiagnostics(owner.workerStatus.worker(value));
     if(value.phase==="failed"||value.phase==="retired"||value.phase==="retiring"){void retire("original-flow-runtime-retired");return;}
-    setStatus(value.phase==="waiting-model"?"Camera model unavailable.":value.completedFrames>0?"Camera tracking signal received.":"Looking for a tracking signal.");
-  },[retire]);
+    if(!owner.hasCandidate)setStatus(value.phase==="waiting-model"?"Camera model unavailable.":value.completedFrames>0?"Camera frames processed; waiting for a tracking signal.":"Looking for a tracking signal.");
+  },[retire,publishDiagnostics]);
   const runtime=useOfflineOriginalFlowNativeSource({enabled:true,onState,onCandidate});
   useLayoutEffect(()=>{runtimeRef.current=runtime;},[runtime]);
-  useLayoutEffect(()=>{const owner=state.current;owner.mounted=true;owner.emitter=createOriginalFlowViewerSource({epoch:"original-flow-session-"+epoch,nowMs:()=>performance.now(),onEvent:(event,diagnostic)=>latest.current.onEvent(event,diagnostic)});
+  useEffect(()=>{const owner=state.current;if(owner.mounted&&!owner.retired&&(runtime.availability?.status==="unavailable"||runtime.availability?.status==="failed"))publishDiagnostics(owner.workerStatus.unavailable());},[runtime.availability?.status,publishDiagnostics]);
+  useLayoutEffect(()=>{const owner=state.current;owner.mounted=true;publishDiagnostics(owner.workerStatus.snapshot());owner.emitter=createOriginalFlowViewerSource({epoch:"original-flow-session-"+epoch,nowMs:()=>performance.now(),onEvent:(event,diagnostic)=>latest.current.onEvent(event,diagnostic)});
     return()=>{owner.mounted=false;void retire("original-flow-session-unmounted");};
-  },[epoch,retire]);
+  },[epoch,retire,publishDiagnostics]);
   useEffect(()=>{if(!props.active)void retire("original-flow-app-inactive");},[props.active,retire]);
   useEffect(()=>{const back=BackHandler.addEventListener("hardwareBackPress",()=>{void retire("original-flow-back",true);return true;});return()=>back.remove();},[retire]);
   const processor=useMemo<IndoorCaptureProcessor|undefined>(()=>runtime.processor?{
@@ -66,8 +73,8 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
     reset(){void retire("original-flow-camera-stopped");},
   }:undefined,[runtime.processor,retire]);
   return <View style={styles.root}>{runtime.host}
-    <Text style={styles.status}>{runtime.availability?.status==="unavailable"?"Experimental camera tracking unavailable in this build.":status}</Text>
-    {processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" processor={processor} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
+    <Text style={styles.status}>{(runtime.availability?.status==="unavailable"||runtime.availability?.status==="failed")?"Experimental camera tracking unavailable in this build.":status}</Text>
+    {runtime.processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" processor={processor} onDiagnostics={captureDiagnostics} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
       <Pressable accessibilityRole="button" onPress={()=>{void retire("original-flow-source-closed",true);}}><Text style={styles.text}>Close</Text></Pressable>}
   </View>;
 }

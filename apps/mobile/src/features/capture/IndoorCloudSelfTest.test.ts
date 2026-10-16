@@ -5,11 +5,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = vi.hoisted(() => ({ permission: vi.fn(), frameAck: vi.fn(), imuAck: vi.fn(), reset: vi.fn(),
   props: null as null | { onFrame(e: { nativeEvent: Record<string, unknown> }): void; onCaptureStatus(e: { nativeEvent: Record<string, unknown> }): void },
-  available: true, mounts: 0, authoredMounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
+  available: true, mounts: 0, authoredMounts: 0, workerCalls: 0, flowAvailable:false,flowMounts:0,flowProps:null as null | {onClose():void;onWorkerDiagnostics?(status:import("./original-flow-worker-status").OriginalFlowWorkerStatus):void}, active: "active", listeners: new Set<(value: string) => void>() }));
 vi.mock("react-native", async () => {
   const R = await import("react");
   const box = (p: { children?: React.ReactNode }) => R.createElement("div", null, p.children);
@@ -48,6 +48,8 @@ vi.mock("./IndoorCloudWorkerFixture", async () => {
       R.createElement("button", { onClick: onClose }, "Close"));
   } };
 });
+vi.mock("../../../modules/walkthu-vio-assets/original-flow",()=>({probeOriginalFlowAssetCapability:async()=>({status:native.flowAvailable?"available":"unavailable",assetsVerified:native.flowAvailable,runtimeProtocol:"walkthu-original-flow-native-worker-assets/v1",frontendSha256:"fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",backendSha256:"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"})}));
+vi.mock("./OriginalFlowIndoorSession",async()=>{const R=await import("react");return{OriginalFlowIndoorSession:(props:NonNullable<typeof native.flowProps>)=>{native.flowProps=props;R.useEffect(()=>{native.flowMounts++;return()=>{native.flowMounts--;};},[]);return R.createElement("div",{"data-testid":"new-original-flow-port"},R.createElement("button",{onClick:props.onClose},"Close"));}};});
 vi.mock("../../lib/supabase", () => { throw Error("Self-test must not load Supabase"); });
 import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
 import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
@@ -73,7 +75,8 @@ function entry(expoConfig: unknown) {
   runInNewContext(ts.transpileModule(text("index.js"), { compilerOptions: { module: ts.ModuleKind.CommonJS, allowJs: true } }).outputText, { require, exports: {} });
   return { calls, registered, SelfTest, Normal };
 }
-beforeEach(() => { cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.available = true; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
+beforeEach(() => {
+  native.flowAvailable=false;native.flowMounts=0;native.flowProps=null; cleanup(); native.permission.mockReset().mockResolvedValue({ granted: true }); native.reset.mockReset(); native.frameAck.mockReset().mockResolvedValue(true); native.imuAck.mockReset().mockResolvedValue(true); native.props = null; native.available = true; native.mounts = 0; native.workerCalls = 0; native.active = "active"; native.listeners.clear(); });
 afterEach(cleanup);
 describe("explicit build configuration and lazy native root selection", () => {
   it.each([{}, { WALKTHU_INDOOR_SELF_TEST: "1" }, { WALKTHU_INDOOR_ANDROID_BUILD: "true", WALKTHU_INDOOR_SELF_TEST: "1" }])("leaves normal app configuration and route unchanged for %j", env => {
@@ -230,4 +233,9 @@ describe("native type lookup and per-controller lifecycle ownership", () => {
     await act(async () => { firstPermission.resolve({ granted: true }); });
     expect(native.mounts).toBe(1); expect(summaries.at(-1)).toMatchObject({ active: true, framesAccepted: 0, transportAckSuccesses: 0 }); expect(a.reset).toHaveBeenCalled();
   });
+});
+
+describe("separate new Worker cloud entry with authored component seam",()=>{
+ it("hides the new route when the new packaged capability is unavailable",async()=>{render(React.createElement(IndoorCloudSelfTest));await act(async()=>{await Promise.resolve();});expect(screen.queryByRole("button",{name:"Experimental camera tracking"})).toBeNull();expect(native.flowMounts).toBe(0);});
+ it("requires explicit new mode selection and keeps its primitive marker separate",async()=>{native.flowAvailable=true;render(React.createElement(IndoorCloudSelfTest));const button=await screen.findByRole("button",{name:"Experimental camera tracking"});expect(native.flowMounts).toBe(0);expect(native.permission).not.toHaveBeenCalled();fireEvent.click(button);expect(native.flowMounts).toBe(1);expect(screen.queryByTestId("mock-native-camera")).toBeNull();expect(screen.getByText(/^WALKTHU_ORIGINAL_FLOW_STATUS /)).toBeTruthy();expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();fireEvent.click(screen.getByRole("button",{name:"Close"}));await waitFor(()=>expect(native.flowMounts).toBe(0));expect(screen.getByRole("button",{name:"Open capture diagnostics"})).toBeTruthy();});
 });
