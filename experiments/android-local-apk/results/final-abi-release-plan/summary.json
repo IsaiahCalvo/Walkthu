@@ -1,0 +1,65 @@
+{
+  "whole_status": "passed",
+  "wall_s": 150.12179884698708,
+  "cap_s": 900,
+  "compile_or_apk_proven": false,
+  "native_task_abis": [
+    "arm64-v8a"
+  ],
+  "module_abi_lines": [
+    "WALKTHU_BUILD_ABI :app ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-log-box ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-constants ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-dev-client ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-dev-launcher ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-dev-menu ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-dev-menu-interface ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-eas-client ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-json-utils ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-manifests ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-worklets ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-modules-core ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-structured-headers ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-updates ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo-updates-interface ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :walkthu-arcore-pose ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :walkthu-camera-handoff ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :walkthu-indoor-capture ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :walkthu-vio-assets ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :expo ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-async-storage_async-storage ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-blob-util ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-community_netinfo ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-gesture-handler ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-pdf ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-reanimated ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-svg ndk=[arm64-v8a] cmake=[arm64-v8a]",
+    "WALKTHU_BUILD_ABI :react-native-webview ndk=[arm64-v8a] cmake=[arm64-v8a]"
+  ],
+  "cleanup": {
+    "observed_owned_processes": 4,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "source_unchanged": true,
+  "assets_unchanged": true,
+  "files": {
+    "tools.gradle": {
+      "bytes": 1084,
+      "sha256": "16888b787f39bc5d08245a9d251370183d412646d53a54d9a71a03a3e9f08fdd"
+    },
+    "gradle.log": {
+      "bytes": 246212,
+      "sha256": "f6d72883cc233996ccf4ad57e5844630ed2839082e568464c82c6918dbf29d71"
+    },
+    "receipt.json": {
+      "bytes": 38004,
+      "sha256": "639615907ae1152f9ea1ea9783a65ff4a92427182f90410079de69de62098c06"
+    }
+  }
+}
