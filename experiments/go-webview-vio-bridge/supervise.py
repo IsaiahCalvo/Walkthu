@@ -46,8 +46,10 @@ def main():
             raise ValueError('aggregate-cap')
     save()
     started = time.monotonic()
-    child, owned = None, set()
+    child, owned, pins = None, set(), None
     try:
+        if str(HERE) != '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge':
+            raise ValueError('reviewed-isolated-execution-tree-required')
         # Source guards are checked before even the controls import inspected glue.
         raw_pins = (HERE / 'source-pins.json').read_bytes()
         if len(sys.argv) != 3 or hashlib.sha256(raw_pins).hexdigest() != sys.argv[2]:
@@ -85,8 +87,7 @@ def main():
         if child is not None:
             receipt['cleanup'] = cleanup(child, owned)
     finally:
-        receipt['wall_s'] = time.monotonic() - started
-        if receipt['wall_s'] > cap or (child is not None and receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1)):
+        if child is not None and receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1):
             receipt['status'] = 'failed'
         if child is not None:
             try:
@@ -94,6 +95,8 @@ def main():
                 receipt['process_group_absent'] = False
             except ProcessLookupError:
                 receipt['process_group_absent'] = True
+            if receipt.get('process_group_absent') is not True:
+                receipt.update(status='failed', cleanup_qualification='group-present-or-unknown')
         browser_receipt = folder / 'browser.json'
         if browser_receipt.exists() and receipt['status'] != 'passed':
             try:
@@ -118,7 +121,18 @@ def main():
             receipt.update(status='failed', post_source_guards='failed', post_guard_error=str(error)[:300])
         receipt['retained_files'] = {p.name: {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
                                      for p in folder.iterdir() if p.is_file() and p != target}
+        receipt['wall_s'] = time.monotonic() - started
+        receipt['wall_measurement'] = 'lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success'
+        if receipt['wall_s'] > cap:
+            receipt.update(status='failed', inclusive_deadline_exceeded=True)
         save()
+        after_write = time.monotonic() - started
+        # Observe complete primary receipt publication; if it crossed the cap, correct success to failure.
+        if after_write > cap:
+            receipt.update(status='failed', inclusive_deadline_exceeded=True, observed_publication_s=after_write)
+            save()
+        receipt['observed_publication_s'] = after_write
+        receipt['terminal_observation_scope'] = 'through complete receipt publication; final stdout serialization/process return excluded from this lower bound'
     print(json.dumps(receipt))
     return 0 if receipt['status'] == 'passed' else 1
 

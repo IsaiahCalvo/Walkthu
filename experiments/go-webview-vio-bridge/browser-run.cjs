@@ -2,6 +2,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const HERE = __dirname;
+if (HERE !== '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge') throw Error('reviewed-isolated-execution-tree-required');
 const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 function read(file, cap) {
   const stat = fs.lstatSync(file); if (!stat.isFile() || stat.size > cap) throw Error('input-file-type-or-cap');
@@ -38,11 +39,16 @@ async function main() {
     const runtime = Object.fromEntries(pins.runtimeArtifacts.map(p => [p.role, p]));
     const module = read(runtime.module.path, 64 * 1024 * 1024), host = read(runtime.host.path, 1024 * 1024).toString('utf8');
     const calibration = JSON.parse(read(runtime.calibrationShape.path, 1024 * 1024));
-    const c = calibration.value0;
-    c.intrinsics = [{ camera_type: 'ds', intrinsics: { fx: 240, fy: 240, cx: 159.5, cy: 119.5, xi: 0, alpha: .5 } }];
-    c.resolution = [[320, 240]]; c.T_imu_cam = [{ px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 }];
-    c.calib_accel_bias = Array(c.calib_accel_bias.length).fill(0); c.calib_gyro_bias = Array(c.calib_gyro_bias.length).fill(0);
-    c.imu_update_rate = 100; c.cam_time_offset_ns = 0; c.vignette = [];
+    if (calibration.value0.calib_accel_bias.length !== 9 || calibration.value0.calib_gyro_bias.length !== 12) throw Error('calibration-serialization-shape');
+    const identity = { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 };
+    calibration.value0 = {
+      intrinsics: [{ camera_type: 'ds', intrinsics: { fx: 240, fy: 240, cx: 159.5, cy: 119.5, xi: 0, alpha: .5 } }],
+      resolution: [[320, 240]], T_imu_cam: [identity], calib_accel_bias: Array(9).fill(0), calib_gyro_bias: Array(12).fill(0),
+      imu_update_rate: 100, accel_noise_std: [.02, .02, .02], gyro_noise_std: [.001, .001, .001],
+      accel_bias_std: [.001, .001, .001], gyro_bias_std: [.0001, .0001, .0001],
+      T_mocap_world: identity, T_imu_marker: identity, mocap_time_offset_ns: 0, mocap_to_imu_offset_ns: 0,
+      cam_time_offset_ns: 0, vignette: []
+    };
     result.calibrationAuthority = 'explicit-synthetic-pinhole-like-DS-identity-extrinsics-zero-bias-no-phone-authority';
     const files = { 'calibration.json': JSON.stringify(calibration), 'config.json': read(runtime.config.path, 1024 * 1024).toString('utf8') };
     const scripts = [read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'), 65536).toString(), read(path.join(HERE, 'bridge.cjs'), 65536).toString(), Buffer.from(bundled).toString()];

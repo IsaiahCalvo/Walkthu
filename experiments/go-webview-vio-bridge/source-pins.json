@@ -29,8 +29,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3414,
-      "sha256": "fff5b054345fc0c2b3ce044a40761d343b5d82290be4e3b64d43d56313917cd6",
+      "bytes": 3893,
+      "sha256": "bbe169078a2975b46e68e76706c100833ddb720a2e8df735ae8f9e527349ce66",
       "role": "owned-source-or-policy"
     },
     {
@@ -71,20 +71,20 @@
     },
     {
       "path": "browser-run.cjs",
-      "bytes": 11064,
-      "sha256": "8a336d623264d5ffa8fae8c004a5294264868752191dc8239c47b18e80614b32",
+      "bytes": 11603,
+      "sha256": "329088f587a9091963e84dc794ce8d8091a7b07675a05d775ddcfc9b9bd38351",
       "role": "owned-source-or-policy"
     },
     {
       "path": "protocol.md",
-      "bytes": 5207,
-      "sha256": "a7d31bbaa54d0b51062268381a7d2bf42ef17acb927487f6eb1ea8eeb9922b61",
+      "bytes": 6296,
+      "sha256": "f63d570ee1102e201cd534985bd82fc905db953c439dda4a79e06e1e4c71757f",
       "role": "owned-source-or-policy"
     },
     {
       "path": "supervise.py",
-      "bytes": 6144,
-      "sha256": "c02a120a5e185d8227cc47e526a45ffdd787e6152598c5202a5f10d460a773ad",
+      "bytes": 7268,
+      "sha256": "24c39937a60049965caabb9dcb9cde3d99aa04519d5eaf7c58ea7601da2cd8ce",
       "role": "owned-source-or-policy"
     },
     {
@@ -438,6 +438,12 @@
       "bytes": 648,
       "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44",
       "role": "selected-source-or-notice"
+    },
+    {
+      "path": "source-pins.52af304.json",
+      "bytes": 21839,
+      "sha256": "ef51441bc61a4db411da2f1093562dbd1bff88f0b2f37fbd0c43b9ffe5df811d",
+      "role": "owned-source-or-policy"
     }
   ],
   "runtimeArtifacts": [
@@ -466,5 +472,6 @@
       "role": "config"
     }
   ],
-  "tool_fingerprint_limit": "selected package metadata/JS entry pins, not whole Chromium/Node/esbuild binary closure; runtime reports actual browser version and generated JS hash; no binary/runtime portability attestation"
+  "tool_fingerprint_limit": "selected package metadata/JS entry pins, not whole Chromium/Node/esbuild binary closure; runtime reports actual browser version and generated JS hash; no binary/runtime portability attestation",
+  "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge"
 }
