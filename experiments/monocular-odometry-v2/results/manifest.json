@@ -1,0 +1,187 @@
+{
+  "commands": [
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/monocular-odometry-v2 -v",
+      "exit_code": 0,
+      "log": "experiments/monocular-odometry-v2/results/tests.txt",
+      "tests": 10
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/monocular-odometry-v2/controls.py --output /tmp/walkthu-monocular-v2/controls-final.json",
+      "exit_code": 0,
+      "gate": "authored-zero-translation-abstention-passed-not-physical-FPR",
+      "log": "experiments/monocular-odometry-v2/results/controls-run.txt"
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/monocular-odometry-v2/replay.py --cache /workspace/scratch/tum-rgbd-data --xyz-cache /workspace/scratch/tum-rgbd-v2-data --output /tmp/walkthu-monocular-v2/real-final.json",
+      "exit_code": 2,
+      "log": "experiments/monocular-odometry-v2/results/real-run.txt",
+      "no_second_real_replay": true,
+      "real_replay_elapsed_s": 300.29606653700466,
+      "retained_failure": "matched development v1 planar baseline processed174/180;6 unprocessed at budget",
+      "source_unchanged": true,
+      "v2_processed_queries": 540,
+      "v2_requested_queries": 540
+    }
+  ],
+  "customer_document_used": false,
+  "dependency_files": {
+    "experiments/monocular-odometry/LICENSE": {
+      "bytes": 1233,
+      "sha256": "d6cb5f0f084b7ade08175050179d08c2ecb9d64d99b678765a903aa34c57cd58"
+    },
+    "experiments/monocular-odometry/odometry.py": {
+      "bytes": 14247,
+      "sha256": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53"
+    },
+    "experiments/monocular-odometry/replay.py": {
+      "bytes": 16427,
+      "sha256": "40180dfa05fd58fb0349d0ecbafa3deb755b7792e18d28c43cfe4964ef40e2ac"
+    }
+  },
+  "depth_used": false,
+  "execution_base": "069ab95bba2af37220c6549b5dfa815942c4cbe7",
+  "files": {
+    "docs/research/monocular-odometry-v2-results.md": {
+      "bytes": 7324,
+      "sha256": "e7e25db93d659e6ead28248b3f465145c2ed0d5629f889bbea4ded8b7d35b870"
+    },
+    "experiments/monocular-odometry-v2/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "experiments/monocular-odometry-v2/LICENSE": {
+      "bytes": 1233,
+      "sha256": "d6cb5f0f084b7ade08175050179d08c2ecb9d64d99b678765a903aa34c57cd58"
+    },
+    "experiments/monocular-odometry-v2/README.md": {
+      "bytes": 3655,
+      "sha256": "55605685f7199c427a81ebddf62fdf69c5927ccb93ed280007124f72fd21cad4"
+    },
+    "experiments/monocular-odometry-v2/controls.py": {
+      "bytes": 3578,
+      "sha256": "2a4d6f0deb967cf595c6d5cb9ba8bd794c586146744004fea818cae1a84c780c"
+    },
+    "experiments/monocular-odometry-v2/estimator.py": {
+      "bytes": 8559,
+      "sha256": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110"
+    },
+    "experiments/monocular-odometry-v2/fixtures.py": {
+      "bytes": 1115,
+      "sha256": "dcf0b970981b70c0cf30ea2272c46c0305f318821b58e7bfdc51e92a72517825"
+    },
+    "experiments/monocular-odometry-v2/protocol.md": {
+      "bytes": 6279,
+      "sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78"
+    },
+    "experiments/monocular-odometry-v2/replay.py": {
+      "bytes": 6643,
+      "sha256": "e886890efa3629b49031459cbcb005906279d78645c678cad7c2689fe3030863"
+    },
+    "experiments/monocular-odometry-v2/requirements.txt": {
+      "bytes": 128,
+      "sha256": "6ce5e2dc1157033e33cf2ad4419f43693505870a510fb0599def848259b8cfd7"
+    },
+    "experiments/monocular-odometry-v2/results/controls-run.txt": {
+      "bytes": 212,
+      "sha256": "febe3ee96a6b17dcc0a16453dfcfdf19a9dd1149c3f281cced3bd1055d25c3a7"
+    },
+    "experiments/monocular-odometry-v2/results/controls.json": {
+      "bytes": 17416,
+      "sha256": "0e3e8ec3f99256b6f1ec07fb0debee6f8508b51080dba3b7acad2222ebe2efc5"
+    },
+    "experiments/monocular-odometry-v2/results/real-run.txt": {
+      "bytes": 523,
+      "sha256": "dea05c129b7ede181d1e7a255007de6917ec97dcb19626a2bd94369b57ce2b33"
+    },
+    "experiments/monocular-odometry-v2/results/real.json": {
+      "bytes": 16353,
+      "sha256": "731f7a319809cd7c6a6625ff740f3bfdffeca89478203a88d8bd72fae6cd7d33"
+    },
+    "experiments/monocular-odometry-v2/results/tests.txt": {
+      "bytes": 1507,
+      "sha256": "f45707448db9c69e9b733f791dd13dcfd9aa0aae9fcef2b8eacf3f2149a65f54"
+    },
+    "experiments/monocular-odometry-v2/test_estimator.py": {
+      "bytes": 6463,
+      "sha256": "f5b648503ebe30758fae352c12857d8469c27e0ad840bf2f67523f47e76e48c8"
+    }
+  },
+  "independent_readonly_audit": {
+    "agent": "/root/dense_magnetic_audit",
+    "current_state_causality_and_unknowns_verified": true,
+    "exit_code": 0,
+    "remaining_blocker": false,
+    "report_reconciled": true,
+    "tests": 10
+  },
+  "limitations": [
+    "Desk/planar are development regressions;xyz held out only for this monocular lane",
+    "Orientation/error diagnostics span different first-segment query cohorts;no accuracy improvement claim",
+    "Future-truth scalar position fit is offline oracle only;no available metre accuracy",
+    "Source packet timestamps do not provide qualified acquisition/publication delay or session clock mapping",
+    "Authored raster rotation negatives are not physical camera simulation/FPR",
+    "Conservative gates substantially reduce availability;no reliable live provider promotion"
+  ],
+  "method_qualified": false,
+  "metric_position": null,
+  "next_task": "Preregister paired-query pose evaluation and additional untouched rotation/blur/dynamic-scene qualification;preserve this baseline and unknown scale/frame/timing before any portable/live provider integration.",
+  "no_downloads": true,
+  "physical_phone_qualification": false,
+  "private_data_used": false,
+  "protocol_sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78",
+  "runtime": {
+    "machine": "x86_64",
+    "numpy": "2.2.6",
+    "observed_replay_os_threads": 1,
+    "opencv_python_headless": "4.12.0.88",
+    "opencv_threads": 1,
+    "python": "3.12.14",
+    "runtime_hash_limit": "selected interpreter/native dependency files, not a complete ABI/OS/device build attestation",
+    "selected_runtime_files": {
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+        "bytes": 30894944,
+        "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/__init__.py": {
+        "bytes": 6612,
+        "sha256": "936bd94c5a5debf0212fc751af79d3a163652f3e850259df2159db6aa3ed8ad8"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+        "bytes": 66602737,
+        "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libgfortran-040039e1-0352e75f.so.5.0.0": {
+        "bytes": 2833617,
+        "sha256": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libquadmath-96973f99-934c22de.so.0.0.0": {
+        "bytes": 250985,
+        "sha256": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so": {
+        "bytes": 25021457,
+        "sha256": "0bd815d04b6b54990e3cccc7528fbb696456d09569f533d0390c13f0cdc4dd4a"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+        "bytes": 10510625,
+        "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_umath_linalg.cpython-312-x86_64-linux-gnu.so": {
+        "bytes": 227657,
+        "sha256": "cc26f067e35c99248f354652fb7a941fd6c60823bb100524d245f6a54fbceba6"
+      }
+    },
+    "system": "Linux",
+    "thread_environment": {
+      "BLIS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "venv": "/workspace/scratch/rgbd-odometry-venv"
+  },
+  "schema": "walkthu-monocular-v2-evidence",
+  "truth_used_by_estimator": false,
+  "walking_heading": null
+}

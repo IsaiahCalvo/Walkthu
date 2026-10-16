@@ -1,0 +1,15 @@
+test_causal_prefix_unchanged_by_future_image_mutation (test_estimator.GeometryTests.test_causal_prefix_unchanged_by_future_image_mutation) ... ok
+test_gap_clears_pending_without_pose (test_estimator.GeometryTests.test_gap_clears_pending_without_pose) ... ok
+test_noiseless_rotation_model_recovers_rotation (test_estimator.GeometryTests.test_noiseless_rotation_model_recovers_rotation) ... ok
+test_nonincreasing_packet_cannot_promote_temporal_candidate (test_estimator.GeometryTests.test_nonincreasing_packet_cannot_promote_temporal_candidate) ... ok
+test_rotation_and_homography_gates_prevent_bootstrap (test_estimator.GeometryTests.test_rotation_and_homography_gates_prevent_bootstrap) ... ok
+test_source_geometry_does_not_rebase_clock (test_estimator.GeometryTests.test_source_geometry_does_not_rebase_clock) ... ok
+test_temporal_promotion_needs_three_frames_and_duration_no_retroactive_pose (test_estimator.GeometryTests.test_temporal_promotion_needs_three_frames_and_duration_no_retroactive_pose) ... ok
+test_unavailable_rotation_has_no_positive_evidence (test_estimator.GeometryTests.test_unavailable_rotation_has_no_positive_evidence) ... ok
+test_empty_budget_is_explicit_not_emitted_unknown (test_estimator.RetentionTests.test_empty_budget_is_explicit_not_emitted_unknown) ... ok
+test_failure_output_saved_before_raising (test_estimator.RetentionTests.test_failure_output_saved_before_raising) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.631s
+
+OK

@@ -1,0 +1,597 @@
+{
+  "fixtures": {
+    "blank": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 2.4461910000002085,
+          "median": 1.1708704999999764,
+          "p95": 2.2537434999998935,
+          "total": 40.93303699999895
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 2.446326005156152,
+          "median": 1.16881250141887,
+          "p95": 2.277863101335242,
+          "total": 40.93214703607373
+        }
+      },
+      "false_translation_pose_queries": 0,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 0,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-too-few-anchor-tracks": 29
+      },
+      "result_fingerprint_sha256": "11a6487c9430dda38403898776f2c5fc6987cb6607f034b260f210b2db88395d",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 1,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 2,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 3,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 4,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 5,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 6,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 7,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 8,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 9,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 10,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 11,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 12,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 13,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 14,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 15,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 16,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 17,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 18,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 19,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 20,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 21,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 22,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 23,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 24,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 25,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 26,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 27,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 28,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        },
+        {
+          "initialization_latency_s": null,
+          "queries": 1,
+          "segment": 29,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    },
+    "nonplanar-rotation-0015": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 16.487322000000027,
+          "median": 9.557322499999966,
+          "p95": 14.0011513,
+          "total": 294.94203400000015
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 16.48557400039863,
+          "median": 9.555264994560275,
+          "p95": 13.998904048639808,
+          "total": 294.9548650212819
+        }
+      },
+      "false_translation_pose_queries": 0,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 234,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-rotation-explains-motion": 29
+      },
+      "result_fingerprint_sha256": "4401fa5d09dfd443fd626813716beb34c86267e25d2d89a834feec4901391cd0",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    },
+    "nonplanar-rotation-0030": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 18.28063199999996,
+          "median": 7.10009049999999,
+          "p95": 11.763804999999987,
+          "total": 234.97863199999992
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 17.998235998675227,
+          "median": 7.09860899951309,
+          "p95": 11.76193100327509,
+          "total": 234.6464599831961
+        }
+      },
+      "false_translation_pose_queries": 0,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 234,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-rotation-explains-motion": 29
+      },
+      "result_fingerprint_sha256": "f90159fe47c13929b5d27ccc2878520d3263f71da5b01e4a1c398014c1c0ff61",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    },
+    "nonplanar-translation": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 96.40866399999992,
+          "median": 22.801502500000126,
+          "p95": 87.22993525000008,
+          "total": 1009.2468110000017
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 96.40295700228307,
+          "median": 22.798631005571224,
+          "p95": 87.22754070404334,
+          "total": 1008.9318970130989
+        }
+      },
+      "false_translation_pose_queries": null,
+      "longest_contiguous_tracking_duration_s": 0.48,
+      "longest_contiguous_tracking_queries": 17,
+      "maximum_features": 234,
+      "maximum_landmarks": 232,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "initial-parallax-or-inliers-insufficient": 1,
+        "v2-insufficient-parallax": 4,
+        "v2-pnp-qualified": 16,
+        "v2-provisional-bootstrap": 4,
+        "v2-rotation-explains-motion": 3,
+        "v2-temporal-bootstrap-accepted": 1
+      },
+      "result_fingerprint_sha256": "df056502d2e9ae01d4cc388587db2f244302bc8c5f239b504e942e90e193045e",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": 0.39,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.48,
+          "tracking_queries": 17
+        }
+      ],
+      "states": {
+        "initializing": 13,
+        "tracking": 17
+      },
+      "tracking_fraction": 0.5666666666666667,
+      "walking_heading": null
+    },
+    "planar-rotation-0030": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 14.016994999999977,
+          "median": 7.298149500000073,
+          "p95": 10.262080700000023,
+          "total": 220.44417600000065
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 14.01605099090375,
+          "median": 7.296219504496548,
+          "p95": 10.260658593324477,
+          "total": 220.30925792932976
+        }
+      },
+      "false_translation_pose_queries": 0,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 234,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-rotation-explains-motion": 29
+      },
+      "result_fingerprint_sha256": "78c63cb1adc05f501e82f33d0592078456bba3222c27af8dab474acafa7be7b6",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    },
+    "planar-translation": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 12.411355000000013,
+          "median": 8.012130000000116,
+          "p95": 11.620593449999992,
+          "total": 233.62116
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 12.409114991896786,
+          "median": 8.010721496248152,
+          "p95": 11.619052149762863,
+          "total": 233.6465389962541
+        }
+      },
+      "false_translation_pose_queries": null,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 234,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-planar-or-rotation-dominated": 24,
+        "v2-rotation-explains-motion": 5
+      },
+      "result_fingerprint_sha256": "16272aad3be1a6b2702ed647946f64f1fb19012c1e298f746a8209e376de9fc4",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    },
+    "static": {
+      "estimator_timing": {
+        "process_cpu_ms": {
+          "maximum": 10.230973999999726,
+          "median": 7.066387000000285,
+          "p95": 8.583016850000114,
+          "total": 210.44505100000111
+        },
+        "scope": "accept() only; excludes RGB decode and undistortion",
+        "wall_latency_ms": {
+          "maximum": 12.454233001335524,
+          "median": 7.065358506224584,
+          "p95": 9.526969848229779,
+          "total": 214.37827902263962
+        }
+      },
+      "false_translation_pose_queries": 0,
+      "longest_contiguous_tracking_duration_s": 0.0,
+      "longest_contiguous_tracking_queries": 0,
+      "maximum_features": 234,
+      "maximum_landmarks": 0,
+      "metric_and_heading_always_unknown": true,
+      "metric_position": null,
+      "queries": 30,
+      "reasons": {
+        "first-frame": 1,
+        "v2-rotation-explains-motion": 29
+      },
+      "result_fingerprint_sha256": "47d2341e2eb7ea635cf2c40e9c29bc867f5bcd0b202220d3005b1e591e932560",
+      "scale": "unknown-arbitrary-unit",
+      "segments": [
+        {
+          "initialization_latency_s": null,
+          "queries": 30,
+          "segment": 0,
+          "tracking_duration_s": 0.0,
+          "tracking_queries": 0
+        }
+      ],
+      "states": {
+        "initializing": 30
+      },
+      "tracking_fraction": 0.0,
+      "walking_heading": null
+    }
+  },
+  "gates": {
+    "source_unchanged": true,
+    "zero_translation_abstention": true
+  },
+  "limitation": "fixed-size/orientation raster patches with rounded centers; not physical simulator or real-world FPR",
+  "method_qualified": false,
+  "metric_position": null,
+  "parameters": {
+    "blank": {
+      "blank": true,
+      "planar": false,
+      "rotation": 0.0,
+      "static": true,
+      "translation": 0.0
+    },
+    "nonplanar-rotation-0015": {
+      "blank": false,
+      "planar": false,
+      "rotation": 0.0015,
+      "static": false,
+      "translation": 0.0
+    },
+    "nonplanar-rotation-0030": {
+      "blank": false,
+      "planar": false,
+      "rotation": 0.003,
+      "static": false,
+      "translation": 0.0
+    },
+    "nonplanar-translation": {
+      "blank": false,
+      "planar": false,
+      "rotation": 0.0,
+      "static": false,
+      "translation": 0.025
+    },
+    "planar-rotation-0030": {
+      "blank": false,
+      "planar": true,
+      "rotation": 0.003,
+      "static": false,
+      "translation": 0.0
+    },
+    "planar-translation": {
+      "blank": false,
+      "planar": true,
+      "rotation": 0.0,
+      "static": false,
+      "translation": 0.025
+    },
+    "static": {
+      "blank": false,
+      "planar": false,
+      "rotation": 0.0,
+      "static": true,
+      "translation": 0.0
+    }
+  },
+  "protocol_sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78",
+  "schema": "walkthu-monocular-v2-authored/v1",
+  "source_sha256": {
+    "controls.py": "2a4d6f0deb967cf595c6d5cb9ba8bd794c586146744004fea818cae1a84c780c",
+    "estimator.py": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110",
+    "fixtures.py": "dcf0b970981b70c0cf30ea2272c46c0305f318821b58e7bfdc51e92a72517825",
+    "replay.py": "e886890efa3629b49031459cbcb005906279d78645c678cad7c2689fe3030863",
+    "test_estimator.py": "f5b648503ebe30758fae352c12857d8469c27e0ad840bf2f67523f47e76e48c8"
+  },
+  "walking_heading": null
+}

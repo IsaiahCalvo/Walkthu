@@ -1,0 +1,1 @@
+{"output": "/tmp/walkthu-monocular-v2/controls-final.json", "sha256": "0e3e8ec3f99256b6f1ec07fb0debee6f8508b51080dba3b7acad2222ebe2efc5", "gates": {"zero_translation_abstention": true, "source_unchanged": true}}

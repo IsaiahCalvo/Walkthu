@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "audit": "independent_read_only_monocular_v2_code_controls_results",
+  "passed": true,
+  "defects": [],
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/monocular-odometry-v2 -p test*.py -v",
+    "PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python /tmp/walkthu-monocular-v2-independent-probes.py",
+    "python /tmp/walkthu-monocular-v2-independent-audit.py"
+  ],
+  "authored_tests": {
+    "passed": 10,
+    "test_log_sha256": "f97dd7c38c35bf67dfcda34b190aaa8c2404aa989738ff2093f6f120b7001122",
+    "own_rerun": true
+  },
+  "independent_temporal_probes": {
+    "100ms_inclusive_boundary": true,
+    "one_ns_before_boundary_suppressed": true,
+    "minimum_three_subsequent_frames": true,
+    "emitted_pose_is_current_not_bootstrap": true,
+    "prior_suppressed_rows_stay_null": true,
+    "clock_watermark_matches_current_emitted_pose": true,
+    "publication_latency_and_mapping_unknown": true,
+    "metric_position_and_walking_heading_null": true
+  },
+  "checks": {
+    "protocol_and_final_source_hashes_match_control_and_real_outputs": true,
+    "current_pose_effective_clock_at_consumed_watermark_no_backfill": true,
+    "source_review_no_future_frames_or_truth_to_estimator": true,
+    "clock_frame_scale_native_build_unknowns_preserved": true,
+    "metric_position_walking_heading_always_null": true,
+    "authored_rotation_controls_zero_tracking_and_v1_failures_retained": true,
+    "v1_fixture_geometry_identical_AST": true,
+    "all_real_queries_first180_fixed_source_order": true,
+    "all_real_queries_processed_and_aggregate_counts_reconcile": true,
+    "incomplete_planar_v1_baseline_explicit_174_processed_6_unprocessed": true,
+    "truth_parsed_only_after_all_v2_and_v1_causal_runs": true,
+    "first_tracking_segment_only_past20ms_scorer_and_oracle_scale_labels": true,
+    "final_report_counts_qualifications_and_budget_failure_consistent": true,
+    "manifest_source_artifact_and_selected_runtime_hashes_verified": true
+  },
+  "aggregate_recomputed": {
+    "real_v2_queries": 540,
+    "sequences": {
+      "desk": {
+        "processed": 180,
+        "states": {
+          "initializing": 154,
+          "lost": 4,
+          "tracking": 22
+        },
+        "tracking_fraction_recomputed": 0.12222222222222222,
+        "unprocessed": 0,
+        "segments": 6,
+        "first_segment_scored_queries": 19,
+        "scorer_status": "scored-first-tracking-segment-only"
+      },
+      "planar": {
+        "processed": 180,
+        "states": {
+          "initializing": 180
+        },
+        "tracking_fraction_recomputed": 0.0,
+        "unprocessed": 0,
+        "segments": 1,
+        "first_segment_scored_queries": 0,
+        "scorer_status": "no-tracking-pose"
+      },
+      "xyz": {
+        "processed": 180,
+        "states": {
+          "initializing": 16,
+          "tracking": 164
+        },
+        "tracking_fraction_recomputed": 0.9111111111111111,
+        "unprocessed": 0,
+        "segments": 1,
+        "first_segment_scored_queries": 164,
+        "scorer_status": "scored-first-tracking-segment-only"
+      }
+    },
+    "authored_tracking_counts": {
+      "blank": 0,
+      "static": 0,
+      "nonplanar-rotation-0015": 0,
+      "nonplanar-rotation-0030": 0,
+      "planar-rotation-0030": 0,
+      "planar-translation": 0,
+      "nonplanar-translation": 17
+    },
+    "reported_real_replay_elapsed_s": 300.29606653700466
+  },
+  "source_sha256": {
+    "controls.py": "2a4d6f0deb967cf595c6d5cb9ba8bd794c586146744004fea818cae1a84c780c",
+    "estimator.py": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110",
+    "fixtures.py": "dcf0b970981b70c0cf30ea2272c46c0305f318821b58e7bfdc51e92a72517825",
+    "replay.py": "e886890efa3629b49031459cbcb005906279d78645c678cad7c2689fe3030863",
+    "test_estimator.py": "f5b648503ebe30758fae352c12857d8469c27e0ad840bf2f67523f47e76e48c8"
+  },
+  "protocol_sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78",
+  "real_result_sha256": "731f7a319809cd7c6a6625ff740f3bfdffeca89478203a88d8bd72fae6cd7d33",
+  "authored_result_sha256": "0e3e8ec3f99256b6f1ec07fb0debee6f8508b51080dba3b7acad2222ebe2efc5",
+  "retained_v1_synthetic_sha256": "b5d45a24f4cb213a59ca746c9ba4d2576e79c87de81e370bdb824c43fc084e37",
+  "retained_execution_failure": {
+    "overall_exit_code": 2,
+    "failed_gate": "matched_development_v1_prefixes_complete",
+    "planar_v1_processed": 174,
+    "planar_v1_unprocessed": 6,
+    "real_replay_elapsed_s": 300.29606653700466,
+    "budget_semantics": "checked between queries; one query may finish after 300s"
+  },
+  "report_review": "passed final report and manifest consistency; no blocking findings",
+  "limits": [
+    "No datasets downloaded or replayed by auditor; no raw image, depth, source timestamp rows or estimated/reference coordinates inspected",
+    "Independent mocked temporal probes isolate qualification/output wrapper; actual feature/PnP behavior covered by10 authored tests, not a physical simulator",
+    "Noisy raster controls passing do not establish real-world false-positive rates or capture freshness",
+    "Result error residuals/output fingerprints cannot be independently re-derived from aggregate summaries; scorer source and count/selection consistency reviewed",
+    "Source hashes observed frozen during this one communicated replay; auditor cannot independently prove no unreported prior runs or pre-acquisition chronology",
+    "XYZ held out only for this monocular variant lane; other RGBD work has used this public sequence and all inputs are now known regressions for future variants",
+    "No phone timing/camera calibration, metric scale, physical up/floor/walking heading or runtime provider qualification follows",
+    "Selected runtime-file hashes are current artifact identities, not a complete OS/ABI/device build attestation"
+  ],
+  "report_sha256": "e7e25db93d659e6ead28248b3f465145c2ed0d5629f889bbea4ded8b7d35b870",
+  "manifest_sha256": "b8b9dd2d6b6fa7c32da226ea28f15c6f65a059582bc308d3f3d37c9eaa6a1364"
+}

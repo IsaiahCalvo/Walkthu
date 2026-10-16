@@ -1,0 +1,4 @@
+{"sequence": "desk", "processed": 180, "states": {"initializing": 154, "tracking": 22, "lost": 4}}
+{"sequence": "planar", "processed": 180, "states": {"initializing": 180}}
+{"sequence": "xyz", "processed": 180, "states": {"initializing": 16, "tracking": 164}}
+{"output": "/tmp/walkthu-monocular-v2/real-final.json", "sha256": "731f7a319809cd7c6a6625ff740f3bfdffeca89478203a88d8bd72fae6cd7d33", "gates": {"source_unchanged": true, "requested_real_replays_complete": true, "matched_development_v1_prefixes_complete": false}}

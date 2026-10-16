@@ -1,0 +1,465 @@
+{
+  "depth_used": false,
+  "frame_limit_per_sequence": 180,
+  "gates": {
+    "matched_development_v1_prefixes_complete": false,
+    "requested_real_replays_complete": true,
+    "source_unchanged": true
+  },
+  "method_qualified": false,
+  "metric_position": null,
+  "metric_scale": "unknown-arbitrary-unit",
+  "protocol_sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78",
+  "real_replay_elapsed_s": 300.29606653700466,
+  "real_replay_wall_budget_s": 300,
+  "runtime": {
+    "numpy": "2.2.6",
+    "opencv": "4.12.0",
+    "opencv_threads": 1,
+    "python": "3.12.14",
+    "rng_seed": 504
+  },
+  "schema": "walkthu-monocular-v2/v1",
+  "sequences": {
+    "desk": {
+      "generation": {
+        "estimator_timing": {
+          "process_cpu_ms": {
+            "maximum": 1582.926422,
+            "median": 229.36567049999823,
+            "p95": 1069.3379164499968,
+            "total": 65592.46958799999
+          },
+          "scope": "accept() only; excludes RGB decode and undistortion",
+          "wall_latency_ms": {
+            "maximum": 1587.2149759961758,
+            "median": 229.5998235058505,
+            "p95": 1073.7024795969762,
+            "total": 66455.00032899145
+          }
+        },
+        "longest_contiguous_tracking_duration_s": 0.599846,
+        "longest_contiguous_tracking_queries": 19,
+        "maximum_features": 800,
+        "maximum_landmarks": 458,
+        "metric_position": null,
+        "processed_queries": 180,
+        "queries": 180,
+        "reasons": {
+          "first-frame": 1,
+          "initial-parallax-or-inliers-insufficient": 74,
+          "v2-insufficient-parallax": 9,
+          "v2-planar-or-rotation-dominated": 1,
+          "v2-pnp-qualified": 20,
+          "v2-provisional-bootstrap": 15,
+          "v2-rotation-model-disagreement": 8,
+          "v2-temporal-bootstrap-accepted": 2,
+          "v2-temporal-inliers-insufficient": 4,
+          "v2-too-few-anchor-tracks": 46
+        },
+        "requested_queries": 180,
+        "result_fingerprint_sha256": "941b5be4784449227522e3d9439816687046455b745114bfb16123875eb603a5",
+        "scale": "unknown-arbitrary-unit",
+        "segments": [
+          {
+            "initialization_latency_s": 0.268034,
+            "queries": 27,
+            "segment": 0,
+            "tracking_duration_s": 0.599846,
+            "tracking_queries": 19
+          },
+          {
+            "initialization_latency_s": 0.367976,
+            "queries": 14,
+            "segment": 1,
+            "tracking_duration_s": 0.068047,
+            "tracking_queries": 3
+          },
+          {
+            "initialization_latency_s": null,
+            "queries": 123,
+            "segment": 2,
+            "tracking_duration_s": 0.0,
+            "tracking_queries": 0
+          },
+          {
+            "initialization_latency_s": null,
+            "queries": 6,
+            "segment": 3,
+            "tracking_duration_s": 0.0,
+            "tracking_queries": 0
+          },
+          {
+            "initialization_latency_s": null,
+            "queries": 7,
+            "segment": 4,
+            "tracking_duration_s": 0.0,
+            "tracking_queries": 0
+          },
+          {
+            "initialization_latency_s": null,
+            "queries": 3,
+            "segment": 5,
+            "tracking_duration_s": 0.0,
+            "tracking_queries": 0
+          }
+        ],
+        "states": {
+          "initializing": 154,
+          "lost": 4,
+          "tracking": 22
+        },
+        "status": "complete",
+        "tracking_fraction": 0.12222222222222222,
+        "unprocessed_queries": 0,
+        "walking_heading": null
+      },
+      "independent_scorer": {
+        "first_segment": 0,
+        "first_segment_tracking_queries": 19,
+        "groundtruth_rows": 2335,
+        "matched": 19,
+        "matched_fraction_of_first_segment": 1.0,
+        "offline_scale_aligned_diagnostic": {
+          "errors_m": {
+            "count": 19,
+            "endpoint": 0.08083563142706233,
+            "maximum": 0.08083563142706233,
+            "median": 0.04628708150978575,
+            "p95": 0.07861618783109793,
+            "rmse": 0.05020949003836191
+          },
+          "estimator_scale_remains_unknown": true,
+          "fitted_using_future_truth": true,
+          "label": "offline oracle scale-aligned diagnostic; NOT metric positioning accuracy",
+          "scalar_m_per_arbitrary_unit": 0.03500679663377999
+        },
+        "orientation_alignment": "first-matched-camera-only",
+        "orientation_error_degrees": {
+          "count": 19,
+          "endpoint": 3.9414595352164836,
+          "maximum": 3.9414595352164836,
+          "median": 2.628252393040498,
+          "p95": 3.817978917541427,
+          "rmse": 2.659609843263253
+        },
+        "status": "scored-first-tracking-segment-only"
+      },
+      "inputs": {
+        "archive_bytes": 344011403,
+        "archive_sha256": "e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c",
+        "checksum_basis": "observed-author-download-not-publisher-signed",
+        "groundtruth": {
+          "bytes": 158143,
+          "sha256": "48c4fa61f5d78310ea579f404d31d296738c4210c19c2bdac4a5cdf6bff50831"
+        },
+        "manifest_sha256": "e610749cebf8ed5ecc0cda72b259559215a3b337ce0e79290e2017265270cc28",
+        "rgb_frames": 613,
+        "rgb_index": {
+          "bytes": 27050,
+          "sha256": "d1bc510ecca08540e03be8df55af8857753b614d8a5c38526bc669ce6c802284"
+        },
+        "rgb_rows_sha256": "e96e6e83ceabc3b00e05280e396e028e667ad0463648887326fb2a5df0b0646c"
+      },
+      "matched_v1_prefix": {
+        "estimator_timing": {
+          "process_cpu_ms": {
+            "maximum": 1967.8537939999785,
+            "median": 261.40618549999317,
+            "p95": 885.1357585500081,
+            "total": 67940.89920599981
+          },
+          "scope": "accept() only; excludes RGB decode and undistortion",
+          "wall_latency_ms": {
+            "maximum": 2575.1161179941846,
+            "median": 275.21877799154026,
+            "p95": 895.611052797176,
+            "total": 70897.43524095684
+          }
+        },
+        "longest_contiguous_tracking_duration_s": 5.335885,
+        "longest_contiguous_tracking_queries": 161,
+        "maximum_features": 800,
+        "maximum_landmarks": 357,
+        "metric_position": null,
+        "processed_queries": 180,
+        "queries": 180,
+        "reasons": {
+          "essential-initialized": 2,
+          "first-frame": 1,
+          "initial-parallax-or-inliers-insufficient": 2,
+          "pnp-inliers-insufficient": 1,
+          "pnp-tracked": 174
+        },
+        "requested_queries": 180,
+        "result_fingerprint_sha256": "d7cc151f6b1b72bf8d9f5706f7434b00d97fa7e66f1798a371d46188c0e1c2d2",
+        "scale": "unknown-arbitrary-unit",
+        "segments": [
+          {
+            "initialization_latency_s": 0.100006,
+            "queries": 164,
+            "segment": 0,
+            "tracking_duration_s": 5.335885,
+            "tracking_queries": 161
+          },
+          {
+            "initialization_latency_s": 0.03173,
+            "queries": 16,
+            "segment": 1,
+            "tracking_duration_s": 0.468281,
+            "tracking_queries": 15
+          }
+        ],
+        "states": {
+          "initializing": 3,
+          "lost": 1,
+          "tracking": 176
+        },
+        "status": "complete",
+        "tracking_fraction": 0.9777777777777777,
+        "unprocessed_queries": 0,
+        "walking_heading": null
+      },
+      "role": "known-development-regression"
+    },
+    "planar": {
+      "generation": {
+        "estimator_timing": {
+          "process_cpu_ms": {
+            "maximum": 1800.125354000002,
+            "median": 240.93626500000198,
+            "p95": 786.3740813499936,
+            "total": 44332.979403000056
+          },
+          "scope": "accept() only; excludes RGB decode and undistortion",
+          "wall_latency_ms": {
+            "maximum": 2185.145495008328,
+            "median": 249.9689020041842,
+            "p95": 859.2765106528526,
+            "total": 46490.00904407876
+          }
+        },
+        "longest_contiguous_tracking_duration_s": 0.0,
+        "longest_contiguous_tracking_queries": 0,
+        "maximum_features": 403,
+        "maximum_landmarks": 0,
+        "metric_position": null,
+        "processed_queries": 180,
+        "queries": 180,
+        "reasons": {
+          "first-frame": 1,
+          "initial-parallax-or-inliers-insufficient": 3,
+          "v2-planar-or-rotation-dominated": 51,
+          "v2-rotation-explains-motion": 26,
+          "v2-rotation-model-disagreement": 97,
+          "v2-too-few-landmarks": 2
+        },
+        "requested_queries": 180,
+        "result_fingerprint_sha256": "70ccc39f0d7afa30155aea6b056060eb9bad80c29dde7bca076025855b349ef2",
+        "scale": "unknown-arbitrary-unit",
+        "segments": [
+          {
+            "initialization_latency_s": null,
+            "queries": 180,
+            "segment": 0,
+            "tracking_duration_s": 0.0,
+            "tracking_queries": 0
+          }
+        ],
+        "states": {
+          "initializing": 180
+        },
+        "status": "complete",
+        "tracking_fraction": 0.0,
+        "unprocessed_queries": 0,
+        "walking_heading": null
+      },
+      "independent_scorer": {
+        "groundtruth_rows": 1554,
+        "matched": 0,
+        "status": "no-tracking-pose"
+      },
+      "inputs": {
+        "archive_bytes": 211008272,
+        "archive_sha256": "e4a921052d342fd52fac74509bb75f65149acbda3d31b25f36402041625fdba9",
+        "checksum_basis": "observed-author-download-not-publisher-signed",
+        "groundtruth": {
+          "bytes": 105695,
+          "sha256": "29ea902ab62866c77f510b672c32dc1d71c94541836528cde48aae8845904d7e"
+        },
+        "manifest_sha256": "4264798503ac2194954ec5deefa86ef7f37beb473c470fc49471b61955600525",
+        "rgb_frames": 465,
+        "rgb_index": {
+          "bytes": 20557,
+          "sha256": "bd3c6d04cf44ba8caa4fd2a61e696f15aa6550fc71ffaa884005643aeae77e5c"
+        },
+        "rgb_rows_sha256": "84b06736f472c498d7ea8b0d9660bdcad569e5177a9d9b14f2b56a6a137bc42a"
+      },
+      "matched_v1_prefix": {
+        "estimator_timing": {
+          "process_cpu_ms": {
+            "maximum": 813.9684999999872,
+            "median": 147.10624500000336,
+            "p95": 501.95439429998027,
+            "total": 38698.9087339997
+          },
+          "scope": "accept() only; excludes RGB decode and undistortion",
+          "wall_latency_ms": {
+            "maximum": 826.6379910055548,
+            "median": 147.2362854910898,
+            "p95": 510.084619904228,
+            "total": 39130.78364501416
+          }
+        },
+        "longest_contiguous_tracking_duration_s": 4.959719,
+        "longest_contiguous_tracking_queries": 149,
+        "maximum_features": 800,
+        "maximum_landmarks": 643,
+        "metric_position": null,
+        "processed_queries": 174,
+        "queries": 174,
+        "reasons": {
+          "essential-initialized": 1,
+          "first-frame": 1,
+          "initial-parallax-or-inliers-insufficient": 24,
+          "pnp-tracked": 148
+        },
+        "requested_queries": 180,
+        "result_fingerprint_sha256": "09c014179f938c54dd91bc40a996c0ab02f31b73aedb0a7429f6328074f0b0c5",
+        "scale": "unknown-arbitrary-unit",
+        "segments": [
+          {
+            "initialization_latency_s": 0.840117,
+            "queries": 174,
+            "segment": 0,
+            "tracking_duration_s": 4.959719,
+            "tracking_queries": 149
+          }
+        ],
+        "states": {
+          "initializing": 25,
+          "tracking": 149
+        },
+        "status": "partial-budget-exhausted",
+        "tracking_fraction": 0.8563218390804598,
+        "unprocessed_queries": 6,
+        "walking_heading": null
+      },
+      "role": "known-development-regression"
+    },
+    "xyz": {
+      "generation": {
+        "estimator_timing": {
+          "process_cpu_ms": {
+            "maximum": 1514.2899589999956,
+            "median": 235.6049564999978,
+            "p95": 680.9534562500047,
+            "total": 47773.06856299998
+          },
+          "scope": "accept() only; excludes RGB decode and undistortion",
+          "wall_latency_ms": {
+            "maximum": 1522.0735820039408,
+            "median": 237.5304045053781,
+            "p95": 683.0116791519686,
+            "total": 49002.94842191215
+          }
+        },
+        "longest_contiguous_tracking_duration_s": 5.432071,
+        "longest_contiguous_tracking_queries": 164,
+        "maximum_features": 800,
+        "maximum_landmarks": 658,
+        "metric_position": null,
+        "processed_queries": 180,
+        "queries": 180,
+        "reasons": {
+          "first-frame": 1,
+          "v2-planar-or-rotation-dominated": 11,
+          "v2-pnp-qualified": 163,
+          "v2-provisional-bootstrap": 4,
+          "v2-temporal-bootstrap-accepted": 1
+        },
+        "requested_queries": 180,
+        "result_fingerprint_sha256": "8b625b686c58fe20857ccb2fab713f609c96232ede18f231d28618cbf3298f28",
+        "scale": "unknown-arbitrary-unit",
+        "segments": [
+          {
+            "initialization_latency_s": 0.535959,
+            "queries": 180,
+            "segment": 0,
+            "tracking_duration_s": 5.432071,
+            "tracking_queries": 164
+          }
+        ],
+        "states": {
+          "initializing": 16,
+          "tracking": 164
+        },
+        "status": "complete",
+        "tracking_fraction": 0.9111111111111111,
+        "unprocessed_queries": 0,
+        "walking_heading": null
+      },
+      "independent_scorer": {
+        "first_segment": 0,
+        "first_segment_tracking_queries": 164,
+        "groundtruth_rows": 3000,
+        "matched": 164,
+        "matched_fraction_of_first_segment": 1.0,
+        "offline_scale_aligned_diagnostic": {
+          "errors_m": {
+            "count": 164,
+            "endpoint": 0.01734878423772425,
+            "maximum": 0.05462573146777091,
+            "median": 0.011087718995919298,
+            "p95": 0.0368910459224022,
+            "rmse": 0.016817277271571052
+          },
+          "estimator_scale_remains_unknown": true,
+          "fitted_using_future_truth": true,
+          "label": "offline oracle scale-aligned diagnostic; NOT metric positioning accuracy",
+          "scalar_m_per_arbitrary_unit": 0.1476179706070012
+        },
+        "orientation_alignment": "first-matched-camera-only",
+        "orientation_error_degrees": {
+          "count": 164,
+          "endpoint": 0.959735564189346,
+          "maximum": 2.1699366216689677,
+          "median": 0.8592853216065485,
+          "p95": 1.501912646953901,
+          "rmse": 0.9453720639842269
+        },
+        "status": "scored-first-tracking-segment-only"
+      },
+      "inputs": {
+        "archive_bytes": 448204271,
+        "archive_sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+        "checksum_basis": "observed-author-download-not-publisher-signed",
+        "groundtruth": {
+          "bytes": 201100,
+          "sha256": "aac0319a6ef4e1cdf61e779d2152b95aa7e9f7b1749d6d18717b43ddabffede2"
+        },
+        "manifest_sha256": "d49e0b38e9943d1cbfcb9a96aca39983ba0fbedab55ea450759e7446ae7a04f6",
+        "rgb_frames": 798,
+        "rgb_index": {
+          "bytes": 35189,
+          "sha256": "532884d60bef0c9a05e14bf311998883baf59a2fa47009d1021f2c7937bd69a3"
+        },
+        "rgb_rows_sha256": "606ef1b760eef51d0849ae293faa24cfba0cdacb5ca807c4e2976554a5ecf306"
+      },
+      "role": "heldout-for-monocular-v2"
+    }
+  },
+  "source_sha256": {
+    "controls.py": "2a4d6f0deb967cf595c6d5cb9ba8bd794c586146744004fea818cae1a84c780c",
+    "estimator.py": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110",
+    "fixtures.py": "dcf0b970981b70c0cf30ea2272c46c0305f318821b58e7bfdc51e92a72517825",
+    "replay.py": "e886890efa3629b49031459cbcb005906279d78645c678cad7c2689fe3030863",
+    "test_estimator.py": "f5b648503ebe30758fae352c12857d8469c27e0ad840bf2f67523f47e76e48c8"
+  },
+  "truth_used_by_estimator": false,
+  "v1_dependency_sha256": {
+    "odometry": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53",
+    "replay": "40180dfa05fd58fb0349d0ecbafa3deb755b7792e18d28c43cfe4964ef40e2ac"
+  },
+  "walking_heading": null
+}
