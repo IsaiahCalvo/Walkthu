@@ -1,0 +1,49 @@
+{
+  "status": "source-only-unrun",
+  "baseline_commit": "489de3f",
+  "final_diff": "mechanical-delta.patch",
+  "files": [
+    {
+      "original": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "bytes": 15818,
+        "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+      },
+      "candidate": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs",
+        "bytes": 16881,
+        "sha256": "751cd66288411982c3116e05ad299c3e38e47c25790eddcc8930f93c6c603d1a"
+      }
+    },
+    {
+      "original": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py",
+        "bytes": 3594,
+        "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+      },
+      "candidate": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py",
+        "bytes": 3594,
+        "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+      }
+    },
+    {
+      "original": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py",
+        "bytes": 12610,
+        "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914"
+      },
+      "candidate": {
+        "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py",
+        "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py",
+        "bytes": 14110,
+        "sha256": "30e5c0dff2e5881e9fdc7c7f926fa3caa349fc9928c15afd346152336b4c8bbb"
+      }
+    }
+  ]
+}

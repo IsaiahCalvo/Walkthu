@@ -1,0 +1,54 @@
+{
+  "status": "source-only-unrun-no-numerical-replay",
+  "original_config_field_value": 7,
+  "original_inclusive_max_attempts": 8,
+  "variant_config_field_value": 15,
+  "variant_inclusive_max_attempts": 16,
+  "files": [
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/.gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py",
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/protocol.md",
+      "bytes": 4137,
+      "sha256": "a87492a49b768b57ce236fd7eb6264244808714d782766f29cff885d9220f5a6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py",
+      "bytes": 1845,
+      "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/results/long-actual/first-loss-derived.json",
+      "bytes": 4138,
+      "sha256": "667d042d437a7f620a6982ffb81a057d2142b7c6ce89fa7fa557379144bda62c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    }
+  ]
+}

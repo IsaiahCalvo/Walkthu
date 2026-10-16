@@ -1,0 +1,260 @@
+--- experiments/jsfeat-replenishment-quota/long-case.mjs
++++ experiments/basalt-iteration-budget/case.mjs
+@@ -1,5 +1,6 @@
+ // Original MIT research driver; actual unmodified host/estimator/observer/gates.
+ import fs from 'node:fs';
++import { openAbiTape } from './abi-tape.mjs';
+ import path from 'node:path';
+ import vm from 'node:vm';
+ import crypto from 'node:crypto';
+@@ -7,15 +8,14 @@
+ import { fileURLToPath } from 'node:url';
+ import { VisualFeatureTracker } from '../visual-features/tracker.js';
+ import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+-import { ReplenishingFeatureTracker } from '../jsfeat-replenishment/tracker.mjs';
+-import { QuotaReplenishingFeatureTracker } from './tracker.mjs';
++import { QuotaReplenishingFeatureTracker } from '../jsfeat-replenishment-quota/tracker.mjs';
+ import { Reader, frame } from '../jsfeat-device-profiles/frontend.mjs';
+ import { retireReactor } from '../public-worker-vio/retirement.mjs';
+ import { createBasaltProviderState } from '../../packages/shared/src/indoor/basalt-provider-state.ts';
+ 
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+-const METHODS = { baseline: VisualFeatureTracker, legacy80: ReplenishingFeatureTracker, quota60: QuotaReplenishingFeatureTracker };
+-const COUNTS = { nominal: 601, prefix: 301, empty: 1, frozen: 2 };
++const METHODS = { baseline8: VisualFeatureTracker, baseline16: VisualFeatureTracker, quota60x8: QuotaReplenishingFeatureTracker, quota60x16: QuotaReplenishingFeatureTracker };
++const COUNTS = { nominal: 201, prefix: 101, empty: 1, frozen: 2 };
+ const MODULE_SHA = '922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f';
+ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+ const exactNs = text => { if (typeof text !== 'string' || !/^(0|[1-9][0-9]{0,18})$/.test(text) || BigInt(text) > 9223372036854775807n) throw Error('exact-ns'); return BigInt(text); };
+@@ -44,7 +44,7 @@
+   return Object.fromEntries(Object.entries(value).filter(([key]) => !['emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'].includes(key)).map(([key, item]) => [key, logical(item)]));
+ }
+ 
+-async function run(method, name, directory, pins) {
++export async function run(method, name, directory, pins) {
+   if (!Object.hasOwn(METHODS, method) || !Object.hasOwn(COUNTS, name)) throw Error('fixed-method-and-case');
+   fs.mkdirSync(directory, { recursive: false });
+   const summary = { method, case: name, status: 'pending', expected: COUNTS[name], processed: 0, emitted: 0, missingAfterTerminal: 0,
+@@ -54,21 +54,29 @@
+     observedPackets: 0, maximumCurrentObservations: 0, topupEvents: 0, topupDetectionsAdded: 0, firstLostIndex: null,
+     maximumKernelCallWallMs: 0, nativeQualifiedPositions: 0, groundTruthRead: false, liveLatencyQualified: false };
+   const save = () => fs.writeFileSync(path.join(directory, 'summary.json'), JSON.stringify(summary, null, 2)+'\n');
+-  save(); let session = null, producer = null, closed = null, rawFd = null, finish = null, sourceRejected = false;
++  save(); let session = null, producer = null, closed = null, rawFd = null, finish = null, sourceRejected = false, tape = null;
+   try {
+     const moduleBytes = fs.readFileSync(pins.module.path), hostBytes = fs.readFileSync(pins.host.path);
+     if (hash(moduleBytes) !== MODULE_SHA || hash(hostBytes) !== pins.host.sha256) throw Error('exact-module-host');
+     globalThis.self = globalThis;
+     vm.runInThisContext(hostBytes.toString('utf8'), { filename: 'pinned-observed-host.js' });
+     const files = { 'calibration.json': JSON.stringify(calibration(JSON.parse(fs.readFileSync(pins.calibration.path)))),
+-      'config.json': fs.readFileSync(pins.config.path, 'utf8') };
++      'config.json': fs.readFileSync(pins.selectedConfig.path, 'utf8') };
++    if (hash(files['config.json']) !== pins.selectedConfig.sha256) throw Error('exact-selected-config');
++    const maximumAttempts = method.endsWith('16') ? 16 : 8;
++    if (JSON.parse(files['config.json']).value0['config.vio_max_iterations'] !== maximumAttempts-1) throw Error('inclusive-config-budget');
++    summary.configurationSha256 = hash(files['config.json']); summary.maximumOptimizerAttempts = maximumAttempts;
+     fs.writeFileSync(path.join(directory, 'provided-calibration.json'), files['calibration.json']);
++    fs.writeFileSync(path.join(directory, 'provided-config.json'), files['config.json']);
++    if (pins.captureAbiTape === true) tape = openAbiTape(path.join(directory, 'abi-tape.jsonl'), { moduleSha256: MODULE_SHA, hostSha256: pins.host.sha256, files });
+     session = await globalThis.WalkthuBasaltReactor.create({ module: moduleBytes.toString('base64'), files });
+-    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'quota-comparison-world-'+method };
++    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'iteration-comparison-world-'+method };
+     let handle = null, previousEmission = null, lastImu = -1n, lastImuOrdinal = -1, lastCamera = -1n, origin = null, priorPixels = null, terminal = false;
+     const call = input => {
+       const started = performance.now();
+-      const out = session.call({ ...input, ...scope, ...(handle === null ? {} : { handle }) });
++      const packet = { ...input, ...scope, ...(handle === null ? {} : { handle }) };
++      tape?.beforeCall(packet);
++      const out = session.call(packet);
+       summary.maximumKernelCallWallMs = Math.max(summary.maximumKernelCallWallMs, performance.now()-started);
+       return out;
+     };
+@@ -76,12 +84,12 @@
+     const created = call({ action: 'create', mode: 'mono', qualification: 'unqualified-source' });
+     if (created.status !== 'created') throw Error('actual-created-handle'); handle = created.handle;
+     const gate = createBasaltProviderState({ sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch,
+-      worldEpoch: 'quota-public-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
+-    { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json']),
++      worldEpoch: 'iteration-public-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
++    { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json'])+':config:'+hash(files['config.json']),
+       allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
+-    const tracker = new METHODS[method](), adapter = new FeatureObservationAdapter({ streamId: 'quota-public-'+method });
++    const tracker = new METHODS[method](), adapter = new FeatureObservationAdapter({ streamId: 'iteration-public-'+method });
+     const log = fs.openSync(path.join(directory, 'producer.log'), 'wx');
+-    producer = spawn(pins.python.path, [path.join(HERE, 'long-producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
++    producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
+     closed = new Promise(resolve => { producer.once('error', error => resolve({ error })); producer.once('close', (code, signal) => resolve({ code, signal })); });
+     let ackFailure = null; producer.stdin.on('error', error => { ackFailure = error; producer.kill('SIGTERM'); });
+     const reader = new Reader(producer.stdout), inputDigest = crypto.createHash('sha256'); let rawBytes = 0;
+@@ -166,6 +174,8 @@
+     if (producer) { producer.stdin.destroy(); if (producer.exitCode === null && producer.signalCode === null) producer.kill('SIGTERM'); const timer = setTimeout(() => producer.kill('SIGKILL'), 1000); await closed; clearTimeout(timer); }
+     if (session) { try { summary.hostRetirement = retireReactor(session, { expectedSourceRejection: sourceRejected, finish }); }
+       catch (error) { summary.status = 'failed'; summary.cleanupErrorType = error.name; } }
++    if (tape) { try { summary.abiTape = tape.close({ status: summary.status, hostRetirement: summary.hostRetirement ?? null }); }
++      catch (error) { summary.status = 'failed'; summary.tapeErrorType = error.name; } }
+     save();
+   }
+   return summary;
+--- experiments/jsfeat-replenishment-quota/long-producer.py
++++ experiments/basalt-iteration-budget/producer.py
+@@ -9,7 +9,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ DATA = Path('/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16')
+-COUNTS = {'nominal': 601, 'prefix': 301, 'empty': 1, 'frozen': 2}
++COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ 
+ 
+ def load(name, path):
+--- experiments/jsfeat-replenishment-quota/long-run.py
++++ experiments/basalt-iteration-budget/run.py
+@@ -10,11 +10,12 @@
+ import subprocess
+ import time
+ import uuid
++from configuration import prepare
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent.parent
+-METHODS = ('baseline', 'legacy80', 'quota60')
+-COUNTS = {'nominal': 601, 'prefix': 301, 'empty': 1, 'frozen': 2}
++METHODS = ('baseline8', 'baseline16', 'quota60x8', 'quota60x16')
++COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+ 
+@@ -62,12 +63,12 @@
+ 
+ 
+ def compare(nominal, prefix):
+-    prefix_rows = iter(rows(prefix, 301))
++    prefix_rows = iter(rows(prefix, 101))
+     matched = 0
+     first_difference = None
+-    # Consume ALL601/301 rows, so matching a truncated prefix cannot pass.
+-    for index, actual in enumerate(rows(nominal, 601)):
+-        if index < 301:
++    # Consume ALL201/101 rows, so matching a truncated prefix cannot pass.
++    for index, actual in enumerate(rows(nominal, 201)):
++        if index < 101:
+             other = next(prefix_rows)
+             if logical(actual) != logical(other):
+                 if first_difference is None:
+@@ -79,8 +80,8 @@
+         raise ValueError('extra-prefix-row')
+     except StopIteration:
+         pass
+-    return {'expected_prefix': 301, 'matched': matched, 'first_difference_index': first_difference,
+-            'passed': matched == 301, 'excluded_fields': sorted(HOST_FIELDS),
++    return {'expected_prefix': 101, 'matched': matched, 'first_difference_index': first_difference,
++            'passed': matched == 101, 'excluded_fields': sorted(HOST_FIELDS),
+             'input_and_source_clock_pose_graph_solver_candidates_compared': True}
+ 
+ 
+@@ -135,18 +136,18 @@
+ 
+ def main():
+     cli = argparse.ArgumentParser()
+-    cli.add_argument('--plan', default=str(HERE/'long-plan.json'))
++    cli.add_argument('--plan', default=str(HERE/'plan.json'))
+     cli.add_argument('--plan-sha256', required=True)
+     cli.add_argument('--output', required=True)
+     args = cli.parse_args()
+     started = time.monotonic()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-jsfeat-replenishment-quota-external')
++    allowed = Path('/tmp/walkthu-basalt-iteration-budget-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+-    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 600,
+-               'execution_cap_s': 590, 'affinity': [2], 'groundTruthRead': False,
++    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 900,
++               'execution_cap_s': 890, 'affinity': [2], 'groundTruthRead': False,
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -157,8 +158,12 @@
+     try:
+         def deadline(_signum, _frame):
+             raise TimeoutError('inclusive-execution-deadline')
++        def interrupted(_signum, _frame):
++            raise InterruptedError('caller-interrupted')
++        signal.signal(signal.SIGTERM, interrupted)
++        signal.signal(signal.SIGINT, interrupted)
+         signal.signal(signal.SIGALRM, deadline)
+-        signal.alarm(590)
++        signal.alarm(890)
+         os.sched_setaffinity(0, {2})
+         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+             raise OSError('fresh-subreaper-required')
+@@ -170,15 +175,15 @@
+         receipt['source_before'] = verify(plan)
+         if children():
+             raise ValueError('fresh-supervisor-has-children')
+-        pin_file = folder/'runtime-pins.json'
+-        pin_file.write_text(json.dumps(plan['runtime'], indent=2)+'\n')
++        configuration = prepare(plan['runtime']['config']['path'], folder/'configuration')
++        receipt['configuration_preparation'] = configuration
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+-                remaining = 590-(time.monotonic()-started)
++                remaining = 890-(time.monotonic()-started)
+                 if remaining <= 5:
+                     raise TimeoutError('cumulative-deadline')
+-                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 384*1024*1024:
++                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 768*1024*1024:
+                     raise ValueError('aggregate-external-byte-cap')
+                 stat = os.statvfs(folder)
+                 receipt['latest_disk_preflight'] = {'case': current, 'available_bytes': stat.f_bavail*stat.f_frsize,
+@@ -187,11 +192,18 @@
+                     raise ValueError('disk-reserve')
+                 case = {'status': 'pending', 'expected': count}
+                 receipt['cases'][current] = case
+-                command = [plan['runtime']['node']['path'], '--max-old-space-size=256', '--experimental-strip-types', str(HERE/'long-case.mjs'), method, name, str(folder/current), str(pin_file)]
++                selected_name = 'variant-16-attempts.json' if method.endswith('16') else 'original-8-attempts.json'
++                selected = folder/'configuration'/selected_name
++                pin_file = folder/(current+'-runtime-pins.json')
++                case_pins = {**plan['runtime'], 'selectedConfig': {'path': str(selected), 'sha256': sha(selected)}, 'captureAbiTape': True}
++                pin_file.write_text(json.dumps(case_pins, indent=2)+'\n')
++                case['configuration_sha256'] = sha(selected)
++                case['maximum_optimizer_attempts'] = 16 if method.endswith('16') else 8
++                command = [plan['runtime']['node']['path'], '--max-old-space-size=256', '--experimental-strip-types', str(HERE/'case.mjs'), method, name, str(folder/current), str(pin_file)]
+                 case['command'] = command
+                 save()
+                 before = time.monotonic()
+-                cap = min(remaining-4, {'nominal': 90, 'prefix': 60, 'empty': 15, 'frozen': 15}[name])
++                cap = min(remaining-4, {'nominal': 150, 'prefix': 100, 'empty': 35, 'frozen': 35}[name])
+                 with (folder/(current+'.log')).open('x') as output:
+                     def limits():
+                         resource.setrlimit(resource.RLIMIT_FSIZE, (32*1024*1024, 32*1024*1024))
+@@ -216,7 +228,7 @@
+                 if summary_path.exists():
+                     case['summary'] = json.loads(summary_path.read_text())
+                     case['summary_sha256'] = sha(summary_path)
+-                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case.get('summary', {}).get('processed') == count
++                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case.get('summary', {}).get('processed') == count and case.get('summary', {}).get('abiTape', {}).get('status') == 'completed-offline-source-comparison'
+                 if name in ('empty', 'frozen'):
+                     completed = completed and case['summary']['candidates'] == 0 and case['summary']['sourceRejected'] == 1 and case['summary']['hostRetirement']['poisonedAbiReentry'] is False
+                 case['status'] = 'completed' if completed else 'failed'
+@@ -252,8 +264,18 @@
+         except BaseException as error:
+             receipt['remaining_owned'] = None
+             receipt['cleanup_error_type'] = type(error).__name__
++        if 'source_before' in receipt:
++            try:
++                receipt['source_after'] = verify(plan)
++                receipt['source_unchanged'] = receipt['source_before'] == receipt['source_after']
++            except BaseException as error:
++                receipt['source_unchanged'] = False
++                receipt['post_identity_error_type'] = type(error).__name__
++            if not receipt['source_unchanged']:
++                receipt['passed'] = False
++                receipt['status'] = 'failed'
+         receipt['elapsed_s'] = time.monotonic()-started
+-        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 600:
++        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 900:
+             receipt['passed'] = False
+             receipt['status'] = 'failed'
+         save()

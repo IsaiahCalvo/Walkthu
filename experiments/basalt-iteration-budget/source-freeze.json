@@ -1,54 +1,101 @@
 {
-  "status": "source-only-unrun-no-numerical-replay",
-  "original_config_field_value": 7,
-  "original_inclusive_max_attempts": 8,
-  "variant_config_field_value": 15,
-  "variant_inclusive_max_attempts": 16,
+  "status": "source-only-unrun",
   "files": [
     {
-      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
-      "bytes": 2403,
-      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
-    },
-    {
-      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
-      "bytes": 49655,
-      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
-    },
-    {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/.gitignore",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/.gitignore",
       "bytes": 19,
       "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/LICENSE",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/LICENSE",
       "bytes": 1398,
       "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
     },
     {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.mjs",
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.test.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.test.mjs",
+      "bytes": 3328,
+      "sha256": "17a250a79a6805e7749603c0756544f6726accabead74131552a9bba01c45fe1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs",
+      "bytes": 16881,
+      "sha256": "751cd66288411982c3116e05ad299c3e38e47c25790eddcc8930f93c6c603d1a"
+    },
+    {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py",
       "bytes": 2910,
       "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
     },
     {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/contract.test.mjs",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/contract.test.mjs",
+      "bytes": 2800,
+      "sha256": "8869e285331716d00476693acb17f0b470fba59e62abb0ad66bd97a87b7357a9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.json",
+      "bytes": 2352,
+      "sha256": "5abd7d9cf95ebf42d28367e065b08a8bd5849540b16ae60cf786fa117a49cc64"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.patch",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/mechanical-delta.patch",
+      "bytes": 17681,
+      "sha256": "2f737fd030fb3bb023f10ff85d56010a7fbe386db266c0dc4b77ddb295f754b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/plan.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/plan.json",
+      "bytes": 18967,
+      "sha256": "5ada39f161240e8cf3c5908458939748d1c1eb04a2c4781b3442e1fb947bec7f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/producer.py",
+      "bytes": 3594,
+      "sha256": "b33c016fea2b1c817c8da15ebba661620d6c3d4555efde2d93968952cff0ac61"
+    },
+    {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/protocol.md",
-      "bytes": 4137,
-      "sha256": "a87492a49b768b57ce236fd7eb6264244808714d782766f29cff885d9220f5a6"
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/protocol.md",
+      "bytes": 7743,
+      "sha256": "1eb631895fa2c75db27e556a7b7e172b8bd6e9846aeb1166a97012d52e8ea515"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py",
+      "bytes": 14110,
+      "sha256": "30e5c0dff2e5881e9fdc7c7f926fa3caa349fc9928c15afd346152336b4c8bbb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/source-history/e2c300d-source-freeze.json",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/source-history/e2c300d-source-freeze.json",
+      "bytes": 2283,
+      "sha256": "bd60512be15d155b2c2c1010faecf3d097eb73f1f880209a1d201c38ed618503"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py",
       "bytes": 1845,
       "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce"
     },
     {
-      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/results/long-actual/first-loss-derived.json",
-      "bytes": 4138,
-      "sha256": "667d042d437a7f620a6982ffb81a057d2142b7c6ce89fa7fa557379144bda62c"
-    },
-    {
-      "path": "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts",
-      "bytes": 18030,
-      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_run.py",
+      "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_run.py",
+      "bytes": 2202,
+      "sha256": "0a8f4ac66abe04d988827f56fabc22ce2a1171b01d9a3eb93900a100cae14f4d"
     }
   ]
 }
