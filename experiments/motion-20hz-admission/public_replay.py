@@ -223,12 +223,21 @@ def predict(path, folder, original_type, artifact_budget):
         handles[name].write(line)
     raw_rows = invalid = 0
     previous_raw = previous_selected = None
+    previous_all_ns=minimum_ns=maximum_ns=None;raw_gap_count=raw_gap_sum=raw_nonincreasing=0
+    adapter_resets={name:Counter()for name in METHODS}
     evaluation_anchor=evaluation_segment=evaluation_target=None;evaluation_count=0
     raw_intervals=Counter();selected_intervals=Counter();selection_schedule_lag=Counter();selection_raw_age=Counter()
     try:
         for event, current, _ in rows(path,labels=False):
             raw_rows += 1;invalid += current['invalid']
             if current['ns']is not None:
+                if previous_all_ns is not None:
+                    delta=current['ns']-previous_all_ns
+                    if delta<=0:raw_nonincreasing+=1
+                    elif delta>40_000_000:raw_gap_count+=1;raw_gap_sum+=delta
+                previous_all_ns=current['ns']
+                minimum_ns=current['ns']if minimum_ns is None else min(minimum_ns,current['ns'])
+                maximum_ns=current['ns']if maximum_ns is None else max(maximum_ns,current['ns'])
                 if previous_raw is not None and previous_raw[0]==current['source_segment']:
                     observe_interval(raw_intervals,current['ns']-previous_raw[1])
                 previous_raw=(current['source_segment'],current['ns'])
@@ -250,6 +259,7 @@ def predict(path, folder, original_type, artifact_budget):
                     value=candidate.accept(legacy)
                 else:
                     packet=candidate.accept(event);value=packet['cue'];selected=packet.get('selection')
+                    if packet['adapter_reset']:adapter_resets[name][packet['adapter_reset']]+=1
                     if selected is not None:
                         raw_ns=int(selected['timestamp_ns']);available=int(selected['source_domain_available_ns']);target=int(selected['derived_schedule_target_ns'])
                         if previous_selected is not None and previous_selected[0]==selected['adapter_epoch']:
@@ -267,6 +277,10 @@ def predict(path, folder, original_type, artifact_budget):
             handle.close()
     return {'raw_rows':raw_rows,'invalid_source_rows':invalid,
             'evaluation_slots':evaluation_count,'evaluation_slot_sha256':sha(folder/'evaluation-slots.jsonl'),
+            'source_gap_count':raw_gap_count,'source_gap_delta_sum_ns':raw_gap_sum,
+            'source_nonincreasing_intervals':raw_nonincreasing,
+            'source_clock_span_ns':maximum_ns-minimum_ns if minimum_ns is not None else None,
+            'adapter_reset_reasons':{name:dict(values)for name,values in adapter_resets.items()},
             'observed_source_intervals_ns':dict(raw_intervals),
             'retained20_observed_raw_intervals_ns':dict(selected_intervals),
             'retained20_available_minus_schedule_ns':dict(selection_schedule_lag),
