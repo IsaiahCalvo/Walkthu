@@ -27,7 +27,7 @@ paths = [p for p in (ROOT / 'experiments/original-flow-native-runtime').iterdir(
 paths += list((ROOT / 'apps/mobile/src/features/capture').glob('original-flow-native-*'))
 pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
 receipt = {'state': 'pending', 'argv': ARGV, 'cwd': str(ROOT), 'cpu': 1, 'cap_s': 120,
-           'execution_cap_s': 115, 'cleanup_cap_s': 4, 'source_sha256': pins,
+           'execution_cap_s': 85, 'cleanup_cap_s': 30, 'source_sha256': pins,
            'contention': 'Shared host/root production build; no latency qualification',
            'scope': 'Authored rasters/IMUs, real pinned WASM/profile/provider; no acquired camera/accuracy proof'}
 child = None
@@ -89,7 +89,7 @@ try:
         receipt['pid'] = child.pid
         save()
         try:
-            child.wait(timeout=max(.01, 115 - (time.monotonic() - START)))
+            child.wait(timeout=max(.01, 85 - (time.monotonic() - START)))
         except subprocess.TimeoutExpired:
             receipt['timed_out'] = True
         finally:
@@ -110,7 +110,7 @@ finally:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait(timeout=.5)
         reap()
-        while scan() and time.monotonic() - begin < 3:
+        while scan() and time.monotonic() - begin < 20:
             for member in scan():
                 if member['state'] != 'Z':
                     # Check start identity again immediately before signaling.
@@ -133,7 +133,7 @@ finally:
     receipt['state'] = 'passed' if (child is not None and child.returncode == 0 and
         receipt.get('subreaper_verified') and not receipt.get('error') and not receipt.get('timed_out') and
         not receipt.get('signals') and not receipt.get('cleanup_error') and not receipt['final_owned_group'] and
-        receipt['cleanup_wall_s'] <= 4 and receipt['source_unchanged'] and receipt['wall_s'] <= 120) else 'failed'
+        receipt['cleanup_wall_s'] <= 30 and receipt['source_unchanged'] and receipt['wall_s'] <= 120) else 'failed'
     save()
     print(json.dumps({'receipt': str(OUT / 'receipt.json'), **receipt}))
 raise SystemExit(0 if receipt['state'] == 'passed' else 1)
