@@ -1,0 +1,57 @@
+{
+  "node": "v22.23.3",
+  "config_sha256": "bcabed2e6240cd5c3506e50dff888e15ac82bd28bfa03521c0ea37ce1b3feb4d",
+  "projectRoot": "/workspace/scratch/indoor-runtime/apps/mobile",
+  "watchFolders": [
+    "/workspace/scratch/indoor-runtime/node_modules",
+    "/workspace/scratch/indoor-runtime/apps/web",
+    "/workspace/scratch/indoor-runtime/apps/mobile",
+    "/workspace/scratch/indoor-runtime/packages/shared",
+    "/workspace/scratch/indoor-runtime/experiments/visual-features",
+    "/workspace/scratch/indoor-runtime/experiments/native-worker-vio",
+    "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host"
+  ],
+  "sourceExts": [
+    "ts",
+    "tsx",
+    "mjs",
+    "js",
+    "jsx",
+    "json",
+    "cjs",
+    "scss",
+    "sass",
+    "css"
+  ],
+  "files": [
+    {
+      "file": "experiments/original-flow-native-runtime/controller.mjs",
+      "exists": true,
+      "watched": true
+    },
+    {
+      "file": "experiments/original-flow-native-runtime/input.mjs",
+      "exists": true,
+      "watched": true
+    },
+    {
+      "file": "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx",
+      "exists": true,
+      "watched": true
+    },
+    {
+      "file": "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs",
+      "exists": true,
+      "watched": true
+    },
+    {
+      "file": "experiments/native-worker-vio/bridge-client.mjs",
+      "exists": true,
+      "watched": true
+    }
+  ],
+  "default_and_old_roots_preserved": true,
+  "passed": true,
+  "evidence_limit": "Actual installed Expo Metro configuration only. The next APK release bundle must verify full resolution; no APK/device execution follows."
+}

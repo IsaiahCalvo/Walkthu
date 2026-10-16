@@ -1,0 +1,38 @@
+{
+  "node": "v22.23.3",
+  "config_sha256": "96a6255e59ff02baa5c99e3e922e1e214fc6fbf46733656925c642ede460d93f",
+  "projectRoot": "/workspace/scratch/indoor-runtime/apps/mobile",
+  "watchFolders": [
+    "/workspace/scratch/indoor-runtime/node_modules",
+    "/workspace/scratch/indoor-runtime/apps/web",
+    "/workspace/scratch/indoor-runtime/apps/mobile",
+    "/workspace/scratch/indoor-runtime/packages/shared",
+    "/workspace/scratch/indoor-runtime/experiments/visual-features",
+    "/workspace/scratch/indoor-runtime/experiments/native-worker-vio"
+  ],
+  "sourceExts": [
+    "ts",
+    "tsx",
+    "mjs",
+    "js",
+    "jsx",
+    "json",
+    "cjs",
+    "scss",
+    "sass",
+    "css"
+  ],
+  "files": [
+    {
+      "file": "experiments/original-flow-native-runtime/controller.mjs",
+      "exists": true,
+      "watched": false
+    },
+    {
+      "file": "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx",
+      "exists": true,
+      "watched": false
+    }
+  ],
+  "evidence_limit": "Actual installed Expo Metro configuration only; not a Metro bundle or Android execution."
+}

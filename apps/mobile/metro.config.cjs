@@ -9,6 +9,8 @@ config.watchFolders = [
   ...(config.watchFolders ?? []),
   path.resolve(__dirname, "../../experiments/visual-features"),
   path.resolve(__dirname, "../../experiments/native-worker-vio"),
+  path.resolve(__dirname, "../../experiments/original-flow-native-runtime"),
+  path.resolve(__dirname, "../../experiments/basalt-frontend-pipeline/native-worker-host"),
 ];
 
 module.exports = config;
