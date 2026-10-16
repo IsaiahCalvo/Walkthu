@@ -1,0 +1,71 @@
+{
+  "source_change": "test-only ScrollView seam +actual Other camera options click before explicit ARCore selection",
+  "source_before": "184dd0d8071485f51f1a99cdbd3237b6730087c9a05a8e11d758be765d02dbf5",
+  "commands": [
+    {
+      "label": "focused-menu",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/NativeViewerHost.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ],
+      "pgid": 373930,
+      "timeout": false,
+      "group_absent": true,
+      "exit": 0,
+      "wall_s": 5.227176682994468
+    },
+    {
+      "label": "types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "apps/mobile/tsconfig.json"
+      ],
+      "pgid": 373959,
+      "timeout": false,
+      "group_absent": true,
+      "exit": 0,
+      "wall_s": 24.456095275003463
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs",
+        "--max-warnings=0",
+        "apps/mobile/src/features/capture/NativeViewerHost.test.ts"
+      ],
+      "pgid": 374247,
+      "timeout": false,
+      "group_absent": true,
+      "exit": 1,
+      "wall_s": 4.562173176003853
+    }
+  ],
+  "scope": "no assertion/action removal, no timeout or production changes",
+  "fresh_forecast": {
+    "observed_utc": "2026-10-16T23:51:44.753340+00:00",
+    "conservative": 10408583168,
+    "own_extra_bytes": 536870912,
+    "root_extra_bytes": 536870912,
+    "projected_bytes": 11482324992,
+    "limit": 16106127360,
+    "sampled_forecast_not_quota": true,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "source_after": "184dd0d8071485f51f1a99cdbd3237b6730087c9a05a8e11d758be765d02dbf5",
+  "source_unchanged": true,
+  "wall_s": 34.24973606300773
+}

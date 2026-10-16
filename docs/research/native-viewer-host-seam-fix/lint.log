@@ -1,0 +1,7 @@
+Pages directory cannot be found at /workspace/scratch/indoor-generic-cloud-selftest/pages or /workspace/scratch/indoor-generic-cloud-selftest/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-generic-cloud-selftest/apps/mobile/src/features/capture/NativeViewerHost.test.ts
+  25:19  error  Component definition is missing display name  react/display-name
+
+✖ 1 problem (1 error, 0 warnings)
+

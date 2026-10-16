@@ -1,0 +1,23 @@
+{
+  "reason": "scoped lint surfaced existing anonymous forwardRef display-name error; name only, same body/ref behavior",
+  "argv": [
+    "taskset",
+    "-c",
+    "1",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+    "--config",
+    "/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs",
+    "--max-warnings=0",
+    "apps/mobile/src/features/capture/NativeViewerHost.test.ts"
+  ],
+  "exit": 0,
+  "timeout": false,
+  "pgid": 374400,
+  "group_absent": true,
+  "wall_s": 6.465558507974492,
+  "source_before": "6cd4e54335f6618d7080d4ddfe44f9b879f4a6349c96a7f3ae0f3b6e5160069b",
+  "source_after": "6cd4e54335f6618d7080d4ddfe44f9b879f4a6349c96a7f3ae0f3b6e5160069b",
+  "typecheck_repeated": false,
+  "runtime_tests_repeated": false
+}

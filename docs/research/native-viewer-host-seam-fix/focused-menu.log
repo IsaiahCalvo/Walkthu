@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-generic-cloud-selftest/apps/mobile
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:51:45
+   Duration  4.31s (transform 637ms, setup 0ms, import 1.03s, tests 848ms, environment 2.07s)
+

@@ -1,0 +1,14 @@
+{
+  "original_source_commit": "6ea371f6871725bf0128327dfe2fb7adef5da341",
+  "only_changes": [
+    "mock ScrollView renders children equivalently to existing View",
+    "test setup opens real collapsed Other camera options before existing ARCore selection",
+    "same WebView forwardRef mock named for scoped display-name lint"
+  ],
+  "reverse_patch_byte_equal": true,
+  "original_sha256": "f9acd66d2eb9a5c19d78975880663c380c20813377f051e00244b0a9915a9064",
+  "restored_sha256": "f9acd66d2eb9a5c19d78975880663c380c20813377f051e00244b0a9915a9064",
+  "final_test_sha256": "6cd4e54335f6618d7080d4ddfe44f9b879f4a6349c96a7f3ae0f3b6e5160069b",
+  "assertions_actions_limits_removed": false,
+  "production_files_changed": false
+}

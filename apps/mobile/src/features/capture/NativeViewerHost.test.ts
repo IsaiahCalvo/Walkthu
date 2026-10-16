@@ -22,7 +22,7 @@ vi.mock("react-native",async()=>{
 });
 vi.mock("react-native-webview",async()=>{
   const React=await import("react");
-  return {WebView:React.forwardRef((props:WebViewProps,ref)=>{mock.web=props;
+  return {WebView:React.forwardRef(function TestWebView(props:WebViewProps,ref){mock.web=props;
     React.useImperativeHandle(ref,()=>({injectJavaScript:(script:string)=>mock.scripts.push(script)}),[]);
     return React.createElement("div",{"data-testid":"real-host-webview-seam"});})};
 });
@@ -43,6 +43,7 @@ function command(kind:string,extra:Record<string,unknown>={}){return{...descript
 function receive(data:unknown,target=url){
   act(()=>mock.web!.onMessage!({nativeEvent:{data:JSON.stringify(data),url:target}} as MessageEvent));
   // Existing lifecycle controls choose ARCore explicitly; selection itself has a separate test.
+  const other=screen.queryByRole("button",{name:"Other camera options"});if(other)fireEvent.click(other);
   const choose=screen.queryByRole("button",{name:"ARCore camera motion"});if(choose)fireEvent.click(choose);
 }
 
