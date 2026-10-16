@@ -48,7 +48,9 @@ paths = ['apps', 'packages', 'package.json', 'package-lock.json',
 if arguments.scenario_script:
     paths.append(arguments.scenario_script)
 def git(*args):
-    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=max(.001, min(5, metadata_deadline - time.monotonic()))).strip()
+    # Cold untracked-file enumeration can exceed five seconds on the cloud
+    # filesystem. Charge it to the existing whole metadata phase deadline.
+    return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=max(.001, metadata_deadline - time.monotonic())).strip()
 def source():
     return {p: git('rev-parse', f'HEAD:{p}') for p in paths}
 def clean():

@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-session-viewer-browser-attempt-v1",
+  "attempt": "9c081996-d8d9-47c7-abe3-410844d53ea4",
+  "source_commit": null,
+  "source_inputs": {},
+  "post_source_inputs": {
+    "apps": "14d9c4f862124cf72892edd41c72b8c6c823cf32",
+    "packages": "dc7f0e88cad12d6cf1d133a84bbce71a23d6267d",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "scripts/check-indoor-runtime-browser.cjs": "7ac1c26b6ef774c722b6ae44e6f8838f6c24cfa2",
+    "scripts/check-camera-observations-browser.cjs": "d6639d85dbd50f4d6174ae8f16aa91e98b6427b8",
+    "scripts/session-archive-browser-reader.cjs": "46196374882525c717d4948ef1e59eba6418c091",
+    "scripts/check-indoor-session-viewer-browser.py": "4bebdb67e5998e5bad4b4b15a02fd12fce2f2bc2",
+    "experiments/page-link-owner-browser-check.cjs": "bfbaa5ef2ef9c5fcba70d8d57fd619aefedc3031"
+  },
+  "source_unchanged": false,
+  "elapsed_s": 11.647717265004758,
+  "execution_cap_s": 540,
+  "cleanup_cap_s": 40,
+  "postcheck_cap_s": 30,
+  "commands": [],
+  "failure": "TimeoutExpired(['git', 'status', '--porcelain', '--untracked-files=all', '--', 'apps', 'packages', 'package.json', 'package-lock.json', 'scripts/check-indoor-runtime-browser.cjs', 'scripts/check-camera-observations-browser.cjs', 'scripts/session-archive-browser-reader.cjs', 'scripts/check-indoor-session-viewer-browser.py', 'experiments/page-link-owner-browser-check.cjs'], 5)",
+  "state": "finished",
+  "interrupt_signals": [],
+  "cleanup_errors": [],
+  "linux_child_subreaper": true,
+  "original_members_after_stop": [],
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 4.2671416889934335,
+  "live_members_after_stop": 0,
+  "external_artifact_directory": "/workspace/scratch/viewer-session-browser-external/9c081996-d8d9-47c7-abe3-410844d53ea4",
+  "evidence_limits": [
+    "Authored XR/WebGL/Canvas/motion in actual Chromium viewer; no hardware accuracy.",
+    "Real browser IndexedDB, local archive and actual click-time engine diagnostics.",
+    "Native save picker disabled only by fixture; Blob/gzip download is the exercised path."
+  ]
+}
