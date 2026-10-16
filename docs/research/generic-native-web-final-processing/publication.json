@@ -1,0 +1,62 @@
+{
+  "schema": "walkthu-owned-evidence-publication-v1",
+  "entries": [
+    {
+      "path": "docs/research/generic-native-web-final-processing/README.md",
+      "bytes": 2275,
+      "sha256": "04948bfcc80b80506d9935a36a4e0d138f47d77ad70a01277f5a5c3e06113217"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/lint.log",
+      "bytes": 259,
+      "sha256": "eaa065048f3845a2b73364744b4e08db98c14d1cdf7daff49b653b78d6e99b8a"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/materialized-asset-manifest.json",
+      "bytes": 1674,
+      "sha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/processing-source.json",
+      "bytes": 1498,
+      "sha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/receipt.json",
+      "bytes": 48681,
+      "sha256": "865301dda6e0445e7294017b94905634d6476169a673aef22e04a0941a7c4fc5"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/run.py.source",
+      "bytes": 7918,
+      "sha256": "835a0599b0c016d13ded8652277c223f4b0974456223549cdc36bc524b5f7dff"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/summary.json",
+      "bytes": 1174,
+      "sha256": "dfaff31b512dfd8ef2f6a68114f29a5720995cb47613d6530cd891b0816ab647"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/tests.log",
+      "bytes": 542,
+      "sha256": "43379a2b616b382382be9bf932206304d9a81fbf3f66d81de69cba81cb5c1b98"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/tsconfig.focused.json",
+      "bytes": 512,
+      "sha256": "21de2f5c2312586dffabfb5da95b4af7e3927c97b7206163a52977c158e7b20a"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/generic-native-web-final-processing/vitest.json",
+      "bytes": 33874,
+      "sha256": "d4aa136614f191d4a3c0bb9ae9799a0bcae94372f512ea66988992c0997a6c07"
+    }
+  ],
+  "total_bytes": 98407,
+  "excludes_self": true
+}

@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /workspace/scratch/generic-web-final-processing
+
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (9 tests) 646ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (77 tests) 323ms
+
+ Test Files  2 passed (2)
+      Tests  86 passed (86)
+   Start at  23:23:16
+   Duration  3.96s (transform 1.47s, setup 0ms, import 1.85s, tests 969ms, environment 0ms)
+
+JSON report written to /tmp/walkthu-generic-web-final-processing/e23c2164-7834-458d-b229-7ed585f4201f/vitest.json

@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-generic-native-web-final-processing-v1",
+  "status": "passed",
+  "source_commit": "f39d448240ef56d70ef0295f28cc423bf6684d15",
+  "root_base": "a01b7efa17d19820f7343bbd9e12670119670045",
+  "processing_sha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30",
+  "processing_source_count": 8,
+  "materialized_manifest_sha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+  "materialized_manifest_check": "manifest bytes only; no asset-body rehash or execution by this check",
+  "tests": {
+    "passed": 86,
+    "failed": 0,
+    "pending": 0,
+    "new_historical_revision_rejection_cases": 2
+  },
+  "actual_wall_s_after_receipt": 33.30364845501026,
+  "persisted_wall_s_lower_bound": 33.30039504400338,
+  "exit_tail_measured": false,
+  "cap_s": 180,
+  "source_pins": 177,
+  "no_child_running": true,
+  "remaining_owned": [],
+  "remaining_group_members": [],
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "geometricVerification": null,
+  "estimator_execution": false,
+  "actual_Android_measurements": false,
+  "old_a4_and_intermediate_bbcd_proofs": "retained historical; not promoted to final source"
+}

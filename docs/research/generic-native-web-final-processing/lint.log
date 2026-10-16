@@ -1,0 +1,1 @@
+Pages directory cannot be found at /workspace/scratch/generic-web-final-processing/pages or /workspace/scratch/generic-web-final-processing/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
