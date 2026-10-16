@@ -1,0 +1,1 @@
+{"status": "passed", "wall_s": 5.610230038990267, "output": "/tmp/walkthu-native-tracking-resolution-external/controls-b5f12ac3-36f4-4022-910e-4924ad724e56"}

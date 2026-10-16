@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "source_commit": "a4ab12c",
+  "plan_sha256": "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174",
+  "candidate_whole_cap_s": 120,
+  "safety_observer_cap_s": 135,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "PhysicalCPU0/TrackingCPU1/O3compilerCPU3 concurrent per parent; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-native-tracking-resolution-external/observation-controls-a3a15bef-87b2-41c7-862d-f3261ece6c28",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/controls.py",
+    "--plan-sha256",
+    "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174"
+  ],
+  "started_utc": "2026-10-16T17:33:14Z",
+  "pid": 273107,
+  "exit_code": 0,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 158,
+    "sha256": "c8c5657ed575240495e749ec933c2dfac0154509930882abd8087f08c15981ea"
+  },
+  "complete_process_wall_s": 6.339031279989285
+}

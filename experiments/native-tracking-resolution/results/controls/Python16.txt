@@ -1,0 +1,21 @@
+test_actual_aspect_preserving_dimensions_and_no_upsampling (test_producer.EnvelopeControls.test_actual_aspect_preserving_dimensions_and_no_upsampling) ... ok
+test_fixed_authored10hz_selection_and_exact_causal_prefix (test_producer.EnvelopeControls.test_fixed_authored10hz_selection_and_exact_causal_prefix) ... ok
+test_integer_nearest_origin_and_crop_bounds (test_producer.EnvelopeControls.test_integer_nearest_origin_and_crop_bounds) ... ok
+test_nearest_u16_conversion_is_not_area_averaging (test_producer.EnvelopeControls.test_nearest_u16_conversion_is_not_area_averaging) ... ok
+test_noninteger_grid_is_not_affine_and_nominal_error_is_bounded (test_producer.EnvelopeControls.test_noninteger_grid_is_not_affine_and_nominal_error_is_bounded) ... ok
+test_original_first_later_IMU_pairing_retains_all_intermediate_rows (test_producer.EnvelopeControls.test_original_first_later_IMU_pairing_retains_all_intermediate_rows) ... ok
+test_prospective_cap_changes_only_size_rule_and_retains_nearest_nonaffinity (test_producer.EnvelopeControls.test_prospective_cap_changes_only_size_rule_and_retains_nearest_nonaffinity) ... ok
+test_exact101prefix_and_future_tail_cannot_change_past (test_run.ComparisonControls.test_exact101prefix_and_future_tail_cannot_change_past) ... ok
+test_factor_inputs_require_same_source_but_only_same_resolution_pixels (test_run.ComparisonControls.test_factor_inputs_require_same_source_but_only_same_resolution_pixels) ... ok
+test_fixed_factorial_counts_and_no_legacy_or_nonquota_cell (test_run.ComparisonControls.test_fixed_factorial_counts_and_no_legacy_or_nonquota_cell) ... ok
+test_missing_extra_and_wrong_source_ordinal_fail_closed (test_run.ComparisonControls.test_missing_extra_and_wrong_source_ordinal_fail_closed) ... ok
+test_same_count_changed_IMU_vector_is_actual_prefix_difference (test_run.ComparisonControls.test_same_count_changed_IMU_vector_is_actual_prefix_difference) ... ok
+test_different_config_repeated_mutation_and_nonbytes_fail_closed (test_configuration.IterationBudget.test_different_config_repeated_mutation_and_nonbytes_fail_closed) ... ok
+test_exact_original_configuration_has_eight_inclusive_opportunities (test_configuration.IterationBudget.test_exact_original_configuration_has_eight_inclusive_opportunities) ... ok
+test_sixteen_attempts_use_index_fifteen_not_sixteen (test_configuration.IterationBudget.test_sixteen_attempts_use_index_fifteen_not_sixteen) ... ok
+test_variant_changes_only_one_field_and_no_other_bytes (test_configuration.IterationBudget.test_variant_changes_only_one_field_and_no_other_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.256s
+
+OK

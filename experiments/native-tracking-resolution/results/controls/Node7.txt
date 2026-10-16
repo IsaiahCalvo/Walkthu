@@ -1,0 +1,15 @@
+✔ verbatim file strings and complete ordered call snapshots precede invocation (11.477872ms)
+✔ failed persistence/invalid input cannot invoke estimator and incomplete tape is not complete (2.56087ms)
+✔ untracked disposal is explicitly separate and duplicate tape files fail closed (3.175127ms)
+✔ provided DS nominal continuous-grid approximation preserves lens tail and extrinsics (8.442946ms)
+✔ causal equality omits only named host timing, retaining source clocks/zero IDs/pose/graph (0.626003ms)
+✔ source clock, consumed watermark, graph revision and pose differences remain failures (0.876426ms)
+✔ only the predeclared resolution/budget factorial is executable (1.291126ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1061.28818

@@ -1,0 +1,393 @@
+{
+  "schema": "walkthu-native-tracking-resolution-plan-v1",
+  "status": "source-only-before-controls-or-new-public-outputs",
+  "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution",
+  "cells": {
+    "current120x8": {
+      "cap": [
+        160,
+        120
+      ],
+      "square_output": 120,
+      "maximum_attempts": 8
+    },
+    "current120x16": {
+      "cap": [
+        160,
+        120
+      ],
+      "square_output": 120,
+      "maximum_attempts": 16
+    },
+    "prospective240x8": {
+      "cap": [
+        320,
+        240
+      ],
+      "square_output": 240,
+      "maximum_attempts": 8
+    },
+    "prospective240x16": {
+      "cap": [
+        320,
+        240
+      ],
+      "square_output": 240,
+      "maximum_attempts": 16
+    }
+  },
+  "tracker": "byte-identical quota60; original max80 seed and gates unchanged",
+  "cases": {
+    "nominal": 201,
+    "prefix": 101,
+    "empty": 1,
+    "frozen": 2
+  },
+  "all_transactions": 1220,
+  "all_cases": 16,
+  "source_camera_prefix": 401,
+  "selected_source_indices": "0,2,...,400",
+  "selection_authority": "AUTHORED10Hz receipt envelope, not measured Android delivery or clock mapping",
+  "calibration_authority": "provided offline TUMVI DS/extrinsics; noninteger continuous-grid approximation with<=.5 sourcepixel residual; not phone calibration",
+  "source_pixel_conversion": "isotropic floor dimensions/center-nearest then uint16//256; no area averaging",
+  "configuration_authority": "exact3b4d22 original7 or one-slot7to15; inclusive8/16 attempts, no other change",
+  "public_body_reads_by_this_freeze": false,
+  "runtime_body_rehash_by_this_freeze": false,
+  "runtime_pin_origin": {
+    "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/plan.json",
+    "sha256": "67c0c40bd68ee2a7dd13e0afc6370fb656e21ed9f202f8daaa3e712c138e1424"
+  },
+  "native_sampler_reference": {
+    "calibration_authority": "provided offline TUMVI DS/extrinsics; noninteger120/512 nominal continuous-grid approximation; no phone calibration",
+    "source_pixel_conversion": "exact native floor-nearest512fullsquare->120square then integeruint16//256; no INTER_AREA"
+  },
+  "runtime": {
+    "module": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "realpath": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm"
+    },
+    "host": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+      "realpath": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js"
+    },
+    "hostPreparation": {
+      "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json",
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889",
+      "realpath": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json"
+    },
+    "calibration": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+    },
+    "config": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json"
+    },
+    "node": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "python": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "opencv": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so"
+    },
+    "numpy": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so"
+    },
+    "cameraIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv"
+    },
+    "imuIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv"
+    }
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/package.json",
+      "realpath": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/package.json",
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613",
+      "role": "actual-final65-tested-provider-leaf53b5e9e-or-package"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
+      "realpath": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
+      "role": "actual-final65-tested-provider-leaf53b5e9e-or-package"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs",
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py",
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-replenishment/tracker.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-replenishment/tracker.mjs",
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/LICENSE",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/abi-tape.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/abi-tape.mjs",
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/abi-tape.test.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/abi-tape.test.mjs",
+      "bytes": 3328,
+      "sha256": "17a250a79a6805e7749603c0756544f6726accabead74131552a9bba01c45fe1",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/case.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/case.mjs",
+      "bytes": 18787,
+      "sha256": "8c43f53ecba54df43aaf2c21bf4bc20fd9c383f896c8f0c379e798777e134639",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/case.mjs.delta",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/case.mjs.delta",
+      "bytes": 16424,
+      "sha256": "270b802f17898a810ae8fb0adc1f5cd0e7324bf70d17763829751ef90dbff245",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/configuration.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/configuration.py",
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/contract.test.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/contract.test.mjs",
+      "bytes": 3282,
+      "sha256": "5bd059968e7d6a9d61a98a7dca05e7f8513631da4e5b8a7937d4bc5b8888235a",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/controls.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/controls.py",
+      "bytes": 5599,
+      "sha256": "796c60f23abb678e13dcc2ac13a5df4a8aaf40522f205d9bf0640f8a3898156f",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/freeze.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/freeze.py",
+      "bytes": 4078,
+      "sha256": "1c0daff9c7c7304e53835393c3cfdcecd72890fafff4ce126b4e5b9717674cb7",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/producer.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/producer.py",
+      "bytes": 5662,
+      "sha256": "2587f32b0f24d0f3883bef170e487b0969be880453b83e8c599dcf4428ff0649",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/producer.py.delta",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/producer.py.delta",
+      "bytes": 4675,
+      "sha256": "aea8d333ca2c45fa79498a9ec7e5568e783ebb2482826d2c6ba68726aea11a58",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/protocol.md",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/protocol.md",
+      "bytes": 8210,
+      "sha256": "37f41d3060aae6ab3fc425269614163f74067d70fb1cd41616d7543dad5fccc8",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/run.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/run.py",
+      "bytes": 16534,
+      "sha256": "23c6339b639be2870901e915719996b312e5c61da4a6e9b306bb5f6872a2cdbe",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/run.py.delta",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/run.py.delta",
+      "bytes": 12692,
+      "sha256": "740627fba533b439bbe77a093c2b302eec580dfda66e71edbdc2f7835eb40823",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/source-preparation.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/source-preparation.json",
+      "bytes": 733,
+      "sha256": "b9f310216ad76a89042429084d4a7d7595e13dfeaf40abb5f919911770904b4a",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_configuration.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_configuration.py",
+      "bytes": 1845,
+      "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_producer.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_producer.py",
+      "bytes": 4391,
+      "sha256": "26ccd34f5c4823b82a5bb3b94fe9934188cabc982594af7d41b4aeb1143ce126",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_run.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/test_run.py",
+      "bytes": 3677,
+      "sha256": "efb2c18ee988232db39a42375269f4e4b676b6e23a3e5f582fb480892bea5137",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/tracker.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/tracker.mjs",
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/upstream-copies.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/upstream-copies.json",
+      "bytes": 3553,
+      "sha256": "0f167d50891730e9f6d7b442f0973142471dbdff1b657264b8a19622794a0db7",
+      "role": "owned-resolution-budget-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py",
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json",
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "role": "actual-transitive-import-or-license"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "role": "actual-transitive-import-or-license"
+    }
+  ],
+  "whole_cap_s": 600,
+  "execution_cap_s": 570,
+  "control_cap_s": 120,
+  "per_case_cap_s": {
+    "nominal": 150,
+    "prefix": 100,
+    "empty": 25,
+    "frozen": 25
+  },
+  "regular_file_cap_bytes": 33554432,
+  "whole_new_disk_cap_bytes": 536870912,
+  "disk_reserve_bytes": 536870912,
+  "current_case_disk_reservation_bytes": 136314880,
+  "raw_row_cap_bytes": 1048576,
+  "capture_abi_tape": true,
+  "all_source_digest_equal": true,
+  "same_resolution_input_and_frontend_digest_equal": true,
+  "candidate_ground_truth_input": false,
+  "native_qualified_positions": 0,
+  "source_software_support_gates": [
+    30,
+    30,
+    0.05,
+    8,
+    3
+  ],
+  "live_latency_qualified": false,
+  "toolclosure_limit": "selected existing tool/decoder files, not full ABI/OS/hardware closure"
+}

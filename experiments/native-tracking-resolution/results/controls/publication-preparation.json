@@ -1,0 +1,7 @@
+{
+  "phase": "post-only publication",
+  "initial_assertion": "expected TAP # pass7 but Node used its Unicode spec reporter",
+  "result": "metadata-only AssertionError retained; no candidate/control rerun",
+  "correction": "accept exact retained reporter line suffix pass7 plus fail0 and successful receipt",
+  "actual_control_failure": false
+}

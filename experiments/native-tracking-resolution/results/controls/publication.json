@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-native-tracking-resolution-controls-v1",
+  "plan_sha256": "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174",
+  "status": "passed",
+  "authored_controls": 23,
+  "syntax_checks": 1,
+  "public_execution": false,
+  "native_qualified_positions": 0,
+  "leaves": [
+    {
+      "path": "Node7.txt",
+      "bytes": 807,
+      "sha256": "44ea8b7636292d3ca3275276003631e46481233e8765a88586aee69a70d014f2"
+    },
+    {
+      "path": "NodeSyntax.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Python16.txt",
+      "bytes": 2666,
+      "sha256": "7aa09aafe47d84cb2af1088397dad6a3f4e94124f0409ff6a6dba31a857a9eeb"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1423,
+      "sha256": "b3d761c177df702c291612df43519f885c3dbd387f3f4d641cade6560e3aec96"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 158,
+      "sha256": "c8c5657ed575240495e749ec933c2dfac0154509930882abd8087f08c15981ea"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 20252,
+      "sha256": "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174"
+    },
+    {
+      "path": "publication-preparation.json",
+      "bytes": 344,
+      "sha256": "20a0ba2a04d472ba3f2eaa46d4fcc538e1f0bfac852fc14c7e265c80ae13bfe3"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 20584,
+      "sha256": "60ba7d9533a03cefc9069b32782526b1a3e5ea82c52e825762f92e6bc958757f"
+    },
+    {
+      "path": "report.md",
+      "bytes": 805,
+      "sha256": "94fac247da35c237d474573a2e94c3674fa66f96a6bff72cbfb01bcbc78c54dd"
+    }
+  ]
+}
