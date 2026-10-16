@@ -85,8 +85,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/run.py",
-      "bytes": 8030,
-      "sha256": "93da7d7c3b8b6e7fe0c17d05bd56ba7c61005e230038c3d219b8fb3cd42ad388"
+      "bytes": 8158,
+      "sha256": "dcd54798132d5fa0c27d5aa0940ed307c31e3feea81425ed40ddb84c65dc2036"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
@@ -141,5 +141,6 @@
       "st_ino": 1068514
     }
   },
-  "expectedAuthoredControls": 64
+  "expectedAuthoredControls": 64,
+  "overlay_reserve_bytes": 134217728
 }
