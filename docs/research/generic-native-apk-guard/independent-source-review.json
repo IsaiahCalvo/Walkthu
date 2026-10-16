@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-apk-generic-asset-independent-source-review-v1",
+  "status": "source-reviewed-no-concrete-blocker",
+  "root_head": "2a8291eafb1b282d4ae0163ce2c409a2f0a9dc1e",
+  "files": {
+    "experiments/android-local-apk/generic_flow_assets.py": "a1d15eb1b3140eeb85861a37e410e845026ddbb3e6182b11764f2cb2042c2744",
+    "experiments/android-local-apk/test_generic_flow_assets.py": "c6c0be9fd0c82e802bab80ca07b8f5a1d418504bf9f550d0ab3060bad4cf9a1e",
+    "experiments/android-local-apk/build.py": "6c369f4a50612d94079ea71f7f65460cd88efb2239b8d2d078ee8ab629c1cb0c",
+    "experiments/android-local-apk/inspect.py": "b25f95e0637b140529588ce71b7253999aa58e45fb354dbba659ceedf514a71c"
+  },
+  "review_scope": [
+    "distinct9-body namespace and reviewed Gradle authority",
+    "exact manifest/protocol/file/MIME/size/digest checks",
+    "duplicate JSON and ZIP plus symlink rejection",
+    "pre/post generic asset/source/verifier identity and explicit inspector requirement"
+  ],
+  "executed": {
+    "new_controls": false,
+    "apk_build": false,
+    "apk_inspection": false,
+    "runtime": false
+  },
+  "limitations": [
+    "source review only; owner-reported38 controls not independently rerun",
+    "future raw128 processing/manifest variant requires its actual final pins; pre-cap a4a100 is historical",
+    "local source authority and byte identity do not attest device execution or physical accuracy"
+  ],
+  "findings": []
+}
