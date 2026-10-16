@@ -1,0 +1,185 @@
+{
+  "status": "complete",
+  "passed": true,
+  "esbuild_version": "0.28.1",
+  "exact_bundle_sha256": "c679e818eaa4ce884836b31249467dd0f33f8d22a2bb2ab965d0943b2c9266b1",
+  "public_prefix_bundle_sha256": "a549842fd931d768096e107383e24ef55aea01e43d02ffa4766ed5427a669a3a",
+  "consumed_sources_sha256": {
+    "packages/shared/src/indoor/phone-lab-camera.ts": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+    "packages/shared/src/indoor/phone-lab.ts": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+    "packages/shared/src/indoor/activity-time-bin.ts": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8",
+    "experiments/motion-private-cadence/private-audit.ts": "0416b4959679e729a4b83c75890f8143da4071d67b315b9a31205aaf36116279",
+    "experiments/motion-private-cadence/public-prefix.ts": "ec342d441076496890cbb58da06ff624cc3a0b6b11913606e0576a763acd29c7"
+  },
+  "metafile": {
+    "inputs": {
+      "packages/shared/src/indoor/phone-lab-camera.ts": {
+        "bytes": 15077,
+        "imports": [],
+        "format": "esm"
+      },
+      "packages/shared/src/indoor/phone-lab.ts": {
+        "bytes": 16260,
+        "imports": [
+          {
+            "path": "packages/shared/src/indoor/phone-lab-camera.ts",
+            "kind": "import-statement",
+            "original": "./phone-lab-camera"
+          }
+        ],
+        "format": "esm"
+      },
+      "packages/shared/src/indoor/activity-time-bin.ts": {
+        "bytes": 20167,
+        "imports": [],
+        "format": "esm"
+      },
+      "experiments/motion-private-cadence/private-audit.ts": {
+        "bytes": 17813,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:assert/strict",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "packages/shared/src/indoor/phone-lab.ts",
+            "kind": "import-statement",
+            "original": "../../packages/shared/src/indoor/phone-lab"
+          },
+          {
+            "path": "packages/shared/src/indoor/activity-time-bin.ts",
+            "kind": "import-statement",
+            "original": "../../packages/shared/src/indoor/activity-time-bin"
+          }
+        ],
+        "format": "esm"
+      },
+      "experiments/motion-private-cadence/public-prefix.ts": {
+        "bytes": 6783,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:readline",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "packages/shared/src/indoor/activity-time-bin.ts",
+            "kind": "import-statement",
+            "original": "../../packages/shared/src/indoor/activity-time-bin"
+          }
+        ],
+        "format": "esm"
+      }
+    },
+    "outputs": {
+      "../motion-private-cadence-external/private-audit.cjs": {
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:assert/strict",
+            "kind": "require-call",
+            "external": true
+          }
+        ],
+        "exports": [],
+        "entryPoint": "experiments/motion-private-cadence/private-audit.ts",
+        "inputs": {
+          "experiments/motion-private-cadence/private-audit.ts": {
+            "bytesInOutput": 18307
+          },
+          "packages/shared/src/indoor/phone-lab-camera.ts": {
+            "bytesInOutput": 11332
+          },
+          "packages/shared/src/indoor/phone-lab.ts": {
+            "bytesInOutput": 14014
+          },
+          "packages/shared/src/indoor/activity-time-bin.ts": {
+            "bytesInOutput": 16207
+          }
+        },
+        "bytes": 61602
+      },
+      "../motion-private-cadence-external/public-prefix.cjs": {
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:readline",
+            "kind": "require-call",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "require-call",
+            "external": true
+          }
+        ],
+        "exports": [],
+        "entryPoint": "experiments/motion-private-cadence/public-prefix.ts",
+        "inputs": {
+          "experiments/motion-private-cadence/public-prefix.ts": {
+            "bytesInOutput": 7414
+          },
+          "packages/shared/src/indoor/activity-time-bin.ts": {
+            "bytesInOutput": 16134
+          }
+        },
+        "bytes": 23711
+      }
+    }
+  },
+  "scope": "software-harness-build-only; no private or public sensor input"
+}

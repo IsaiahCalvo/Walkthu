@@ -1,0 +1,133 @@
+{
+  "schema": "walkthu-private-cadence-actual-independent-review-v1",
+  "status": "actual-contract-and-known-prefix-parity-pass",
+  "passed": true,
+  "reviewed_launch_commit": "40348ea",
+  "method_freeze_sha256": "1f2c60c11fb2eecdb4a94344beb1a5bf70853d98134e057bf6108e1fb2474f9b",
+  "actual_publication_sha256": "c956e472ed057b62c3825aecdb17a664ea76f90f38763429b626f32dbafae96a",
+  "verification_groups": 19,
+  "checks": [
+    {
+      "check": "exact reviewed freeze and unchanged29 source inputs",
+      "passed": true
+    },
+    {
+      "check": "actual source existed at committed40348ea launch",
+      "passed": true
+    },
+    {
+      "check": "six exact ordered phases allactual0/within cap/cleaned",
+      "passed": true
+    },
+    {
+      "check": "prior actual cost retained verbatim in two-attempt ledger",
+      "passed": true
+    },
+    {
+      "check": "cumulative arithmetic and late terminal bound truthful",
+      "passed": true
+    },
+    {
+      "check": "five actual aggregates bound by execution receipt",
+      "passed": true
+    },
+    {
+      "check": "actual bundle consumed exactly expected five pinned sources and builtins",
+      "passed": true
+    },
+    {
+      "check": "two actual small source bundles match emitted digests",
+      "passed": true
+    },
+    {
+      "check": "six retained sanitized phase logs match helper digests",
+      "passed": true
+    },
+    {
+      "check": "eight authored controls passed before private phase",
+      "passed": true
+    },
+    {
+      "check": "private event/type/adapter counts conserve all6567 input envelopes",
+      "passed": true
+    },
+    {
+      "check": "private preservation and cue UNKNOWN denominators conserve",
+      "passed": true
+    },
+    {
+      "check": "native and receipt intervals separately bounded, upper median, unmapped",
+      "passed": true
+    },
+    {
+      "check": "four30second known-regression prefixes and8cases conserve callbacks/decisions",
+      "passed": true
+    },
+    {
+      "check": "public reference parity passes without labels or physical authority",
+      "passed": true
+    },
+    {
+      "check": "saved prior regression aggregate bindings match8 final-output hashes",
+      "passed": true
+    },
+    {
+      "check": "noncircular22leaf actual publication identity",
+      "passed": true
+    },
+    {
+      "check": "historical39leaf source publication preserved via exact old report",
+      "passed": true
+    },
+    {
+      "check": "report retains upper-median, conditional API/no truth and separate syntax variant limits",
+      "passed": true
+    }
+  ],
+  "results": {
+    "ordered_phase_exits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "authored_controls": 8,
+    "prior_component_wall_s": 33.11897131000296,
+    "new_persisted_wall_lower_bound_s": 42.93393363300129,
+    "cumulative_persisted_wall_lower_bound_s": 76.05290494300425,
+    "terminal_post_final_receipt_lower_bound_s": 76.0542557620065,
+    "cumulative_cap_s": 180,
+    "outer_exit": 0,
+    "private_acceleration_samples": 1613,
+    "private_full_windows": 763,
+    "private_full_window_states": {
+      "unknown": 275,
+      "locomotion_candidate": 366,
+      "stationary_candidate": 122
+    },
+    "public_prefixes": 4,
+    "public_method_cases": 8,
+    "public_callbacks": 10860,
+    "public_decisions": 2182,
+    "public_complete_windows": 1432,
+    "public_mismatches": 0,
+    "max_absolute_feature_difference": 1.0075273948473296e-14,
+    "native_qualified_positions": 0
+  },
+  "limits": [
+    "No raw private trace, handoff, detailed decision rows, public source/prediction/prefix rows were opened or hashed; no numerical/test/build/native method was rerun. Per-row preservation/cue/parity outcomes are executed frozen-method claims reconciled from saved aggregates, not independently rescored.",
+    "Only small source/JSON/log/publication inputs and two generated source bundles(85313B) were freshly hashed. Selected tool identities are accepted from successful unchanged-source control flow; no tool/SDK/runtime binary closure rehash.",
+    "Terminal values are an explicit copied tool-session observation, not separately retained raw outer stdout/process-duration recording. Exact final interpreter tail remains unmeasured; all reported observations are lower bounds, and successful exit is recorded from the tool.",
+    "Private native and receipt intervals are separate exact parsed-Double calculations; upper medians and approximate-ms display do not establish acquisition precision, clock mapping, source-to-receipt latency or native binary/API attestation.",
+    "Overlapping private cues have no walking/stationarity/position truth. Known public regression prefixes and source parity do not resolve retained alias/hand/DC false positives or authorize physical motion, heading, ZUPT or position.",
+    "Actual execution uses frozen225195d7 literal source; root BigInt-constructor compatibility adaptation has separate source evidence, not this runtime proof."
+  ],
+  "audit_execution": {
+    "project_imports": false,
+    "numerical_methods": false,
+    "raw_data_reads_or_hashes": false,
+    "runtime_tool_rehash": false
+  }
+}

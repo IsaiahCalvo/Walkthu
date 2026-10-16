@@ -1,0 +1,14 @@
+{
+  "provenance": "verbatim supervisor stdout values copied from completed exec session50444; outer tool observed process exit0",
+  "launch_git_head": "40348ea",
+  "outer_actual_exit_code": 0,
+  "supervisor_stdout": {
+    "status": "complete",
+    "passed": true,
+    "cumulative_wall_s": 76.05290494300425,
+    "new_wall_s": 42.93393363300129,
+    "no_child_running": true,
+    "post_final_receipt_cumulative_lower_bound_s": 76.0542557620065
+  },
+  "measurement_limits": "Persisted elapsed is post-first-publication lower bound. Terminal elapsed observed after final receipt write, before stdout/return tail. Exact interpreter exit tail not measured. Actual successful return was gated after stdout publication."
+}

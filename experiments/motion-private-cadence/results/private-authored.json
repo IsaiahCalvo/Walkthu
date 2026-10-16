@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "passed": true,
+  "authored_checks": 8,
+  "cases": [
+    "native-and-receipt-Double-bits-and-null-authorities",
+    "receipt-clock-cannot-retime-acquisition",
+    "receipt-only-cannot-fill-native-clock",
+    "wrong-reported-unit-abstains",
+    "platform-conflict-abstains",
+    "native-rollback-abstains",
+    "bad-recording-contract-rejected",
+    "event-count-bound"
+  ],
+  "native_qualified_positions": 0
+}

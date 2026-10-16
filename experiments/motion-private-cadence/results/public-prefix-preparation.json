@@ -1,0 +1,78 @@
+{
+  "status": "complete",
+  "passed": true,
+  "prefix_source_seconds": 30,
+  "labels_accessed": false,
+  "cases": {
+    "S024": {
+      "timebin50": {
+        "status": "complete",
+        "raw_callbacks": 1295,
+        "saved_final_decisions_verified": 260
+      },
+      "retained20": {
+        "status": "complete",
+        "raw_callbacks": 1295,
+        "saved_final_decisions_verified": 260
+      }
+    },
+    "S025": {
+      "timebin50": {
+        "status": "complete",
+        "raw_callbacks": 1293,
+        "saved_final_decisions_verified": 261
+      },
+      "retained20": {
+        "status": "complete",
+        "raw_callbacks": 1293,
+        "saved_final_decisions_verified": 261
+      }
+    },
+    "S026": {
+      "timebin50": {
+        "status": "complete",
+        "raw_callbacks": 1501,
+        "saved_final_decisions_verified": 301
+      },
+      "retained20": {
+        "status": "complete",
+        "raw_callbacks": 1501,
+        "saved_final_decisions_verified": 301
+      }
+    },
+    "S027": {
+      "timebin50": {
+        "status": "complete",
+        "raw_callbacks": 1341,
+        "saved_final_decisions_verified": 269
+      },
+      "retained20": {
+        "status": "complete",
+        "raw_callbacks": 1341,
+        "saved_final_decisions_verified": 269
+      }
+    }
+  },
+  "generated_rows": 10860,
+  "generated_bytes": 7592130,
+  "generated_sha256": "7a6d9e2b01b5ba4b4f630b389931f9ba14e8c8ebbab8cce292fd0ebd09ab940c",
+  "inputs_sha256": {
+    "S024": "a1788db2dc0b74b180575ea529fe6a78b704fbbea4a021cd3aea1fb22df30056",
+    "S025": "1768410a124abc54df63971050463eca773fee4b36cc429c05aeed8f7867d5d6",
+    "S026": "f777c7594c717692a218ea5f01169552b2ee894ffc3ff6da09cca22407955877",
+    "S027": "8a741a8502a3bed0250c54db0e36abc9cef8a145ca5b831b328b016c19b08251"
+  },
+  "final_saved_predictions_sha256": {
+    "/workspace/scratch/motion-20hz-admission-external/run-1792149376710527354/S024/timebin50.jsonl": "a1969bd18e1041304dc10719154952a89a5ee10f9463d73a21211f0128bfede2",
+    "/workspace/scratch/motion-20hz-admission-external/run-1792149376710527354/S024/retained20.jsonl": "549a0f9052d4b19688108f094ea675c297bae1d2a3efa310d005cb29026738e6",
+    "/workspace/scratch/motion-20hz-admission-external/run-1792149376710527354/S025/timebin50.jsonl": "e67aa51ce1842d5856fd741397ea05e61b1fd69f6a0814208dad5e7599c55eb1",
+    "/workspace/scratch/motion-20hz-admission-external/run-1792149376710527354/S025/retained20.jsonl": "e7aac87a53c319a3a6dd527ae9bd55c209816a61c37016f73ef8cf04d0e7292b",
+    "/workspace/scratch/motion-20hz-admission-completion-external/run-1792150134453127450/S026/timebin50.jsonl": "d004b27877f27a12a2498a53a5ce09c651a3d0202c588cb97c93a42e9ef549f4",
+    "/workspace/scratch/motion-20hz-admission-completion-external/run-1792150134453127450/S026/retained20.jsonl": "bb40de3f4f9528c4c7d09eea018cbcf6d380711014a4575992d2fbaf4ab00c36",
+    "/workspace/scratch/motion-20hz-admission-completion-external/run-1792150134453127450/S027/timebin50.jsonl": "ff9df299e4fb17c1af0d684dcb327e3498471b84e8e7af71d34dbf8e7675c7a5",
+    "/workspace/scratch/motion-20hz-admission-completion-external/run-1792150134453127450/S027/retained20.jsonl": "f73e1d6125347766aee22db0715fe588840e1c4ef4aea47eafeec43d74c165d8"
+  },
+  "baseline_aggregate_sha256": "0e318f27578c37031cb02e5926b58aceee3de1fa3e924f373816b7d24de06971",
+  "qualification": "known-regression-prefix-not-independent-validation",
+  "native_qualified_positions": 0
+}

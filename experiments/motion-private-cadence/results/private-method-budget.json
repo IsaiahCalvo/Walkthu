@@ -1,0 +1,387 @@
+{
+  "budget_s": 180,
+  "original_budget_s": 60,
+  "original_component_ledger_sha256": "ef524c73c2571816516dfe3ce14504f5cc29d00608fa331af5e3721055c47831",
+  "attempts": [
+    {
+      "attempt_id": "55c94b15ad4248e49e6ccd99425ffbd6",
+      "status": "complete",
+      "wall_s": 33.11897131000296,
+      "parent_pid": 214373,
+      "started_utc": "2026-10-16T11:54:01.140466+00:00",
+      "started_monotonic_s": 122245.601156069,
+      "deadline_monotonic_s": 122305.601156069,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/workspace/scratch/motion-private-cadence/packages/shared/vitest.config.ts",
+            "src/indoor/activity-time-bin.test.ts",
+            "--maxWorkers",
+            "1",
+            "--reporter",
+            "verbose",
+            "--reporter",
+            "json",
+            "--outputFile",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/results/component-vitest.json"
+          ],
+          "label": "component-tests",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 7.642317614008789,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 1809,
+            "files": 3,
+            "free_bytes": 12938391552
+          },
+          "declared_inclusive_command_cap_s": 51.492298318000394,
+          "pid": 214409,
+          "process_group": 214409,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 2,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              214409,
+              12225029
+            ],
+            [
+              214433,
+              12225266
+            ]
+          ],
+          "log_sha256": "866cc88f4920303da71061b48996c442717ce2da4df2c3e1d682f370b7b8adc7",
+          "artifacts_after": {
+            "bytes": 12892,
+            "files": 5,
+            "free_bytes": 12937945088
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "-p",
+            "/workspace/scratch/motion-private-cadence/packages/shared/tsconfig.json",
+            "--noEmit"
+          ],
+          "label": "component-shared-types",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 20.124785473002703,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 15894,
+            "files": 5,
+            "free_bytes": 12938080256
+          },
+          "declared_inclusive_command_cap_s": 43.83892817799642,
+          "pid": 214465,
+          "process_group": 214465,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              214465,
+              12225802
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 16150,
+            "files": 6,
+            "free_bytes": 12937994240
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 33.11897131000296,
+      "within_budget": true
+    },
+    {
+      "attempt_id": "3efaa9b604044328bc1f886a2c919232",
+      "status": "complete",
+      "wall_s": 42.93393363300129,
+      "parent_pid": 216960,
+      "started_utc": "2026-10-16T12:17:45.216146+00:00",
+      "started_monotonic_s": 123664.916875923,
+      "deadline_monotonic_s": 123811.79790461299,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "build"
+          ],
+          "label": "build",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 1.9848012260044925,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 83655,
+            "files": 21,
+            "free_bytes": 11423154176
+          },
+          "declared_inclusive_command_cap_s": 136.49037276799208,
+          "pid": 216973,
+          "process_group": 216973,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 2,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              216973,
+              12367035
+            ],
+            [
+              216981,
+              12367088
+            ]
+          ],
+          "log_sha256": "bed703fb0c3d7c4caab57415cd3686a5b256c3cb6b5df33e57828f59cc402fa2",
+          "artifacts_after": {
+            "bytes": 175056,
+            "files": 25,
+            "free_bytes": 11423051776
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "types"
+          ],
+          "label": "types",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 9.342605350000667,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 177529,
+            "files": 25,
+            "free_bytes": 11423051776
+          },
+          "declared_inclusive_command_cap_s": 133.43990121899697,
+          "pid": 216989,
+          "process_group": 216989,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              216989,
+              12367341
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 177788,
+            "files": 26,
+            "free_bytes": 11423051776
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "authored"
+          ],
+          "label": "authored",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 2.210080623990507,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 180132,
+            "files": 26,
+            "free_bytes": 11423051776
+          },
+          "declared_inclusive_command_cap_s": 123.55697058499209,
+          "pid": 217009,
+          "process_group": 217009,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              217009,
+              12368329
+            ]
+          ],
+          "log_sha256": "b19c5b87316da63ed988d09a673b59a876bbfb997e69d0a14ec531fd2824d4e0",
+          "artifacts_after": {
+            "bytes": 180871,
+            "files": 28,
+            "free_bytes": 11423043584
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "private"
+          ],
+          "label": "private",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 2.8430566159950104,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 183219,
+            "files": 28,
+            "free_bytes": 11423035392
+          },
+          "declared_inclusive_command_cap_s": 120.39452645198617,
+          "pid": 217021,
+          "process_group": 217021,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              217021,
+              12368645
+            ]
+          ],
+          "log_sha256": "515898222a3111373154f11d69db7b5f8c326e6934483887e14de8c11ad235b6",
+          "artifacts_after": {
+            "bytes": 3013244,
+            "files": 31,
+            "free_bytes": 11420200960
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "prepare-prefix"
+          ],
+          "label": "prepare-prefix",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 4.708957787006511,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 3015608,
+            "files": 31,
+            "free_bytes": 11420200960
+          },
+          "declared_inclusive_command_cap_s": 116.76573960199312,
+          "pid": 217052,
+          "process_group": 217052,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              217052,
+              12369014
+            ]
+          ],
+          "log_sha256": "4726db64e09bba798d5d63b442ebed0f5d047d0ce5f699efb487332828ede250",
+          "artifacts_after": {
+            "bytes": 10611538,
+            "files": 34,
+            "free_bytes": 11412598784
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-private-cadence/experiments/motion-private-cadence/entry.py",
+            "compare-prefix"
+          ],
+          "label": "compare-prefix",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 5.998238150001271,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 10617367,
+            "files": 35,
+            "free_bytes": 11412594688
+          },
+          "declared_inclusive_command_cap_s": 110.46310309099499,
+          "pid": 217073,
+          "process_group": 217073,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              217073,
+              12369639
+            ]
+          ],
+          "log_sha256": "d1128bcd642d7194fb9566da969b81c6f48c690047926861fc9cabe91892d194",
+          "artifacts_after": {
+            "bytes": 10618862,
+            "files": 37,
+            "free_bytes": 11412586496
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 76.05290494300425,
+      "within_budget": true,
+      "wall_observation_scope": "after-first-outer-receipt-publication-lower-bound"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "status": "complete",
+  "passed": true,
+  "input_bytes": 1759280,
+  "input_sha256": "f2347fd70993b812338eb6d045ea123c38aed54ee62d7dc25e5cefd047015fc1",
+  "external_handoff_sha256": "3b77c23ee0910bb3575724a09c910936de4f3aeb6178e76900a02f55ff2fe6a2",
+  "external_decision_bytes": 2826166,
+  "external_decision_sha256": "aa1c7b3643bb0b7336c8903142c5a8d1313afc4c1f16f0320c5894fce847e539",
+  "scope": "existing-source-cadence-and-conditional-API-contract-only",
+  "input_events": 6567,
+  "reported_dropped_events": 0,
+  "events_by_type": {
+    "app-state": 1,
+    "other-or-unknown": 11,
+    "acceleration": 1613,
+    "gyroscope": 1613,
+    "magnetometer": 1613,
+    "motion": 1613,
+    "magnetometerUncalibrated": 2,
+    "steps": 27,
+    "barometer": 74
+  },
+  "adapter_reasons": {
+    "non-sensor-event-ignored": 12,
+    "conditional-source-candidates": 6555
+  },
+  "activity_status_reasons": {
+    "native-contract-candidate-not-qualified-for-fixed-50hz-body-mounted-rule": 1613
+  },
+  "acceleration_signal_status_reasons": {
+    "native-clock-candidate-unmapped": 1613
+  },
+  "cue_reasons": {
+    "new_source_context": 1,
+    "insufficient_past_window": 39,
+    "ambiguous_motion": 275,
+    "periodic_dynamic_magnitude": 366,
+    "low_magnitude_variation": 122
+  },
+  "all_cue_states": {
+    "unknown": 315,
+    "locomotion_candidate": 366,
+    "stationary_candidate": 122
+  },
+  "complete_window_states": {
+    "unknown": 275,
+    "locomotion_candidate": 366,
+    "stationary_candidate": 122
+  },
+  "acceleration_events": 1613,
+  "accepted_source_samples": 1613,
+  "reset_outputs": 1,
+  "completed_bin_outputs": 802,
+  "complete_windows": 763,
+  "source_native_bits_preserved": 1613,
+  "source_receipt_bits_preserved": 1613,
+  "source_vector_bits_preserved": 1613,
+  "source_contract_mismatches": 0,
+  "missing_native_source_inputs": 0,
+  "missing_or_failed_acceleration": 0,
+  "no_new_query_callbacks": 810,
+  "invalid_envelope_resets": 0,
+  "authority_violations": 0,
+  "global_receipt_rollbacks": 0,
+  "native_hardware_qualification": null,
+  "walking_direction": null,
+  "position_truth": null,
+  "source_to_session_mapping": null,
+  "source_unit": "g-conditional-API-profile",
+  "source_profile": "ios-expo-API-hypothesis-not-native-binary-attestation",
+  "native_build_id": null,
+  "native_source_intervals": {
+    "count": 1612,
+    "bands": {
+      "30through70ms": 1612
+    },
+    "minimum_ms": 49.79087505489588,
+    "median_ms": 49.79299986734986,
+    "maximum_ms": 49.79570838622749,
+    "coordinate_kind": "exact-source-Double-difference; aggregate-display-converted-to-ms",
+    "display_precision": "binary64 aggregate rendering; null if conversion unavailable; exact bands retained"
+  },
+  "receipt_intervals": {
+    "count": 1612,
+    "bands": {
+      "30through70ms": 1612
+    },
+    "minimum_ms": 41.52408409118652,
+    "median_ms": 49.79237484931946,
+    "maximum_ms": 58.23208284378052,
+    "coordinate_kind": "exact-source-Double-difference; aggregate-display-converted-to-ms",
+    "display_precision": "binary64 aggregate rendering; null if conversion unavailable; exact bands retained"
+  },
+  "evidence_limits": [
+    "private trace has no independent position/walking/stationarity truth",
+    "JSON-parsed Double bits are preserved; original native acquisition precision/build remains unknown",
+    "source and receipt are unmapped; no acquisition latency or clock-origin equivalence claimed",
+    "periodicity/low variation are not walking/carry/ZUPT/heading/position evidence"
+  ]
+}

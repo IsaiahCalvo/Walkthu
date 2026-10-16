@@ -1,0 +1,55 @@
+{
+  "status": "complete",
+  "passed": true,
+  "rows": 10860,
+  "decisions": 2182,
+  "complete_windows": 1432,
+  "mismatches": 0,
+  "maximum_absolute_feature_difference": 1.0075273948473296e-14,
+  "feature_absolute_tolerance": 1e-12,
+  "authority_violations": 0,
+  "cases": {
+    "S024:timebin50": {
+      "callbacks": 1295,
+      "decisions": 260,
+      "mismatches": 0
+    },
+    "S024:retained20": {
+      "callbacks": 1295,
+      "decisions": 260,
+      "mismatches": 0
+    },
+    "S025:timebin50": {
+      "callbacks": 1293,
+      "decisions": 261,
+      "mismatches": 0
+    },
+    "S025:retained20": {
+      "callbacks": 1293,
+      "decisions": 261,
+      "mismatches": 0
+    },
+    "S026:timebin50": {
+      "callbacks": 1501,
+      "decisions": 301,
+      "mismatches": 0
+    },
+    "S026:retained20": {
+      "callbacks": 1501,
+      "decisions": 301,
+      "mismatches": 0
+    },
+    "S027:timebin50": {
+      "callbacks": 1341,
+      "decisions": 269,
+      "mismatches": 0
+    },
+    "S027:retained20": {
+      "callbacks": 1341,
+      "decisions": 269,
+      "mismatches": 0
+    }
+  },
+  "differences_by_field": {},
+  "native_qualified_positions": 0
+}

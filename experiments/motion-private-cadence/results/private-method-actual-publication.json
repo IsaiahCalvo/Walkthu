@@ -1,0 +1,30 @@
+{
+  "status": "actual-method-complete-pending-independent-actual-audit",
+  "launch_git_head": "40348ea",
+  "method_freeze_sha256": "1f2c60c11fb2eecdb4a94344beb1a5bf70853d98134e057bf6108e1fb2474f9b",
+  "no_raw_private_or_public_rows": true,
+  "files_sha256": {
+    "docs/research/motion-private-cadence-results.md": "5301a8119e8fea2e2477950e472b0b01e23f2b7bc520fe10ae97f0152a48dd0b",
+    "experiments/motion-private-cadence/results/history/source-40348ea-report.md": "9a248ea438b93f33a956088fbeea4c155d64029d85e785dfe39677d0e576ba48",
+    "experiments/motion-private-cadence/results/private-audit.json": "9d164c86e7eb827f770ceef5980d31029449e847eed4500325a7a905bb08ecba",
+    "experiments/motion-private-cadence/results/private-authored.json": "20e1d8b2faaba754f1512d961e0d81669c8e0222060ab35345b11437146f9a45",
+    "experiments/motion-private-cadence/results/private-build.json": "9682d3c76b19dae91cb25973111619b010367148a719e9788bcf7747fa27cefe",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-authored.log": "b19c5b87316da63ed988d09a673b59a876bbfb997e69d0a14ec531fd2824d4e0",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-build.log": "bed703fb0c3d7c4caab57415cd3686a5b256c3cb6b5df33e57828f59cc402fa2",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-compare-prefix.log": "d1128bcd642d7194fb9566da969b81c6f48c690047926861fc9cabe91892d194",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-prepare-prefix.log": "4726db64e09bba798d5d63b442ebed0f5d047d0ce5f699efb487332828ede250",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-private.log": "515898222a3111373154f11d69db7b5f8c326e6934483887e14de8c11ad235b6",
+    "experiments/motion-private-cadence/results/private-method-3efaa9b604044328bc1f886a2c919232-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/motion-private-cadence/results/private-method-additional-failure-source-audit.json": "ebf8389d3a6d9891f232ddfa3f55fda5b9504c5d536c30fc5c7098476e8abf77",
+    "experiments/motion-private-cadence/results/private-method-budget.json": "9778bbcf731ca96b85ef5d573034f58d4515b9ad0a1f11ea6eb7febeff48b4d0",
+    "experiments/motion-private-cadence/results/private-method-execution.json": "819e3eb01e70eed1b781acc100f68dd10e314bf169e89905b9253179bbdc504d",
+    "experiments/motion-private-cadence/results/private-method-final-independent-source-audit.json": "7ff30ca3950b09838d9c56363379b2e212b78e638c969678436aa0214c87d182",
+    "experiments/motion-private-cadence/results/private-method-initial-independent-source-audit.json": "8131677b455063af91681dbf5fd0db29bb6f40b504701cbc6727edef4ea395fe",
+    "experiments/motion-private-cadence/results/private-method-plan.json": "92d940e0745a00a0137be2c18ea5b00975a3f0961fe5ac1f098b8ae843c741a0",
+    "experiments/motion-private-cadence/results/private-method-source-publication-independent-proof.json": "f30af8244c316ded478f3e68fdb7143040ccb6622ae16830e8e5ac08b5fec73c",
+    "experiments/motion-private-cadence/results/private-method-source-publication.json": "ad687aa97b3082ec14e8c73f3771c87c59c33c9952ad84ac85bfcca76de30667",
+    "experiments/motion-private-cadence/results/private-method-terminal.json": "f5359a30a294cc70de8dd71359fc694fd3b28a2e4d8fb8042047c0de70ff9dae",
+    "experiments/motion-private-cadence/results/public-prefix-comparison.json": "ce5acea5489a7cc17cb7ddd50c688d5c9034b19425dcaad068a52c0e3b9a38f1",
+    "experiments/motion-private-cadence/results/public-prefix-preparation.json": "0fcc9876cc0b8304f4de52eb918123a88143c2169edf3588c3788e8090f589da"
+  }
+}
