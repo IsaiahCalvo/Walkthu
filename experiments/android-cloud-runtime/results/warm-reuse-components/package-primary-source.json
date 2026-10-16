@@ -1,0 +1,14 @@
+{
+  "decoded_bytes": 219542,
+  "findings": {
+    "1276-1293": "list staged-sessions queries only staged sessions, not proof of ordinary APK completion",
+    "3594-3601": "dexopt-compiler-filter parsed and validated; not used by this method",
+    "4802-4807": "filter actually used may differ; no assumed installation acceleration",
+    "725-739": "displayPackageFilePath returns0 with package:path, including splits, or1 with no output for absence"
+  },
+  "license": "Apache-2.0 (primary source; body not vendored)",
+  "scope": "Primary source only; installed image exact source correspondence unknown",
+  "sha256": "121608ff4ddedab75087f9dec5ffc580630f89b0f7f1bf6f913d28968f73dadd",
+  "transfer_bytes": 292724,
+  "url": "https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/pm/PackageManagerShellCommand.java?format=TEXT"
+}

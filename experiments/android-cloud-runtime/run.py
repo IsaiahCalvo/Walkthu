@@ -22,6 +22,8 @@ import zipfile
 from selftest import collect as collect_selftest
 from slow_guest import prepare_timeout
 from namespace_lease import NamespaceLease, write_handshake, hold_failed_quarantine
+from reuse_avd import seed_private_volume
+from package_readiness import inspect as inspect_package, require_install_success
 
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
@@ -40,7 +42,8 @@ def digest(path):
 def source_hashes():
     return {name: digest(Path(__file__).with_name(name))
             for name in ('run.py', 'selftest.py', 'authored_flow.py', 'stopped_avd.py',
-                         'slow_guest.py', 'namespace_lease.py', 'quarantine_avd.py')}
+                         'slow_guest.py', 'namespace_lease.py', 'quarantine_avd.py',
+                         'reuse_avd.py', 'package_readiness.py')}
 
 
 def memory():
@@ -238,6 +241,13 @@ def parser():
                    help='Collect separately authored four-frame OriginalFlow wire result; never native camera qualification')
     p.add_argument('--smoke-seconds', type=int, default=120,
                    help='Declared software-guest app-smoke allowance,1..900s; default120 preserved')
+    p.add_argument('--reuse-quarantine', type=Path,
+                   help='Verified original forensic source; copied into private AVD tmpfs, never launched in place')
+    p.add_argument('--reuse-manifest-sha256', help='Exact original quarantine manifest identity')
+    p.add_argument('--package-install-seconds', type=int,
+                   help='Optional separately declared1..900s package inspection/install phase before app-smoke')
+    p.add_argument('--allowed-previous-apk-sha256', action='append', default=[],
+                   help='Optional exact previous OWNED artifact eligible for -r update; never arbitrary package overwrite')
     p.add_argument('--slow-guest-timeout-multiplier', type=int,
                    help='Optional fixed2..100 userdebug-only previously-unset property preparation before app; denied/unknown fails honestly')
     p.add_argument('--retain-stopped-avd', action='store_true',
@@ -251,6 +261,19 @@ def main():
     args = parser().parse_args()
     if not 1 <= args.smoke_seconds <= 900:
         raise ValueError('Smoke allowance must be in [1,900] seconds')
+    if (args.reuse_quarantine is None) != (args.reuse_manifest_sha256 is None):
+        raise ValueError('Reuse source and immutable manifest hash required together')
+    if args.reuse_quarantine and not args.retain_stopped_avd:
+        raise ValueError('Private-volume reuse requires owned namespace retention/finite failure hold')
+    if args.package_install_seconds is not None and (
+            not 1 <= args.package_install_seconds <= 900 or args.apk is None):
+        raise ValueError('Separate bounded package phase requires exact APK')
+    if (len(args.allowed_previous_apk_sha256) > 4
+            or len(set(args.allowed_previous_apk_sha256)) != len(args.allowed_previous_apk_sha256)
+            or any(len(x) != 64 or any(c not in '0123456789abcdef' for c in x)
+                   for x in args.allowed_previous_apk_sha256)
+            or (args.allowed_previous_apk_sha256 and args.package_install_seconds is None)):
+        raise ValueError('Bounded exact previous artifacts require package-inspection phase')
     if not 1 <= args.quarantine_failure_hold_seconds <= 300:
         raise ValueError('Quarantine failure inspection interval must be1..300 seconds')
     if args.slow_guest_timeout_multiplier is not None and not 2 <= args.slow_guest_timeout_multiplier <= 100:
@@ -285,7 +308,9 @@ def main():
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 outer['namespace'] = 'started'
                 outer_path.write_text(json.dumps(outer, indent=2) + '\n')
-                end = started + remaining_boot + args.smoke_seconds + 20
+                end = (started + remaining_boot + args.smoke_seconds
+                       + (args.package_install_seconds or 0)
+                       + (60 if args.package_install_seconds is not None else 0) + 20)
                 while child.poll() is None:
                     handshake = root / 'namespace-ready.json'
                     if args.retain_stopped_avd and lease is None and handshake.exists():
@@ -395,6 +420,8 @@ def main():
                'guest_pose_or_hardware_qualification': 'unknown',
                'budgets_seconds': {'boot_cumulative': args.boot_seconds, 'boot_prior_actual': args.prior_boot_seconds,
                                    'boot_remaining': remaining_boot, 'smoke': args.smoke_seconds, 'cleanup': 15,
+                                   'separate_package_install': args.package_install_seconds,
+                                   'package_failure_diagnostics': 60 if args.package_install_seconds is not None else 0,
                                    'optional_stopped_avd_retention': 120 if args.retain_stopped_avd else 0},
                'network': 'owned network namespace; loopback only; no external interface',
                'clock_note': 'Host monotonic observations and raw guest outputs are distinct; no mapping asserted.'}
@@ -420,6 +447,8 @@ def main():
             raise TimeoutError('Current phase deadline reached')
         if allocated(root) > MAX_WRITABLE:
             raise RuntimeError('Owned writable directory exceeds 1 GiB allocated cap')
+        if shutil.disk_usage(root).free < 512 * MIB:
+            raise RuntimeError('Parent filesystem reached 512MiB reserve')
         observed = memory()
         estimate = sum(observed['stat'][key] for key in ('anon', 'shmem', 'kernel'))
         counts = dict(line.split() for line in observed['events'].splitlines())
@@ -486,8 +515,11 @@ def main():
             req = struct.pack('16sh', b'lo', 1 | 64)
             fcntl.ioctl(s, 0x8914, req)  # SIOCSIFFLAGS, UP|RUNNING in owned namespace.
         receipt['memory_before'] = memory()
-        if shutil.disk_usage(root).free < 1536 * MIB:
-            raise RuntimeError('Need 1.5 GiB free tmpfs for bounded writable guest plus reserve')
+        parent_minimum = (512 + 64) * MIB if args.reuse_quarantine else 1536 * MIB
+        if shutil.disk_usage(root).free < parent_minimum:
+            raise RuntimeError('Owned parent reserve/log admission failed')
+        receipt['parent_storage_admission'] = {'minimum_bytes': parent_minimum,
+            'scope': 'Parent reserve+logs only for private-volume reuse; private clone/growth charged to shared memory.'}
         if (args.apk is None) != (args.activity is None):
             raise ValueError('APK and exact activity must be supplied together')
         if args.apk:
@@ -506,6 +538,23 @@ def main():
         if mount.returncode:
             raise RuntimeError('Owned namespace AVD mount failed')
         write_handshake(root / 'namespace-ready.json')
+        if args.reuse_quarantine:
+            source = args.reuse_quarantine
+            if source.is_symlink() or source.absolute() != source.resolve() or not source.is_dir():
+                raise ValueError('Exact regular original quarantine directory required')
+            # Both mounts affect only this owned private mount namespace. The
+            # original stopped state is never made writable or replaced.
+            for argv in [['mount', '--bind', str(source), str(source)],
+                         ['mount', '-o', 'remount,bind,ro', str(source)]]:
+                subprocess.run(argv, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               timeout=max(.1, min(20, phase_deadline - time.monotonic())))
+            if not os.statvfs(source).f_flag & os.ST_RDONLY:
+                raise RuntimeError('Original quarantine read-only bind not observed')
+            receipt['reused_stopped_state'] = seed_private_volume(source,
+                args.reuse_manifest_sha256, avd, phase_deadline, guard)
+            receipt['reused_stopped_state']['readonly_source_observed'] = True
+            receipt['reused_stopped_state']['runtime_restarted'] = False
+            save()
         avd.mkdir(parents=True, exist_ok=True)
         image = SDK / 'system-images/android-35/default/x86_64'
         (avd / 'config.ini').write_text(avd_config(avd, image))
@@ -566,8 +615,14 @@ def main():
             guarded_pause(min(2, max(0, phase_deadline - time.monotonic())), guard)
         receipt['boot'] = 'passed'
         receipt['boot_wall_seconds'] = time.monotonic() - boot_start
-        receipt['smoke'] = 'started'
-        phase_deadline = time.monotonic() + args.smoke_seconds
+        if 'reused_stopped_state' in receipt:
+            receipt['reused_stopped_state']['runtime_restarted'] = True
+        receipt['smoke'] = 'not-executed' if args.package_install_seconds is not None else 'started'
+        if args.package_install_seconds is not None:
+            receipt['package_install_phase'] = {'status': 'started',
+                'allowance_seconds': args.package_install_seconds,
+                'host_start_ns': time.monotonic_ns()}
+        phase_deadline = time.monotonic() + (args.package_install_seconds or args.smoke_seconds)
         save()
         device = adb + ['-s', '127.0.0.1:5555']
         for label, cmd in [('guest-abi', ['getprop', 'ro.product.cpu.abilist']),
@@ -581,10 +636,43 @@ def main():
                            ('renderer', ['dumpsys', 'SurfaceFlinger'])]:
             command(device + ['shell'] + cmd, label)
         if args.apk:
-            command(device + ['install', '--no-streaming', str(args.apk.resolve())], 'install-apk')
             package = args.activity.split('/')[0]
             if not package or not all(c.isalnum() or c in '._' for c in package):
                 raise ValueError('Invalid exact APK package')
+            if args.package_install_seconds is not None:
+                def package_command(argv, label):
+                    text = command(device + ['shell'] + argv, label, allow_failure=True)
+                    return {'exit': receipt['commands'][-1]['exit'], 'text': text}
+                inspected = inspect_package(package_command, package, args.apk_sha256,
+                                            args.allowed_previous_apk_sha256)
+                receipt['package_before_install'] = inspected
+                save()
+                if inspected['install_decision'] == 'unknown':
+                    raise RuntimeError('Actual PackageManager service unavailable; no install attempted')
+                if inspected['install_decision'] == 'install-existing-pushed-apk':
+                    installed = command(device + ['shell', 'pm', 'install', inspected['pushed_apk_path']],
+                                        'install-verified-pushed-apk')
+                elif inspected['install_decision'] == 'transfer-and-install':
+                    installed = command(device + ['install', '--no-streaming', str(args.apk.resolve())],
+                                        'install-apk')
+                elif inspected['install_decision'] == 'replace-known-previous-apk':
+                    installed = command(device + ['install', '-r', '--no-streaming', str(args.apk.resolve())],
+                                        'update-exact-previous-apk')
+                else:
+                    installed = None
+                if installed is not None:
+                    require_install_success(installed)
+                receipt['package_after_install'] = inspect_package(package_command, package, args.apk_sha256)
+                if receipt['package_after_install']['install_decision'] != 'skip-install':
+                    raise RuntimeError('Installed base APK has not been verified exact')
+                receipt['package_install_phase'].update(status='passed', host_end_ns=time.monotonic_ns())
+                receipt['smoke'] = 'started'
+                save()
+                # This is a separately declared phase, never a reset of the
+                # original600s failed app attempt or of this package allowance.
+                phase_deadline = time.monotonic() + args.smoke_seconds
+            else:
+                command(device + ['install', '--no-streaming', str(args.apk.resolve())], 'install-apk')
             command(device + ['shell', 'pm', 'grant', package, 'android.permission.CAMERA'], 'grant-camera')
             command(device + ['shell', 'am', 'start', '-S', '-W', '-n', args.activity], 'start-app')
             command(device + ['shell', 'pidof', args.activity.split('/')[0]], 'app-pid')
@@ -603,6 +691,38 @@ def main():
     except BaseException as exc:
         receipt['status'] = 'failed'
         receipt['error'] = type(exc).__name__ + ': ' + str(exc)
+        if receipt.get('package_install_phase', {}).get('status') == 'started':
+            receipt['package_install_phase'].update(status='failed',
+                host_end_ns=time.monotonic_ns(), failure=receipt['error'])
+        if (args.package_install_seconds is not None and receipt['boot'] == 'passed'
+                and receipt.get('package_after_install', {}).get('install_decision') != 'skip-install'):
+            # This separate, declared failure-only60s interval cannot resume or
+            # relabel the failed install. Stop its host client before observing
+            # the still-running guest PackageManager/framework state.
+            phase_deadline = time.monotonic() + 60
+            diagnostics = {'status': 'started', 'failed_install_preserved': True,
+                           'client_cleanup': [], 'guest_install_completion': 'unknown'}
+            receipt['package_failure_diagnostics'] = diagnostics
+            try:
+                for child, role, _log in children:
+                    if role in ('install-apk', 'install-verified-pushed-apk', 'update-exact-previous-apk'):
+                        if child.poll() is None:
+                            cleaned = cleanup_owned_group(child)
+                            diagnostics['client_cleanup'].append({'role': role, **cleaned})
+                            if cleaned['cleanup_failed_or_unknown']:
+                                raise RuntimeError('Install-client cleanup failed/unknown')
+                save()
+                for label, argv in [
+                    ('package-service', ['service', 'check', 'package']),
+                    ('system-server', ['pidof', 'system_server']),
+                    ('package-framework-log', ['logcat', '-d', '-t', '200', '-s',
+                        'PackageManager:I', 'PackageInstaller:I', 'installd:I', 'artd:I', 'AndroidRuntime:E']),
+                ]:
+                    command(device + ['shell'] + argv, 'install-failure-' + label, allow_failure=True)
+                diagnostics['status'] = 'observed-command-exits-consult-external-logs'
+            except BaseException as diagnostic_failure:
+                diagnostics.update(status='failed-or-partial',
+                    error_type=type(diagnostic_failure).__name__, error=str(diagnostic_failure))
     finally:
         # All owned process groups receive KILL even if their leaders already exited.
         end = time.monotonic() + 15

@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "sources_before": {
+    "run.py": "0865182c1aba64c65cdfce66076ebdfd197e2ae797414fb31e4421ce3ca75bf0",
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "verify_plan.py": "cf41304d0b33ba11f4c21d5fe646b3511f5996e9d05fa103a2662f85e82aff81",
+    "test_package_readiness.py": "ecc4dce9e42cb1c7e9fd7b266895f4d47c3af6e75799b9eae596eda35db8f999",
+    "test_warm_configuration.py": "10922f7c30511bfb73ba81468654f9cdc998c9378c4a2d5572858cced9adfb73",
+    "test_run.py": "7a6ea20a666fd1af4a6d5ba06c42416337ce2511ebf261bb1f17c28e28cd72fe",
+    "test_admission.py": "f1f1b44514f1621d327e8a9b99de5c8b3843aa9d8696d0ddc71385cc7ac3ecb6"
+  },
+  "sources_after": {
+    "run.py": "0865182c1aba64c65cdfce66076ebdfd197e2ae797414fb31e4421ce3ca75bf0",
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "verify_plan.py": "cf41304d0b33ba11f4c21d5fe646b3511f5996e9d05fa103a2662f85e82aff81",
+    "test_package_readiness.py": "ecc4dce9e42cb1c7e9fd7b266895f4d47c3af6e75799b9eae596eda35db8f999",
+    "test_warm_configuration.py": "10922f7c30511bfb73ba81468654f9cdc998c9378c4a2d5572858cced9adfb73",
+    "test_run.py": "7a6ea20a666fd1af4a6d5ba06c42416337ce2511ebf261bb1f17c28e28cd72fe",
+    "test_admission.py": "f1f1b44514f1621d327e8a9b99de5c8b3843aa9d8696d0ddc71385cc7ac3ecb6"
+  },
+  "commands": [
+    {
+      "pattern": "test_package_readiness.py",
+      "exit": 0,
+      "seconds": 0.17496700497576967,
+      "output_sha256": "0fe1ae27952df67e3bab08ac62d592d311a7e8553e8e8fc4cf03cd334876fca7"
+    },
+    {
+      "pattern": "test_warm_configuration.py",
+      "exit": 0,
+      "seconds": 0.309895427984884,
+      "output_sha256": "60343b1e9420c9b081972fa3c6a25a611fa6802e47ba1242c4b06c8b5907f681"
+    },
+    {
+      "pattern": "test_run.py",
+      "exit": 0,
+      "seconds": 0.6191203170164954,
+      "output_sha256": "201448fad0fd057e415d15a7d1d17e0651bb751663e30f7e39499f61a886f5a0"
+    },
+    {
+      "pattern": "test_admission.py",
+      "exit": 0,
+      "seconds": 0.47058848800952546,
+      "output_sha256": "52a551a8906f23a05ee450a049b8eab870ba84fc4fca67fc374044f2ee2face5"
+    }
+  ],
+  "elapsed_seconds_lower_bound": 1.6255195890262257,
+  "no_android_started": true,
+  "no_quarantine_clone_attempted": true
+}

@@ -52,11 +52,13 @@ def stamp(s):
     return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
 
 
-def body_hash(root, name, deadline):
+def body_hash(root, name, deadline, guard=None):
     with open_regular(root, name) as f:
         before = os.fstat(f.fileno())
         h = hashlib.sha256()
         while True:
+            if guard is not None:
+                guard()
             if time.monotonic() >= deadline:
                 raise TimeoutError('Stopped image verification deadline')
             b = f.read(MIB)
@@ -104,7 +106,7 @@ def image_header(root, name):
                 'backing': backing, 'incompatible_features': 0}
 
 
-def audit(quarantine, expected_sha256, deadline):
+def audit(quarantine, expected_sha256, deadline, guard=None):
     quarantine = Path(quarantine)
     if (quarantine.is_symlink() or not quarantine.is_dir()
             or quarantine.absolute() != quarantine.resolve()):
@@ -159,7 +161,7 @@ def audit(quarantine, expected_sha256, deadline):
         raise ValueError('Copied file inventory mismatch')
     allocated = 0
     for name, r in expected.items():
-        h, s = body_hash(files, name, deadline)
+        h, s = body_hash(files, name, deadline, guard)
         if h != r['sha256'] or s.st_size != r['bytes']:
             raise ValueError('Copied body hash/size mismatch')
         allocated += s.st_blocks * 512
@@ -190,7 +192,7 @@ def audit(quarantine, expected_sha256, deadline):
             'records': expected}
 
 
-def clone_disks(quarantine, destination, verified, deadline):
+def clone_disks(quarantine, destination, verified, deadline, guard=None):
     """Full sparse disk clone only; no stale locks/config paths or emulator launch."""
     source, destination = Path(quarantine) / 'files', Path(destination)
     if destination.exists() or destination.is_symlink():
@@ -204,6 +206,8 @@ def clone_disks(quarantine, destination, verified, deadline):
         with open_regular(source, name) as src, (destination / name).open('xb') as dst:
             initial = os.fstat(src.fileno())
             while True:
+                if guard is not None:
+                    guard()
                 if time.monotonic() >= deadline:
                     raise TimeoutError('Clone deadline; partial clone retained')
                 space = os.statvfs(destination)
@@ -225,11 +229,25 @@ def clone_disks(quarantine, destination, verified, deadline):
                 raise ValueError('Source changed during clone')
         if h.hexdigest() != verified['records'][name]['sha256']:
             raise ValueError('Source hash changed after admission')
-        copied, _ = body_hash(destination, name, deadline)
+        copied, _ = body_hash(destination, name, deadline, guard)
         if copied != h.hexdigest():
             raise ValueError('Clone verification mismatch')
     return {'status': 'paired-disks-cloned-unqualified', 'copied_files': len(DISKS),
             'restoration_ready': False, 'ram_snapshot': False}
+
+
+def seed_private_volume(quarantine, expected_sha256, destination, deadline, guard=None):
+    """Copy inside a caller-owned private mount, then reverify original bodies.
+
+    The caller must establish/observe its private mount and read-only source bind;
+    this function never mounts anything or treats its destination as booted.
+    """
+    before = audit(quarantine, expected_sha256, deadline, guard)
+    copied = clone_disks(quarantine, destination, before, deadline, guard)
+    after = audit(quarantine, expected_sha256, deadline, guard)
+    return {'status': 'private-volume-seeded-unqualified', 'copy': copied,
+            'source_bodies_before_after_equal': before['records'] == after['records'],
+            'manifest_sha256': expected_sha256, 'restoration_ready': False}
 
 
 if __name__ == '__main__':

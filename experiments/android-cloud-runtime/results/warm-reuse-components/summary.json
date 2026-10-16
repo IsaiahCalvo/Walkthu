@@ -1,0 +1,44 @@
+{
+  "current_binding_attempt": {
+    "admission_rejection_controls": 2,
+    "all_commands_exit0": true,
+    "current_source_matches_that_snapshot": true,
+    "package_controls": 19,
+    "retained_default_and_actual_cleanup_controls": 10,
+    "source_snapshot": {
+      "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+      "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+      "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+      "run.py": "0865182c1aba64c65cdfce66076ebdfd197e2ae797414fb31e4421ce3ca75bf0",
+      "test_admission.py": "f1f1b44514f1621d327e8a9b99de5c8b3843aa9d8696d0ddc71385cc7ac3ecb6",
+      "test_package_readiness.py": "ecc4dce9e42cb1c7e9fd7b266895f4d47c3af6e75799b9eae596eda35db8f999",
+      "test_run.py": "7a6ea20a666fd1af4a6d5ba06c42416337ce2511ebf261bb1f17c28e28cd72fe",
+      "test_warm_configuration.py": "10922f7c30511bfb73ba81468654f9cdc998c9378c4a2d5572858cced9adfb73",
+      "verify_plan.py": "cf41304d0b33ba11f4c21d5fe646b3511f5996e9d05fa103a2662f85e82aff81"
+    },
+    "sources_before_after_equal": true,
+    "warm_configuration_controls": 7,
+    "whole_seconds_lower_bound": 1.6255195890262257
+  },
+  "large_avd_clone_executed": false,
+  "native_guest_restarted": false,
+  "original_forensic_body_mutation": false,
+  "private_fixture_allocated_bytes": 16384,
+  "private_fixture_logical_volume_bytes": 8589934592,
+  "private_helper_attempt": {
+    "actual_small_namespace_control": true,
+    "controls": 18,
+    "package_controls_at_that_snapshot": 14,
+    "source_snapshot": {
+      "package_readiness.py": "2ab5d31eef468076c481b05bbf46e6a72420be0f9272ea96d075301756f06018",
+      "private_reuse_control.py": "d3fbf09801cea04cebb5a1fa9921eae87dc8d1ea2910bda1b7cc9140df4261a7",
+      "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+      "test_package_readiness.py": "8a085bdc6cd8366a3c5d8544447a5d99d659c3b78eac4276acd6986ebedb3ccb",
+      "test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab"
+    },
+    "whole_seconds_lower_bound": 1.4469151920056902
+  },
+  "protocol": "walkthu-warm-reuse-component-checks/v1",
+  "restoration_ready": false,
+  "scope": "Scripted PackageManager observations and actual tiny namespace/file copying; no Android package/Worker/camera success."
+}

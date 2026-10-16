@@ -123,6 +123,18 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
         if (sum(x['allocated_bytes'] for x in regular) > allocated_cap
                 or sum(x['bytes'] for x in regular) > 16 * 1024 * MIB):
             raise ValueError('Quarantine file-byte limit')
+        available = os.statvfs(destination)
+        # A complete observed inventory precedes this storage rejection. Avoid
+        # filling the parent with a predictably incomplete second disk copy;
+        # the outer finite FD lease still owns the private source afterwards.
+        estimated_copy = sum(x['allocated_bytes'] for x in regular) + MIB
+        if available.f_bavail * available.f_frsize < estimated_copy + 512 * MIB:
+            result['copy_storage_admission'] = {'status': 'insufficient-parent-space',
+                'estimated_copy_allocated_bytes': estimated_copy,
+                'parent_free_bytes': available.f_bavail * available.f_frsize,
+                'required_reserve_bytes': 512 * MIB}
+            save()
+            raise ValueError('Complete inventory retained; full quarantine copy plus reserve does not fit')
         if not any(x['name'].startswith('userdata') and x['name'].endswith(('.img', '.qcow2'))
                    for x in regular):
             raise ValueError('No top-level userdata disk image')

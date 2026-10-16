@@ -1,0 +1,24 @@
+test_bool_exit_and_missing_output_not_native_success (test_package_readiness.PackageControls.test_bool_exit_and_missing_output_not_native_success) ... ok
+test_boot_or_unavailable_service_never_proves_install (test_package_readiness.PackageControls.test_boot_or_unavailable_service_never_proves_install) ... ok
+test_empty_exit0_path_is_not_absence (test_package_readiness.PackageControls.test_empty_exit0_path_is_not_absence) ... ok
+test_exact_declared_previous_owned_apk_can_request_update (test_package_readiness.PackageControls.test_exact_declared_previous_owned_apk_can_request_update) ... ok
+test_exact_installed_apk_skips_both_transfer_and_install (test_package_readiness.PackageControls.test_exact_installed_apk_skips_both_transfer_and_install) ... ok
+test_failed_native_service_query_is_not_absence (test_package_readiness.PackageControls.test_failed_native_service_query_is_not_absence) ... ok
+test_hash_must_bind_actual_path (test_package_readiness.PackageControls.test_hash_must_bind_actual_path) ... ok
+test_installed_split_or_multiline_output_rejected (test_package_readiness.PackageControls.test_installed_split_or_multiline_output_rejected) ... ok
+test_inventory_rejects_duplicate_unbounded_and_nested_paths (test_package_readiness.PackageControls.test_inventory_rejects_duplicate_unbounded_and_nested_paths) ... ok
+test_malformed_previous_allowlist_rejected_before_native_query (test_package_readiness.PackageControls.test_malformed_previous_allowlist_rejected_before_native_query) ... ok
+test_no_existing_apk_requires_actual_transfer_and_install (test_package_readiness.PackageControls.test_no_existing_apk_requires_actual_transfer_and_install) ... ok
+test_only_exact_terminal_install_success_is_accepted (test_package_readiness.PackageControls.test_only_exact_terminal_install_success_is_accepted) ... ok
+test_other_pushed_bytes_do_not_qualify (test_package_readiness.PackageControls.test_other_pushed_bytes_do_not_qualify) ... ok
+test_pending_pushed_apk_does_not_become_installed (test_package_readiness.PackageControls.test_pending_pushed_apk_does_not_become_installed) ... ok
+test_shell_meta_and_traversal_rejected (test_package_readiness.PackageControls.test_shell_meta_and_traversal_rejected) ... ok
+test_source_defined_absent_exit1_is_distinct_from_crash (test_package_readiness.PackageControls.test_source_defined_absent_exit1_is_distinct_from_crash) ... ok
+test_unknown_service_output_is_not_readiness (test_package_readiness.PackageControls.test_unknown_service_output_is_not_readiness) ... ok
+test_unlisted_installed_apk_still_refuses_update (test_package_readiness.PackageControls.test_unlisted_installed_apk_still_refuses_update) ... ok
+test_wrong_installed_bytes_must_not_be_overwritten (test_package_readiness.PackageControls.test_wrong_installed_bytes_must_not_be_overwritten) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.003s
+
+OK

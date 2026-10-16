@@ -12,6 +12,15 @@ HERE = Path(__file__).resolve().parent
 EXTERNAL = Path('/tmp/walkthu-android-cloud-runtime')
 
 
+def parent_minimum(plan):
+    minimum = plan.get('parent_free_minimum_bytes', 1536 * 1024 ** 2)
+    if type(minimum) is not int or not 576 * 1024 ** 2 <= minimum <= 16 * 1024 ** 3:
+        raise ValueError('Explicit bounded parent storage reserve required')
+    if minimum < 1536 * 1024 ** 2 and not plan.get('reuse_checkpoint'):
+        raise ValueError('Reduced parent reserve requires reviewed private-volume reuse')
+    return minimum
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--plan', type=Path, required=True)
@@ -90,8 +99,19 @@ def main():
                 raise ValueError('Unsafe SDK member')
             verify(EXTERNAL / name, entry['sha256'], entry['bytes'])
         verify(Path(plan['apk']['path']), plan['apk']['sha256'], plan['apk']['bytes'])
-        if os.statvfs(EXTERNAL).f_bavail * os.statvfs(EXTERNAL).f_frsize < 1536 * 1024 ** 2:
-            raise RuntimeError('Admission needs parent1.5GiB free')
+        reuse = plan.get('reuse_checkpoint')
+        if reuse:
+            manifest = Path(reuse['manifest_path'])
+            arguments = plan['run_arguments']
+            for option, value in [('--reuse-quarantine', str(manifest.parent)),
+                                  ('--reuse-manifest-sha256', reuse['manifest_sha256'])]:
+                if arguments.count(option) != 1 or arguments[arguments.index(option) + 1] != value:
+                    raise ValueError('Reuse command does not bind the reviewed stopped source')
+            verify(manifest, reuse['manifest_sha256'], reuse['manifest_bytes'])
+        minimum = parent_minimum(plan)
+        if os.statvfs(EXTERNAL).f_bavail * os.statvfs(EXTERNAL).f_frsize < minimum:
+            raise RuntimeError('Admission parent reserve/log storage requirement failed')
+        receipt['parent_free_minimum_bytes'] = minimum
         if hashlib.sha256(args.plan.read_bytes()).hexdigest() != args.expected_sha256:
             raise ValueError('Plan changed during admission')
         for name, expected in plan['source_files_sha256'].items():

@@ -1,0 +1,15 @@
+test_adopted_child_is_killed_and_reaped (test_run.ActualCleanup.test_adopted_child_is_killed_and_reaped) ... ok
+test_arm_only_apk_rejected (test_run.PureControls.test_arm_only_apk_rejected) ... ok
+test_auth_bypass_requires_verified_namespace (test_run.PureControls.test_auth_bypass_requires_verified_namespace) ... ok
+test_finite_declared_boot_allowance_preserves_charged_cost (test_run.PureControls.test_finite_declared_boot_allowance_preserves_charged_cost) ... ok
+test_framework_diagnostics_are_bounded_readonly_observations (test_run.PureControls.test_framework_diagnostics_are_bounded_readonly_observations) ... ok
+test_kernel_output_read_is_bounded (test_run.PureControls.test_kernel_output_read_is_bounded) ... ok
+test_kernel_progress_does_not_assert_android_boot (test_run.PureControls.test_kernel_progress_does_not_assert_android_boot) ... ok
+test_missing_corresponding_x86_library_rejected (test_run.PureControls.test_missing_corresponding_x86_library_rejected) ... ok
+test_owned_avd_no_external_image_copy_or_sd (test_run.PureControls.test_owned_avd_no_external_image_copy_or_sd) ... ok
+test_x86_inventory_pass_does_not_assert_install (test_run.PureControls.test_x86_inventory_pass_does_not_assert_install) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.319s
+
+OK

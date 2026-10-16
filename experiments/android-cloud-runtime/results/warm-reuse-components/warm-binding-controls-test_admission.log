@@ -1,0 +1,7 @@
+test_foreign_source_and_traversal_run_cannot_start_admission (test_admission.AdmissionRejections.test_foreign_source_and_traversal_run_cannot_start_admission) ... ok
+test_unreviewed_manifest_rejected_before_parsing_or_launch (test_admission.AdmissionRejections.test_unreviewed_manifest_rejected_before_parsing_or_launch) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.233s
+
+OK

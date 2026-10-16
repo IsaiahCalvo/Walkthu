@@ -1,0 +1,12 @@
+test_complete_inventory_retained_before_predicted_copy_storage_failure (test_warm_configuration.WarmConfiguration.test_complete_inventory_retained_before_predicted_copy_storage_failure) ... ok
+test_original_parent_admission_default_preserved (test_warm_configuration.WarmConfiguration.test_original_parent_admission_default_preserved) ... ok
+test_previous_apk_allowlist_cannot_silently_bypass_inspection (test_warm_configuration.WarmConfiguration.test_previous_apk_allowlist_cannot_silently_bypass_inspection) ... ok
+test_private_reuse_parent_reserve_is_explicit_and_bounded (test_warm_configuration.WarmConfiguration.test_private_reuse_parent_reserve_is_explicit_and_bounded) ... ok
+test_reduced_parent_reserve_without_private_reuse_rejected (test_warm_configuration.WarmConfiguration.test_reduced_parent_reserve_without_private_reuse_rejected) ... ok
+test_reuse_without_manifest_or_finite_retention_fails_before_namespace (test_warm_configuration.WarmConfiguration.test_reuse_without_manifest_or_finite_retention_fails_before_namespace) ... ok
+test_separate_install_budget_requires_actual_apk_parameter (test_warm_configuration.WarmConfiguration.test_separate_install_budget_requires_actual_apk_parameter) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK

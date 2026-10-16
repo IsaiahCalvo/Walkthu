@@ -1,0 +1,31 @@
+{
+  "execution_ready": false,
+  "files_sha256": {
+    "docs/research/android-cloud-selftest-warm-reuse-method.md": "8488da361b72c2b6dcca413b4e0908be0fa46d6c9077359794c5fee7d8748654",
+    "docs/research/android-cloud-selftest-warm-reuse-template.json": "9ec2d1b7b45b52a077d37344608b037b15dcfb9832daac170232765ecf3285f0",
+    "experiments/android-cloud-runtime/package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "experiments/android-cloud-runtime/private_reuse_control.py": "d3fbf09801cea04cebb5a1fa9921eae87dc8d1ea2910bda1b7cc9140df4261a7",
+    "experiments/android-cloud-runtime/quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/package-primary-source.json": "57e79743a30affd8e757cf6b81d2db0b3835e77d8f4fab30183ddb11faef77a9",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/private-reuse-controls-package-controls.log": "dbdf45d5a74dc59cfda88da2c7619867756ea839a1d8ff9d810db37db08ce3ce",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/private-reuse-controls-private-volume.json": "8a41cde21b74939e543742b60cef3d5f5dbf004c21756c7be25fa7190da37a2e",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/private-reuse-controls-real-private-volume.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/private-reuse-controls-receipt.json": "3221feed5f04cace5675846ae8fe45d089cd7e5715060a88cd3a0b1f3f5c2713",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/private-reuse-controls-reuse-controls.log": "c5eb87c26007aacb08149f68f6acaf728dcc6725a0e3564d678e5027098473d4",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/summary.json": "3ca65e16cfad249d4792fd3a1626f8c278c55a58530ad2a5f6ee12e66cc11231",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/warm-binding-controls-receipt.json": "d2b022949f7ce443584373dae4926ec161266d8130be5090a99d2ca79cda1b7e",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/warm-binding-controls-test_admission.log": "52a551a8906f23a05ee450a049b8eab870ba84fc4fca67fc374044f2ee2face5",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/warm-binding-controls-test_package_readiness.log": "0fe1ae27952df67e3bab08ac62d592d311a7e8553e8e8fc4cf03cd334876fca7",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/warm-binding-controls-test_run.log": "201448fad0fd057e415d15a7d1d17e0651bb751663e30f7e39499f61a886f5a0",
+    "experiments/android-cloud-runtime/results/warm-reuse-components/warm-binding-controls-test_warm_configuration.log": "60343b1e9420c9b081972fa3c6a25a611fa6802e47ba1242c4b06c8b5907f681",
+    "experiments/android-cloud-runtime/reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "experiments/android-cloud-runtime/run.py": "0865182c1aba64c65cdfce66076ebdfd197e2ae797414fb31e4421ce3ca75bf0",
+    "experiments/android-cloud-runtime/test_package_readiness.py": "ecc4dce9e42cb1c7e9fd7b266895f4d47c3af6e75799b9eae596eda35db8f999",
+    "experiments/android-cloud-runtime/test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab",
+    "experiments/android-cloud-runtime/test_warm_configuration.py": "10922f7c30511bfb73ba81468654f9cdc998c9378c4a2d5572858cced9adfb73",
+    "experiments/android-cloud-runtime/verify_plan.py": "cf41304d0b33ba11f4c21d5fe646b3511f5996e9d05fa103a2662f85e82aff81"
+  },
+  "no_new_guest_or_large_clone": true,
+  "protocol": "walkthu-warm-disk-source-component-publication/v1",
+  "self_excluded": true
+}

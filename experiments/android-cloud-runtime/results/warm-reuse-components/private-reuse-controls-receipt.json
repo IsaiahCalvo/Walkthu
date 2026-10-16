@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "sources_before": {
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab",
+    "private_reuse_control.py": "d3fbf09801cea04cebb5a1fa9921eae87dc8d1ea2910bda1b7cc9140df4261a7",
+    "package_readiness.py": "2ab5d31eef468076c481b05bbf46e6a72420be0f9272ea96d075301756f06018",
+    "test_package_readiness.py": "8a085bdc6cd8366a3c5d8544447a5d99d659c3b78eac4276acd6986ebedb3ccb"
+  },
+  "commands": [
+    {
+      "label": "reuse-controls",
+      "exit": 0,
+      "seconds": 0.6536029269918799,
+      "log_sha256": "c5eb87c26007aacb08149f68f6acaf728dcc6725a0e3564d678e5027098473d4"
+    },
+    {
+      "label": "package-controls",
+      "exit": 0,
+      "seconds": 0.15768220700556412,
+      "log_sha256": "dbdf45d5a74dc59cfda88da2c7619867756ea839a1d8ff9d810db37db08ce3ce"
+    },
+    {
+      "label": "real-private-volume",
+      "exit": 0,
+      "seconds": 0.632734940998489,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "sources_after": {
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "test_reuse_avd.py": "e8c443680d4e73c90c915008a12b273acde529f86f213be75a55836f699049ab",
+    "private_reuse_control.py": "d3fbf09801cea04cebb5a1fa9921eae87dc8d1ea2910bda1b7cc9140df4261a7",
+    "package_readiness.py": "2ab5d31eef468076c481b05bbf46e6a72420be0f9272ea96d075301756f06018",
+    "test_package_readiness.py": "8a085bdc6cd8366a3c5d8544447a5d99d659c3b78eac4276acd6986ebedb3ccb"
+  },
+  "elapsed_seconds_lower_bound": 1.4469151920056902,
+  "no_emulator_started": true
+}

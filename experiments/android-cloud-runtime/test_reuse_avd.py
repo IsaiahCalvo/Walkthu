@@ -155,6 +155,24 @@ class ReuseControls(unittest.TestCase):
                 subject.clone_disks(self.root, destination, verified, time.monotonic() + 10)
         self.assertFalse(destination.exists())
 
+    def test_seed_verifies_original_again_and_observes_guard(self):
+        calls = []
+        result = subject.seed_private_volume(self.root, self.sha,
+            Path(self.tmp.name) / 'seeded', time.monotonic() + 10,
+            lambda: calls.append(True))
+        self.assertTrue(result['source_bodies_before_after_equal'])
+        self.assertFalse(result['restoration_ready'])
+        self.assertGreater(len(calls), 12)
+
+    def test_resource_guard_failure_stops_before_large_copy(self):
+        def stopped():
+            raise RuntimeError('authored resource-stop')
+        destination = Path(self.tmp.name) / 'stopped'
+        with self.assertRaisesRegex(RuntimeError, 'resource-stop'):
+            subject.seed_private_volume(self.root, self.sha, destination,
+                                       time.monotonic() + 10, stopped)
+        self.assertFalse(destination.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
