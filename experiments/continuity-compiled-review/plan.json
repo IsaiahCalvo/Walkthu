@@ -1,0 +1,62 @@
+{
+  "protocol": "walkthu-independent-continuity-closure-plan/v1",
+  "preparedOnly": true,
+  "cpu": 4,
+  "wholeCapSeconds": 180,
+  "reviewCapSeconds": 120,
+  "pythonAddressSpaceBytes": 536870912,
+  "handoff": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-sealed-handoff-b892d247.json",
+    "bytes": 6360,
+    "sha256": "41bc450b6348f689c4f13e9fe01f6ac065e33ec5ab784a304158ff4c6b411694"
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py",
+      "bytes": 19839,
+      "sha256": "c4dd56db385bd8b34418eff1e5ef34e09075a242d1cd66f237e930dfc73e8904"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/test_review.py",
+      "bytes": 3321,
+      "sha256": "2473f316b15c623586eeac99b07b15acc15e9860aa97f2e4c8427a82643dc23a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/continuity-compiled-review/README.md",
+      "bytes": 3117,
+      "sha256": "9292dd27cc046b4b8032015a2957ef1204488f9e1f70bd4dba0e5084e3d3b7c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/run.py",
+      "bytes": 5511,
+      "sha256": "b51d4d019f86133a0a6121aafdedcf2c000a380038c5ebb6e2d2435af580e847"
+    }
+  ],
+  "metadata": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/sdk-verify.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/adapter.ts",
+      "bytes": 6190,
+      "sha256": "64fc993bd100ee749d8b85dfd020083ca3413b28c2d85bd163942a20db11f59e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/seal_binding.py",
+      "bytes": 6431,
+      "sha256": "999c95f0480d8950436b340441240429ac870f158ed280d4d291b45b0470a9f2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/source-plan.json",
+      "bytes": 5279,
+      "sha256": "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b"
+    }
+  ],
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "controls": 12,
+  "rawTapesHashOnly": true,
+  "noGT": true,
+  "noEstimator": true
+}

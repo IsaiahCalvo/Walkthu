@@ -1,0 +1,15 @@
+# Independent continuity compiled closure review
+
+Prepared source, not yet an execution result. Own new review only; producer and existing consumer source remain unchanged.
+
+This reviewer binds the exact sealed handoff41bc450b… to build plan05cd21b9…/receiptb5380c90… and replay plan698c326c…/receiptd597d948…. It independently merges every build-known/source entry, rejects conflicting duplicates, requires exact entire before/after receipt maps, and hashes all current build1625/replay1635 inputs. Exact tool aliases must still resolve to their declared paths. There are no source/test/header/model exclusions.
+
+Actual MD files must reproduce each declared dependency map. Reused successful compile stages must have exact commands, clean zero exit and unchanged old guarded maps; their historically failed overall attempts are retained as failures. Copied objects/MDs, thirteen unchanged-unit exclusions plus actual unit14 preflight, all fourteen linked unchanged objects, and explicit tool/source pins are checked. No compiler runs. The SDK12158 verification is checked from its sealed successful job/log, not repeated as a new SDK scan.
+
+The original eb74 baseline and tracking240 relink require byte identity. Marker-delimited additions and exact wrapper sidecar returns are independently removed to recover the full original numerical-source hash. The nested worker generation and collector accessors are similarly reversed. Original Git58 headers and cached Eigen408/fmt14 members authenticate the retrospective original-header closure without new downloads or extraction to disk. This source lineage check is not itself a compiled review; it is one part of the combined actual object/dependency/receipt review.
+
+Both complete601 profile reports, total1202 exact reported numerical comparisons/certificates, nine actual controls and six separate authored emissions, creation-before-first-frame context, real EOF/disposal, and outer resource supervisor must pass. Raw/tape files are hashed only, never decoded here. The review validates exact recorded actual comparison identities and code; it does not independently recompute numerical rows. Existing separate consumer1202+202 execution remains pending.
+
+The emitted typed schema matches `analysis/adapter.ts` and `seal_binding.py`: independent review digest, actual build/replay receipts, module/host/producer source/prepared-source-proof/model/creation/raw/tape SHA per profile. Prepared source proof is explicitly lineage only. No GT, estimator/frontend/WASM/browser/native execution, app/default promotion, physical continuity/accuracy claim or raw coordinate data in Git.
+
+Twelve authored controls reject current header/module drift, missing before/after entries, contradictory duplicates, failed build/step, out-of-cap zero exit, incomplete601 denominator, fake creation, missing profile and changed model. Frozen source/input plan precedes controls and the actual <=120s review, within a180s whole sampled resource supervisor on CPU4/Python512MiB address space. Limits are monitored shared-host thresholds, not hard OS aggregate reservations.
