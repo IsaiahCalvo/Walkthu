@@ -1,0 +1,40 @@
+{
+  "stage": "stage1-partial-native-complete-wasm-not-complete",
+  "build_receipt_sha256": "346a407103bcf89c30372f61169bebc649a6f3095a07a6a725166defb00d6d45",
+  "native_execution_sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+  "native_objects_measured_after_completion": {
+    "native-estimator.o": {
+      "sha256": "d40cd9512147a607d243bbd52d54d9e7600961fe5a7af4c11a4e4d94de8ec68f",
+      "bytes": 635312
+    },
+    "native-driver.o": {
+      "sha256": "54211fcbeece19b3cc7ae8671549ab2135a937d2cacf5bf57d86fd424d9a7f18",
+      "bytes": 731808
+    },
+    "native-controls.o": {
+      "sha256": "438217476d49aa15098be54625dce8651481ce07ad7f419901e965574e3d2553",
+      "bytes": 495792
+    },
+    "native-unaffected.a": {
+      "sha256": "8f3d1d980ca6ad5e72213ce715eeb58cf2651052f0f47f1d895484fa52e6afcb",
+      "bytes": 3106840
+    },
+    "native-driver": {
+      "sha256": "5d0d6132eb1075c3614e50ada14005b07d1b128913fd3fd68d48f9a4703c6476",
+      "bytes": 1535896
+    },
+    "native-controls": {
+      "sha256": "de2da9fb39f3ba3bce4434d10f6fe9d3fc345a42890ad48c67cb9972d3e02ff7",
+      "bytes": 1413264
+    }
+  },
+  "wasm_estimator_object_exists": false,
+  "original_deadline_epoch_s": 1792134933.8740425,
+  "deadline_expired_without_retry": true,
+  "no_active_children_observed_after_native_exit": true,
+  "notice_clarification": {
+    "scope": "post-run documentation only; original frozen bytes retained",
+    "original_sha256": "1b4891ba8a803f3063c2606363c73c2f8b48698cddb241dfb6b6e7ef5be8ba23",
+    "current_sha256": "397bf5f15dc7ac2f088f22ccb8620b45130a5a4f180e4134a5ed666146d6853c"
+  }
+}

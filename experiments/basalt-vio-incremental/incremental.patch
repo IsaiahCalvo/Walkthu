@@ -1,0 +1,328 @@
+--- original/source/src/vi_estimator/sqrt_keypoint_vio.cpp
++++ incremental/source/src/vi_estimator/sqrt_keypoint_vio.cpp
+@@ -53,6 +53,9 @@
+ #include <tbb/parallel_reduce.h>
+ 
+ #include <chrono>
++
++extern "C" void walkthu_basalt_raw_imu(int64_t);
++extern "C" void walkthu_basalt_emit(int64_t);
+ 
+ namespace basalt {
+ 
+@@ -128,64 +131,126 @@
+ void SqrtKeypointVioEstimator<Scalar_>::initialize(
+     int64_t t_ns, const Sophus::SE3d& T_w_i, const Eigen::Vector3d& vel_w_i,
+     const Eigen::Vector3d& bg, const Eigen::Vector3d& ba) {
+-  initialized = true;
+-  T_w_i_init = T_w_i.cast<Scalar>();
+-
+-  last_state_t_ns = t_ns;
+-  imu_meas[t_ns] = IntegratedImuMeasurement<Scalar>(t_ns, bg.cast<Scalar>(),
+-                                                    ba.cast<Scalar>());
+-  frame_states[t_ns] = PoseVelBiasStateWithLin<Scalar>(
+-      t_ns, T_w_i_init, vel_w_i.cast<Scalar>(), bg.cast<Scalar>(),
+-      ba.cast<Scalar>(), true);
+-
+-  marg_data.order.abs_order_map[t_ns] = std::make_pair(0, POSE_VEL_BIAS_SIZE);
+-  marg_data.order.total_size = POSE_VEL_BIAS_SIZE;
+-  marg_data.order.items = 1;
+-
+-  nullspace_marg_data.order = marg_data.order;
+-
+-  initialize(bg, ba);
++  throw std::runtime_error("explicit pose initialization unsupported in incremental API");
+ }
+ 
+ template <class Scalar_>
+ void SqrtKeypointVioEstimator<Scalar_>::initialize(const Eigen::Vector3d& bg_,
+                                                    const Eigen::Vector3d& ba_) {
+-  Vec3 bg_init = bg_.cast<Scalar>();
+-  Vec3 ba_init = ba_.cast<Scalar>();
+-
+-  auto proc_func = [&, bg = bg_init, ba = ba_init] {
+-    OpticalFlowResult::Ptr prev_frame, curr_frame;
+-    typename IntegratedImuMeasurement<Scalar>::Ptr meas;
+-
+-    const Vec3 accel_cov =
+-        calib.dicrete_time_accel_noise_std().array().square();
+-    const Vec3 gyro_cov = calib.dicrete_time_gyro_noise_std().array().square();
+-
+-    typename ImuData<Scalar>::Ptr data = popFromImuDataQueue();
+-    BASALT_ASSERT_MSG(data, "first IMU measurment is nullptr");
+-
++  if (incremental) throw std::runtime_error("initialize requires a fresh estimator");
++  if (!bg_.allFinite() || !ba_.allFinite())
++    throw std::runtime_error("nonfinite incremental initialization bias");
++  if (!out_state_queue || !out_state_queue->empty() || out_vis_queue || out_marg_queue)
++    throw std::runtime_error("incremental requires an empty dedicated state queue only");
++  out_state_queue->set_capacity(16);
++  incremental = std::make_unique<IncrementalWorker>();
++  incremental->bg = bg_.cast<Scalar>();
++  incremental->ba = ba_.cast<Scalar>();
++  incremental->accel_cov = calib.dicrete_time_accel_noise_std().array().square();
++  incremental->gyro_cov = calib.dicrete_time_gyro_noise_std().array().square();
++}
++
++template <class Scalar_>
++auto SqrtKeypointVioEstimator<Scalar_>::ingestIncrementalImu(
++    const ImuData<double>::Ptr& source) -> InputStatus {
++  if (!incremental || incremental->failed) return InputStatus::Invalid;
++  auto& worker = *incremental;
++  if (worker.closed) return InputStatus::Closed;
++  auto invalid = [&] { worker.failed = true; return InputStatus::Invalid; };
++  if (!source || source->t_ns < 0 || !source->accel.allFinite() ||
++      !source->gyro.allFinite()) return invalid();
++  if (worker.last_ingested) {
++    const auto& previous = *worker.last_ingested;
++    if (source->t_ns == previous.t_ns) {
++      if ((source->accel.array() == previous.accel.array()).all() &&
++          (source->gyro.array() == previous.gyro.array()).all())
++        return InputStatus::Duplicate;
++      return invalid();
++    }
++    if (source->t_ns < previous.t_ns || source->t_ns - previous.t_ns > 100000000)
++      return invalid();
++  }
++  if (imu_data_queue.size() >= 300) return invalid();
++  auto owned = std::make_shared<ImuData<double>>(*source);
++  imu_data_queue.push(owned);
++  if (worker.oldest_ingested < 0) worker.oldest_ingested = source->t_ns;
++  // Keep this raw snapshot separate: pop/calibration may mutate queued data.
++  worker.last_ingested = std::make_shared<ImuData<double>>(*source);
++  return InputStatus::Accepted;
++}
++
++template <class Scalar_>
++auto SqrtKeypointVioEstimator<Scalar_>::pumpOneTarget(
++    const OpticalFlowResult::Ptr& source) -> PumpStatus {
++  if (!incremental || incremental->failed) return PumpStatus::Invalid;
++  auto& worker = *incremental;
++  if (worker.closed) return PumpStatus::Closed;
++  auto invalid = [&] { worker.failed = true; return PumpStatus::Invalid; };
++  if (!source || source->t_ns < 0 ||
++      source->observations.size() != calib.intrinsics.size() ||
++      source->observations.empty() || source->observations.size() > 2 ||
++      source->input_images || source->pyramid_levels.size() > 2) return invalid();
++  size_t total = 0;
++  for (const auto& camera : source->observations) {
++    if (camera.size() > 512) return invalid();
++    total += camera.size();
++  }
++  if (total > 1024) return invalid();
++  for (const auto& levels : source->pyramid_levels)
++    if (levels.size() > 512) return invalid();
++  for (size_t camera = 0; camera < source->observations.size(); ++camera) {
++    for (const auto& point : source->observations[camera]) {
++      const auto pixel = point.second.translation();
++      if (point.first > 2147483647 || !point.second.matrix().allFinite() || pixel.x() < 0 ||
++          pixel.y() < 0 || pixel.x() >= calib.resolution[camera].x() ||
++          pixel.y() >= calib.resolution[camera].y()) return invalid();
++    }
++  }
++  if (worker.prev_frame) {
++    if (source->t_ns < worker.prev_frame->t_ns) return invalid();
++    if (source->t_ns == worker.prev_frame->t_ns) {
++      const auto& previous = worker.prev_frame->observations;
++      for (size_t camera = 0; camera < previous.size(); ++camera) {
++        if (source->observations[camera].size() != previous[camera].size())
++          return invalid();
++        for (const auto& point : source->observations[camera]) {
++          const auto found = previous[camera].find(point.first);
++          if (found == previous[camera].end() ||
++              !(found->second.matrix().array() == point.second.matrix().array()).all())
++            return invalid();
++        }
++      }
++      return PumpStatus::Duplicate;
++    }
++    if (source->t_ns - worker.prev_frame->t_ns > 250000000) return invalid();
++  }
++  // Atomic availability preflight: no pop, calibration or integration before
++  // strict IMU lookahead is present. Invalid/gapped inputs require fresh reset.
++  if (!worker.last_ingested || worker.last_ingested->t_ns <= source->t_ns)
++    return PumpStatus::WaitingImu;
++  if (!worker.prev_frame && source->t_ns < worker.oldest_ingested) return invalid();
++  if (out_state_queue->size() >= 16) return PumpStatus::WaitingOutput;
++  auto curr_frame = std::make_shared<OpticalFlowResult>(*source);
++  auto& prev_frame = worker.prev_frame;
++  auto& data = worker.data;
++  const auto& bg = worker.bg;
++  const auto& ba = worker.ba;
++  const auto& accel_cov = worker.accel_cov;
++  const auto& gyro_cov = worker.gyro_cov;
++  typename IntegratedImuMeasurement<Scalar>::Ptr meas;
++  // Any exception/underflow after mutation permanently poisons this instance.
++  worker.failed = true;
++  if (!data) {
++    data = popFromImuDataQueue();
++    BASALT_ASSERT_MSG(data, "incremental preflight guaranteed first IMU");
+     data->accel = calib.calib_accel_bias.getCalibrated(data->accel);
+     data->gyro = calib.calib_gyro_bias.getCalibrated(data->gyro);
+-
+-    while (true) {
+-      vision_data_queue.pop(curr_frame);
+-
+-      if (config.vio_enforce_realtime) {
+-        // drop current frame if another frame is already in the queue.
+-        while (!vision_data_queue.empty()) vision_data_queue.pop(curr_frame);
+-      }
+-
+-      if (!curr_frame.get()) {
+-        break;
+-      }
+-
+-      // Correct camera time offset
+-      // curr_frame->t_ns += calib.cam_time_offset_ns;
+-
++  }
++  // BEGIN EXACT ORIGINAL ONE-TARGET NUMERICAL BODY
+       if (!initialized) {
+         while (data->t_ns < curr_frame->t_ns) {
+           data = popFromImuDataQueue();
+-          if (!data) break;
++          if (!data) throw std::runtime_error("incremental preflight violated");
+           data->accel = calib.calib_accel_bias.getCalibrated(data->accel);
+           data->gyro = calib.calib_gyro_bias.getCalibrated(data->gyro);
+           // std::cout << "Skipping IMU data.." << std::endl;
+@@ -234,7 +299,7 @@
+ 
+         while (data->t_ns <= prev_frame->t_ns) {
+           data = popFromImuDataQueue();
+-          if (!data) break;
++          if (!data) throw std::runtime_error("incremental preflight violated");
+           data->accel = calib.calib_accel_bias.getCalibrated(data->accel);
+           data->gyro = calib.calib_gyro_bias.getCalibrated(data->gyro);
+         }
+@@ -242,13 +307,13 @@
+         while (data->t_ns <= curr_frame->t_ns) {
+           meas->integrate(*data, accel_cov, gyro_cov);
+           data = popFromImuDataQueue();
+-          if (!data) break;
++          if (!data) throw std::runtime_error("incremental preflight violated");
+           data->accel = calib.calib_accel_bias.getCalibrated(data->accel);
+           data->gyro = calib.calib_gyro_bias.getCalibrated(data->gyro);
+         }
+ 
+         if (meas->get_start_t_ns() + meas->get_dt_ns() < curr_frame->t_ns) {
+-          if (!data.get()) break;
++          if (!data.get()) throw std::runtime_error("incremental preflight violated");
+           int64_t tmp = data->t_ns;
+           data->t_ns = curr_frame->t_ns;
+           meas->integrate(*data, accel_cov, gyro_cov);
+@@ -258,30 +323,34 @@
+ 
+       measure(curr_frame, meas);
+       prev_frame = curr_frame;
+-    }
+-
+-    if (out_vis_queue) out_vis_queue->push(nullptr);
+-    if (out_marg_queue) out_marg_queue->push(nullptr);
+-    if (out_state_queue) out_state_queue->push(nullptr);
+-
+-    finished = true;
+-
+-    std::cout << "Finished VIOFilter " << std::endl;
+-  };
+-
+-  processing_thread.reset(new std::thread(proc_func));
++  // END EXACT ORIGINAL ONE-TARGET NUMERICAL BODY
++  worker.failed = false;
++  return PumpStatus::Emitted;
++}
++
++template <class Scalar_>
++bool SqrtKeypointVioEstimator<Scalar_>::finishIncremental() {
++  if (!incremental) return false;
++  if (incremental->closed) return true;
++  if (out_state_queue->size() >= 16) return false;
++  incremental->closed = true;
++  if (out_state_queue) out_state_queue->push(nullptr);
++  finished = true;
++  return true;
+ }
+ 
+ template <class Scalar_>
+ void SqrtKeypointVioEstimator<Scalar_>::addIMUToQueue(
+     const ImuData<double>::Ptr& data) {
+-  imu_data_queue.emplace(data);
++  const auto status = ingestIncrementalImu(data);
++  if (status != InputStatus::Accepted && status != InputStatus::Duplicate)
++    throw std::runtime_error("incremental IMU rejected");
+ }
+ 
+ template <class Scalar_>
+ void SqrtKeypointVioEstimator<Scalar_>::addVisionToQueue(
+     const OpticalFlowResult::Ptr& data) {
+-  vision_data_queue.push(data);
++  throw std::runtime_error("use pumpOneTarget, legacy queued vision unsupported");
+ }
+ 
+ template <class Scalar_>
+@@ -289,6 +358,7 @@
+ SqrtKeypointVioEstimator<Scalar_>::popFromImuDataQueue() {
+   ImuData<double>::Ptr data;
+   imu_data_queue.pop(data);
++  if (data) walkthu_basalt_raw_imu(data->t_ns);
+ 
+   if constexpr (std::is_same_v<Scalar, double>) {
+     return data;
+@@ -489,6 +559,7 @@
+     typename PoseVelBiasState<double>::Ptr data(
+         new PoseVelBiasState<double>(p.getState().template cast<double>()));
+ 
++    walkthu_basalt_emit(data->t_ns);
+     out_state_queue->push(data);
+   }
+ 
+--- original/source/include/basalt/vi_estimator/sqrt_keypoint_vio.h
++++ incremental/source/include/basalt/vi_estimator/sqrt_keypoint_vio.h
+@@ -34,7 +34,8 @@
+ */
+ #pragma once
+ 
+-#include <thread>
++#include <memory>
++#include <stdexcept>
+ 
+ #include <basalt/imu/preintegration.h>
+ #include <basalt/utils/time_utils.hpp>
+@@ -103,11 +104,15 @@
+   virtual ~SqrtKeypointVioEstimator() { maybe_join(); }
+ 
+   inline void maybe_join() override {
+-    if (processing_thread) {
+-      processing_thread->join();
+-      processing_thread.reset();
+-    }
+-  }
++    // No implicit processing/EOF: the caller uses pumpOneTarget/finishIncremental.
++  }
++
++  // Original Walkthu scheduler API; no estimator equations are replaced.
++  enum class InputStatus { Accepted, Duplicate, Invalid, Closed };
++  enum class PumpStatus { WaitingImu, WaitingOutput, Emitted, Duplicate, Invalid, Closed };
++  InputStatus ingestIncrementalImu(const ImuData<double>::Ptr& source);
++  PumpStatus pumpOneTarget(const OpticalFlowResult::Ptr& source);
++  bool finishIncremental();
+ 
+   void addIMUToQueue(const ImuData<double>::Ptr& data) override;
+   void addVisionToQueue(const OpticalFlowResult::Ptr& data) override;
+@@ -252,7 +257,16 @@
+   constexpr static Scalar initial_vee = Scalar(2.0);
+   Scalar lambda, min_lambda, max_lambda, lambda_vee;
+ 
+-  std::shared_ptr<std::thread> processing_thread;
++  struct IncrementalWorker {
++    Vec3 bg, ba, accel_cov, gyro_cov;
++    OpticalFlowResult::Ptr prev_frame;
++    typename ImuData<Scalar>::Ptr data;
++    ImuData<double>::Ptr last_ingested;
++    int64_t oldest_ingested = -1;
++    bool closed = false;
++    bool failed = false;
++  };
++  std::unique_ptr<IncrementalWorker> incremental;
+ 
+   // timing and stats
+   ExecutionStats stats_all_;

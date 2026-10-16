@@ -1,0 +1,153 @@
+{
+  "scope": "stage1 reviewed source/aggregate inventory; excludes self",
+  "files": {
+    "experiments/basalt-vio-incremental/.gitignore": {
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+      "bytes": 19
+    },
+    "experiments/basalt-vio-incremental/BASALT-LICENSE.txt": {
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "bytes": 1537
+    },
+    "experiments/basalt-vio-incremental/LICENSE": {
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+      "bytes": 1398
+    },
+    "experiments/basalt-vio-incremental/README.md": {
+      "sha256": "678b7e42dbbc639c6413ddf2d584db08d78d483fefa5f2173677341f693f4e44",
+      "bytes": 2409
+    },
+    "experiments/basalt-vio-incremental/THIRD-PARTY-NOTICES.md": {
+      "sha256": "397bf5f15dc7ac2f088f22ccb8620b45130a5a4f180e4134a5ed666146d6853c",
+      "bytes": 1892
+    },
+    "experiments/basalt-vio-incremental/admission-amendment.md": {
+      "sha256": "5f907d252c7ec2f79c2ae000e9b3ae454d83740f6391d602e009c66d6355f39c",
+      "bytes": 1246
+    },
+    "experiments/basalt-vio-incremental/amendment-1.md": {
+      "sha256": "a19cd12fecdd443308daed7665b68a0f5d27c6b36cceaf3c169dc39c6738ac50",
+      "bytes": 2128
+    },
+    "experiments/basalt-vio-incremental/build.py": {
+      "sha256": "e931674d740a249077d38d4633848954acb4a42b79b02020ac20cf46d0106646",
+      "bytes": 13566
+    },
+    "experiments/basalt-vio-incremental/controls.cpp": {
+      "sha256": "2cf58a3ab2cf8c643c5bb76f099ae31e782188e8a0f3ed9cae15c20c24d231bc",
+      "bytes": 8545
+    },
+    "experiments/basalt-vio-incremental/driver.cpp": {
+      "sha256": "1e214d8d50832af547f8a846135ff9cde5915d90adc4f62095dd2cd80371aba5",
+      "bytes": 11268
+    },
+    "experiments/basalt-vio-incremental/history/build-attempt-1.py.source": {
+      "sha256": "0f08bd6d2efad2d1d38aee8ee6f4ecd1f1d11a65fa9155f440bcc64774331d68",
+      "bytes": 12280
+    },
+    "experiments/basalt-vio-incremental/history/controls-before-admission.cpp.source": {
+      "sha256": "96ee1a4c157d46840e9873033eb8fe638f46e9c1bea197e36273d6576b17cc48",
+      "bytes": 7988
+    },
+    "experiments/basalt-vio-incremental/history/notices-before-native-scope-clarification.md.source": {
+      "sha256": "1b4891ba8a803f3063c2606363c73c2f8b48698cddb241dfb6b6e7ef5be8ba23",
+      "bytes": 1728
+    },
+    "experiments/basalt-vio-incremental/history/protocol-before-admission.md.source": {
+      "sha256": "a088e52b2b887f043b37b99149b0556f7a0924ae24b336f539a01b0f62e707d2",
+      "bytes": 5905
+    },
+    "experiments/basalt-vio-incremental/history/replay-before-native-phase.py.source": {
+      "sha256": "74b4cdfad0a9b3a62edb9a5b43f557c637e8c378a887242647ebca12ed1b6cda",
+      "bytes": 12242
+    },
+    "experiments/basalt-vio-incremental/history/test-lifecycle-before-selection-regression.py.source": {
+      "sha256": "af6fbff6f45a6ad8fe252551450aaf5ccd54158d1b5a80bfb657c2b7027db94d",
+      "bytes": 2102
+    },
+    "experiments/basalt-vio-incremental/history/worker-before-admission.inc.source": {
+      "sha256": "68fcc417310afca8a26271f9aa705fcbbfc20d3bc7509bc4ded2ccbd022a29c5",
+      "bytes": 5756
+    },
+    "experiments/basalt-vio-incremental/incremental-api.inc": {
+      "sha256": "f0ff87c1405efc5be8ab32b280b98514772850f07868c6e116dc3be5d19fe2b2",
+      "bytes": 399
+    },
+    "experiments/basalt-vio-incremental/incremental-state.inc": {
+      "sha256": "ec30ceb77ae7a2240f78f9d8eb3e58aaa8fbafd0d0b202af53a220046910a441",
+      "bytes": 325
+    },
+    "experiments/basalt-vio-incremental/incremental-worker.inc": {
+      "sha256": "80a894c9f50ee08b1274bee764db6de76b0c9ea091b2b2949086c26962a03670",
+      "bytes": 6027
+    },
+    "experiments/basalt-vio-incremental/incremental.patch": {
+      "sha256": "68ed3924546f4229108f69a88f1565f05029c55efc6280bb8110daa649138538",
+      "bytes": 13263
+    },
+    "experiments/basalt-vio-incremental/prepare.py": {
+      "sha256": "bd15063b9531e587845d958d0452322a522181e563c5d92cfc8afec208204885",
+      "bytes": 5641
+    },
+    "experiments/basalt-vio-incremental/protocol.md": {
+      "sha256": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+      "bytes": 6476
+    },
+    "experiments/basalt-vio-incremental/replay.py": {
+      "sha256": "11227c6f128b9c77fe9a942b4b929deda6f5ca7b651d64a33b6da525aabbd378",
+      "bytes": 14186
+    },
+    "experiments/basalt-vio-incremental/results/stage1/authored-tests.log": {
+      "sha256": "f440855d13e6600b0dd714398a726c820fa7e31fb52b1e2f5ac375dd89b15efb",
+      "bytes": 1723
+    },
+    "experiments/basalt-vio-incremental/results/stage1/budget-origin.json": {
+      "sha256": "c1dcb5fc1f940c88886e10e78fa867f17e59094e29692c54a8bf74f59dea0f3c",
+      "bytes": 109
+    },
+    "experiments/basalt-vio-incremental/results/stage1/build.json": {
+      "sha256": "346a407103bcf89c30372f61169bebc649a6f3095a07a6a725166defb00d6d45",
+      "bytes": 81833
+    },
+    "experiments/basalt-vio-incremental/results/stage1/execution-native.json": {
+      "sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+      "bytes": 28336
+    },
+    "experiments/basalt-vio-incremental/results/stage1/native-actual-independent-audit.json": {
+      "sha256": "028b9015c1dd34cdecb681484e1500ac039fa4ff175f7f34bfafd873dbc81978",
+      "bytes": 1608
+    },
+    "experiments/basalt-vio-incremental/results/stage1/native-selection-independent-audit.json": {
+      "sha256": "f571a21e857436c89e2c7e60405beb4b37d65d36b4c91c9f6ff85f0069684844",
+      "bytes": 1470
+    },
+    "experiments/basalt-vio-incremental/results/stage1/preflight-independent-audit.json": {
+      "sha256": "8dea998cfe31f99347d92a2abb49996d00df65ea966e5096174cb785b5cfff82",
+      "bytes": 22214
+    },
+    "experiments/basalt-vio-incremental/results/stage1/prepared.json": {
+      "sha256": "6c4e5fbb1c7f5412c4090f2575ade7276d333181daef8ea6bdcfb2c2c6132584",
+      "bytes": 2059
+    },
+    "experiments/basalt-vio-incremental/results/stage1/stage-summary.json": {
+      "sha256": "0606d434386389f864e0141f34fc26a72991c73d5d9f083ca7190559bc4ece96",
+      "bytes": 1627
+    },
+    "experiments/basalt-vio-incremental/test_build.py": {
+      "sha256": "022145df83909ad4ca58552a3d81d75739c242457c8f5d744b1775335a73a30a",
+      "bytes": 1116
+    },
+    "experiments/basalt-vio-incremental/test_lifecycle.py": {
+      "sha256": "e9caf37e5f90630622eacc147326affde5145f2d2e958921b3fb5137d871d76f",
+      "bytes": 2830
+    },
+    "experiments/basalt-vio-incremental/test_prepare.py": {
+      "sha256": "89668d5fd5645ed2684d7b79dd3013c7b25f7882e11790a4a889c608b4803e9f",
+      "bytes": 2426
+    },
+    "docs/research/basalt-vio-incremental-results.md": {
+      "sha256": "621ff14dd2e5f0cdcf207ee0909a878f6c1ce4de6e627d536f5846ff3ba8b000",
+      "bytes": 7500
+    }
+  }
+}

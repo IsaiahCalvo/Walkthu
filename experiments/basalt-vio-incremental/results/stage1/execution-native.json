@@ -1,0 +1,659 @@
+{
+  "run_id": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e",
+  "passed": false,
+  "previous_runs": [
+    {
+      "run_id": "e9f663d2-db9d-4064-9977-67ab73e099dd",
+      "passed": false,
+      "phase": "failed",
+      "selected_targets": [
+        "native"
+      ],
+      "controls": {
+        "native-normal": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-bad-bias": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-bad-seed": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-normal": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-bad-bias": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-bad-seed": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-throw": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-parser-positive-integers": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-parser-fractional-clock": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-parser-integral-float-clock": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "native-parser-fractional-id": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-parser-positive-integers": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-parser-fractional-clock": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-parser-integral-float-clock": {
+          "phase": "not-executed",
+          "passed": false
+        },
+        "wasm-parser-fractional-id": {
+          "phase": "not-executed",
+          "passed": false
+        }
+      },
+      "cases": {
+        "native-stereo": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "native-mono": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "native-empty": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "native-stereo-prefix": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 61
+        },
+        "native-stereo-future": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "wasm-stereo": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "wasm-mono": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "wasm-empty": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        },
+        "wasm-stereo-prefix": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 61
+        },
+        "wasm-stereo-future": {
+          "phase": "not-executed",
+          "passed": false,
+          "expected_queries": 121
+        }
+      },
+      "native_qualified_positions": 0,
+      "ground_truth_read": false,
+      "protocol_sha256": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+      "error": "compiled source snapshot changed"
+    }
+  ],
+  "phase": "selected-target-completed-other-target-not-executed",
+  "selected_targets": [
+    "native"
+  ],
+  "controls": {
+    "native-normal": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-controls",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "normal"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.03950085300311912,
+      "log_sha256": "c6daca402cbd4dc8d0e96f9d0c93436cec80f3f231d0a3cfd60291feb851168c",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-control-normal.log",
+      "expected_exit_code": 0,
+      "passed": true,
+      "summary": {
+        "authored_control_cases": 15,
+        "fresh_epoch_max_component_difference": 0.0,
+        "ground_truth_read": false,
+        "native_qualified_positions": 0,
+        "passed": true,
+        "source_clock_integer_ns": true
+      },
+      "phase": "completed"
+    },
+    "native-bad-bias": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-controls",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "bad-bias"
+      ],
+      "exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.044800857998779975,
+      "log_sha256": "183d20420cd2e263fb65f8f8d1e7e7b6415f079a57d405d44a90384ccd7447d7",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-control-bad-bias.log",
+      "expected_exit_code": -6,
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-bad-seed": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-controls",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "bad-seed"
+      ],
+      "exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.01162340100563597,
+      "log_sha256": "32109a4d3a701b351c5e9ae38ac274271e3af71ac1975b796a3b0b603db70959",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-control-bad-seed.log",
+      "expected_exit_code": -6,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-normal": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-bad-bias": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-bad-seed": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-throw": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-parser-positive-integers": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-positive-integers/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-positive-integers/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-positive-integers/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-positive-integers/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.01976751499751117,
+      "log_sha256": "b372e4cbf44298b57c216102fd9fe8794e886d61974077522319c54edea3ad91",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-parser-positive-integers.log",
+      "expected_exit_code": 0,
+      "passed": true,
+      "input_sha256": "b0624891413e2c1235b1f5c91f5fb6db2b54a906c33a2eb7ede2b90f6f724dfe",
+      "phase": "completed"
+    },
+    "native-parser-fractional-clock": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-clock/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-clock/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-clock/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-clock/output.jsonl"
+      ],
+      "exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.012184481995063834,
+      "log_sha256": "374aed058f530dbaf429c143005954e52bc02462b4d349a0dc2851df600cc88a",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-parser-fractional-clock.log",
+      "expected_exit_code": -6,
+      "passed": true,
+      "input_sha256": "3321c53698e87b93eee2d26349d2872087df7825aaa08c70b0568c67803f5b4a",
+      "phase": "completed"
+    },
+    "native-parser-integral-float-clock": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-integral-float-clock/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-integral-float-clock/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-integral-float-clock/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-integral-float-clock/output.jsonl"
+      ],
+      "exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.010701555002015084,
+      "log_sha256": "374aed058f530dbaf429c143005954e52bc02462b4d349a0dc2851df600cc88a",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-parser-integral-float-clock.log",
+      "expected_exit_code": -6,
+      "passed": true,
+      "input_sha256": "25503d60535adb75239fbbeeb303f0d11bc1e3274e3005b28193b6eac90cd07a",
+      "phase": "completed"
+    },
+    "native-parser-fractional-id": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-id/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-id/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-id/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/native-parser-fractional-id/output.jsonl"
+      ],
+      "exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.015691280001192354,
+      "log_sha256": "22ab7627bd4d2460924fe45d6ec5385d419eaedbbd7b5a56ec24db8365e4bba1",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-parser-fractional-id.log",
+      "expected_exit_code": -6,
+      "passed": true,
+      "input_sha256": "bfe54371b70a3fcc3ecff645ce2bf609d036cfba70beb952bc8d39e5ebb95829",
+      "phase": "completed"
+    },
+    "wasm-parser-positive-integers": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-parser-fractional-clock": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-parser-integral-float-clock": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-parser-fractional-id": {
+      "phase": "not-executed",
+      "passed": false
+    }
+  },
+  "cases": {
+    "native-stereo": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.1344940429989947,
+      "log_sha256": "910e57ca90a5e83684bd9d6ab6f0fc91087edcaff8fe7d2362b49fef09145ed8",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-stereo.log",
+      "input_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "b9761e0763c931494fea727ddfd4c98fa75077e99599e65db5eedb45ccebd851",
+      "output_bytes": 111593,
+      "emitted_states": 121,
+      "eligible_states": 120,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 9.547918011776346e-15,
+        "max_translation_difference_authored_m": 9.796351940892724e-15,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.7448272062365053e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "original_native_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-mono": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/mono/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/mono/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/mono/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/mono/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.1040755410067504,
+      "log_sha256": "736511d52cceb1df6f37872194f517c2a1a125649959e47f9a12c91d2bf232fa",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-mono.log",
+      "input_sha256": "9db4a71ff9b8cc58534a6ea05b5e76bfdab72d2ff8a907567765e039a808d004",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "8908581ab05e3e3ef68d2f0c65ab045c9b44e00667c4b51e4068e985705e5da1",
+      "output_bytes": 109832,
+      "emitted_states": 121,
+      "eligible_states": 120,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 2.020605904817785e-14,
+        "max_translation_difference_authored_m": 2.0648548706421008e-14,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 9.010804255527027e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "original_native_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-empty": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/empty/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/empty/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/empty/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/empty/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.07058439598768018,
+      "log_sha256": "566e955f5ca2f5253d9a98ba6c75efe9c3bcc63b56a487bd12b0b0c6be601870",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-empty.log",
+      "input_sha256": "3913e18ce257622884541fd49ee8ecf4e13825349241ac827ba7e7585fea8151",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "519dd8c77c62e4e3e50ff150ce3644aad4a57c6fc84f92c34ec421f275217534",
+      "output_bytes": 107615,
+      "emitted_states": 121,
+      "eligible_states": 0,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 3.0228358547815303e-19,
+        "prefix_control": false,
+        "passed": true
+      },
+      "original_native_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-stereo-prefix": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-prefix/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-prefix/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-prefix/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-prefix/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.5734053279884392,
+      "log_sha256": "dd21a6317824bf75e37d7435b3fe00fee254d6058a0d02da7bc469b82cc5fca9",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-stereo-prefix.log",
+      "input_sha256": "1ae7ce714cee8cfa73054200cb7ef0cbda63bd424d5b77182e1fd6e15738b4ec",
+      "expected_queries": 61,
+      "coverage": {
+        "expected_output_queries": 61,
+        "emitted_output_queries": 61,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "34d2b54a52397280256a8ef953bb21ff237be78e358e8430d3c026dda5f17012",
+      "output_bytes": 56164,
+      "emitted_states": 61,
+      "eligible_states": 60,
+      "batch_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 4.193694003173931e-16,
+        "max_translation_difference_authored_m": 4.910952833065001e-16,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.220446049250313e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "prefix_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-stereo-future": {
+      "command": [
+        "/workspace/scratch/basalt-vio-incremental-external/native-driver",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-future/events.jsonl",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-future/calibration.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-future/config.json",
+        "/workspace/scratch/basalt-vio-incremental-external/0f7246c2-ca99-4a83-ad46-fd3cadc5291e/cases/native/stereo-future/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.6410924579977291,
+      "log_sha256": "d0576451ed0b547ae765f4ddf35c20404101362479e77f0c79337096964b2fc0",
+      "log_name": "0f7246c2-ca99-4a83-ad46-fd3cadc5291e-native-stereo-future.log",
+      "input_sha256": "1b03be2f0bd149a080f4a2a2f489b965d364755a8201a3f53fa00d25301da65a",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "1308dc86c4c97bd16ac04a7f3ce0cbbf09ab5a5fb8330b3e1cd556f891843d43",
+      "output_bytes": 110474,
+      "emitted_states": 121,
+      "eligible_states": 60,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 3.135269821541442e-12,
+        "max_translation_difference_authored_m": 3.683814569336662e-12,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 5.787234637366113e-13,
+        "prefix_control": false,
+        "passed": true
+      },
+      "prefix_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-stereo": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "wasm-mono": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "wasm-empty": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "wasm-stereo-prefix": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 61
+    },
+    "wasm-stereo-future": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    }
+  },
+  "native_qualified_positions": 0,
+  "ground_truth_read": false,
+  "protocol_sha256": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+  "post_compile_tooling_amendments": {
+    "build.py": {
+      "compiled_receipt_sha256": "0f08bd6d2efad2d1d38aee8ee6f4ecd1f1d11a65fa9155f440bcc64774331d68",
+      "runtime_sha256": "e931674d740a249077d38d4633848954acb4a42b79b02020ac20cf46d0106646"
+    },
+    "replay.py": {
+      "compiled_receipt_sha256": "74b4cdfad0a9b3a62edb9a5b43f557c637e8c378a887242647ebca12ed1b6cda",
+      "runtime_sha256": "11227c6f128b9c77fe9a942b4b929deda6f5ca7b651d64a33b6da525aabbd378"
+    },
+    "test_lifecycle.py": {
+      "compiled_receipt_sha256": "af6fbff6f45a6ad8fe252551450aaf5ccd54158d1b5a80bfb657c2b7027db94d",
+      "runtime_sha256": "e9caf37e5f90630622eacc147326affde5145f2d2e958921b3fb5137d871d76f"
+    }
+  },
+  "source_freeze": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "BASALT-LICENSE.txt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "README.md": "678b7e42dbbc639c6413ddf2d584db08d78d483fefa5f2173677341f693f4e44",
+    "THIRD-PARTY-NOTICES.md": "1b4891ba8a803f3063c2606363c73c2f8b48698cddb241dfb6b6e7ef5be8ba23",
+    "admission-amendment.md": "5f907d252c7ec2f79c2ae000e9b3ae454d83740f6391d602e009c66d6355f39c",
+    "amendment-1.md": "a19cd12fecdd443308daed7665b68a0f5d27c6b36cceaf3c169dc39c6738ac50",
+    "build.py": "e931674d740a249077d38d4633848954acb4a42b79b02020ac20cf46d0106646",
+    "controls.cpp": "2cf58a3ab2cf8c643c5bb76f099ae31e782188e8a0f3ed9cae15c20c24d231bc",
+    "driver.cpp": "1e214d8d50832af547f8a846135ff9cde5915d90adc4f62095dd2cd80371aba5",
+    "history/build-attempt-1.py.source": "0f08bd6d2efad2d1d38aee8ee6f4ecd1f1d11a65fa9155f440bcc64774331d68",
+    "history/controls-before-admission.cpp.source": "96ee1a4c157d46840e9873033eb8fe638f46e9c1bea197e36273d6576b17cc48",
+    "history/protocol-before-admission.md.source": "a088e52b2b887f043b37b99149b0556f7a0924ae24b336f539a01b0f62e707d2",
+    "history/replay-before-native-phase.py.source": "74b4cdfad0a9b3a62edb9a5b43f557c637e8c378a887242647ebca12ed1b6cda",
+    "history/worker-before-admission.inc.source": "68fcc417310afca8a26271f9aa705fcbbfc20d3bc7509bc4ded2ccbd022a29c5",
+    "incremental-api.inc": "f0ff87c1405efc5be8ab32b280b98514772850f07868c6e116dc3be5d19fe2b2",
+    "incremental-state.inc": "ec30ceb77ae7a2240f78f9d8eb3e58aaa8fbafd0d0b202af53a220046910a441",
+    "incremental-worker.inc": "80a894c9f50ee08b1274bee764db6de76b0c9ea091b2b2949086c26962a03670",
+    "incremental.patch": "68ed3924546f4229108f69a88f1565f05029c55efc6280bb8110daa649138538",
+    "prepare.py": "bd15063b9531e587845d958d0452322a522181e563c5d92cfc8afec208204885",
+    "protocol.md": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+    "replay.py": "11227c6f128b9c77fe9a942b4b929deda6f5ca7b651d64a33b6da525aabbd378",
+    "test_build.py": "022145df83909ad4ca58552a3d81d75739c242457c8f5d744b1775335a73a30a",
+    "test_lifecycle.py": "e9caf37e5f90630622eacc147326affde5145f2d2e958921b3fb5137d871d76f",
+    "test_prepare.py": "89668d5fd5645ed2684d7b79dd3013c7b25f7882e11790a4a889c608b4803e9f"
+  },
+  "build_sha256": "346a407103bcf89c30372f61169bebc649a6f3095a07a6a725166defb00d6d45",
+  "runtime_budget_s_per_target": 120,
+  "predeclared_cases": 5,
+  "current": {
+    "group": "cases",
+    "name": "native-stereo-future"
+  },
+  "selected_phase_passed": true,
+  "wall_s": 5.22590545899584,
+  "source_unchanged": true
+}

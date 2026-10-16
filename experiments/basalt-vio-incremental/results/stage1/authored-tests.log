@@ -1,0 +1,16 @@
+test_missing_retry_anchor_rejected (test_build.BudgetTests.test_missing_retry_anchor_rejected) ... ok
+test_nonfinite_nonnumeric_or_extended_anchor_rejected (test_build.BudgetTests.test_nonfinite_nonnumeric_or_extended_anchor_rejected) ... ok
+test_original_budget_persisted_and_never_reset (test_build.BudgetTests.test_original_budget_persisted_and_never_reset) ... ok
+test_build_invalid_budget_records_failed_preflight_and_nonzero (test_lifecycle.LifecycleTests.test_build_invalid_budget_records_failed_preflight_and_nonzero) ... ok
+test_cli_selection_is_captured_before_command_argument_lists (test_lifecycle.LifecycleTests.test_cli_selection_is_captured_before_command_argument_lists) ... ok
+test_replay_preflight_retains_all_unexecuted_queries_and_prior_success (test_lifecycle.LifecycleTests.test_replay_preflight_retains_all_unexecuted_queries_and_prior_success) ... ok
+test_complete_numerical_suffix_is_exact_except_observer (test_prepare.PatchTests.test_complete_numerical_suffix_is_exact_except_observer) ... ok
+test_header_has_explicit_pump_and_no_implicit_thread_or_join (test_prepare.PatchTests.test_header_has_explicit_pump_and_no_implicit_thread_or_join) ... ok
+test_original_one_target_body_retained_without_numeric_rewrite (test_prepare.PatchTests.test_original_one_target_body_retained_without_numeric_rewrite) ... ok
+test_repatch_is_rejected_instead_of_duplicate_instrumentation (test_prepare.PatchTests.test_repatch_is_rejected_instead_of_duplicate_instrumentation) ... ok
+test_unsupported_seed_rejects_before_state_writes (test_prepare.PatchTests.test_unsupported_seed_rejects_before_state_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.616s
+
+OK

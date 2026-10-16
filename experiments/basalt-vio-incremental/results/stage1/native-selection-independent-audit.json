@@ -1,0 +1,23 @@
+{
+  "scope": "Independent source-only review of parent-authorized native-only replay selection and bounded build resume amendment",
+  "passed": true,
+  "source_sha256": {
+    "replay.py": "3690d3c312f25f80cae6d1f72d02ce83ac58662ebeb0245b16742325799b3a31",
+    "build.py": "802b8cf93960021d74cbf3e5f341f368d69f2d0136e0d28e3627a6232913fc2f"
+  },
+  "findings_fixed": [
+    "replay selector argparse args was overwritten by child argument lists; selector captured only=args.only before any list assignment and all selection checks now use only"
+  ],
+  "reviewed": [
+    "All10cases1090queries+15controls retained with unselected target not-executed; native-only selected_phase_passed is distinct from full passedfalse",
+    "Native binaries validated against actual completed prior hashes; compiled input drift excluded only for mechanically amended build.py/replay.py",
+    "Same immutable900s anchor/max3attempts; WASM estimator cap300s always min remaining; no deadline reset",
+    "Unchanged cached math object/source/compile identity checks and derived-header dependency checks retained; native reused binaries preserve exact hashes"
+  ],
+  "limits": [
+    "No candidate/control/compile replay executed by auditor for this amendment",
+    "Actual native/WASM results not yet reviewed",
+    "Initial failedWASM0 timeout must remain retained; no full pass inferred",
+    "Exact scalar thresholds/kernel/header/numericinputs unchanged by reviewed tooling amendment"
+  ]
+}

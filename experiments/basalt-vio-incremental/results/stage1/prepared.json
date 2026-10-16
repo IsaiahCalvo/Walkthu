@@ -1,0 +1,45 @@
+{
+  "source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "headers_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+  "dependencies": {
+    "eigen": {
+      "archive_sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "regular_files_verified": 1913
+    },
+    "sophus": {
+      "archive_sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c",
+      "regular_files_verified": 107
+    },
+    "cereal": {
+      "archive_sha256": "16a7ad9b31ba5880dac55d62b5d6f243c3ebc8d46a3514149e56b5e7ea81f85f",
+      "regular_files_verified": 209
+    },
+    "fmt": {
+      "archive_sha256": "ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e",
+      "regular_files_verified": 132
+    },
+    "json": {
+      "archive_sha256": "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406",
+      "regular_files_verified": 1090
+    },
+    "magic_enum": {
+      "archive_sha256": "b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7",
+      "regular_files_verified": 64
+    }
+  },
+  "files": {
+    "/workspace/scratch/basalt-vio-incremental-external/port/sqrt_keypoint_vio.cpp": {
+      "original_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "patched_sha256": "f818abeecd0fece81072c68feb9624c913a2dafd78d5669ae6aad4818f1b434b"
+    },
+    "/workspace/scratch/basalt-vio-incremental-external/port/include/basalt/vi_estimator/sqrt_keypoint_vio.h": {
+      "original_sha256": "1c98d1cb3efeab33d6df6371f4294880678ae854c18a8cd496abf0d0e14522b3",
+      "patched_sha256": "dba7d5863d2acc9b3649bfdf3798e3c332012331f1001d53e8fd06f91fe916e6"
+    }
+  },
+  "patch_sha256": "68ed3924546f4229108f69a88f1565f05029c55efc6280bb8110daa649138538",
+  "measure_and_optimization_suffix_exact": true,
+  "one_target_numeric_body_exact_except_unreachable_underflow_failure": true,
+  "source_clock": "raw source int64 ns, calibration does not revise timestamp",
+  "scope": "original full Basalt equations with target-at-a-time scheduler; no phone/native qualification"
+}

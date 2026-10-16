@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "scope": "Actual native-only incremental candidate aggregate and byte-identity review; no numerical replay or raw-row parsing",
+  "checks": 90,
+  "failures": [],
+  "execution_sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+  "build_sha256": "346a407103bcf89c30372f61169bebc649a6f3095a07a6a725166defb00d6d45",
+  "actual_native_queries": 545,
+  "synthetic_eligible_diagnostics": 360,
+  "native_qualified_positions": 0,
+  "exact_saved_prefix_pairs": 122,
+  "exact_original_native_saved_parity_cases": 3,
+  "max_saved_batch_translation_difference_authored_m": 3.683814569336662e-12,
+  "actual_runtime_wall_s": 5.22590545899584,
+  "controls": {
+    "native_API_authored_cases": 15,
+    "native_subprocesses": 7,
+    "WASM_subprocesses": "eight not executed"
+  },
+  "method": [
+    "Independently rehashed source snapshot/build receipt/two actual binaries and five input/output byte identities without row parsing",
+    "Independently recomputed count/denominator/coverage/parity consistency from aggregate receipts"
+  ],
+  "limits": [
+    "Saved numeric parity values not recomputed from raw trajectories; no raw rows parsed",
+    "WASM incomplete/notexecuted and full passed remains false; native-only success is not full target completion",
+    "First-stage WASM estimator180s timeout/expired900s deadline remain separate failures; no timer reset implied",
+    "Known ideal authored calibration/IDs/motion only, not actual sensor or phone/carry/walking/floor qualification",
+    "No compiler, native candidate, API control or replay executed by auditor"
+  ]
+}
