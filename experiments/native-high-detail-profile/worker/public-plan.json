@@ -1,0 +1,29 @@
+{
+  "protocol":"prospective-high-detail-provided-public-rate-comparison/v1",
+  "status":"UNRUN; requires authored smoke PASS and root review before execution",
+  "source":"existing checksummed TUMVI room1 cam0/IMU/provided DS calibration only; no download or GT input",
+  "totalTransactions":610,
+  "cases":[
+    {"name":"source20Hz-nominal","selector":"0..200","expectedFrames":201},
+    {"name":"source20Hz-prefix","selector":"0..100","expectedFrames":101},
+    {"name":"source20Hz-empty","selector":"0","expectedFrames":1},
+    {"name":"source20Hz-frozen","selector":"0,1","expectedFrames":2},
+    {"name":"authored10Hz-envelope-nominal","selector":"0,2,..400","expectedFrames":201},
+    {"name":"authored10Hz-envelope-prefix","selector":"0,2,..200","expectedFrames":101},
+    {"name":"authored10Hz-envelope-empty","selector":"0","expectedFrames":1},
+    {"name":"authored10Hz-envelope-frozen","selector":"0,2","expectedFrames":2}
+  ],
+  "cadenceAuthority":"20Hz is original source cadence; 0,2 selection is an authored receipt-envelope sensitivity, NOT measured Android delivery/backpressure/acquisition mapping; exact original ns retained",
+  "durationScope":"201 at20Hz spans about10s;201 at10Hz about20s. Not a matched-duration comparison",
+  "pixelProcessing":"original16-bit public source→floor-center nearest selected source pixel→gray8 floor(value/256); no AREA prefilter, no photometric equivalence claim",
+  "nativeFloorProfile":{"sourceResolution":[512,512],"outputResolution":[480,480],"sample":"floor((x+.5)*512/480), floor((y+.5)*512/480)","K":"fx'=fx*480/512;fy'=fy*480/512;cx'=(cx+.5)*480/512-.5;cy'=(cy+.5)*480/512-.5; provided DS other parameters unchanged","residual":"ideal affine source-center vs selected integer source pixel ≤.5 source pixels per axis, unmeasured model-grid approximation"},
+  "authority":"NEW provided-public-profile authority; never label provided rig timestamps/K/extrinsics as Android API facts. Native current-profile reconstruction remains separate. No TUM fallback in native factory",
+  "imu":"all original source samples/units/exact ns through first-later watermark, applied affine exactly once, no dropped records or receipt-clock substitution",
+  "algorithms":{"frontendSha256":"37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1","grid":40,"backendSha256":"321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516","configuration":"separately pinned config15(up to16attempts) for both rates; no numerical threshold/health gate change","eligibility":"same30current/30persistent/.05bbox +8 exact mature LMDB-host identities across3 rolling transitions +solver/clocks; geometry/physical truth unknown"},
+  "causalComparison":"all101 prefix pairs within each rate: exact ordered pixel/source/raw IMU/calibration/config input digests and actual outputs; no cross-rate pose equality assertion",
+  "usabilitySchedules":[[0,50],[33,100],[33,150],[33,200]],
+  "usabilityScope":"all4 schedules in INPUT ORDINALS, with exact source-index mapping retained; unavailable taps stay unqualified, no favorable index selection, no GT to estimator",
+  "bounds":{"wholeSeconds":600,"childSeconds":570,"rpcMilliseconds":900,"initializationMilliseconds":5000,"frameMilliseconds":1000,"watchdogMilliseconds":1001,"uiMilliseconds":250,"nodeOnlyVariant":"no UI250 pass claim; browser variant must assess actual UI with unchanged gate"},
+  "storage":"all raw pixels/IMU/full diagnostics/poses external only; bounded pre-call ABI tape and ordered source/output hashes sealed; no upload",
+  "executionAdmission":"NOT EXECUTABLE YET: exact provided-public authority adapter, raw source/CSV/frame/config input pins, bundle closure and resource lease must be frozen before output; no auto-run after authored smoke"
+}

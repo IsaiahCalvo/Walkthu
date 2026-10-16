@@ -1,0 +1,3 @@
+The new JavaScript/TypeScript adapter, controls and retirement plumbing are original MIT code. Native input/candidate admission is derived from the repository's original MIT native-worker-vio adapter, with its explicit target identity updated only in this new namespace.
+
+The loaded frontend/backend WASM bytes are not relicensed by this adapter. Basalt BSD3, OpenCV/FAST and dependency notices remain in experiments/basalt-frontend-pipeline/{BASALT-LICENSE.txt,OPENCV-LICENSE.txt,FAST-NOTICE.txt} and the existing compiled-source closure. The existing WASI shim and runtime dependencies retain their own licenses. No binary or external source archive is included here.

@@ -1,0 +1,344 @@
+{
+  "protocol": "high-detail-worker-source-derivation/v1",
+  "baselineCommit": "116e0d94c4b8be6fa5e316765cf2800bd57ea366",
+  "newFrontendSha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1",
+  "backendUnchanged": true,
+  "numericalParity": "failed",
+  "physicalQualification": null,
+  "processingSha256": "2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566",
+  "files": [
+    {
+      "source": "apps/mobile/src/features/capture/original-flow-native-fixtures.ts",
+      "baselineBytes": 6406,
+      "baselineSha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669",
+      "derivedBytes": 6406,
+      "derivedSha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "baselineBytes": 1633,
+      "baselineSha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e",
+      "derivedBytes": 1633,
+      "derivedSha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "baselineBytes": 1919,
+      "baselineSha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
+      "derivedBytes": 1919,
+      "derivedSha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "baselineBytes": 11358,
+      "baselineSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "derivedBytes": 11358,
+      "derivedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "baselineBytes": 6552,
+      "baselineSha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768",
+      "derivedBytes": 6744,
+      "derivedSha256": "922129800d6c52bda1ceeb6d48c129ee17487d8f953fdcf69d285dd7caa72926",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/wasi/host.js",
+      "baselineBytes": 83482,
+      "baselineSha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1",
+      "derivedBytes": 83482,
+      "derivedSha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-context/loader.mjs",
+      "baselineBytes": 12243,
+      "baselineSha256": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca",
+      "derivedBytes": 12243,
+      "derivedSha256": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/LICENSE",
+      "baselineBytes": 1077,
+      "baselineSha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "derivedBytes": 1077,
+      "derivedSha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/THIRD-PARTY-NOTICES.txt",
+      "baselineBytes": 670,
+      "baselineSha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730",
+      "derivedBytes": 670,
+      "derivedSha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/backend.mjs",
+      "baselineBytes": 5426,
+      "baselineSha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d",
+      "derivedBytes": 5426,
+      "derivedSha256": "173685a53090a74a2524ad80bdbc9ff3f51ea4eb603b34ee84ab90c01dbca680",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/candidate.mjs",
+      "baselineBytes": 2203,
+      "baselineSha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+      "derivedBytes": 2203,
+      "derivedSha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/controller.mjs",
+      "baselineBytes": 11460,
+      "baselineSha256": "97dde727aa1e3b1cd8f668ccc351b8e9502d4a99a47b0a90710863a7f7395d63",
+      "derivedBytes": 11460,
+      "derivedSha256": "40534cd2bcbb5893545d0ddbdb9d6398616144b54f1f35849fe25802a2353dc8",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/factory.mjs",
+      "baselineBytes": 2113,
+      "baselineSha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac",
+      "derivedBytes": 2113,
+      "derivedSha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/host-static.mjs",
+      "baselineBytes": 83713,
+      "baselineSha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40",
+      "derivedBytes": 83713,
+      "derivedSha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/input.mjs",
+      "baselineBytes": 7376,
+      "baselineSha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+      "derivedBytes": 7376,
+      "derivedSha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/client.mjs",
+      "baselineBytes": 4724,
+      "baselineSha256": "145bda05a65716f4dcd612e682787f2965327e18aab771cea943d57da3b6f668",
+      "derivedBytes": 5170,
+      "derivedSha256": "9f590e141d2cdf6972e52aee48cfa22b6b0d04b669e01ce6546c554c6d655896",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/contract.mjs",
+      "baselineBytes": 2475,
+      "baselineSha256": "bab890b524c346cd816944baee5876031f3d4893343295e221bb9571728bb1f8",
+      "derivedBytes": 2483,
+      "derivedSha256": "96231a146c77e3e1168247d27275cb79a8615450bee330691d0ef348166c6982",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/entry.mjs",
+      "baselineBytes": 581,
+      "baselineSha256": "27c7d26546507497a473017fc634d101558e612d84c25a9bc17750d7784a7c44",
+      "derivedBytes": 581,
+      "derivedSha256": "27c7d26546507497a473017fc634d101558e612d84c25a9bc17750d7784a7c44",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/load-asset.mjs",
+      "baselineBytes": 2839,
+      "baselineSha256": "428f420ea0a1dbd704be2c86333481b72f4ed31a0a1fedf46de7d34383ad231f",
+      "derivedBytes": 2839,
+      "derivedSha256": "428f420ea0a1dbd704be2c86333481b72f4ed31a0a1fedf46de7d34383ad231f",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs",
+      "baselineBytes": 3756,
+      "baselineSha256": "b3e46099ef7eb51eca88b58efe532b2cd68fe8b9d67338e32666c2b73e3ddc39",
+      "derivedBytes": 3881,
+      "derivedSha256": "942412439d0286760acb507dfb92ec2b3a76253200865efd65bb49fb397e8b36",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs",
+      "baselineBytes": 917,
+      "baselineSha256": "f38354a18efb5cb1eb919fba6ee9f68851b42366f9cf029e04ee12ec4ac053bc",
+      "derivedBytes": 921,
+      "derivedSha256": "7e6a871670f838be164d9330bed3a52f32380e21d4dfe3875bc72a57f392d30a",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/pins.mjs",
+      "baselineBytes": 847,
+      "baselineSha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2",
+      "derivedBytes": 851,
+      "derivedSha256": "76d0633c88a8828cf34b571a0a9f0cb64bbc6efc6597c7764ccd13d9614282d3",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "baselineBytes": 10720,
+      "baselineSha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9",
+      "derivedBytes": 10724,
+      "derivedSha256": "98e31541a9d386b0805da32019e54752b0a806f4036e57843488a0b680a9980e",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/provider.ts",
+      "baselineBytes": 18786,
+      "baselineSha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+      "derivedBytes": 18786,
+      "derivedSha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+      "changed": false
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "baselineBytes": 866,
+      "baselineSha256": "856c4d935731b48dae9e8fecfde14da2f9aedb3ff606ce11636e1371cfc94af4",
+      "derivedBytes": 881,
+      "derivedSha256": "5505a637f589eb63fa88cf5f5201deffaf73d478816b396198fbab1253a6db3b",
+      "changed": true
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/software-context.mjs",
+      "baselineBytes": 3076,
+      "baselineSha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec",
+      "derivedBytes": 3076,
+      "derivedSha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec",
+      "changed": false
+    },
+    {
+      "source": "experiments/go-vio-runtime/contract.cjs",
+      "baselineBytes": 9155,
+      "baselineSha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e",
+      "derivedBytes": 9155,
+      "derivedSha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e",
+      "changed": false
+    },
+    {
+      "source": "experiments/go-webview-vio-bridge/bridge.cjs",
+      "baselineBytes": 13016,
+      "baselineSha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "derivedBytes": 13016,
+      "derivedSha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/camera-prior-adapter.ts",
+      "baselineBytes": 2584,
+      "baselineSha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997",
+      "derivedBytes": 2584,
+      "derivedSha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/data.mjs",
+      "baselineBytes": 2485,
+      "baselineSha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33",
+      "derivedBytes": 2485,
+      "derivedSha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/developer-profile.ts",
+      "baselineBytes": 3776,
+      "baselineSha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba",
+      "derivedBytes": 3776,
+      "derivedSha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/frame.mjs",
+      "baselineBytes": 2216,
+      "baselineSha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4",
+      "derivedBytes": 2216,
+      "derivedSha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/imu.mjs",
+      "baselineBytes": 7523,
+      "baselineSha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
+      "derivedBytes": 7523,
+      "derivedSha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
+      "changed": false
+    },
+    {
+      "source": "experiments/native-worker-vio/profile.mjs",
+      "baselineBytes": 5478,
+      "baselineSha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+      "derivedBytes": 5478,
+      "derivedSha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+      "changed": false
+    },
+    {
+      "source": "experiments/original-flow-native-runtime/retirement.mjs",
+      "baselineBytes": 1284,
+      "baselineSha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+      "derivedBytes": 1284,
+      "derivedSha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+      "changed": false
+    },
+    {
+      "source": "experiments/public-worker-vio/retirement.mjs",
+      "baselineBytes": 1407,
+      "baselineSha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0",
+      "derivedBytes": 1407,
+      "derivedSha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0",
+      "changed": false
+    },
+    {
+      "source": "packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "baselineBytes": 14408,
+      "baselineSha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "derivedBytes": 14408,
+      "derivedSha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "changed": false
+    },
+    {
+      "source": "packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "baselineBytes": 23531,
+      "baselineSha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "derivedBytes": 23531,
+      "derivedSha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "changed": false
+    },
+    {
+      "source": "packages/shared/src/indoor/android-capture-qualification.ts",
+      "baselineBytes": 23243,
+      "baselineSha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea",
+      "derivedBytes": 23464,
+      "derivedSha256": "a9ea0e8ee01334d43b445571fc81f00ae834d9b4d4cf59aa7e98a5e72d92b156",
+      "changed": true
+    },
+    {
+      "source": "packages/shared/src/indoor/android-video-calibration.ts",
+      "baselineBytes": 17493,
+      "baselineSha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "derivedBytes": 17493,
+      "derivedSha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "changed": false
+    }
+  ],
+  "diffs": {
+    "packages/shared/src/indoor/android-capture-qualification.ts": "--- 116e0d94/packages/shared/src/indoor/android-capture-qualification.ts\n+++ high-detail/packages/shared/src/indoor/android-capture-qualification.ts\n@@ -205,9 +205,9 @@\n   const row = integer(raw.sourceRowStride, 1, 1048576), pixel = integer(raw.sourcePixelStride, 1, 16);\n   if ((w - 1) * pixel >= row) throw new Invalid(\"source-stride-bounds\");\n   const profile = raw.outputProfile;\n-  if (profile !== null && profile !== \"diagnostic-160x120\" && profile !== \"tracking-320x240\") throw new Invalid(\"output-profile-invalid\");\n-  const maxWidth = profile === \"tracking-320x240\" ? 320 : 160;\n-  const maxHeight = profile === \"tracking-320x240\" ? 240 : 120;\n+  if (profile !== null && profile !== \"diagnostic-160x120\" && profile !== \"tracking-320x240\" && profile !== \"experimental-high-detail-480x480\") throw new Invalid(\"output-profile-invalid\");\n+  const maxWidth = profile === \"experimental-high-detail-480x480\" ? 480 : profile === \"tracking-320x240\" ? 320 : 160;\n+  const maxHeight = profile === \"experimental-high-detail-480x480\" ? 480 : profile === \"tracking-320x240\" ? 240 : 120;\n   const width = integer(raw.outputWidth, 1, maxWidth), height = integer(raw.outputHeight, 1, maxHeight);\n   if (profile !== null) {\n     const cropWidth = crop[2] - crop[0], cropHeight = crop[3] - crop[1];\n@@ -233,7 +233,7 @@\n     if (own(payload, \"protocol\") !== \"walkthu-android-capture-v1\" || own(payload, \"kind\") !== \"camera-frame-candidate\") throw new Missing(\"unsupported-capture-kind\");\n     // Only omission denotes the old diagnostic producer. Explicit null/undefined is not a profile.\n     const profileField = Object.getOwnPropertyDescriptor(object(payload), \"outputProfile\");\n-    if (profileField && (!(\"value\" in profileField) || (profileField.value !== \"diagnostic-160x120\" && profileField.value !== \"tracking-320x240\"))) throw new Invalid(\"output-profile-invalid\");\n+    if (profileField && (!(\"value\" in profileField) || (profileField.value !== \"diagnostic-160x120\" && profileField.value !== \"tracking-320x240\" && profileField.value !== \"experimental-high-detail-480x480\"))) throw new Invalid(\"output-profile-invalid\");\n     const raw = record(payload, payloadSpec); out.raw = raw;\n     const metadata = object(required(raw.sensorMetadata, \"sensor-metadata-unavailable\"));\n     const sensors = required(metadata.sensors, \"sensor-registrations-unavailable\") as Data[];\n",
+    "experiments/basalt-generic-native-worker/native-worker-host/client.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/native-worker-host/client.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/native-worker-host/client.mjs\n@@ -8,7 +8,7 @@\n  let used=false;\n  return Object.freeze({protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,\n   async create(profile){\n-   if(used)throw Error('fresh-native-worker-factory-required');used=true;let softwareContext=null;let worker=null,pending=null,last=0,retired=false,disposed=false,lastNow=null,terminationRequested=false,abiDisposalConfirmed=false;\n+   if(used)throw Error('fresh-native-worker-factory-required');used=true;let softwareContext=null;let worker=null,pending=null,last=0,retired=false,disposed=false,lastNow=null,terminationRequested=false,abiDisposalConfirmed=false,failureDisposal=null;\n    function now(){const t=nowMs();if(!Number.isFinite(t)||t<0||lastNow!==null&&t<lastNow)throw Error('native-worker-host-clock');lastNow=t;return t;}\n    function terminate(reason){retired=true;if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate();terminationRequested=true;worker=null;}if(pending){const p=pending;pending=null;clearTimer(p.timer);p.reject(Error(reason));}}\n    function rpc(action,body={},fixedDeadline=null){\n@@ -23,15 +23,15 @@\n      const p=pending;if(!p||data?.transport!==TRANSPORT||data.id!==p.id){terminate('native-worker-unexpected-response');return;}\n      let received;try{received=now();}catch{terminate('native-worker-host-clock');return;}\n      if(received<p.sent||received>=p.deadline){terminate('native-worker-late-response');return;}\n-     if(data.status==='progress'){let record;try{record=progressRecord(data.progress);if(record.rpc!==p.id||record.realm!=='generic-original-flow-native-worker'||record.ordinal!==p.progressOrdinal++)throw Error('progress-rpc-or-order');}catch{terminate('native-worker-progress-contract');return;}try{onProgress(record);}catch{}return;}\n-     if(data.status!=='ok'){terminate('native-worker-operation-failed:'+String(data.reason??'unknown').slice(0,128));return;}\n+     if(data.status==='progress'){let record;try{record=progressRecord(data.progress);if(record.rpc!==p.id||record.realm!=='high-detail-original-flow-native-worker'||record.ordinal!==p.progressOrdinal++)throw Error('progress-rpc-or-order');}catch{terminate('native-worker-progress-contract');return;}try{onProgress(record);}catch{}return;}\n+     if(data.status!=='ok'){try{const d=boundedData(data.disposalReceipt??null,32768);if(data.disposalConfirmed===true&&d?.disposed===true&&d.nativeQualified===false&&d.frontendRetirement?.noPoisonedAbiReentry===true&&d.hostRetirement?.poisonedAbiReentry===false&&d.hostRetirement?.workerTerminationRequired===true&&['disposed','poisoned'].includes(d.hostRetirement?.afterState)){failureDisposal=d;abiDisposalConfirmed=true;}}catch{}terminate('native-worker-operation-failed:'+String(data.reason??'unknown').slice(0,128));return;}\n      let result;try{result=boundedData(data.result,131072);}catch{terminate('native-worker-response-cap');return;}\n      pending=null;clearTimer(p.timer);p.resolve(result);\n     };\n     const ready=await rpc('create',{profile:owned},initializationBegan+5000);if(ready.ready!==true||ready.nativeQualified!==false||ready.numericalParity!=='failed'||ready.geometricVerification!==null)throw Error('native-worker-ready-contract');softwareContext=ownSoftwareContext(ready.genericSoftwareContext,owned);\n    }catch(error){terminate('native-worker-create-failed');throw error;}\n    return Object.freeze({softwareContext,\n-    retire(){terminate('native-worker-owner-retired');return{workerTerminationRequested:terminationRequested,abiDisposalConfirmed,nativeQualified:false};},\n+    retire(){terminate('native-worker-owner-retired');return{workerTerminationRequested:terminationRequested,abiDisposalConfirmed,failureDisposal,nativeQualified:false};},\n     process(packet){if(disposed)return Promise.reject(Error('native-worker-disposed'));try{return rpc('process',{packet:boundedData(packet,524288)}).then(result=>{try{ownSoftwareContext(result?.backend?.genericSoftwareContext,profile,softwareContext);return result;}catch(error){terminate('generic-worker-context-invalid');throw error;}});}catch(error){terminate('native-worker-packet-failed');return Promise.reject(error);}},\n     async dispose(){if(disposed)throw Error('native-worker-disposal-already-observed');if(retired||!worker)throw Error('native-worker-disposal-unconfirmed');try{const result=await rpc('dispose');if(result?.disposed!==true)throw Error('native-worker-disposal-unconfirmed');disposed=true;abiDisposalConfirmed=true;return{...result,workerTerminationRequested:true};}finally{terminate('native-worker-retired');}}\n    });\n",
+    "experiments/basalt-generic-native-worker/native-worker-host/contract.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/native-worker-host/contract.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/native-worker-host/contract.mjs\n@@ -1,9 +1,9 @@\n // SPDX-License-Identifier: MIT\n // Exact experimental artifact authority, never physical calibration/acquisition evidence.\n-export const PROTOCOL='walkthu-generic-original-flow-native-runtime/v1';\n+export const PROTOCOL='walkthu-high-detail-original-flow-native-runtime/v1';\n export const AUTHORITY='native-current-scoped-experimental-profile/v1';\n-export const TRANSPORT='walkthu-generic-original-flow-native-worker/v1';\n-export const ARTIFACTS=Object.freeze({frontend:Object.freeze({sha256:'fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9',bytes:3271389}),backend:Object.freeze({sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052}),backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null});\n+export const TRANSPORT='walkthu-high-detail-original-flow-native-worker/v1';\n+export const ARTIFACTS=Object.freeze({frontend:Object.freeze({sha256:'37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1',bytes:3277652}),backend:Object.freeze({sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052}),backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null});\n // Structured clone is owned but still bounded; no accessor/prototype or executable data.\n export function boundedData(value,maximum){\n  let nodes=0;\n",
+    "experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs\n@@ -3,6 +3,6 @@\n export const PROGRESS='walkthu-generic-original-flow-progress/v1';\n export const RETIREMENT='walkthu-generic-original-flow-retirement/v1';\n export function progressRecord(value){\n- if(!value||value.protocol!==PROGRESS||!Number.isSafeInteger(value.rpc)||value.rpc<1||!Number.isSafeInteger(value.ordinal)||value.ordinal<0||value.ordinal>=32||typeof value.stage!=='string'||!/^[a-z0-9-]{1,80}$/.test(value.stage)||!['generic-original-flow-native-worker','generic-original-flow-native-webview'].includes(value.realm)||!Number.isFinite(value.monotonicMs)||value.monotonicMs<0||!Number.isFinite(value.timeOrigin))throw Error('original-flow-progress-contract');\n+ if(!value||value.protocol!==PROGRESS||!Number.isSafeInteger(value.rpc)||value.rpc<1||!Number.isSafeInteger(value.ordinal)||value.ordinal<0||value.ordinal>=32||typeof value.stage!=='string'||!/^[a-z0-9-]{1,80}$/.test(value.stage)||!['high-detail-original-flow-native-worker','generic-original-flow-native-webview'].includes(value.realm)||!Number.isFinite(value.monotonicMs)||value.monotonicMs<0||!Number.isFinite(value.timeOrigin))throw Error('original-flow-progress-contract');\n  return{protocol:PROGRESS,rpc:value.rpc,ordinal:value.ordinal,stage:value.stage,realm:value.realm,monotonicMs:value.monotonicMs,timeOrigin:value.timeOrigin};\n }\n",
+    "experiments/basalt-frontend-pipeline/wasi/client.mjs": "--- 116e0d94/experiments/basalt-frontend-pipeline/wasi/client.mjs\n+++ high-detail/experiments/basalt-frontend-pipeline/wasi/client.mjs\n@@ -1,6 +1,6 @@\n // MIT. Browser-compatible bounded client for the separate original-Flow module.\n // No source\u2192host clock mapping or acquisition/calibration authority is inferred.\n-const CAP=16384,RESPONSE=262144,PIXELS=76800;\n+const CAP=16384,RESPONSE=262144,PIXELS=230400;\n const exactNs=value=>{if(typeof value!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(value)||BigInt(value)>9223372036854775807n)throw Error('exact-source-ns');return BigInt(value);};\n export class BasaltFrontendClient {\n   #exports;#memory;#failure=null;#created=false;#closed=false;#busy=false;#frames=0;#last=-1n;#scope=null;#end=null;#width=0;#height=0;#pixelCount=0;\n@@ -17,7 +17,7 @@\n       let out;\n       if(input.action==='create'){\n         if(this.#created||Object.keys(input).length!==1||pixels!==null)throw Error('fresh-frontend-world-required');out=this.#invoke(input);\n-        if(out.status!=='ready'||out.protocol!=='walkthu-basalt-wasi-frontend-v1'||out.id_zero_preserved!==true||out.native_acquisition_qualified!==false||!Array.isArray(out.resolution)||out.resolution.length!==2||!Number.isSafeInteger(out.resolution[0])||out.resolution[0]<64||out.resolution[0]>320||!Number.isSafeInteger(out.resolution[1])||out.resolution[1]<64||out.resolution[1]>240)throw Error('frontend-created-contract');this.#width=out.resolution[0];this.#height=out.resolution[1];this.#pixelCount=this.#width*this.#height;this.#created=true;\n+        if(out.status!=='ready'||out.protocol!=='walkthu-basalt-wasi-high-detail-frontend-v1'||out.capacity_profile!=='experimental-isotropic-cap480-square/v1'||out.maximum_pixels!==230400||out.detection_grid_size!==40||JSON.stringify(out.maximum_resolution)!=='[480,480]'||out.id_zero_preserved!==true||out.native_acquisition_qualified!==false||!Array.isArray(out.resolution)||out.resolution.length!==2||!Number.isSafeInteger(out.resolution[0])||out.resolution[0]<64||out.resolution[0]>480||!Number.isSafeInteger(out.resolution[1])||out.resolution[1]<64||out.resolution[1]>480)throw Error('frontend-created-contract');this.#width=out.resolution[0];this.#height=out.resolution[1];this.#pixelCount=this.#width*this.#height;this.#created=true;\n       }else{\n         if(!this.#created||this.#closed)throw Error('fresh-frontend-world-required');\n         if(input.action==='finish'){\n",
+    "experiments/basalt-generic-native-worker/pins.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/pins.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/pins.mjs\n@@ -1,8 +1,8 @@\n // SPDX-License-Identifier: MIT\n-export const PROTOCOL='walkthu-generic-original-flow-native-runtime/v1';\n+export const PROTOCOL='walkthu-high-detail-original-flow-native-runtime/v1';\n export const AUTHORITY='native-current-scoped-experimental-profile/v1';\n export const ARTIFACTS=Object.freeze({\n- frontend:Object.freeze({sha256:'fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9',bytes:3271389}),\n+ frontend:Object.freeze({sha256:'37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1',bytes:3277652}),\n  backend:Object.freeze({sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052}),\n  backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null,\n });\n",
+    "experiments/basalt-generic-native-worker/backend.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/backend.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/backend.mjs\n@@ -11,7 +11,7 @@\n  if(!same(p,reconstructed)||p.nativeQualified!==false||p.metricPose!==null||p.qualification!=='unqualified-source'||\n    p.scope.clock_epoch!==p.sessionEpoch||p.scope.frame_epoch!==p.worldEpoch||p.scope.source_clock!=='android-api-common-timebase-explicit-prior'||\n    p.declaration.providerPolicy?.allowUnmeasuredExperimentalModel!==true||p.declaration.providerPolicy?.allowConfiguredGravityZUpAssumption!==true)throw Error('explicit-current-native-profile-required');\n- if(p.resolution[0]>320||p.resolution[1]>240)throw Error('current-native-resolution-cap');\n+ if(p.resolution[0]>480||p.resolution[1]>480)throw Error('current-native-resolution-cap');\n  return freeze(p);\n }\n /** Construct inside the trusted Worker bootstrap, not the RN message dispatcher.\n",
+    "experiments/basalt-generic-native-worker/pipeline.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/pipeline.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/pipeline.mjs\n@@ -11,7 +11,7 @@\n  const reconstructed=createNativeProfile(profile.cameraPrior,profile.declaration,profile.files['config.json']);\n  if(JSON.stringify(reconstructed)!==JSON.stringify(profile))throw Error('explicit-reconstructed-native-profile');\n  const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');\n- if(variant?.protocol!=='walkthu-generic-original-flow-native-runtime/v1'||variant?.authority!=='native-current-scoped-experimental-profile/v1'||variant?.experimentalAcknowledged!==true||variant?.numericalParity!=='failed'||variant?.lineagePolicy!=='rolling-four-mature-sets-v1'||!(module instanceof Uint8Array)||!(frontendModule instanceof Uint8Array)||module.byteLength!==5295052||frontendModule.byteLength!==3271389||await digest(module)!=='321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516'||await digest(frontendModule)!=='fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9')throw Error('explicit-current-artifact-native-flow-variant');\n+ if(variant?.protocol!=='walkthu-high-detail-original-flow-native-runtime/v1'||variant?.authority!=='native-current-scoped-experimental-profile/v1'||variant?.experimentalAcknowledged!==true||variant?.numericalParity!=='failed'||variant?.lineagePolicy!=='rolling-four-mature-sets-v1'||!(module instanceof Uint8Array)||!(frontendModule instanceof Uint8Array)||module.byteLength!==5295052||frontendModule.byteLength!==3277652||await digest(module)!=='321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516'||await digest(frontendModule)!=='37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1')throw Error('explicit-current-artifact-native-flow-variant');\n  // No TUM constants: both modules receive only the independently created native profile.\n  const frontend=await frontendHost.create({module:frontendModule,files:profile.files},stage=>trace('frontend-'+stage));\n  try{if(frontend.call({action:'create'}).status!=='ready')throw Error('actual-original-flow-ready');}catch(error){try{await frontend.dispose();}catch{}throw error;}\n",
+    "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs\n@@ -6,7 +6,7 @@\n export function installNativeFlowWorker(scope,{artifacts,createFactory,loadModule=loadPinnedAsset,fetcher=fetch}){\n  let session=null,busy=false,retired=false,lastId=0;\n  let activeRpc=0,ordinal=0;\n- const trace=(stage,fields={})=>{if(fields.action&& !['camera','pump','init','dispose'].includes(fields.action))return;if(ordinal>=32)return;const safe=String(stage).replace(/[^a-z0-9-]/g,'-').slice(0,80);scope.postMessage({transport:TRANSPORT,id:activeRpc,status:'progress',progress:{protocol:PROGRESS,rpc:activeRpc,ordinal:ordinal++,stage:safe,monotonicMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'generic-original-flow-native-worker'}});};\n+ const trace=(stage,fields={})=>{if(fields.action&& !['camera','pump','init','dispose'].includes(fields.action))return;if(ordinal>=32)return;const safe=String(stage).replace(/[^a-z0-9-]/g,'-').slice(0,80);scope.postMessage({transport:TRANSPORT,id:activeRpc,status:'progress',progress:{protocol:PROGRESS,rpc:activeRpc,ordinal:ordinal++,stage:safe,monotonicMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'high-detail-original-flow-native-worker'}});};\n  scope.onmessage=async({data})=>{\n   const id=data?.id;\n   if(retired||busy||data?.transport!==TRANSPORT||!Number.isSafeInteger(id)||id!==lastId+1){retired=true;scope.postMessage({transport:TRANSPORT,id,status:'error',reason:'native-worker-one-flight-or-scope'});return;}\n@@ -23,14 +23,14 @@\n     const actual=await session.process(boundedData(data.packet,524288));\n     // Native controller independently validates raw input and consumed dependencies.\n     // Full localOnly features/affines/diagnostics never cross this UI boundary.\n-    result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:actual.backend},131072);\n+    result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:{genericSoftwareContext:session.softwareContext,...actual.backend}},131072);\n    }else if(data.action==='dispose'){\n     if(!session)throw Error('native-worker-not-ready');result=await session.dispose();if(result?.disposed!==true)throw Error('native-worker-disposal-unconfirmed');session=null;retired=true;\n    }else throw Error('native-worker-action');\n    if(retired&&data.action!=='dispose')throw Error('native-worker-retired-during-work');\n    trace('worker-'+data.action+'-complete');\n-   scope.postMessage({transport:TRANSPORT,id,status:'ok',result,workerTiming:{beginMs:begin,endMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'generic-original-flow-native-worker'}});\n-  }catch(error){retired=true;let disposal=null;try{disposal=await session?.dispose();}catch{}session=null;scope.postMessage({transport:TRANSPORT,id,status:'error',reason:String(error.message).slice(0,256),disposalConfirmed:disposal?.disposed===true});}\n+   scope.postMessage({transport:TRANSPORT,id,status:'ok',result,workerTiming:{beginMs:begin,endMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'high-detail-original-flow-native-worker'}});\n+  }catch(error){retired=true;let disposal=null;try{disposal=await session?.dispose();}catch{}session=null;scope.postMessage({transport:TRANSPORT,id,status:'error',reason:String(error.message).slice(0,256),disposalConfirmed:disposal?.disposed===true,disposalReceipt:disposal===null?null:boundedData(disposal,32768)});}\n   finally{busy=false;}\n  };\n  return Object.freeze({snapshot:()=>({busy,retired,lastId,sessionPresent:session!==null})});\n",
+    "experiments/basalt-generic-native-worker/controller.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/controller.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/controller.mjs\n@@ -32,7 +32,7 @@\n  function inspect(frame){\n   const current=deriveProfile(frame);const reconstructed=createNativeProfile(current.cameraPrior,current.declaration,current.files['config.json']);\n   if(JSON.stringify(current)!==JSON.stringify(reconstructed))throw Error('native-flow-profile-reconstruction');\n-  if(current.resolution[0]>320||current.resolution[1]>240)throw Error('native-flow-resolution-cap');\n+  if(current.resolution[0]>480||current.resolution[1]>480)throw Error('native-flow-resolution-cap');\n   if(profile&&(['protocol','sessionEpoch','worldEpoch','cameraRestartKey'].some(k=>current[k]!==profile[k])||JSON.stringify(current.declaration)!==JSON.stringify(profile.declaration)||JSON.stringify(current.files)!==JSON.stringify(profile.files)))throw Error('native-flow-profile-change');\n   const validator=input??createOriginalFlowInputAdapter({profile:current,deriveProfile});\n   try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}\n",
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": "--- 116e0d94/experiments/basalt-generic-native-worker/software-artifact.mjs\n+++ high-detail/experiments/basalt-generic-native-worker/software-artifact.mjs\n@@ -1,4 +1,4 @@\n // Original MIT. Privileged bootstrap constant; software scope only, no hardware model approval.\n-export const PROCESSING_ID='android-capture-gray8-floor-nearest-originalflow-v1';\n-export const PROCESSING_IMPLEMENTATION_SHA256='a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46';\n+export const PROCESSING_ID='android-capture-gray8-floor-nearest-originalflow-high-detail480/v1';\n+export const PROCESSING_IMPLEMENTATION_SHA256='2bcf1ee801ab74a0452595382da60f35c911f091eebadd7ae4f7e28465bb0566';\n export const SOFTWARE_ARTIFACT=Object.freeze({id:'basalt-generic-context-software321a/v1',moduleSha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',moduleBytes:5295052,hostSha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',qualificationReceiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',qualificationScope:'compiled-public-two-model-context-parity-and-lifecycle',modelAuthority:'explicit-current-native-unmeasured-prior-only',nativeQualified:false,physicalAccuracy:null,hardwareCalibration:null});\n"
+  }
+}

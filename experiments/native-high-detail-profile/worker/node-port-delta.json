@@ -1,0 +1,8 @@
+{
+  "protocol": "high-detail-node-port-delta/v1",
+  "scope": "Node adapter only, not browser emulation",
+  "workerPortUnchanged": true,
+  "bootstrapOnlyChange": "whitelist GET /backend-host.js required by actual generic loader; all other fetch/clock/ownership/size/hash guards unchanged",
+  "baselineBootstrapSha256": "65e2744537ac248114e967e861ec9f32fa22fef36a75c352c097477484cb3a93",
+  "derivedBootstrapSha256": "74bdfd065eed5fb0a413ce0c8c9dc289564d4f3533accce6a58f7d677964e3e6"
+}
