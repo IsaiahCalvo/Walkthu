@@ -1,0 +1,4 @@
+{
+  "initial_post_only_script": "SyntaxError else0 typo before any execution; no row reads/output writes occurred in that failed invocation",
+  "correction": "else 0; descriptive publication only, no candidate/scorer/policy rerun"
+}

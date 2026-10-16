@@ -1,0 +1,71 @@
+{
+  "method": "quota60",
+  "case": "nominal",
+  "status": "completed-offline-source-comparison",
+  "expected": 301,
+  "processed": 301,
+  "emitted": 301,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 21,
+    "tracked": 260,
+    "unknown": 20
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 260,
+    "insufficient-consistent-tracks": 20,
+    "features-reseeded": 20
+  },
+  "providerStates": {
+    "waiting": 68,
+    "lost": 233
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "original-current-visual-support-insufficient": 3,
+    "awaiting-continuous-existing-landmarks": 10,
+    "optimizer-not-converged": 50,
+    "qualifying-current-graph-lineage": 1,
+    "unexpected-support_lost": 233
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 0,
+  "originalSupport": 96,
+  "graphBeforeNonempty": 150,
+  "graphAfterNonempty": 163,
+  "maximumBeforeAssociatedIds": 37,
+  "maximumAfterAssociatedIds": 37,
+  "optimizerAttempted": 297,
+  "optimizerConverged": 150,
+  "observedPackets": 260,
+  "maximumCurrentObservations": 41,
+  "topupEvents": 199,
+  "topupDetectionsAdded": 817,
+  "firstLostIndex": 68,
+  "maximumKernelCallWallMs": 766.2497030000013,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+  "resolution": [
+    120,
+    120
+  ],
+  "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+  "inputDigest": "35a4ccf17c85b23f05151bcda7b017415c265b6ffe2e55e859eb812b578e0a74",
+  "rawBytes": 4014463,
+  "sourceSpanS": 30.001022825,
+  "rawSha256": "90ce531ad4ad55967ea406381a3447e057105a11efce4db25763a5cd8d4ab440",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  }
+}

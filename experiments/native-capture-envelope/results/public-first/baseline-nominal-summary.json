@@ -1,0 +1,69 @@
+{
+  "method": "baseline",
+  "case": "nominal",
+  "status": "completed-offline-source-comparison",
+  "expected": 301,
+  "processed": 301,
+  "emitted": 301,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 28,
+    "tracked": 246,
+    "unknown": 27
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 246,
+    "insufficient-consistent-tracks": 27,
+    "features-reseeded": 27
+  },
+  "providerStates": {
+    "waiting": 104,
+    "lost": 197
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "original-current-visual-support-insufficient": 99,
+    "optimizer-not-converged": 1,
+    "unexpected-support_lost": 197
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 0,
+  "originalSupport": 1,
+  "graphBeforeNonempty": 130,
+  "graphAfterNonempty": 143,
+  "maximumBeforeAssociatedIds": 28,
+  "maximumAfterAssociatedIds": 28,
+  "optimizerAttempted": 297,
+  "optimizerConverged": 128,
+  "observedPackets": 246,
+  "maximumCurrentObservations": 31,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 104,
+  "maximumKernelCallWallMs": 728.6475430000028,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+  "resolution": [
+    120,
+    120
+  ],
+  "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+  "inputDigest": "35a4ccf17c85b23f05151bcda7b017415c265b6ffe2e55e859eb812b578e0a74",
+  "rawBytes": 3660626,
+  "sourceSpanS": 30.001022825,
+  "rawSha256": "b185d66c2969a57b7f98f1a6af3daab1c6163d16a82b91ae837ef9d5c726dd33",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  }
+}

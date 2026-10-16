@@ -1,0 +1,1259 @@
+{
+  "id": "4dc19913-6f6c-4395-b522-125f9747590f",
+  "status": "completed-offline-comparison",
+  "passed": true,
+  "whole_cap_s": 300,
+  "execution_cap_s": 280,
+  "affinity": "inherited-parent-authorized",
+  "groundTruthRead": false,
+  "all_frame_denominators": 910,
+  "source_selection": "0,2,...,600 authored10Hz NOT measuredAndroidreceipt",
+  "cases": {
+    "baseline-nominal": {
+      "status": "completed",
+      "expected": 301,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "baseline",
+        "nominal",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/baseline-nominal",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 32.05899552500341,
+      "summary": {
+        "method": "baseline",
+        "case": "nominal",
+        "status": "completed-offline-source-comparison",
+        "expected": 301,
+        "processed": 301,
+        "emitted": 301,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 28,
+          "tracked": 246,
+          "unknown": 27
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 246,
+          "insufficient-consistent-tracks": 27,
+          "features-reseeded": 27
+        },
+        "providerStates": {
+          "waiting": 104,
+          "lost": 197
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "original-current-visual-support-insufficient": 99,
+          "optimizer-not-converged": 1,
+          "unexpected-support_lost": 197
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 1,
+        "graphBeforeNonempty": 130,
+        "graphAfterNonempty": 143,
+        "maximumBeforeAssociatedIds": 28,
+        "maximumAfterAssociatedIds": 28,
+        "optimizerAttempted": 297,
+        "optimizerConverged": 128,
+        "observedPackets": 246,
+        "maximumCurrentObservations": 31,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 104,
+        "maximumKernelCallWallMs": 728.6475430000028,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "35a4ccf17c85b23f05151bcda7b017415c265b6ffe2e55e859eb812b578e0a74",
+        "rawBytes": 3660626,
+        "sourceSpanS": 30.001022825,
+        "rawSha256": "b185d66c2969a57b7f98f1a6af3daab1c6163d16a82b91ae837ef9d5c726dd33",
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "5a94dd8fb6b7a3deb30f7b23a5aec07035c1719ed9be360f89624d9c562e395f"
+    },
+    "baseline-prefix": {
+      "status": "completed",
+      "expected": 151,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "baseline",
+        "prefix",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/baseline-prefix",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 12.648920909996377,
+      "summary": {
+        "method": "baseline",
+        "case": "prefix",
+        "status": "completed-offline-source-comparison",
+        "expected": 151,
+        "processed": 151,
+        "emitted": 151,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 8,
+          "tracked": 136,
+          "unknown": 7
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 136,
+          "insufficient-consistent-tracks": 7,
+          "features-reseeded": 7
+        },
+        "providerStates": {
+          "waiting": 104,
+          "lost": 47
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "original-current-visual-support-insufficient": 99,
+          "optimizer-not-converged": 1,
+          "unexpected-support_lost": 47
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 1,
+        "graphBeforeNonempty": 90,
+        "graphAfterNonempty": 95,
+        "maximumBeforeAssociatedIds": 28,
+        "maximumAfterAssociatedIds": 28,
+        "optimizerAttempted": 147,
+        "optimizerConverged": 50,
+        "observedPackets": 136,
+        "maximumCurrentObservations": 31,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 104,
+        "maximumKernelCallWallMs": 106.83431100000007,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "b91adc45bc874817d31a2be9f23d98f9e712d2c689c7c97a439e459c45320e2d",
+        "rawBytes": 1941807,
+        "sourceSpanS": 15.000629614,
+        "rawSha256": "7b0aafc14e6bc8dddaeee0f59a5c51e8ab439811cfb220739df16e3153b873d6",
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "d13766acb68e7c570092a64b7b9daf8facf6d844a7bc2b8c93dbcaf8aafc7a5f"
+    },
+    "baseline-empty": {
+      "status": "completed",
+      "expected": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "baseline",
+        "empty",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/baseline-empty",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 4.561409816989908,
+      "summary": {
+        "method": "baseline",
+        "case": "empty",
+        "status": "completed-offline-source-comparison",
+        "expected": 1,
+        "processed": 1,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "insufficient-seed-features": 1
+        },
+        "providerStates": {
+          "lost": 1
+        },
+        "providerReasons": {
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 0,
+        "maximumKernelCallWallMs": 65.51816800000006,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "88e2d23ee4a46d65bd96517669298f3eedf96357bb62752a81111ef159726780",
+        "rawBytes": 2974,
+        "sourceSpanS": 0,
+        "rawSha256": "ec87ed6528af68b9bf8f8b9ff2916c44d6006528595c941ef8f386ec382f03d1",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "6ac5a668c4030cd95988ffb3bc86fcc4d14023aae5be68c20e891a4e08b8fac2"
+    },
+    "baseline-frozen": {
+      "status": "completed",
+      "expected": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "baseline",
+        "frozen",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/baseline-frozen",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 6.052499636018183,
+      "summary": {
+        "method": "baseline",
+        "case": "frozen",
+        "status": "completed-offline-source-comparison",
+        "expected": 2,
+        "processed": 2,
+        "emitted": 1,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 1,
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "repeated-pixels-capture-freshness-unknown": 1
+        },
+        "providerStates": {
+          "waiting": 1,
+          "lost": 1
+        },
+        "providerReasons": {
+          "optimizer-warmup": 1,
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 1,
+        "maximumKernelCallWallMs": 991.7481290000001,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "4a5f51e748d864d47e187ccaaf22a1eb7cd681121257625c7ebfa1fd5c779ee3",
+        "rawBytes": 12663,
+        "sourceSpanS": 0.100003,
+        "rawSha256": "239894eb536ac835009acec545ea636c3bb5dc5b2806beffa114ab080fb9b32a",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "6f5678c464fe3f73549550d4451e6e27eaa2180ecdc661f9f7e15a005db3b474"
+    },
+    "quota60-nominal": {
+      "status": "completed",
+      "expected": 301,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "quota60",
+        "nominal",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/quota60-nominal",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 29.001667685020948,
+      "summary": {
+        "method": "quota60",
+        "case": "nominal",
+        "status": "completed-offline-source-comparison",
+        "expected": 301,
+        "processed": 301,
+        "emitted": 301,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 21,
+          "tracked": 260,
+          "unknown": 20
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 260,
+          "insufficient-consistent-tracks": 20,
+          "features-reseeded": 20
+        },
+        "providerStates": {
+          "waiting": 68,
+          "lost": 233
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "original-current-visual-support-insufficient": 3,
+          "awaiting-continuous-existing-landmarks": 10,
+          "optimizer-not-converged": 50,
+          "qualifying-current-graph-lineage": 1,
+          "unexpected-support_lost": 233
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 96,
+        "graphBeforeNonempty": 150,
+        "graphAfterNonempty": 163,
+        "maximumBeforeAssociatedIds": 37,
+        "maximumAfterAssociatedIds": 37,
+        "optimizerAttempted": 297,
+        "optimizerConverged": 150,
+        "observedPackets": 260,
+        "maximumCurrentObservations": 41,
+        "topupEvents": 199,
+        "topupDetectionsAdded": 817,
+        "firstLostIndex": 68,
+        "maximumKernelCallWallMs": 766.2497030000013,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "35a4ccf17c85b23f05151bcda7b017415c265b6ffe2e55e859eb812b578e0a74",
+        "rawBytes": 4014463,
+        "sourceSpanS": 30.001022825,
+        "rawSha256": "90ce531ad4ad55967ea406381a3447e057105a11efce4db25763a5cd8d4ab440",
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "18b9f3b0157ab475252627df2561f7c6dbb3d0c692e82d02a3838d1b06f14aa3"
+    },
+    "quota60-prefix": {
+      "status": "completed",
+      "expected": 151,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "quota60",
+        "prefix",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/quota60-prefix",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 13.695993981993524,
+      "summary": {
+        "method": "quota60",
+        "case": "prefix",
+        "status": "completed-offline-source-comparison",
+        "expected": 151,
+        "processed": 151,
+        "emitted": 151,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 7,
+          "tracked": 138,
+          "unknown": 6
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 138,
+          "insufficient-consistent-tracks": 6,
+          "features-reseeded": 6
+        },
+        "providerStates": {
+          "waiting": 68,
+          "lost": 83
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "original-current-visual-support-insufficient": 3,
+          "awaiting-continuous-existing-landmarks": 10,
+          "optimizer-not-converged": 50,
+          "qualifying-current-graph-lineage": 1,
+          "unexpected-support_lost": 83
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 72,
+        "graphBeforeNonempty": 90,
+        "graphAfterNonempty": 95,
+        "maximumBeforeAssociatedIds": 37,
+        "maximumAfterAssociatedIds": 37,
+        "optimizerAttempted": 147,
+        "optimizerConverged": 63,
+        "observedPackets": 138,
+        "maximumCurrentObservations": 41,
+        "topupEvents": 83,
+        "topupDetectionsAdded": 219,
+        "firstLostIndex": 68,
+        "maximumKernelCallWallMs": 104.8960309999984,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "b91adc45bc874817d31a2be9f23d98f9e712d2c689c7c97a439e459c45320e2d",
+        "rawBytes": 2128778,
+        "sourceSpanS": 15.000629614,
+        "rawSha256": "72701a592d93e8f5ef849902429d1c726b94215110b95e8fd51df386ddc25d56",
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "63584ce61d282ae34d783a2e37a12d9792734be54bdd67172187414a0593412a"
+    },
+    "quota60-empty": {
+      "status": "completed",
+      "expected": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "quota60",
+        "empty",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/quota60-empty",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 4.402508642000612,
+      "summary": {
+        "method": "quota60",
+        "case": "empty",
+        "status": "completed-offline-source-comparison",
+        "expected": 1,
+        "processed": 1,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "insufficient-seed-features": 1
+        },
+        "providerStates": {
+          "lost": 1
+        },
+        "providerReasons": {
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 0,
+        "maximumKernelCallWallMs": 67.8982390000001,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "88e2d23ee4a46d65bd96517669298f3eedf96357bb62752a81111ef159726780",
+        "rawBytes": 3047,
+        "sourceSpanS": 0,
+        "rawSha256": "d01451dfc27fe186cd584472be51499b459a891e622978a80b6a8ff84e1252f9",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "b8e84199b0fa1eca610229c650372d6ec4dceba145ad18a24d8c8b94097b6583"
+    },
+    "quota60-frozen": {
+      "status": "completed",
+      "expected": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+        "quota60",
+        "frozen",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/quota60-frozen",
+        "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 2.7342768239905126,
+      "summary": {
+        "method": "quota60",
+        "case": "frozen",
+        "status": "completed-offline-source-comparison",
+        "expected": 2,
+        "processed": 2,
+        "emitted": 1,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 1,
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "repeated-pixels-capture-freshness-unknown": 1
+        },
+        "providerStates": {
+          "waiting": 1,
+          "lost": 1
+        },
+        "providerReasons": {
+          "optimizer-warmup": 1,
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 1,
+        "maximumKernelCallWallMs": 46.869459000000006,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+        "resolution": [
+          120,
+          120
+        ],
+        "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+        "inputDigest": "4a5f51e748d864d47e187ccaaf22a1eb7cd681121257625c7ebfa1fd5c779ee3",
+        "rawBytes": 12807,
+        "sourceSpanS": 0.100003,
+        "rawSha256": "82dd107bc3744e4351033a51ced7b77f0e24d534b97394f742cc4088bbf25321",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "912e0d31564fba403df355cfb6a261a9f3e1e0df81793e16a577ebbe3f86eb03"
+    }
+  },
+  "prefix_comparisons": {
+    "baseline": {
+      "status": "completed",
+      "expected_prefix": 151,
+      "matched": 151,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "quota60": {
+      "status": "completed",
+      "expected_prefix": 151,
+      "matched": 151,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    }
+  },
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "actual_affinity": [
+    2
+  ],
+  "plan_sha256": "67c0c40bd68ee2a7dd13e0afc6370fb656e21ed9f202f8daaa3e712c138e1424",
+  "source_before": {
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case-source.delta": {
+      "bytes": 12457,
+      "sha256": "c7a79bb4618ceb91625a4a9bcd0a04d1ba8168a23d6d21aba79e1f4d905f7fdb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs": {
+      "bytes": 16717,
+      "sha256": "46200b9af46ea2124a8f5b45c8d31a8dc4fc844d362488c82c61a2ed9536ee63"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/contract.test.mjs": {
+      "bytes": 2840,
+      "sha256": "2fe1635ae8d98678ca5b343d68cf1a2c9baaed55b6aefd80c49a7a7a4fcaacb3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/controls.py": {
+      "bytes": 5543,
+      "sha256": "bea8909941cc20e9a493d8ca45487ae2f9bcd9a85a641ebd6745348fbd984615"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/freeze.py": {
+      "bytes": 4077,
+      "sha256": "c6678795e77ea91fef6ff98f46fe7127110795a25576b33c1584ba338e72a98d"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer-source.delta": {
+      "bytes": 6437,
+      "sha256": "a50122a2646585d01271376404275a67c7fd37699b9101be91939d4f5b800ea6"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer.py": {
+      "bytes": 5217,
+      "sha256": "3658703324a897c5b89b769dc28ac717ca325f11105a6e0c2af3d5109565b21c"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/protocol.md": {
+      "bytes": 5817,
+      "sha256": "e108460e8f14cae5da206a478c46390d2b7c767b8551777616c6ce50c820fd49"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/run.py": {
+      "bytes": 14583,
+      "sha256": "e3da2479bcdc7c3d5b588e54d775557150720c2b8bef21f73b8521cfcbc3b945"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/runner-source.delta": {
+      "bytes": 10489,
+      "sha256": "1311502fcd772c3131af02f579e779a94d990d80ab98acb0e2e08bb1c89acd9a"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_producer.py": {
+      "bytes": 3434,
+      "sha256": "7e23d782c9078de30fcc8cbeaf05a16136bcb87d844cdae50b0a8319150abc26"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_run.py": {
+      "bytes": 2339,
+      "sha256": "52ed3cb6d9b0e3b8b9d73a055083d5b99ecfb6be3b7c29d2ecfc48735eaf5ba3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/upstream-copies.json": {
+      "bytes": 784,
+      "sha256": "6d22cea79a9902a83a4db45678cd4c8d875a434b500a3455939e8d279709e200"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "bytes": 9509,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "bytes": 52179,
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "latest_disk_preflight": {
+    "case": "quota60-frozen",
+    "available_bytes": 6113181696,
+    "required_bytes": 536870912
+  },
+  "same_input_digests_across_methods": {
+    "nominal": true,
+    "prefix": true,
+    "empty": true,
+    "frozen": true
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case-source.delta": {
+      "bytes": 12457,
+      "sha256": "c7a79bb4618ceb91625a4a9bcd0a04d1ba8168a23d6d21aba79e1f4d905f7fdb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs": {
+      "bytes": 16717,
+      "sha256": "46200b9af46ea2124a8f5b45c8d31a8dc4fc844d362488c82c61a2ed9536ee63"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/contract.test.mjs": {
+      "bytes": 2840,
+      "sha256": "2fe1635ae8d98678ca5b343d68cf1a2c9baaed55b6aefd80c49a7a7a4fcaacb3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/controls.py": {
+      "bytes": 5543,
+      "sha256": "bea8909941cc20e9a493d8ca45487ae2f9bcd9a85a641ebd6745348fbd984615"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/freeze.py": {
+      "bytes": 4077,
+      "sha256": "c6678795e77ea91fef6ff98f46fe7127110795a25576b33c1584ba338e72a98d"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer-source.delta": {
+      "bytes": 6437,
+      "sha256": "a50122a2646585d01271376404275a67c7fd37699b9101be91939d4f5b800ea6"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer.py": {
+      "bytes": 5217,
+      "sha256": "3658703324a897c5b89b769dc28ac717ca325f11105a6e0c2af3d5109565b21c"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/protocol.md": {
+      "bytes": 5817,
+      "sha256": "e108460e8f14cae5da206a478c46390d2b7c767b8551777616c6ce50c820fd49"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/run.py": {
+      "bytes": 14583,
+      "sha256": "e3da2479bcdc7c3d5b588e54d775557150720c2b8bef21f73b8521cfcbc3b945"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/runner-source.delta": {
+      "bytes": 10489,
+      "sha256": "1311502fcd772c3131af02f579e779a94d990d80ab98acb0e2e08bb1c89acd9a"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_producer.py": {
+      "bytes": 3434,
+      "sha256": "7e23d782c9078de30fcc8cbeaf05a16136bcb87d844cdae50b0a8319150abc26"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_run.py": {
+      "bytes": 2339,
+      "sha256": "52ed3cb6d9b0e3b8b9d73a055083d5b99ecfb6be3b7c29d2ecfc48735eaf5ba3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/upstream-copies.json": {
+      "bytes": 784,
+      "sha256": "6d22cea79a9902a83a4db45678cd4c8d875a434b500a3455939e8d279709e200"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "bytes": 9509,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "bytes": 52179,
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "final_source_after": {
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case-source.delta": {
+      "bytes": 12457,
+      "sha256": "c7a79bb4618ceb91625a4a9bcd0a04d1ba8168a23d6d21aba79e1f4d905f7fdb"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs": {
+      "bytes": 16717,
+      "sha256": "46200b9af46ea2124a8f5b45c8d31a8dc4fc844d362488c82c61a2ed9536ee63"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/contract.test.mjs": {
+      "bytes": 2840,
+      "sha256": "2fe1635ae8d98678ca5b343d68cf1a2c9baaed55b6aefd80c49a7a7a4fcaacb3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/controls.py": {
+      "bytes": 5543,
+      "sha256": "bea8909941cc20e9a493d8ca45487ae2f9bcd9a85a641ebd6745348fbd984615"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/freeze.py": {
+      "bytes": 4077,
+      "sha256": "c6678795e77ea91fef6ff98f46fe7127110795a25576b33c1584ba338e72a98d"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer-source.delta": {
+      "bytes": 6437,
+      "sha256": "a50122a2646585d01271376404275a67c7fd37699b9101be91939d4f5b800ea6"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer.py": {
+      "bytes": 5217,
+      "sha256": "3658703324a897c5b89b769dc28ac717ca325f11105a6e0c2af3d5109565b21c"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/protocol.md": {
+      "bytes": 5817,
+      "sha256": "e108460e8f14cae5da206a478c46390d2b7c767b8551777616c6ce50c820fd49"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/run.py": {
+      "bytes": 14583,
+      "sha256": "e3da2479bcdc7c3d5b588e54d775557150720c2b8bef21f73b8521cfcbc3b945"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/runner-source.delta": {
+      "bytes": 10489,
+      "sha256": "1311502fcd772c3131af02f579e779a94d990d80ab98acb0e2e08bb1c89acd9a"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_producer.py": {
+      "bytes": 3434,
+      "sha256": "7e23d782c9078de30fcc8cbeaf05a16136bcb87d844cdae50b0a8319150abc26"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_run.py": {
+      "bytes": 2339,
+      "sha256": "52ed3cb6d9b0e3b8b9d73a055083d5b99ecfb6be3b7c29d2ecfc48735eaf5ba3"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/upstream-copies.json": {
+      "bytes": 784,
+      "sha256": "6d22cea79a9902a83a4db45678cd4c8d875a434b500a3455939e8d279709e200"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "bytes": 9509,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "bytes": 52179,
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "final_source_unchanged": true,
+  "elapsed_s": 109.09798908198718,
+  "timing_limit": "inclusive lower bound through pre/postguards/cleanup; final write observed separately"
+}

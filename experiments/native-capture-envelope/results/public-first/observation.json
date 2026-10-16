@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "action": "single-native-envelope-public-comparison",
+  "source_commit": "fc481d7",
+  "plan_sha256": "67c0c40bd68ee2a7dd13e0afc6370fb656e21ed9f202f8daaa3e712c138e1424",
+  "whole_candidate_cap_s": 300,
+  "safety_observer_cap_s": 315,
+  "public_output": "/tmp/walkthu-native-capture-envelope-external/run-e6259860-16dd-4907-8ddf-5ce5afe775ae",
+  "source_clock_role": "TUMVI-author-source-not-Android-API",
+  "input_selection": "AUTHORED10Hz0,2,..600-not-measuredAndroidreceipt",
+  "expected_cases": 8,
+  "expected_transactions": 910,
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "contention": "root fullverification CPU0,1 and nativebuild CPU3 active by parent; this attempt CPU2, no isolated device claim",
+  "cpu_affinity": [
+    2
+  ],
+  "started_utc": "2026-10-16T17:09:47.526667+00:00",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 268870,
+    "historical_pid1_zombies_claimed": false
+  },
+  "available_output_bytes": 6129745920,
+  "pid": 268871,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 0,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 176,
+    "sha256": "28c86de97820ba8e5ae45e3801160a0324313eaba4069cc2e2249275088a2a90"
+  },
+  "complete_process_wall_s": 110.9826085579989
+}
