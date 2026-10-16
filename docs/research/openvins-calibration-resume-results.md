@@ -85,8 +85,9 @@ Independent header/publication audit matched all 3,452 current identities, the
 27 recorded dependency sets, the exact eleven pending commands and original 85
 publication entries (artifact SHA256
 7510c691a18e6f780a32e151cadde42c76cc2f49f817e428365fef22cae8e46a).
-Final source/binding review and parent CPU release are still required before a
-compiler starts.
+The final source/binding review described below is complete. Explicit parent
+approval of the separate 600 s execution stage and exclusive CPU release remain
+required before a compiler starts.
 
 No continuation compiler or OpenVINS numerical estimator process has run. The root
 full-app verification retains CPU. If this exact source is cleared and the slot
@@ -103,3 +104,23 @@ six-smoke/eight-reject and complete posthash/budget success can pass. Public dat
 staging and the six fixed initial-K cases still require separate next-stage
 binding/review and CPU release. Calibration convergence, trajectory/carry accuracy,
 phone clocks/calibration and walking direction remain unknown; native-qualified positions remain zero.
+
+
+## Final independent source checkpoint
+
+The final independent precompiler audit passed 230 checks at source30424db /
+freeze5d5d029b..., verifying all 100 owned pins, the actual original hook, native
+a1eadd... source, 27 completed cache objects/commands, the fixed nine-unit/two-link
+plan and all 85 unchanged original publication entries. Prior independent header
+proof was rebound to this source. Its 16 authored tests passed independently in
+1.288 s. The exact audit is preserved with SHA256
+b9c55a7f278204c04ed6f8b169648213ca5f1a258a7860fb89fe0b7f3c1e483d.
+The report snapshot reviewed by that audit is preserved separately at
+results/resume-report-at-source-review.md; it is not mislabeled as this later
+additive report's hash. A noncircular continuation publication manifest records
+current files and retains the unchanged original publication manifest.
+
+This is conditional source clearance only. Execution remains unstarted pending
+explicit parent approval/release, and public sensors remain excluded. Actual
+binary, loader, parser and complete postcheck results require a later independent
+audit before any source-bound six-case replay can be released.

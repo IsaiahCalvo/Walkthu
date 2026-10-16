@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "scope": "PRECOMPILER source-only one-shot exact-cache600s continuation review at30424db6d394a540eafbc01f3ab1035ecb932a78; conditional on explicit parent CPU/cap release",
+  "checks": 230,
+  "resume_freeze_sha256": "5d5d029b14f5567956830bbde05cf0aea0805691e8222458e432391362ad1170",
+  "owned_files_verified": 100,
+  "actual_absolute_build_hook_pins_verified": 1,
+  "native_freeze_sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+  "original_stage_charged_wall_s": 858.8833693039778,
+  "separate_max_whole_stage_s": 600,
+  "cleanup_posthash_reserve_inside_cap_s": 60,
+  "additional_parser_reserve_before_compile_deadline_s": 20,
+  "cached_original_objects": 27,
+  "remaining_requested_compiles": 9,
+  "remaining_requested_links": 2,
+  "current_recorded_object_dependency_records": 27,
+  "actual_recorded_dependency_files": 1477,
+  "current_header_superset_files": 3452,
+  "current_header_superset_bytes": 36183436,
+  "historical_cached_header_attestation": false,
+  "header_identity_proof_sha256": "7510c691a18e6f780a32e151cadde42c76cc2f49f817e428365fef22cae8e46a",
+  "original_publication_sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+  "unchanged_original_publication_artifacts": 85,
+  "authored_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_resume.py' -v",
+    "passed": 16,
+    "exit_code": 0,
+    "unittest_wall_s": 1.288,
+    "log_sha256": "2809757be7a02787499fc0cfd264b81275c4c50254ad2ed0edd0e3b11cd7bbce"
+  },
+  "report_sha256": "bae131f7322b83e1726aaffe7f596e2621922c104277f0874b70d9737a63b822",
+  "resolved_findings": [
+    "Actual CMake build startup no longer means compiler started; native/build startup separate, compiler stateunknown until a NEW planned valid Ninja-registered ELF action exists, including failedpartial evidence. Old27objects/unregistered/incompletebytes do not count.",
+    "Unknown/unread/pending/missing/nonfinite/overflowing prior history stays null and cannot yield budget success; completed failed preflight wall remains charged.",
+    "Actual original cache absolute glog hook pin prevents an unchanged integrated checkout from hiding drift in the source path still named by CMakeCache."
+  ],
+  "review": [
+    "Original stage remains failed858.883s/no reusable original allowance; new explicit600s one-shot stage has fresh durable intent/PID/failed receipts and actual exits/timeouts, no repeated launched continuation.",
+    "Exact original27object/source/commands/Ninja/cache identities and original seven receipts are guarded; dryrun admits only9exact original compilercommands+2exact links, rejects cached rebuild/regeneration.",
+    "Ninja actual per-object dependencies and current3452source/system/header paths/bytes/symlinkchains guarded pre/post; any newly consumed dependency must already belong to fixed source/prefix/system pins. Historical precompile attestation remains explicitly false.",
+    "Same original source/math/priors/seeds/masks/tools; genuine targets only, no CMake FOUND stubs, no omitted upstream source, no new package or source tune.",
+    "Both success/failure postchecks verify original cached objects and full frozen native dependency prefix/runtime/seeds; old no-children=false zombie receipt remains immutable while later live-group scan is separate.",
+    "Only linked genuine original target, exact actual loader path/hash audit, all6no-sensor optionparser smokes and8actual malformedinput exit2rejections plus strict posthash/budget/no-originalgroup outcome can pass.",
+    "Public sensors/images/reference and all six calibration candidate runs remain excluded; passing build/parsers will not establish estimation, native phone calibration or physical carry."
+  ],
+  "conditions_before_execution": [
+    "Explicit parent approval of this separate fixed600s stage and exclusive CPU release after app gate.",
+    "No source/flags/object/cache/profile mutation; preserve original receipts and later failures.",
+    "After actual build/smokes/rejects, independent actual closure/result review and separately updated replay binding before ANY public sensor stage."
+  ],
+  "native_qualified_positions": 0,
+  "limitations": [
+    "No compiler/CMake/Ninja queries/native estimator/loader/parser/replay or original sensor/index/image/IMU/pose/reference rows executed/read by reviewer.",
+    "Only authored small Python process/receipt fixtures and read-only code/ELF/source/manifest/dependency metadata checks.",
+    "Actual full17344dependency-prefix validation is enforced in reviewed source and was previously audited; not rerun wholesale in this delta. Current3452header closure was independently checked separately.",
+    "Current header snapshot cannot retroactively prove historical system headers used to make original27objects.",
+    "Process supervision concerns fresh original process groups and retained zombies, not arbitrary daemon containment.",
+    "This source acceptance does not itself grant parent queue/cap approval or claim a usable tracker."
+  ]
+}
