@@ -1,0 +1,15 @@
+test_invalid_pose_and_accidental_native_qualification_fail_closed (test_evaluate.ScorerTests.test_invalid_pose_and_accidental_native_qualification_fail_closed) ... ok
+test_missing_origin_never_borrows_later_truth (test_evaluate.ScorerTests.test_missing_origin_never_borrows_later_truth) ... ok
+test_nonfinite_first_emission_never_borrows_later_origin (test_evaluate.ScorerTests.test_nonfinite_first_emission_never_borrows_later_origin) ... ok
+test_only_first_origin_used_and_empty_support_does_not_score (test_evaluate.ScorerTests.test_only_first_origin_used_and_empty_support_does_not_score) ... ok
+test_retrograde_duplicate_or_invalid_delay_never_score (test_evaluate.ScorerTests.test_retrograde_duplicate_or_invalid_delay_never_score) ... ok
+test_rotated_first_origin_is_composed_without_later_fit (test_evaluate.ScorerTests.test_rotated_first_origin_is_composed_without_later_fit) ... ok
+test_absent_candidate_output_is_retained_as_no_outputs (test_replay.PartialOutputTests.test_absent_candidate_output_is_retained_as_no_outputs) ... ok
+test_child_failure_is_persisted_before_nonzero_status_without_performance_gate (test_replay.PartialOutputTests.test_child_failure_is_persisted_before_nonzero_status_without_performance_gate) ... ok
+test_external_sibling_is_allowed_but_repository_and_descendant_are_rejected (test_replay.PartialOutputTests.test_external_sibling_is_allowed_but_repository_and_descendant_are_rejected) ... ok
+test_killed_candidate_retains_complete_rows_and_malformed_count (test_replay.PartialOutputTests.test_killed_candidate_retains_complete_rows_and_malformed_count) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.017s
+
+OK

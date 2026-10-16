@@ -1,0 +1,34 @@
+✔ actual pinned JSfeat source is unchanged and protocol is explicit (5.185458ms)
+✔ real translated raster streams retain exact identities and emit only current observations (256.005875ms)
+✔ first tracked packet allocates current-time IDs without inventing older measurements (22.559619ms)
+✔ actual rotation and exposure streams remain pixel-only with persistent IDs where frontend retains tracks (108.403703ms)
+✔ real texture loss/reseed retires IDs and never resurrects an older feature lifetime (84.953536ms)
+✔ track array reordering never changes exact coordinate identities (39.704709ms)
+✔ an omitted source packet severs lineage and current observations start with fresh IDs (51.105652ms)
+✔ old/repeated input ordinals retire continuity, preserve raw attempted provenance and cannot rewind the watermark (35.730181ms)
+✔ exact identity rejects a tiny unequal from-coordinate rather than guessing its nearest neighbor (25.131956ms)
+✔ duplicate from/to identities reject the entire packet without partial observations (38.18855ms)
+✔ real epoch/frame/transform changes reseed and retire old identities (73.02576ms)
+✔ source-clock rollback survives frame changes, optional gaps and malformed track packets (38.883959ms)
+✔ receipt gaps retire IDs while retaining valid current measurements as a new lifetime (19.124872ms)
+✔ owned results/snapshots/source clocks cannot alias the next identity decision (28.684291ms)
+✔ ID exhaustion is atomic, bounded-safe and latched across reset (12.75157ms)
+✔ explicit reset retires IDs without reusing counters or accepting stale producer ordinals (23.15488ms)
+✔ invalid packet fields and getters fail unknown without evaluating user accessors (14.974153ms)
+✔ future image mutation cannot change a consumed identity prefix (148.775052ms)
+✔ actual optional-clock disappearance/null/return cannot erase numeric watermarks (64.845426ms)
+✔ actual distinct reported-native IDs allow zero-flow observations without freshness/pose inference (24.505995ms)
+✔ real feature attrition retires absent IDs and retains at most eighty current points (237.010719ms)
+✔ an exact-boundary receipt gap retains lineage; source-clock identity change retires it (24.289485ms)
+✔ last representable feature IDs are exact and any further allocation stops explicitly (18.247103ms)
+✔ malformed array/accessor/reflection inputs retire continuity without invoking getters or throwing (20.648887ms)
+✔ invalid quality still consumes a valid current clock and cannot rebase a later rollback (23.987196ms)
+✔ signed-zero coordinates are one pixel identity and cannot bypass duplicate rejection (13.772656ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1732.074504

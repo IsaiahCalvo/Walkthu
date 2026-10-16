@@ -1,0 +1,158 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  19 passed (19)
+      Tests  228 passed (228)
+   Start at  05:23:14
+   Duration  9.37s (transform 1.02s, setup 0ms, import 1.51s, tests 1.42s, environment 4ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  284 passed (284)
+      Tests  1975 passed (1975)
+   Start at  05:23:25
+   Duration  1011.57s (transform 24.28s, setup 5.01s, import 74.88s, tests 615.82s, environment 195.00s)
+
+
+> @walkthrough/mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+
+ Test Files  17 passed (17)
+      Tests  172 passed (172)
+   Start at  05:40:18
+   Duration  12.91s (transform 2.09s, setup 0ms, import 3.52s, tests 1.97s, environment 6ms)
+
+
+> @walkthrough/web@0.1.0 test:bundle-audit
+> node --test ./scripts/audit-client-bundles.test.mjs ./scripts/client-runtime-probe.test.mjs
+
+✔ classifies route entries separately from manifest-declared loadable chunks (33.360384ms)
+✔ reports raw/gzip sizes and only blocks heavy markers in route entries (75.089091ms)
+✔ reports compiler-only loadable entries without sizing them as transferred JS (22.734335ms)
+✔ loads the route-specific RSC manifest without treating every client module as initial (16.730887ms)
+✔ subtracts uncovered nested ranges from executed coverage (12.657235ms)
+✔ separates navigation scripts from later interaction requests (5.083744ms)
+✔ reports worker transfers missing from the page-target event stream (5.268786ms)
+✔ marks audited request failures as incomplete totals (1.806597ms)
+✔ drains pre-existing events before capturing a route (0.675627ms)
+✔ retains truncation reported by any event page (1.332914ms)
+✔ surfaces and rejects missing decoded script sources (5.764208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.61259
+
+> walkthrough@0.1.0 typecheck
+> npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @walkthrough/mobile@0.1.0 typecheck
+> tsc --noEmit
+
+
+> walkthrough@0.1.0 build
+> npm run build -w @walkthrough/shared && npm run build -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @walkthrough/web@0.1.0 build
+> next build
+
+▲ Next.js 16.2.10 (Turbopack)
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+  Creating an optimized production build ...
+
+-----
+[1m[31mFATAL[39m[0m: An unexpected Turbopack error occurred. A panic log has been written to /tmp/next-panic-dcfcd8a744e99f1bd9ca2f29cac38992.log.
+
+To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Symlink%20%5Bproject%5D%2Fapps%2Fweb%2Fnode_modules%20is%20invalid%2C%20it%20points%20out%20of%20the%20filesystem%20root&body=Turbopack%20version%3A%20%60v16.2.10%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ASymlink%20%5Bproject%5D%2Fapps%2Fweb%2Fnode_modules%20is%20invalid%2C%20it%20points%20out%20of%20the%20filesystem%20root%0A%0ADebug%20info%3A%0A-%20Execution%20of%20get_all_written_entrypoints_with_issues_operation%20failed%0A-%20Execution%20of%20EntrypointsOperation%3A%3Anew%20failed%0A-%20Execution%20of%20all_entrypoints_write_to_disk_operation%20failed%0A-%20Execution%20of%20output_assets_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aget_all_endpoint_groups_with_app_route_filter%20failed%0A-%20Execution%20of%20Project%3A%3Aentrypoints_with_app_route_filter%20failed%0A-%20Execution%20of%20AppProject%3A%3Aroutes_with_filter%20failed%0A-%20Execution%20of%20directory_tree_to_entrypoints_internal%20failed%0A-%20Execution%20of%20directory_tree_to_loader_tree%20failed%0A-%20Execution%20of%20try_get_next_package%20failed%0A-%20Execution%20of%20%2AResolveResult%3A%3Afirst_source%20failed%0A-%20Execution%20of%20resolve%20failed%0A-%20Execution%20of%20resolve_internal%20failed%0A-%20Execution%20of%20find_package%20failed%0A-%20Symlink%20%5Bproject%5D%2Fapps%2Fweb%2Fnode_modules%20is%20invalid%2C%20it%20points%20out%20of%20the%20filesystem%20root%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+-----
+
+
+> Build error occurred
+Error [TurbopackInternalError]: Symlink [project]/apps/web/node_modules is invalid, it points out of the filesystem root
+
+Debug info:
+- Execution of get_all_written_entrypoints_with_issues_operation failed
+- Execution of EntrypointsOperation::new failed
+- Execution of all_entrypoints_write_to_disk_operation failed
+- Execution of output_assets_operation failed
+- Execution of Project::get_all_endpoint_groups_with_app_route_filter failed
+- Execution of Project::entrypoints_with_app_route_filter failed
+- Execution of AppProject::routes_with_filter failed
+- Execution of directory_tree_to_entrypoints_internal failed
+- Execution of directory_tree_to_loader_tree failed
+- Execution of try_get_next_package failed
+- Execution of *ResolveResult::first_source failed
+- Execution of resolve failed
+- Execution of resolve_internal failed
+- Execution of find_package failed
+- Symlink [project]/apps/web/node_modules is invalid, it points out of the filesystem root
+    at ignore-listed frames {
+  type: 'TurbopackInternalError',
+  location: undefined
+}
+npm error Lifecycle script `build` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c next build
