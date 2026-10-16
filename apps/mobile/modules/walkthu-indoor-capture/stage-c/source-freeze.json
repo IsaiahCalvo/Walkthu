@@ -1,8 +1,8 @@
 {
-  "state": "source-only-pre-review-unexecuted",
+  "state": "source-only-pre-review-vendor-payload-amendment-unexecuted",
   "baseline_actual_api_source": "494f37d",
   "baseline_api_pass_receipt_sha256": "bd6bf9547d13704f5c2d6dd4102a678500f9ed831bed9a1d6522fdbef651d5c8",
-  "new_stage_expected_pure_assertions": 80,
+  "new_stage_expected_pure_assertions": 81,
   "inputs": [
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
@@ -16,8 +16,8 @@
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
-      "bytes": 9263,
-      "sha256": "7147076530e75f3adafa1deeab33e7d5cc05455fad80605a201e66cd2c3833a5"
+      "bytes": 9509,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
@@ -31,23 +31,23 @@
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
-      "bytes": 7563,
-      "sha256": "b7e9a5624378248d84dddc935622e2c13345b6ecf231b06fc1ccae66b5f7cba9"
+      "bytes": 7777,
+      "sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e"
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/metadata-source-evidence.json",
       "bytes": 3372,
-      "sha256": "5851f56efcb1c3463fff2bed0d5784a5b5c7910b39ea75d8c34c75fa09be8d5e"
+      "sha256": "bf2c0af6910379bed871f09970a946c5154b7730c37a937a9adc69f71bdc7d29"
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/stage-c/protocol.md",
-      "bytes": 5035,
-      "sha256": "8c0dc3ede13ee4d30e5b5a552ed7e2b1e4beb71a8e0937346738355947536f3b"
+      "bytes": 5199,
+      "sha256": "8c1f392a0eaf99fadc800de33489798bf72424f197dcb01dcde5b408347cd833"
     },
     {
       "path": "apps/mobile/modules/walkthu-indoor-capture/stage-c/run-helper-controls.py",
       "bytes": 6785,
-      "sha256": "72f683479766f6a1b71a9808ae559362164f5b9816c26e9e264d043cd9e50bd6"
+      "sha256": "2ff890e17e3e7c377ff507607849c8a23c50dcf131b762d1c250a7b62652519c"
     }
   ],
   "not_claimed": [

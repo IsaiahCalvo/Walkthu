@@ -3,7 +3,7 @@
 import hashlib,json,os,pathlib,resource,signal,subprocess,time,uuid
 ROOT=pathlib.Path('/workspace/scratch/indoor-android-capture');MODULE=ROOT/'apps/mobile/modules/walkthu-indoor-capture';BASE=pathlib.Path('/workspace/scratch/walkthu-android-kotlin-tools')
 A1=BASE/'acquisition/9fc68a6b-6bfd-4f0a-9bae-ccfedb0f5f52/receipt.json';A1_SHA='3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3'
-SOURCES={'android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt':'7147076530e75f3adafa1deeab33e7d5cc05455fad80605a201e66cd2c3833a5','android/controls/CaptureContractsControls.kt':'b7e9a5624378248d84dddc935622e2c13345b6ecf231b06fc1ccae66b5f7cba9'}
+SOURCES={'android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt':'a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881','android/controls/CaptureContractsControls.kt':'ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e'}
 output=BASE/'metadata-jvm-controls'/str(uuid.uuid4());output.mkdir(parents=True);started=time.monotonic();deadline=started+90;child=None;groups=[]
 receipt={'state':'pending','stage':'metadata-JVM-authored-helper-controls-only','execution_cap_s':90,'cleanup_cap_s':5,'download_bytes':0,'android_api_executed':False,'source_hashes':{},'tools':[],'commands':[],'live_owned_children':None}
 def save():
@@ -45,7 +45,7 @@ try:
   if code!=0:raise RuntimeError('compiler/control nonzero')
   if sum(p.stat().st_size for p in BASE.rglob('*') if p.is_file())>268435456:raise RuntimeError('disk cap')
  raw=(output/'command-1.log').read_text().strip();controls=json.loads(raw)
- if controls.get('failed')!=0 or controls.get('cameraApiExecuted') is not False or not isinstance(controls.get('checks'),int) or controls['checks']!=80:raise RuntimeError('malformed control output')
+ if controls.get('failed')!=0 or controls.get('cameraApiExecuted') is not False or not isinstance(controls.get('checks'),int) or controls['checks']!=81:raise RuntimeError('malformed control output')
  receipt.update(state='passed',exit_code=0,controls=controls)
 except BaseException as error:
  receipt.update(state='failed',exit_code=124 if isinstance(error,TimeoutError) else 130 if isinstance(error,InterruptedError) else 1,error_class=type(error).__name__,error=str(error))

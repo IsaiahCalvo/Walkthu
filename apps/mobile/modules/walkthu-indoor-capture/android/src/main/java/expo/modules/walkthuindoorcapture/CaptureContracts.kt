@@ -191,7 +191,10 @@ internal class AdditionalInfoFrames(private val capacity: Int = 16) {
     pending.clear(); complete = null; collecting = false
   }
   fun offer(frame: AdditionalInfoFrame): Boolean {
-    if (frame.callbackOrdinal <= lastOrdinal || frame.callbackOrdinal > 9007199254740991L || frame.receiptElapsedRealtimeNs < 0 ||
+    // Only documented numeric calibration/placement/sampling/delay/temperature payloads.
+    // Unknown/vendor custom payloads may contain identifiers and are not exported.
+    if (frame.type !in listOf(0, 1, 65536, 65537, 65538, 65539, 65540) ||
+      frame.callbackOrdinal <= lastOrdinal || frame.callbackOrdinal > 9007199254740991L || frame.receiptElapsedRealtimeNs < 0 ||
       (frame.floatValues?.let { it.size > 64 || it.any { value -> !value.isFinite() } } == true) || (frame.intValues?.size ?: 0) > 64) {
       abandon(pending.size + 1); return false
     }

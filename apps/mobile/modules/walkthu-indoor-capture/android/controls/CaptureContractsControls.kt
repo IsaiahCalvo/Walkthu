@@ -132,5 +132,9 @@ fun main() {
   verify(malformed.offer(info(0, 3)))
   verify(!malformed.offer(info(65539, 4, List(65) { 0.0 })) && malformed.snapshot() == null)
   rejects { AdditionalInfoFrames(17) }
+  val privateVendor = AdditionalInfoFrames()
+  privateVendor.offer(info(0, 1)); privateVendor.offer(info(1, 2))
+  verify(!privateVendor.offer(info(131072, 3, listOf(12345.0))) && privateVendor.snapshot() == null)
+
   println("{\"evidence\":\"authored-platform-independent-JVM-controls\",\"checks\":$checks,\"failed\":0,\"cameraApiExecuted\":false}")
 }

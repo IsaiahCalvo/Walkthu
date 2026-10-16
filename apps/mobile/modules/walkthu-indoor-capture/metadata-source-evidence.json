@@ -48,7 +48,7 @@
     }
   ],
   "not_claimed": [
-    "new helper80 controls executed",
+    "new helper81 controls executed",
     "new actual Android API compile",
     "loaded native identity",
     "AdditionalInfo placement/primarygyro identity/physicalSource evidence",
@@ -58,7 +58,7 @@
     "walking heading/floor/metric pose"
   ],
   "prepared_validation": [
-    "80 pure JVM helper assertions under90s+5cleanup/100outer",
+    "81 pure JVM helper assertions under90s+5cleanup/100outer",
     "same-cache actual API compile under600+20+40/675outer, remaining589860224 aggregateTLS, exact current cache/sourcefreeze before runtime"
   ]
 }

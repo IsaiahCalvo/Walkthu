@@ -25,7 +25,7 @@ Four actual Sensor objects map to opaque registration slots; callbacks must matc
 that exact object/current session. Registration request acceptance is distinct
 from observed samples. Identifiers/name/vendor are null. AdditionalInfo callbacks
 have receipt only, raw type and per-type packet serial (not a device or batch
-serial), safe software observation order, copied arrays≤64 values. Only complete
+serial), safe software observation order, copied arrays≤64 values for documented begin/end, delay, temperature, calibration, placement and sampling types only. Unknown/vendor payload arrays are not exported and invalidate the set. Only complete
 begin/end sets≤16 frames are reusable raw snapshots. Incomplete/malformed,
 overflow, duplicate/backward software ordinals invalidate snapshots and increment
 losses; no placement transform/primary-gyro join/composite or physical-source
@@ -54,8 +54,8 @@ Prepared actual validation stages (require root source ACK/explicit CPU leases):
 
 1. `timeout --kill-after=2s 100s python <module>/stage-c/run-helper-controls.py`.
    Reuse eight identity-checked acquired Kotlin2.1.20 JARs/existing Java21; no
-   acquisition or Android stubs. Exactly80 authored JVM assertions: old51 plus
-   new29 counter/complete-set/ownership/clock-read controls. Compile+run≤90s,
+   acquisition or Android stubs. Exactly81 authored JVM assertions: old51 plus
+   new30 counter/complete-set/ownership/clock-read controls. Compile+run≤90s,
    cleanup≤5s,64MiB per-file and existing256MiB tool/output disk limit. Fresh
    receipt, source before/after, real exit, failure logs and final groups. These
    tests exercise pure production helpers, not Android camera/IMU hardware.
