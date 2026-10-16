@@ -1,5 +1,5 @@
 """One authorized byte-independent generated-ELF relocation; no build or loader."""
-import ctypes, hashlib, json, os, pathlib, signal, stat, time, uuid
+import ctypes, hashlib, json, os, pathlib, signal, stat, subprocess, time, uuid
 SOURCE = pathlib.Path('/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib')
 DEST = pathlib.Path('/workspace/scratch/walkthu-preserved-merged-native-libs-20261016')
 PARENT_ALIAS = pathlib.Path('/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates')
@@ -119,6 +119,8 @@ def exchange():
     sync_dir(SOURCE.parent)
 
 try:
+    def deadline(_signum, _frame): raise TimeoutError('180s whole execution cap')
+    signal.signal(signal.SIGALRM, deadline)
     signal.alarm(180)
     result['before'] = resources(); result['parent_alias_before'] = {'target': os.readlink(PARENT_ALIAS), **identity(PARENT_ALIAS.lstat())}
     result['historical_ledger_sha256'] = hashlib.sha256(LEDGER.read_bytes()).hexdigest()
@@ -130,6 +132,16 @@ try:
     before = inventory(SOURCE); write_inventory('source_before', before)
     assert len(before['files']) == 83 and before['bytes'] == 295528972 and before['bytes'] <= CAP
     assert free('/workspace') - sum((SOURCE / p).stat().st_blocks * 512 for p in before['files']) - 1024**2 >= RESERVE
+    result['native_parent_aliases'] = []
+    for line in subprocess.check_output(['git', 'worktree', 'list', '--porcelain'], text=True).splitlines():
+        if not line.startswith('worktree '): continue
+        wt = pathlib.Path(line[9:])
+        for relative in ['apps/mobile/android/app/build', 'apps/mobile/android/app/build/intermediates', 'apps/mobile/android/app/build/intermediates/merged_native_libs', 'apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib']:
+            alias = wt / relative
+            if alias.is_symlink():
+                resolved = str(alias.resolve())
+                if str(SOURCE).startswith(resolved + '/') or resolved == str(SOURCE) or resolved.startswith(str(SOURCE) + '/'):
+                    result['native_parent_aliases'].append({'path': str(alias), 'link': os.readlink(alias), 'resolved': resolved})
     result['scope_before_copy'] = scope(); assert not result['scope_before_copy']['references']
     phase('independent-copy')
     STAGING.mkdir(mode=0o700)
@@ -145,6 +157,7 @@ try:
                 write.write(data)
             write.flush(); os.fsync(write.fileno())
         os.chmod(dst, metadata['mode']); os.utime(dst, ns=(src.stat().st_atime_ns, metadata['mtime_ns']))
+        with dst.open('rb') as synced: os.fsync(synced.fileno())
     for name, metadata in reversed(list(before['directories'].items())):
         p = STAGING / name; os.chmod(p, metadata['mode']); os.utime(p, ns=(p.stat().st_atime_ns, metadata['mtime_ns'])); sync_dir(p)
     phase('source-rehash-destination-verify')
@@ -190,5 +203,5 @@ finally:
     result['after'] = resources(); result['elapsed_s_before_final_receipt'] = time.monotonic() - START
     result['within_cap_lower_bound'] = result['elapsed_s_before_final_receipt'] <= 180
     persist()
-    terminal = {'status': result['status'], 'post_receipt_wall_s': time.monotonic() - START, 'source_symlink': SOURCE.is_symlink(), 'destination_exists': DEST.is_dir(), 'receipt_sha256': hashlib.sha256((OUT / 'receipt.json').read_bytes()).hexdigest()}
+    terminal = {'status': result['status'], 'post_receipt_wall_s': time.monotonic() - START, 'source_symlink': SOURCE.is_symlink(), 'destination_exists': DEST.is_dir(), 'receipt_sha256': hashlib.sha256((OUT / 'receipt.json').read_bytes()).hexdigest(), 'within_cap_actual_post_receipt': time.monotonic() - START <= 180}
     print(json.dumps(terminal), flush=True)

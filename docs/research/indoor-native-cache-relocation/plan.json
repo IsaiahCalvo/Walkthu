@@ -1,6 +1,6 @@
 {
   "schema": "walkthu-native-lib-relocation-plan-v1",
-  "script_sha256": "3cd8466a31876eb8f2e49080bf09d94aa2a505d6924c4a901e18df94dd761ee0",
+  "script_sha256": "7f933761c3717e78bcdb0564b7bc728eefb51117accf363d5f4fc53d37e3d7b3",
   "amended_cap_bytes": 335544320,
   "reserve_bytes": 134217728,
   "whole_cap_s": 180,
@@ -9,5 +9,6 @@
   "method": "Independent userspace1MiB copy, original source rehash, destination full hash and mode/mtime equality, nohardlinks, atomic rename-exchange alias then alias/original rehash before source unlink; rollback until cleanup begins.",
   "owners": "Mono noGradle/nativewriters/pins; Tracking noactivewriter/pins and historicalledger identified; root explicitly authorized prospective320MiB amendment.",
   "gradle_held_until_terminal": true,
-  "original_parent_alias_unchanged": true
+  "original_parent_alias_unchanged": true,
+  "actual_admission": "Require persisted receipt plus actual post-receipt terminal within180; no success inference from lower-bound receipt alone."
 }
