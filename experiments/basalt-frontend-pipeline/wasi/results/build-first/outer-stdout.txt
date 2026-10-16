@@ -1,0 +1,1 @@
+{"status": "failed", "elapsed_s": 307.61174792799284, "output": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766"}

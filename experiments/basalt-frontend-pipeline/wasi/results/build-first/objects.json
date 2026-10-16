@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/frontend.d",
+    "bytes": 157430,
+    "sha256": "c4cb6d0eb705e924ce446833e93d754205d7ef92aeae15428fd58b27db05f4ae"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/frontend.o",
+    "bytes": 555390,
+    "sha256": "88fcfe578c018ec604d9e2999e929ce809853c91116c66955072dcd155b65061"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.d",
+    "bytes": 137883,
+    "sha256": "89e217c8ea0416987bb5988615c5d506cd5e44493bfbd2488516fdd172e7f015"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+    "bytes": 24950,
+    "sha256": "c27a12babcd8260db7fce461e39698ec3e61a2597e1ee4c511789ca92bac6582"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.d",
+    "bytes": 100005,
+    "sha256": "21efcf1bff5b0cf787114e158e6693333ac9739c606cf2428a486ba8232fb98f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+    "bytes": 15471,
+    "sha256": "1d0fd93fdf9136241d174efebda928c62340ab9296bbb7dbcb0f2a4fa14ed622"
+  }
+]
