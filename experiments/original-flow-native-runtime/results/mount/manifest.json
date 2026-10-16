@@ -1,0 +1,114 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2909,
+      "sha256": "136066ed8e25f1c3cdcbd0f295e443fbbfcf22575f253d582faedf4e7ce2cdc7"
+    },
+    {
+      "path": "a-initial/app-controls.log",
+      "bytes": 1227,
+      "sha256": "1cd1807f3b40f20f4cb497b78456bdd2f99c6506351b8b0047d1e09dc58a5324"
+    },
+    {
+      "path": "a-initial/command.py",
+      "bytes": 3898,
+      "sha256": "86a6bc9e351f67631a8dee6d545c3e221a8f475161547fc915897e4056bd14d8"
+    },
+    {
+      "path": "a-initial/lint.log",
+      "bytes": 255,
+      "sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    },
+    {
+      "path": "a-initial/node-controls.log",
+      "bytes": 10335,
+      "sha256": "34679caaa3305b579f05f71a397dcd5961b5c1acf596f782377a94b9e43b875c"
+    },
+    {
+      "path": "a-initial/receipt.json",
+      "bytes": 4217,
+      "sha256": "d432d284102e00d2962def2dc2ef8406352bc1887c07e3119d0bc4526f268ce8"
+    },
+    {
+      "path": "b-mount/app-controls.log",
+      "bytes": 251,
+      "sha256": "102de8d305d3332ff8ad529e146c15fb0d564d519186f11616cf89d33b8287d2"
+    },
+    {
+      "path": "b-mount/command.py",
+      "bytes": 4519,
+      "sha256": "521cb2874e2868466f7e96818b34a640fdc565f625847a121fb946a68351fe51"
+    },
+    {
+      "path": "b-mount/lint.log",
+      "bytes": 4348,
+      "sha256": "12fc7bffb697d4975d6ee996182824a51c763276d30dacc3b70c89e928e50ed2"
+    },
+    {
+      "path": "b-mount/mobile-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "b-mount/receipt.json",
+      "bytes": 6041,
+      "sha256": "3de36315646c3aac611b13411fde75bf385f283e4afca11fa7623c64e9fd6795"
+    },
+    {
+      "path": "c-cloud/app-controls.log",
+      "bytes": 247,
+      "sha256": "e1c64d6a78058bec4b67ad95a735d67b5af717ae7b308486d27f40e458ed948c"
+    },
+    {
+      "path": "c-cloud/command.py",
+      "bytes": 4743,
+      "sha256": "8f1b16ea50d14d3dfd214dc34e04c8884890fa062df719d0f43882ccc9a65c79"
+    },
+    {
+      "path": "c-cloud/lint.log",
+      "bytes": 255,
+      "sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    },
+    {
+      "path": "c-cloud/mobile-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "c-cloud/receipt.json",
+      "bytes": 6819,
+      "sha256": "bffdc26bb2180eb4e3d816a9fed89d593a54c501f85ee06f37f0d06ed153bdcc"
+    },
+    {
+      "path": "d-startup-privacy/command.py",
+      "bytes": 3621,
+      "sha256": "67f7629c170211df3b2b49bb1eecbefadaafe38b10d35054d7e19d1b2d4983b2"
+    },
+    {
+      "path": "d-startup-privacy/lint.log",
+      "bytes": 255,
+      "sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    },
+    {
+      "path": "d-startup-privacy/receipt.json",
+      "bytes": 3429,
+      "sha256": "9c789995d3f7007ad30d09448fb5eb332495357c396b1c7ff5bfbc26eb56c571"
+    },
+    {
+      "path": "d-startup-privacy/runtime-controls.log",
+      "bytes": 11021,
+      "sha256": "f97826e39f8a0521ee38b3706b0723849a7166df5576445ca3beaa476e2bf93c"
+    },
+    {
+      "path": "d-startup-privacy/status-controls.log",
+      "bytes": 243,
+      "sha256": "45e795955f7af08578608a900917f1cfc7f3d1d89399b17cbbfe1379f7772eeb"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 9558,
+      "sha256": "d29f2d7e0e5d9325fa5a7823820c59946f94b25bb0d628d37245cf41e26ec27b"
+    }
+  ]
+}

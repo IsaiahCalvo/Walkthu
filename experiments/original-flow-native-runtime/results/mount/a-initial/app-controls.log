@@ -1,0 +1,34 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-original-flow-mount/apps/mobile
+
+ ❯ src/features/capture/original-flow-viewer-source.test.ts (12 tests | 1 failed) 299ms
+     × passes emitted source packets through actual native injection and web validation without relabeling 145ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/original-flow-viewer-source.test.ts > actual Original Flow viewer-source presentation with authored provider packets > passes emitted source packets through actual native injection and web validation without relabeling
+AssertionError: expected { eventId: 'web:native:3', …(7) } to match object { kind: 'provider-pose', …(1) }
+(21 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "provider-pose",
+-   "pose": {
+-     "tracking": "lost",
+-   },
++   "kind": "signal-status",
+  }
+
+ ❯ src/features/capture/original-flow-viewer-source.test.ts:28:418
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 70 passed (71)
+   Start at  19:42:19
+   Duration  18.82s (transform 8.81s, setup 0ms, import 10.40s, tests 4.25s, environment 2ms)
+

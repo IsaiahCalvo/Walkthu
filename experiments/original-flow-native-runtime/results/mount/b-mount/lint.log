@@ -1,0 +1,48 @@
+Pages directory cannot be found at /workspace/scratch/indoor-original-flow-mount/pages or /workspace/scratch/indoor-original-flow-mount/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-original-flow-mount/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx
+  70:6  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-original-flow-mount/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx:70:6
+  68 |   return <View style={styles.root}>{runtime.host}
+  69 |     <Text style={styles.status}>{runtime.availability?.status==="unavailable"?"Experimental camera tracking unavailable in this build.":status}</Text>
+> 70 |     {processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" processor={processor} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
+     |      ^^^^^^^^^ Cannot access ref value during render
+  71 |       <Pressable accessibilityRole="button" onPress={()=>{void retire("original-flow-source-closed",true);}}><Text style={styles.text}>Close</Text></Pressable>}
+  72 |   </View>;
+  73 | }             react-hooks/refs
+  70:6  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-original-flow-mount/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx:70:6
+  68 |   return <View style={styles.root}>{runtime.host}
+  69 |     <Text style={styles.status}>{runtime.availability?.status==="unavailable"?"Experimental camera tracking unavailable in this build.":status}</Text>
+> 70 |     {processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" processor={processor} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
+     |      ^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  71 |       <Pressable accessibilityRole="button" onPress={()=>{void retire("original-flow-source-closed",true);}}><Text style={styles.text}>Close</Text></Pressable>}
+  72 |   </View>;
+  73 | }  react-hooks/refs
+
+/workspace/scratch/indoor-original-flow-mount/experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx
+  30:15  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/workspace/scratch/indoor-original-flow-mount/experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx:30:15
+  28 |   let native:ReturnType<typeof getOriginalFlowAssetFactory>=null;
+  29 |   try{native=getOriginalFlowAssetFactory();}catch{native=null;}
+> 30 |   if(!native){setAvailability(unavailable('original-flow-native-assets-module-unavailable',context));return;}
+     |               ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |   const assetFactory=native;
+  32 |   const lifetime=createOriginalFlowHostOwner({start:()=>assetFactory.start(context),stop:()=>assetFactory.stop(context),
+  33 |    create:async(lease:OriginalFlowAssetAvailability)=>{  react-hooks/set-state-in-effect
+
+✖ 3 problems (3 errors, 0 warnings)
+

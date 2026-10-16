@@ -1,0 +1,84 @@
+{
+  "state": "failed",
+  "cpu": 1,
+  "whole_cap_s": 240,
+  "contention": "Other ordinary/native/public work may share host; no performance claim. Authored source/ABI port controls only, no numerical or hardware proof.",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/capture-processing-cap.ts": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955",
+    "apps/mobile/src/features/capture/capture-processing-cap.test.ts": "3c4bd9a152162fb89c8187e87fbcc805eeb063486bd8c69741871092eb172ae8",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "46f601c101f25889c269f47169f4a56bb574859df4bd5f716cb06f1cd3a50970",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.ts": "7803fcd92143853d0eb8eec4d798c4f6da525c576511211ae6e04d9edc93c481",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": "3685b359fb269e4fa21be2d4ab07080644bb520d68185cc9a765bb5fdc73c6b6",
+    "experiments/original-flow-native-runtime/controller.mjs": "2a07c500ba21969a0b7e60d5ea451b40d417d892ef2918726af05754647a1fde",
+    "experiments/original-flow-native-runtime/controller.test.mjs": "463ffa1a68c34bb126b8fc9a0196cca43e45ee0db7f0b1cb9eddb01f276012c0"
+  },
+  "source_change": "Additive new native originalFlow source namespace only, no existing hotspot/default/gate edits",
+  "stages": [
+    {
+      "label": "node-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--test",
+        "experiments/original-flow-native-runtime/controller.test.mjs",
+        "experiments/original-flow-native-runtime/candidate.test.mjs",
+        "experiments/original-flow-native-runtime/retirement.test.mjs"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 60,
+      "state": "passed",
+      "pid": 305999,
+      "exit_code": 0,
+      "wall_s": 4.569777022989001,
+      "final_owned_group": [],
+      "log_sha256": "34679caaa3305b579f05f71a397dcd5961b5c1acf596f782377a94b9e43b875c"
+    },
+    {
+      "label": "app-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/capture-processing-cap.test.ts",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "src/features/capture/original-flow-viewer-source.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount/apps/mobile",
+      "cap_s": 60,
+      "state": "failed",
+      "pid": 306056,
+      "exit_code": 1,
+      "wall_s": 21.825378592999186,
+      "final_owned_group": [],
+      "log_sha256": "1cd1807f3b40f20f4cb497b78456bdd2f99c6506351b8b0047d1e09dc58a5324"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/capture-processing-cap.ts",
+        "apps/mobile/src/features/capture/capture-processing-cap.test.ts",
+        "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+        "apps/mobile/src/features/capture/original-flow-viewer-source.ts",
+        "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts",
+        "experiments/original-flow-native-runtime/controller.mjs",
+        "experiments/original-flow-native-runtime/controller.test.mjs"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 110,
+      "state": "passed",
+      "pid": 306160,
+      "exit_code": 0,
+      "wall_s": 26.592950568010565,
+      "final_owned_group": [],
+      "log_sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 53.375757205008995
+}

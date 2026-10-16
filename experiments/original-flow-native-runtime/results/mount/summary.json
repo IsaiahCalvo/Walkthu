@@ -1,0 +1,210 @@
+{
+  "source_head": "f615620f6106f0bd48dee0ee4f84cbaa4a1daeee",
+  "own_commits": [
+    "fca92135dfd57f90c15225fc41f737cc2b3b43a0",
+    "412df055d60792277c0977381724bd4f5870686d",
+    "6799f711c00e3cfa0e102452a5b452e7d685c286",
+    "f615620f6106f0bd48dee0ee4f84cbaa4a1daeee"
+  ],
+  "dependency_original_commits": [
+    "2c41e7b954a7b9a176820d154f4a21774f6d9a3f",
+    "df23d21",
+    "c0503af",
+    "da9947f",
+    "d273c41",
+    "41e243c",
+    "ed013c23",
+    "aa273eff"
+  ],
+  "source_sha256": {
+    "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "3c15878b84d60553f01ca6dc144c4e5cc2ded1468bc73864323a15eb60824470",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "a429502a3fda0f27417cc030239515fdb9b2ce0161e5f3d95fbedb78229a2471",
+    "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": "05db5b2bfd3c8faa4ff12fd899eaacecaef79a1a025e4f05ffd2e91fea1564ce",
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": "c99819fb97a95b84d35bf1213a219b1e13ede5f21acf80ce71e598f35ecf08a3",
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": "78a73ac572aac47b9f0aa0b38da73b795263e1c9ccbe967e8ae9077f693026f5",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": "f4011ab18ecc5d1460f236becf8c13ef6665e2f12cddeec24a7e93c667509238",
+    "apps/mobile/src/features/capture/capture-processing-cap.test.ts": "3c4bd9a152162fb89c8187e87fbcc805eeb063486bd8c69741871092eb172ae8",
+    "apps/mobile/src/features/capture/capture-processing-cap.ts": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "46f601c101f25889c269f47169f4a56bb574859df4bd5f716cb06f1cd3a50970",
+    "apps/mobile/src/features/capture/original-flow-asset-capability.ts": "f6626dd78433e5819d9f9f50fe71404b7f31997e328510cb574861d3ec8de9c5",
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": "eaedc1c69215293e54920d6ec8d2ce5dfe27b9ae575b49adac7ad2a7b0b76bfa",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.ts": "2cca038a7d3a4dd6afc1e322e1924a68975faf35d8157e79c2016dd6537d6f98",
+    "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": "1b8362a14dc741eb12d426913853a2793e4740ca4bfa5d352c788e872cc8eb1f",
+    "apps/mobile/src/features/capture/original-flow-worker-status.ts": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": "b2b0feab3c231bc9d4e7076bbf275dd9ea0f454c55311296fd8ec480d6ee0fd9",
+    "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+    "experiments/original-flow-native-runtime/candidate.mjs": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+    "experiments/original-flow-native-runtime/candidate.test.mjs": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5",
+    "experiments/original-flow-native-runtime/controller.d.mts": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
+    "experiments/original-flow-native-runtime/controller.mjs": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
+    "experiments/original-flow-native-runtime/controller.test.mjs": "03d672fbce965c00730507adf60e8fb4bb206ca902c819c6b74072cd5276e26a",
+    "experiments/original-flow-native-runtime/pins.d.mts": "61fa70289bb672681dec35dba60eac0c29d51de0be5e4fb785ce8fc3fa739e1d",
+    "experiments/original-flow-native-runtime/retirement.mjs": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+    "experiments/original-flow-native-runtime/retirement.test.mjs": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9"
+  },
+  "runs": [
+    {
+      "directory": "a-initial",
+      "external_uuid": "f737bee62f42451db7c8da6da745ddf8",
+      "state": "failed",
+      "whole_wall_s": 53.375757205008995,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "node-controls",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 4.569777022989001,
+          "final_owned_group": []
+        },
+        {
+          "label": "app-controls",
+          "state": "failed",
+          "exit_code": 1,
+          "wall_s": 21.825378592999186,
+          "final_owned_group": []
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 26.592950568010565,
+          "final_owned_group": []
+        }
+      ]
+    },
+    {
+      "directory": "b-mount",
+      "external_uuid": "d46240c156794f4a981bedf0e8fd4e47",
+      "state": "failed",
+      "whole_wall_s": 172.08345358399674,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "app-controls",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 75.0989799539966,
+          "final_owned_group": []
+        },
+        {
+          "label": "mobile-types",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 72.07176214799983,
+          "final_owned_group": []
+        },
+        {
+          "label": "lint",
+          "state": "failed",
+          "exit_code": 1,
+          "wall_s": 24.592293875990435,
+          "final_owned_group": []
+        }
+      ]
+    },
+    {
+      "directory": "c-cloud",
+      "external_uuid": "df1c47329c744e8d886fb5f5d2d1b42f",
+      "state": "passed",
+      "whole_wall_s": 119.01391867100028,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "app-controls",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 20.707276875997195,
+          "final_owned_group": []
+        },
+        {
+          "label": "mobile-types",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 77.08761471501202,
+          "final_owned_group": []
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 20.88329090300249,
+          "final_owned_group": []
+        }
+      ]
+    },
+    {
+      "directory": "d-startup-privacy",
+      "external_uuid": "b1c18bc1c1b844b2852f13c1b4b8e90a",
+      "state": "passed",
+      "whole_wall_s": 22.09534769502352,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "runtime-controls",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 1.1319361999921966,
+          "final_owned_group": []
+        },
+        {
+          "label": "status-controls",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 2.4083044890139718,
+          "final_owned_group": []
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "exit_code": 0,
+          "wall_s": 18.161492997023743,
+          "final_owned_group": []
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "a": {
+      "node": 46,
+      "app_pass": 70,
+      "app_fail": 1,
+      "lint": "passed"
+    },
+    "b": {
+      "app": 87,
+      "mobile_types": "passed",
+      "lint_errors": 3
+    },
+    "c": {
+      "app": 53,
+      "mobile_types": "passed",
+      "lint": "passed"
+    },
+    "d": {
+      "node": 49,
+      "status": 12,
+      "lint": "passed",
+      "mobile_types": "not repeated after API-compatible JS startup guard and reason allowlist delta"
+    }
+  },
+  "limits": [
+    "Component controls mock native view and Worker port; actual promise/lifecycle wiring is tested, not Android execution.",
+    "No camera, customer image, hardware, acquisition-time mapping, new numerical replay or APK/guest execution in these checks.",
+    "Mixed shared host contention; durations are check wall time, not phone or frame latency qualification.",
+    "New asset capability remains mandatory; unavailable variant cannot fall back to old9224 asset bundle.",
+    "Current659 geometric extension remains unavailable; numericalParity=failed, nativeQualified=false, physical accuracy/up/walking unknown."
+  ],
+  "notes": [
+    "Initial A inherited source_change free-text says no hotspot edits; actual source hashes include the declared narrow controller cap edit. Receipt preserved verbatim.",
+    "A assertion expected last web output to be lost pose; actual bridge correctly emitted lost pose followed unknown signal-status. Assertion corrected without product relaxation.",
+    "B lint errors were own React ref-tainted conditional and dependency hook synchronous effect state. Source guards repaired; C lint and types passed.",
+    "Lint logs retain repository Next pages-directory warning; actual lint exit0 is preserved.",
+    "Counter schema is20 primitive fields, fixed reason allowlist. ACK successes are separate frame/IMU native fulfilled promises, never inferred from total ACKs."
+  ]
+}

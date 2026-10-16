@@ -1,0 +1,74 @@
+{
+  "state": "passed",
+  "cpu": 1,
+  "whole_cap_s": 180,
+  "contention": "Other ordinary/native/public work may share host; no performance claim. Authored source/ABI port controls only, no numerical or hardware proof.",
+  "source_sha256": {
+    "experiments/original-flow-native-runtime/controller.mjs": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
+    "experiments/original-flow-native-runtime/controller.test.mjs": "03d672fbce965c00730507adf60e8fb4bb206ca902c819c6b74072cd5276e26a",
+    "apps/mobile/src/features/capture/original-flow-worker-status.ts": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+    "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": "1b8362a14dc741eb12d426913853a2793e4740ca4bfa5d352c788e872cc8eb1f"
+  },
+  "source_change": "Startup gap applies only after actual backend admission; source rollback and scope changes always reject. Diagnostic reason fixed allowlist.",
+  "stages": [
+    {
+      "label": "runtime-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--test",
+        "/workspace/scratch/indoor-original-flow-mount/experiments/original-flow-native-runtime/controller.test.mjs",
+        "/workspace/scratch/indoor-original-flow-mount/experiments/original-flow-native-runtime/candidate.test.mjs",
+        "/workspace/scratch/indoor-original-flow-mount/experiments/original-flow-native-runtime/retirement.test.mjs"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 80,
+      "state": "passed",
+      "pid": 310516,
+      "exit_code": 0,
+      "wall_s": 1.1319361999921966,
+      "final_owned_group": [],
+      "log_sha256": "f97826e39f8a0521ee38b3706b0723849a7166df5576445ca3beaa476e2bf93c"
+    },
+    {
+      "label": "status-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/original-flow-worker-status.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount/apps/mobile",
+      "cap_s": 60,
+      "state": "passed",
+      "pid": 310575,
+      "exit_code": 0,
+      "wall_s": 2.4083044890139718,
+      "final_owned_group": [],
+      "log_sha256": "45e795955f7af08578608a900917f1cfc7f3d1d89399b17cbbfe1379f7772eeb"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "experiments/original-flow-native-runtime/controller.mjs",
+        "experiments/original-flow-native-runtime/controller.test.mjs",
+        "apps/mobile/src/features/capture/original-flow-worker-status.ts",
+        "apps/mobile/src/features/capture/original-flow-worker-status.test.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 60,
+      "state": "passed",
+      "pid": 310619,
+      "exit_code": 0,
+      "wall_s": 18.161492997023743,
+      "final_owned_group": [],
+      "log_sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 22.09534769502352
+}
