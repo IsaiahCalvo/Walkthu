@@ -1,0 +1,106 @@
+{
+  "sealed_commit": "0ebe4f0cf3ac143ea3fcfd69e75cb37079a85222",
+  "upstream_ground_truth_read": false,
+  "methods": {
+    "baseline8": {
+      "queries": 201,
+      "first_candidate": 34,
+      "last_candidate": 139
+    },
+    "baseline16": {
+      "queries": 201,
+      "first_candidate": 33,
+      "last_candidate": 157
+    },
+    "quota60x8": {
+      "queries": 201,
+      "first_candidate": 34,
+      "last_candidate": 142
+    },
+    "quota60x16": {
+      "queries": 201,
+      "first_candidate": 33,
+      "last_candidate": 157
+    }
+  },
+  "files": [
+    {
+      "role": "reference",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+      "bytes": 1876721,
+      "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+    },
+    {
+      "role": "primary-author",
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152"
+    },
+    {
+      "role": "reference-loader",
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4"
+    },
+    {
+      "role": "upstream-receipt",
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/results/public-first/receipt.json",
+      "bytes": 80208,
+      "sha256": "908a439078f77cc3333d93784e05689c97a6a2aeff837282f84726725b4d52c0"
+    },
+    {
+      "role": "upstream-publication",
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/results/public-first/publication.json",
+      "bytes": 4743,
+      "sha256": "306d58b079a1a03fba99f51417d31e756e64ab5fc270ffd4961dcd2c938b166c"
+    },
+    {
+      "role": "baseline8-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/raw.jsonl",
+      "bytes": 3090418,
+      "sha256": "52d3bb1e40aa5e5588b10e87c9eaaf5eae0f920709803a2e579c184dbd051ce5"
+    },
+    {
+      "role": "baseline8-summary.json",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/summary.json",
+      "bytes": 2127,
+      "sha256": "0f3cdf93d6b0861d73b81814e1b23fb4240680261f164409540c7345e2b6b791"
+    },
+    {
+      "role": "baseline16-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/raw.jsonl",
+      "bytes": 3119050,
+      "sha256": "6c019ec1a59ea375f493ebe25b63c9259811dab9d38d7b0a94843003f2aa0658"
+    },
+    {
+      "role": "baseline16-summary.json",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/summary.json",
+      "bytes": 2163,
+      "sha256": "5d07f4aea3a97566f62007ad92b7456499b10e984526685ee9c48b44f3bee7cb"
+    },
+    {
+      "role": "quota60x8-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/raw.jsonl",
+      "bytes": 3305176,
+      "sha256": "c42a0d559024e26f1a86c2b739bbb9a39377f662d3db0395cae89f49102512ca"
+    },
+    {
+      "role": "quota60x8-summary.json",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/summary.json",
+      "bytes": 2129,
+      "sha256": "6f2d3b0cdd6a1b9ebcde313369e819f6d5ee443b439391f05c692bd326474b54"
+    },
+    {
+      "role": "quota60x16-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/raw.jsonl",
+      "bytes": 3329108,
+      "sha256": "f8ae0303f625e3b29e7968462878fe994a7bad403f6c99477a98a4e81a59126c"
+    },
+    {
+      "role": "quota60x16-summary.json",
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/summary.json",
+      "bytes": 2165,
+      "sha256": "cedf92a0d3d31043818f56989aeea316fb42873969f59fbeed3f23c0181f8f57"
+    }
+  ]
+}
