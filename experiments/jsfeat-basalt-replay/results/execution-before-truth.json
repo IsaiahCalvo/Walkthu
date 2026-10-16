@@ -1,0 +1,88 @@
+{
+  "run_id": "f93f91b71cd541238c401bcb312196de",
+  "all_candidate_processes_exited": true,
+  "candidate_records": {
+    "nominal": {
+      "command": [
+        "/workspace/scratch/jsfeat-basalt-replay-external/build/basalt_jsfeat",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/nominal-features.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/nominal-poses.jsonl",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/nominal-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.3577933799970197,
+      "log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "features_sha256": "e7ff7f37431d77b7f6abe83103c01753a8c1a7999bed6597663a2d911a22514f",
+      "poses_sha256": "aba139d11bf5a36b13b2279960b6dff8809440afe10c26213b4e5baaed7875da",
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 2,
+        "emitted_states": 941,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "native_qualified_positions": 0,
+        "selected_queries": 941,
+        "source_integrity_lost": false,
+        "submitted_queries": 941
+      }
+    },
+    "empty": {
+      "command": [
+        "/workspace/scratch/jsfeat-basalt-replay-external/build/basalt_jsfeat",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/empty-features.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/empty-poses.jsonl",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/empty-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.18353143100102898,
+      "log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "features_sha256": "9b7d76aee84eda007f24fe0136c02aa9d1c430e5fcd05418fc87d3f93a5f0887",
+      "poses_sha256": "fdda6241f252718f545d636f0690469c54eec0880a3f8c1dff00701585a2e36f",
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "native_qualified_positions": 0,
+        "selected_queries": 121,
+        "source_integrity_lost": false,
+        "submitted_queries": 121
+      }
+    },
+    "frozen": {
+      "command": [
+        "/workspace/scratch/jsfeat-basalt-replay-external/build/basalt_jsfeat",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/frozen-features.jsonl",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/frozen-poses.jsonl",
+        "/workspace/scratch/jsfeat-basalt-replay-external/runs/f93f91b71cd541238c401bcb312196de/frozen-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.17182111799775157,
+      "log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "features_sha256": "2863f90654ea9606a3a389cb14bfbfb4332e5e444ccafa4ac48cc381c07eb757",
+      "poses_sha256": "4c0c5e2fb29e58a366c280b5b1374edd9830369d1a38215fc5008b6170db8081",
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "frontend": "actual-unchanged-JSfeat-and-current-identity-adapter",
+        "ground_truth_read": false,
+        "native_qualified_positions": 0,
+        "selected_queries": 121,
+        "source_integrity_lost": false,
+        "submitted_queries": 121
+      }
+    }
+  },
+  "ground_truth_read": false
+}

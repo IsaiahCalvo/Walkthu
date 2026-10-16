@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "execution_integrity_ok": true,
+  "compile_cap_s": 180,
+  "compiler_release_required": true,
+  "attempts": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+        "-S",
+        "/workspace/scratch/indoor-jsfeat-basalt-replay/experiments/jsfeat-basalt-replay",
+        "-B",
+        "/workspace/scratch/jsfeat-basalt-replay-external/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/x86_64-linux-gnu-g++-14",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBASALT=/workspace/scratch/basalt-runtime-external",
+        "-DNATIVE=/workspace/scratch/basalt-public-replay-external/native-prefix"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.6214074140007142,
+      "log_sha256": "c992a74c0a13888ca8c87098baf36b9c566350580e815f970ce2a749b376e3dd"
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+        "--build",
+        "/workspace/scratch/jsfeat-basalt-replay-external/build",
+        "--parallel",
+        "1"
+      ],
+      "exit_code": 0,
+      "wall_s": 39.659760483002174,
+      "log_sha256": "a90071944ed8c6b98c8433f3eb52db4441214f42165e1382bfc938fdb2eefd5c"
+    }
+  ],
+  "binary_sha256": "050cd5ffd27956b4611cb9ce575af980246932b8efec8c0fd20a4b32fb6419d4",
+  "wall_s": 43.893158113001846,
+  "disk_bytes": 2540905
+}

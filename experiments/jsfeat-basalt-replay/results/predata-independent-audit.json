@@ -1,0 +1,100 @@
+{
+  "scope": "Independent READ-ONLY JSfeat-to-original-Basalt integration PRE-DATA source/guard audit",
+  "status": "source-preflight-pass; compile/public-replay outcomes not yet observed",
+  "source_pins": {
+    "bytes": 6116,
+    "sha256": "080124cfac0e0451b9fa0eed9368acec9a7e05eb305087421ca897e7c44de671"
+  },
+  "verified_own_tool_code_pins": 33,
+  "verified_original_runtime_leaves": 207,
+  "clean_original_source_header_pins_verified": true,
+  "reviewed_files": {
+    "experiments/jsfeat-basalt-replay/protocol.md": {
+      "bytes": 5605,
+      "sha256": "84b9d9625db935bbf586ce49e4b21d08357624f266768d0f2ff2a5295ea9f14b"
+    },
+    "experiments/jsfeat-basalt-replay/run.py": {
+      "bytes": 10520,
+      "sha256": "44a545e17763df506fac5a2ddf3b1b0e35cc1787bc49728e7daa5e70145525bf"
+    },
+    "experiments/jsfeat-basalt-replay/jsfeat_vio.cpp": {
+      "bytes": 12969,
+      "sha256": "8c74c1d84fb1630e63f69c702c8550dfddb642ad97b0fc2a1f4eb52a3fda6937"
+    },
+    "experiments/jsfeat-basalt-replay/frontend.mjs": {
+      "bytes": 3159,
+      "sha256": "67ec2eee86f9f53cdc038988e9667d279d4fec4d5f51ea0de16eeb3e3b5fadc4"
+    },
+    "experiments/jsfeat-basalt-replay/prepare.py": {
+      "bytes": 1824,
+      "sha256": "a9a5346d9c9dba3e6de2cc150df2d39456aea96c160d2e97b5909f6703f6cafc"
+    },
+    "experiments/jsfeat-basalt-replay/CMakeLists.txt": {
+      "bytes": 1429,
+      "sha256": "913814c33f79f30291bc32a018889d1d4ece76711f7242be5a7ba70e6533be84"
+    },
+    "experiments/jsfeat-basalt-replay/test_runner.py": {
+      "bytes": 2686,
+      "sha256": "5c82c0a9b51f4de66b51ee1b2b5fa9d6fd547a61e80f80ff97e0af4738e67a41"
+    },
+    "experiments/jsfeat-basalt-replay/test_frontend.mjs": {
+      "bytes": 1895,
+      "sha256": "f32d047fb5fd2cdf8c829fd848c2ffcb37e971af9f4f23a34ea6481f23553e76"
+    },
+    "experiments/jsfeat-basalt-replay/test_prepare.py": {
+      "bytes": 1277,
+      "sha256": "07f2fde8d6917fd7437a37500b56e0f7bde72022affc5d85c190f80812da387c"
+    }
+  },
+  "independent_tests": {
+    "Python_staging_and_runner": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -v",
+      "passed": 10,
+      "failed": 0,
+      "exit_code": 0,
+      "log_identity": {
+        "bytes": 1287,
+        "sha256": "27c23fdb45276c5e82759aebde2b853edc7047b9606f37c465a4b3f481d82412"
+      }
+    },
+    "actual_JSfeat_and_identity_adapter_authored": {
+      "command": "node --test experiments/jsfeat-basalt-replay/test_frontend.mjs",
+      "passed": 2,
+      "failed": 0,
+      "exit_code": 0,
+      "log_identity": {
+        "bytes": 326,
+        "sha256": "c6631388abd72cb337937c2d60afa8aee5f0880dc50ec8cad2214d69f9bfc3ce"
+      }
+    },
+    "native_projection_calibration_integer_ID_parser": "37 authored native assertions are implemented but NOT compiled/executed by this audit; must run after actual one-attempt build."
+  },
+  "source_contract_checks": [
+    "Actual unchanged licensed VisualFeatureTracker and FeatureObservationAdapter are imported directly, including pinned JSfeat/derived LK notices. Tests exercise real tracking of authored synthetic pixels, seed/continued stable IDs and empty/repeated abstention; no numerical estimator stub.",
+    "Synthetic source-elapsed receipt/presentation ms are explicitly named synthetic replay plumbing, not sensor/native/host acquisition. NativeFrameId/capture/media clocks null; callback ordinal distinct. Full original source nanoseconds remain decimaltext/BigInt and then nativeint64, no absolute nanosecond JSNumber conversion.",
+    "Current adapter observation featureIds/pixel coordinates only enter native OpticalFlowResult; previous snapshots/history do not masquerade as current IDs. Adapter software readAttempt recorded separately from backend actual rawIMU consumed timestamp. Strict integral positive<=JSsafeinteger IDs, finite/bounded currentpixel coordinates, duplicateID/80currentcaps and1500camera cap reject malformed ingress.",
+    "16bit grayscale512x512->float64 area160x120->floor(value/256)clip uint8 matches declared transform; DSfx/fy/cx/cy pixel-center transform and unchanged xi/alpha/extrinsics match earlier audited source. OpenCV4.12 Python decoder differs from original4.10 C++ baseline, explicitly separate variant.",
+    "Already author-corrected IMU vectors/timestamps preserved; only offline affine calibration maps setidentity, online bias state remains original. Actual first rawlaterIMU released unchanged; originalraw-pop/pre-emission backendhooks record actual consumed-source/maximumgap andhoststeady emission/receipt.",
+    "Source,current/shared30IDs,bbox.05,cameragap250ms, finite/order/revision, target..target+10mslookahead/raw20msgap/sticky loss gates retained. Later reseeds/finite outputs cannot restore same-world qualification. Native qualification/up/nativebuild/sourcehostmapping remainfalse/null.",
+    "Native process API sees featurefile/IMUcsv/calibration/config/output/status only, noGTpath/loader. Independent original frozen evaluator loads reference only after all3candidate processes exit, nearestpast<=20ms and validfirstemittedorigin only, no future/scale/trajectory/endpointfit.",
+    "Original archive/staticbackend/calibration/config/source/header Git pins and all207 reused leafinputs verified by actual helper; unchanged source check repeated after build/replay. Selected executable/cv2/NumPy native fingerprints recorded before data, not a complete ABI/OS attestation.",
+    "Fresh UUID externalrun and central pending-false action receipt before verification; failed child, Falsecontract, exception allpersistfailed/nonzero; exhaustedbudget/reservation prohibits spawn. Own compileclaim allows onlyone<=180s attempt, one compilerjob after explicit holder release; preprocessing<=120s/candidates<=180s with selftest counted.",
+    "Per-child32MiB filelimit, pre-spawn32MiBruntime/64MiBcompile reservations, wholeinputsource20000/selected1500 hardcaps fail ratherthantruncate; all staged/runtime/binary hashes andtime/exits/logidentities recorded. Disk bound applies known fixed programs, not a hostile filesystem sandbox."
+  ],
+  "resolved_independent_findings": [
+    "Failedbuild/Falsecontract could exit0 and exceptions leavepending: central dispatch now persistsfailed receipts and returns1, authored actualchildexit7/False/exception regressions pass.",
+    "Exhaustedbudget previously clamped to.01s and launched: now raises before spawn, regression proves no Popen.",
+    "Only post-write diskcheck: hardfilecap/prereservations/wholeinput caps added, real authored oversizedchild test failswithin32MiB.",
+    "Only publicfreeze JSON pinned: recursive207 leafhashes and exact clean originalsource/header Git commits now verified pre/post.",
+    "Native size_t JSON conversion could truncatefractional orwrapnegativefeatureIDs: strict integral/range parser added before only compile; six native parser checks await actual build."
+  ],
+  "limits": [
+    "No public sensor/index/IMU/image/pose/GT rows, customer/private trace, compiler/native candidate/publicfrontend replay/browser/device/download/deployment executed or read by auditor. Authored tests only create synthetic textures/timestamps and tiny child fixtures.",
+    "Approval covers frozen source structure/guards, not successful compiledintegration or numerical performance; actual build/selftest/current-ID/backendconsume/scorer outputs require subsequent audit.",
+    "Public room1 is known regression after baseline, not independentheldout; selected knownK/extrinsics/200Hzcorrectedsource is conditional input, never automaticphonecalibration.",
+    "Actualsoftware-clock envelopes are synthetic; passing them tests currentID plumbing but does not establish nativecapture freshness/timing or end-to-end device latency.",
+    "Native binary/dependency closure may includeGPL codecs; localundistributedexperiment only; no selected fingerprints are a fulllegal/runtime closure attestation.",
+    "No physicalcarry/walkingheading/up/floor/registration/liveWASM/browser/stockGo/phoneaccuracy qualification; originalpublic25.6ssupportloss and0lowres results remain immutable.",
+    "One compiler release and parent authorization are separate orchestration preconditions; auditor did not launch compiler/public data or grant more time."
+  ]
+}

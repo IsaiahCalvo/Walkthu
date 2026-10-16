@@ -1,0 +1,75 @@
+{
+  "method": "post-execution metadata-only descriptive aggregation; position/quaternion/reference fields not used, no gate or scorer changes",
+  "run_id": "f93f91b71cd541238c401bcb312196de",
+  "cases": {
+    "nominal": {
+      "source_retention_intervals_ms": {
+        "min": 148.644,
+        "max": 151.46214
+      },
+      "source_span_s": 141.004463474,
+      "current_id_range": [
+        0,
+        46
+      ],
+      "shared_id_range": [
+        0,
+        42
+      ],
+      "frames_meeting_count_shared_bbox_and_source_gates_ignoring_loss_latch": 17,
+      "first_loss_query_ordinal": 72,
+      "all_subsequent_emissions_lost": true,
+      "supported_query_ordinals": [
+        70,
+        71
+      ],
+      "native_qualified_positions": 0
+    },
+    "empty": {
+      "source_retention_intervals_ms": {
+        "min": 149.38128,
+        "max": 150.788983
+      },
+      "source_span_s": 18.001101439,
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "frames_meeting_count_shared_bbox_and_source_gates_ignoring_loss_latch": 0,
+      "first_loss_query_ordinal": 0,
+      "all_subsequent_emissions_lost": true,
+      "supported_query_ordinals": [],
+      "native_qualified_positions": 0
+    },
+    "frozen": {
+      "source_retention_intervals_ms": {
+        "min": 149.38128,
+        "max": 150.788983
+      },
+      "source_span_s": 18.001101439,
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "frames_meeting_count_shared_bbox_and_source_gates_ignoring_loss_latch": 0,
+      "first_loss_query_ordinal": 1,
+      "all_subsequent_emissions_lost": true,
+      "supported_query_ordinals": [],
+      "native_qualified_positions": 0
+    }
+  },
+  "native_authored_selftest": {
+    "authored_checks": 37,
+    "passed": true,
+    "real_sensor_rows_read": false
+  },
+  "compile_commands_sha256": "72d7eeb60740432935472fd2261aeaaab8f97ed98b8f00ec155e74dfae4d7d6b"
+}

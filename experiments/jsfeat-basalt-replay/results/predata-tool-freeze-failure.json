@@ -1,0 +1,8 @@
+{
+  "action": "freeze",
+  "action_id": "32fc209580f4497fb98edda990c05761",
+  "status": "failed",
+  "execution_integrity_ok": false,
+  "error_type": "TypeError",
+  "error": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'"
+}

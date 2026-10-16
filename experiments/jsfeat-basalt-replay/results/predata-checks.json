@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "public_sensor_rows_read": false,
+  "public_candidate_executed": false,
+  "native_compiler_invoked": false,
+  "python_staging_tests": 4,
+  "node_actual_frontend_integration_tests": 2,
+  "python_command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/jsfeat-basalt-replay -p 'test_*.py'",
+  "node_command": "node --test experiments/jsfeat-basalt-replay/test_frontend.mjs",
+  "python_exit_code": 0,
+  "node_exit_code": 0,
+  "claims": "Authored software transformation, identity continuity and empty/repeated controls only; no native or physical qualification",
+  "python_runner_controls": 6,
+  "python_total_tests": 10,
+  "initial_predata_source_freeze_retained": true,
+  "predata_audit_amended_before_sensor_rows": true,
+  "full_original_runtime_leaf_hashes_verified": 207,
+  "clean_original_source_and_headers_pins_verified": true
+}

@@ -1,0 +1,7 @@
+{
+  "method": "Additive audit receipt inventory; original 24-entry audited publication manifest is preserved byte-for-byte",
+  "files_sha256": {
+    "experiments/jsfeat-basalt-replay/results/manifest.json": "ad29c012a93efc916a2c68e5f5cf98497dbb4179e5dec27196223e4b9099bb3b",
+    "experiments/jsfeat-basalt-replay/results/final-independent-audit.json": "a7bbbe5ab6f4c91924f1b3c0405315cfdba9bcac261f6a466f5df87f7c0dc693"
+  }
+}

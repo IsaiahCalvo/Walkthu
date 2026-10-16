@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "f93f91b71cd541238c401bcb312196de",
+  "evidence_class": "actual software integration; limited source diagnostic support; native-qualified0",
+  "candidate_source_freeze_unchanged": true,
+  "files_sha256": {
+    "docs/research/jsfeat-basalt-replay-results.md": "0ce9405a222a18be417e71bfbdf93de76592a7bf245e7d129f5527eb483ea3e7",
+    "experiments/jsfeat-basalt-replay/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "experiments/jsfeat-basalt-replay/CMakeLists.txt": "913814c33f79f30291bc32a018889d1d4ece76711f7242be5a7ba70e6533be84",
+    "experiments/jsfeat-basalt-replay/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/jsfeat-basalt-replay/README.md": "442d1e2caf0e76eeb890c66be5a005198bb7e50a54bc6fc34c9d299e78dd1d39",
+    "experiments/jsfeat-basalt-replay/frontend.mjs": "67ec2eee86f9f53cdc038988e9667d279d4fec4d5f51ea0de16eeb3e3b5fadc4",
+    "experiments/jsfeat-basalt-replay/jsfeat_vio.cpp": "8c74c1d84fb1630e63f69c702c8550dfddb642ad97b0fc2a1f4eb52a3fda6937",
+    "experiments/jsfeat-basalt-replay/prepare.py": "a9a5346d9c9dba3e6de2cc150df2d39456aea96c160d2e97b5909f6703f6cafc",
+    "experiments/jsfeat-basalt-replay/protocol.md": "84b9d9625db935bbf586ce49e4b21d08357624f266768d0f2ff2a5295ea9f14b",
+    "experiments/jsfeat-basalt-replay/results/action-receipt.json": "b75c4e6a595c5bd69c987cc8eacbc1ef358d230380f5c8e75f32578be0b3ef03",
+    "experiments/jsfeat-basalt-replay/results/build.json": "a2e23b8f75f62946f95786de8c6ec52deeb7ab5415222f8fcd59bf5de92e6f1e",
+    "experiments/jsfeat-basalt-replay/results/execution-before-truth.json": "7f292021adf85794b423b08915cb56096f4309b626afe801c86c6322518d9ff7",
+    "experiments/jsfeat-basalt-replay/results/initial-predata-source-pins.json": "e7139af3f7f78a5c9caf544c95853a46a6e3d220a8d0d777935fc569c33c73b8",
+    "experiments/jsfeat-basalt-replay/results/metadata-summary.json": "418f2b57abe91f3daf15a62969aaa1640844246f22f9e7204d550b4bcb9fe048",
+    "experiments/jsfeat-basalt-replay/results/predata-checks.json": "8715916a0976e2ba029a6891be8b315f49129aa9fd5b1ac8e29a70a85871a155",
+    "experiments/jsfeat-basalt-replay/results/predata-independent-audit.json": "81d4d76549efe6d0a0eba8210a97fcddd6e51a11a7f7d334346b68edb7e1095c",
+    "experiments/jsfeat-basalt-replay/results/predata-tool-freeze-failure.json": "40fab173b26b860594ed25f73c4de63aa1d97ac748ab1514cce00c8ad69058d1",
+    "experiments/jsfeat-basalt-replay/results/replay.json": "64f8668d149420686b0d00cea22eea225ec90b9d4f64b507754b5ed9b5853c48",
+    "experiments/jsfeat-basalt-replay/run.py": "44a545e17763df506fac5a2ddf3b1b0e35cc1787bc49728e7daa5e70145525bf",
+    "experiments/jsfeat-basalt-replay/source-pins.json": "080124cfac0e0451b9fa0eed9368acec9a7e05eb305087421ca897e7c44de671",
+    "experiments/jsfeat-basalt-replay/summarize.py": "ea873579bf18ab4bf988af84d8ff28aff32abaf3f5b3c1ea04510d52342e25af",
+    "experiments/jsfeat-basalt-replay/test_frontend.mjs": "f32d047fb5fd2cdf8c829fd848c2ffcb37e971af9f4f23a34ea6481f23553e76",
+    "experiments/jsfeat-basalt-replay/test_prepare.py": "07f2fde8d6917fd7437a37500b56e0f7bde72022affc5d85c190f80812da387c",
+    "experiments/jsfeat-basalt-replay/test_runner.py": "5c82c0a9b51f4de66b51ee1b2b5fa9d6fd547a61e80f80ff97e0af4738e67a41"
+  }
+}
