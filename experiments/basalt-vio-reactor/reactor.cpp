@@ -133,7 +133,9 @@ static void scope(const Json& command) {
     require(command.at(key) == current->scope.at(key), "source-scope-change");
 }
 static int camera(const Json& command) {
-  const auto canonical = command.dump();
+  auto identity = command;
+  for (const auto* key : {"request_id", "action", "handle"}) identity.erase(key);
+  const auto canonical = identity.dump();
   if (current->pending) {
     if (canonical == current->pendingCanonical) return reply("duplicate-pending", 2);
     return reply("backpressure", 4, Json{{"reason", "one-pending-camera"}});

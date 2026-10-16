@@ -66,3 +66,45 @@ test('oversized output and unsafe pointers poison before decoding', () => {
   const other = fixture(); other.exports.walkthu_alloc = () => -1;
   assert.throws(other.create, /input-pointer-range/); assert.equal(other.frees(), 0);
 });
+
+function emissionFixture(edit = row => row) {
+  const f = fixture((value, input) => {
+    if (input.action === 'camera') return { ...value, status: 'accepted-camera', ingested_imu_ns: '110', consumed_imu_ns: '110' };
+    if (input.action !== 'pump') return value;
+    return { ...value, status: 'emitted', ingested_imu_ns: '110', consumed_imu_ns: '110',
+      diagnostic_output: edit({ ...scope, target_ns: '100', consumed_imu_ns: '110',
+        emission_steady_ns: '200', receipt_steady_ns: '201', maximum_consumed_imu_gap_ns: '10', revision: 0,
+        finite: true, synthetic_support_eligible: true, source_valid: true, support_lost: false,
+        support_count: 30, persistent_ids: 30, pixel_bbox_area_ratio: .1,
+        native_qualified_position: false, sensor_to_host_mapping: null, native_build: null,
+        physical_up_qualification: null, graph_health: null, optimizer_health: null,
+        position: [0, 0, 0], quaternion_wxyz: [1, 0, 0, 0] }) };
+  });
+  f.create(); f.client.command('camera', { source_ns: '100' }); return f;
+}
+test('complete diagnostic emission preserves exact clocks and remains unqualified', () => {
+  const f = emissionFixture(); const value = f.client.command('pump');
+  assert.equal(value.diagnostic_output.target_ns, '100'); assert.equal(value.metric_pose, null);
+});
+test('missing, retrograde and revised emission provenance poisons the client', () => {
+  for (const key of ['target_ns', 'consumed_imu_ns', 'emission_steady_ns', 'receipt_steady_ns', 'maximum_consumed_imu_gap_ns']) {
+    const f = emissionFixture(row => { delete row[key]; return row; });
+    assert.throws(() => f.client.command('pump')); assert.ok(f.client.failed);
+  }
+  for (const patch of [{ revision: 1 }, { finite: 'true' }, { synthetic_support_eligible: 1 },
+    { consumed_imu_ns: '99' }, { receipt_steady_ns: '199' }, { consumed_imu_ns: '111' }]) {
+    const f = emissionFixture(row => ({ ...row, ...patch }));
+    assert.throws(() => f.client.command('pump')); assert.ok(f.client.failed);
+  }
+});
+test('synthetic eligibility requires declared support and bounded timing', () => {
+  for (const patch of [{ source_valid: false }, { support_lost: true }, { support_count: 29 },
+    { persistent_ids: 29 }, { pixel_bbox_area_ratio: .01 }, { maximum_consumed_imu_gap_ns: '20000001' }]) {
+    const f = emissionFixture(row => ({ ...row, ...patch })); assert.throws(() => f.client.command('pump'));
+  }
+});
+test('explicitly failed diagnostic clocks remain visible without eligibility', () => {
+  const f = emissionFixture(row => ({ ...row, synthetic_support_eligible: false,
+    maximum_consumed_imu_gap_ns: '20000001', support_lost: true }));
+  assert.equal(f.client.command('pump').diagnostic_output.synthetic_support_eligible, false);
+});

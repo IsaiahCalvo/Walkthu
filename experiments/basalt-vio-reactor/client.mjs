@@ -52,8 +52,8 @@ export class IncrementalClient {
       require(value.native_qualified_position === false && value.metric_pose === null && value.walking_heading === null && value.physical_floor === null, 'unqualified-ABI-cannot-promote-physical-position');
       clocks(value);
       require(Object.hasOwn(value, 'ingested_imu_ns') && Object.hasOwn(value, 'consumed_imu_ns'), 'missing-consumption-provenance');
-      if (value.ingested_imu_ns !== null && value.consumed_imu_ns !== null)
-        require(BigInt(value.consumed_imu_ns) <= BigInt(value.ingested_imu_ns), 'consumption-exceeds-ingestion');
+      if (value.consumed_imu_ns !== null)
+        require(canonicalNs(value.ingested_imu_ns) && BigInt(value.consumed_imu_ns) <= BigInt(value.ingested_imu_ns), 'consumption-exceeds-ingestion');
       if (value.status === 'created') {
         require(input.action === 'create', 'unexpected-create-response');
         require(this.#handle === null && Number.isSafeInteger(value.handle) && value.handle > 0 && value.handle <= 2147483647, 'create-handle-contract');
@@ -75,6 +75,20 @@ export class IncrementalClient {
         const row = value.diagnostic_output;
         require(input.action === 'pump' && row.target_ns === this.#pendingTarget &&
           (this.#lastTarget === null || BigInt(row.target_ns) > BigInt(this.#lastTarget)), 'emission-target-or-revision');
+        require(row.revision === 0 && typeof row.finite === 'boolean' &&
+          typeof row.synthetic_support_eligible === 'boolean', 'emission-revision-and-flags');
+        for (const key of ['target_ns', 'consumed_imu_ns', 'emission_steady_ns', 'receipt_steady_ns', 'maximum_consumed_imu_gap_ns'])
+          require(canonicalNs(row[key]), 'missing-emission-clock:' + key);
+        require(row.consumed_imu_ns === value.consumed_imu_ns && canonicalNs(value.ingested_imu_ns) &&
+          BigInt(row.consumed_imu_ns) >= BigInt(row.target_ns) &&
+          BigInt(row.receipt_steady_ns) >= BigInt(row.emission_steady_ns), 'emission-clock-order');
+        if (row.synthetic_support_eligible) require(row.finite && row.source_valid === true && row.support_lost === false &&
+          BigInt(row.consumed_imu_ns) - BigInt(row.target_ns) <= 10000000n &&
+          BigInt(row.maximum_consumed_imu_gap_ns) <= 20000000n &&
+          Number.isSafeInteger(row.support_count) && row.support_count >= 30 &&
+          Number.isSafeInteger(row.persistent_ids) && row.persistent_ids >= 30 &&
+          Number.isFinite(row.pixel_bbox_area_ratio) && row.pixel_bbox_area_ratio >= .05 && row.pixel_bbox_area_ratio <= 1,
+          'unsupported-synthetic-eligibility');
         for (const [key, expected] of Object.entries(this.#scope)) require(row[key] === expected, 'emitted-source-scope-change');
         require(value.status === 'emitted' && row.native_qualified_position === false && row.sensor_to_host_mapping === null &&
           row.native_build === null && row.physical_up_qualification === null && row.graph_health === null && row.optimizer_health === null, 'diagnostic-output-provenance');
