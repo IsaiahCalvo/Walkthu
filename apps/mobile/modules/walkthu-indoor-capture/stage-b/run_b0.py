@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Prepared real-API compile. Requires explicit extraction/compiler CPU lease."""
-import datetime,hashlib,json,os,pathlib,resource,shutil,signal,subprocess,sys,time,uuid,xml.etree.ElementTree as ET
+import datetime,hashlib,json,os,pathlib,resource,shutil,signal,subprocess,sys,time,uuid,zipfile
 sys.dont_write_bytecode=True
 
 HERE=pathlib.Path(__file__).resolve().parent
 BASE=pathlib.Path('/workspace/scratch/walkthu-android-stage-b')
 A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
+REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
+REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}
 receipt={'state':'pending','scope':'actual unchanged module+ExpoCore Java/Kotlin API compilation; C++/JNI/APK/hardware excluded','execution_cap_s':600,'cleanup_cap_s':20,'postcheck_cap_s':20,'commands':[],'extraction':[],'transport_scope':'Configured Java/Gradle repository TLS only; not OS-enforced egress. Any discovered unproxied downloader disqualifies transfer-total claim.','disk_scope':'Monitored stop thresholds, not filesystem quotas; actual post-run overshoot retained.','process_groups':groups,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
@@ -98,7 +100,6 @@ try:
   path=pathlib.Path(item['path']);remaining()
   if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise RuntimeError('immutable source input mismatch')
  receipt['immutable_input_count']=len(frozen['inputs'])
- from safe_extract import extract
  from transport import Transport
  import ctypes
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)!=0:raise RuntimeError('subreaper unavailable')
@@ -110,36 +111,56 @@ try:
  receipt['b1_receipt_sha256']=A1_SHA
  metadata=json.loads((HERE/'tool-artifacts.json').read_text())
  receipt['source_before']=snapshot(HERE.parent)
- disk_check();tools=run/'tools'
- if tools.exists():raise RuntimeError('preserve prior tool extraction; new admission required')
- tools.mkdir();expanded=0;selected={}
- for item in acquired['artifacts']:
-  remaining();archive=pathlib.Path(item['path'])
-  if hashlib.sha256(archive.read_bytes()).hexdigest()!=item['observed_sha256']:raise RuntimeError('archive identity')
-  staging=tools/('unpack-'+item['name'].split('.')[0]);outcome=extract(archive,staging,2147483648-expanded);expanded+=outcome['expanded_bytes']
-  root=expected_root(staging);selected[item['name']]=root
-  receipt['extraction'].append({'name':item['name'],'root':str(root),**outcome});disk_check();save()
- gradle=selected['gradle-9.0.0-bin.zip']
- jdk=next(root for name,root in selected.items() if name.startswith('OpenJDK17U-'))
- if not (jdk/'bin/java').is_file() or not (jdk/'bin/javac').is_file():raise RuntimeError('complete JDK required')
- sdk=tools/'sdk';(sdk/'platforms').mkdir(parents=True);(sdk/'build-tools').mkdir()
- platform=selected['platform-36_r02.zip'];buildtools=selected['build-tools_r36_linux.zip']
- if source_properties(platform/'source.properties').get('AndroidVersion.ApiLevel')!='36':raise RuntimeError('platform version')
- if source_properties(buildtools/'source.properties').get('Pkg.Revision')!='36.0.0':raise RuntimeError('build tools version')
- shutil.move(str(platform),sdk/'platforms/android-36');shutil.move(str(buildtools),sdk/'build-tools/36.0.0')
- xml=ET.fromstring(pathlib.Path('/tmp/walkthu-android-capture-stage-b/android-repository.xml').read_text())
- license_node=next(e for e in xml if e.tag.rsplit('}',1)[-1]=='license' and e.attrib.get('id')=='android-sdk-license')
- license_text=''.join(license_node.itertext());license_sha256=hashlib.sha256(license_text.encode()).hexdigest()
- if license_sha256!=metadata['android_license_text_sha256']:raise RuntimeError('SDK license identity')
- (sdk/'licenses').mkdir();license_hash=hashlib.sha1(license_text.strip().encode()).hexdigest();(sdk/'licenses/android-sdk-license').write_text(license_hash+'\n')
- receipt['license_acceptance']={'license':'android-sdk-license','text_sha256':license_sha256,'local_acceptance_hash_sha1':license_hash,'authority':'parent explicitly authorized routine free Android build license acceptance','scope':'local Android API compile; no paid account/service','accepted':True}
- (run/'android-sdk-license.txt').write_text(license_text)
+ disk_check()
+ reuse_raw=REUSE.read_bytes()
+ if hashlib.sha256(reuse_raw).hexdigest()!=REUSE_SHA:raise RuntimeError('cached tool receipt identity')
+ prior=json.loads(reuse_raw)
+ if prior.get('remaining_owned_members') or not prior.get('sdk_unchanged') or not prior.get('immutable_sources_after_unchanged'):raise RuntimeError('cached tool prior incomplete')
+ gradle=pathlib.Path(prior['tool_paths']['gradle']);jdk=pathlib.Path(prior['tool_paths']['jdk']);sdk=pathlib.Path(prior['tool_paths']['sdk'])
+ receipt['cached_tool_receipt_sha256']=REUSE_SHA
+ receipt['jdk_inputs']=snapshot(jdk)
+ if receipt['jdk_inputs']!=prior['jdk_inputs']:raise RuntimeError('cached JDK changed')
+ receipt['sdk_before']=snapshot(sdk)
+ if receipt['sdk_before']!=prior['sdk_after']:raise RuntimeError('cached SDK changed')
+ # Reconcile the COMPLETE unchanged Gradle distribution with its digest-pinned official ZIP.
+ gradle_archive=next(item for item in acquired['artifacts'] if item['name']=='gradle-9.0.0-bin.zip')
+ archive=pathlib.Path(gradle_archive['path'])
+ if hashlib.sha256(archive.read_bytes()).hexdigest()!=gradle_archive['observed_sha256']:raise RuntimeError('Gradle ZIP identity')
+ expected_files={};expected_dirs=set();root_name='gradle-9.0.0'
+ with zipfile.ZipFile(archive) as zipped:
+  entries=zipped.infolist()
+  if len(entries)>1000:raise RuntimeError('Gradle member cap')
+  for item in entries:
+   remaining();parts=pathlib.PurePosixPath(item.filename).parts
+   if not parts or parts[0]!=root_name or '..' in parts or (item.external_attr>>16)&0o170000==0o120000:raise RuntimeError('Gradle archive path/type')
+   relative=pathlib.PurePosixPath(*parts[1:]);name=str(relative)
+   if name=='.':continue
+   parent=relative.parent
+   while str(parent)!='.':expected_dirs.add(str(parent));parent=parent.parent
+   if item.is_dir():expected_dirs.add(name);continue
+   if item.file_size>536870912 or name in expected_files:raise RuntimeError('Gradle member size/duplicate')
+   digest=hashlib.sha256();count=0
+   with zipped.open(item) as stream:
+    while True:
+     remaining();chunk=stream.read(65536)
+     if not chunk:break
+     count+=len(chunk)
+     if count>item.file_size:raise RuntimeError('Gradle member overflow')
+     digest.update(chunk)
+   if count!=item.file_size:raise RuntimeError('Gradle member short')
+   expected_files[name]={'path':name,'bytes':count,'sha256':digest.hexdigest()}
+ actual=bounded_inventory(gradle,max_files=1000,max_bytes=536870912)
+ if {row['path']:row for row in actual['files']}!=expected_files:raise RuntimeError('Gradle files differ from official ZIP')
+ actual_dirs={str(path.relative_to(gradle)) for path in gradle.rglob('*') if path.is_dir() and not path.is_symlink()}
+ if actual_dirs!=expected_dirs:raise RuntimeError('Gradle directory set differs from official ZIP')
+ receipt['gradle_inputs']=actual;receipt['gradle_full_zip_reconciled']=True
+ receipt['gradle_archive_sha256']=gradle_archive['observed_sha256']
+ receipt['license_acceptance']={**prior['license_acceptance'],'reused_without_new_acceptance':True,'prior_receipt_sha256':REUSE_SHA}
  receipt['tool_paths']={'gradle':str(gradle),'jdk':str(jdk),'sdk':str(sdk)}
- receipt['jdk_inputs']=snapshot(jdk);receipt['sdk_before']=snapshot(sdk)
  truststore=pathlib.Path('/etc/ssl/certs/java/cacerts')
  if not truststore.is_file():raise RuntimeError('existing system Java CA store required')
  receipt['existing_java_truststore']={'path':str(truststore),'sha256':hashlib.sha256(truststore.read_bytes()).hexdigest(),'scope':'existing managed system trust; no CA added or verification disabled'}
- receipt['gradle_inputs']=bounded_inventory(gradle,max_files=1000,max_bytes=536870912);save()
+ save()
  environment=os.environ.copy();environment.update(JAVA_HOME=str(jdk),ANDROID_HOME=str(sdk),ANDROID_SDK_ROOT=str(sdk),GRADLE_USER_HOME=str(BASE/'gradle-home'))
  command([sys.executable,str(HERE/'prepare.py'),str(run/'harness')],'prepare',environment)
  proxy=Transport();port=proxy.start();receipt['proxy_port']=port
@@ -214,6 +235,9 @@ finally:
   receipt['source_unchanged']=receipt.get('source_before')==receipt['source_after']
   if 'sdk_before' in receipt:
    receipt['sdk_after']=snapshot(pathlib.Path(receipt['tool_paths']['sdk']));receipt['sdk_unchanged']=receipt['sdk_before']==receipt['sdk_after']
+   receipt['jdk_after']=snapshot(pathlib.Path(receipt['tool_paths']['jdk']));receipt['jdk_unchanged']=receipt['jdk_inputs']==receipt['jdk_after']
+   receipt['gradle_after']=bounded_inventory(pathlib.Path(receipt['tool_paths']['gradle']),max_files=1000,max_bytes=536870912);receipt['gradle_unchanged']=receipt['gradle_inputs']==receipt['gradle_after']
+   if not receipt['jdk_unchanged'] or not receipt['gradle_unchanged']:raise RuntimeError('cached JDK/Gradle modified')
   receipt['immutable_sources_after_unchanged']=all(hashlib.sha256(pathlib.Path(item['path']).read_bytes()).hexdigest()==item['sha256'] for item in frozen['inputs']) if 'frozen' in locals() else None
   if receipt['immutable_sources_after_unchanged'] is not True:raise RuntimeError('immutable source changed/unknown')
   receipt['base_disk_bytes']=tree_bytes(BASE);receipt['generated_disk_bytes']=tree_bytes(run/'harness')

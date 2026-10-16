@@ -148,8 +148,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 10102,
-      "sha256": "e92565047c66cd31de9176f5c57e9b12994ba86524db534f75e5ce758fc973e9"
+      "bytes": 11073,
+      "sha256": "f10ae36cd0bf3c86441b7442dbf086f9e21b247838792885fbc439c3d967b52b"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -160,6 +160,11 @@
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
       "bytes": 1523,
       "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-cache-reuse-source-freeze-b0.json",
+      "bytes": 115498,
+      "sha256": "c2d02f63e5b16821c94d8dd796fa95b511cb3967ceebec468c1ba107f3f55f4d"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json",
@@ -188,13 +193,13 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 7798,
-      "sha256": "f654c2e544ab29fe1ecb038266a4745689538f9f958e74fd10fbb29567ef907b"
+      "bytes": 8769,
+      "sha256": "18dff7ddef941ff51f8414a4c6bac04b3787fead7cb085c1a11f74323d5a8b78"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 16359,
-      "sha256": "5914be3b2c9ba5e9481c40b8f49e51d0dbd904d67ab1fc3ebdda1495157ae460"
+      "bytes": 17421,
+      "sha256": "60f603114d10a733efca2eae8a4cec8bb085fa95d965a1dc54ffd6085b9d7347"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -2115,10 +2120,15 @@
       "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json",
       "bytes": 6314,
       "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json",
+      "bytes": 4856735,
+      "sha256": "81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8"
     }
   ],
-  "input_count": 423,
-  "total_source_bytes": 2293333,
+  "input_count": 425,
+  "total_source_bytes": 7268570,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2130,5 +2140,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Explicit parent-authorized1..32 CONNECT admission; configured/current/peak evidence and32+1 loopback negative control, original failures retained"
+  "amendment": "Parent-authorized32 admission+exact cachedJDK/SDK comparison/completeGradleZIP byte+directory reconciliation, original failures retained"
 }
