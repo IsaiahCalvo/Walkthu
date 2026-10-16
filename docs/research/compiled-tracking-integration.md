@@ -7,7 +7,46 @@ component executes in WebAssembly in Chromium. These are implemented pieces of
 the tracking pipeline; they do not yet form a qualified live phone position
 provider. Physical pose/floor remains separate from browsing and page links.
 
-## Current result — 2026-10-16 11:43 UTC
+## Current integration result — 2026-10-16 12:28 UTC
+
+The exact-time cue is exported through the shared API. A newer full CI run on
+36bcce2 exposed ES2017-incompatible BigInt literals in that public import path.
+Rooteb0b054 replaces28 literals with equivalent constructors without changing
+arithmetic or targets;19 cue tests and full shared/web types pass in90.095s.
+[Exact failure, source audit and passing local checks](indoor-final-integration/activity-bigint-compatibility/report.md)
+are retained. Full CI46ad99c below is an earlier source-specific pass, not a
+latest-source verification claim.
+
+The [existing private cadence and public-prefix method](motion-private-cadence-results.md)
+now executes:1,613 native/receipt/vector bit-preserving acceleration samples,
+conditional20Hz cadence,2,182 matching reference/shared prefix decisions and
+zero contract violations. All six phases/eight controls pass with76.054/180s
+cumulative observed time and no child remaining. Periodic/low-variation/unknown
+windows remain diagnostics, not movement or pose truth; no raw trace is in Git.
+
+The [Go bridge diagnostic](../../experiments/go-webview-vio-bridge/results/diagnostic-102114ad/report.md)
+passes21 controls and completes one real estimator transaction, then fails the
+second on1091.6ms frontend work under the unchanged1s bound. Planned frames retain
+1 complete/1 timed out/4 unexecuted. Secondary late-telemetry failure and the
+older unknown-partial/zombie attempt remain visible. This diagnostic’s current
+owned groups are absent. Worker frontend integration is active source work.
+
+The [GT-free OpenVINS observer](openvins-innovation-diagnostics-controls.md)
+passes21 Python controls plus a separately compiled/executed authored C++ owner
+lifetime control (5.036/20s and4.450/20s). These do not compile the upstream hooked
+observer or execute its public capture; those are the next distinct steps.
+
+Actual mobile camera composition passes46 tests plus full mobile types, but its
+first real offline Metro export fails resolving an existing NetInfo dependency
+through this isolated checkout’s nested node_modules symlink. A minimal exact
+local package-layout repair is being prepared; no source/dependency version
+change follows. Android API compilation is resuming from exact prior harness/
+cache after its third600s bootstrap timeout. Native module/app changes remain
+isolated until the relevant compilation/integration checks complete. The live
+phone pipeline is still unqualified; the Goal is active and no owner walk is
+required. Canonical execution handoff is `docs/agents/indoor-continuation.md`.
+
+## Earlier result — 2026-10-16 11:43 UTC
 
 The existing GitHub full `verify:lint` job passes on46ad99c, whose apps/packages/
 root dependency Git objects match localdf1757f exactly. LocalV5 was intentionally
