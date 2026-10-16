@@ -13,7 +13,55 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:03 UTC
+## Current execution checkpoint — 2026-10-16 20:12 UTC
+
+Goal active. Actual new packaged string-WebView/Worker four-frame execution is
+now independently saved/audited: d769c7ce,11.009317s/180 (observer12.362157s),
+four real software frames/two declared resolutions/zero candidates, exact clocks,
+both actual ABI disposals AND separate Worker-termination witnesses, source/asset
+guards and owned cleanup pass. Prior900ms failure remains failed with unknown
+cause. Six independent actual emitter→injected string→web decoder→engine controls
+pass6.130545s; this uses authored positive candidates, distinct from that zero-
+candidate software smoke and from unexecuted hardware candidate delivery.
+
+Root independently found/reproduced a React StrictMode effect-replay lifecycle
+bug: starting could close/reuse a retired run. b373fdf8 now gives each committed
+effect a fresh owner/emitter namespace and binds capture reset to its actual
+owner.11 component cases/full mobile types/2-leaf lint pass108.856974s, source
+unchanged/owned0. Original failure retained. This is an authored React lifecycle
+regression, not an observed native production/physical-phone failure.
+
+Full-v6 failed Node-version preflight before any command; root omitted pinned
+Node22 PATH. Full-v7 then ran exact Node22/CPU1,4 on8967f179; lint/624 shared
+passed, web was partial. Root deliberately interrupted it for the newly proved
+lifecycle fix and new target test route:365.855001s, source unchanged, owned0.
+Neither is a full pass. Receipts/intent/log stay immutable. The helper now keeps
+actual rejected Node identity and unknown unexecuted/source-comparison states;
+an actual intentional wrong-Node control passes2.184s with no application tests.
+Old-v6 false source-comparison/execution-cap flags mean missing preflight
+observations, not an observed source mutation or execution timeout.
+
+Native worktree archived its old2032fa source, reset to8967 and retains all
+caches/immutable old APK. Real non-clean prebuild/config/autolink passes14.741s
+with both asset modules, self-test/fingerprint/network policy and namespace
+guards/cleanup. Narrow JVM resource options are implemented, defaults unchanged.
+Heavy assembly is intentionally held until the checked lifecycle fix and JS's
+separate authored NEW-OriginalFlow native WebView route are both included. The
+acquired route must remain unknown if emulator camera calibration is missing;
+the new explicitly authored route will exercise fd775/659 without inventing
+hardware authority or publishing synthetic positions. Tracking owns Native
+assembly/inspection and separate cloud parser; JS owns the new route/menu.
+
+Next root actions: integrate closed authored-route batch, start current whole
+Node22 verification, complete the new-source cached APK and inspected immutable
+copy, then bounded resource-admitted cloud guest with changed diagnostic method
+and stopped-disk retention. Mono/Dense implement separately versioned explicit
+world/restore certificates and negative consumer controls; no old policy/default
+is loosened, no measured geometry/phone accuracy is inferred. No owner walk,
+paid service, survey/AI/customer upload, production merge, lab/QR/inbox change or
+new reminder. Continue actual implementation, not a report-only handoff.
+
+## Earlier execution checkpoint — 2026-10-16 20:03 UTC
 
 The actual mounted mobile flow now passes53 focused tests/full mobile types/
 20-leaf lint in119.013919s; startup/privacy delta49Node+12status checks and

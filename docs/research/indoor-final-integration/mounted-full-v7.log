@@ -1,0 +1,63 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  29 passed (29)
+      Tests  624 passed (624)
+   Start at  20:07:33
+   Duration  13.66s (transform 3.84s, setup 0ms, import 5.92s, tests 5.09s, environment 9ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts (20 tests | 2 failed) 80658ms
+     × detects absent/corrupt segments, never emits a success footer or a successful partial download 31534ms
+     × rejects concurrent session writers and does not overwrite the first durable prefix 11590ms
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+[draw:canvas:tool-active] { tool: 'pen' }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-2:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'
+}
+
+ ❯ |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx (4 tests | 1 failed) 14827ms
+     × exits on another tool, readonly transition and asset replacement without duplicating canvases 10303ms

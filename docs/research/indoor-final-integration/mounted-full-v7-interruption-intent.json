@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-application-gate-interruption-intent-v1",
+  "label": "mounted-full-v7",
+  "requested_utc": "2026-10-16T20:10:35.395875+00:00",
+  "supervisor_pid": 312623,
+  "signal": "SIGTERM",
+  "reason": "New actual StrictMode regression reproduced and corrected in b373fdf8; stop pre-fix source verification before applying checked batch and rerunning current full gate. Gated new OriginalFlow authored cloud path is also being completed for actual target coverage.",
+  "not_a_test_pass": true,
+  "only_owned_supervisor_signalled": true
+}

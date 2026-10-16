@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-actual-preflight-control-v1",
+  "checks": {
+    "expected_exit1": true,
+    "failed_gate_not_pass": true,
+    "measured_actual_rejected_node": true,
+    "node_hash_present": true,
+    "supervisor_hash_present": true,
+    "no_command_started": true,
+    "no_processgroup": true,
+    "execution_unknown_not_cap_failure": true,
+    "source_comparison_unknown": true,
+    "owned_cleanup_empty": true
+  },
+  "passed": true,
+  "elapsed_s": 2.184041733009508,
+  "receipt_sha256": "f01df27ee8f5a394b8cc6e0112d2991f5d12e9c5286b9956e393d4a16d19a25a",
+  "evidence_limit": "Intentional wrong-Node preflight control only. No application tests executed or full verification pass."
+}
