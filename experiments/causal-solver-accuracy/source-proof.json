@@ -153,6 +153,18 @@
     },
     "scope": "Exact serializer/header pins and supplied actual build receipt; not a new full compiler closure review or execution"
   },
+  "sourceAmendments": {
+    "initialSourceCommit": "1629a2d40eb75e090bfe0bad4bec0647a6c74c41",
+    "initialPlanSha256": "7ec71442e00b550d3f5115ced3903c55065f372cb2cae88c8f4b060cb089a024",
+    "initialPlanNeverExecuted": true,
+    "reviewFindings": [
+      "Final resource/time checks now cover receipt, terminal write and stdout return; pass requires exact exit0+matching receipt+mandatory terminal+stdout marker.",
+      "Declared integer registration/current counters reject bool; four authored regressions.",
+      "Parse the same plan bytes whose SHA is checked, with later drift checks retained.",
+      "Remove unused off-by-one ROOT."
+    ],
+    "reviewScope": "Source-only; no original numerical method/selection/policy changes"
+  },
   "sourceFindings": [
     {
       "file": "sqrt_keypoint_vio.cpp",

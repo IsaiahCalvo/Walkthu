@@ -1,9 +1,9 @@
 """Original MIT. Causal saved solver diagnostic scoring; GT never estimator input, no estimator execution."""
 from pathlib import Path
 import ctypes,hashlib,json,os,resource,signal,subprocess,sys,time,uuid
-HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2];START=time.monotonic();planPath=HERE/'plan.json';expected=sys.argv[1];assert len(sys.argv)==3 and sys.argv[2]=='--admit-postseal-GT';plan=json.loads(planPath.read_bytes());runid=uuid.uuid4().hex
+HERE=Path(__file__).resolve().parent;START=time.monotonic();planPath=HERE/'plan.json';expected=sys.argv[1];assert len(sys.argv)==3 and sys.argv[2]=='--admit-postseal-GT';planBytes=planPath.read_bytes();assert hashlib.sha256(planBytes).hexdigest()==expected;plan=json.loads(planBytes);assert str(Path(sys.executable).resolve())==plan['python'];runid=uuid.uuid4().hex
 OUT=Path('/tmp/walkthu-causal-solver-accuracy')/runid;OUT.mkdir(parents=True);binding=OUT/'binding.json';analysis=OUT/'analysis'
-r={'schema':'walkthu-causal-solver-accuracy-execution-v1','status':'pending','plan_sha256':expected,'uuid':runid,'binding_path':str(binding),'analysis_output':str(analysis),'stages':[],'memory':[],'phase_caps_s':plan['phase_caps_s'],'whole_cap_s':120,'raw_rows_parsed_by_outer':False,'GT_access_authorized_postseal':True,'scoring_stage_may_read_GT':False,'estimator_execution':False,'source_unchanged':False,'contention':'Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.'};groups=[];children=[];baseline=None
+r={'schema':'walkthu-causal-solver-accuracy-execution-v1','status':'pending','plan_sha256':expected,'uuid':runid,'binding_path':str(binding),'analysis_output':str(analysis),'stages':[],'memory':[],'phase_caps_s':plan['phase_caps_s'],'whole_cap_s':120,'outer_python':str(Path(sys.executable).resolve()),'outer_python_version':sys.version,'raw_rows_parsed_by_outer':False,'GT_access_authorized_postseal':True,'scoring_stage_may_read_GT':False,'estimator_execution':False,'source_unchanged':False,'terminal_required':True,'completion_contract':'exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete','contention':'Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.'};groups=[];children=[];baseline=None
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def save():
  p=OUT/'receipt.tmp';p.write_text(json.dumps(r,indent=2)+'\n');p.replace(OUT/'receipt.json')
@@ -26,11 +26,12 @@ def output_size():
     if p.is_symlink():raise ValueError('output-symlink')
     if p.is_file():total+=p.stat().st_size
  return total
-def watch():
+def watch(work=True):
  m=mem();r['memory'].append(m);r['peak_output_bytes']=max(r.get('peak_output_bytes',0),output_size())
  if m['conservative_bytes']>=15*1024**3 or m['oom']or m['oom_kill']or m['tmp_free_bytes']<512*1024**2 or m['overlay_free_bytes']<128*1024**2:raise RuntimeError('sampled-memory-oom-disk-stop')
  if r['peak_output_bytes']>64*1024**2:raise RuntimeError('sampled-sanitized-output64MiB-stop')
- if time.monotonic()-START>100:raise TimeoutError('shared-work-cap100')
+ if work and time.monotonic()-START>100:raise TimeoutError('shared-work-cap100')
+ return m
 def members():
  rows=[]
  for p in Path('/proc').iterdir():
@@ -69,7 +70,7 @@ def interrupted(sig,frame):raise InterruptedError('controlled-signal')
 for sig in [signal.SIGTERM,signal.SIGINT]:signal.signal(sig,interrupted)
 save();print(json.dumps({'started':str(OUT),'pid':os.getpid(),'binding':str(binding),'analysis':str(analysis)}),flush=True)
 try:
- os.sched_setaffinity(0,{0});r['actual_affinity']=sorted(os.sched_getaffinity(0))
+ os.sched_setaffinity(0,{2});r['actual_affinity']=sorted(os.sched_getaffinity(0))
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('subreaper-required')
  pins();baseline=mem();r['memory'].append(baseline);forecast=baseline['conservative_bytes']+plan['analysis_additional_forecast_bytes']+plan['concurrent_forecast_bytes'];r['admission']={'analysis_forecast_bytes':plan['analysis_additional_forecast_bytes'],'concurrent_forecast_bytes':plan['concurrent_forecast_bytes'],'conservative_plus_forecast_bytes':forecast,'forecast_is_not_quota':True};watch()
  if forecast>=15*1024**3:raise RuntimeError('fresh-analysis-plus-concurrent-forecast-over15GiB')
@@ -98,9 +99,34 @@ finally:
    for row in rows:send(row,signal.SIGKILL)
   time.sleep(.04)
  r['final_owned']=members();r['cleanup_elapsed_s']=time.monotonic()-at;post=time.monotonic()
- try:pins();r['source_unchanged']=True
- except Exception as error:r.update(source_unchanged=False,post_error=str(error))
- r['memory'].append(mem());r['outputs']={p.name:{'bytes':p.stat().st_size,'sha256':sha(p)}for p in OUT.iterdir()if p.is_file()and p.name not in ['receipt.json','receipt.tmp']};r['post_elapsed_s']=time.monotonic()-post;r['whole_elapsed_s']=time.monotonic()-START
- if r['final_owned']or not r['source_unchanged']or r['work_elapsed_s']>100 or r['cleanup_elapsed_s']>10 or r['post_elapsed_s']>10 or r['whole_elapsed_s']>120:r['status']='failed'
- save();print(json.dumps({'receipt':str(OUT/'receipt.json'),'status':r['status'],'whole_elapsed_s':r['whole_elapsed_s'],'final_owned':r['final_owned']}))
-raise SystemExit(0 if r['status']=='completed'else 1)
+ try:
+  pins();r['source_unchanged']=True;watch(work=False)
+  r['outputs']={p.name:{'bytes':p.stat().st_size,'sha256':sha(p)}for p in OUT.iterdir()if p.is_file()and p.name not in ['receipt.json','receipt.tmp']}
+ except BaseException as error:r.update(status='failed',post_error=str(error)[:400])
+ def final_checks():
+  sample=watch(work=False);owned=members();elapsed={'post_elapsed_s':time.monotonic()-post,'whole_elapsed_s':time.monotonic()-START}
+  if owned or not r['source_unchanged'] or r['work_elapsed_s']>100 or r['cleanup_elapsed_s']>10 or elapsed['post_elapsed_s']>10 or elapsed['whole_elapsed_s']>120:raise RuntimeError('terminal-resource-owned-or-duration-gate')
+  if r['status']=='completed'and(len(r['stages'])!=2 or any(s['status']!='passed'or s['exit_code']!=0 or s['wall_s']>s['cap_s']for s in r['stages'])):raise RuntimeError('exact-two-stages-exit0-required')
+  return {'sample':sample,'owned':owned,**elapsed}
+ terminalPath=OUT/'terminal.json'
+ def publish_terminal(value):
+  temporary=OUT/'terminal.tmp';temporary.write_text(json.dumps(value,indent=2)+'\n');temporary.replace(terminalPath)
+ exit_code=1
+ try:
+  prewrite=final_checks();r.update(post_elapsed_s=prewrite['post_elapsed_s'],whole_elapsed_s=prewrite['whole_elapsed_s'],receipt_timing_point='before receipt publication; terminal includes checked postpublication samples')
+  save();receipt_sha=sha(OUT/'receipt.json');post_receipt=final_checks()
+  terminal={'protocol':'walkthu-causal-solver-accuracy-terminal/v1','status':'passed'if r['status']=='completed'else'failed','receipt_path':str(OUT/'receipt.json'),'receipt_sha256':receipt_sha,'after_receipt_publication':post_receipt,'terminal_file_required':True,'exit0_required':True,'stdout_matching_terminal_hash_required':True}
+  publish_terminal(terminal);post_terminal=final_checks()
+  if sha(OUT/'receipt.json')!=receipt_sha:raise RuntimeError('postwrite-receipt-drift')
+  terminal_sha=sha(terminalPath)
+  print(json.dumps({'protocol':terminal['protocol'],'receipt':str(OUT/'receipt.json'),'receipt_sha256':receipt_sha,'terminal':str(terminalPath),'terminal_sha256':terminal_sha,'status':terminal['status'],'after_terminal_publication':post_terminal}),flush=True)
+  final_checks() # Includes any blocked stdout/publication delay; exit0 is still mandatory.
+  exit_code=0 if terminal['status']=='passed'else 1
+ except BaseException as error:
+  r.update(status='failed',terminal_error={'type':type(error).__name__,'reason':str(error)[:400]})
+  try:
+   r.update(post_elapsed_s=time.monotonic()-post,whole_elapsed_s=time.monotonic()-START);save()
+   publish_terminal({'protocol':'walkthu-causal-solver-accuracy-terminal/v1','status':'failed','receipt_path':str(OUT/'receipt.json'),'receipt_sha256':sha(OUT/'receipt.json'),'error':r['terminal_error'],'post_elapsed_s':time.monotonic()-post,'whole_elapsed_s':time.monotonic()-START,'final_owned':members()})
+  except BaseException:pass # Nonzero exit plus absent/mismatched terminal is incomplete, never pass.
+  print(json.dumps({'protocol':'walkthu-causal-solver-accuracy-terminal/v1','status':'failed','receipt':str(OUT/'receipt.json'),'terminal':str(terminalPath),'error':r['terminal_error']}),flush=True)
+raise SystemExit(exit_code)

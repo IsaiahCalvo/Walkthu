@@ -7,8 +7,8 @@
   "pins": [
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/source-proof.json",
-      "bytes": 9767,
-      "sha256": "ab8a37b03139cc46ae4e8ff578687ae9c2fee9a5e31d5b19d8b0f5f0f969f6aa"
+      "bytes": 10509,
+      "sha256": "81100c1259557dd2859d95ed7e637a93ca4b7c1a52472dd9142b266b76c8875c"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/LICENSE",
@@ -17,33 +17,33 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/test_adapter.py",
-      "bytes": 5147,
-      "sha256": "58ecc354dce90240a4cf9ef09c8abffd43f182dcff3adb237223388001ca094a"
+      "bytes": 6023,
+      "sha256": "df1395ed2c4c995c51d699130a946ee06b3d7217d34ad72eb63376acba0f2b68"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/adapter.py",
-      "bytes": 5731,
-      "sha256": "7669d36d23355b7cbc5e166bae6edb3c1bfe800fa4612c0a7a8c25ec247a92c2"
+      "bytes": 6015,
+      "sha256": "6a76ed4be2449b9915fc18b4fa945f70cbd748ba3f73cc8ae944d75ac1dbc48e"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/PROTOCOL.md",
-      "bytes": 5253,
-      "sha256": "060197b356345c3ef36f32bc466f03b0ffb4c967d9266c83e4875bdd75bdb52e"
+      "bytes": 6224,
+      "sha256": "0e906b7505324ce48e2a598b4361ae6bdd1da2688bcc32c5365ff311a42ae9f8"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/run.py",
-      "bytes": 8427,
-      "sha256": "f60a95832ab09418d1a0c88c9a28b2428de5456a84041e20299e03e9909eafaa"
+      "bytes": 11266,
+      "sha256": "df16c3736e42427c462eb7728df292df00873509c79beece99c96a881311f110"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/cli.py",
-      "bytes": 2535,
-      "sha256": "4accd50991508a3b7feba259a1a05bda3d9dba33ae70d2b3ad082819abbc3317"
+      "bytes": 2579,
+      "sha256": "b7eefc435c42e254c595e284507577f47b760f91a5bb0be9e84554a59ca3b622"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/evaluator.py",
-      "bytes": 6734,
-      "sha256": "89180ea4b0a5150ed1361befe5f7277c4db3000e6e1c862c4ff8381d0fcd9f8c"
+      "bytes": 6777,
+      "sha256": "01dd84ddfcdc48f43c10f95d3b3944d528cac3cea7bea6addf98486970c30697"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/test_evaluator.py",
@@ -52,8 +52,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/docs/research/causal-solver-accuracy/README.md",
-      "bytes": 2148,
-      "sha256": "02d54db4af8dc7a6dc20a38bec364d9937eb589ff02cbbffb52d8e58a4035adb"
+      "bytes": 2397,
+      "sha256": "b96fb0f4237b68b4113f311ff361abdf26c9df993c40f593fc2dfecf374ad0d6"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/public-device-translation-score/assess.py",
@@ -304,7 +304,7 @@
     "bytes": 1876721,
     "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
   },
-  "controlsExpected": 40,
+  "controlsExpected": 44,
   "nominalQueries": 402,
   "freshPrefixQueries": 202,
   "phase_caps_s": {
@@ -316,9 +316,9 @@
     "whole": 120
   },
   "analysis_additional_forecast_bytes": 536870912,
-  "concurrent_forecast_bytes": 3221225472,
+  "concurrent_forecast_bytes": 4294967296,
   "resource": {
-    "cpu": 0,
+    "cpu": 2,
     "pythonAddressSpaceBytes": 536870912,
     "conservativeCgroupStopBytes": 16106127360,
     "tmpReserveBytes": 536870912,
@@ -344,7 +344,7 @@
   },
   "sourceOnlyChecks": {
     "pythonASTFiles": 6,
-    "authoredTestDefinitions": 40,
+    "authoredTestDefinitions": 44,
     "testImportsExecuted": false,
     "realRawOrGTVectorsParsed": false
   },

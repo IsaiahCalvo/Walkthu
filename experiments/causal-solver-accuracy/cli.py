@@ -14,8 +14,8 @@ def pin(p):
  if f.is_symlink()or not f.is_file()or f.stat().st_size!=p['bytes']or sha(f)!=p['sha256']:raise ValueError('exact-immutable-input')
 def tracehash(rows):return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 if __name__=='__main__':
- planPath=Path(sys.argv[1]);expected=sys.argv[2];out=Path(sys.argv[3]);assert sys.argv[4]=='--admit-postseal-GT';assert sha(planPath)==expected
- p=json.loads(planPath.read_bytes());assert out.is_dir()and not any(out.iterdir())
+ planPath=Path(sys.argv[1]);expected=sys.argv[2];out=Path(sys.argv[3]);assert sys.argv[4]=='--admit-postseal-GT';planBytes=planPath.read_bytes();assert hashlib.sha256(planBytes).hexdigest()==expected
+ p=json.loads(planBytes);assert out.is_dir()and not any(out.iterdir())
  for x in p['pins']:pin(x)
  normalized={rate:load_rows(case['rows']['path'],case['rule'])for rate,case in p['cases'].items()}
  # All source outputs are sealed/validated before any GT vector is loaded.

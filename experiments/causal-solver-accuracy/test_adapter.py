@@ -33,4 +33,14 @@ class AdapterControls(unittest.TestCase):
   r,p=fixture();r['output']['solver_continuity']['initialization_count']=2;self.assertRaises(ValueError,decode,[r],p,1)
  def test_noncurrent_consumed_cannot_borrow_future_GT(self):
   r,p=fixture();r['output']['consumed_imu_ns']=str(int(r['input']['source_ns'])-1);self.assertRaises(ValueError,decode,[r],p,1)
+ def test_boolean_registration_counters_are_not_integer_proof(self):
+  for field,value in [('frame_sequence_at_registration',False),('world_establishment_count',False),('initialization_count',True),('handle',True)]:
+   with self.subTest(field=field):
+    r,p=fixture();r['output']['solver_continuity']['registration'][field]=value;self.assertRaises(ValueError,decode,[r],p,1)
+ def test_boolean_current_handle_is_not_registration_identity(self):
+  r,p=fixture();r['output']['solver_continuity']['handle']=True;self.assertRaises(ValueError,decode,[r],p,1)
+ def test_boolean_camera_index_is_not_integer_source_identity(self):
+  r,p=fixture();r['input']['source_camera_index']=False;self.assertRaises(ValueError,decode,[r],p,1)
+ def test_boolean_revision_is_not_exact_revision_zero(self):
+  r,p=fixture();r['output']['revision']=False;self.assertRaises(ValueError,decode,[r],p,1)
 if __name__=='__main__':unittest.main()
