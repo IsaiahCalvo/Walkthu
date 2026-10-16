@@ -1,0 +1,26 @@
+{
+  "protocol": "walkthu-read-only-storage-dedup-scout/v1",
+  "noMutationsToScannedInputs": true,
+  "files": {
+    "README.md": {
+      "bytes": 4617,
+      "sha256": "4fd4d1d81a9e12db197f65c67e97f67f38c0dac94e930601fca54494f2081fc4"
+    },
+    "candidate-groups.json": {
+      "bytes": 70891,
+      "sha256": "9a9b9ba256e22968d12b209ba00195fb8cba03095de73c3630f964fad50ac197"
+    },
+    "propose.py": {
+      "bytes": 4882,
+      "sha256": "e8606aef0eb35c3d6ff88296fbf20e89ca57e555c910c01707fc98e994bc1cc3"
+    },
+    "proposed-pairs.json": {
+      "bytes": 203854,
+      "sha256": "de10e587b9efd75bae1456902c9694c01883106378c8385913b95956b1af40ee"
+    },
+    "scout.py": {
+      "bytes": 4365,
+      "sha256": "9cddbb16ac0a1e781e6502b6136ae10bab3d22ffef88c6d0a0397903a30f7340"
+    }
+  }
+}
