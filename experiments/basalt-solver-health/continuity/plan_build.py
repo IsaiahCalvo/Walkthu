@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import tarfile
+import shlex
+from original_closure import admit
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent.parent
 MONO=Path('/workspace/scratch/basalt-geometric-residual-observer-external/mono-quality-backend-v1')
@@ -18,7 +20,7 @@ def pin(path):
     p=Path(path).resolve()
     return {'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)}
 def main():
-    cli=argparse.ArgumentParser();cli.add_argument('--prepared',required=True,type=Path);cli.add_argument('--output',required=True,type=Path);args=cli.parse_args()
+    cli=argparse.ArgumentParser();cli.add_argument('--prepared',required=True,type=Path);cli.add_argument('--reuse-receipt',type=Path);cli.add_argument('--reuse-receipt-sha256');cli.add_argument('--output',required=True,type=Path);args=cli.parse_args()
     port=args.prepared.resolve()
     # These immutable successful declarations are not rerun or overwritten.
     receipt_path=MONO/'receipt.json'
@@ -57,6 +59,10 @@ def main():
         member=handle.getmember('magic_enum-0.9.7/include/magic_enum/magic_enum.hpp')
         if not member.isfile()or member.size!=62271 or hashlib.sha256(handle.extractfile(member).read()).hexdigest()!=magic_sha:raise ValueError('exact-cached-tag-member')
     known[str(magic)]=magic_sha;known[str(archive)]=sha(archive)
+    original_headers,original_header_proof=admit()
+    for path,digest in original_headers.items():
+        if path in known and known[path]!=digest:raise ValueError('original-closure-conflict')
+        known[path]=digest
     commands=[]
     # Original module byte identity guard, including original reactor.wasm basename.
     baseline=[v if v!=str(MONO/'build/reactor.wasm')else'@BUILD@/baseline/reactor.wasm'for v in jobs['wasm-link']]
@@ -92,12 +98,36 @@ def main():
     pp=list(old_jobs['wasm-estimator']);source=Path('/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp')
     pp=pp[:pp.index('-c')]+['-MM','-MF','@BUILD@/unit14.d',str(source)]
     commands.insert(0,{'name':'unaffected-config-header-preflight','command':pp,'cap_s':45,'excluded_header_depfile':'unit14.d'})
+    reuse=None
+    if args.reuse_receipt is not None:
+        if sha(args.reuse_receipt)!=args.reuse_receipt_sha256:raise ValueError('caller-completed-object-receipt')
+        prior=json.loads(args.reuse_receipt.read_text());stage=prior['steps']['estimator'];prior_folder=args.reuse_receipt.resolve().parent
+        estimator_job=next(j for j in commands if j['name']=='estimator')
+        expected=[v.replace('@BUILD@',str(prior_folder))for v in estimator_job['command']]
+        if prior['status']!='failed' or prior.get('failure_reason')!='undeclared-compile-dependency' or not prior['source_unchanged'] or prior['remaining_owned'] or stage['status']!='passed' or stage['exit_code']!=0 or stage.get('timed_out') or stage['remaining_owned'] or not stage['group_absent'] or stage['command']!=expected:raise ValueError('exact-completed-object-provenance')
+        dep=prior_folder/'wasm-estimator.d';object_file=prior_folder/'wasm-estimator.o'
+        paths=[Path(v).resolve()for v in shlex.split(dep.read_text().replace('\\\n',' ').split(':',1)[1])]
+        current={**known,**{str(p.resolve()):sha(p)for p in port.rglob('*')if p.is_file()}}
+        evidence={str(p):sha(p)for p in paths}
+        if any(current.get(path)!=digest for path,digest in evidence.items()):raise ValueError('full-reused-estimator-dependency-closure')
+        reuse={'receipt':pin(args.reuse_receipt),'depfile':pin(dep),'object':pin(object_file),'original_compiler_command':expected,'dependency_sha256':evidence,'old_before_manifest_missing_original_headers':86,'retrospective_admission':'original Git objects/tag archives plus successful whole SDK verification; no claim those86 were in old before-manifest'}
+        commands.remove(estimator_job)
+        # Entire remaining transitive closures are checked BEFORE any compile.
+        preflights=[]
+        for job in commands:
+            if '-c'not in job['command']:continue
+            cmd=list(job['command']);cmd[cmd.index('-c')]='-M';index=cmd.index('-o');del cmd[index:index+2]
+            if '-MD'in cmd:cmd.remove('-MD')
+            depname=job['name']+'-preflight.d';cmd[cmd.index('-MF')+1]='@BUILD@/'+depname
+            preflights.append({'name':job['name']+'-preflight','command':cmd,'cap_s':30,'depfile':depname})
+        commands=preflights+commands
     sources=[pin(p)for p in sorted(HERE.iterdir())if p.is_file()]+[pin(p)for p in sorted(port.rglob('*'))if p.is_file()]
     sources.extend([pin(receipt_path),pin(old_plan),pin(debug_path),pin(HERE.parent/'run_trace.py'),pin(source),pin(ROOT/'basalt-original-native-raster-480/producer.py'),pin(ROOT/'basalt-original-native-raster-480/profiles.mjs')])
     for profile in profiles.values():sources.extend([profile['calibration'],profile['config'],profile['original_summary']])
+    if reuse is not None:sources.extend([reuse['receipt'],reuse['depfile'],reuse['object']])
     sources.extend(debug['sources']);sources.append(pin(ROOT/'basalt-runtime/source-pins.json'))
     tool_realpaths={str(cmd[0]):str(Path(cmd[0]).resolve())for cmd in [debug['sdk_command'],[debug['node']['path']],*[j['command']for j in commands]]}
     sources.extend(pin(p)for p in tool_realpaths.values())
-    plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'resource_guard':{'conservative_anon_shmem_kernel_limit_bytes':15*1024**3,'disk_reserve_bytes':512*1024**2,'sample_period_s':.5,'oom_counter_delta_allowed':0,'enforcement':'terminate-only-owned-stage-group; monitored-threshold-not-OS-quota'},'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'unaffected_WASM_objects':14,'heavy_estimator_compiles':1,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}
+    plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'resource_guard':{'conservative_anon_shmem_kernel_limit_bytes':15*1024**3,'disk_reserve_bytes':512*1024**2,'sample_period_s':.5,'oom_counter_delta_allowed':0,'enforcement':'terminate-only-owned-stage-group; monitored-threshold-not-OS-quota'},'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'original_header_closure':original_header_proof,'unaffected_WASM_objects':14,'heavy_estimator_compiles':0 if reuse else 1,'reuse_estimator':reuse,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}
     args.output.write_text(json.dumps(plan,indent=2)+'\n');print(sha(args.output))
 if __name__=='__main__':main()

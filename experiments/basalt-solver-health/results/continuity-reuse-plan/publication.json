@@ -1,0 +1,15 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "files": [
+    {
+      "path": "build-plan.json",
+      "bytes": 610902,
+      "sha256": "c8cfdf7f0a56b6ae677b6c7caef97939c6831760cee583384b48d55870c97911"
+    },
+    {
+      "path": "closure-summary.json",
+      "bytes": 1925,
+      "sha256": "87524b64472c9cf73baaeb06fcc70b98ae0dde6767259d6bafb43fb3517cc1b0"
+    }
+  ]
+}

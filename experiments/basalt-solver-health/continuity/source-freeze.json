@@ -1,5 +1,5 @@
 {
-  "status": "initial-build-failed-before-estimator; exact-header-closure-amendment; public-replay-unexecuted",
+  "status": "estimator-compiled-exit0-but-incomplete-manifest; prospective-full-original-closure-and-exact-object-reuse",
   "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/build.py",
-      "bytes": 8539,
-      "sha256": "89a62904a16fbabb8d7ec768f30d80707e09ac1a77752249962eba92793cbab6"
+      "bytes": 9670,
+      "sha256": "acdcee9321d466473ab03d18932a0e7643a97e59c4003724f3eacc0c4a718bba"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
@@ -28,9 +28,14 @@
       "sha256": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd"
     },
     {
+      "path": "experiments/basalt-solver-health/continuity/original_closure.py",
+      "bytes": 3027,
+      "sha256": "eeb044054ca711bd3f7c4d666b269cb104a961bad41cc155f018ca9e4f635f2b"
+    },
+    {
       "path": "experiments/basalt-solver-health/continuity/plan_build.py",
-      "bytes": 9344,
-      "sha256": "b18789aee4015092f8897e7a062b4e84feb9b784787f2c0db91f886371317685"
+      "bytes": 12178,
+      "sha256": "d28df0e319aa7a717616d641107dd7aab8b269d63951ec21cd9034cf53d85241"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
@@ -101,5 +106,13 @@
     "reason": "undeclared-compile-dependency: magic_enum.hpp",
     "receipt_sha256": "0518743c742e399c427010887e44573b2adecef7ab1a59832eb00569c2ac173d",
     "estimator_executed": false
+  },
+  "compiled_partial_failure": {
+    "receipt_sha256": "775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1",
+    "whole_elapsed_s": 242.94152661500266,
+    "estimator_compile_s": 222.27427286701277,
+    "estimator_exit_code": 0,
+    "artifact_complete": false,
+    "additional_original_headers_missing_old_manifest": 86
   }
 }

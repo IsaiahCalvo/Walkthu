@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "compiled-estimator-exit0-but-manifest-incomplete-not-artifact-pass",
+  "external": "/tmp/walkthu-basalt-solver-health-external/continuity-build-72c255c4-0935-47db-9441-9a59ef6772a6",
+  "compiled_object_external": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-72c255c4-0935-47db-9441-9a59ef6772a6/wasm-estimator.o",
+    "bytes": 401724,
+    "sha256": "8ad7a2d458a5817857a38583f3cadaf209983340370a9ee6a1c460abb3bcc6e0"
+  },
+  "files": [
+    {
+      "path": "baseline-exact-link.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "estimator.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 557049,
+      "sha256": "775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 120048,
+      "sha256": "973630a20e0c5184c6ee5ae5f1101d84046d0bf04b0eb1b0711d3e76a683bafe"
+    },
+    {
+      "path": "sdk-verify.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "unaffected-config-header-preflight.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unit14.d",
+      "bytes": 5722,
+      "sha256": "0a312f6ee929655fc10b8bebfab46853b37b9bb5c32c41746f67a0f35daec517"
+    },
+    {
+      "path": "wasm-estimator.d",
+      "bytes": 162405,
+      "sha256": "c9f575ed42fe1c17022122132fc34e3f547e5519cf47a4eeac70fd885fa470d9"
+    }
+  ]
+}

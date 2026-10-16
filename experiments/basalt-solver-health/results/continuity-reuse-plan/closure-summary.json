@@ -1,0 +1,44 @@
+{
+  "schema": "retained-complete-estimator-exact-closure-v1",
+  "status": "prospective-continuation-no-new-estimator-compile",
+  "prior_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-72c255c4-0935-47db-9441-9a59ef6772a6/receipt.json",
+    "bytes": 557049,
+    "sha256": "775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1"
+  },
+  "completed_object": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-72c255c4-0935-47db-9441-9a59ef6772a6/wasm-estimator.o",
+    "bytes": 401724,
+    "sha256": "8ad7a2d458a5817857a38583f3cadaf209983340370a9ee6a1c460abb3bcc6e0"
+  },
+  "all_1151_compiled_dependencies_current_exact": false,
+  "original_header_closure": {
+    "basalt_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+    "original_git_blob_headers": 58,
+    "cached_archives": [
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/deps/eigen.tar.gz",
+        "sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+        "headers": 408,
+        "header_bytes": 7523527
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/deps/fmt.tar.gz",
+        "sha256": "ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e",
+        "headers": 14,
+        "header_bytes": 573289
+      }
+    ],
+    "network_or_new_source": false,
+    "SDK_list_origin": "previous successful whole SDK archive verification; repeated before continuation"
+  },
+  "old_86_missing_before_manifest": "retrospectively matched original Git/tag headers and whole SDK; not contemporaneous preguard proof",
+  "remaining_compiler_closures_preflight_before_any_compile": [
+    "support-bridge-preflight",
+    "residual-bridge-preflight",
+    "tracking240-reactor-preflight",
+    "exploratory480-reactor-preflight",
+    "unaffected-config-header-preflight"
+  ],
+  "equations_gates_policy_defaults_changed": false
+}

@@ -156,3 +156,34 @@ All seven Python files parse. The corrected next plan is
 SHA256 `6e6fed1d0a7d673d2ee6e42716a3beac21f7c22a3509740065d5926db596bf9c`.
 Earlier plans and the failed build are retained. A fresh output UUID and this
 SHA are required; source preparation remains the same exact final-v1 bytes.
+
+
+Second guarded attempt completed the estimator compiler successfully in
+222.274272867s, then failed the dependency admission guard at 242.941526615s.
+Baseline byte identity passed; no bridge/wrapper or new module was produced.
+All source guards matched, owned groups were absent, OOM counters remained zero,
+and conservative memory peaked at 11,429,621,760B. Failed receipt
+`775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1`
+and publication `c7e2ccce0ccf936b7611ce49a08e00d71786c92f797a8b1f361d170dbc123c0b`
+retain the successful compiler versus failed whole-artifact distinction.
+
+The complete 1,151-entry compiled depfile exposed 86 original headers absent
+from the inherited manifest. The continuation matches original Basalt include
+files to pinned Git blob objects at0f3b2b52, and all Eigen/fmt include files to
+already cached, source-pinned tag archives. The one additional libc++ list header
+is pinned and covered by the actual whole-SDK archive verifier, which repeats.
+These missing 86 entries were not in the old before-manifest; their original
+identity is admitted retrospectively, rather than claiming a preguard that did
+not run. The completed estimator object is retained externally and can be reused
+only with its exact successful compiler command, original depfile/object hashes,
+current exact full dependency hashes and failed receipt. No killed/partial object
+is reused. Every remaining compile gets a full dependency-only preflight before
+ANY bridge/wrapper compilation, so the rest of the closure is checked up front.
+
+Prospective continuation plan
+`/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-reuse-v4.json`,
+SHA256 `c8cfdf7f0a56b6ae677b6c7caef97939c6831760cee583384b48d55870c97911`,
+contains zero estimator compiles and retains the same resource watchdog and
+finite 900s/840s phase bounds. Prior 27.030s and 242.942s failed phases remain
+separate measured costs. No numerical expression, gate, calibration, source data
+or provider/default policy changed. New actual artifact/replay remains pending.
