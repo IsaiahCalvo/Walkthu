@@ -1,0 +1,61 @@
+{
+  "kind": "post-grid-read-only-primary-source-investigation-no-runtime-change",
+  "upstream_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "source_path": "src/vi_estimator/sqrt_keypoint_vio.cpp",
+  "source_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+  "evidence": [
+    {
+      "lines": [
+        337,
+        365
+      ],
+      "finding": "connected0 counts current camera0 observations with existing lmdb landmark IDs; num_points_connected counts observations grouped by host keyframe. Stereo observations can count the same ID more than once here. Neither is a verified geometric-inlier or uncertainty count."
+    },
+    {
+      "lines": [
+        370,
+        385
+      ],
+      "finding": "connected ratio influences new-keyframe selection, not an externally exposed tracking-qualified status."
+    },
+    {
+      "lines": [
+        484,
+        493
+      ],
+      "finding": "optimize_and_marg is called, then current frame state is pushed whenever out_state_queue is set; no public visual-observability/solver-convergence gate in this emission branch."
+    },
+    {
+      "lines": [
+        1065,
+        1080
+      ],
+      "finding": "existing optimization stats include lmdb landmark/observation totals. Huber weighting and observation noise are configured in linearization options; total counts do not identify support of current pose."
+    },
+    {
+      "lines": [
+        1092,
+        1115
+      ],
+      "finding": "converged/terminated/message are local optimizer variables. numerically_valid guards linearization via assertion; numerical validity does not establish visual observability."
+    },
+    {
+      "lines": [
+        1398,
+        1417
+      ],
+      "finding": "iteration/rejection totals are retained in stats; a TODO states filterOutliers is not called here. This does not imply absent robust loss: Huber is configured separately. Nonconvergence reporting is within debug-only branch; this experiment keeps debugfalse."
+    },
+    {
+      "lines": [
+        630,
+        637
+      ],
+      "finding": "source comment describes rediscovering lost tracks by projecting untracked landmarks as not-yet-implemented; do not infer same-world relocalization from later point-count recovery."
+    }
+  ],
+  "next_instrumentation_task": "Observe current connected unique landmark/host IDs, current visual residual support and optimizer outcome at same emission, preserving source target/consumption frame. No status promotion until a separately declared adversarial/observability contract. Avoid using a prior/damping-regularized full Hessian alone as visual observability proof.",
+  "raw_sensor_or_reference_access": false,
+  "estimator_math_changed": false,
+  "native_or_continuous_qualification": false
+}

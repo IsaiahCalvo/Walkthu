@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "scope": "read-only noncircular final publication hash check; no execution",
+  "manifest_sha256": "4beaaa29cb36efc17e7f11d62b78bb5d0906157d849c7d4bbb30af630dc35b63",
+  "verified_file_hashes": 29,
+  "copied_audit_identical": true,
+  "self_hash_excluded": true,
+  "qualification": false,
+  "report_sha256": "c4680de32a734f35e32577e847d8aa7cfac8115bcb9d14e5d45da813fef227a8",
+  "limits": [
+    "No new replay/raw rows or residual verification."
+  ]
+}

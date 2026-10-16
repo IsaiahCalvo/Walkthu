@@ -1,0 +1,467 @@
+{
+  "run_id": "62e3815a3993452bb164e843f8a0d902",
+  "status": "complete",
+  "execution_integrity_ok": true,
+  "cases": {
+    "nominal": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "lowres",
+        "nominal",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/indoor-basalt-lowres-grid/experiments/basalt-lowres-grid/grid11-config.json",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/nominal-poses.jsonl",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/nominal-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 14.042512857005931,
+      "source_queries": 2821,
+      "selected_queries": 941,
+      "skipped_source_queries": 1880,
+      "actual_selected_intervals_source_ms": {
+        "count": 940,
+        "rmse": 150.00492771615265,
+        "median": 150.005,
+        "max": 151.46214,
+        "last": 150.005
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 941,
+        "diagnostic_supported": 4,
+        "emitted_states": 941,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 941,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 941,
+        "skipped_by_fixed_decimation_or_control_prefix": 1880,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "output_sha256": "682671e9c99896cbb1096b4bcad31033447a32a2afa2222d741e57148b3e0322",
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 941,
+        "emitted_states": 941,
+        "finite_states": 941,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 4,
+        "reported_support_eligible": 4,
+        "unsupported_outputs": 937,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 4,
+          "rmse": 0.039041674753663595,
+          "median": 0.036999238589191075,
+          "max": 0.052433213056428125,
+          "last": 0.052433213056428125
+        },
+        "supported_rotation_error_degrees": {
+          "count": 4,
+          "rmse": 0.1198911299843262,
+          "median": 0.10190277663123795,
+          "max": 0.17227830909802924,
+          "last": 0.17227830909802924
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 3,
+          "rmse": 0.009613432449061578,
+          "median": 0.009461092442158188,
+          "max": 0.010728222090323767,
+          "last": 0.010728222090323767
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 4,
+          "rmse": 1.5643924749732723,
+          "median": 1.564363,
+          "max": 1.576135,
+          "last": 1.576135
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 941,
+          "rmse": 2.9471470492000984,
+          "median": 2.575176,
+          "max": 5.010913,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.036,
+        "same_host_emission_to_receipt_ms": {
+          "count": 941,
+          "rmse": 0.7202409613214781,
+          "median": 0.070977,
+          "max": 11.614911,
+          "last": 0.041064
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "support_description": {
+        "queries": 941,
+        "source_span_seconds": 141.004463474,
+        "diagnostic_supported": 4,
+        "supported_query_fraction": 0.004250797024442083,
+        "support_runs": [
+          {
+            "queries": 4,
+            "start_elapsed_source_seconds": 0.750117316,
+            "end_elapsed_source_seconds": 1.20014086,
+            "span_seconds": 0.450023544
+          }
+        ],
+        "gate_pass_query_counts": {
+          "finite": 941,
+          "source_valid": 941,
+          "current_ids_at_least30": 840,
+          "shared_ids_at_least30": 449,
+          "bbox_at_least0_05": 941,
+          "loss_latch_clear": 9
+        },
+        "first_loss": {
+          "elapsed_source_seconds": 1.35014586,
+          "failed_mechanical_conditions": [
+            "shared_ids_at_least30",
+            "loss_latch_clear"
+          ],
+          "current_unique_landmark_ids": 35,
+          "shared_unique_landmark_ids": 29,
+          "bbox_area_ratio": 0.28054377635320027
+        },
+        "current_unique_landmark_id_range": [
+          11,
+          74
+        ],
+        "shared_unique_landmark_id_range": [
+          0,
+          55
+        ],
+        "source_valid_and_feature_gates_after_loss": 445
+      }
+    },
+    "empty": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "lowres",
+        "empty",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/indoor-basalt-lowres-grid/experiments/basalt-lowres-grid/grid11-config.json",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/empty-poses.jsonl",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/empty-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 2.3800855729932664,
+      "source_queries": 2821,
+      "selected_queries": 121,
+      "skipped_source_queries": 2700,
+      "actual_selected_intervals_source_ms": {
+        "count": 120,
+        "rmse": 150.0092664012837,
+        "median": 150.005,
+        "max": 150.788983,
+        "last": 150.0
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "empty",
+        "decoded_queries": 121,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "empty_pixel_queries": 121,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 121,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 120,
+        "selected_queries": 121,
+        "skipped_by_fixed_decimation_or_control_prefix": 2700,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "output_sha256": "ca91f3249dcb9e069234706c7c39b29d641c5fa4b06e67daf55f2243ba48bfb3",
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 121,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": false,
+        "first_origin_reference_lag_ms": null,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.89541750392403,
+          "median": 2.518843,
+          "max": 4.99879,
+          "last": 3.803404
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.035,
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 0.6710257042259636,
+          "median": 0.069769,
+          "max": 6.322123,
+          "last": 0.036401
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "support_description": {
+        "queries": 121,
+        "source_span_seconds": 18.001101439,
+        "diagnostic_supported": 0,
+        "supported_query_fraction": 0.0,
+        "support_runs": [],
+        "gate_pass_query_counts": {
+          "finite": 121,
+          "source_valid": 0,
+          "current_ids_at_least30": 0,
+          "shared_ids_at_least30": 0,
+          "bbox_at_least0_05": 0,
+          "loss_latch_clear": 0
+        },
+        "first_loss": {
+          "elapsed_source_seconds": 0.0,
+          "failed_mechanical_conditions": [
+            "source_valid",
+            "current_ids_at_least30",
+            "shared_ids_at_least30",
+            "bbox_at_least0_05",
+            "loss_latch_clear"
+          ],
+          "current_unique_landmark_ids": 0,
+          "shared_unique_landmark_ids": 0,
+          "bbox_area_ratio": 0.0
+        },
+        "current_unique_landmark_id_range": [
+          0,
+          0
+        ],
+        "shared_unique_landmark_id_range": [
+          0,
+          0
+        ],
+        "source_valid_and_feature_gates_after_loss": 0
+      }
+    },
+    "frozen": {
+      "command": [
+        "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+        "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+        "lowres",
+        "frozen",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/indoor-basalt-lowres-grid/experiments/basalt-lowres-grid/grid11-config.json",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/frozen-poses.jsonl",
+        "/workspace/scratch/basalt-lowres-grid-external/62e3815a3993452bb164e843f8a0d902/frozen-status.json"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.014633009006502,
+      "source_queries": 2821,
+      "selected_queries": 121,
+      "skipped_source_queries": 2700,
+      "actual_selected_intervals_source_ms": {
+        "count": 120,
+        "rmse": 150.0092664012837,
+        "median": 150.005,
+        "max": 150.788983,
+        "last": 150.0
+      },
+      "status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "frozen",
+        "decoded_queries": 121,
+        "diagnostic_supported": 0,
+        "emitted_states": 121,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 121,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 120,
+        "selected_queries": 121,
+        "skipped_by_fixed_decimation_or_control_prefix": 2700,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "output_sha256": "fe0742ffa5f50d9cbb6f845664305739176492dfac25a38b6a906a31f3467e7e",
+      "external_runtime_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea",
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 121,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.89541750392403,
+          "median": 2.518843,
+          "max": 4.99879,
+          "last": 3.803404
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.035,
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 1.9486499711345107,
+          "median": 0.067765,
+          "max": 20.580259,
+          "last": 0.037395
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "support_description": {
+        "queries": 121,
+        "source_span_seconds": 18.001101439,
+        "diagnostic_supported": 0,
+        "supported_query_fraction": 0.0,
+        "support_runs": [],
+        "gate_pass_query_counts": {
+          "finite": 121,
+          "source_valid": 1,
+          "current_ids_at_least30": 0,
+          "shared_ids_at_least30": 0,
+          "bbox_at_least0_05": 121,
+          "loss_latch_clear": 1
+        },
+        "first_loss": {
+          "elapsed_source_seconds": 0.150054895,
+          "failed_mechanical_conditions": [
+            "source_valid",
+            "current_ids_at_least30",
+            "shared_ids_at_least30",
+            "loss_latch_clear"
+          ],
+          "current_unique_landmark_ids": 25,
+          "shared_unique_landmark_ids": 22,
+          "bbox_area_ratio": 0.4275
+        },
+        "current_unique_landmark_id_range": [
+          25,
+          25
+        ],
+        "shared_unique_landmark_id_range": [
+          0,
+          22
+        ],
+        "source_valid_and_feature_gates_after_loss": 0
+      }
+    }
+  },
+  "freeze_sha256": "580330f212014441966472cf8f58e251315f07ed2eb1106a4fa18608dfadba3f",
+  "candidate_budget_s": 120,
+  "ground_truth_loaded_after_all_candidates": true,
+  "native_qualified_positions": 0,
+  "data_kind": "known-room1-regression-not-independent-heldout",
+  "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+  "reference_relative_path": "mav0/mocap0/data.csv",
+  "reference_sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+  "candidate_wall_s_sum": 19.4372314390057,
+  "files_unchanged": true
+}
