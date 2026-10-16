@@ -1,0 +1,94 @@
+--- sealed-659-lifecycle-provider
++++ rolling-four-mature-sets-v1
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // Conditional software evidence only. This does not qualify physical positioning.
+ export const BASALT_OBSERVED_MODULE_SHA256 = "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701";
++export const BASALT_LINEAGE_POLICY = "rolling-four-mature-sets-v1";
+ export const BASALT_PROVIDER_POLICY = Object.freeze({
+   minimumContinuousLandmarks: 8, consecutiveSupportedEmissions: 3,
+   maximumCameraGapNs: "250000000", maximumConsumedImuGapNs: "20000000",
+@@ -11,11 +12,13 @@
+   reactorHandle: number; artifactSha256: string;
+ }>;
+ export type BasaltExperimentalDeclaration = Readonly<{
++  lineagePolicy: typeof BASALT_LINEAGE_POLICY;
+   profileId: string; profileRestartKey: string;
+   allowUnmeasuredExperimentalModel: boolean;
+   allowConfiguredGravityZUpAssumption: boolean;
+ }>;
+ export type BasaltConditionalCandidate = Readonly<{
++  lineagePolicy: typeof BASALT_LINEAGE_POLICY;
+   xM: number; yM: number; upM: number; quaternionWxyz: readonly number[];
+   qualification: "conditional"; qualificationBasis: "explicit-unmeasured-Basalt-model-and-current-graph-lineage";
+   coordinateBasis: "Basalt-world-XY-and-positive-Z-from-configured-gravity-model";
+@@ -29,6 +32,7 @@
+   captureId: string; continuousLandmarks: number; consecutiveSupportedEmissions: number;
+ }>;
+ export type BasaltProviderResult = Readonly<{
++  lineagePolicy: typeof BASALT_LINEAGE_POLICY;
+   state: "waiting" | "conditional" | "lost"; reason: string;
+   candidate: BasaltConditionalCandidate | null; resetRequired: boolean;
+   nativeQualified: false; physicalAccuracy: null;
+@@ -95,26 +99,27 @@
+   const owner = Object.freeze({ sourceClock: ownerInput.sourceClock, clockEpoch: ownerInput.clockEpoch,
+     frameEpoch: ownerInput.frameEpoch, worldEpoch: ownerInput.worldEpoch,
+     reactorHandle: ownerInput.reactorHandle, artifactSha256: ownerInput.artifactSha256 });
+-  const declaration = Object.freeze({ profileId: declarationInput.profileId,
++  const declaration = Object.freeze({ lineagePolicy: declarationInput.lineagePolicy, profileId: declarationInput.profileId,
+     profileRestartKey: declarationInput.profileRestartKey,
+     allowUnmeasuredExperimentalModel: declarationInput.allowUnmeasuredExperimentalModel,
+     allowConfiguredGravityZUpAssumption: declarationInput.allowConfiguredGravityZUpAssumption });
++  if (declaration.lineagePolicy !== BASALT_LINEAGE_POLICY) throw Error("explicit-rolling-lineage-policy-required");
+   for (const key of ["sourceClock", "clockEpoch", "frameEpoch", "worldEpoch"] as const) text(owner[key]);
+   text(declaration.profileId); text(declaration.profileRestartKey, 16384);
+   if (count(owner.reactorHandle, 2147483647) < 1 || owner.artifactSha256 !== BASALT_OBSERVED_MODULE_SHA256) throw Error("observed-artifact-owner-required");
+   let retired = false, everConditional = false, instance: string | null = null;
+   let lastTarget: bigint | null = null, lastConsumed: bigint | null = null, lastEmission: bigint | null = null;
+-  let previous = new Set<string>(), chain = new Set<string>(), streak = 0, lastCapture: string | null = null;
++  let matureWindow: Array<Set<string>> = [], streak = 0, lastCapture: string | null = null;
+   let last: BasaltProviderResult = result("waiting", "awaiting-current-source-evidence");
+   function result(state: BasaltProviderResult["state"], reason: string, candidate: BasaltConditionalCandidate | null = null): BasaltProviderResult {
+-    return Object.freeze({ state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
++    return Object.freeze({ lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
+   }
+   function lose(reason = "source-retired"): BasaltProviderResult {
+-    retired = true; previous.clear(); chain.clear(); streak = 0;
++    retired = true; matureWindow = []; streak = 0;
+     last = result("lost", reason); return last;
+   }
+   function unsupported(reason: string): BasaltProviderResult {
+-    previous.clear(); chain.clear(); streak = 0;
++    matureWindow = []; streak = 0;
+     if (everConditional) return lose(reason);
+     last = result("waiting", reason); return last;
+   }
+@@ -191,16 +196,22 @@
+       if (!converged) return unsupported("optimizer-not-converged");
+       // Mature keys must exist before triangulation and survive after optimization.
+       const mature = new Set([...before].filter(key => after.has(key)));
+-      const continuous = new Set([...mature].filter(key => previous.has(key)));
+-      previous = mature;
+-      chain = streak === 0 ? continuous : new Set([...chain].filter(key => mature.has(key)));
+-      // A stereo observation of one LMDB landmark is not two landmarks.
++      matureWindow.push(mature);
++      if (matureWindow.length > BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions + 1) matureWindow.shift();
++      let chain = new Set(matureWindow[0]);
++      for (const set of matureWindow.slice(1)) chain = new Set([...chain].filter(key => set.has(key)));
++      // Eight exact landmark-host identities must span EVERY one of three
++      // transitions (four emissions); pairwise counts alone cannot qualify.
+       const continuousLandmarks = new Set([...chain].map(key => key.slice(key.indexOf(":") + 1))).size;
+-      if (continuousLandmarks < BASALT_PROVIDER_POLICY.minimumContinuousLandmarks) { streak = 0; chain.clear(); return everConditional ? lose("current-landmark-lineage-lost") : (last = result("waiting", "awaiting-continuous-existing-landmarks")); }
+-      streak = Math.min(streak + 1, BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions);
++      if (continuousLandmarks < BASALT_PROVIDER_POLICY.minimumContinuousLandmarks) {
++        matureWindow = [mature]; streak = 0;
++        return everConditional ? lose("current-landmark-lineage-lost") : (last = result("waiting", "awaiting-continuous-existing-landmarks"));
++      }
++      streak = Math.min(matureWindow.length - 1, BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions);
+       if (streak < BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions) return last = result("waiting", "qualifying-current-graph-lineage");
+       everConditional = true;
+       const candidate: BasaltConditionalCandidate = Object.freeze({
++        lineagePolicy: BASALT_LINEAGE_POLICY,
+         xM: position[0], yM: position[1], upM: position[2], quaternionWxyz: Object.freeze(quaternion),
+         qualification: "conditional", qualificationBasis: "explicit-unmeasured-Basalt-model-and-current-graph-lineage",
+         coordinateBasis: "Basalt-world-XY-and-positive-Z-from-configured-gravity-model",

@@ -1,0 +1,25 @@
+{
+  "policy": "rolling-four-mature-sets-v1",
+  "base_provider": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/provider.ts",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/provider.ts",
+    "bytes": 18158,
+    "sha256": "493a93e9c70946466f29f05d0bbb015679e1a650ac0a83e8d390b79b23f0c5c2"
+  },
+  "new_provider_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+  "exact_reverse_reconstruction": true,
+  "new_module": false,
+  "module_sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+  "unchanged_positive_gates": [
+    30,
+    30,
+    0.05,
+    8,
+    3
+  ],
+  "max_mature_sets": 4,
+  "bounded_max_keys_per_set": 4096,
+  "clock_gap_fatal_unchanged": true,
+  "eligible_window_loss_sticky": true,
+  "old163_candidate_result_reinterpreted": false
+}
