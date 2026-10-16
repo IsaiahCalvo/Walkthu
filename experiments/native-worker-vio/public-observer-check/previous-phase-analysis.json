@@ -1,0 +1,27 @@
+{
+  "scope": "Saved filesystem birth/mtime and source ordering only; no inferred runtime stage or attribution",
+  "known_node_first_case_page_pulse_ms": 3128.8999999910593,
+  "facts": {
+    "outer_pending_birth_utc": "2026-10-16T14:59:17.294381344Z",
+    "child_stdout_birth_utc": "2026-10-16T14:59:23.750103155Z",
+    "node_pending_birth_utc": "2026-10-16T14:59:24.170085058Z",
+    "node_first_case_completed_write_utc": "2026-10-16T14:59:37.353516061Z",
+    "outer_final_write_utc": "2026-10-16T15:00:24.812472768Z"
+  },
+  "derived_intervals_s": {
+    "initial_guard_to_child_stdout_birth": 6.455721811,
+    "node_entry_to_first_case_receipt": 13.183431003,
+    "after_first_case_receipt_to_outer_final": 47.458956707
+  },
+  "unknown": [
+    "second-case browser/context/page/worker/producer stage",
+    "actual child exit time and cleanup/posthash partition",
+    "cause of overhead under Gradle configuration overlap"
+  ],
+  "source_defects": [
+    "No save immediately after case started or before each async infrastructure phase",
+    "No infrastructure begin/end wall+per-realm monotonic timing",
+    "Final source hashes performed after child timeout with only8s reservation and no per-chunk deadline; entirestage canoverrun truthfullyfailed"
+  ],
+  "next_source_policy": "Durable case/phase begin/end before launch; bounded setup; frame dispatched/completed separate; chunked supervised guards and20s finalreserve within180s, no productdeadline changes"
+}

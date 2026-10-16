@@ -1,0 +1,17 @@
+{
+  "scope": "Source-only mechanical adaptation before outputs; no acquisition/decode/import/candidate execution",
+  "producer": {
+    "original_sha256": "e64df1f50b0d47b98e3839a94b9a864b78700485af19931e32d738949127f609",
+    "new_sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b",
+    "only_change": "Fixed methodcounts121/60/1/2; rawclocks/q2sampler/calibration/IMUparser/all64record/ACKlimits unchanged"
+  },
+  "stream": {
+    "original_sha256": "f4c3b6a741a6619edc63589d6d3d9c6b529972cdfb31e1d88946c68a807e2f14",
+    "new_sha256": "f38923a2b23c9e9e2494d798c36ab8febb814e6441cf419ab929a28c317c3af4",
+    "changes": [
+      "relative frozenbridge import path",
+      "samefixed121/60/1/2 counts",
+      "owned producer filename only"
+    ]
+  }
+}

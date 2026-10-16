@@ -1,0 +1,11 @@
+--- frozen-public-prepare.py
++++ proposed-observer-producer.py
+@@ -2,7 +2,7 @@
+ import csv,json,hashlib,math,struct,sys,base64
+ from pathlib import Path
+ DATA=Path('/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16')
+-CASES={'nominal':40,'prefix':20,'empty':1,'frozen':2}
++CASES={'nominal':121,'prefix':60,'empty':1,'frozen':2}
+ CLOCK='TUMVI-author-common-nanoseconds'
+ EPOCH='room1-author-export-1'
+ def ns(text):

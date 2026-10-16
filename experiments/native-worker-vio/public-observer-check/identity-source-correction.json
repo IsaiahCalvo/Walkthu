@@ -1,0 +1,8 @@
+{
+  "scope": "Read-only source correction; actualproducer semantics, not runtime/hardware proof",
+  "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+  "sha256": "8bced2dda56357dfd4293668af3e68b57c404dc4af82e0a73eac3dcde084a7c2",
+  "line443": "frameId is session.key + :image-coordinates (stable); frameEpoch geometryEpoch; token changes per image",
+  "tracker_context": "Canonical context includes frameId; changing it is an intentional source-context reset",
+  "previous_claim_correction": "The native pipeline does not inherently reseed every image. Authored smoke changed frameId on ordinal1; product producer keeps it stable. No product fix justified."
+}

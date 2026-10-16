@@ -1,0 +1,20 @@
+--- frozen-public-stream.cjs
++++ proposed-observer-stream.cjs
+@@ -1,14 +1,14 @@
+ // MIT. One owned packet at a time; no image staging, hidden batch or truth input.
+ const {spawn}=require('node:child_process'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
+-const bridge=require('../go-webview-vio-bridge/bridge.cjs').v2;
++const bridge=require('../../go-webview-vio-bridge/bridge.cjs').v2;
+ const CLOCK='TUMVI-author-common-nanoseconds',EPOCH='room1-author-export-1';
+-const counts=Object.freeze({nominal:40,prefix:20,empty:1,frozen:2});
++const counts=Object.freeze({nominal:121,prefix:60,empty:1,frozen:2});
+ // Hash the deterministic producer records BEFORE host receipt clocks are attached.
+ const sourceRecordsDigest=records=>crypto.createHash('sha256').update(JSON.stringify(records)).digest('hex');
+ function open(caseName,folder){
+  if(!Object.hasOwn(counts,caseName))throw Error('fixed-source-case');
+  const log=fs.openSync(path.join(folder,caseName+'-producer.log'),'wx');
+- const child=spawn('/workspace/scratch/rgbd-odometry-venv/bin/python',[path.join(__dirname,'prepare.py'),caseName],{cwd:__dirname,stdio:['pipe','pipe',log],env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',NUMEXPR_NUM_THREADS:'1',VECLIB_MAXIMUM_THREADS:'1',OPENCV_FOR_THREADS_NUM:'1'}});fs.closeSync(log);
++ const child=spawn('/workspace/scratch/rgbd-odometry-venv/bin/python',[path.join(__dirname,'producer.py'),caseName],{cwd:__dirname,stdio:['pipe','pipe',log],env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',NUMEXPR_NUM_THREADS:'1',VECLIB_MAXIMUM_THREADS:'1',OPENCV_FOR_THREADS_NUM:'1'}});fs.closeSync(log);
+  let exit=null,spawnFailure=null;child.stdin.on('error',error=>{spawnFailure=error});const exited=new Promise(resolve=>{child.once('error',e=>{spawnFailure=e;resolve()});child.once('exit',(code,signal)=>{exit={code,signal};resolve()})});
+  let threadSamples=0,peakObservedThreads=null;const spawned=performance.now();
+  const sampleThreads=()=>{if(threadSamples>=120)return;try{const n=fs.readdirSync('/proc/'+child.pid+'/task').length;threadSamples++;peakObservedThreads=Math.max(peakObservedThreads??0,n)}catch{}};
