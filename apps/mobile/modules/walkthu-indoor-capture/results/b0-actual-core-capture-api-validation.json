@@ -1,0 +1,112 @@
+{
+  "state": "passed actual Core+capture Java/Kotlin API compilation",
+  "source_commit": "494f37d",
+  "source_freeze": "f71bcbeda73c95fc60b2cd0f0deab8d9870ddd9ab41bd1ff1a216d5cbfc0f616",
+  "true_gradle_exit": 0,
+  "wrapper_exit": 0,
+  "actual_required_class_hashes": {
+    "walkthu-indoor-capture/IndoorCaptureView.class": [
+      {
+        "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView.class",
+        "logical_path_in_harness": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView.class",
+        "bytes": 43542,
+        "sha256": "b7dc4d9bd34a49ef0598c7030b8dacfed33ae248672236d2bbb9d389620464e2"
+      }
+    ],
+    "walkthu-indoor-capture/WalkthuIndoorCaptureModule.class": [
+      {
+        "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class",
+        "logical_path_in_harness": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class",
+        "bytes": 16567,
+        "sha256": "2cec79cdcf3dc69dcb77dc0b1066eb3f3a4af8fd4ebe501bc76aac1172d56c68"
+      }
+    ],
+    "walkthu-indoor-capture/CaptureContractsKt.class": [
+      {
+        "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+        "logical_path_in_harness": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+        "bytes": 2811,
+        "sha256": "bd4f60b79577f34265f11fc461595e211746f23f8a05f2b1967f76494e76f239"
+      }
+    ],
+    "expo-modules-core/ExpoView.class": [
+      {
+        "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/tmp/kotlin-classes/debug/expo/modules/kotlin/views/ExpoView.class",
+        "logical_path_in_harness": "outputs/expo-modules-core/tmp/kotlin-classes/debug/expo/modules/kotlin/views/ExpoView.class",
+        "bytes": 4147,
+        "sha256": "30f5270d5668c03ec4a3761c6286bc55a02602fbcd00c27621632b3f38f2e408"
+      }
+    ],
+    "expo-modules-core/ModuleRegistryAdapter.class": [
+      {
+        "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/javac/debug/compileDebugJavaWithJavac/classes/expo/modules/adapters/react/ModuleRegistryAdapter.class",
+        "logical_path_in_harness": "outputs/expo-modules-core/intermediates/javac/debug/compileDebugJavaWithJavac/classes/expo/modules/adapters/react/ModuleRegistryAdapter.class",
+        "bytes": 7941,
+        "sha256": "7bf39fab6d479d3f7897aacbe874e6e7d7434a77d685e67808f3842364930763"
+      }
+    ]
+  },
+  "real_dependencies": {
+    "expo_core": "55.0.25 original Java/Kotlin/resources",
+    "react_native": "0.83.6 published debug AAR",
+    "CameraX": "1.5.1 published artifacts",
+    "lifecycle_runtime": "2.6.2 declared direct dependency",
+    "android_compile_sdk": 36,
+    "build_tools": "36.0.0",
+    "Gradle": "9.0.0",
+    "JDK": "17.0.20.1+1"
+  },
+  "compiled_artifacts": {
+    "count": 1514,
+    "bytes": 9530748
+  },
+  "resolved_maven_inventory": {
+    "count": 751,
+    "bytes": 493237767
+  },
+  "nineteen_unchanged_controls_repeated": false,
+  "prior_unchanged_control_result": "results/reactnative-nineteen-controls.json;19pass2.933587s, helper/Kotlin unchanged; parent explicitly permitted no repetition",
+  "execution_s": 159.50239027000498,
+  "cleanup_s": 0.3334469330002321,
+  "postcheck_s": 27.641275889007375,
+  "total_s": 187.4774458220054,
+  "all_nine_b0_wall_s": 2374.7137775470037,
+  "immutable_checks": {
+    "source_unchanged": true,
+    "sdk_unchanged": true,
+    "jdk_unchanged": true,
+    "gradle_unchanged": true,
+    "immutable_harness_inputs_unchanged": true,
+    "immutable_sources_after_unchanged": true
+  },
+  "final_owned": [],
+  "current_tls_bytes": 11901,
+  "cumulative_maven_preflight_tls_bytes": 483881600,
+  "remaining_maven_tls_bytes": 589860224,
+  "stage_b_accounted_bytes": 942169232,
+  "a1_b_tool_metadata_tls_accounted_bytes": 1006384928,
+  "wire_bytes_claim": false,
+  "base_disk_bytes": 3219814672,
+  "generated_disk_bytes": 11782604,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.json",
+      "bytes": 12948771,
+      "sha256": "bd6bf9547d13704f5c2d6dd4102a678500f9ed831bed9a1d6522fdbef651d5c8"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.log",
+      "bytes": 42787,
+      "sha256": "91f05a4ebced7e4a4912657f49c51b647f745fe3e92276d6c9a8bf55f26b4b5e"
+    }
+  ],
+  "not_claimed": [
+    "C++/JNI linking",
+    "APK assembly/signing/install",
+    "Android camera/sensor/lifecycle hardware execution",
+    "calibration/timing/extrinsics acquisition qualification",
+    "metric tracking or pedestrian heading accuracy",
+    "stock Expo Go has optional native module"
+  ],
+  "next": "separately frozen native raw camera metadata/auxiliary sensors/explicit elapsed-realtime-read API with source review, meaningful authored controls and same-cache actual API recompile; keep images local/unknowns explicit"
+}

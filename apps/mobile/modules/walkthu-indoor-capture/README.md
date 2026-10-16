@@ -1,3 +1,5 @@
+> Current API checkpoint494f37d: actual original Expo Core + this module Java/Kotlin API compile PASSED (results/b0-actual-core-capture-api-validation.json). Initial source-only/UNBUILT notes below are historical. No JNI/APK/device/capture accuracy qualification.
+
 # Optional Android capture source — UNBUILT
 
 This original local Expo module targets actual Walkthu SDK55/CameraX1.5.1. It is not mounted by the app, added to stock Expo Go, compiled, typechecked or hardware-qualified. Existing capture, audio, iPhone lab/QR, app manifest and lockfile are unchanged. Original files here are MIT; Expo/CameraX/JDK/tooling retain their licenses.
