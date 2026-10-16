@@ -22,6 +22,7 @@ export * from "./indoor/activity-time-bin";
 export * from "./indoor/phone-lab";
 export * from "./indoor/phone-lab-camera";
 export * from "./indoor/journal";
+export * from "./indoor/clock-bracket";
 
 export {
   qualifyAndroidVideoCalibration,
