@@ -1,0 +1,243 @@
+{
+  "source_scope": "Hash-pinned public source text only; no upstream implementation vendored",
+  "revisions": {
+    "openvins": "69488123ed9362dd44b6f28e7f4680abbff1442b",
+    "vins-mono": "90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d",
+    "basalt": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc"
+  },
+  "licenses": {
+    "openvins": "GPL-3.0-or-later source headers; GPLv3 root LICENSE",
+    "vins-mono": "GPLv3 root LICENCE; source reuse requires copyleft audit",
+    "basalt": "BSD-3-Clause; transitive dependency notices separate"
+  },
+  "sources": {
+    "openvins": [
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/LICENSE",
+        "bytes": 35149,
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      },
+      {
+        "path": "ReadMe.md",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ReadMe.md",
+        "bytes": 13100,
+        "sha256": "2553e1d5d570a391a1f8376ae4037760d84d45668d781ccf6683ccfc2a54a044"
+      },
+      {
+        "path": "ov_init/src/init/InertialInitializerOptions.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_init/src/init/InertialInitializerOptions.h",
+        "bytes": 20195,
+        "sha256": "0c7a3b54dcb47c8fa24dc50974a1a3955fe4d55120860bcac5473585ef0a0fb5"
+      },
+      {
+        "path": "ov_init/src/dynamic/DynamicInitializer.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_init/src/dynamic/DynamicInitializer.cpp",
+        "bytes": 53557,
+        "sha256": "d223bff748a3836c035c7829a5d054240a76db7aa938283f7a52429533bb0d3e"
+      },
+      {
+        "path": "ov_msckf/src/core/VioManagerOptions.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/core/VioManagerOptions.h",
+        "bytes": 27326,
+        "sha256": "68ceb7fbf67d52e24eab4552ac202ab0299e6dad9cfbcc497a5d4752e13e4aac"
+      },
+      {
+        "path": "ov_msckf/src/state/StateOptions.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/StateOptions.h",
+        "bytes": 7950,
+        "sha256": "f3fec7fcbb213b145a2a7cfa4a051ff948e3c0f03f914edfa5b58c5ba82eb525"
+      },
+      {
+        "path": "ov_msckf/src/state/State.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/State.cpp",
+        "bytes": 6652,
+        "sha256": "f9e523eeb63a83bc96e7be7dbb7ad1ecf0300e8195b939fcd233f8c5f9763050"
+      },
+      {
+        "path": "ov_msckf/src/state/StateHelper.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/StateHelper.cpp",
+        "bytes": 28680,
+        "sha256": "efbc95a15fbd931178af75a5b65b60cbf563c6f0f311624d7b6c1e010be37945"
+      },
+      {
+        "path": "ov_msckf/src/state/Propagator.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/Propagator.cpp",
+        "bytes": 48587,
+        "sha256": "3ab1402699142475fa588bdb2a1c4c55ee7f66a1b86b8ee703c66bce76d46210"
+      },
+      {
+        "path": "ov_msckf/src/update/UpdaterHelper.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/update/UpdaterHelper.cpp",
+        "bytes": 21546,
+        "sha256": "f68fc2e1dd04a6a33e94c576839dc4643114d2100ddb69f1b00da09bd7b12714"
+      },
+      {
+        "path": "ov_msckf/src/update/UpdaterSLAM.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/update/UpdaterSLAM.cpp",
+        "bytes": 28243,
+        "sha256": "6f44e7dbab3b1787821597d275e7c4a59a8d447eac25e4dcfdeb4a70c1bd7e3c"
+      },
+      {
+        "path": "config/tum_vi/estimator_config.yaml",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi/estimator_config.yaml",
+        "bytes": 3561,
+        "sha256": "be7df3758fb38fbee102efdb6f2c98a7250416fe54e6045ff13b64a58972a060"
+      },
+      {
+        "path": "config/tum_vi/kalibr_imucam_chain.yaml",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi/kalibr_imucam_chain.yaml",
+        "bytes": 1530,
+        "sha256": "072d26e3dd20844ae7402f508c51cf7e899a401634ba6b0db0e08cd2880b7dab"
+      },
+      {
+        "path": "config/tum_vi/kalibr_imu_chain.yaml",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi/kalibr_imu_chain.yaml",
+        "bytes": 1351,
+        "sha256": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d"
+      },
+      {
+        "path": "ov_msckf/src/core/VioManager.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/core/VioManager.cpp",
+        "bytes": 35880,
+        "sha256": "13d0c40710f2d267e8b5967c9a91d026c12a79fec174b63154942ae97b896182"
+      },
+      {
+        "path": "ov_msckf/src/core/VioManagerHelper.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/core/VioManagerHelper.cpp",
+        "bytes": 21324,
+        "sha256": "c095a93de47de41e4dc22026dd110fb629272770339b232e030e0d7ebfe11355"
+      },
+      {
+        "path": "ov_msckf/src/state/State.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/state/State.h",
+        "bytes": 6575,
+        "sha256": "25ea7fb25ddf726ce0d41200d7f824b7d3668dcf60dd568f09073fca93142b8f"
+      },
+      {
+        "path": "ov_core/src/cam/CamEqui.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_core/src/cam/CamEqui.h",
+        "bytes": 10070,
+        "sha256": "ab63c91de2d01a663f721ed55de1a251568b752e12c0d2069badc99074814e0b"
+      },
+      {
+        "path": "ov_core/src/cam/CamBase.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_core/src/cam/CamBase.h",
+        "bytes": 6203,
+        "sha256": "02b4e51e3bc8c678e32f91737054b18da1830c4bdb707227e8c472a86181f415"
+      },
+      {
+        "path": "docs/gs-calibration.dox",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/docs/gs-calibration.dox",
+        "bytes": 11058,
+        "sha256": "0b58a42eafbd6bb7060ad6569659abb0c2dc1f4676746d035323b89f3cade8d1"
+      },
+      {
+        "path": "ov_core/src/track/TrackBase.cpp",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_core/src/track/TrackBase.cpp",
+        "bytes": 11483,
+        "sha256": "699d95687ad614dc449cc061a9f35afdd7e0a6e648c70357c0ef39fea13dede9"
+      },
+      {
+        "path": "ov_core/src/utils/opencv_yaml_parse.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_core/src/utils/opencv_yaml_parse.h",
+        "bytes": 27339,
+        "sha256": "33edbdd3675a18484b58405103ca3b63b537d115831be086ebed701d106d974f"
+      },
+      {
+        "path": "ov_msckf/CMakeLists.txt",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/CMakeLists.txt",
+        "bytes": 2305,
+        "sha256": "7c93751315e4e7aa9fe170a6df8f878cd4797a66c15a92a71385ea8cf398b316"
+      },
+      {
+        "path": "ov_core/CMakeLists.txt",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_core/CMakeLists.txt",
+        "bytes": 3000,
+        "sha256": "6e460c54c8e60a2fdc6bdecee1795e97954dafd38be0fffe66983e80af2917a6"
+      },
+      {
+        "path": "ov_init/CMakeLists.txt",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_init/CMakeLists.txt",
+        "bytes": 2719,
+        "sha256": "54de6cbdf52cb7226a6130db877b1fd37caf7c28a897a99f6abc5e2f2e9dcf8c"
+      },
+      {
+        "path": "ov_msckf/src/core/VioManager.h",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/core/VioManager.h",
+        "bytes": 8661,
+        "sha256": "7afa93033a85656f16a32bba9324887bfdc4a1272c3fe53567d16bd28da4c1e2"
+      },
+      {
+        "path": "ov_msckf/cmake/ROS1.cmake",
+        "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/cmake/ROS1.cmake",
+        "bytes": 6480,
+        "sha256": "7d35077fb75a3583bc2e8ca21a1f3f22d83e7e42f3d8752f7380ce565b0c7dff"
+      }
+    ],
+    "vins-mono": [
+      {
+        "path": "LICENCE",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/LICENCE",
+        "bytes": 35141,
+        "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+      },
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/README.md",
+        "bytes": 12176,
+        "sha256": "e9c0044b8beaec95adcbd836c0767d688ab456f05080a0f544d2de9bd2b3263e"
+      },
+      {
+        "path": "vins_estimator/src/parameters.cpp",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/vins_estimator/src/parameters.cpp",
+        "bytes": 3912,
+        "sha256": "5596f3128dc7ffce990eb6490f0399b7f78625f4bd310d29e764c07dc337fd66"
+      },
+      {
+        "path": "vins_estimator/src/estimator.cpp",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/vins_estimator/src/estimator.cpp",
+        "bytes": 42012,
+        "sha256": "bf2ded0a3775b99be3383e8f6201a3fe3862f0b88775edcfb05e28af3fd31906"
+      },
+      {
+        "path": "vins_estimator/src/initial/initial_ex_rotation.cpp",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/vins_estimator/src/initial/initial_ex_rotation.cpp",
+        "bytes": 4953,
+        "sha256": "63b81c7da2f49c42fe89c61c8b12a60a5e9b5c1321952134cd10db58773fb6bd"
+      },
+      {
+        "path": "config/euroc/euroc_config.yaml",
+        "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/90dabb5ec79946ae42fd2e1e91d4e69aabe1e25d/config/euroc/euroc_config.yaml",
+        "bytes": 3957,
+        "sha256": "bd17eb4e1d490bb1936b15d22df7855f5967e273af0704e9c4b12f5b2f441fd4"
+      }
+    ],
+    "basalt": [
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/VladyslavUsenko/basalt/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/LICENSE",
+        "bytes": 1537,
+        "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+      },
+      {
+        "path": "include/basalt/vi_estimator/ba_base.h",
+        "url": "https://raw.githubusercontent.com/VladyslavUsenko/basalt/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/include/basalt/vi_estimator/ba_base.h",
+        "bytes": 6215,
+        "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2"
+      },
+      {
+        "path": "src/vi_estimator/sqrt_keypoint_vio.cpp",
+        "url": "https://raw.githubusercontent.com/VladyslavUsenko/basalt/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/sqrt_keypoint_vio.cpp",
+        "bytes": 49655,
+        "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+      },
+      {
+        "path": "src/calibration/cam_imu_calib.cpp",
+        "url": "https://raw.githubusercontent.com/VladyslavUsenko/basalt/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/calibration/cam_imu_calib.cpp",
+        "bytes": 40933,
+        "sha256": "e6e638913240e96b57e179041fd1fad5cd26d08e618af3bbcec6598036db3ad8"
+      }
+    ]
+  }
+}
