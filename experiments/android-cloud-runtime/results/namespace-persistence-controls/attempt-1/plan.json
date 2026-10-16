@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-namespace-persistence-control-plan/v1",
+  "whole_cap_seconds": 90,
+  "child_deadline_seconds": 80,
+  "tmpfs_logical_cap_bytes": 16777216,
+  "authored_tests": 5,
+  "source_sha256": {
+    "run.py": "df017765257411c9c0e14a8a8b558bc85819cbe00e063940b068503f74b8bd95",
+    "namespace_lease.py": "c9475df3555ee16fa2d8656a6856c24b0aed1cac3bb0dcb2bea2442bba9bb8c7",
+    "quarantine_avd.py": "7cc5fb7041a5bcdeddf35a381f63e4764bbdae50a8617f32d0e38c4c58161915",
+    "test_namespace_persistence.py": "c2ebf243fe6fda90724f684ab919ea627e7457ea7567d2af5b200fc8a2d042fc",
+    "selftest.py": "32b4db60cd6b2e825ca3958719f15b63b1900e29673994fe4f65e6ee7ab5a40b",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+  },
+  "tools_sha256": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/usr/bin/unshare": "e7d3961bd874d5a4fe531efe6feb61b358b8000bd8c5fe91c5f1bdd9af81a002",
+    "/usr/bin/nsenter": "09ea3a612a16b59c04aa55d894a1e868deaddb8a6a9927c4f1993827a3554de1",
+    "/usr/bin/mount": "2f36342bd2fef42343c4fa4a2a396a7f56c7c8f4ddcbd31c43205c62e152e6d4"
+  },
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "test_namespace_persistence.py",
+    "-v"
+  ],
+  "no_emulator_or_Android_or_SDK_execution": true,
+  "raw_original_AVD": "LOST, not recovered by these controls",
+  "scope": "actual small namespace/FD/regular sparse-file IO plus authored service-command controls, never Android success"
+}

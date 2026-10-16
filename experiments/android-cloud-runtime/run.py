@@ -20,8 +20,8 @@ import uuid
 import zipfile
 
 from selftest import collect as collect_selftest
-from stopped_avd import retain_stopped_avd
 from slow_guest import prepare_timeout
+from namespace_lease import NamespaceLease, write_handshake
 
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
@@ -39,7 +39,8 @@ def digest(path):
 
 def source_hashes():
     return {name: digest(Path(__file__).with_name(name))
-            for name in ('run.py', 'selftest.py', 'authored_flow.py', 'stopped_avd.py', 'slow_guest.py')}
+            for name in ('run.py', 'selftest.py', 'authored_flow.py', 'stopped_avd.py',
+                         'slow_guest.py', 'namespace_lease.py', 'quarantine_avd.py')}
 
 
 def memory():
@@ -61,6 +62,25 @@ def guarded_pause(seconds, guard, now=time.monotonic, sleep=time.sleep):
         if remaining <= 0:
             return
         sleep(min(.5, remaining))
+
+
+def interfaces():
+    return {line.split(':', 1)[0].strip()
+            for line in Path('/proc/net/dev').read_text().splitlines() if ':' in line}
+
+
+def disable_mobile_data(command, device, actual_interfaces):
+    """Absent telephony is optional only inside the actual isolated namespace."""
+    if actual_interfaces != {'lo'}:
+        raise ValueError('Optional telephony requires actual loopback-only isolation')
+    observed = command(device + ['shell', 'service', 'check', 'phone'], 'phone-service-check')
+    if observed == 'Service phone: not found':
+        return {'status': 'not-applicable', 'basis': 'actual-phone-service-absent',
+                'network_scope': 'actual-owned-loopback-only-namespace'}
+    if observed != 'Service phone: found':
+        raise RuntimeError('Unrecognized phone-service observation')
+    command(device + ['shell', 'svc', 'data', 'disable'], 'data-off')
+    return {'status': 'disabled', 'basis': 'actual-present-phone-service-command-exit0'}
 
 
 def allocated(root):
@@ -203,12 +223,14 @@ def main():
         raise ValueError('Invalid run ID')
     # Admission always leaves a receipt, including an unavailable network namespace.
     if not args.inside:
-        root.mkdir(parents=True, exist_ok=False)
-        outer = {'status': 'pending', 'namespace': 'not-started', 'source_sha256': digest(__file__)}
+        root.mkdir(parents=True, exist_ok=False, mode=0o700)
+        outer = {'status': 'pending', 'namespace': 'not-started', 'source_sha256': digest(__file__),
+                 'sources_sha256': source_hashes()}
         outer_path = root / 'outer.json'
         outer_path.write_text(json.dumps(outer, indent=2) + '\n')
         started = time.monotonic()
         child = None
+        lease = None
         def outer_interrupt(sig, _frame):
             raise RuntimeError('Received signal %d' % sig)
         for sig in (signal.SIGTERM, signal.SIGINT):
@@ -225,7 +247,17 @@ def main():
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 outer['namespace'] = 'started'
                 outer_path.write_text(json.dumps(outer, indent=2) + '\n')
-                child.wait(timeout=remaining_boot + args.smoke_seconds + 20 + (120 if args.retain_stopped_avd else 0))
+                end = started + remaining_boot + args.smoke_seconds + 20
+                while child.poll() is None:
+                    handshake = root / 'namespace-ready.json'
+                    if args.retain_stopped_avd and lease is None and handshake.exists():
+                        lease = NamespaceLease(child, json.loads(handshake.read_bytes()))
+                        outer['namespace_lease'] = {'status': 'fd-held', 'identity': lease.expected,
+                                                    'scope': 'user+mount+network; no daemon'}
+                        outer_path.write_text(json.dumps(outer, indent=2) + '\n')
+                    if time.monotonic() >= end:
+                        raise TimeoutError('Whole inner boot/smoke allowance reached')
+                    time.sleep(.5)
             outer.update(status='passed' if child.returncode == 0 else 'failed', exit=child.returncode)
         except BaseException as exc:
             outer.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
@@ -240,7 +272,55 @@ def main():
             outer['adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
             if outer['adopted_cleanup_error']:
                 outer['status'] = 'failed'
+            if args.retain_stopped_avd:
+                outer['stopped_avd_quarantine'] = {'status': 'not-executed', 'restoration_ready': False}
+                quarantine = None
+                try:
+                    if lease is None or outer['adopted_cleanup_error']:
+                        raise RuntimeError('No exact namespace lease/cleaned owned descendants')
+                    if source_hashes() != outer['sources_sha256']:
+                        raise RuntimeError('Quarantine source changed after launch')
+                    before = time.monotonic()
+                    image = SDK / 'system-images/android-35/default/x86_64'
+                    source_identity = {'emulator_launcher_sha256': digest(SDK / 'emulator/emulator')}
+                    for name in ('system.img', 'vendor.img', 'kernel-ranchu', 'ramdisk.img', 'build.prop'):
+                        source_identity[name + '_sha256'] = digest(image / name)
+                    (root / 'quarantine-source-identity.json').write_text(json.dumps(source_identity, indent=2) + '\n')
+                    remaining = 120 - (time.monotonic() - before)
+                    if remaining <= 0:
+                        raise TimeoutError('Quarantine input verification consumed allowance')
+                    with (root / 'quarantine.log').open('wb') as log:
+                        quarantine = subprocess.Popen(lease.argv([sys.executable,
+                            str(Path(__file__).with_name('quarantine_avd.py').resolve()),
+                            '--owned-run-root', str(root), '--expected-namespaces', json.dumps(lease.expected),
+                            '--seconds', str(remaining)]), pass_fds=lease.pass_fds(),
+                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                        quarantine.wait(timeout=remaining)
+                    outer['stopped_avd_quarantine'].update(status='complete' if quarantine.returncode == 0 else 'failed',
+                        exit=quarantine.returncode, elapsed_seconds_lower_bound=time.monotonic() - before)
+                    if quarantine.returncode or time.monotonic() - before > 120:
+                        raise RuntimeError('Quarantine command/cap failed')
+                except BaseException as failure:
+                    outer['stopped_avd_quarantine'].update(status='failed', error_type=type(failure).__name__,
+                                                          error=str(failure))
+                    outer['status'] = 'failed'
+                finally:
+                    if quarantine is not None:
+                        try:
+                            os.killpg(quarantine.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        quarantine.wait(timeout=5)
+                    if lease is not None:
+                        lease.close()
+                        outer['namespace_lease']['status'] = 'closed'
+                    outer['quarantine_adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+                    if outer['quarantine_adopted_cleanup_error']:
+                        outer['status'] = 'failed'
             outer['wall_seconds_lower_bound'] = time.monotonic() - started
+            outer['sources_unchanged'] = source_hashes() == outer['sources_sha256']
+            if not outer['sources_unchanged']:
+                outer['status'] = 'failed'
             outer_path.write_text(json.dumps(outer, indent=2) + '\n')
             print(json.dumps({'outer_receipt': str(outer_path), 'status': outer['status']}), flush=True)
         return 0 if outer['status'] == 'passed' else 1
@@ -337,7 +417,7 @@ def main():
         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
             raise RuntimeError('Cannot enable owned-child subreaper')
         # Confirm isolation, then bring only loopback up for private adb/console.
-        if {line.split(':', 1)[0].strip() for line in Path('/proc/net/dev').read_text().splitlines() if ':' in line} != {'lo'}:
+        if interfaces() != {'lo'}:
             raise RuntimeError('Network namespace has non-loopback interface')
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             req = struct.pack('16sh', b'lo', 1 | 64)
@@ -362,6 +442,7 @@ def main():
             'note': 'Namespace-private tmpfs; 6 GiB sparse userdata logical size is not allocated RAM.'}
         if mount.returncode:
             raise RuntimeError('Owned namespace AVD mount failed')
+        write_handshake(root / 'namespace-ready.json')
         avd.mkdir(parents=True, exist_ok=True)
         image = SDK / 'system-images/android-35/default/x86_64'
         (avd / 'config.ini').write_text(avd_config(avd, image))
@@ -429,9 +510,11 @@ def main():
         for label, cmd in [('guest-abi', ['getprop', 'ro.product.cpu.abilist']),
                            ('guest-api', ['getprop', 'ro.build.version.sdk']),
                            ('guest-uptime', ['cat', '/proc/uptime']),
-                           ('wifi-off', ['svc', 'wifi', 'disable']),
-                           ('data-off', ['svc', 'data', 'disable']),
-                           ('webview', ['dumpsys', 'webviewupdate']),
+                           ('wifi-off', ['svc', 'wifi', 'disable'])]:
+            command(device + ['shell'] + cmd, label)
+        receipt['mobile_data'] = disable_mobile_data(command, device, interfaces())
+        save()
+        for label, cmd in [('webview', ['dumpsys', 'webviewupdate']),
                            ('renderer', ['dumpsys', 'SurfaceFlinger'])]:
             command(device + ['shell'] + cmd, label)
         if args.apk:
@@ -491,27 +574,9 @@ def main():
         if cleanup_error:
             receipt['status'] = 'failed'
         if args.retain_stopped_avd:
-            retained_at = time.monotonic()
-            receipt['stopped_avd_retention'] = {'status': 'not-executed',
+            receipt['stopped_avd_retention'] = {'status': 'deferred-to-outer-fd-lease',
                 'allocated_limit_bytes': MAX_WRITABLE, 'ram_snapshot': False,
                 'boot_or_restore_qualification': 'unknown'}
-            try:
-                if cleanup_error or avd is None:
-                    raise RuntimeError('Owned cleanup/source unavailable; cannot retain live disk state')
-                image = SDK / 'system-images/android-35/default/x86_64'
-                identity = {'emulator_launcher_sha256': digest(SDK / 'emulator/emulator')}
-                for name in ('system.img', 'vendor.img', 'kernel-ranchu', 'ramdisk.img', 'build.prop'):
-                    identity[name + '_sha256'] = digest(image / name)
-                exported = retain_stopped_avd(avd, root / 'stopped-avd',
-                    [p for p, _role, _log in children], identity, retained_at + 120)
-                receipt['stopped_avd_retention'] = exported
-                if time.monotonic() - retained_at > 120:
-                    raise TimeoutError('Whole stopped AVD retention phase exceeded120s')
-            except BaseException as failure:
-                receipt['stopped_avd_retention'].update(status='failed-or-unavailable',
-                    error_type=type(failure).__name__, error=str(failure))
-                receipt['status'] = 'failed'
-            receipt['stopped_avd_retention']['elapsed_seconds_lower_bound'] = time.monotonic() - retained_at
         receipt['sources_unchanged'] = source_hashes() == receipt['sources_sha256']
         if not receipt['sources_unchanged']:
             receipt['status'] = 'failed'

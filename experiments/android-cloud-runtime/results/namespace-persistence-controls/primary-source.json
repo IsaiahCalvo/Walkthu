@@ -1,0 +1,6 @@
+{
+  "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+  "bytes": 25329,
+  "sha256": "f8e08716df1f4afdf05b22e11b010e14f47311eb92f0a948fedbb95099c36aa7",
+  "quoted_semantics": "Opening namespace proc entries returns an FD; while it remains open the namespace stays alive even after all member processes terminate."
+}

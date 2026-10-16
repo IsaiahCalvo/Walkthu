@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "plan_sha256": "9371bd77f6d64d1d8a41005acccf6b126b9f537f46bf6e4525866cbb7475cb11",
+  "pre_guard": true,
+  "prior_actual_seconds": 0.8802815939998254,
+  "exit": 1,
+  "adopted_cleanup_error": null,
+  "post_guard": true,
+  "elapsed_seconds_lower_bound": 1.2202332199958619,
+  "cumulative_seconds_lower_bound": 2.1005148139956873,
+  "within_cap": true,
+  "log_sha256": "2a4e3504b9a023ae1b244e6602cd727c857f2ecde32708b7cb1587e7695022d7"
+}
