@@ -1,0 +1,6 @@
+{
+  "file": "owned/authored-profile.mjs",
+  "bytes": 100126,
+  "sha256": "7d31f184f5a9be1047e8ac45338e64bade38f6de73dfc9e46f754da946b2a308",
+  "meaning": "actual esbuild-transpiled source bundle, original source leaves pinned separately; not a binary or acquired data"
+}

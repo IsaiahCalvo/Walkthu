@@ -1,0 +1,86 @@
+{
+  "product_commit": "7794e3ad45caa6eddf5def6f0bdafbb0809c7028",
+  "helper_commit": "f88a7f574799e9051861c287fdd42867c1ed6c38",
+  "files": {
+    "apps/mobile/src/features/capture/original-flow-native-fixtures.ts": {
+      "sha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669",
+      "bytes": 6406
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.test.ts": {
+      "sha256": "c9224e4a9865a9438967ab05362ebd135c143bde8b0da5dc3b7723f5d990864d",
+      "bytes": 5794
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": {
+      "sha256": "c3b49f1f996608f2cd9752a653962ef7201eb5115d1d1d8f76c3aa2393203721",
+      "bytes": 2765
+    },
+    "experiments/original-flow-native-runtime/LICENSE": {
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "bytes": 1077
+    },
+    "experiments/original-flow-native-runtime/README.md": {
+      "sha256": "6c2fc932109446d69caf36310d26804ca1b5b46d0653879e1979377efd97976f",
+      "bytes": 4177
+    },
+    "experiments/original-flow-native-runtime/THIRD-PARTY-NOTICES.txt": {
+      "sha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730",
+      "bytes": 670
+    },
+    "experiments/original-flow-native-runtime/candidate.mjs": {
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+      "bytes": 2203
+    },
+    "experiments/original-flow-native-runtime/candidate.test.mjs": {
+      "sha256": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5",
+      "bytes": 3062
+    },
+    "experiments/original-flow-native-runtime/controller.d.mts": {
+      "sha256": "7a37d1780daad1e72269a746ad28fc7842d09bc8f28a0b736828613658177b88",
+      "bytes": 2143
+    },
+    "experiments/original-flow-native-runtime/controller.mjs": {
+      "sha256": "d717fbc105a132920d18d49c84ea2c659f8f0665f0aee382def38247ebe7016a",
+      "bytes": 10901
+    },
+    "experiments/original-flow-native-runtime/controller.test.mjs": {
+      "sha256": "0ef7d3966f845c620bf2ccf2e3ad72a3ee4e4be8a5272dec503e20ca243151b4",
+      "bytes": 11480
+    },
+    "experiments/original-flow-native-runtime/factory.d.mts": {
+      "sha256": "7e6acd5b17098dde10cd8e6cf95ad0d1a6a0ae99e718d80c79873e8830f9ec5d",
+      "bytes": 712
+    },
+    "experiments/original-flow-native-runtime/factory.mjs": {
+      "sha256": "1912ed9f2ed068dccc30c3c294a820f8cb7678d2bbc521fa24bb6133b8b7c367",
+      "bytes": 1477
+    },
+    "experiments/original-flow-native-runtime/input.mjs": {
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+      "bytes": 7376
+    },
+    "experiments/original-flow-native-runtime/pins.mjs": {
+      "sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682",
+      "bytes": 541
+    },
+    "experiments/original-flow-native-runtime/pipeline.mjs": {
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
+      "bytes": 10384
+    },
+    "experiments/original-flow-native-runtime/retirement.mjs": {
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+      "bytes": 1284
+    },
+    "experiments/original-flow-native-runtime/retirement.test.mjs": {
+      "sha256": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9",
+      "bytes": 2049
+    },
+    "experiments/original-flow-native-runtime/run-software-smoke.py": {
+      "sha256": "20c33bd0fa0397baf0125d2a8302523d45c4942d929e60ad689bd3a8405e4d0d",
+      "bytes": 5810
+    },
+    "experiments/original-flow-native-runtime/software-smoke.mjs": {
+      "sha256": "1833636b75745155f10afaac57916043d5814c9f48e7b139a1c60b088cdbacd6",
+      "bytes": 7932
+    }
+  }
+}

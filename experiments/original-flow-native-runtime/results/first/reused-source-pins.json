@@ -1,0 +1,74 @@
+{
+  "base": "85df7edf9c9b7fd446a07df426f7f869a4f2e73e",
+  "source_commit": "7794e3ad45caa6eddf5def6f0bdafbb0809c7028",
+  "files": {
+    "experiments/native-worker-vio/data.mjs": {
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    "experiments/native-worker-vio/profile.mjs": {
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    "experiments/native-worker-vio/frame.mjs": {
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    "experiments/native-worker-vio/imu.mjs": {
+      "bytes": 7523,
+      "sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185"
+    },
+    "experiments/native-worker-vio/developer-profile.ts": {
+      "bytes": 3776,
+      "sha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba"
+    },
+    "experiments/native-worker-vio/camera-prior-adapter.ts": {
+      "bytes": 2584,
+      "sha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997"
+    },
+    "experiments/native-worker-vio/fixtures.mjs": {
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598"
+    },
+    "experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    "experiments/basalt-frontend-pipeline/wasi/host.js": {
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    "experiments/basalt-frontend-pipeline/wasi/client.mjs": {
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    "experiments/basalt-frontend-pipeline/lifecycle/host-binary.js": {
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    "experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    "packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+    },
+    "packages/shared/src/indoor/android-capture-qualification.ts": {
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "bytes": 23531,
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766"
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "bytes": 54214,
+      "sha256": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "state": "failed",
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "experiments/original-flow-native-runtime/software-smoke.mjs",
+    "/workspace/scratch/original-flow-native-smoke-external/c530482950b94b09be1bb99a7d3c4d1e/owned"
+  ],
+  "cwd": "/workspace/scratch/indoor-original-flow-native",
+  "cpu": 1,
+  "cap_s": 120,
+  "execution_cap_s": 115,
+  "cleanup_cap_s": 4,
+  "source_sha256": {
+    "experiments/original-flow-native-runtime/pins.mjs": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682",
+    "experiments/original-flow-native-runtime/candidate.mjs": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+    "experiments/original-flow-native-runtime/controller.d.mts": "7a37d1780daad1e72269a746ad28fc7842d09bc8f28a0b736828613658177b88",
+    "experiments/original-flow-native-runtime/LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "experiments/original-flow-native-runtime/retirement.test.mjs": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9",
+    "experiments/original-flow-native-runtime/factory.d.mts": "7e6acd5b17098dde10cd8e6cf95ad0d1a6a0ae99e718d80c79873e8830f9ec5d",
+    "experiments/original-flow-native-runtime/input.mjs": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+    "experiments/original-flow-native-runtime/README.md": "6c2fc932109446d69caf36310d26804ca1b5b46d0653879e1979377efd97976f",
+    "experiments/original-flow-native-runtime/pipeline.mjs": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
+    "experiments/original-flow-native-runtime/run-software-smoke.py": "42a44d060f2f25c23918f65f0394c05aa33d5ccfd916f541c9797d52ba8fb868",
+    "experiments/original-flow-native-runtime/controller.test.mjs": "0ef7d3966f845c620bf2ccf2e3ad72a3ee4e4be8a5272dec503e20ca243151b4",
+    "experiments/original-flow-native-runtime/retirement.mjs": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+    "experiments/original-flow-native-runtime/software-smoke.mjs": "1833636b75745155f10afaac57916043d5814c9f48e7b139a1c60b088cdbacd6",
+    "experiments/original-flow-native-runtime/candidate.test.mjs": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5",
+    "experiments/original-flow-native-runtime/factory.mjs": "1912ed9f2ed068dccc30c3c294a820f8cb7678d2bbc521fa24bb6133b8b7c367",
+    "experiments/original-flow-native-runtime/THIRD-PARTY-NOTICES.txt": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730",
+    "experiments/original-flow-native-runtime/controller.mjs": "d717fbc105a132920d18d49c84ea2c659f8f0665f0aee382def38247ebe7016a",
+    "apps/mobile/src/features/capture/original-flow-native-fixtures.ts": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669",
+    "apps/mobile/src/features/capture/original-flow-native-source.test.ts": "c9224e4a9865a9438967ab05362ebd135c143bde8b0da5dc3b7723f5d990864d",
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": "c3b49f1f996608f2cd9752a653962ef7201eb5115d1d1d8f76c3aa2393203721"
+  },
+  "contention": "Shared host/root production build; no latency qualification",
+  "scope": "Authored rasters/IMUs, real pinned WASM/profile/provider; no acquired camera/accuracy proof",
+  "subreaper_verified": true,
+  "pid": 302832,
+  "child_exit_before_cleanup": 0,
+  "original_residue": [
+    {
+      "pid": 302840,
+      "state": "Z",
+      "parent": 302831,
+      "group": 302832,
+      "start_ticks": "14975029"
+    }
+  ],
+  "reaped": [
+    {
+      "pid": 302840,
+      "status": 0
+    }
+  ],
+  "final_owned_group": [],
+  "cleanup_wall_s": 14.981232396996347,
+  "exit_code": 0,
+  "source_unchanged": true,
+  "wall_s": 20.56562752800528,
+  "log_sha256": "49d991f197a0e5530937a2b2f25e199eb4ecaf3f9399c173d8b93d1ac5090850"
+}

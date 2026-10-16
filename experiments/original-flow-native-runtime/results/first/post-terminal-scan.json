@@ -1,0 +1,14 @@
+{
+  "observed_unix_s": 1792179035.131028,
+  "owned_group": 302047,
+  "members": [
+    {
+      "pid": 302055,
+      "state": "Z",
+      "parent": 1,
+      "group": 302047
+    }
+  ],
+  "live": [],
+  "original_failure_unchanged": true
+}

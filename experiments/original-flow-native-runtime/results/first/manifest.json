@@ -1,0 +1,206 @@
+{
+  "protocol": "walkthu-original-flow-native-publication/v1",
+  "noncircular": true,
+  "files": {
+    "apps/mobile/src/features/capture/original-flow-native-fixtures.ts": {
+      "sha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669",
+      "bytes": 6406
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.test.ts": {
+      "sha256": "c9224e4a9865a9438967ab05362ebd135c143bde8b0da5dc3b7723f5d990864d",
+      "bytes": 5794
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": {
+      "sha256": "c3b49f1f996608f2cd9752a653962ef7201eb5115d1d1d8f76c3aa2393203721",
+      "bytes": 2765
+    },
+    "experiments/original-flow-native-runtime/LICENSE": {
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "bytes": 1077
+    },
+    "experiments/original-flow-native-runtime/README.md": {
+      "sha256": "6c2fc932109446d69caf36310d26804ca1b5b46d0653879e1979377efd97976f",
+      "bytes": 4177
+    },
+    "experiments/original-flow-native-runtime/THIRD-PARTY-NOTICES.txt": {
+      "sha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730",
+      "bytes": 670
+    },
+    "experiments/original-flow-native-runtime/candidate.mjs": {
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
+      "bytes": 2203
+    },
+    "experiments/original-flow-native-runtime/candidate.test.mjs": {
+      "sha256": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5",
+      "bytes": 3062
+    },
+    "experiments/original-flow-native-runtime/controller.d.mts": {
+      "sha256": "7a37d1780daad1e72269a746ad28fc7842d09bc8f28a0b736828613658177b88",
+      "bytes": 2143
+    },
+    "experiments/original-flow-native-runtime/controller.mjs": {
+      "sha256": "d717fbc105a132920d18d49c84ea2c659f8f0665f0aee382def38247ebe7016a",
+      "bytes": 10901
+    },
+    "experiments/original-flow-native-runtime/controller.test.mjs": {
+      "sha256": "0ef7d3966f845c620bf2ccf2e3ad72a3ee4e4be8a5272dec503e20ca243151b4",
+      "bytes": 11480
+    },
+    "experiments/original-flow-native-runtime/factory.d.mts": {
+      "sha256": "7e6acd5b17098dde10cd8e6cf95ad0d1a6a0ae99e718d80c79873e8830f9ec5d",
+      "bytes": 712
+    },
+    "experiments/original-flow-native-runtime/factory.mjs": {
+      "sha256": "1912ed9f2ed068dccc30c3c294a820f8cb7678d2bbc521fa24bb6133b8b7c367",
+      "bytes": 1477
+    },
+    "experiments/original-flow-native-runtime/input.mjs": {
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+      "bytes": 7376
+    },
+    "experiments/original-flow-native-runtime/pins.mjs": {
+      "sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682",
+      "bytes": 541
+    },
+    "experiments/original-flow-native-runtime/pipeline.mjs": {
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
+      "bytes": 10384
+    },
+    "experiments/original-flow-native-runtime/results/first/README.md": {
+      "sha256": "51bedadfc113b4d9bb14e753595f3f185a4236981f77b23f69cfb024301de3f9",
+      "bytes": 4641
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke/receipt.json": {
+      "sha256": "7b9026e980819bdbdc3327437e3339ca29e8a07ed2260a7afc7504fde2c9ba8a",
+      "bytes": 3434
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke/smoke.log": {
+      "sha256": "49d991f197a0e5530937a2b2f25e199eb4ecaf3f9399c173d8b93d1ac5090850",
+      "bytes": 1503
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke/summary.json": {
+      "sha256": "4235b855ec04ce359792c784a4a8511b03ce847cefbc5d713e53f577b1b1baa6",
+      "bytes": 1713
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke-final/external-generated-source.json": {
+      "sha256": "f2724e68b51b6af2fdd5288cfa99b959b3ec752a0bf0321a7e4433283bd948d1",
+      "bytes": 271
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke-final/receipt.json": {
+      "sha256": "068af6aba8c5af670a0688ad6ec56dab93f7438729e808eeceda01157df823ac",
+      "bytes": 3830
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke-final/smoke.log": {
+      "sha256": "49d991f197a0e5530937a2b2f25e199eb4ecaf3f9399c173d8b93d1ac5090850",
+      "bytes": 1503
+    },
+    "experiments/original-flow-native-runtime/results/first/actual-wasm-smoke-final/summary.json": {
+      "sha256": "4235b855ec04ce359792c784a4a8511b03ce847cefbc5d713e53f577b1b1baa6",
+      "bytes": 1713
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-1/app-controls.log": {
+      "sha256": "ff842f61bd7168df03c4b29b6c653c6c9a9889e7c1f00ce9af90e7ff4d6d0607",
+      "bytes": 2069
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-1/lint.log": {
+      "sha256": "38d8d2d69671ea5584d3389ed02d62795589872e91ec470780f0acf10399f5ec",
+      "bytes": 257
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-1/node-controls.log": {
+      "sha256": "2d20fd38d5a459718557b1287e96f98321c1bf2aadead167e4555b423d65a507",
+      "bytes": 9632
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-1/receipt.json": {
+      "sha256": "d183548fa3832c42fae207b2281b79ed0f0c3af69de935de52ce3ef7d85147ab",
+      "bytes": 5819
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-2/app-controls.log": {
+      "sha256": "9305315660f2ddf6bdfbddd1ecca12069b90e1678421b34c414d6103f062b4aa",
+      "bytes": 3270
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-2/lint.log": {
+      "sha256": "38d8d2d69671ea5584d3389ed02d62795589872e91ec470780f0acf10399f5ec",
+      "bytes": 257
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-2/node-controls.log": {
+      "sha256": "2b10b010cb9bd0e1fc3b97d478e7610e3c104bcf4a7a56e0edb645f5c5756fad",
+      "bytes": 10079
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-2/receipt.json": {
+      "sha256": "4589a8676e7590fe9b29b2301a9f0914b2f9b852aa10e3bc282b18dc38b6bd47",
+      "bytes": 6024
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-3/app-controls.log": {
+      "sha256": "e24c65a199bd6fe44cb946f35b1e9c36d368caddabeb902e1697d7a02ba0560a",
+      "bytes": 243
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-3/lint.log": {
+      "sha256": "38d8d2d69671ea5584d3389ed02d62795589872e91ec470780f0acf10399f5ec",
+      "bytes": 257
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-3/node-controls.log": {
+      "sha256": "d655d83045a63cda3b4c8cedf06be0dcd1a4db7e455ee6696d7cd386f1f64fef",
+      "bytes": 10074
+    },
+    "experiments/original-flow-native-runtime/results/first/controls-3/receipt.json": {
+      "sha256": "4d34f4aa845858cb42086d3105afa0d9b40fca9c1b8a12d360fd542b067df2b5",
+      "bytes": 6026
+    },
+    "experiments/original-flow-native-runtime/results/first/evidence.json": {
+      "sha256": "d14b8c08589f210160e3f25ea848d3bf50f7af15d30ec100e83f42130fff2945",
+      "bytes": 6867
+    },
+    "experiments/original-flow-native-runtime/results/first/final-source-pins.json": {
+      "sha256": "9d5cc835a3947f11997265f8a0455156c1fa2d2162c652ef9d736688e16f6838",
+      "bytes": 3704
+    },
+    "experiments/original-flow-native-runtime/results/first/independent-source-audit.json": {
+      "sha256": "f0217ec8a9765c9dc1852a58119f7ac269d969ded436bc14db740e5cf4bb5ce9",
+      "bytes": 5821
+    },
+    "experiments/original-flow-native-runtime/results/first/post-terminal-scan.json": {
+      "sha256": "cfc6223c3a23f6533f461f5aa682367c0eb17537061485b9c258977c46b559da",
+      "bytes": 234
+    },
+    "experiments/original-flow-native-runtime/results/first/reused-source-pins.json": {
+      "sha256": "25f7cb93a9cfb9f4ace4def60d986fe9ea6548d2f025b889a836127947bff9dd",
+      "bytes": 3046
+    },
+    "experiments/original-flow-native-runtime/results/first/run-focused.py": {
+      "sha256": "63193e99efefa5377a074bb2f26f141bbc40c2a041dbe4e38b20922fcc9d5231",
+      "bytes": 3654
+    },
+    "experiments/original-flow-native-runtime/results/first/subreaper-short-cleanup-failed/external-generated-source.json": {
+      "sha256": "f2724e68b51b6af2fdd5288cfa99b959b3ec752a0bf0321a7e4433283bd948d1",
+      "bytes": 271
+    },
+    "experiments/original-flow-native-runtime/results/first/subreaper-short-cleanup-failed/receipt.json": {
+      "sha256": "80b8d8980ace419bd608155a2a5c2f128de25600b939cd9c31fb8854e0211532",
+      "bytes": 3830
+    },
+    "experiments/original-flow-native-runtime/results/first/subreaper-short-cleanup-failed/smoke.log": {
+      "sha256": "49d991f197a0e5530937a2b2f25e199eb4ecaf3f9399c173d8b93d1ac5090850",
+      "bytes": 1503
+    },
+    "experiments/original-flow-native-runtime/results/first/subreaper-short-cleanup-failed/summary.json": {
+      "sha256": "4235b855ec04ce359792c784a4a8511b03ce847cefbc5d713e53f577b1b1baa6",
+      "bytes": 1713
+    },
+    "experiments/original-flow-native-runtime/retirement.mjs": {
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef",
+      "bytes": 1284
+    },
+    "experiments/original-flow-native-runtime/retirement.test.mjs": {
+      "sha256": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9",
+      "bytes": 2049
+    },
+    "experiments/original-flow-native-runtime/run-software-smoke.py": {
+      "sha256": "20c33bd0fa0397baf0125d2a8302523d45c4942d929e60ad689bd3a8405e4d0d",
+      "bytes": 5810
+    },
+    "experiments/original-flow-native-runtime/software-smoke.mjs": {
+      "sha256": "1833636b75745155f10afaac57916043d5814c9f48e7b139a1c60b088cdbacd6",
+      "bytes": 7932
+    }
+  }
+}

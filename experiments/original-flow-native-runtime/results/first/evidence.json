@@ -1,0 +1,262 @@
+{
+  "protocol": "walkthu-original-flow-native-evidence/v1",
+  "source_commit": "7794e3ad45caa6eddf5def6f0bdafbb0809c7028",
+  "checks": [
+    {
+      "run": "73eab2e736f94c7b99971dbe458efb32",
+      "state": "failed",
+      "wall_s": 17.295247433998156,
+      "stages": [
+        {
+          "label": "node-controls",
+          "state": "passed",
+          "wall_s": 1.5206789460207801,
+          "exit_code": 0
+        },
+        {
+          "label": "app-controls",
+          "state": "failed",
+          "wall_s": 5.773106387001462,
+          "exit_code": 1
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "wall_s": 9.70783332697465,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "run": "140b5df86b6645abb1dbd36a7d715f30",
+      "state": "failed",
+      "wall_s": 56.58943024199107,
+      "stages": [
+        {
+          "label": "node-controls",
+          "state": "passed",
+          "wall_s": 4.632937513990328,
+          "exit_code": 0
+        },
+        {
+          "label": "app-controls",
+          "state": "failed",
+          "wall_s": 20.58971631102031,
+          "exit_code": 1
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "wall_s": 30.82783761099563,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "run": "bad024437cc941849951b6a081c418f4",
+      "state": "passed",
+      "wall_s": 25.376694974984275,
+      "stages": [
+        {
+          "label": "node-controls",
+          "state": "passed",
+          "wall_s": 2.5506986760010477,
+          "exit_code": 0
+        },
+        {
+          "label": "app-controls",
+          "state": "passed",
+          "wall_s": 9.10806498400052,
+          "exit_code": 0
+        },
+        {
+          "label": "lint",
+          "state": "passed",
+          "wall_s": 13.375649791996693,
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "final_counts": {
+    "node_controls": 45,
+    "app_controls": 8,
+    "lint": "passed"
+  },
+  "authored_actual_wasm": {
+    "child_exit_code": 0,
+    "whole_state": "failed",
+    "wall_s": 1.9120597830042243,
+    "actual_summary_state": "passed",
+    "cases": [
+      {
+        "resolution": [
+          160,
+          120
+        ],
+        "calibrationSha256": "bcf897c03d127284cc7f366755ccd93c6323949557e8d9455b4a2882eea81f98",
+        "completedFrames": 2,
+        "candidates": 0,
+        "disposed": true,
+        "observations": [
+          12,
+          12
+        ],
+        "exactSourceClockPreserved": true
+      },
+      {
+        "resolution": [
+          240,
+          240
+        ],
+        "calibrationSha256": "efc397f90c1d2551a63cf2b52adc4a0276bf3d5eddca179f61bf9799bedf7817",
+        "completedFrames": 2,
+        "candidates": 0,
+        "disposed": true,
+        "observations": [
+          36,
+          36
+        ],
+        "exactSourceClockPreserved": true
+      }
+    ],
+    "original_final_owned_group": [
+      {
+        "pid": 302055,
+        "state": "Z"
+      }
+    ],
+    "live_owned": 0,
+    "residue": "adopted esbuild zombie, parent1, original failed flag preserved; no repeat to erase"
+  },
+  "source_unchanged": "Final product check pins match product7794e3a; helper-only subsequent changes are separately pinned by each actual smoke receipt.",
+  "limits": {
+    "types": "not run for this namespace",
+    "app_mount": "unmounted; new versioned Worker/asset/bootstrap port still required",
+    "native_hardware": "unqualified",
+    "numerical_parity": "failed inherited artifact label",
+    "geometric_extension": "absent in659; unknown",
+    "performance": "not qualified; concurrent build and authored inputs",
+    "legacy_feature_display": "over80 returns explicit unknown sentinel; true count remains bounded512 versioned diagnostics, no observation truncation"
+  },
+  "subsequent_actual_wasm": [
+    {
+      "run": "c530482950b94b09be1bb99a7d3c4d1e",
+      "source_commit": "a54c7ad",
+      "whole_state": "failed",
+      "child_exit_code": 0,
+      "wall_s": 20.56562752800528,
+      "cleanup_wall_s": 14.981232396996347,
+      "original_residue": [
+        {
+          "pid": 302840,
+          "state": "Z",
+          "parent": 302831,
+          "group": 302832,
+          "start_ticks": "14975029"
+        }
+      ],
+      "reaped": [
+        {
+          "pid": 302840,
+          "status": 0
+        }
+      ],
+      "final_owned_group": [],
+      "source_unchanged": true,
+      "cases": [
+        {
+          "resolution": [
+            160,
+            120
+          ],
+          "calibrationSha256": "bcf897c03d127284cc7f366755ccd93c6323949557e8d9455b4a2882eea81f98",
+          "completedFrames": 2,
+          "candidates": 0,
+          "disposed": true,
+          "observations": [
+            12,
+            12
+          ],
+          "exactSourceClockPreserved": true
+        },
+        {
+          "resolution": [
+            240,
+            240
+          ],
+          "calibrationSha256": "efc397f90c1d2551a63cf2b52adc4a0276bf3d5eddca179f61bf9799bedf7817",
+          "completedFrames": 2,
+          "candidates": 0,
+          "disposed": true,
+          "observations": [
+            36,
+            36
+          ],
+          "exactSourceClockPreserved": true
+        }
+      ]
+    },
+    {
+      "run": "44fe85116abd4c0e9d4f4aa08dd4d8a7",
+      "source_commit": "f88a7f5",
+      "whole_state": "passed",
+      "child_exit_code": 0,
+      "wall_s": 2.036201794981025,
+      "cleanup_wall_s": 0.2690794889931567,
+      "original_residue": [
+        {
+          "pid": 303093,
+          "state": "Z",
+          "parent": 303084,
+          "group": 303085,
+          "start_ticks": "14979759"
+        }
+      ],
+      "reaped": [
+        {
+          "pid": 303093,
+          "status": 0
+        }
+      ],
+      "final_owned_group": [],
+      "source_unchanged": true,
+      "cases": [
+        {
+          "resolution": [
+            160,
+            120
+          ],
+          "calibrationSha256": "bcf897c03d127284cc7f366755ccd93c6323949557e8d9455b4a2882eea81f98",
+          "completedFrames": 2,
+          "candidates": 0,
+          "disposed": true,
+          "observations": [
+            12,
+            12
+          ],
+          "exactSourceClockPreserved": true
+        },
+        {
+          "resolution": [
+            240,
+            240
+          ],
+          "calibrationSha256": "efc397f90c1d2551a63cf2b52adc4a0276bf3d5eddca179f61bf9799bedf7817",
+          "completedFrames": 2,
+          "candidates": 0,
+          "disposed": true,
+          "observations": [
+            36,
+            36
+          ],
+          "exactSourceClockPreserved": true
+        }
+      ]
+    }
+  ],
+  "final_actual_wasm_state": "passed",
+  "final_helper_commit": "f88a7f574799e9051861c287fdd42867c1ed6c38",
+  "cumulative_controls_wall_s": 99.2613726509735,
+  "cumulative_actual_wasm_wall_s": 24.51388910599053
+}

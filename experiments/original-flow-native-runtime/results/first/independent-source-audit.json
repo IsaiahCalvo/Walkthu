@@ -1,0 +1,121 @@
+{
+  "schema": "original-flow-native-independent-source-audit/v1",
+  "status": "source-ack-only",
+  "product_source_commit": "7794e3ad45caa6eddf5def6f0bdafbb0809c7028",
+  "authored_smoke_helper_commit": "a54c7ad318ff21282ee041fb6096b58f12308efc",
+  "files": {
+    "apps/mobile/src/features/capture/original-flow-native-fixtures.ts": {
+      "bytes": 6406,
+      "sha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669"
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.test.ts": {
+      "bytes": 5794,
+      "sha256": "c9224e4a9865a9438967ab05362ebd135c143bde8b0da5dc3b7723f5d990864d"
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": {
+      "bytes": 2765,
+      "sha256": "c3b49f1f996608f2cd9752a653962ef7201eb5115d1d1d8f76c3aa2393203721"
+    },
+    "experiments/original-flow-native-runtime/LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "experiments/original-flow-native-runtime/README.md": {
+      "bytes": 4177,
+      "sha256": "6c2fc932109446d69caf36310d26804ca1b5b46d0653879e1979377efd97976f"
+    },
+    "experiments/original-flow-native-runtime/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 670,
+      "sha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730"
+    },
+    "experiments/original-flow-native-runtime/candidate.mjs": {
+      "bytes": 2203,
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+    },
+    "experiments/original-flow-native-runtime/candidate.test.mjs": {
+      "bytes": 3062,
+      "sha256": "c18e1f13b48ac453d9429d4e257b2ea669ada94e146f329b541c2cc646961dc5"
+    },
+    "experiments/original-flow-native-runtime/controller.d.mts": {
+      "bytes": 2143,
+      "sha256": "7a37d1780daad1e72269a746ad28fc7842d09bc8f28a0b736828613658177b88"
+    },
+    "experiments/original-flow-native-runtime/controller.mjs": {
+      "bytes": 10901,
+      "sha256": "d717fbc105a132920d18d49c84ea2c659f8f0665f0aee382def38247ebe7016a"
+    },
+    "experiments/original-flow-native-runtime/controller.test.mjs": {
+      "bytes": 11480,
+      "sha256": "0ef7d3966f845c620bf2ccf2e3ad72a3ee4e4be8a5272dec503e20ca243151b4"
+    },
+    "experiments/original-flow-native-runtime/factory.d.mts": {
+      "bytes": 712,
+      "sha256": "7e6acd5b17098dde10cd8e6cf95ad0d1a6a0ae99e718d80c79873e8830f9ec5d"
+    },
+    "experiments/original-flow-native-runtime/factory.mjs": {
+      "bytes": 1477,
+      "sha256": "1912ed9f2ed068dccc30c3c294a820f8cb7678d2bbc521fa24bb6133b8b7c367"
+    },
+    "experiments/original-flow-native-runtime/input.mjs": {
+      "bytes": 7376,
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+    },
+    "experiments/original-flow-native-runtime/pins.mjs": {
+      "bytes": 541,
+      "sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682"
+    },
+    "experiments/original-flow-native-runtime/pipeline.mjs": {
+      "bytes": 10384,
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba"
+    },
+    "experiments/original-flow-native-runtime/retirement.mjs": {
+      "bytes": 1284,
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef"
+    },
+    "experiments/original-flow-native-runtime/retirement.test.mjs": {
+      "bytes": 2049,
+      "sha256": "71c078c6914b1439d3ba86284160d8ece00ab379dd92be6bcf7a6154b078dcc9"
+    },
+    "experiments/original-flow-native-runtime/run-software-smoke.py": {
+      "bytes": 5809,
+      "sha256": "42a44d060f2f25c23918f65f0394c05aa33d5ccfd916f541c9797d52ba8fb868"
+    },
+    "experiments/original-flow-native-runtime/software-smoke.mjs": {
+      "bytes": 7932,
+      "sha256": "1833636b75745155f10afaac57916043d5814c9f48e7b139a1c60b088cdbacd6"
+    }
+  },
+  "resolved_findings": [
+    {
+      "problem": "candidate could name different valid-in-range consumed sample than actual backend evidence",
+      "fixed_at": [
+        "experiments/original-flow-native-runtime/candidate.mjs:10",
+        "experiments/original-flow-native-runtime/input.mjs:43"
+      ],
+      "regressions": "direct candidate and input.complete mismatch controls"
+    },
+    {
+      "problem": "initial foreign observed metadata could requalify its own scope",
+      "fixed_at": [
+        "apps/mobile/src/features/capture/original-flow-native-source.ts:25"
+      ],
+      "basis": "independent namespace/current frame/source clock matches actual capture controller owner construction"
+    }
+  ],
+  "remaining_source_blockers": [],
+  "source_facts": [
+    "Native authority distinct from public TUM factory; exact modules receive own reconstructed native profile.files",
+    "C++/client dynamic bounds64..320 by64..240; full512 observations preserved and >80legacy presentation explicitlyunknown",
+    "Raw registration/clocks/frames retained, mirror corroborates actual backend consumed dependencies, host mapping null",
+    "Reset/profile/gap/loss withdraws before asyncretirement; generation blocks late work/init and real owner dispose awaited",
+    "Actual capture controller ACKfalse calls processorreset and immediately withdraws candidate",
+    "New smoke helper awaits esbuild.stop and verifiedsubreaper reaps launched/adopted children; original failed whole attempt remains historical"
+  ],
+  "limits": [
+    "No project imports/tests/compiler/WASM/native/data run by this independent audit",
+    "Writer-reported45Node+8app+lint actualresults not independently rerun here",
+    "Authored actualWASM4frame child success with wholefailed cleanup is not native/physical qualification",
+    "New helper actualsmoke not executed by auditor; mount/delivery/default promotion remains separate",
+    "No new geometric extension exists in659; geometricVerification staysnull"
+  ]
+}
