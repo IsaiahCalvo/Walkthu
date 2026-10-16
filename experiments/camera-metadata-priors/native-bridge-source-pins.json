@@ -1,0 +1,188 @@
+{
+  "evidence_class": "source-only; no imports/tests/compiler/capture/browser/device execution",
+  "app_source_commit": "b431b7d771be635f2729f6b395659419ce125474",
+  "local_sources": [
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors/apps/mobile/package.json",
+      "bytes": 1415,
+      "sha256": "f11c6622802cadc106a105aecce6f3d7e4d51c07e980af455092831391b04310",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors/apps/mobile/app.json",
+      "bytes": 2019,
+      "sha256": "15d427269c6a8cb9e32731fd7ee56e60548ea03a329f47fed4e5447972462b4a",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors/apps/mobile/src/features/capture/CameraCapture.tsx",
+      "bytes": 3026,
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors/package-lock.json",
+      "bytes": 684740,
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/package.json",
+      "bytes": 1621,
+      "sha256": "0f6e2ca2ce41865ebe6d46f65c8b1772af0041a094d1a9d624dbb914d01a1987",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/build.gradle",
+      "bytes": 1335,
+      "sha256": "e4875d4ed2154ecc0d300b5daabc896b988dad87f6243ac5388871a8c0fa83bf",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/expo-module.config.json",
+      "bytes": 400,
+      "sha256": "b9a484ff63254fddc6db1c4d48ec19b8971f024af06b83a851a013c7fcf56a97",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "bytes": 26809,
+      "sha256": "67b5085ffee165eff9c5f1a55421a620cb6926de15ea53ae5c30e04c4edc30c4",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt",
+      "bytes": 15300,
+      "sha256": "33ad6128f01996ab9e8737bdae4d4b2bce10894012cf50f61977543ecd150e68",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-camera/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt",
+      "bytes": 3218,
+      "sha256": "edc0ea00efafd5660c1ae97effed0f782f8d376cc8e29d6eb77f00ce8e04183c",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/camera/CameraViewInterface.java",
+      "bytes": 213,
+      "sha256": "b7b5b903d6d7b6fbbd8a3663f567f3f7cae1f8104dad5964c3eb352c73264e27",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/commands/autolinkingOptions.ts",
+      "bytes": 10891,
+      "sha256": "63692763a1801a1c8889235a9cccfddbea47f295f53526c2123f04e19c916546",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/autolinking/findModules.ts",
+      "bytes": 2800,
+      "sha256": "fa3a07e1f829fcb6e86fe4597e747436ad40520d98802727fc1e6a63def4dbde",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/gradle/libs.versions.toml",
+      "bytes": 5168,
+      "sha256": "26e3cbad1320d296cdf9d965aa262327328f1d3b05b2cd83a9468f309b9524f2",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/wrapper/gradle-wrapper.properties",
+      "bytes": 252,
+      "sha256": "3e402c9f5eea1b468cf81ffe552757b0190d0a3ade2ee723e65b643109e9d987",
+      "evidence": "read-only source snapshot; not installed device binary"
+    },
+    {
+      "path": "/tmp/walkthu-camera-metadata-prior-sources/androidx-ImageInfo.java",
+      "bytes": 5645,
+      "sha256": "d4886f4c54c74268ebe92ddfb4ea80470b82e35440f3463b9248837b723cde92",
+      "evidence": "read-only source snapshot; not installed device binary"
+    }
+  ],
+  "acquisition": {
+    "requests": 10,
+    "observed_body_bytes": 213252,
+    "sources": [
+      {
+        "name": "Camera2Interop.java",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-camera2/src/main/java/androidx/camera/camera2/interop/Camera2Interop.java",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "Camera2CameraInfo.java",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-camera2/src/main/java/androidx/camera/camera2/interop/Camera2CameraInfo.java",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "state": "failed",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "HelloArActivity.java",
+        "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/master/samples/hello_ar_java/app/src/main/java/com/google/ar/core/examples/java/helloar/HelloArActivity.java",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 36481,
+        "sha256": "f55f30bc34f285dfcabe84ea4d76033eaadf45918621ad42297f9b1e87cc5b9b",
+        "state": "fetched"
+      },
+      {
+        "name": "arcore-LICENSE",
+        "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/master/LICENSE",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 122925,
+        "sha256": "b67f54fb536b298fee009ff59d26e344e4e720640e9e5666c1f9da5ed7c261cd",
+        "state": "fetched"
+      },
+      {
+        "name": "videomediaframe_cameraintrinsics.md",
+        "url": "https://raw.githubusercontent.com/MicrosoftDocs/winrt-api/docs/windows.media.capture.frames/videomediaframe_cameraintrinsics.md",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 594,
+        "sha256": "37493cf3de41ddab00ea0ddb264af7b9c2d52e0ce48bc424bfcf26567577ffec",
+        "state": "fetched"
+      },
+      {
+        "name": "mediaframereference_systemrelativetime.md",
+        "url": "https://raw.githubusercontent.com/MicrosoftDocs/winrt-api/docs/windows.media.capture.frames/mediaframereference_systemrelativetime.md",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 721,
+        "sha256": "e11ce1366ba519303aab0aba9f95c4af995f7ead7972b1946550fd15a98ae55b",
+        "state": "fetched"
+      },
+      {
+        "name": "cameraintrinsics.md",
+        "url": "https://raw.githubusercontent.com/MicrosoftDocs/winrt-api/docs/windows.media.devices.core/cameraintrinsics.md",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 957,
+        "sha256": "4a1cf224319e7a963dcf14cce5d41a86a90d2b406c8ce9dd5e9a5e4744e0dc3f",
+        "state": "fetched"
+      },
+      {
+        "name": "winrt-LICENSE",
+        "url": "https://raw.githubusercontent.com/MicrosoftDocs/winrt-api/docs/LICENSE",
+        "evidence": "primary source snapshot, not installed runtime attestation",
+        "bytes": 18650,
+        "sha256": "7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e",
+        "state": "fetched"
+      },
+      {
+        "name": "Camera2Interop.kt",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-camera2/src/main/java/androidx/camera/camera2/interop/Camera2Interop.kt",
+        "revision": "76eae202ba1c69da5147dd2a9292cca9aa659241",
+        "evidence": "current AndroidX snapshot, not exact CameraX 1.5.1 dependency",
+        "state": "fetched",
+        "bytes": 27537,
+        "sha256": "469c38b862a297146a18f7f18d321ec131bb7b7ca150e8e7add9a8cf878e805a"
+      },
+      {
+        "name": "Camera2CameraInfo.kt",
+        "url": "https://raw.githubusercontent.com/androidx/androidx/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-camera2/src/main/java/androidx/camera/camera2/interop/Camera2CameraInfo.kt",
+        "revision": "76eae202ba1c69da5147dd2a9292cca9aa659241",
+        "evidence": "current AndroidX snapshot, not exact CameraX 1.5.1 dependency",
+        "state": "fetched",
+        "bytes": 5387,
+        "sha256": "d9f61b603e7e28ee8514a1ecc0b13944dc6448c02c78f71fcb61da3c7d988913"
+      }
+    ]
+  }
+}
