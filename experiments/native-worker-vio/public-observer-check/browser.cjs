@@ -10,6 +10,7 @@ const HERE = __dirname;
 const selectedCounts = counts; if(process.argv.length!==4)throw Error('fixed-four-cases-required');
 const {createJournal}=require('./journal.cjs');
 const {updateSummary}=require('./summary.cjs');
+const {persistBatch}=require('./trace-batches.cjs');
 if (HERE !== '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check') throw Error('reviewed-isolated-execution-tree-required');
 const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 function read(file, cap) {
@@ -28,7 +29,7 @@ async function main() {
   if (!folder || !path.resolve(folder).startsWith('/workspace/scratch/native-worker-vio-external/public-observer/runs/')) throw Error('supervised-fresh-output-required');
   const receiptPath = path.join(folder, 'browser.json');
   if (fs.existsSync(receiptPath)) throw Error('fresh-browser-receipt-required');
-  const result = { status: 'pending', cases: Object.fromEntries(Object.entries(selectedCounts).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
+  const result = { status: 'pending', cases: Object.fromEntries(Object.entries(selectedCounts).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n,traceCollection:{status:'not-started',accepted:null,durable:0} }])),
     expectedFrames: Object.values(selectedCounts).reduce((a, b) => a + b, 0), groundTruthRead: false, sourceRole: 'unqualified-source', prefixComparison: selectedCounts.nominal ? { status: 'not-executed', expected: 60 } : { status: 'not-applicable-negative-only', noNewPrefixComparison: true }, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
   const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
   const journal=createJournal(path.join(folder,'phases.jsonl'));
@@ -68,7 +69,7 @@ async function main() {
     result.calibrationAuthority = 'provided-offline-TUMVI-DS-extrinsics-q2BOX-identity-exported-IMU-affine-no-phone-authority';
     server = await serve({module, entry: Buffer.from(bundled), worker: Buffer.from(workerFrontend),
       contract: read(path.resolve(HERE, '../../go-vio-runtime/contract.cjs'),65536), bridge: read(path.resolve(HERE, '../../go-webview-vio-bridge/bridge.cjs'),65536),
-      trace: read(path.join(HERE,'trace.cjs'),65536), cases: read(path.join(HERE,'cases.cjs'),65536)},folder);
+      trace: read(path.join(HERE,'trace.cjs'),65536), cases: read(path.join(HERE,'cases.cjs'),65536),traceBatches:read(path.join(HERE,'trace-batches.cjs'),65536)},folder);
     result.assetAuthority = {origin: server.origin, moduleBytes: module.length, moduleSha256: digest(module), delivery: 'real-loopback-HTTP-standard-Worker-fetch-no-interception-fulfillment'};
     const allPassed = await runIndependentCases({
       names: Object.keys(selectedCounts),
@@ -85,11 +86,17 @@ async function main() {
       phase('page-setup-begin',{case:name});context = await browser.newContext();
       phase('browser-context-ready',{case:name});
         const page = await context.newPage();
-      await page.exposeFunction('__bridgeTrace', raw => {
+      let traceDurable=0;
+      await page.exposeFunction('__bridgeTraceBatch', packet => {
         try {
-          const event = ledger.accept(raw); fs.appendFileSync(tracePath, JSON.stringify(event) + '\n');
-          const c = result.cases[event.case]; if (event.heartbeat) c.uiHeartbeatLast = event.heartbeat; c.progress = ledger.snapshot(); c.lastTransaction = event.transaction; c.lastStage = event.stage; save();
-        } catch (error) { traceFailure = String(error.message || error); throw error; }
+          phase('trace-batch-persist-begin',{case:name,frameOrdinal:traceDurable});
+          const receipt=persistBatch(packet,{expectedOrdinal:traceDurable,acceptEvent:raw=>{if(raw.case!==name)throw Error('current-trace-case-required');return ledger.accept(raw);},write:text=>fs.appendFileSync(tracePath,text)});
+          traceDurable+=receipt.count;const c=result.cases[name],last=JSON.parse(packet.rows.at(-1));
+          for(const row of packet.rows){const event=JSON.parse(row);if(event.heartbeat)c.uiHeartbeatLast=event.heartbeat;}
+          c.progress=ledger.snapshot();c.lastTransaction=last.transaction;c.lastStage=last.stage;c.persistedTraceEvents=traceDurable;c.traceCollection={status:'prefix-persisted-live-buffer-unknown',accepted:null,durable:traceDurable};save();
+          phase('trace-batch-persist-end',{case:name,frameOrdinal:receipt.firstOrdinal,guardedBytes:Buffer.byteLength(JSON.stringify(packet))});
+          return receipt;
+        }catch(error){traceFailure=String(error.message||error);throw error;}
       });
       await context.route('**/*', route => { const u=new URL(route.request().url()); if(u.origin===server.origin&&server.allowedPaths.includes(u.pathname)&&!u.search&&route.request().method()==='GET') return route.continue(); requests++; return route.abort(); });
       page.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
@@ -111,7 +118,8 @@ async function main() {
         let endpoint, sender, pending = null, timer, onmessage, footerResolve, footerReject;
         let iframeTraceCount = 0, footerAcknowledged = false;
         const returnedAggregate = { status: 'pending', cleanupWitness: false };
-        const barrier = GoBridgeTrace.createBarrier(raw => window.__bridgeTrace(raw));
+        const traceBatches=GoTraceBatches.createBatcher(packet=>window.__bridgeTraceBatch(packet));
+        const barrier = GoBridgeTrace.createBarrier(raw => traceBatches.append(raw));
         let transaction = null, heartbeat = null, phase = 'setup';
         const trace = (stage, fields = {}) => barrier.submit({ case: name, stage, transaction, rpc: null, action: null, status: null,
           realm: 'page', nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields });
@@ -147,7 +155,7 @@ async function main() {
         addEventListener('message', onmessage);
         setPhase('init');
         endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ workerUrl: origin+'/worker.js', moduleUrl: origin+'/reactor.wasm', moduleBytes, moduleSha256, files, sessionId, epoch, caseName: name, onDiagnostic: raw => window.__publicDiagnostic(raw) });
-        setPhase('ready');
+        setPhase('ready');await traceBatches.flushThrough();
         const count = name === 'nominal' ? 121 : name === 'prefix' ? 60 : name === 'empty' ? 1 : 2;
           for (let sequence = 0; sequence < count; sequence++) {
             transaction = sequence; setPhase('fixture'); void trace('fixture-preparation-begin');
@@ -156,7 +164,8 @@ async function main() {
             await new Promise((resolve, reject) => { pending = { resolve, reject }; timer = setTimeout(() => {
               void trace('transaction-timeout', { status: 'error' }); sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
             }, 1001); try { sender.send(packet); } catch (e) { clearTimeout(timer); pending = null; reject(e); } });
-            await endpoint.drainDiagnostic(sequence);await window.__processingAck(); setPhase('ready');
+            setPhase('research-drain');await endpoint.drainDiagnostic(sequence);setPhase('source-ack');await traceBatches.flushThrough();
+            await window.__processingAck();setPhase('ready');
           }
           const out = JSON.parse(JSON.stringify(endpoint.totals));
           Object.assign(returnedAggregate, out);
@@ -170,7 +179,9 @@ async function main() {
           await trace('case-end'); returnedAggregate.status = 'passed';
         } catch (error) { returnedAggregate.status = 'failed'; returnedAggregate.primaryReason = String(error.message || error).slice(0, 400); returnedAggregate.reason = returnedAggregate.primaryReason; returnedAggregate.initializationLifecycle = error.lifecycle ?? null; endpoint ??= error.retiredEndpoint ?? null;
         } finally { try { if (endpoint) Object.assign(returnedAggregate, JSON.parse(JSON.stringify(endpoint.totals)));
-          setPhase('cleanup'); clearTimeout(timer); if (heartbeat !== null) clearInterval(heartbeat); sender?.close();
+          setPhase('cleanup');clearTimeout(timer);sender?.close();
+          // Persist the observed pre-stop prefix while the unchanged real pulse is still active.
+          try{await traceBatches.flushThrough();}finally{if(heartbeat!==null)clearInterval(heartbeat);}
           try {
             if (endpoint) {
               try { await endpoint.dispose(); returnedAggregate.hostRetirement = endpoint.totals.hostRetirement; returnedAggregate.workerLifecycle = endpoint.lifecycle(); } finally {
@@ -183,8 +194,8 @@ async function main() {
               }
             }
           } finally {
-            try { const flushed = await barrier.sealAndDrain();
-              returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged };
+            try { const flushed = await barrier.sealAndDrain();const batched=await traceBatches.sealAndDrain();
+              returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged,batches:batched,meaning:'all trace metadata accepted and Node file-persisted; no acquisition/backend-consumption authority' };
               returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && (returnedAggregate.hostRetirement?.workerTerminationRequired === true || returnedAggregate.workerLifecycle?.retired === true && returnedAggregate.workerLifecycle?.terminated === true && returnedAggregate.workerLifecycle?.handlersDetached === true && returnedAggregate.workerLifecycle?.listenerPending === false && returnedAggregate.workerLifecycle?.listenerDetached === true && returnedAggregate.workerLifecycle?.diagnostic?.pendingOrdinal === null && returnedAggregate.workerLifecycle?.diagnostic?.active === false);
             } finally {
               if (onmessage) removeEventListener('message', onmessage); iframe.remove();
@@ -193,6 +204,7 @@ async function main() {
               returnedAggregate.cleanupWitness = returnedAggregate.cleanupWitness && returnedAggregate.iframeRemoved;
             }
           } } catch (error) { returnedAggregate.status='failed'; returnedAggregate.cleanupReason=String(error.message||error).slice(0,400); returnedAggregate.reason ||= returnedAggregate.cleanupReason; returnedAggregate.cleanupWitness=false; } }
+        returnedAggregate.traceCollection={...traceBatches.snapshot(),status:traceBatches.snapshot().sealed&&traceBatches.snapshot().durable===traceBatches.snapshot().accepted?'all-persisted-sealed':'incomplete'};
         // Timer is stopped and the final snapshot includes samples during awaited case-end telemetry.
         if (GoWorkerCases.violatesHeartbeat(returnedAggregate.uiHeartbeat)) {
           returnedAggregate.status = 'failed'; returnedAggregate.reason ||= 'ui-heartbeat-delay';
@@ -236,7 +248,7 @@ async function main() {
     result.trace = { ...ledger.snapshot(), failure: traceFailure, instrumentationMayPerturbTiming: true };phase('node-terminal',{status:result.status});result.phaseJournal=journal.snapshot();journal.close();
     const times=fs.readFileSync(path.join(folder,'phases.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
     result.nodePhaseCharges={realm:'node',timeOriginMs:performance.timeOrigin,overlappingCategoriesMustNotBeSummed:true,totalNodeMs:times.at(-1).nowMs-times[0].nowMs,phases:{}};
-    for(const name of ['producer-preload','producer-first-packet','browser-launch','page-setup','image-base64','source-wire-encode','source-identity-persist','diagnostic-parse','diagnostic-file','diagnostic-persist','case-cleanup','between-case-source-guards','final-source-guards']){const starts=new Map(),durations=[];let missingBegin=0;for(const event of times){const key=(event.case??'global')+':'+(event.frameOrdinal??'phase');if(event.stage===name+'-begin')starts.set(key,event);else if(event.stage===name+'-end'){const begin=starts.get(key);if(!begin){missingBegin++;continue;}if(event.timeOriginMs!==begin.timeOriginMs||event.nowMs<begin.nowMs)throw Error('node-phase-clock-provenance');durations.push(event.nowMs-begin.nowMs);starts.delete(key);}}result.nodePhaseCharges.phases[name]={completedPairs:durations.length,sumMs:durations.length?durations.reduce((a,b)=>a+b,0):null,maximumMs:durations.length?Math.max(...durations):null,unfinishedBegins:starts.size,missingBegins:missingBegin};}
+    for(const name of ['producer-preload','producer-first-packet','browser-launch','page-setup','image-base64','source-wire-encode','source-identity-persist','diagnostic-parse','diagnostic-file','diagnostic-persist','trace-batch-persist','case-cleanup','between-case-source-guards','final-source-guards']){const starts=new Map(),durations=[];let missingBegin=0;for(const event of times){const key=(event.case??'global')+':'+(event.frameOrdinal??'phase');if(event.stage===name+'-begin')starts.set(key,event);else if(event.stage===name+'-end'){const begin=starts.get(key);if(!begin){missingBegin++;continue;}if(event.timeOriginMs!==begin.timeOriginMs||event.nowMs<begin.nowMs)throw Error('node-phase-clock-provenance');durations.push(event.nowMs-begin.nowMs);starts.delete(key);}}result.nodePhaseCharges.phases[name]={completedPairs:durations.length,sumMs:durations.length?durations.reduce((a,b)=>a+b,0):null,maximumMs:durations.length?Math.max(...durations):null,unfinishedBegins:starts.size,missingBegins:missingBegin};}
     const first=times.find(v=>v.stage==='node-start'),initial=times.find(v=>v.stage==='initial-source-guards-end');result.nodePhaseCharges.initialSourceGuardsMs=first&&initial?initial.nowMs-first.nowMs:null;save();
   }
   if (result.status !== 'passed') throw Error(result.reason || result.cleanupError || result.guardError || 'browser-attempt-failed');

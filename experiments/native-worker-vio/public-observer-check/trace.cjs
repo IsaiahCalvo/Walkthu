@@ -4,7 +4,7 @@
   else root.GoBridgeTrace = factory();
 })(globalThis, function() {
 'use strict';
-const STAGES = Object.freeze(['diagnostic-stage-begin','diagnostic-stage-end','diagnostic-drain-begin','diagnostic-drain-end','diagnostic-drain-error','worker-script-ready', 'module-network-begin', 'module-header', 'module-bytes-ready', 'module-hash-begin', 'module-hash-end', 'host-create-begin', 'host-create-end', 'module-bytes-begin', 'module-bytes-end', 'wasm-compile-begin', 'wasm-compile-end', 'wasm-instantiate-begin', 'wasm-instantiate-end', 'wasi-initialize-begin', 'wasi-initialize-end', 'rpc-post-begin', 'rpc-post-end', 'case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat-start', 'ui-phase-setup', 'ui-phase-init', 'ui-phase-ready', 'ui-phase-fixture', 'fixture-preparation-begin', 'fixture-preparation-end', 'ui-phase-processing', 'ui-phase-cleanup', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
+const STAGES = Object.freeze(['diagnostic-stage-begin','diagnostic-stage-end','diagnostic-drain-begin','diagnostic-drain-end','diagnostic-drain-error','worker-script-ready', 'module-network-begin', 'module-header', 'module-bytes-ready', 'module-hash-begin', 'module-hash-end', 'host-create-begin', 'host-create-end', 'module-bytes-begin', 'module-bytes-end', 'wasm-compile-begin', 'wasm-compile-end', 'wasm-instantiate-begin', 'wasm-instantiate-end', 'wasi-initialize-begin', 'wasi-initialize-end', 'rpc-post-begin', 'rpc-post-end', 'case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat-start', 'ui-phase-setup', 'ui-phase-init', 'ui-phase-ready', 'ui-phase-fixture', 'fixture-preparation-begin', 'fixture-preparation-end', 'ui-phase-processing', 'ui-phase-research-drain', 'ui-phase-source-ack', 'ui-phase-cleanup', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
   'transport-ack-posted', 'transport-ack-received', 'jsfeat-begin', 'jsfeat-end', 'rpc-dispatched', 'worker-rpc-begin',
   'worker-rpc-end', 'rpc-returned', 'pump-emitted', 'frontend-completion-posted', 'frontend-completion-received',
   'transaction-timeout', 'endpoint-error', 'worker-error', 'endpoint-retired']);
@@ -26,7 +26,7 @@ function createLedger() {
           !['startNowMs', 'previousNowMs', 'gapMs', 'maximumGapMs'].every(k => Number.isFinite(h[k]) && h[k] >= 0) ||
           !Number.isSafeInteger(h.samples) || h.samples < 1 || h.samples > 1200 || h.previousNowMs < h.startNowMs ||
           h.gapMs !== v.nowMs - h.previousNowMs || h.maximumGapMs < h.gapMs ||
-          ![h.fromPhase, h.toPhase].every(p => ['setup', 'init', 'ready', 'fixture', 'processing', 'cleanup'].includes(p))) throw Error('heartbeat-metadata-contract');
+          ![h.fromPhase, h.toPhase].every(p => ['setup', 'init', 'ready', 'fixture', 'processing', 'research-drain', 'source-ack', 'cleanup'].includes(p))) throw Error('heartbeat-metadata-contract');
       v = { ...v, heartbeat: Object.freeze({ ...h }) };
     }
     const event = Object.freeze({ ...v, eventOrdinal: events.length }); events.push(event);

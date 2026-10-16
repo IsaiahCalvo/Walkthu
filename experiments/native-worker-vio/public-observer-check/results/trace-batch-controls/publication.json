@@ -1,0 +1,51 @@
+{
+  "files": [
+    {
+      "path": "observation.json",
+      "bytes": 968,
+      "sha256": "7428e7aee98c9f7a684b3272efcbc17d62b8c2726bd048b379c987ba638c4d30"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 1251,
+      "sha256": "050b416bd239e305b2210241ea04f23cb88b6f22e55b89c54b4f6d22b552c06a"
+    },
+    {
+      "path": "outer.json",
+      "bytes": 1351,
+      "sha256": "7be16c212a86c5fb4e07168bf3fa38cfb8bad6acd3465a8ffc0c0da6870b70f6"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1264,
+      "sha256": "6a1db500ea807ed0a937acabe180f5e2b9fad920d8200d22898b60c1f90000ea"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 65106,
+      "sha256": "38b995d93d7fd54fb78f8b530f9611273e74ed3240fefbf63312bf75e6abd07f"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 829,
+      "sha256": "cd0ab82e0e6b1e86f541bcaf483b2f3c640667c217481a0bd6f9ae83b20fa14d"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 1378,
+      "sha256": "3fd9bbf53ae443acbd6253c94fac39739cb7bda723f319f784f6967fab2e343e"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 1311,
+      "sha256": "9f81d29b3b5ccf0136c2edf419dce57da27c93cf5710f1ba2a063592d8568855"
+    },
+    {
+      "path": "syntax.json",
+      "bytes": 748,
+      "sha256": "4b4fab7fe7a4f4bc3a5eed16415978b9bb7116d4601fad254235a85eac87ab94"
+    }
+  ],
+  "nativeQualifiedPositions": 0,
+  "publicReplayExecuted": false
+}

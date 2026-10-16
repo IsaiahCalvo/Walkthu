@@ -1,5 +1,5 @@
 {
-  "status": "Changed public method before outputs: d4 telemetry owner + final53b5e9e actual solver protocol + metadata-only encode phase hooks; all original numerical/time/support gates retained",
+  "status": "Research-only bounded trace batching/phase-label amendment; all old failures/candidate evidence immutable; new public replay UNRUN",
   "cases": {
     "nominal": 121,
     "prefix": 60,
@@ -76,5 +76,20 @@
   },
   "infrastructure_bound_scope": "Only navigation has a5000ms setup subdeadline; remaining infrastructure is measured and constrained by180s whole attempt. Original init5000/RPC900/frame1000/UI250 unchanged.",
   "source_encoding_phase_control": "1 authored exact65536-byte Base64 equivalence/mutation/cap control PASS3.593s/20; no producer/public pixel read",
-  "footer_phase_charges": "Real Node per-phase completed sums/max/count and unfinished/missing boundaries; categories may overlap and must not be summed; iframe encode/drain remains separately clocked"
+  "footer_phase_charges": "Real Node per-phase completed sums/max/count and unfinished/missing boundaries; categories may overlap and must not be summed; iframe encode/drain remains separately clocked",
+  "trace_batches": {
+    "maximum_rows": 512,
+    "maximum_encoded_bytes": 262144,
+    "maximum_row_bytes": 4096,
+    "maximum_owned_batches": 2,
+    "maximum_total_encoded_bytes": 524288,
+    "maximum_rows_owned": 1024,
+    "per_input": "observed prefix file-persist ACK before next input; later heartbeats explicitly pending",
+    "stop": "pre-stop prefix inside live heartbeat; quiesce producers, seal and persist ALL before cleanup proof",
+    "unknown": "failed write/wrong receipt retains unknown-durability count; interrupted browser live-buffer count unknown, never zero inferred",
+    "native_authority": false
+  },
+  "batch_controls": 7,
+  "batch_controls_whole_cap_s": 60,
+  "runtime_gates_unchanged": true
 }

@@ -4,7 +4,7 @@
   else root.GoWorkerCases = factory();
 })(globalThis, function() {
 'use strict';
-const PHASES = Object.freeze(['setup', 'init', 'ready', 'fixture', 'processing', 'cleanup']);
+const PHASES = Object.freeze(['setup', 'init', 'ready', 'fixture', 'processing', 'research-drain', 'source-ack', 'cleanup']);
 function createHeartbeat(startNowMs) {
   if (!Number.isFinite(startNowMs) || startNowMs < 0) throw Error('heartbeat-clock');
   let previousNowMs = startNowMs, previousPhase = 'setup', maximumGapMs = null, samples = 0;

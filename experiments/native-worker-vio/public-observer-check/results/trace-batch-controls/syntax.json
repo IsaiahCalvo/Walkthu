@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "file": "browser.cjs",
+      "exit_code": 0,
+      "wall_s": 0.11812076100613922,
+      "stderr": ""
+    },
+    {
+      "file": "assets.cjs",
+      "exit_code": 0,
+      "wall_s": 0.0944904669886455,
+      "stderr": ""
+    },
+    {
+      "file": "cases.cjs",
+      "exit_code": 0,
+      "wall_s": 0.14813516501453705,
+      "stderr": ""
+    },
+    {
+      "file": "trace.cjs",
+      "exit_code": 0,
+      "wall_s": 0.09271244201227091,
+      "stderr": ""
+    },
+    {
+      "file": "trace-batches.cjs",
+      "exit_code": 0,
+      "wall_s": 0.11908748600399122,
+      "stderr": ""
+    }
+  ],
+  "cpuAffinity": [
+    3
+  ],
+  "scope": "syntax/AST only; no browser/public producer/module execution"
+}

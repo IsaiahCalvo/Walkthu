@@ -1,0 +1,15 @@
+✔ all ordered metadata matches per-event baseline while two batches replace120 IPCs (121.312484ms)
+✔ a fixed observed prefix may flush while later heartbeat metadata stays explicitly pending (7.610529ms)
+✔ failed write retains ordered unknown-durability rows and cannot produce successful stop (2.305065ms)
+✔ one in-flight plus one pending batch is bounded; overflow is explicit failure (143.997164ms)
+✔ wrong persistence ACK and invalid metadata cannot masquerade as durable trace (20.531498ms)
+✔ local barrier alone is insufficient; final sealed owner must persist every accepted event (14.861666ms)
+✔ research drain and source ACK remain covered by the unchanged250ms heartbeat gate (0.699016ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1168.610299
