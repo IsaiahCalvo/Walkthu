@@ -1,7 +1,7 @@
 // Original MIT. Actual persistent module, one command ACK before later input.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { Worker } = require('node:worker_threads');
-const { readEvents } = require('./inputs.cjs');
+const { readEvents, command } = require('./inputs.cjs');
 const { sequence } = require('./sequence.cjs');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, i, all) => i % 2 ? pairs : [...pairs, [value, all[i + 1]]], []));
@@ -170,13 +170,41 @@ async function main() {
     for (const name of names) {
       result.current = { group: 'cases', name }; result.cases[name] = { ...result.cases[name], status: 'pending' }; save(); const session = await transport(name); let output = '';
       try {
-        const aggregate = await sequence(inputs[name].metadata, inputs[name].events, session.send, async row => {
-          const line = JSON.stringify(row) + '\n'; if (Buffer.byteLength(output) + Buffer.byteLength(line) > 16 * 1024 * 1024) throw Error('output-file-cap'); output += line;
-        });
+        let aggregate;
+        if (runtime === 'browser') {
+          // The page is the test controller, not the estimator. Only one command
+          // crosses into the worker after each ACK; avoid a CDP round trip per IMU.
+          const value = await page.evaluate(async ({ sequenceSource, commandSource, metadata, events }) => {
+            const command = new Function('return (' + commandSource + ')')();
+            const run = new Function('command', 'return (' + sequenceSource + ')')(command);
+            let text = '', bytes = 0;
+            try {
+              const aggregate = await run(metadata, events, window.reactorSend, async row => {
+                const line = JSON.stringify(row) + '\n'; bytes += new TextEncoder().encode(line).length;
+                if (bytes > 16 * 1024 * 1024) throw Error('output-file-cap'); text += line;
+              });
+              return { aggregate, output: text };
+            } catch (error) { return { error: String(error.stack || error), output: text }; }
+          }, { sequenceSource: sequence.toString(), commandSource: command.toString(), metadata: inputs[name].metadata, events: inputs[name].events });
+          output = value.output;
+          if (value.error) throw Error(value.error);
+          aggregate = value.aggregate;
+        } else {
+          aggregate = await sequence(inputs[name].metadata, inputs[name].events, session.send, async row => {
+            const line = JSON.stringify(row) + '\n'; if (Buffer.byteLength(output) + Buffer.byteLength(line) > 16 * 1024 * 1024) throw Error('output-file-cap'); output += line;
+          });
+        }
         reserve(Buffer.byteLength(output)); fs.writeFileSync(path.join(directory, name + '-output.jsonl'), output);
         const expected = inputs[name].events.filter(row => row.type === 'camera').length;
         if (aggregate.emitted_states !== expected || (name === 'empty' && output.split('\n').filter(Boolean).some(line => JSON.parse(line).synthetic_support_eligible))) throw Error('query-coverage-or-empty-support');
         result.cases[name] = { ...aggregate, status: 'completed', expected_queries: expected, output_sha256: sha(output), output_bytes: Buffer.byteLength(output) }; save();
+      } catch (error) {
+        if (output) {
+          reserve(Buffer.byteLength(output)); fs.writeFileSync(path.join(directory, name + '-partial-output.jsonl'), output);
+          result.cases[name] = { ...result.cases[name], emitted_states: output.split('\n').filter(Boolean).length,
+            partial_output_sha256: sha(output), partial_output_bytes: Buffer.byteLength(output) };
+        }
+        throw error;
       } finally { await session.close(); }
     }
     if (errors.length || requests.length) throw Error('unexpected-browser-error-or-network');
