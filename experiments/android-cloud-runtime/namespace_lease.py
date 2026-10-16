@@ -52,9 +52,16 @@ class NamespaceLease:
         return tuple(self.fds[k] for k in KINDS)
 
     def close(self):
-        for fd in self.fds.values():
-            os.close(fd)
+        result = {'attempted': len(self.fds), 'closed': [], 'errors': []}
+        for kind, fd in self.fds.items():
+            try:
+                os.close(fd)
+                result['closed'].append({'kind': kind, 'fd': fd})
+            except BaseException as failure:
+                result['errors'].append({'kind': kind, 'fd': fd, 'type': type(failure).__name__,
+                                         'message': str(failure)[:512]})
         self.fds.clear()
+        return result
 
 
 def write_handshake(path):

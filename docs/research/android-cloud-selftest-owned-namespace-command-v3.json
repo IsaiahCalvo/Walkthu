@@ -1,0 +1,21 @@
+{
+  "plan_sha256": "3dd6d133e6e49ba77c42c9a1bd3eeb430d40241526283a27e963ca96d79f2ff0",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=20s",
+    "3030s",
+    "taskset",
+    "-c",
+    "0",
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/indoor-android-cloud-selftest/experiments/android-cloud-runtime/verify_plan.py",
+    "--plan",
+    "/workspace/scratch/indoor-android-cloud-selftest/docs/research/android-cloud-selftest-owned-namespace-plan-v3.json",
+    "--expected-sha256",
+    "3dd6d133e6e49ba77c42c9a1bd3eeb430d40241526283a27e963ca96d79f2ff0"
+  ],
+  "state": "NOT EXECUTED; root review and generic wrapper terminal/resource handoff pending"
+}

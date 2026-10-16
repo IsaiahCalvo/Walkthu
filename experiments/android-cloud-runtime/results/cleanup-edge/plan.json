@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-cleanup-edge-controls/v1",
+  "scope": "six mocked wait/signal/poll/FD-close exceptional controls, no Android/emulator/SDK or real mocked native process",
+  "whole_cap_seconds": 30,
+  "child_cap_seconds": 20,
+  "source_sha256": {
+    "run.py": "83374606f71b425b46cec5dce5d4ffcccc485eb5b7da9552a6a64edaba5c72b6",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "quarantine_avd.py": "5682d7e63259b02bc1eaf4b1cd483827c3f777fba22502d439cf994554515ec6",
+    "verify_plan.py": "a426bb5bcc5c67191aebdba2e21b4778abf529f773d49748e772865493d41f5b",
+    "selftest.py": "32b4db60cd6b2e825ca3958719f15b63b1900e29673994fe4f65e6ee7ab5a40b",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "test_cleanup_receipt.py": "f65f33851b605b00a56a9ca44d380566e40362ba655ee80ca970dd75cf8c69cc"
+  },
+  "tools_sha256": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "/usr/bin/taskset": "0c34de807bc9c617406360836fca2c7505eb86ede4df5a34854bde6eeddad9f3"
+  },
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-m",
+    "unittest",
+    "test_cleanup_receipt",
+    "-v"
+  ]
+}

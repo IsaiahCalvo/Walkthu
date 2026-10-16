@@ -1,0 +1,11 @@
+test_adopted_observation_fault_is_not_cleanup_success (test_cleanup_receipt.CleanupReceiptControls.test_adopted_observation_fault_is_not_cleanup_success) ... ok
+test_all_fd_close_attempts_continue_after_fault_with_unknown_metadata (test_cleanup_receipt.CleanupReceiptControls.test_all_fd_close_attempts_continue_after_fault_with_unknown_metadata) ... ok
+test_exceptional_wait_is_retained_even_if_later_poll_is_terminal (test_cleanup_receipt.CleanupReceiptControls.test_exceptional_wait_is_retained_even_if_later_poll_is_terminal) ... ok
+test_signal_wait_and_poll_faults_are_all_attempted (test_cleanup_receipt.CleanupReceiptControls.test_signal_wait_and_poll_faults_are_all_attempted) ... ok
+test_stuck_wait_retains_timeout_unknown_and_serializable_failure (test_cleanup_receipt.CleanupReceiptControls.test_stuck_wait_retains_timeout_unknown_and_serializable_failure) ... ok
+test_terminal_leader_does_not_claim_whole_group_absence (test_cleanup_receipt.CleanupReceiptControls.test_terminal_leader_does_not_claim_whole_group_absence) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.044s
+
+OK

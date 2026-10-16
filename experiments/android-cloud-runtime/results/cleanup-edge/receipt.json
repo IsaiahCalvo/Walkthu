@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "plan_sha256": "34f7cc313dcd9b57699b6165af3bcd24b0c2aba95915355dd32fad7196ac895d",
+  "pre_guard": true,
+  "exit": 0,
+  "leader_terminal_exit": 0,
+  "post_guard": true,
+  "elapsed_seconds_lower_bound": 2.2202114299871027,
+  "within_cap": true,
+  "log_sha256": "5289d733e635638e1e88c4c6cc338a28d5ff84667c1c46d057986da083d00be7"
+}

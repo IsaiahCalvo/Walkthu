@@ -1,0 +1,9 @@
+# Preserve failure receipts when a child wait fails
+
+Both outer-owned five-second cleanup waits now use the same error-retaining operation. A stuck wait, signal denial, poll fault or exceptional wait is saved with its stage and error type. A later observed terminal leader does not erase the earlier cleanup fault, and leader exit does not claim whole-group absence. Adopted-child observation faults also remain errors. Quarantine is not admitted while original-owner cleanup is failed or unknown.
+
+The outer still attempts the final quarantine cleanup, every namespace-FD close and final receipt publication after those faults. FD close faults do not prevent attempts for the remaining descriptors; they produce `close-errors-state-unknown` and keep the whole result FAILED. Successful filesystem publication is not guaranteed if the filesystem itself fails. No unkillable process is called gone.
+
+Six mocked exceptional-path controls passed (unittest0.044s; guarded command2.220211s/30). Source/tool guards match before/after; the test command's actual leader exited0 and a separate exact-argument process observation found no matching test process. These are fault-injection tests, not real Android, camera or native process cleanup qualification. The earlier real16MiB namespace lifetime controls and their original source/results remain preserved separately.
+
+The new unexecuted plan-v3/command-v3 binds the current eight runtime/admission sources and unchanged SDK/APK closure. Original plan0cd87f4c… remains unchanged and unexecuted. Phase accounting now explicitly includes both pre-inspection and final quarantine cleanup/reap paths (20s total), for2,985s declared phase maxima; emergency TERM3030/KILL20 remains a failure fallback. Original failed boots, actual boot milestone, lost warm state, service correction, all app quality gates and acquired/authored separation are unchanged. Guest execution remains held for root review and compiler/resource handoff.

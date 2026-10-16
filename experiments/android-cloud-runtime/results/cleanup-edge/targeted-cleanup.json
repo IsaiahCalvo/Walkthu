@@ -1,0 +1,4 @@
+{
+  "exact_unittest_argument_live_processes": [],
+  "scope": "targeted matching child command only, not global process absence"
+}

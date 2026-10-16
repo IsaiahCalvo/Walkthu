@@ -83,6 +83,40 @@ def disable_mobile_data(command, device, actual_interfaces):
     return {'status': 'disabled', 'basis': 'actual-present-phone-service-command-exit0'}
 
 
+def cleanup_owned_group(process):
+    """Attempt cleanup without allowing a failed wait to erase the final receipt."""
+    result = {'leader_exit': None, 'leader_terminal_observed': False,
+              'remaining_group_state': 'unknown-use-separate-adopted-child-observation',
+              'errors': []}
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except BaseException as failure:
+        result['errors'].append({'stage': 'signal', 'type': type(failure).__name__,
+                                 'message': str(failure)[:512]})
+    try:
+        process.wait(timeout=5)
+    except BaseException as failure:
+        result['errors'].append({'stage': 'wait', 'type': type(failure).__name__,
+                                 'message': str(failure)[:512]})
+    try:
+        result['leader_exit'] = process.poll()
+        result['leader_terminal_observed'] = type(result['leader_exit']) is int
+    except BaseException as failure:
+        result['errors'].append({'stage': 'poll', 'type': type(failure).__name__,
+                                 'message': str(failure)[:512]})
+    result['cleanup_failed_or_unknown'] = bool(result['errors']) or not result['leader_terminal_observed']
+    return result
+
+
+def cleanup_adopted(deadline):
+    try:
+        return reap_owned(deadline)
+    except BaseException as failure:
+        return type(failure).__name__ + ': ' + str(failure)[:512]
+
+
 def allocated(root):
     return sum(p.lstat().st_blocks * 512 for p in root.rglob('*') if p.is_file())
 
@@ -268,19 +302,18 @@ def main():
         finally:
             # Inner code owns emulator groups; this final group cleanup covers admission.
             if child is not None:
-                try:
-                    os.killpg(child.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                child.wait(timeout=5)
-            outer['adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+                outer['inner_group_cleanup'] = cleanup_owned_group(child)
+                if outer['inner_group_cleanup']['cleanup_failed_or_unknown']:
+                    outer['status'] = 'failed'
+            outer['adopted_cleanup_error'] = cleanup_adopted(time.monotonic() + 5)
             if outer['adopted_cleanup_error']:
                 outer['status'] = 'failed'
             if args.retain_stopped_avd:
                 outer['stopped_avd_quarantine'] = {'status': 'not-executed', 'restoration_ready': False}
                 quarantine = None
                 try:
-                    if lease is None or outer['adopted_cleanup_error']:
+                    if (lease is None or outer['adopted_cleanup_error'] or
+                            outer.get('inner_group_cleanup', {}).get('cleanup_failed_or_unknown', True)):
                         raise RuntimeError('No exact namespace lease/cleaned owned descendants')
                     if source_hashes() != outer['sources_sha256']:
                         raise RuntimeError('Quarantine source changed after launch')
@@ -311,16 +344,8 @@ def main():
                     # Stop a timed-out copier BEFORE advertising a read-only
                     # inspection interval. The lease still retains its mount.
                     if quarantine is not None:
-                        try:
-                            os.killpg(quarantine.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
-                        try:
-                            quarantine.wait(timeout=5)
-                        except subprocess.TimeoutExpired:
-                            outer['stopped_avd_quarantine']['child_cleanup_error'] = 'quarantine child remains unconfirmed'
-                        outer['stopped_avd_quarantine']['child_terminal_exit'] = quarantine.poll()
-                    outer['stopped_avd_quarantine']['adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+                        outer['stopped_avd_quarantine']['failed_copier_cleanup'] = cleanup_owned_group(quarantine)
+                    outer['stopped_avd_quarantine']['adopted_cleanup_error'] = cleanup_adopted(time.monotonic() + 5)
                     if lease is not None:
                         def publish_hold(value):
                             outer['namespace_failure_inspection'] = value
@@ -343,15 +368,16 @@ def main():
                                 'durable': False, 'restoration_ready': False}
                 finally:
                     if quarantine is not None:
-                        try:
-                            os.killpg(quarantine.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
-                        quarantine.wait(timeout=5)
+                        outer['quarantine_final_group_cleanup'] = cleanup_owned_group(quarantine)
+                        if outer['quarantine_final_group_cleanup']['cleanup_failed_or_unknown']:
+                            outer['status'] = 'failed'
                     if lease is not None:
-                        lease.close()
-                        outer['namespace_lease']['status'] = 'closed'
-                    outer['quarantine_adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+                        outer['namespace_lease']['close_observation'] = lease.close()
+                        outer['namespace_lease']['status'] = ('close-errors-state-unknown'
+                            if outer['namespace_lease']['close_observation']['errors'] else 'closed')
+                        if outer['namespace_lease']['close_observation']['errors']:
+                            outer['status'] = 'failed'
+                    outer['quarantine_adopted_cleanup_error'] = cleanup_adopted(time.monotonic() + 5)
                     if outer['quarantine_adopted_cleanup_error']:
                         outer['status'] = 'failed'
             outer['wall_seconds_lower_bound'] = time.monotonic() - started
