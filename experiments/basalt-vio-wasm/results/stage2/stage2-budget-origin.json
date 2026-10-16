@@ -1,0 +1,7 @@
+{
+  "stage": 2,
+  "budget_s": 900,
+  "first_start_epoch_s": 1792131597.7587986,
+  "deadline_epoch_s": 1792132497.7587986,
+  "stage1_budget_reset": false
+}

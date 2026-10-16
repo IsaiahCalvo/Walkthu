@@ -1,0 +1,16 @@
+{
+  "scope": "cheap authored helper tests and actual measured compiled controls; no repeated estimator replay",
+  "python_tests": 22,
+  "python_tests_passed": 22,
+  "python_test_log_sha256": "67762b99a76baae859453b6a6ec662b1feb87f71d101cf6284519494d62ca2a8",
+  "python_node_syntax_passed": true,
+  "actual_catch_normal_exit": 0,
+  "actual_throw_in_catch_exit": 1,
+  "actual_malformed_driver_exit": 1,
+  "actual_driver_only_object_changes": [
+    15
+  ],
+  "backend_objects_0_through_14_unchanged": true,
+  "stage1_evidence_unchanged": true,
+  "native_qualified_positions": 0
+}

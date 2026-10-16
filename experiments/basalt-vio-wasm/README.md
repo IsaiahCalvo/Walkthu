@@ -43,3 +43,25 @@ external. The five fixed cases are stereo, mono, empty visuals, a 61-query stere
 prefix, and changed future stereo inputs after that prefix. Comparisons use
 existing native outputs, never truth or fitted metric alignment as candidate
 inputs. An authored native/WASM match is not device accuracy qualification.
+
+## Incremental stage2
+
+Stage1 stopped with6verified objects and an expired original budget, without a
+full module or numerical replay. Read `protocol-stage2.md`; do not rerun `prepare`
+or replace stage1 evidence. After the shared CPU lane is explicitly released:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 experiments/basalt-vio-wasm/stage2.py \
+  --cache /workspace/scratch/basalt-runtime-external \
+  --external /workspace/scratch/basalt-vio-wasm-external \
+  --sdk /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux
+# Only if build-stage2.json records a complete actual module:
+PYTHONDONTWRITEBYTECODE=1 python3 experiments/basalt-vio-wasm/replay.py --stage2 \
+  --cache /workspace/scratch/basalt-runtime-external \
+  --external /workspace/scratch/basalt-vio-wasm-external
+```
+
+Stage2 uses its own persisted900s anchor, cache, build/case/replay outputs. Every
+reused object requires its original full compiler/input identity and bytes.
+No new native reference or truth data is generated; same five frozen authored
+cases and tolerances apply. Keep all actual failures and unprocessed queries.

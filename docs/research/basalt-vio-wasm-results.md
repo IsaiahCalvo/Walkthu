@@ -194,3 +194,115 @@ clang flags/includes. After a separately authorized complete build, execute the
 fixed five-case replay command from the README. Keep its actual consumed-input
 watermark separate from ingestion, its deferred receipt separate from live
 latency, and all phone/native/metric-provider qualifications false or unknown.
+
+## Stage2: actual full estimator WASM execution
+
+The separately authorized incremental stage completed the real pinned Basalt
+estimator and ran all five predeclared authored cases. This is an **offline
+batch portability/parity milestone**, not a live estimator, phone accuracy result
+or stock Expo Go/native provider qualification. Stage1's failed build, expired
+budget and six-object evidence above remain unchanged.
+
+Before execution, `protocol-stage2.md` froze the additional900s elapsed budget,
+exact same source/tool/dependency/calibration identities, the same five cases and
+unchanged numerical/causal thresholds. The parent production build and core
+public replay explicitly released CPU before stage2 began. No SIGSTOP handoff was
+used in stage2. On final build/replay exit, a matching-process scan found no
+remaining compiler/host/replay child before releasing the next native frontend
+compile. Independent preflight checked six original object identities, preserved
+compiled controls, pending-false lifecycle guards and separate results/deadline.
+
+The first stage2 attempt successfully compiled missing units6..15. Its final link
+failed on driver15's `__wasm_lpad_context` and `_Unwind_CallPersonality` references:
+the cached SDK has no real C++ unwinder. The exact linker failure and executed
+helper source are retained. This was not classified as successful execution.
+
+A parent-approved frozen compatibility amendment applies official Clang
+`-fignore-exceptions` **only to driver15**, and the two tiny authored catch
+controls. No math/fmt object0..14 changed: their full compiler/input identities
+and object hashes were verified again. The original driver object is preserved
+outsideGit, and only driver15's cache identity was invalidated/recompiled with its
+extra flag explicitly included. The host/import allowlist is unchanged; no
+landing-pad data, fake personality, unwind function or numerical fallback was
+provided. C++ catch/recovery is unsupported and any exception is terminal.
+
+Actual same-flag controls measured normal exit0; throw-inside-try/catch exit1 at
+the host's unsupported-exception boundary; and malformed authored driver JSON
+exit1 at that same boundary without timeout. A timeout/unknown failure cannot
+qualify malformed rejection. No authored case/reference/GT rows were opened
+until the complete module and these controls succeeded.
+
+Final module SHA-256 is
+`f42f6def28a5b4fd5770440fb3a35f4f232e3a3452638f37152dc4f8657dc91d`,
+4,370,034 bytes. It exports `_start` and memory, imports15 WASI preview1 functions
+and6 exception functions; the latter always throw a host error if invoked.
+Memory remains64MiB initial/512MiB maximum,8MiB stack; batch/FIFO cap2048.
+The second attempt lasted80.391s. **Original stage2-window elapsed746.366s**
+includes its first failed attempt, inspection/amendment time, checks and retry,
+within the separately declared900s. The original stage1 window was never reset.
+Actual source hashes stayed unchanged during each attempt and numerical replay.
+
+The five fixed Node/WASI processes and aggregate comparison stage finished in
+7.709s total, including process/JIT/file I/O and scoring, excluding earlier input
+preflight/staging. This is neither process CPU timing nor mobile/live speed.
+Every process exited0 and no case timed out. No result-selected tuning occurred.
+
+| Authored case | Outputs / expected | Support-eligible | Maximum native position difference | Comparison |
+| --- | --- | --- | --- | --- |
+| Stereo |121/121|120|9.797e-15 authored metres|Pass|
+| Mono |121/121|120|2.065e-14 authored metres|Pass|
+| Empty visuals |121/121|0|0|Pass; finite output alone is insufficient|
+| Stereo prefix |61/61|60|Not a native accuracy comparison|First61 poses/components identical|
+| Changed future |121/121|60|Not a native accuracy comparison|First61 poses/components identical|
+
+All545 expected outputs were emitted with zero missing/extra/duplicate outputs,
+source-target mismatches or contract/category violations. The three native
+comparisons match all363 target/consumed-IMU/source-epoch/frame/support/qualification
+categories; orientation diagnostics report0degrees and sign-invariant quaternion
+component differences at most9.011e-16. The two causal comparisons have exactly0
+position/quaternion component difference for the first61 queries. Full121-query
+future coverage is checked even though only the fixed61-query prefix is compared.
+Future IMU changes begin strictly after the prefix's consumed lookahead boundary;
+future camera observations are removed after query61. No earlier output was
+backfilled from a later pose or fitted to truth.
+
+The authored inputs have ideal persistent features, known generated calibration
+and synthetic timing. Position differences above measure **native/WASM numerical
+parity**, not real positioning accuracy or calibration observability. Empty
+visuals still emit finite states yet produce0 support-eligible states. No GT was
+read by the estimator or scorer, and no fit/metric alignment was used. Physical
+up, camera acquisition/native build and sensor-to-host mapping remain unknown;
+`native_qualified_position` is false in every output. Phone yaw/walking direction,
+floor/page registration, customer plans and live viewer position remain unqualified.
+
+Deferred worker completion still consumes a bounded full batch before draining
+outputs. Actual consumed source-clock watermarks differ from ingestion, and
+emission-time state copies differ from later host receipt. Neither elapsed time
+nor prefix invariance makes this a live target-at-a-time backend. Normal C++
+exception cleanup/recovery remains explicitly unsupported.
+
+Reviewable stage2 hashes (`results/stage2/`):
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Protocol | `3b5fcded30041b788e3a80496c1384d964920a49f9026f11547e60013a31aea0` |
+| Driver compatibility amendment | `755409689b65b57ef2ccb6e8ef5cfeb2a5569fed5afbfdf401881dddb4eb5acd` |
+| Actually executed final helper | `a9f27a031fe2ceb57c70e84d8a556f11290f348dfd04c0d2bbb7943ee04034c0` |
+| Full build history | `512b1dd54598607040a218ad06c4395a20b11972ba05469348fd233dcd679f48` |
+| Actual five-case aggregate | `6420707de8a5a7bcf85ed9bc7f58d0acf3ef3bee9bcd10a7b87f0eb105883de8` |
+| Source/object/log/aggregate manifest | `96db9b61855ec7b032c98b0023b49a0faac315d748b95193e5acaca5faf5a630` |
+
+Final cheap Python tests are22/22 passing (17 baseline +5 stage2 guards), with
+Python/Node syntax checks. Independent source/preflight review and real compiled
+controls are distinct evidence; numerical replay is a single frozen actual run.
+Only source/licenses/patches and aggregate metadata/hashes are committed. Actual
+binary objects/module, authored feature/pose/reference rows and verbose runtime
+logs remain outsideGit. The parent is investigating the separate browser WASI
+host lane; this stage did not execute a browser, phone or Expo release.
+
+The next source task is a genuine incremental worker/pump: preserve original
+worker state across camera targets, yield safely without consuming unavailable
+IMU, bound queued inputs/output and separate ingested from consumed clocks.
+Prove epoch reset, no-data yield, target-at-a-time prefix/future invariance and
+actual native/WASM parity before connecting it to the live viewer. The deferred
+batch adapter remains the immutable baseline, not a hidden live implementation.

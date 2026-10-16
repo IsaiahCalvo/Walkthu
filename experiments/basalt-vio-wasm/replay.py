@@ -64,9 +64,19 @@ def controls(stereo):
  return prefix,future,{'prefix_queries':61,'consumed_boundary_ns_exact':str(lookahead),
   'target_to_lookahead_ms':(lookahead-target)/1e6,'future_camera_observations':'removed-after-query-61','future_imu_accel_x_added':.25}
 
+def pending_execution(path):
+ prior=json.loads(path.read_text()) if path.exists() else None
+ history=[*prior.get('previous_runs',[]),{key:value for key,value in prior.items() if key!='previous_runs'}] if prior else []
+ path.write_text(json.dumps({'phase':'pending-preflight','passed':False,'cases':{},'previous_runs':history},indent=2)+'\n')
+ return history
+
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--cache',required=True);parser.add_argument('--external',required=True);args=parser.parse_args()
- cache=Path(args.cache).resolve();root=Path(args.external).resolve();build=json.loads((root/'build.json').read_text())
+ parser=argparse.ArgumentParser();parser.add_argument('--cache',required=True);parser.add_argument('--external',required=True);parser.add_argument('--stage2',action='store_true');args=parser.parse_args()
+ cache=Path(args.cache).resolve();root=Path(args.external).resolve()
+ execution=root/('execution-stage2.json' if args.stage2 else 'execution.json');case_root=root/('cases-stage2' if args.stage2 else 'cases')
+ previous_runs=pending_execution(execution)
+ build=json.loads((root/('build-stage2.json' if args.stage2 else 'build.json')).read_text())
+ if args.stage2 and build['stage_protocol_sha256']!=sha(HERE/'protocol-stage2.md'):raise ValueError('stage2 protocol changed')
  if not build['completed_estimator']:raise ValueError('actual full estimator build has not completed')
  if any(sha(HERE/name)!=build['source_freeze'][name] for name in ['runtime.cjs','exception-imports.txt']):raise ValueError('compiled host/import contract changed')
  if build['protocol_sha256']!=sha(HERE/'protocol.md') or build['module']['sha256']!=sha(root/'basalt-vio.wasm'):raise ValueError('build/protocol hash mismatch')
@@ -80,7 +90,7 @@ def main():
  prefix,future,definition=controls(inputs['stereo']);inputs['stereo-prefix']=prefix;inputs['stereo-future']=future
  staged={};total=0
  for name,data in inputs.items():
-  directory=root/'cases'/name;directory.mkdir(parents=True,exist_ok=True)
+  directory=case_root/name;directory.mkdir(parents=True,exist_ok=True)
   event=directory/'events.jsonl'
   if name in ['stereo','mono','empty']:
    shutil.copyfile(cache/'authored-data'/(name+'-events.jsonl'),event)
@@ -95,15 +105,15 @@ def main():
  if total>32*1024*1024:raise ValueError('selected-input-cap')
  freeze={str(path.relative_to(HERE)):sha(path) for path in sorted(HERE.rglob('*')) if path.is_file() and 'results' not in path.parts and '__pycache__' not in path.parts}
  out={'scope':'authored exact-clock full-estimator WASM/native parity and prefix controls only','protocol_sha256':sha(HERE/'protocol.md'),
-  'source_freeze':freeze,'module_sha256':sha(root/'basalt-vio.wasm'),'ground_truth_read':False,'native_qualified_positions':0,
-  'runtime_budget_s':120,'prefix_definition':definition,'cases':{},'passed':False}
+  'previous_runs':previous_runs,'source_freeze':freeze,'module_sha256':sha(root/'basalt-vio.wasm'),'ground_truth_read':False,'native_qualified_positions':0,
+  'build_stage':2 if args.stage2 else 1,'runtime_budget_s':120,'prefix_definition':definition,'cases':{},'passed':False}
  start=time.monotonic();outputs={}
  try:
   for name,info in staged.items():
    remaining=120-(time.monotonic()-start)
    if remaining<=0:out['failure']='runtime-budget';break
    directory=info['directory'];(directory/'output.jsonl').unlink(missing_ok=True)
-   result=run(['node',str(HERE/'runtime.cjs'),str(root/'basalt-vio.wasm'),str(directory),'/run/events.jsonl','/run/calibration.json','/run/config.json','/run/output.jsonl'],root/(name+'-runtime.log'),min(30,remaining))
+   result=run(['node',str(HERE/'runtime.cjs'),str(root/'basalt-vio.wasm'),str(directory),'/run/events.jsonl','/run/calibration.json','/run/config.json','/run/output.jsonl'],root/(('stage2-' if args.stage2 else '')+name+'-runtime.log'),min(30,remaining))
    entry={key:value for key,value in info.items() if key!='directory'};entry['runtime']=result;out['cases'][name]=entry
    expected=[row['t_ns'] for row in inputs[name] if row.get('type')=='camera'];entry['coverage']=coverage(expected,[])
    path=directory/'output.jsonl'
@@ -115,12 +125,12 @@ def main():
      reference=cache/'authored-data'/(name+'-output.jsonl');entry['native_reference_sha256']=sha(reference);entry['parity']=compare(rows(reference),outputs[name])
      if name=='empty' and entry['eligible_states']!=0:entry['parity']['passed']=False
     elif 'stereo' in outputs:entry['prefix_comparison']=compare(outputs['stereo'][:61],outputs[name][:61],True)
-   (root/'execution.json').write_text(json.dumps(out,indent=2)+'\n')
+   execution.write_text(json.dumps(out,indent=2)+'\n')
   out['passed']=len(out['cases'])==5 and all(entry['runtime']['exit_code']==0 and entry['coverage']['passed'] and entry.get('parity',entry.get('prefix_comparison',{})).get('passed',False) for entry in out['cases'].values())
  finally:
   out['wall_s']=time.monotonic()-start;out['source_unchanged']=all(sha(HERE/name)==digest for name,digest in freeze.items())
   if not out['source_unchanged']:out['passed']=False
-  (root/'execution.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out))
+  execution.write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out))
  return 0 if out['passed'] else 2
 if __name__=='__main__':
  try:raise SystemExit(main())
@@ -128,5 +138,5 @@ if __name__=='__main__':
   import sys
   if '--external' in sys.argv:
    root=Path(sys.argv[sys.argv.index('--external')+1]);root.mkdir(parents=True,exist_ok=True)
-   (root/'execution-preflight-failure.json').write_text(json.dumps({'stage':'execution-preflight-or-unexpected-exception','error':str(error),'qualification':False},indent=2)+'\n')
+   (root/('execution-stage2-preflight-failure.json' if '--stage2' in sys.argv else 'execution-preflight-failure.json')).write_text(json.dumps({'stage':'execution-preflight-or-unexpected-exception','error':str(error),'qualification':False},indent=2)+'\n')
   raise
