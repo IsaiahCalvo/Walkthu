@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-provided-public-post-analysis/v1",
+  "sourceStage": "failed",
+  "analyzerSha256": "02764d2a3e03c2df06ce7ca7397bfd5d74319f61a2688775d9de72e53f0fb1d6",
+  "receipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/receipt.json",
+    "bytes": 16584,
+    "sha256": "338b107a645fda39df280cc67d3924df5b0162016514079eaa8bf4e3081f519b"
+  },
+  "cases": {
+    "nominal": {
+      "raw": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/raw.jsonl",
+        "bytes": 2798591,
+        "sha256": "3d64d00253e6261df3c0195b727d460960bc750359fd97ff4acec74c4692300a"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/trace.jsonl",
+        "bytes": 371051,
+        "sha256": "61ecce524fac53c38981241379df0fe1f25c204ac707ae045cb8a6426283df2e"
+      }
+    },
+    "prefix": {
+      "raw": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/raw.jsonl",
+        "bytes": 1271629,
+        "sha256": "edd273ed6e1b592a4b690bd00c4e76f0b15307d0c32079fdd46804cd1765ee22"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/trace.jsonl",
+        "bytes": 188779,
+        "sha256": "6ed33074b3f1327916e95ad4736e39053bda97ed74293e5b782afc87f0e51366"
+      }
+    },
+    "empty": {
+      "raw": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/empty/raw.jsonl",
+        "bytes": 2026,
+        "sha256": "b05fcf277bdc422a709a19b7d729b63429b718245f8309e780640611c941d3b4"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/empty/trace.jsonl",
+        "bytes": 6994,
+        "sha256": "13b4625f79fd7498d27937c3b9b53d1df5e24b5dc6f01501f852437a6c6c850a"
+      }
+    }
+  },
+  "GTRead": false,
+  "noReexecution": true,
+  "postOnlyComparisonDoesNotRewriteOriginalMissingComparison": true
+}
