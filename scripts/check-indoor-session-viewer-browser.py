@@ -119,6 +119,8 @@ try:
                                         timeout=min(3, max(.001, ready_deadline - time.monotonic()))) as response:
                 if response.status == 200:
                     break
+        except AttemptInterrupted:
+            raise
         except Exception:
             time.sleep(min(.5, max(0, ready_deadline - time.monotonic())))
     for script, folder, cap in [('check-indoor-runtime-browser.cjs', 'runtime', 240),
