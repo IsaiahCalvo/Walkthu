@@ -24,7 +24,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('root')
 parser.add_argument('--label', required=True)
 parser.add_argument('--workers', type=int, choices=[1, 2, 3, 4], default=1)
-parser.add_argument('--stage', choices=['full', 'mobile', 'types', 'build', 'bundle-audit', 'client-bundle-audit'], default='full')
+parser.add_argument('--stage', choices=['full', 'mobile', 'shared-types', 'mobile-types', 'types', 'build', 'bundle-audit', 'client-bundle-audit'], default='full')
 args = parser.parse_args()
 if not args.label or len(args.label) > 64 or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-_' for c in args.label):
     raise SystemExit('Use a bounded lowercase attempt label')
@@ -43,6 +43,8 @@ with receipt.with_suffix('.claim').open('x') as claim:
 commands = {
     'full': ['npm', 'run', 'verify:lint'],
     'mobile': ['npm', 'run', 'test:mobile'],
+    'shared-types': ['npm', 'run', 'typecheck', '-w', '@walkthrough/shared'],
+    'mobile-types': ['npm', 'run', 'typecheck', '-w', '@walkthrough/mobile'],
     'types': ['npm', 'run', 'typecheck'],
     'build': ['npm', 'run', 'build'],
     'bundle-audit': ['npm', 'run', 'test:bundle-audit', '-w', '@walkthrough/web'],
