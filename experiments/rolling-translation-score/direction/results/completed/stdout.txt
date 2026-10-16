@@ -1,0 +1,1 @@
+{"status": "completed-postseal-direction-diagnostic", "actual_post_write_wall_s": 4.975682773976587, "output": "/workspace/scratch/rolling-direction-score-external/0aad18f0-4d37-41cf-813b-716d63d48d43/score", "owned_children_remaining": []}

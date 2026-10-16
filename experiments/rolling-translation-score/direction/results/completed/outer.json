@@ -1,0 +1,24 @@
+{
+  "schema": "rolling-direction-score-outer/v1",
+  "status": "completed",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "experiments/rolling-translation-score/direction/run.py",
+    "--output",
+    "/workspace/scratch/rolling-direction-score-external/0aad18f0-4d37-41cf-813b-716d63d48d43/score",
+    "--freeze-sha256",
+    "d858e9240334e38bdace2846089679e20b1828ecd3498ede9ad29d7684898598"
+  ],
+  "cwd": "/workspace/scratch/indoor-rolling-translation-score",
+  "child_cap_s": 180,
+  "outer_cap_s": 185,
+  "term_grace_s": 2,
+  "kill_grace_s": 2,
+  "concurrency": "root full verify CPU1,4; native/JS/Dense other assigned cores; shared memory, no quiet performance claim",
+  "start_utc": "2026-10-16T18:48:27Z",
+  "pid": 289551,
+  "exit_code": 0,
+  "group_members_after": [],
+  "wall_s": 6.29482141698827,
+  "stdout_sha256": "5345d2a82326fc0baf56ede846502eae7eb420b80d63e613d21bf5f5f9dd9851"
+}

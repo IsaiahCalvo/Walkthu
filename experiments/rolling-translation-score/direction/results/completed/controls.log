@@ -1,0 +1,15 @@
+test_500ms_history_and_no_future_endpoint_interpolation (frozen_direction_controls.DirectionControls.test_500ms_history_and_no_future_endpoint_interpolation) ... ok
+test_bounded_history_and_invalid_context (frozen_direction_controls.DirectionControls.test_bounded_history_and_invalid_context) ... ok
+test_clock_rollback_or_index_gap_sticky_unknown (frozen_direction_controls.DirectionControls.test_clock_rollback_or_index_gap_sticky_unknown) ... ok
+test_exact_50mm_is_eligible (frozen_direction_controls.DirectionControls.test_exact_50mm_is_eligible) ... ok
+test_fixed_rotation_changes_basis_not_person_yaw (frozen_direction_controls.DirectionControls.test_fixed_rotation_changes_basis_not_person_yaw) ... ok
+test_known_axis_forward_reverse_perpendicular (frozen_direction_controls.DirectionControls.test_known_axis_forward_reverse_perpendicular) ... ok
+test_loss_and_epoch_change_need_new_explicit_owner (frozen_direction_controls.DirectionControls.test_loss_and_epoch_change_need_new_explicit_owner) ... ok
+test_prefix_causal_with_future_modified (frozen_direction_controls.DirectionControls.test_prefix_causal_with_future_modified) ... ok
+test_reference_minimum_is_only_an_assessment_gate (frozen_direction_controls.DirectionControls.test_reference_minimum_is_only_an_assessment_gate) ... ok
+test_stationary_and_subthreshold_are_unknown (frozen_direction_controls.DirectionControls.test_stationary_and_subthreshold_are_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK

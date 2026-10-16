@@ -1,0 +1,400 @@
+{
+  "all201": {
+    "rolling168": {
+      "queries": 201,
+      "conditional_directions": 82,
+      "causal_unknown": 119,
+      "angles_scored": 82,
+      "angle_unavailable": 119,
+      "causal_reasons": {
+        "provider-waiting": 33,
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 82
+      },
+      "assessment_reasons": {
+        "provider-unavailable": 33,
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 82
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 82,
+        "mean": 0.7091580833483417,
+        "rmse": 0.9140583046436294,
+        "median": 0.5907175833260971,
+        "p95_nearest_rank": 2.1061569095327557,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 158,
+        "mean": 512.0694144113924,
+        "rmse": 512.5095633539904,
+        "median": 500.03907,
+        "p95_nearest_rank": 549.991964,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 158,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    },
+    "historical163": {
+      "queries": 201,
+      "conditional_directions": 77,
+      "causal_unknown": 124,
+      "angles_scored": 77,
+      "angle_unavailable": 124,
+      "causal_reasons": {
+        "provider-waiting": 33,
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 77,
+        "provider-lost": 5
+      },
+      "assessment_reasons": {
+        "provider-unavailable": 38,
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 77
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 77,
+        "mean": 0.7238499104600132,
+        "rmse": 0.9342861286025214,
+        "median": 0.5967834982409516,
+        "p95_nearest_rank": 2.1987374268804967,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 153,
+        "mean": 512.4405602614379,
+        "rmse": 512.8905121570247,
+        "median": 500.037667,
+        "p95_nearest_rank": 549.991964,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 153,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    },
+    "js125": {
+      "queries": 201,
+      "conditional_directions": 39,
+      "causal_unknown": 162,
+      "angles_scored": 39,
+      "angle_unavailable": 162,
+      "causal_reasons": {
+        "provider-waiting": 33,
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 39,
+        "provider-lost": 43
+      },
+      "assessment_reasons": {
+        "provider-unavailable": 76,
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 39
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 39,
+        "mean": 1.825326039386103,
+        "rmse": 2.514069514087186,
+        "median": 1.150805345176851,
+        "p95_nearest_rank": 4.842465903788274,
+        "max": 8.35052116915689
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 115,
+        "mean": 509.5680464,
+        "rmse": 509.94581442013765,
+        "median": 500.020281,
+        "p95_nearest_rank": 549.996649,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 115,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    }
+  },
+  "common125_33_157": {
+    "rolling168": {
+      "queries": 125,
+      "conditional_directions": 39,
+      "causal_unknown": 86,
+      "angles_scored": 39,
+      "angle_unavailable": 86,
+      "causal_reasons": {
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 39
+      },
+      "assessment_reasons": {
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 39
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 39,
+        "mean": 0.8611826103105934,
+        "rmse": 1.1330783585190607,
+        "median": 0.6600914482918155,
+        "p95_nearest_rank": 2.315503569493316,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 115,
+        "mean": 509.5680464,
+        "rmse": 509.94581442013765,
+        "median": 500.020281,
+        "p95_nearest_rank": 549.996649,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 115,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    },
+    "historical163": {
+      "queries": 125,
+      "conditional_directions": 39,
+      "causal_unknown": 86,
+      "angles_scored": 39,
+      "angle_unavailable": 86,
+      "causal_reasons": {
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 39
+      },
+      "assessment_reasons": {
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 39
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 39,
+        "mean": 0.8611826103105934,
+        "rmse": 1.1330783585190607,
+        "median": 0.6600914482918155,
+        "p95_nearest_rank": 2.315503569493316,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 115,
+        "mean": 509.5680464,
+        "rmse": 509.94581442013765,
+        "median": 500.020281,
+        "p95_nearest_rank": 549.996649,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 115,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    },
+    "js125": {
+      "queries": 125,
+      "conditional_directions": 39,
+      "causal_unknown": 86,
+      "angles_scored": 39,
+      "angle_unavailable": 86,
+      "causal_reasons": {
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 39
+      },
+      "assessment_reasons": {
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 39
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 39,
+        "mean": 1.825326039386103,
+        "rmse": 2.514069514087186,
+        "median": 1.150805345176851,
+        "p95_nearest_rank": 4.842465903788274,
+        "max": 8.35052116915689
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 115,
+        "mean": 509.5680464,
+        "rmse": 509.94581442013765,
+        "median": 500.020281,
+        "p95_nearest_rank": 549.996649,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 115,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    }
+  },
+  "common_original163_33_195": {
+    "rolling168": {
+      "queries": 163,
+      "conditional_directions": 77,
+      "causal_unknown": 86,
+      "angles_scored": 77,
+      "angle_unavailable": 86,
+      "causal_reasons": {
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 77
+      },
+      "assessment_reasons": {
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 77
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 77,
+        "mean": 0.7238499104600132,
+        "rmse": 0.9342861286025214,
+        "median": 0.5967834982409516,
+        "p95_nearest_rank": 2.1987374268804967,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 153,
+        "mean": 512.4405602614379,
+        "rmse": 512.8905121570247,
+        "median": 500.037667,
+        "p95_nearest_rank": 549.991964,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 153,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    },
+    "historical163": {
+      "queries": 163,
+      "conditional_directions": 77,
+      "causal_unknown": 86,
+      "angles_scored": 77,
+      "angle_unavailable": 86,
+      "causal_reasons": {
+        "lookback-unavailable": 10,
+        "estimated-chord-below-50mm": 76,
+        "causal-displacement-chord": 77
+      },
+      "assessment_reasons": {
+        "no-causal-chord": 10,
+        "reference-chord-below-50mm": 76,
+        "scored-both-chords": 77
+      },
+      "estimated_direction_when_reference_below_50mm": 0,
+      "estimated_small_when_reference_at_least_50mm": 0,
+      "direction_error_deg": {
+        "count": 77,
+        "mean": 0.7238499104600132,
+        "rmse": 0.9342861286025214,
+        "median": 0.5967834982409516,
+        "p95_nearest_rank": 2.1987374268804967,
+        "max": 3.118263319831517
+      },
+      "actual_sampled_lookback_ms": {
+        "count": 153,
+        "mean": 512.4405602614379,
+        "rmse": 512.8905121570247,
+        "median": 500.037667,
+        "p95_nearest_rank": 549.991964,
+        "max": 550.014281
+      },
+      "reference_bracket_max_ms": {
+        "count": 153,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "walking_heading": null,
+      "physical_up": null,
+      "body_carry_or_two_fix_registration": null,
+      "live_qualification": false
+    }
+  },
+  "fixed_lookback_ms": 500,
+  "minimum_estimated_and_reference_chord_mm": 50,
+  "gap_cap_ms": 100,
+  "causal_gate_never_uses_reference": true,
+  "walking_heading": null,
+  "phone_yaw_used": false,
+  "GT_already_read_not_blind": true,
+  "automatic_promotion": false
+}
