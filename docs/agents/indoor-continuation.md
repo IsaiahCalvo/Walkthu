@@ -13,7 +13,69 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 22:45 UTC
+## Current execution checkpoint — 2026-10-16 22:55 UTC
+
+Goal ACTIVE. Actual-viewer links/HEIC, native auxiliary atomic journal and saved-vs-
+current camera readiness UI are implemented. Whole shared/web/mobile typecheck
+NOW PASSES87.576623s on roota31f, actual command83.996408s/Node22.23.3/heap2048/CPU1;
+all protected source/tools match/owned0/OOM0. Full verify:lint remains unrun after
+final integration. Earlier768heap and4test-type-error failures remain retained.
+
+A real additional auxiliary restart bug is fixed root a808+a14a: actual provider
+Stop→Start in SAME engine previously caused duplicate pressure event IDs. RED
+[true,false] nowGREEN[true,true]; realm-owned bounded decoder namespaces retain
+all full raw IDs/clocks while avoiding concatenation overflow.48 actual provider/
+decoder controls +ES2017 types +lint PASS33.172306s/180, sourceheld/owned0/OOM0.
+Disk prelaunch and ES2022 fixture failures remain retained. Dense owns separately
+admitting the exact321a software variant in the web decoder; no physical claims.
+
+Actual readiness-assisted ENGINE replay PASSES21 controls/types,36,060 queries,
+6,060 prefixes in18.220748s/180; publication02546da491c02b0c5022f9a27b1b24edfe093065e7d3b99fd47a173817b5c893.
+480 initial-only method gives166 normal0.5m estimates142–307,120 at1m. Separately
+labeled conditional reentry gives301/243 after TWO NEW fixes in the second
+episode; old registration is cleared at every loss.240 remains0. Plausibly wrong
+second fixes fit SAME counts: uncertainty/physical accuracy UNKNOWN. Missing,
+stale and coincident-page controls all0. This is authored-fix/oracle-assisted
+software reachability on public rig data, not measured accuracy or compliance
+with the owner's two-correction/30-minute target. No automatic physical recovery
+or app/default promotion. Raw poses/trajectories/GT stay external. Report
+`docs/research/continuity-registration-usability/actual-results.md`.
+
+Current-native generic adapter actual controls+real authored WASM smoke PASS
+10.391857s/180:3source+61Node controls,160×120/240×240 twoframes each/actual disposals,
+exact source clocks,0 acquired/0candidates. Receipte9ff682cebe60b8bedf14e460e9eaa602e9acb81d05a623cacba34f7f4522e8f.
+Independent static/model/ownership review root47107370 finds no remaining source
+blocker after longrestartkeyhash fix. Mono owns actual new generic Workerhost,
+Kotlin verified asset variant and explicit mobile selector; Dense owns its web
+brand. Old659 remains an explicit baseline. Source found an actual baseline
+asset-server manifest-protocol mismatch; correction must test real4f bytes.
+No app selector or new packaged artifact is claimed delivered yet.
+
+Higher-detail source lane is preparing a NEW480×480 frontend capacity/client
+with unchanged grid40/math, original floor-nearest sampler and bounded actual
+raw IMU+pixel DTO. Currentfd775/JS/native caps320×240; existing generic backend is
+already software-qualified480. ONE cached wrapper build is authorized only after
+frozen fullactualheader/source/SDK and fresh memory/disk admission. No module/data
+execution or app/highdetail default change yet; old failures preserved.
+
+Actual stopped-AVD reuse source now supports private8GiB preseed/RO original,
+finite lease, exact package-manager readiness, installed/pushed APK hash reuse,
+pinned prior-version update and separate bounded install/app phases. Tiny actual
+private-volume controls and package/reuse controls pass; no new guest launched.
+Latest APK is still5a05/PRE-AUX. Warm test waits for final new APK and fresh
+corrected4.25GiB QEMU+clone/write memory forecast, not another cold boot. Original
+forensic quarantine remains immutable; no restored-ready or runtime claim.
+
+Retired6 approved clean completed source-only worktrees normally, exactrefs held,
+no force/cache/data/SDK removal. Overlay now563.7MB, /tmp926.1MB; dirty products,
+compiled inputs/caches/active trees retained. This restores build/check headroom.
+Current3016 ephemeraldevserver remains stopped; cached UI proof remains. Next:
+finish actual app/asset selection, frontend highdetail bounded build, complete
+pinnedNode22 verify:lint, local APK inspection and admitted warm app test. No paid
+service/build/AI/survey/customerupload, new ownerwalk, lab/QR/inbox/production
+change, merge or reminder. Preserve uncertainty; do not stop at this report.
+
+## Earlier execution checkpoint — 2026-10-16 22:45 UTC
 
 Goal ACTIVE; actual-viewer links/HEIC, native auxiliary atomic journal and camera
 readiness UI are implemented. Usable sustained tracking and full verify remain
