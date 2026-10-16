@@ -2852,14 +2852,14 @@
     "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/common_types.h": "27e41ff09f475d781c3676e95e06c9e749b46fdfe0b8dcdf9d0cee665f089429",
     "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/keypoints.h": "e4f429bd768f61d50f9b446441444f9822b7f6cb1f76e74d7a9caf2d995bd9b8",
     "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/vio_config.h": "87495baed880c948df5f794c61658280a0f91f02c8a436172763c107c9c7ce8c",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation-method.md": "7ea5dd0da1835df4ec7c278d4afeb86b84886c07642f967340ea58600ca92253",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation.py": "92d10b9d03ba96f07520c50202f7dfc98ca1883129c38cd7be9f5bc5bde97af1",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation-method.md": "fc294f0a944fb8beb2e32b0b4818f8ebd7ccf91ec44e72bead85222518668e8f",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation.py": "a2c4dcd38ce2685789f0349289c1cb5513b2ac267140077c83c5ed266a1cc6e7",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native-freeze.json": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/probe.cpp": "744cb6c03ef76703eee0be4758d3cfb56320b7033da8678bdd5830c7b8fcbf18",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/native-attempt-outcome.json": "e6051c9f4e1680b99d2b952ea95abed0bdcfebc849b6e7ff4b47ccc2b014b92c",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/native-build.json": "2dec6f91306823137de26c9b510a56787d65148e651ec8255403fd7cc28e4285",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/native-partial-external-inventory.json": "92b6c6d3466db095436310149cb5aa0d3d3dd476fe6472f7122699876090f2eb",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_continuation.py": "2cd2631ecc0ea8e8cd98f1defd4302e889892a9f484758c3b691fcb7672c20cf",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_continuation.py": "423079e30c8229440d14aa745d44c22fb1921b1cf55944f378abc4f971ffaf7c",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
   },
   "observed_dependency_paths": [

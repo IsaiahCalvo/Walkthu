@@ -1,0 +1,15 @@
+{
+  "status": "additive-source-only-runtime-admission-snapshot-before-any-comparison-output",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/continuation.py": "a2c4dcd38ce2685789f0349289c1cb5513b2ac267140077c83c5ed266a1cc6e7",
+    "experiments/basalt-browser-frontend/continuation-method.md": "fc294f0a944fb8beb2e32b0b4818f8ebd7ccf91ec44e72bead85222518668e8f",
+    "experiments/basalt-browser-frontend/continuation-freeze.json": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+    "experiments/basalt-browser-frontend/test_continuation.py": "423079e30c8229440d14aa745d44c22fb1921b1cf55944f378abc4f971ffaf7c",
+    "experiments/basalt-browser-frontend/runtime_admission.py": "5640c35f571122e40d4347a94a8fba2665af5e2634416fd00a8b00cfd91135f4",
+    "experiments/basalt-browser-frontend/runtime-admission-method.md": "c41bdd7bbd66559430b3112983f01b07a8b25553a1ad598afcc595858d6c8fe0",
+    "experiments/basalt-browser-frontend/test_runtime_admission.py": "d58bf007a427a04cbd90ec86a0d43241e17a4b4ee973428bcde9c8dfcbfe1914",
+    "experiments/basalt-browser-frontend/runtime-method-freeze.json": "ebb4c486ac0bd4f65d997f621a27d81478592be93a29d9f9440d0da1f4edd76f",
+    "experiments/basalt-browser-frontend/results/pre-runtime-admission-continuation-freeze.json": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
+    "experiments/basalt-browser-frontend/results/runtime-admission-source-summary.json": "14e7f5d2adf5b189c7006c2df1d9335d7ae6261374ecde982f3ab51460f20441"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "status": "source-only-runtime-admission-and-Git-deadline-amendment-awaiting-review",
+  "original_native_freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+  "prior_continuation_freeze_retained_sha256": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
+  "current_continuation_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+  "runtime_method_source_freeze_sha256": "ebb4c486ac0bd4f65d997f621a27d81478592be93a29d9f9440d0da1f4edd76f",
+  "additional_continuation_inputs": 2804,
+  "cache_files": 19,
+  "inherited_Git_metadata_timeout": "min(5s, remaining inclusive continuation deadline)",
+  "source_checks": {
+    "continuation_temp_only_controls": {
+      "passed": 6,
+      "failed": 0,
+      "test_wall_s": 0.024,
+      "command": "timeout 10s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_continuation.py'"
+    },
+    "runtime_temp_serialization_and_mocked_child_controls": {
+      "passed": 9,
+      "failed": 0,
+      "test_wall_s": 0.488,
+      "command": "timeout 10s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_runtime_admission.py'"
+    },
+    "continuation_freeze_verify_exit_codes": [
+      0,
+      0
+    ],
+    "runtime_source_freeze_verify_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "source_review_finding": {
+    "kind": "unbounded inherited Git subprocess wait before inclusive180s guard",
+    "observed_numerical_or_runtime_failure": false,
+    "identity_audit_external_path": "/tmp/walkthu-frontend-continuation-identities-independent-audit.json",
+    "audit_sha256": "5c71b00806406bc1a504b23d69d0022fba4d554e862eb3e26cf7117784591969"
+  },
+  "complete_four_binary_and_independent_actual_closure_audit_required": true,
+  "actual_binary_hash_freeze_exists": false,
+  "claims_exist": {
+    "native-continuation.claim": false,
+    "native-admitted-runtime.claim": false,
+    "native-runtime.claim": false
+  },
+  "actual_comparison_outputs_generated": false,
+  "runtime_budget_spent_s": 0,
+  "historical_failed_native_child_sum_s": 176.67261951600085,
+  "fixed_authored_jobs": [
+    [
+      "frontend_threaded",
+      "default"
+    ],
+    [
+      "frontend_direct",
+      "default"
+    ],
+    [
+      "frontend_scalar",
+      "default"
+    ],
+    [
+      "frontend_threaded",
+      "disabled"
+    ],
+    [
+      "frontend_direct",
+      "disabled"
+    ],
+    [
+      "frontend_scalar",
+      "disabled"
+    ],
+    [
+      "detector_compare",
+      "matrix"
+    ]
+  ],
+  "native_qualified_positions": 0,
+  "public_rows_or_images_read": false,
+  "original_failed_build_receipt_unchanged_sha256": "2dec6f91306823137de26c9b510a56787d65148e651ec8255403fd7cc28e4285",
+  "original_native_gate_unchanged_sha256": "7bb8d8760b69842465c8eb5d89873df706b80c618cfba25284cdda326aa645f0"
+}

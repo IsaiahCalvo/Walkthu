@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import subprocess
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('native_continuation', Path(__file__).with_name('continuation.py'))
@@ -45,6 +46,12 @@ class ContinuationControls(unittest.TestCase):
         with patch.object(runner, 'DEADLINE', 1), patch.object(runner.time, 'monotonic', return_value=2):
             with self.assertRaises(TimeoutError):
                 runner.remaining_time()
+
+    def test_inherited_git_wait_uses_remaining_deadline(self):
+        with patch.object(runner, 'DEADLINE', 4), patch.object(runner.time, 'monotonic', return_value=2), patch.object(runner.subprocess, 'check_output', side_effect=subprocess.TimeoutExpired('git', 2)) as child:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                runner.bounded_git_output(['git', '-C', 'authored-source', 'status', '--porcelain'], text=True)
+            self.assertEqual(child.call_args.kwargs['timeout'], 2)
 
     def test_failure_keeps_uuid_seven_unexecuted_and_original_failure(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from types import SimpleNamespace
 import uuid
 
 HERE = Path(__file__).resolve().parent
@@ -128,6 +129,15 @@ def check_hashes(files):
             raise ValueError('Continuation input changed: ' + path)
 
 
+def bounded_git_output(args, **kwargs):
+    if not args or args[0] != 'git':
+        raise ValueError('Only inherited Git source metadata is permitted')
+    kwargs['timeout'] = min(5, remaining_time(), kwargs.get('timeout', 5))
+    output = subprocess.check_output(args, **kwargs)
+    remaining_time()
+    return output
+
+
 def freeze():
     original.verify()
     actions = plan()
@@ -174,11 +184,14 @@ def freeze():
 def verify(before=False):
     frozen = json.loads(FREEZE.read_text())
     old_sha = original.sha
+    old_subprocess = original.subprocess
     try:
         original.sha = sha
+        original.subprocess = SimpleNamespace(check_output=bounded_git_output)
         original.verify()
     finally:
         original.sha = old_sha
+        original.subprocess = old_subprocess
     check_hashes(frozen['additional_inputs_sha256'])
     check_hashes(frozen['cache_before_sha256'] if before else frozen['preserved_cache_sha256'])
     if before:

@@ -1,0 +1,43 @@
+{
+  "status": "source-frozen-before-any-authored-comparison-output",
+  "files_sha256": {
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation-freeze.json": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native-freeze.json": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/runtime-admission-method.md": "c41bdd7bbd66559430b3112983f01b07a8b25553a1ad598afcc595858d6c8fe0",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/runtime_admission.py": "5640c35f571122e40d4347a94a8fba2665af5e2634416fd00a8b00cfd91135f4",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_runtime_admission.py": "d58bf007a427a04cbd90ec86a0d43241e17a4b4ee973428bcde9c8dfcbfe1914"
+  },
+  "jobs": [
+    [
+      "frontend_threaded",
+      "default"
+    ],
+    [
+      "frontend_direct",
+      "default"
+    ],
+    [
+      "frontend_scalar",
+      "default"
+    ],
+    [
+      "frontend_threaded",
+      "disabled"
+    ],
+    [
+      "frontend_direct",
+      "disabled"
+    ],
+    [
+      "frontend_scalar",
+      "disabled"
+    ],
+    [
+      "detector_compare",
+      "matrix"
+    ]
+  ],
+  "runtime_child_wall_cap_s": 30,
+  "native_qualified_positions": 0,
+  "actual_binary_hashes_deferred_until_completed_independent_audit": true
+}

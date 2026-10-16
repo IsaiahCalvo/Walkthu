@@ -64,3 +64,6 @@ Commands currently allowed are `continuation.py freeze` and
 `continuation.py build` requires independent source review and a new explicit
 parent CPU release. No compiler, authored pixels, public sensor replay, WASM,
 canonical frontend or actual app changes are part of this preparation.
+
+Source-only runtime-admission/deadline amendment, before continuation compile:
+Preserve the4568b997 source freeze as results/pre-runtime-admission-continuation-freeze.json. The inherited original Git rev-parse/status checks now run through the continuation's bounded metadata adapter, with timeout=min(5s, remaining inclusive deadline), followed by a deadline recheck. A timed-out Git query fails the stage; hashing and Git adapters restore original module bindings in finally. The original native source/gate is unchanged. The new runtime-admission-method.md/controller prepare the future seven-job admission separately; no actual binary freeze exists until all four complete binaries receive independent closure review.
