@@ -13,67 +13,67 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 12:24 UTC
+## Current execution checkpoint — 2026-10-16 12:57 UTC
 
-The Goal is active. Actual-viewer page links are implemented and browser tested;
-usable automatic cross-device tracking is not yet delivered. Continue execution
-without an owner walk, production merge or hourly reminder.
+The Goal remains active. Actual-viewer page links and physical-location controls
+are implemented and browser tested. Automatic cross-device tracking is unfinished;
+continue implementation without a new owner walk, production merge or reminder.
 
-- **Full application CI now passes with the shared cue and compatibility fix**:
-  run38900058149 on2eeef44, job552s. Exact apps/packages/root package+lock/scripts/
-  workflow objects match localc66c203. API/workflow/source proof is retained in
-  `docs/research/indoor-final-integration/ci-38900058149/`; no individual test counts
-  are inferred. Redundant c66c203 verify38901155777 was deliberately cancelled
-  after this source match, not passed. Later mobile integration requires fresh
-  verification. The earlier36bcce2 CI failure is retained: ES2017 rejected BigInt
-  literals; rooteb0b054 changes28 to equivalent constructors. Its19 cue tests and
-  full shared/web types also pass locally in90.095s. Exact failure/audit/logs are
-  in `docs/research/indoor-final-integration/activity-bigint-compatibility/`.
-- The existing private trace and four fixed public30s regression prefixes now
-  execute successfully. All1,613 acceleration samples preserve native/receipt/
-  vector bits; cadence is conditionally20Hz, not50Hz. All2,182 shared/reference
-  prefix decisions match, max feature delta1.01e-14. The six phases and eight
-  controls pass, cumulative76.054/180s, no child remains. Independent actual
-  audit70f1becb and sanitized proof are integrated in1e79cec. Activity windows
-  do not authorize walking, ZUPT, heading or pose; no raw trace is committed.
-- Actual CaptureScreen exclusive camera composition is implemented in isolated
-  source17c12e8: committed-scope retirement, no late callback closing a newer
-  camera, and admitted media copies complete only under their original scope.
-  Its46 tests (12 composition,20 controller,14 audio) plus mobile types pass in
-  27.360s, unchanged source and zero owned descendants. Proof168613e is saved;
-  native API compilation and actual Metro export remain separate pending checks.
-- Android B0 third attempt reached real RN plugin compilation but timed out:
-  600.003s execution,620.124s total, zero owned descendants, unchanged inputs.
-  The32-slot relay worked with peak11 and no admission rejections. No ExpoCore/
-  capture classes are qualified. Original three attempts total1002.027s; their
-  failures remain. A narrow same-harness/cache continuation is prepared with
-  remaining867,534,725B Maven/preflight allowance, not a reset download budget.
-- The additive Go bridge diagnostic passes3 Python+6 trace+12 bridge controls.
-  In real Chromium/WASM, nominal frame0 completed an estimator pump; frame1
-  exceeded the unchanged1s transaction limit during1091.6ms frontend work.
-  Six planned frames retain1 completed/1 timed out/4 unexecuted; secondary late
-  telemetry-after-seal is also retained. Whole attempt21.030/60s, current process
-  groups absent, native qualification zero. Exact proof27ae192 is isolated;
-  moving frontend work off the page thread and retiring queued handlers are
-  active implementation work, not yet a passing runtime.
+- Full application `verify:lint` passes in GitHub run38900058149 on2eeef44,
+  job552s. Its exact application/dependency/check-entrypoint source matches
+  pre-mobile integrationc66c203. See `docs/research/indoor-final-integration/ci-38900058149/`.
+  Later native/mobile source integrated here needs a fresh full gate. The failed
+  BigInt-literal run, equivalent28-constructor repair and passing19 cue/shared/web
+  type checks remain retained; deliberate redundant-run cancellation is not a pass.
+- Actual native Android source and CaptureScreen composition are now integrated.
+  Camera ownership, committed-scope retirement and original-scope media completion
+  pass46 focused tests plus full mobile types,27.360s. Offline Metro exports932
+  modules successfully after a minimal local dependency-layout repair and the
+  production canonical-frontend watch-folder configuration. Hermes compiles that
+  exact bundle to HBC96 in9.627s with actual positive/negative compile controls;
+  npm compiler version0.14.1 and reported release0.12.0 are separately retained.
+  Bytecode compilation does not execute native hardware or prove runtime semantics.
+  Source and sanitized proof: `docs/research/native-capture-consumer-focused/`.
+- Actual Android API compilation remains pending. Six bounded attempts preserve
+  all failures, cumulative1621.858s, final owned processes zero. Both real RN/Expo
+  plugins compile. The latest harness failed requesting unspecified Build Tools35
+  despite verified36 being installed; it added exactly3 SDK resolver metadata
+  files and changed no existing SDK file. The new source explicitly selects36
+  and admits only those exact3 additions before strict SDK equality resumes.
+  Remaining cumulative Maven/preflight TLS allowance841,493,415B; no reset or
+  new tool archive. Next18 controls and same-harness API compile are queued.
+  Pure Kotlin/51 helper checks do not substitute for actual API classes/APK/JNI.
+- Camera geometry code now passes55 authored controls plus narrow types. The
+  exact half-pixel/sampling/Camera2-vs-CameraX conventions and unsupported modes
+  are checked; camera-to-IMU, timing, hardware and pose authority remain unknown.
+  See `docs/research/android-camera-calibration.md`. Production shared promotion
+  is active; current native events still lack the required raw metadata.
+- Worker frontend now completes all3 nominal real Chromium/WASM estimator
+  transactions inside unchanged900/1000ms bounds. The attempt still fails its
+  UI heartbeat gate; exact violating gap/cause was not retained and stays unknown.
+  Six planned frames retain3 completed/3 unexecuted; negative cases were not run.
+  All25 controls pass separately, actual cleanup leaves zero owned processes.
+  Exact proof: `experiments/go-webview-vio-bridge/results/worker-56ef38aa/`.
+  New source records initial/every/final heartbeat and fixture phases and allows
+  independent fixed cases only after strict cleanup. Its11 controls/browser run
+  remain separate pending checks. Authored K/extrinsics never become phone metadata.
+- GT-free OpenVINS observer passes21 Python and separately compiled/executed
+  C++ ownership controls,5.036s and4.450s. Its hooked upstream build/public capture
+  are not yet executed. A reviewed bounded bootstrap continuation fixes missing
+  sibling include paths, import-before-guard timing and unknown launched-case
+  outcomes;18 new controls precede the separate300s build and fixed6-case capture.
+  Numerical methods, priors, gates and601/401/200 split stay unchanged. Do not
+  select a seed from ground truth or call conditional rank a global certificate.
+- Existing private trace/public-prefix checks pass all6 phases and8 controls:
+  1,613 bit-preserving acceleration samples, conditional20Hz cadence and2,182
+  matching decisions; max feature delta1.01e-14. Raw trace remains external.
+  Periodicity, counts and low variation do not authorize walking/ZUPT/heading/pose.
 
-The GT-free observer now passes21 Python controls and separately compiled/executed
-C++ ownership controls,5.036/20s and4.450/20s, source unchanged/all groups absent.
-The actual hooked upstream build/public capture remains separate unexecuted work.
-Mobile Metro has now exposed and repaired a nested dependency layout issue, then
-found the canonical frontend missing from Expo’s default watch folders. A narrow
-production config addition is being prepared; both failures remain. Android’s
-same-cache continuation compiled both actual plugins and reached our module,
-then failed missing defaultConfig.versionName:335.001s, zero owned descendants.
-Minimal module version metadata is fixed in50b4584; API classes remain unqualified.
-Remaining aggregate Maven/preflight allowance is841,715,090B.
-
-Next: amended20s Go worker control stage/conditional60s browser run, the native
-API compile with fixed version metadata, and actual Metro export with the exact
-frontend watch folder. Native
-capture metadata/calibration and worker frontend lanes may advance source code
-in parallel. Inspect agents and explicit CPU-release receipts before compilers.
-Preserve the stable phone lab/QR/inbox; no publication or owner trial is needed.
+Next executable work: finish actual native API compile; promote tested camera
+geometry and capture missing raw metadata; run amended worker negative controls;
+compile/capture the reviewed GT-free observer. Inspect live owners and explicit
+CPU-release receipts before heavy jobs. Preserve the stable phone lab/QR/inbox.
+The chronological sections below retain earlier source-specific results/failures.
 
 ## Earlier execution checkpoint — 2026-10-16 12:04 UTC
 

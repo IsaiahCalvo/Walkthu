@@ -7,46 +7,43 @@ component executes in WebAssembly in Chromium. These are implemented pieces of
 the tracking pipeline; they do not yet form a qualified live phone position
 provider. Physical pose/floor remains separate from browsing and page links.
 
-## Current integration result — 2026-10-16 12:28 UTC
+## Current integration result — 2026-10-16 12:57 UTC
 
-The exact-time cue is exported through the shared API. A newer full CI run on
-36bcce2 exposed ES2017-incompatible BigInt literals in that public import path.
-Rooteb0b054 replaces28 literals with equivalent constructors without changing
-arithmetic or targets;19 cue tests and full shared/web types pass in90.095s.
-[Exact failure, source audit and passing local checks](indoor-final-integration/activity-bigint-compatibility/report.md)
-are retained. Full CI38900058149 subsequently passes on2eeef44 in552s; exact currentc66c203
-application/dependency/scripts/workflow objects match. [Its actual evidence](indoor-final-integration/ci-38900058149/report.md)
-retains the source boundary and deliberate cancellation of a redundant later run.
-New native/mobile integration still needs its own fresh full verification.
+Actual CaptureScreen native capture/controller integration is now in this branch,
+with46 focused tests and mobile types passing. Its canonical frontend exports
+through Metro (932 modules), and the exact exported bundle compiles to Hermes
+HBC96. The compiler's npm package0.14.1 and actual release0.12.0 remain distinct;
+no hardware/runtime semantics are inferred. [Exact evidence](native-capture-consumer-integration.md)
+retains the two preceding export failures and minimal repairs.
 
-The [existing private cadence and public-prefix method](motion-private-cadence-results.md)
-now executes:1,613 native/receipt/vector bit-preserving acceleration samples,
-conditional20Hz cadence,2,182 matching reference/shared prefix decisions and
-zero contract violations. All six phases/eight controls pass with76.054/180s
-cumulative observed time and no child remaining. Periodic/low-variation/unknown
-windows remain diagnostics, not movement or pose truth; no raw trace is in Git.
+Android real API compilation is still pending after six preserved harness/tool
+configuration failures, cumulative1621.858s and zero final owned processes. Both
+actual Gradle plugins compile; explicit installed Build Tools36 selection and
+exact admission of three SDK-generated metadata files precede the next API run.
+Pure Kotlin controls, JS tests and exports do not qualify Android classes/JNI/APK.
 
-The [Go bridge diagnostic](../../experiments/go-webview-vio-bridge/results/diagnostic-102114ad/report.md)
-passes21 controls and completes one real estimator transaction, then fails the
-second on1091.6ms frontend work under the unchanged1s bound. Planned frames retain
-1 complete/1 timed out/4 unexecuted. Secondary late-telemetry failure and the
-older unknown-partial/zombie attempt remain visible. This diagnostic’s current
-owned groups are absent. Worker frontend integration is active source work.
+The [camera geometry leaf](android-camera-calibration.md) passes55 controls/types,
+including exact raster conventions and rejection of unsupported calibration.
+It still emits no camera-to-IMU, timing, hardware or pose authority. Production
+shared reuse and native raw-metadata completion are the next integration steps.
 
-The [GT-free OpenVINS observer](openvins-innovation-diagnostics-controls.md)
-passes21 Python controls plus a separately compiled/executed authored C++ owner
-lifetime control (5.036/20s and4.450/20s). These do not compile the upstream hooked
-observer or execute its public capture; those are the next distinct steps.
+The [worker bridge actual attempt](../../experiments/go-webview-vio-bridge/results/worker-56ef38aa/report.md)
+completes all3 nominal estimator transactions within unchanged bounds but fails
+UI responsiveness. Its violating gap/cause remain unknown;3 negative frames
+were unexecuted.25 controls pass separately and cleanup leaves zero descendants.
+An amended real-timing/independent-case source is reviewed but not yet executed.
 
-Actual mobile camera composition passes46 tests plus full mobile types, but its
-first real offline Metro export fails resolving an existing NetInfo dependency
-through this isolated checkout’s nested node_modules symlink. A minimal exact
-local package-layout repair is being prepared; no source/dependency version
-change follows. Android API compilation is resuming from exact prior harness/
-cache after its third600s bootstrap timeout. Native module/app changes remain
-isolated until the relevant compilation/integration checks complete. The live
-phone pipeline is still unqualified; the Goal is active and no owner walk is
-required. Canonical execution handoff is `docs/agents/indoor-continuation.md`.
+Full application CI38900058149 passes on2eeef44 in552s, matching pre-mobile
+integrationc66c203 application/dependency/check-entrypoint objects. [Source-bound evidence](indoor-final-integration/ci-38900058149/report.md)
+retains prior ES2017 failure and equivalent BigInt repair. New mobile integration
+requires a fresh full gate. Existing private/public-prefix comparisons preserve
+all1,613 raw acceleration identities and match2,182 decisions without a new walk;
+activity remains diagnostic. The GT-free observer's actual upstream build/capture
+is separate pending work after its reviewed controls.
+
+The usable automatic cross-device Goal remains active. Actual-viewer page links
+are delivered; camera features or converged states are not proof of live indoor
+tracking. Continue from `docs/agents/indoor-continuation.md`.
 
 ## Earlier result — 2026-10-16 11:43 UTC
 

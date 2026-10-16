@@ -1,1 +1,6 @@
 experiments/openvins-calibration/results/independent-public-actual.json linguist-generated=true
+
+# Exact generated native API-build receipts/cache inventories; implementation stays visible.
+apps/mobile/modules/walkthu-indoor-capture/results/*.json linguist-generated=true
+apps/mobile/modules/walkthu-indoor-capture/stage-b/*inputs.json linguist-generated=true
+apps/mobile/modules/walkthu-indoor-capture/stage-b/*source-freeze*.json linguist-generated=true
