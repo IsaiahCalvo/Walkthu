@@ -13,7 +13,84 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 21:27 UTC
+## Current execution checkpoint — 2026-10-16 21:47 UTC
+
+Goal remains active. Actual viewer links are implemented; usable sustained
+tracking and complete final verification remain unqualified. No new owner walk,
+paid service/build, mandatory survey/AI, customer upload, production merge,
+phone-lab/QR/inbox change or reminder.
+
+A real archive product defect is fixed: a pending explicit flush now drains the
+queued tail immediately after an in-flight commit; ordinary idle writes retain
+200ms batching. The deterministic regression failed before the fix and passed
+afterward. Full archive22/22 and scoped ESLint PASS51.518578s/180 with unchanged
+source/owned0/OOM0. Original180000-event stress passes26111ms under its unchanged
+45000ms limit, with180000 durable/exported,8 retained/179992 evictions/0 gaps.
+Canonical chunk count was not printed and remains unknown; do not borrow2813
+from the separate diagnostic. Earlier failed/interrupted attempts remain failed.
+See `docs/research/session-archive-pending-flush-validation/README.md`.
+
+Actual saved public availability evaluation completed5.621169s/180:31 authored
+controls,302/302 exact provider rows and404/404 exact engine prefixes PASS.
+All four predeclared correction schedules yield0/201 nominal map estimates.
+The only two candidates span50,002,000ns with a maximum chord0.02464385m, below
+required0.5m, so no registration pair is feasible independent of tap schedule.
+This is a decisive usability FAILURE of the current public profile, not a
+tracking success. Raw poses/coordinates remain external. Evidence and exact
+frozen schedules: `docs/research/public-tracking-usability/README.md`.
+
+The exact05cd continuity build actually PASSES160.019901s/900: original estimator,
+bridges and240 objects reused; missing480 wrapper compiled127.360460s. Both
+modules5284421B:240 cd743aab243362c29b72794a593d2a262cc1f490ef7fe7f571e158a2fe144e23;
+480 968eb8b0f74b6904003f7dcd04d2a849f11a9218fa8a55b91945b6dc175b7f7b.
+Actual receiptSHA b5380c90301ee69f10b7e6305d2c0b7ea6aca1fd79bb0b340bd90883af5813c9;
+full-closure replay sealer PASSES. A first guarded698c replay attempt failed
+BEFORE Node/rows/controls because forbidden ambient runtime variables were
+present;0.968872s/owned0, all1202+6 unexecuted. A new separately frozen outer
+supervisor removes only forbidden ambient variables and adds live memory/OOM/
+output guards; inner build/replay hashes remain unchanged. Actual replay and
+independent consumer admission are next; no recovery/physical same-world claim.
+Successful build publication is being finalized in the owning worktree.
+
+Cloud Android reached actual sys.boot_completed=1 at1561.323042s within1800s.
+The runner then FAILED before app installation: `svc data disable` returned
+Can't find service: phone, despite verified loopback-only networking. All five
+app lanes remain UNEXECUTED. Terminal outer1611.192563s/owned leaders absent.
+Stopped-AVD retention also failed before inventory; its private tmpfs disappeared
+with the namespace, so warm data is LOST, not a recoverable checkpoint. Source
+fix now acquires exact namespace FDs before cleanup, inventories/quarantines
+before closing them and treats only proven absent phone service as optional.
+Tiny actual namespace controls precede any new guest. API35 first partition
+requires6GiB; no fabricated free-space admission or unchanged cold reboot.
+See `docs/research/android-cloud-selftest-real-boot20.md`.
+
+Separately versioned fixedgrid32 source and six configuration/RSS-mock controls
+PASS4.513s/90; first parser-orchestration failure is retained. Plan9094a8d2 pins
+one frontend wrapper compile+link with byte-exact reused units,49 searched cells
+instead of36; backend config and current Native4f remain unchanged. Actual
+compile is resource-admitted CPU2 after guest release, not yet a quality result.
+Negative-only Worker planeb8e retains all original limits and awaits runtime.
+The source-owned generic calibration-context implementation adf0a01d is ready;
+its authored controls/actual generic module and registry admission remain UNRUN.
+
+Native pressure/magnetic auxiliary adapter controls24/24 and scoped types pass.
+Actual optional controller→host→web provider→core/journal integration134/134 and
+scoped types pass76.560251s; final stale-session/serialization hardening is being
+validated in its isolated worktree before integration. Auxiliary credit is
+separate from pose credit; sink failure cannot retire VIO. Native clocks stay
+raw and derived web pressure clock mapping stays null; no invented floor/heading.
+These integration commits are not yet in this checkpoint's root source.
+
+Full-v11 remains deliberately INTERRUPTED, not a pass:639.648846s; lint+624shared
+PASS, web partial three failures, unchanged source/owned0. Unchanged actual
+viewer smoke4/4 passes focused47.931340s with original limits. Mobile453 tests/
+38files passed on pre-aux source. After final application source batch settles,
+run complete pinnedNode22 verify:lint, retaining all previous failures. Next:
+finish actual continuity replay/certificates and denser frontend compile/replay;
+finish native auxiliary integration, fixed guest lifecycle controls and final
+whole gate. Optimizer publication semantics audit preserves all strict defaults.
+
+## Earlier execution checkpoint — 2026-10-16 21:27 UTC
 
 Goal remains active; actual viewer links and conditional native mount exist,
 but usable sustained tracking/complete verification are not yet qualified.
