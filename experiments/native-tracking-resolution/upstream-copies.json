@@ -1,0 +1,85 @@
+{
+  "envelope_source_commit": "fc481d7",
+  "envelope_actual_result": "ee298a9",
+  "budget_source_commit": "b9527db",
+  "copies": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/tracker.mjs",
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e",
+      "bytes": 1598,
+      "target": "tracker.mjs"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/producer.py",
+      "sha256": "3658703324a897c5b89b769dc28ac717ca325f11105a6e0c2af3d5109565b21c",
+      "bytes": 5217,
+      "target": "producer.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/case.mjs",
+      "sha256": "46200b9af46ea2124a8f5b45c8d31a8dc4fc844d362488c82c61a2ed9536ee63",
+      "bytes": 16717,
+      "target": "case.mjs"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/run.py",
+      "sha256": "e3da2479bcdc7c3d5b588e54d775557150720c2b8bef21f73b8521cfcbc3b945",
+      "bytes": 14583,
+      "target": "run.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/controls.py",
+      "sha256": "bea8909941cc20e9a493d8ca45487ae2f9bcd9a85a641ebd6745348fbd984615",
+      "bytes": 5543,
+      "target": "controls.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_producer.py",
+      "sha256": "7e23d782c9078de30fcc8cbeaf05a16136bcb87d844cdae50b0a8319150abc26",
+      "bytes": 3434,
+      "target": "test_producer.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/test_run.py",
+      "sha256": "52ed3cb6d9b0e3b8b9d73a055083d5b99ecfb6be3b7c29d2ecfc48735eaf5ba3",
+      "bytes": 2339,
+      "target": "test_run.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/contract.test.mjs",
+      "sha256": "2fe1635ae8d98678ca5b343d68cf1a2c9baaed55b6aefd80c49a7a7a4fcaacb3",
+      "bytes": 2840,
+      "target": "contract.test.mjs"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-capture-envelope/LICENSE",
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+      "bytes": 1398,
+      "target": "LICENSE"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py",
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "bytes": 2910,
+      "target": "configuration.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/test_configuration.py",
+      "sha256": "a727dc99baa681698de357fefccb50e64522c16ad5951b0027f4ee46560683ce",
+      "bytes": 1845,
+      "target": "test_configuration.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.mjs",
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac",
+      "bytes": 2197,
+      "target": "abi-tape.mjs"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/abi-tape.test.mjs",
+      "sha256": "17a250a79a6805e7749603c0756544f6726accabead74131552a9bba01c45fe1",
+      "bytes": 3328,
+      "target": "abi-tape.test.mjs"
+    }
+  ]
+}

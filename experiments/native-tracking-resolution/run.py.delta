@@ -1,0 +1,191 @@
+--- fc481d7/native-capture-envelope/run.py
++++ native-tracking-resolution/run.py
+@@ -12,11 +12,12 @@
+ import subprocess
+ import time
+ import uuid
++from configuration import prepare
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent.parent
+-METHODS = ('baseline', 'quota60')
+-COUNTS = {'nominal': 301, 'prefix': 151, 'empty': 1, 'frozen': 2}
++METHODS = ('current120x8', 'current120x16', 'prospective240x8', 'prospective240x16')
++COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ WHOLE_DEADLINE = None
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+@@ -67,12 +68,12 @@
+ 
+ 
+ def compare(nominal, prefix):
+-    prefix_rows = iter(rows(prefix, 151))
++    prefix_rows = iter(rows(prefix, 101))
+     matched = 0
+     first_difference = None
+-    # Consume ALL301/151 rows, so matching a truncated prefix cannot pass.
+-    for index, actual in enumerate(rows(nominal, 301)):
+-        if index < 151:
++    # Consume ALL201/101 rows, so matching a truncated prefix cannot pass.
++    for index, actual in enumerate(rows(nominal, 201)):
++        if index < 101:
+             other = next(prefix_rows)
+             if logical(actual) != logical(other):
+                 if first_difference is None:
+@@ -84,9 +85,23 @@
+         raise ValueError('extra-prefix-row')
+     except StopIteration:
+         pass
+-    return {'expected_prefix': 151, 'matched': matched, 'first_difference_index': first_difference,
+-            'passed': matched == 151, 'excluded_fields': sorted(HOST_FIELDS),
++    return {'expected_prefix': 101, 'matched': matched, 'first_difference_index': first_difference,
++            'passed': matched == 101, 'excluded_fields': sorted(HOST_FIELDS),
+             'input_and_source_clock_pose_graph_solver_candidates_compared': True}
++
++
++def factor_inputs(cases):
++    """Pixels may differ across resolution; exact author source/IMU may not."""
++    result = {}
++    for name in COUNTS:
++        sources = [cases[f'{method}-{name}'].get('summary', {}).get('sourceDigest') for method in METHODS]
++        result[name+'-source-all-cells'] = all(v is not None for v in sources) and len(set(sources)) == 1
++        for profile in ('current120', 'prospective240'):
++            inputs = [cases[f'{profile}x{attempts}-{name}'].get('summary', {}).get('inputDigest') for attempts in (8,16)]
++            result[name+'-'+profile+'-exact-input-across-budgets'] = all(v is not None for v in inputs) and len(set(inputs)) == 1
++            frontends = [cases[f'{profile}x{attempts}-{name}'].get('summary', {}).get('frontendDigest') for attempts in (8,16)]
++            result[name+'-'+profile+'-exact-frontend-across-budgets'] = all(v is not None for v in frontends) and len(set(frontends)) == 1
++    return result
+ 
+ 
+ def children():
+@@ -141,20 +156,20 @@
+ def main():
+     started = time.monotonic()
+     global WHOLE_DEADLINE
+-    WHOLE_DEADLINE = started+300
++    WHOLE_DEADLINE = started+600
+     cli = argparse.ArgumentParser()
+     cli.add_argument('--plan', default=str(HERE/'plan.json'))
+     cli.add_argument('--plan-sha256', required=True)
+     cli.add_argument('--output', required=True)
+     args = cli.parse_args()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-native-capture-envelope-external')
++    allowed = Path('/tmp/walkthu-native-tracking-resolution-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+-    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 300,
+-               'execution_cap_s': 280, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
+-               'all_frame_denominators':910, 'source_selection':'0,2,...,600 authored10Hz NOT measuredAndroidreceipt',
++    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 600,
++               'execution_cap_s': 570, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
++               'all_frame_denominators':1220, 'source_selection':'0,2,...,400 authored10Hz NOT measuredAndroidreceipt',
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -166,8 +181,12 @@
+     try:
+         def deadline(_signum, _frame):
+             raise TimeoutError('inclusive-execution-deadline')
++        def interrupted(_signum, _frame):
++            raise InterruptedError('caller-interrupted')
++        signal.signal(signal.SIGTERM, interrupted)
++        signal.signal(signal.SIGINT, interrupted)
+         signal.signal(signal.SIGALRM, deadline)
+-        signal.alarm(280)
++        signal.alarm(max(1, math.ceil(570-(time.monotonic()-started))))
+         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+             raise OSError('fresh-subreaper-required')
+         receipt['actual_affinity'] = sorted(os.sched_getaffinity(0))
+@@ -179,28 +198,32 @@
+         receipt['source_before'] = verify(plan)
+         if children():
+             raise ValueError('fresh-supervisor-has-children')
+-        pin_file = folder/'runtime-pins.json'
+-        pin_file.write_text(json.dumps(plan['runtime'], indent=2)+'\n')
++        receipt['configuration_preparation'] = prepare(plan['runtime']['config']['path'], folder/'configuration')
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+-                remaining = 280-(time.monotonic()-started)
++                remaining = 570-(time.monotonic()-started)
+                 if remaining <= 5:
+                     raise TimeoutError('cumulative-deadline')
+-                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 128*1024*1024:
++                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 512*1024*1024:
+                     raise ValueError('aggregate-external-byte-cap')
+                 stat = os.statvfs(folder)
+                 receipt['latest_disk_preflight'] = {'case': current, 'available_bytes': stat.f_bavail*stat.f_frsize,
+                                                     'required_bytes': 512*1024**2}
+                 if stat.f_bavail*stat.f_frsize < 512*1024**2:
+                     raise ValueError('disk-reserve')
+-                case = {'status': 'pending', 'expected': count}
++                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > (512-130)*1024*1024:
++                    raise ValueError('conservative-current-case-disk-reservation')
++                selected = folder/'configuration'/('variant-16-attempts.json' if method.endswith('16') else 'original-8-attempts.json')
++                pin_file = folder/(current+'-runtime-pins.json')
++                pin_file.write_text(json.dumps({**plan['runtime'], 'selectedConfig': {'path': str(selected), 'sha256': sha(selected)}}, indent=2)+'\n')
++                case = {'status': 'pending', 'expected': count, 'configuration_sha256': sha(selected), 'maximum_optimizer_attempts': 16 if method.endswith('16') else 8}
+                 receipt['cases'][current] = case
+                 command = [plan['runtime']['node']['path'], '--max-old-space-size=256', '--experimental-strip-types', str(HERE/'case.mjs'), method, name, str(folder/current), str(pin_file)]
+                 case['command'] = command
+                 save()
+                 before = time.monotonic()
+-                cap = min(remaining-4, {'nominal': 90, 'prefix': 60, 'empty': 15, 'frozen': 15}[name])
++                cap = min(remaining-4, {'nominal': 150, 'prefix': 100, 'empty': 25, 'frozen': 25}[name])
+                 with (folder/(current+'.log')).open('x') as output:
+                     def limits():
+                         resource.setrlimit(resource.RLIMIT_FSIZE, (32*1024*1024, 32*1024*1024))
+@@ -224,11 +247,13 @@
+                 except ProcessLookupError: case['group_absent']=True
+                 child = None
+                 case['wall_s'] = time.monotonic()-before
++                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 512*1024*1024:
++                    raise ValueError('aggregate-external-byte-cap')
+                 summary_path = folder/current/'summary.json'
+                 if summary_path.exists():
+                     case['summary'] = json.loads(summary_path.read_text())
+                     case['summary_sha256'] = sha(summary_path)
+-                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case['group_absent'] is True and case.get('summary', {}).get('processed') == count
++                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case['group_absent'] is True and case.get('summary', {}).get('processed') == count and case.get('summary', {}).get('abiTape', {}).get('status') == 'completed-offline-source-comparison'
+                 if name in ('empty', 'frozen'):
+                     completed = completed and case['summary']['candidates'] == 0 and case['summary']['sourceRejected'] == 1 and case['summary']['hostRetirement']['poisonedAbiReentry'] is False
+                 case['status'] = 'completed' if completed else 'failed'
+@@ -238,15 +263,13 @@
+         for method in METHODS:
+             if all(receipt['cases'][f'{method}-{name}']['status'] == 'completed' for name in ('nominal', 'prefix')):
+                 receipt['prefix_comparisons'][method] = {'status': 'completed', **compare(folder/(method+'-nominal')/'raw.jsonl', folder/(method+'-prefix')/'raw.jsonl')}
+-        receipt['same_input_digests_across_methods'] = {}
+-        for name in COUNTS:
+-            digests = [receipt['cases'][f'{method}-{name}'].get('summary', {}).get('inputDigest') for method in METHODS]
+-            receipt['same_input_digests_across_methods'][name] = all(value is not None for value in digests) and len(set(digests)) == 1
++        receipt['input_comparisons'] = factor_inputs(receipt['cases'])
+         receipt['source_after'] = verify(plan)
+         receipt['source_unchanged'] = receipt['source_before'] == receipt['source_after']
+-        receipt['passed'] = receipt['source_unchanged'] and all(receipt['same_input_digests_across_methods'].values()) and all(case['status'] == 'completed' for case in receipt['cases'].values()) and all(case.get('passed') is True for case in receipt['prefix_comparisons'].values())
++        receipt['passed'] = receipt['source_unchanged'] and all(receipt['input_comparisons'].values()) and all(case['status'] == 'completed' for case in receipt['cases'].values()) and all(case.get('passed') is True for case in receipt['prefix_comparisons'].values())
+         receipt['status'] = 'completed-offline-comparison' if receipt['passed'] else 'failed'
+     except BaseException as error:
++        receipt['passed'] = False
+         receipt['status'] = 'failed'
+         receipt['error_type'] = type(error).__name__
+         # Retain our bounded static domain reasons without copying a possible
+@@ -275,14 +298,14 @@
+         finally: signal.alarm(0)
+         receipt['elapsed_s'] = time.monotonic()-started
+         receipt['timing_limit'] = 'inclusive lower bound through pre/postguards/cleanup; final write observed separately'
+-        if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 128*1024*1024:
++        if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 512*1024*1024:
+             receipt['passed'] = False; receipt['status'] = 'failed'; receipt['final_disk_cap_exceeded'] = True
+-        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 300:
++        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 600:
+             receipt['passed'] = False
+             receipt['status'] = 'failed'
+         save()
+         receipt['post_publication_s'] = time.monotonic()-started
+-        if receipt['post_publication_s'] > 300:
++        if receipt['post_publication_s'] > 600:
+             receipt['passed'] = False; receipt['status'] = 'failed'; save()
+     print(json.dumps({'status': receipt['status'], 'elapsed_s': receipt['elapsed_s'], 'output': str(folder)}))
+     return 0 if receipt['passed'] else 1

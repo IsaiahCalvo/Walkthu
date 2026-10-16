@@ -1,0 +1,26 @@
+{
+  "status": "source-preparation-only",
+  "experimental_imports": false,
+  "authored_control_execution": false,
+  "candidate_or_producer_execution": false,
+  "public_sensor_rows_opened": false,
+  "runtime_body_rehash": false,
+  "python_AST_files": 8,
+  "prepared_python_control_count": {
+    "test_configuration.py": 4,
+    "test_producer.py": 7,
+    "test_run.py": 5
+  },
+  "prepared_node_control_count": 7,
+  "unchanged_copied_files": [
+    "configuration.py",
+    "test_configuration.py",
+    "abi-tape.mjs",
+    "abi-tape.test.mjs",
+    "tracker.mjs",
+    "LICENSE"
+  ],
+  "new_factor_counts_selected_before_interim_320_result": true,
+  "all_16_cases_unrun": true,
+  "scope": "only new experiments/native-tracking-resolution"
+}
