@@ -1,0 +1,7 @@
+{
+  "sample_target_s": 0.5,
+  "actual_SDK_same_stage_sample_count": 76,
+  "maximum_observed_SDK_sampling_interval_s": 8.688365671987412,
+  "sampling_is_scheduled_not_OS_quota": true,
+  "cause_of_slow_verifier_or_read_stalls": "unknown"
+}

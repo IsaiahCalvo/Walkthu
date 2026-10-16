@@ -76,7 +76,7 @@ def main():
         plan=json.loads(a.plan.read_text());r['plan_sha256']=a.sha256;r['actual_affinity']=sorted(os.sched_getaffinity(0))
         r['steps']={x['name']:{'status':'not-executed'}for x in plan['commands']};r['steps']['sdk-verify']={'status':'not-executed'};r['source_before']=verify();watch=ResourceWatch(folder);watch.sample('preflight');r['resource_guard']=watch.summary;save()
         for name in ['baseline','tracking240','exploratory480']:(folder/name).mkdir()
-        command('sdk-verify',plan['sdk_command'],90)
+        command('sdk-verify',plan['sdk_command'],180)
         known={**plan['known_sha256'],**{p['path']:p['sha256']for p in plan['sources']}}
         r['dependency_evidence']={}
         reused=plan.get('reuse_estimator')

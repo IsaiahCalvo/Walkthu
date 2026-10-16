@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "source-only-waiting-guest-resource-release",
+  "files": [
+    {
+      "path": "build-plan.json",
+      "bytes": 1153822,
+      "sha256": "2958afbea335ab2f46b0ece9866c3f904199d937e29d0f4c14d206b9f3516160"
+    }
+  ]
+}

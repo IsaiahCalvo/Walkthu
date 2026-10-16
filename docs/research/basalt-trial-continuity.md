@@ -230,3 +230,24 @@ all prior phases remain separately recorded. No source equation, calibration,
 source data, gate/default or runtime policy change.
 
 Next plan `/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-final480-v6.json`, SHA256 `d6b3d3a42474af39660ef3d805d91e60d41da31e0063370f5bdb8785f859c2db`.
+
+
+The final480-only attempt failed before any compiler/reuse/link stage: repeated
+whole-SDK verification reached90s (90.470053405s including cleanup), whole phase
+93.345977756s. Source guards matched, all owned groups were absent, OOM stayed
+zero and conservative memory peaked9,645,789,184B. SDK failure cause is unknown;
+there was no integrity-mismatch diagnostic. Failed receipt
+`adb6f773a7625e749027e60c510d124c77af5e8f7dd26551dfe4405b8b0810b1`
+and publication `8a8166ff00533ba5c9d0857700baadfbc0b5d37646f73957c0122b53a2e6089f`
+retain this outcome. Scheduled0.5s monitoring observed a maximum8.688365672s
+same-stage interval under this slowdown; it is not claimed continuous0.5s
+sampling or guaranteed OOM prevention. No broad process kills or cache deletion
+were performed. CPU3 was explicitly released to the guest lane.
+
+Only source preparation continues: SDK verification allowance180s, the same
+one missing480 wrapper at300s, exact completed-object reuse and900s/840s phase
+limits. All eight Python sources parse and the current plan generator executed;
+no new compiler or runtime ran. The next plan waits for explicit guest/resource
+handoff. It does not claim the five prior failed phases as a successful build.
+
+Source-only next plan `/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-SDK180-v7.json`, SHA256 `2958afbea335ab2f46b0ece9866c3f904199d937e29d0f4c14d206b9f3516160`.
