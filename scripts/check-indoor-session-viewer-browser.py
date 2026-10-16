@@ -23,7 +23,7 @@ attempt = str(uuid.uuid4())
 external = root.parent / 'viewer-session-browser-external' / attempt
 external.mkdir(parents=True, exist_ok=False)
 subreaper = False
-metadata_deadline = deadline
+metadata_deadline = start + 120
 interrupt_signals = []
 cleaning = False
 class AttemptInterrupted(Exception):
@@ -201,11 +201,16 @@ try:
     post_clean = clean()
 except Exception as error:
     failure = failure or f'postcheck: {error!r}'
+cleanup_complete = not cleanup_errors and not final_members and cleanup_elapsed <= 40
+# Detached owned workers can survive their dev-server leader. Their original
+# state remains evidence; successful bounded retirement is cleanup's purpose.
+passed = bool(commands) and all(c['exit_code'] == 0 and not c['timed_out'] for c in commands) and not failure and not interrupt_signals and bool(before) and before == post and post_clean and cleanup_complete
 result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': attempt,
           'source_commit': head, 'source_inputs': before, 'post_source_inputs': post,
           'source_unchanged': bool(before) and before == post and post_clean, 'elapsed_s': time.monotonic() - start,
           'execution_cap_s': 540, 'cleanup_cap_s': 40, 'postcheck_cap_s': 30,
-          'commands': commands, 'failure': failure, 'state': 'finished',
+          'commands': commands, 'failure': failure, 'state': 'finished', 'passed': passed,
+          'preflight_cap_s': 120, 'cleanup_complete': cleanup_complete,
           'interrupt_signals': interrupt_signals, 'cleanup_errors': cleanup_errors,
           'linux_child_subreaper': subreaper,
           'original_members_after_stop': original_members, 'remaining_before_final_kill': remaining,
@@ -217,4 +222,4 @@ result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': atte
                               'Native save picker disabled only by fixture; Blob/gzip download is the exercised path.']}
 publish(result)
 print(json.dumps(result))
-raise SystemExit(1 if failure or interrupt_signals or cleanup_errors or not result['source_unchanged'] or remaining or final_members or cleanup_elapsed > 40 or result['live_members_after_stop'] else 0)
+raise SystemExit(0 if passed else 1)

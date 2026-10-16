@@ -1,0 +1,101 @@
+{
+  "schema": "walkthu-session-viewer-browser-attempt-v1",
+  "attempt": "aebb87be-90d9-4e4c-8de8-14e313fbabdb",
+  "source_commit": "7f40389be4fac4907d1d3a18f87d63d013c6d500",
+  "source_inputs": {
+    "apps": "14d9c4f862124cf72892edd41c72b8c6c823cf32",
+    "packages": "dc7f0e88cad12d6cf1d133a84bbce71a23d6267d",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "scripts/check-indoor-runtime-browser.cjs": "7ac1c26b6ef774c722b6ae44e6f8838f6c24cfa2",
+    "scripts/check-camera-observations-browser.cjs": "d6639d85dbd50f4d6174ae8f16aa91e98b6427b8",
+    "scripts/session-archive-browser-reader.cjs": "46196374882525c717d4948ef1e59eba6418c091",
+    "scripts/check-indoor-session-viewer-browser.py": "92df12f120ae28869c3038aa06302c90e0674683",
+    "experiments/page-link-owner-browser-check.cjs": "bfbaa5ef2ef9c5fcba70d8d57fd619aefedc3031"
+  },
+  "post_source_inputs": {
+    "apps": "14d9c4f862124cf72892edd41c72b8c6c823cf32",
+    "packages": "dc7f0e88cad12d6cf1d133a84bbce71a23d6267d",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "scripts/check-indoor-runtime-browser.cjs": "7ac1c26b6ef774c722b6ae44e6f8838f6c24cfa2",
+    "scripts/check-camera-observations-browser.cjs": "d6639d85dbd50f4d6174ae8f16aa91e98b6427b8",
+    "scripts/session-archive-browser-reader.cjs": "46196374882525c717d4948ef1e59eba6418c091",
+    "scripts/check-indoor-session-viewer-browser.py": "92df12f120ae28869c3038aa06302c90e0674683",
+    "experiments/page-link-owner-browser-check.cjs": "bfbaa5ef2ef9c5fcba70d8d57fd619aefedc3031"
+  },
+  "source_unchanged": true,
+  "elapsed_s": 143.47106107400032,
+  "execution_cap_s": 540,
+  "cleanup_cap_s": 40,
+  "postcheck_cap_s": 30,
+  "commands": [
+    {
+      "script": "experiments/page-link-owner-browser-check.cjs",
+      "cap_s": 240,
+      "started_elapsed_s": 106.72225011701812,
+      "exit_code": 0,
+      "timed_out": false,
+      "finished_elapsed_s": 142.09591724802158
+    }
+  ],
+  "failure": null,
+  "state": "finished",
+  "interrupt_signals": [],
+  "cleanup_errors": [],
+  "linux_child_subreaper": true,
+  "original_members_after_stop": [
+    {
+      "pid": 274126,
+      "state": "Z",
+      "ppid": 274036,
+      "pgid": 274059,
+      "start_ticks": 14292709
+    },
+    {
+      "pid": 274151,
+      "state": "Z",
+      "ppid": 274036,
+      "pgid": 274059,
+      "start_ticks": 14293124
+    },
+    {
+      "pid": 274341,
+      "state": "Z",
+      "ppid": 274036,
+      "pgid": 274339,
+      "start_ticks": 14296474
+    },
+    {
+      "pid": 274342,
+      "state": "Z",
+      "ppid": 274036,
+      "pgid": 274339,
+      "start_ticks": 14296474
+    },
+    {
+      "pid": 274448,
+      "state": "Z",
+      "ppid": 274036,
+      "pgid": 274339,
+      "start_ticks": 14298550
+    },
+    {
+      "pid": 274561,
+      "state": "R",
+      "ppid": 274036,
+      "pgid": 274561,
+      "start_ticks": 14299903
+    }
+  ],
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 1.2033249829837587,
+  "live_members_after_stop": 1,
+  "external_artifact_directory": "/workspace/scratch/viewer-session-browser-external/aebb87be-90d9-4e4c-8de8-14e313fbabdb",
+  "evidence_limits": [
+    "Authored XR/WebGL/Canvas/motion in actual Chromium viewer; no hardware accuracy.",
+    "Real browser IndexedDB, local archive and actual click-time engine diagnostics.",
+    "Native save picker disabled only by fixture; Blob/gzip download is the exercised path."
+  ]
+}
