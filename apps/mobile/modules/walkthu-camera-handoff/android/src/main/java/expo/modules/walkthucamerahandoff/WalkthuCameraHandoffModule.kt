@@ -17,6 +17,7 @@ class WalkthuCameraHandoffModule : Module() {
     // Sync cancellation must be visible while MAIN is busy preparing/resuming an SDK session.
     Function("cancelReservation") { reservationId: String -> CameraHandoff.core.cancelReservation(reservationId) }
     Function("inspectReservation") { reservationId: String -> CameraHandoff.core.inspect(reservationId) }
+    Function("prepareUnbrokeredCameraUse") { CameraHandoff.core.prepareUnbrokeredCameraUse() }
     Function("markUnbrokeredCameraUse") { CameraHandoff.core.markUnbrokeredCameraUse() }
     // No JS proof setters, capture registration, SDK-closed assertions or native ticket factories.
   }

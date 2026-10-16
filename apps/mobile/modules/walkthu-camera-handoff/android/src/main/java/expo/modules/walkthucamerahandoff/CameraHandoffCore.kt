@@ -113,7 +113,18 @@ class CameraHandoffCore(private val clock: () -> Long, private val unique: () ->
   @Synchronized fun failCaptureClose(ticket: CaptureTicket) {
     if (capture?.ticket === ticket) capture?.failed = true
   }
-  /** This can only tighten admission. JS/unbrokered camera cannot assert a false native close. */
+  /** Admit a media-camera mount only after native owners are actually gone.
+   * This records foreign history; it is neither a native close assertion nor an ExpoCamera lease.
+   */
+  @Synchronized fun prepareUnbrokeredCameraUse(): Boolean {
+    if (now() == null || capture != null || arcore != null) return false
+    if (foreignRevision == Long.MAX_VALUE) { sealed = true; return false }
+    foreignCameraHistory = true
+    foreignRevision += 1
+    registeredCameraHistory = true
+    return true
+  }
+  /** This can only tighten admission. Diagnostic compatibility; NOT permission to mount a camera. */
   fun markUnbrokeredCameraUse() {
     val cancel = synchronized(this) {
       foreignCameraHistory = true
