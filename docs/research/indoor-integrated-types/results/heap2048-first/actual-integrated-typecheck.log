@@ -1,0 +1,23 @@
+
+> walkthrough@0.1.0 typecheck
+> npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 typecheck
+> tsc --noEmit
+
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(195,54): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(195,84): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(198,48): error TS18046: 'event' is of type 'unknown'.
+src/components/viewer/indoor-tracking/native-provider-panel.test.tsx(198,78): error TS18046: 'event' is of type 'unknown'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c tsc --noEmit

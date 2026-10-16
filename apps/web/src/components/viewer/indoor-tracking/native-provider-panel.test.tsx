@@ -192,10 +192,11 @@ describe("actual viewer native provider integration (authored bridge, real engin
   it.each(["disabled","readonly","unmounted"] as const)("still retires native delivery when %s during page-link focus",async reason=>{
     vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");const view=render(<Host/>);geometry();await start();deliver(response(1,1));
     view.rerender(<Host suspended/>);const late=response(2,2);
-    const before=accept.mock.calls.filter(([event])=>event.kind==="provider-pose"&&event.pose.tracking==="tracking").length;
+    const events=()=>accept.mock.calls.map(([event])=>event as IndoorTrackingEvent);
+    const before=events().filter(event=>event.kind==="provider-pose"&&event.pose.tracking==="tracking").length;
     if(reason==="unmounted")view.unmount();else view.rerender(<Host suspended enabled={reason!=="disabled"} readOnly={reason==="readonly"}/>);
     expect(transport.sent.at(-1)?.kind).toBe("stop");deliver(late);
-    expect(accept.mock.calls.filter(([event])=>event.kind==="provider-pose"&&event.pose.tracking==="tracking")).toHaveLength(before);
+    expect(events().filter(event=>event.kind==="provider-pose"&&event.pose.tracking==="tracking")).toHaveLength(before);
   });
   it("never discovers or starts a provider from a readonly public viewer",()=>{
     vi.useFakeTimers();render(<Host readOnly/>);act(()=>vi.advanceTimersByTime(1000));expect(transport.sent).toHaveLength(0);expect(transport.listen).toBeNull();
