@@ -261,7 +261,10 @@ page links 2/2, zero console/page errors, with an independent 208-check audit.
 These are authored inputs in desktop/mobile-sized Chromium, not phone hardware.
 The first mixed authored/native-empty callback fixture failure is preserved;
 the harness-only repair leaves app source and expected gates unchanged. The
-new full application gate is still running, not claimed passed. It preserves permissions, raw
+first new full application gate was interrupted exit130 after three observed
+failures; no completed web suite or later-stage pass is claimed. A focused
+PostgreSQL timeout diagnosis led to a scoped15s DB test budget, preserving all
+SQL/assertions; all23 PG/note tests pass afterward. It preserves permissions, raw
 units, event timestamps and separate receipts without authorizing a reactor
 create or a metric pose. The source/calibration/carry limitation is concrete;
 no paid SDK, guessed benchmark calibration or new owner walk is substituted.
@@ -294,3 +297,24 @@ separate 600-second exact-cache continuation must first freeze actual header/
 system include closure, reject cache drift or planned rebuild/regeneration, and
 wait for app verification CPU release. It does not reset the original budget or
 backdate qualification of historical headers.
+
+
+## Standard WebXR unknown-state implementation
+
+[The actual provider fix](webxr-unknown-state-results.md) prevents absent or
+malformed quality/visibility from authorizing tracking. A prior pose is retired
+immediately even when the bad frame repeats or rolls back its prediction time.
+Lifecycle invalidation uses null source ordering and records raw clocks/frame
+metadata independently. All49 focused tests and scoped lint pass; independent
+source review agrees. The actual viewer browser run passes three scenarios,
+including dot removal and fresh-source recovery without silently reusing retired
+map alignment. Two explicit present-location fixes restore alignment after loss.
+The first harness automatic-recovery assumption failed and is retained. This is
+authored standard-XR simulation, not physical phone qualification. The next full
+app gate is prepared, not started; current types/build are still outstanding.
+
+[Free iOS host source investigation](ios-free-native-xr-hosts.md) positively finds
+current free arbitrary-URL hosts, but30 original-bundle checks expose transform,
+DOM-overlay and native-quality/reset gaps. A free listing does not qualify a
+hardware provider or attest its store binary. No automatic legacy-host adapter,
+paid native build, customer upload or owner walk was substituted.

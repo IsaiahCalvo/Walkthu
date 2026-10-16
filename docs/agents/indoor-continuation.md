@@ -69,8 +69,13 @@ errors; independent audit passes 208 checks. The first failed fixture mixed
 unsolicited headless empty callbacks with authored samples; its failure is
 retained and a harness-only admission filter isolates the authored case. Exact
 raw-motion, missing/invalid fields, rollback epochs and pause detachment are
-checked alongside current camera IDs. The new full application gate is running;
-no current full-gate pass is claimed yet. None of those
+checked alongside current camera IDs. The first new full application gate was
+interrupted for diagnostics after three observed failures, exit130 at1166.454s;
+lint/228 shared tests passed but the web suite did not complete and later stages
+were not reached. An exact focused replay confirms a5s PostgreSQL test timeout;
+a file-scoped15s budget now passes all18 DB and5 note tests, with SQL/assertions
+unchanged. The note case itself passes separately; its original full-run cause
+was not captured. No current full-gate pass is claimed. None of those
 authored events qualify hardware, shared acquisition timing, calibration or a
 backend pose. The app still has unknown camera model/extrinsics/acquisition.
 
@@ -80,8 +85,8 @@ objects, nine translation units/two links still missing. All original attempt
 walls total 858.883 seconds; the cleanup flag remains false because of a zombie,
 with zero live owned workers later. No loader/smokes/rejects or sensor replay
 ran. The independent partial audit passes 615 checks and all 85 publication
-hashes match. A separately frozen exact-cache continuation is being prepared,
-without resetting the original history or starting another compiler. Inspect live agents and explicit no-child handoffs
+hashes match. A separately frozen exact-cache continuation is now active; see the latest
+execution handoff below. It does not reset the original history. Inspect live agents and explicit no-child handoffs
 before starting another compiler; this document is not a queue-release signal.
 The stable phone lab/QR/inbox and production remain unchanged.
 
@@ -500,3 +505,48 @@ The inbox is optional new evidence, not a prerequisite for further work.
 5. Notify the owner only for meaningful new results, implementation or an
    unavoidable decision/blocker. Keep unchanged checks quiet. Do not repeatedly
    ask the owner to walk, scan a code, sign in or restate requirements.
+
+
+## Latest active source and execution handoff — 2026-10-16
+
+The actual standard WebXR provider now rejects unknown/malformed emulation and
+visibility states. Unknown and known-emulated transitions immediately invalidate
+prior tracking through a receipt-only lifecycle event with null ordering value;
+raw prediction/callback/receipt/frame metadata remain separate. Repeated/backward
+predictions cannot leave the earlier pose eligible. Forty-nine focused tests and
+scoped lint pass, plus independent source review. Parent actual Chromium runs all
+three viewer scenarios successfully on app tree7a7c919f7aa23fc0366811921c71f3d24c6baa9a.
+These authored scenarios cover unknown/emulated states, local-source recovery,
+explicit map re-registration, page-link independence and unavailable-XR manual
+fixes, with no console/page errors. A first harness assumption of automatic map
+recovery failed: the existing engine deliberately retires registration/ties on
+loss, so two explicit new physical fixes are required. The harness repair retains
+that contract; no engine confidence gate was relaxed.
+
+The required new full verify:lint v2 is prepared, NOT started. It will use two
+workers and a2400-second cap after the exclusive native slot releases; the first
+interrupted attempt is preserved in motion-integrated-gate.json/log. No current
+production build/types or whole-suite pass is claimed for the new WebXR source.
+
+Current whole-attempt CPU owner is carry_heading_checks: the separately reviewed
+600-second exact-cache OpenVINS continuation (freeze5d5d029b...,100pins,230
+independent checks). It passed current preflight and is compiling, with no public
+sensor/image/reference input authorized. Source-only closure verified27cached
+objects,3452current header/link inputs,9remaining units+2links; historical header
+attestation stays false. The original85 artifacts remain immutable. Separate
+loader/smokes/rejection success and a compiled-closure audit must precede any
+public replay. Wait for its explicit whole-attempt CPU release, not this note.
+
+Incremental graph support source is integrated separately:1188 independent
+checks,23Python/9Node controls and52publication leaves. Its900-second native/WASM
+build remains QUEUED, with numerical rows unopened. Original frontend parity is
+also QUEUED: matching real OpenCV scalar source/storage adaptation is prepared;
+the actual local-header pin and post-child aggregate-disk gaps were fixed before
+final source review. No native/WASM/frontend parity claim exists yet.
+
+Free current iOS App Store hosts DO exist: HelloXR and iQ3Connect accept arbitrary
+URLs. However30 executions of their exact public bundle methods reproduce pose
+inversion and nested-overlay hiding; native tracking quality/reset are not
+exposed to the page. Source-to-store binaries/hardware are unverified. See
+ios-free-native-xr-hosts.md; no mandatory install, legacy-host promotion, source
+clock fabrication or stable-lab/QR change follows that research.

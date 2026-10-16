@@ -1,0 +1,776 @@
+{
+  "schema": "walkthu-webxr-actual-browser-independent-audit-v1",
+  "state": "pass",
+  "method": "Read-only local receipt/script/source review and bounded field checks of existing authored journals; no browser, tests, hardware, compilation or candidate execution. Raw coordinates/journals retained only externally.",
+  "checked_app_tree": "7a7c919f7aa23fc0366811921c71f3d24c6baa9a",
+  "executed_source_commit": "02304cdba6c5bce3c0455c02f2fe77f8742db1f9",
+  "script_sha256": "b7ecd61adb0b72c11a37190205785763e5cfcfba1a49f092fc169402fbbd8342",
+  "browser_version": "147.0.7727.15",
+  "elapsed_s": 64.77075461599452,
+  "checks_passed": 123,
+  "checks": [
+    {
+      "check": "exact executed script hash",
+      "passed": true
+    },
+    {
+      "check": "executed source app tree",
+      "passed": true
+    },
+    {
+      "check": "terminal successful attempt",
+      "passed": true
+    },
+    {
+      "check": "exact scenario denominator",
+      "passed": true
+    },
+    {
+      "check": "complete progress matches results",
+      "passed": true
+    },
+    {
+      "check": "no failure marker on final run",
+      "passed": true
+    },
+    {
+      "check": "browser log reports all three",
+      "passed": true
+    },
+    {
+      "check": "actual reviewed provider unchanged",
+      "passed": true
+    },
+    {
+      "check": "1504 actual declared viewport",
+      "passed": true
+    },
+    {
+      "check": "1504 correct evidence tier",
+      "passed": true
+    },
+    {
+      "check": "1504 error arrays empty",
+      "passed": true
+    },
+    {
+      "check": "1504 receiptOnlyUnknownTiming",
+      "passed": true
+    },
+    {
+      "check": "1504 pageBrowsingPreservedPhysicalFix",
+      "passed": true
+    },
+    {
+      "check": "1504 locationCardContained",
+      "passed": true
+    },
+    {
+      "check": "1504 compactSelectionUncovered",
+      "passed": true
+    },
+    {
+      "check": "1504 unknownAndEmulatedPoseRetired",
+      "passed": true
+    },
+    {
+      "check": "1504 unknownVisibilityRetired",
+      "passed": true
+    },
+    {
+      "check": "1504 freshPoseRequiredForRecovery",
+      "passed": true
+    },
+    {
+      "check": "1504 retiredRegistrationRequiresExplicitFixes",
+      "passed": true
+    },
+    {
+      "check": "1504 hiddenPoseLost",
+      "passed": true
+    },
+    {
+      "check": "1504 stopCleanedSessionAndGL",
+      "passed": true
+    },
+    {
+      "check": "1504 exactly8 authored physical fixes",
+      "passed": true
+    },
+    {
+      "check": "1504 required local-floor+viewer overlay",
+      "passed": true
+    },
+    {
+      "check": "1504 initial2 fixes estimated",
+      "passed": true
+    },
+    {
+      "check": "1504 source timing honestly unknown",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation loss exists",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-emulation two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation loss exists",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "1504 known-emulation two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility loss exists",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "1504 unknown-visibility two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "1504 links preserve physical fixes",
+      "passed": true
+    },
+    {
+      "check": "1504 hidden loses source+map",
+      "passed": true
+    },
+    {
+      "check": "1504 hidden preserves physical fix",
+      "passed": true
+    },
+    {
+      "check": "1504 conditional pose/error/floor provenance",
+      "passed": true
+    },
+    {
+      "check": "1504 no fabricated acquisition or prediction",
+      "passed": true
+    },
+    {
+      "check": "390 actual declared viewport",
+      "passed": true
+    },
+    {
+      "check": "390 correct evidence tier",
+      "passed": true
+    },
+    {
+      "check": "390 error arrays empty",
+      "passed": true
+    },
+    {
+      "check": "390 receiptOnlyUnknownTiming",
+      "passed": true
+    },
+    {
+      "check": "390 pageBrowsingPreservedPhysicalFix",
+      "passed": true
+    },
+    {
+      "check": "390 locationCardContained",
+      "passed": true
+    },
+    {
+      "check": "390 compactSelectionUncovered",
+      "passed": true
+    },
+    {
+      "check": "390 unknownAndEmulatedPoseRetired",
+      "passed": true
+    },
+    {
+      "check": "390 unknownVisibilityRetired",
+      "passed": true
+    },
+    {
+      "check": "390 freshPoseRequiredForRecovery",
+      "passed": true
+    },
+    {
+      "check": "390 retiredRegistrationRequiresExplicitFixes",
+      "passed": true
+    },
+    {
+      "check": "390 hiddenPoseLost",
+      "passed": true
+    },
+    {
+      "check": "390 stopCleanedSessionAndGL",
+      "passed": true
+    },
+    {
+      "check": "390 exactly8 authored physical fixes",
+      "passed": true
+    },
+    {
+      "check": "390 required local-floor+viewer overlay",
+      "passed": true
+    },
+    {
+      "check": "390 initial2 fixes estimated",
+      "passed": true
+    },
+    {
+      "check": "390 source timing honestly unknown",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation loss exists",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-emulation two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation loss exists",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "390 known-emulation two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility prior fix preserved",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility actual snapshot has neither local nor page pose",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility loss exists",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility actual engine accepted loss",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility loss unknown order receipt",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility raw frame+receipt retained",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility correct unknown source status",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility fresh local source only",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility fresh source cannot write physical fix",
+      "passed": true
+    },
+    {
+      "check": "390 unknown-visibility two new explicit fixes restore registration",
+      "passed": true
+    },
+    {
+      "check": "390 links preserve physical fixes",
+      "passed": true
+    },
+    {
+      "check": "390 hidden loses source+map",
+      "passed": true
+    },
+    {
+      "check": "390 hidden preserves physical fix",
+      "passed": true
+    },
+    {
+      "check": "390 conditional pose/error/floor provenance",
+      "passed": true
+    },
+    {
+      "check": "390 no fabricated acquisition or prediction",
+      "passed": true
+    },
+    {
+      "check": "unsupported exactly one manual fix",
+      "passed": true
+    },
+    {
+      "check": "unsupported no provider pose",
+      "passed": true
+    },
+    {
+      "check": "unsupported no source/map pose",
+      "passed": true
+    },
+    {
+      "check": "unsupported no recorded errors",
+      "passed": true
+    },
+    {
+      "check": "initial failure terminal nonzero retained",
+      "passed": true
+    },
+    {
+      "check": "same app tree before/after harness correction",
+      "passed": true
+    },
+    {
+      "check": "failed journal opaque hash retained",
+      "passed": true
+    },
+    {
+      "check": "failed attempt fields preserved",
+      "passed": true
+    },
+    {
+      "check": "failed actual marker timeout retained",
+      "passed": true
+    },
+    {
+      "check": "failed run has no successful results",
+      "passed": true
+    },
+    {
+      "check": "no final browser page-error file",
+      "passed": true
+    }
+  ],
+  "scenario_summaries": [
+    {
+      "layout": "desktop Chromium",
+      "authored_fix_count": 8,
+      "faults_checked": 3,
+      "engine_accepted_null_order_loss_count": 3,
+      "errors": 0,
+      "physical_accuracy_qualified": false
+    },
+    {
+      "layout": "mobile-sized Chromium",
+      "authored_fix_count": 8,
+      "faults_checked": 3,
+      "engine_accepted_null_order_loss_count": 3,
+      "errors": 0,
+      "physical_accuracy_qualified": false
+    }
+  ],
+  "unsupported_scenarios": 1,
+  "attempt_inventory": [
+    {
+      "attempt": "final",
+      "file": "attempt.json",
+      "bytes": 894,
+      "sha256": "2a9c95a4fc2907a02e5acdb188d22a38dc3a6fd3f2069886fac28ac82c2838aa"
+    },
+    {
+      "attempt": "final",
+      "file": "browser.log",
+      "bytes": 406,
+      "sha256": "2c9f78ecadeb2bb0001cb34d9246d313dc2750d3c50f31cb02ae0dd90b8adaf5"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/progress.json",
+      "bytes": 2775,
+      "sha256": "fc50964c8c585943c21190f9f1908cb2dc466fadd85bd71d480670d9bd91c31a"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/results.json",
+      "bytes": 3647,
+      "sha256": "bd3ea845e76fb550eac2073cd6f48094ac108437033171125a3679897982dc6d"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-after-links-1504.json",
+      "bytes": 1542804,
+      "sha256": "71297ccbc59ebfae72f88dd0b8e9e5f74065df262ca4cc2ba98b49798704c650"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-after-links-390.json",
+      "bytes": 1144843,
+      "sha256": "c790c92323f70e1b7ff40d50ee0b8524cc9c95f28f08d25a2b7abe31503be214"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-before-links-1504.json",
+      "bytes": 207869,
+      "sha256": "c6aa18306c605557c12861d8b4cce496ce8d3cc2e00ea8954e5844ab9c0202d2"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-before-links-390.json",
+      "bytes": 213548,
+      "sha256": "f2f5627d00decbc7fc9c89852486418ccd0a7795d006fe5d12ddce4073e6e6a0"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-estimated-1504.png",
+      "bytes": 55982,
+      "sha256": "8501ab11ed9105b26e41e281f1f6fcc3001b03d204f8e57f4bb84a63471095f8"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-estimated-390.png",
+      "bytes": 33179,
+      "sha256": "d055348c46ea166150431d4ea3ad07dc930052a1996ed041f13769e748d2a5ba"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-known-emulation-1504.json",
+      "bytes": 614343,
+      "sha256": "f6522ada8db8edd14cc3d35995ccf31fcf63a856be5dd603c33b807953bb8e28"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-known-emulation-390.json",
+      "bytes": 499181,
+      "sha256": "71e89a7e08b9e0834a2407c0fc597c4423eb3bce382417e81f09077bb9f16a6b"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-unknown-emulation-1504.json",
+      "bytes": 276683,
+      "sha256": "0083ff602cae6e8486d3756c0b00a3ae30ed0632c24995db92f0355d5ab6e72b"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-unknown-emulation-390.json",
+      "bytes": 272842,
+      "sha256": "1510e33a920cec999c570d3f440a7da8751c9b511aa05ad425f576159febba39"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-unknown-visibility-1504.json",
+      "bytes": 954149,
+      "sha256": "879da2c5b79834c78c97a4a446fc77bbb55e8f1e689bff60fc4ab474922cec96"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-fresh-unknown-visibility-390.json",
+      "bytes": 687538,
+      "sha256": "e4ea399af7bbb54f7e523afb6c1668565404e727979c8c973e914dceaae7fd72"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-hidden-1504.json",
+      "bytes": 1566465,
+      "sha256": "21428bd2b7e7906c412ba9d9c9367f31501602f73fca31eab2066b8ef920e2ce"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-hidden-390.json",
+      "bytes": 1165004,
+      "sha256": "f8093d8e5e7850bbec8f178dab91fc0b00f879496f1fd46dedcafe3925f3b208"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-known-emulation-1504.json",
+      "bytes": 574498,
+      "sha256": "6499e4dc63c7f6cb6d499c713dd34524d4af0b9a3cb2a377d0f3d8d31292c8e7"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-known-emulation-390.json",
+      "bytes": 473341,
+      "sha256": "3da398be0db4d3c8ac58c9b010da48927f32aa7acfcf9674e0d51757c15565b0"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-known-emulation-1504.json",
+      "bytes": 887828,
+      "sha256": "024e5cf0a8bb32ef7d103c03dd674f43f0e6884bab94b02c2aabace1e3282ba8"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-known-emulation-390.json",
+      "bytes": 635581,
+      "sha256": "47f4da85e626d03dbd6750b67f3bf818db8661b7aa40424c96dedef4e658ee50"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-unknown-emulation-1504.json",
+      "bytes": 507281,
+      "sha256": "40d4419fe019e2c8ced91674307b07ca001ffe9a235c8254f84c07cbd5529cc9"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-unknown-emulation-390.json",
+      "bytes": 414592,
+      "sha256": "b6e3e8337563ad17f55f072fd5b381a91cfb8363b4311f21fc8cf0b95024e9a3"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-unknown-visibility-1504.json",
+      "bytes": 1157635,
+      "sha256": "943d7f2ca3e91ee0d528bf9520b9207e571d299ec7911fc44635263dd5d95987"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-reregistered-unknown-visibility-390.json",
+      "bytes": 843530,
+      "sha256": "459a6b8c1bc1b105a9f3b6be41271a3806d668969fdfa64f1644e69fa6b9f3b4"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-unknown-emulation-1504.json",
+      "bytes": 256767,
+      "sha256": "657e3c3a6a4a4ef9a55d25e311385cf6196132f0d533d996269438ba891b1bc7"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-unknown-emulation-390.json",
+      "bytes": 251684,
+      "sha256": "5862c8c22771ba5f86fb9f72a7e5a1ed8e7c74c30a2d973721e1c54f2c754a4f"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-unknown-visibility-1504.json",
+      "bytes": 914761,
+      "sha256": "7fff0a5428f9c13ec4c06083befe2e43b5aea9f3c5da6e7707358c5bf4b70a01"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/synthetic-unknown-visibility-390.json",
+      "bytes": 663654,
+      "sha256": "57f07f2aab7f1739f6b4afa702e9de2d57fb58e7b3a772d616c51c772e6193f7"
+    },
+    {
+      "attempt": "final",
+      "file": "runtime/unsupported-manual-only.json",
+      "bytes": 5106,
+      "sha256": "67d11120fbeae60d7d3a265847af2747939557aff8bec17d33707a0c3c40adff"
+    },
+    {
+      "attempt": "final",
+      "file": "server.log",
+      "bytes": 724,
+      "sha256": "04acac522db4753b98b25784b064707a8100becf148a5964ff6d33e4ebe4f1ca"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "attempt.json",
+      "bytes": 947,
+      "sha256": "eea273f06027df74c54b59780b50cf0f48b039800f583f509fc867ef3edb631c"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "browser.log",
+      "bytes": 531,
+      "sha256": "b620cbd050e4bd35bd7b6199058141cb4208020fd0d817e5200562fe9bb120e1"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "runtime/failure-1504.png",
+      "bytes": 56084,
+      "sha256": "61d6ff447b02d7a2804a04acc0a6faf5bcb41766c3c0aec1d22fa955f6b4764e"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "runtime/failure.txt",
+      "bytes": 357,
+      "sha256": "fb97247af6809b1ad56f8400b1a59cad810727cb64bc0de630eed17d4d2e9372"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "runtime/synthetic-before-links-1504.json",
+      "bytes": 198975,
+      "sha256": "909cdd30878e8d905f073441941849f41dc439f2256e4fc4aafa8e10d0bc9799"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "runtime/synthetic-estimated-1504.png",
+      "bytes": 55982,
+      "sha256": "8501ab11ed9105b26e41e281f1f6fcc3001b03d204f8e57f4bb84a63471095f8"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "runtime/synthetic-unknown-emulation-1504.json",
+      "bytes": 230867,
+      "sha256": "78044fab7eb67329a912614b22e56be5ce50d78964d382fecde033812ea866ca"
+    },
+    {
+      "attempt": "initial-failed",
+      "file": "server.log",
+      "bytes": 560,
+      "sha256": "652252fab920c8f33418896939a596b3b020bacaeef350bb79c78d0812cba4db"
+    }
+  ],
+  "evidence_limits": [
+    "Two desktop/mobile-sized Chromium layouts with authored XR/WebGL/position values, not Safari/iPhone or sensor hardware.",
+    "Actual viewer, PDF selection, provider, engine and journal execute, but this audit does not rerun them.",
+    "Eight authored physical fixes per XR layout: initial2 plus2 new fixes after each of3 faults; fresh local poses alone do not restore map registration.",
+    "Browser fixture omits predictedDisplayTime; repeated/backward prediction invalidation is covered by separate provider unit tests, not this browser replay.",
+    "No physical accuracy, drift, calibration, native-host correctness, clock acquisition accuracy, source synchronization or phone compatibility qualification.",
+    "Console/page error absence is scoped to three completed authored scenarios and script listeners.",
+    "Page linking/browsing preserves explicit physical fixes; adjacency is not metric registration or physical movement.",
+    "No production deployment, lab/QR change or new owner walk."
+  ]
+}

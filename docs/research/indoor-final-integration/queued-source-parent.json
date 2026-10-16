@@ -1,0 +1,22 @@
+{
+  "scope": "current integrated publication identities only; no numerical replay/compiler execution",
+  "source_commit": "b7c9041387e6de006dd453403dff5562e8b60151",
+  "manifests": [
+    {
+      "manifest": "experiments/openvins-calibration/results/publication-manifest.json",
+      "sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+      "leaves_verified": 85
+    },
+    {
+      "manifest": "experiments/openvins-calibration/results/resume-publication-manifest.json",
+      "sha256": "a5442768b1bd27305f09170d52b786286758d6cd8cec043939999674258efb67",
+      "leaves_verified": 105
+    },
+    {
+      "manifest": "experiments/basalt-incremental-support/results/source-publication-manifest.json",
+      "sha256": "b65dbc33ba69220fefaee0b66f9a9007d24cb3508c1cd988ce6e02ebeda3bf08",
+      "leaves_verified": 52
+    }
+  ],
+  "source_data_read": false
+}

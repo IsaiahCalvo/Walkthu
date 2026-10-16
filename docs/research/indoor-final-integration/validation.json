@@ -81,7 +81,17 @@
     "motion-browser-harness-source-audit.json": "0afafb5569513015f9fbb503c837ee12e660c00aff676827f82d33fbad6a8cce",
     "browser-motion-script-source-preflight.json": "6697b88051f72f3206b2b3615047d0852bd1480dc4a5862ed99d979bcba41a70",
     "observer-replenishment-parent.json": "b1e0d7fbd804cbbf7185f56125cf7c9df0c4746be1c3391c84c0833cf1154372",
-    "observer-replenishment-publication-recheck.json": "0c3c181cc57ae0f4344a3ea3386d7c6185a9f19ab641184be2608051fa5c17b7"
+    "observer-replenishment-publication-recheck.json": "0c3c181cc57ae0f4344a3ea3386d7c6185a9f19ab641184be2608051fa5c17b7",
+    "motion-integrated-gate.json": "d9cf3f1d4b75be8ee1fde8ed04c1fff92b2dc002c53d25a3a087abb0de8274c8",
+    "motion-gate-diagnostic-interruption.json": "0281147b9fcddba26b25d459c641a80b202de7a9a3966a6471c55f7745ae308a",
+    "motion-failures-focused.json": "0b01a21a88b2805fac03f9dc9ec4299f0c28d3a8370fe033a63dfb1bc7a52a4a",
+    "audio-rollout-source-audit.json": "51beb18750f37234d5028762ede273bd78d8295cb2ecc334f4ac3b553baf7ac3",
+    "pg-timeout-repair.json": "b4a97889d693d8d1bc7403774846d95d545fc7b65043258513370248f695be43",
+    "pg-timeout-repair-v2.json": "fea4aafde1a62304d36aa78e7a9a7156a577304e5e99554fabe09375177f00e0",
+    "xr-unknown-browser-results.json": "643f40f8385e5ca38ab717c2799d58fe90ef649392a296d3975f6d610c0a35e0",
+    "xr-unknown-browser-independent-audit.json": "4d809334b85581292794025d9196bd071282b4f568c0f46a2a6216ef06895d1b",
+    "xr-browser-registration-initial-failure.json": "3cf210d8207a52a4981d1c1b57da51f131a137056508d40dcf2ead465f0a02ae",
+    "queued-source-parent.json": "1902921632f7305e6d13fc9fa6634aafc15878445842664e2b72c3c8803756c3"
   },
   "production_client_bundle_audit": {
     "exit": 0,
@@ -210,7 +220,7 @@
     "physical_hardware_accuracy_qualified": false,
     "live_backend_admission": "unavailable: camera acquisition/model/extrinsics and IMU pairing remain unqualified",
     "first_browser_failure_retained": "motion-browser-initial-failure.json",
-    "integrated_full_gate": "running; original application gate not reused as current"
+    "integrated_full_gate": "first attempt incomplete exit130; PG test budget repaired; v2 prepared with2workers/2400s, notstarted"
   },
   "graph_observer": {
     "actual_queries": 726,
@@ -243,5 +253,85 @@
     "historical_cleanup_flag": "no_children_remaining=false retained; original group zombie,0live later",
     "independent_partial_checks": 615,
     "separate_resume": "source-only preparation; no compiler release"
+  },
+  "motion_gate_attempt": {
+    "source_commit": "20a47159670dd77040e91adeaf9af660c36aa431",
+    "apps_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+    "command": "VITEST_MAX_WORKERS=1 npm run verify:lint",
+    "lint": "passed",
+    "shared_tests_passed": 228,
+    "web_observed_failed": 3,
+    "web_complete": false,
+    "exit": 130,
+    "operator_action": "verified owned Vitest coordinator SIGINT for diagnostics before1200s cap; did not flush detailed errors",
+    "elapsed_s": 1166.453974240998,
+    "timed_out": false,
+    "original_process_group_present_after_exit": true,
+    "later_process_scan": "zero live owned gate/vitest workers observed; historical flag unchanged",
+    "mobile_bundle_types_build_audit": "not reached"
+  },
+  "motion_gate_focused_diagnosis": {
+    "original_assertions_and_timeouts": true,
+    "selected_cases": 3,
+    "passed": 1,
+    "failed": 2,
+    "skipped": 20,
+    "exit": 1,
+    "pg_failures": "Vitest generated STACK_TRACE_ERROR sentinel stacks from makeTimeoutError; JSON reporter omits actualmessage; focused verbose diagnosis queued",
+    "popup_case": "passed in414.5ms; initialfull-run failure not yet classified",
+    "verbose_followup_exit": 1,
+    "verbose_confirmed_error": "Test timed out in5000ms (rollback case); poison passes4922ms near limit",
+    "repair": "file-scoped15s PostgreSQL suite budget; no SQL or assertion changes",
+    "after_repair_passed": 23,
+    "after_repair_failed": 0,
+    "after_repair_skipped": 0,
+    "popup_source_changed": false
+  },
+  "webxr_unknown_state": {
+    "source_commit": "6703ae6",
+    "app_tree": "7a7c919f7aa23fc0366811921c71f3d24c6baa9a",
+    "focused_tests_passed": 49,
+    "scoped_lint": "passed",
+    "independent_source_review": "passed",
+    "actual_browser_scenarios_passed": 3,
+    "actual_browser_exit": 0,
+    "actual_browser_elapsed_s": 64.77075461599452,
+    "independent_actual_browser_checks": 123,
+    "fault_transitions_verified": 6,
+    "recovery": "freshlocalpose alone does notrestoremap; two explicitfixes aftereachloss",
+    "authored_fix_count_per_layout": 8,
+    "prior_harness_failure_retained": "xr-browser-registration-initial-failure.json",
+    "evidence_limits": "authored standardXR/WebGL in desktop/mobile-sizedChromium; no physical hardware/accuracy; repeated/backward prediction separately49-case engine regression"
+  },
+  "free_ios_hosts": {
+    "catalog": "currentpositivefreeUSlistings HelloXR/iQ3; arbitraryURLs",
+    "source_method_assertions": 30,
+    "research_transfer_bytes": 2074236,
+    "source_response_hashes": 57,
+    "limitations": [
+      "publishedtransforminversion/nestedoverlaycounterexamples",
+      "missingnativequality/reset/visibility",
+      "source-to-storebinaryunattested",
+      "no installation/hardwaretest"
+    ],
+    "phone_lab_and_qr_changed": false
+  },
+  "openvins_resume": {
+    "source_manifest_sha256": "a5442768b1bd27305f09170d52b786286758d6cd8cec043939999674258efb67",
+    "publication_leaves": 105,
+    "source_audit_checks": 230,
+    "source_authored_tests": 16,
+    "current_state": "separatelyapproved600s exact-cachecompile active; no publicsensor stage",
+    "original_stage_wall_s": 858.8833693039778,
+    "historical_header_attestation": false
+  },
+  "incremental_graph_support": {
+    "source_only": true,
+    "component_math_header_unchanged": true,
+    "independent_source_checks": 1188,
+    "python_tests": 23,
+    "node_tests": 9,
+    "publication_leaves": 52,
+    "actual_build_or_replay": "notstarted;900s buildqueued"
   }
 }
