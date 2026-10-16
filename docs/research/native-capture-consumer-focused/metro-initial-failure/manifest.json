@@ -1,0 +1,25 @@
+{
+  "qualification": "Actual offline Metro export failed before any bundle; no source/native/hardware success implied",
+  "files": {
+    "metro.log": {
+      "sha256": "ce4279514eeba752b6b318d0361f0f19b389d9203759e3f7e3ae7d2873f261d1",
+      "bytes": 3894
+    },
+    "plan.json": {
+      "sha256": "388718200851c59bfeea33afe146ca0c17e1a3448f7f3b596184be879d8d34cf",
+      "bytes": 14928
+    },
+    "receipt.json": {
+      "sha256": "ea0ac994d020de1b9a13c7f911f2673e2196abb9aad1be8012696cb212f2a883",
+      "bytes": 29314
+    },
+    "run.py": {
+      "sha256": "b85974b112a42e63bb71995729927fcf32ebb2943cebc1053c54c0651bfbbd0a",
+      "bytes": 5803
+    },
+    "supervisor.log": {
+      "sha256": "ea0ac994d020de1b9a13c7f911f2673e2196abb9aad1be8012696cb212f2a883",
+      "bytes": 29314
+    }
+  }
+}

@@ -1,0 +1,56 @@
+Bytecode makes the app startup faster, disabling bytecode is highly discouraged and should only be used for debugging purposes.
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android apps/mobile/index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% (10/48)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% ( 26/167)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% ( 57/199)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 10.2% ( 72/227)
+Android apps/mobile/index.js ▓▓░░░░░░░░░░░░░░ 16.9% (106/258)
+Android apps/mobile/index.js ▓▓▓░░░░░░░░░░░░░ 23.8% (137/281)
+Android apps/mobile/index.js ▓▓▓▓░░░░░░░░░░░░ 25.7% (143/282)
+Android apps/mobile/index.js ▓▓▓▓░░░░░░░░░░░░ 26.8% (158/317)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 32.9% (210/366)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 34.7% (244/414)
+Android apps/mobile/index.js ▓▓▓▓▓▓░░░░░░░░░░ 37.7% (283/461)
+Android apps/mobile/index.js ▓▓▓▓▓▓░░░░░░░░░░ 38.8% (294/472)
+Android apps/mobile/index.js ▓▓▓▓▓▓░░░░░░░░░░ 42.9% (309/472)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 44.2% (321/485)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 45.9% (332/490)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓░░░░░░░░ 50.0% (353/499)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓░░░░░░░░ 54.9% (386/521)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 61.1% (411/526)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.0% (433/533)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 72.0% (460/542)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 77.2% (491/559)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 82.2% (515/568)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 86.2% (532/573)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 86.2% (533/575)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 93.2% (584/605)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.7% (613/632)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.7% (650/671)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.7% (672/692)
+Android Bundling failed 113428ms apps/mobile/index.js (696 modules)
+
+Error: Unable to resolve module @react-native-community/netinfo from /workspace/scratch/indoor-native-capture-consumer/apps/mobile/src/sync/syncCoordinator.ts: @react-native-community/netinfo could not be found within the project.
+[0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m [33mNetInfo[39m [36mfrom[39m [32m"@react-native-community/netinfo"[39m[33m;[39m
+ [90m   |[39m                      [31m[1m^[22m[39m
+ [90m 2 |[39m [36mimport[39m { recoverMasterAudioCaptureIntents } [36mfrom[39m [32m"@/features/capture/masterAudioCapture"[39m[33m;[39m
+ [90m 3 |[39m [36mimport[39m {
+ [90m 4 |[39m   getNextOutboxReplay[33m,[39m[0m
+
+Import stack:
+
+ apps/mobile/src/sync/syncCoordinator.ts
+ | import "@react-native-community/netinfo"
+
+ apps/mobile/src/App.tsx
+ | import "@/sync/syncCoordinator"
+
+ apps/mobile/index.js
+ | import "./src/App"
+
+ 
+ | import "./apps/mobile/index"
+
