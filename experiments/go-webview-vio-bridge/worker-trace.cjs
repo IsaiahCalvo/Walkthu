@@ -4,7 +4,7 @@
   else root.GoBridgeTrace = factory();
 })(globalThis, function() {
 'use strict';
-const STAGES = Object.freeze(['case-start', 'case-end', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
+const STAGES = Object.freeze(['case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
   'transport-ack-posted', 'transport-ack-received', 'jsfeat-begin', 'jsfeat-end', 'rpc-dispatched', 'worker-rpc-begin',
   'worker-rpc-end', 'rpc-returned', 'pump-emitted', 'frontend-completion-posted', 'frontend-completion-received',
   'transaction-timeout', 'endpoint-error', 'worker-error', 'endpoint-retired']);

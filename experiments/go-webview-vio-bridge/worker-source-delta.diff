@@ -1,6 +1,6 @@
 --- diagnostic-entry.mjs
 +++ worker-entry.mjs
-@@ -1,106 +1,86 @@
+@@ -1,106 +1,99 @@
 -// Original MIT. Authored Chromium plumbing probe only; not an Expo/WKWebView substitute.
 -import { VisualFeatureTracker } from '../visual-features/tracker.js';
 -import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
@@ -9,7 +9,7 @@
 +export async function createEndpoint({ hostSource, workerFrontendSource, imuContractSource, bridgeSource, moduleBase64, files, sessionId, epoch, caseName }) {
    if (!sessionId.startsWith('authored-') || !epoch.startsWith('epoch-')) throw Error('authored-probe-only');
 -  let transaction = null, traceCount = 0;
-+  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0;
++  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null;
    const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
      event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
        nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
@@ -45,6 +45,14 @@
    worker.onmessage = ({ data }) => {
 -    if (data.trace) { const t = data.trace; trace(t.stage, { transaction: t.transaction, rpc: t.id, action: t.action, status: t.status, realm: 'worker', nowMs: t.nowMs, timeOrigin: t.timeOrigin }); return; }
 +    if (retired) return; // Unobserved queued-after-retirement work stays unknown; never a consumption ACK.
++    const observed = performance.now();
++    if (!Number.isFinite(observed) || observed < 0 || lastRpcClock !== null && observed < lastRpcClock) {
++      trace('rpc-clock-invalid', { status: 'error' }); close(); return;
++    }
++    lastRpcClock = observed;
++    if (pending && observed >= pending.deadline) {
++      trace('rpc-deadline', { rpc: pending.id, action: pending.action, status: 'error' }); close(); return;
++    }
 +    if (data.trace) { const t = data.trace; trace(t.stage, t); return; }
      if (!pending || data.id !== pending.id) { close(); return; }
      const item = pending; pending = null; clearTimeout(item.timer);
@@ -58,8 +66,13 @@
 -      const id = next++, timer = setTimeout(() => close(), kind === 'init' ? 5000 : 900);
 -      const action = kind === 'init' ? 'init' : payload.action;
 -      pending = { id, resolve, reject, timer, action }; trace('rpc-dispatched', { rpc: id, action }); worker.postMessage({ id, kind, payload, transaction });
-+      const id = next++, timer = setTimeout(close, kind === 'init' ? 5000 : 900);
-+      pending = { id, action: kind, timer, resolve, reject }; trace('rpc-dispatched', { rpc: id, action: kind });
++      const id = next++, sent = performance.now(), allowance = kind === 'init' ? 5000 : 900;
++      if (!Number.isFinite(sent) || sent < 0 || lastRpcClock !== null && sent < lastRpcClock) {
++        trace('rpc-clock-invalid', { rpc: id, action: kind, status: 'error' }); close(); reject(Error('rpc-clock-invalid')); return;
++      }
++      lastRpcClock = sent;
++      const timer = setTimeout(() => { if (!retired) trace('rpc-deadline', { rpc: id, action: kind, status: 'error' }); close(); }, allowance);
++      pending = { id, action: kind, timer, resolve, reject, sent, deadline: sent + allowance }; trace('rpc-dispatched', { rpc: id, action: kind });
 +      worker.postMessage({ id, kind, payload, transaction });
      });
    }
@@ -274,7 +287,7 @@
      receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                 'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
 -               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 6, 'bridge': 12} if action == 'controls' else None,
-+               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 6, 'worker_lifecycle': 3, 'bridge': 12} if action == 'controls' else None,
++               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 6, 'worker_lifecycle': 4, 'bridge': 12} if action == 'controls' else None,
                 'expected_cases': {'nominal': 3, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
      target = folder / 'supervisor.json'
      def save():
@@ -315,7 +328,7 @@
  })(globalThis, function() {
  'use strict';
 -const STAGES = Object.freeze(['case-start', 'case-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
-+const STAGES = Object.freeze(['case-start', 'case-end', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
++const STAGES = Object.freeze(['case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
    'transport-ack-posted', 'transport-ack-received', 'jsfeat-begin', 'jsfeat-end', 'rpc-dispatched', 'worker-rpc-begin',
    'worker-rpc-end', 'rpc-returned', 'pump-emitted', 'frontend-completion-posted', 'frontend-completion-received',
    'transaction-timeout', 'endpoint-error', 'worker-error', 'endpoint-retired']);

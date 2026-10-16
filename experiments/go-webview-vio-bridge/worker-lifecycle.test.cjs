@@ -14,6 +14,7 @@ async function setup() {
   globalThis.Worker = class {
     constructor() { this.onmessage = null; this.onerror = null; this.terminated = false; workers.push(this); }
     postMessage({ id, kind }) {
+      this.lastPosted = { id, kind };
       if (kind === 'init') queueMicrotask(() => this.onmessage?.({ data: { id, result: { status: 'ready' } } }));
       // process-frame deliberately remains pending until cancellation, with no fake numerical result.
     }
@@ -56,6 +57,22 @@ test('pending frontend cancellation cannot turn receipt into completion or consu
     const task = q.receive(packet());
     assert.equal(q.messages.filter(m => m.kind === 'go-vio-bridge-ack-v1').length, 1);
     q.endpoint.retire(); await task;
+    assert.equal(q.messages.filter(m => m.kind === 'go-vio-bridge-completion-v1').length, 0);
+    q.endpoint.flushTrace();
+  } finally { q.endpoint.retire(); q.restore(); }
+});
+
+test('actual late process reply cannot win against a delayed900ms timer', async () => {
+  const q = await setup(); try {
+    const queued = q.worker.onmessage, task = q.receive(packet());
+    assert.equal(q.worker.lastPosted.kind, 'process-frame');
+    // Authored fault injection only: real unscaled Node performance clock, delay timer service.
+    const until = performance.now() + 915; while (performance.now() < until) {}
+    queued({ data: { id: q.worker.lastPosted.id, result: { status: 'processed', frontendProcessed: true,
+      consumedImuOrdinals: [], diagnostic: { state: 'seeded', reason: 'authored-lifecycle-only', observations: 0, emitted: 1 } } } });
+    await task;
+    assert.equal(q.worker.terminated, true);
+    assert.ok(q.messages.some(m => m.kind === 'probe-trace-v1' && m.event.stage === 'rpc-deadline'));
     assert.equal(q.messages.filter(m => m.kind === 'go-vio-bridge-completion-v1').length, 0);
     q.endpoint.flushTrace();
   } finally { q.endpoint.retire(); q.restore(); }

@@ -5,7 +5,7 @@
   "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
   "acquisition_requests": 12,
   "acquisition_body_bytes": 283532,
-  "controls": "UNRUN3Python reaping+6worker-trace+3actual-entry fakeWorker lifecycle+12unchangedbridge",
+  "controls": "UNRUN3Python reaping+6worker-trace+4actual-entry fakeWorker lifecycle+12unchangedbridge",
   "browser": "UNRUN same3cases/6frames with actual frontend+kernel in sameworker; original deadlines unchanged, added true100ms page heartbeat",
   "native_qualified_positions": 0,
   "sources": [
@@ -561,8 +561,8 @@
     },
     {
       "path": "worker-entry.mjs",
-      "bytes": 6484,
-      "sha256": "c3937102f50ce5f00ebda2f00a7fb2c3d87d7b467ac7153b491ffc6f70b275c1",
+      "bytes": 7376,
+      "sha256": "5d632e525b3c38c320f3b939c411e2315f9c370f5f34f43ad0c0fc14fea192c9",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -574,7 +574,7 @@
     {
       "path": "worker-supervise.py",
       "bytes": 7867,
-      "sha256": "dc09830abd0c098db8cd7542539af476c143c1577b8b015f6cfdaca59375846c",
+      "sha256": "3913946087144be10fb7eb8a2466f900fd46ecf148a621b0e81b748213b0d55c",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -591,8 +591,8 @@
     },
     {
       "path": "worker-trace.cjs",
-      "bytes": 4077,
-      "sha256": "f9c3a9af5230df7605f8482f6006cee50a84a95affc8303c3b0078de09bf2198",
+      "bytes": 4114,
+      "sha256": "646ac591af00fa7e26742399aca225532d482e99b6a0d07754f5e95573df7ddd",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -603,20 +603,20 @@
     },
     {
       "path": "worker-lifecycle.test.cjs",
-      "bytes": 4533,
-      "sha256": "fe5ea0e1ad4de7201a43236f8a44af54657e216f8bdbd0c3375647ee966e1c7f",
+      "bytes": 5578,
+      "sha256": "1e34855754e2385df3e96218307184eb92bd353165a5c52c7e809bdbcb9b0e44",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
       "path": "worker-protocol.md",
-      "bytes": 5104,
-      "sha256": "093bf9081d9811f488df6c75faa7ad547e9c35e6d1787444c8b07d90b277a778",
+      "bytes": 5711,
+      "sha256": "23747456b8002c91ec7731b4b688f98f9f14021d62c6cc133fc97e80fefc5125",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
       "path": "worker-source-delta.diff",
-      "bytes": 26582,
-      "sha256": "a7c9a367211b7eca6ff992d5ba314e007fa16af15b0c3d7e2a75d66b539a2907",
+      "bytes": 27524,
+      "sha256": "47b7cf0d3abceae568fd720dc9d8ed10843555b4cc005c64043bfc5f551e7dab",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -641,6 +641,12 @@
       "path": "results/diagnostic-review-closure.json",
       "bytes": 603,
       "sha256": "3595f6addec5e050bd3d45f54afc489ed59da10d9f9f1e4369f1111753f06b23",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-pins.198453d.json",
+      "bytes": 30091,
+      "sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
       "role": "worker-source-proposal-or-immutable-history"
     }
   ],
@@ -679,5 +685,6 @@
   },
   "execution_cli": "python3 experiments/go-webview-vio-bridge/worker-lease.py controls|browser REVIEWED_WORKER_SHA256",
   "prior_diagnostic_freeze_sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
-  "history": "originalf2bc failed, diagnostic102114ad failed; onecompleted/onetimedout/fourunexecuted; no retroactivepass"
+  "history": "originalf2bc failed, diagnostic102114ad failed; onecompleted/onetimedout/fourunexecuted; no retroactivepass",
+  "prior_worker_freeze_sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889"
 }

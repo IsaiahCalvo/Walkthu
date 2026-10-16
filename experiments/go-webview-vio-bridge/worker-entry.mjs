@@ -1,7 +1,7 @@
 // Original MIT iframe transport only. NO tracker/identity/decode/kernel imports on this main thread.
 export async function createEndpoint({ hostSource, workerFrontendSource, imuContractSource, bridgeSource, moduleBase64, files, sessionId, epoch, caseName }) {
   if (!sessionId.startsWith('authored-') || !epoch.startsWith('epoch-')) throw Error('authored-probe-only');
-  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0;
+  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null;
   const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
     event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
       nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
@@ -27,6 +27,14 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
   worker.onerror = () => { if (!retired) { trace('worker-error', { status: 'error' }); close(); } };
   worker.onmessage = ({ data }) => {
     if (retired) return; // Unobserved queued-after-retirement work stays unknown; never a consumption ACK.
+    const observed = performance.now();
+    if (!Number.isFinite(observed) || observed < 0 || lastRpcClock !== null && observed < lastRpcClock) {
+      trace('rpc-clock-invalid', { status: 'error' }); close(); return;
+    }
+    lastRpcClock = observed;
+    if (pending && observed >= pending.deadline) {
+      trace('rpc-deadline', { rpc: pending.id, action: pending.action, status: 'error' }); close(); return;
+    }
     if (data.trace) { const t = data.trace; trace(t.stage, t); return; }
     if (!pending || data.id !== pending.id) { close(); return; }
     const item = pending; pending = null; clearTimeout(item.timer);
@@ -36,8 +44,13 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
   function rpc(kind, payload) {
     if (retired || pending) return Promise.reject(Error('worker-closed-or-busy'));
     return new Promise((resolve, reject) => {
-      const id = next++, timer = setTimeout(close, kind === 'init' ? 5000 : 900);
-      pending = { id, action: kind, timer, resolve, reject }; trace('rpc-dispatched', { rpc: id, action: kind });
+      const id = next++, sent = performance.now(), allowance = kind === 'init' ? 5000 : 900;
+      if (!Number.isFinite(sent) || sent < 0 || lastRpcClock !== null && sent < lastRpcClock) {
+        trace('rpc-clock-invalid', { rpc: id, action: kind, status: 'error' }); close(); reject(Error('rpc-clock-invalid')); return;
+      }
+      lastRpcClock = sent;
+      const timer = setTimeout(() => { if (!retired) trace('rpc-deadline', { rpc: id, action: kind, status: 'error' }); close(); }, allowance);
+      pending = { id, action: kind, timer, resolve, reject, sent, deadline: sent + allowance }; trace('rpc-dispatched', { rpc: id, action: kind });
       worker.postMessage({ id, kind, payload, transaction });
     });
   }
