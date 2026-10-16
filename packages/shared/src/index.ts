@@ -39,3 +39,8 @@ export type {
   AndroidCameraImuScope, AndroidCameraImuSnapshot, AndroidCameraImuBindingDecision,
   AndroidCameraImuTransform, AndroidBindingSensor, AndroidSensorPlacementBatch,
 } from "./indoor/android-camera-imu-binding";
+
+export { qualifyAndroidCaptureFrame } from "./indoor/android-capture-qualification";
+export type {
+  AndroidCaptureOwner, AndroidCaptureQualification,
+} from "./indoor/android-capture-qualification";
