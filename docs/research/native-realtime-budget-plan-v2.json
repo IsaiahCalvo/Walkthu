@@ -1,0 +1,62 @@
+{
+  "schema": "prepared-authored-native-realtime-budget-handoff/v2",
+  "sourceCommit": "c82be60d",
+  "status": "source-and-ast-only-controls-and-runtime-unexecuted",
+  "runtime": {
+    "plan": "/tmp/walkthu-native-realtime-budget-external/plan-393be034-6c2b-4740-a2e8-6880abdb5dca.json",
+    "sha256": "ddda6c1cbe1d5e382a38471eeca4d3c43972cb696d800170c388ada5de993325",
+    "output": "/tmp/walkthu-native-realtime-budget-external/run-393be034-6c2b-4740-a2e8-6880abdb5dca",
+    "command": [
+      "timeout",
+      "--kill-after=5s",
+      "185s",
+      "taskset",
+      "-c",
+      "3",
+      "python3",
+      "-B",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/supervise.py",
+      "--plan",
+      "/tmp/walkthu-native-realtime-budget-external/plan-393be034-6c2b-4740-a2e8-6880abdb5dca.json",
+      "--sha256",
+      "ddda6c1cbe1d5e382a38471eeca4d3c43972cb696d800170c388ada5de993325",
+      "--output",
+      "/tmp/walkthu-native-realtime-budget-external/run-393be034-6c2b-4740-a2e8-6880abdb5dca"
+    ]
+  },
+  "controls": {
+    "plan": "/tmp/walkthu-native-realtime-budget-external/controls-plan-393be034-6c2b-4740-a2e8-6880abdb5dca.json",
+    "sha256": "ab060b3bcde5a0bfd758b2774f6f7cfc9bfcbcdcc12d7781465339eade3047d8",
+    "output": "/tmp/walkthu-native-realtime-budget-external/controls-393be034-6c2b-4740-a2e8-6880abdb5dca"
+  },
+  "sourceInputs": 365,
+  "runtimeLimits": {
+    "whole_s": 180,
+    "execution_s": 170,
+    "file_cap_bytes": 16777216,
+    "caseRawCapBytes": 16777216,
+    "output_cap_bytes": 67108864,
+    "additional_reservation_bytes": 2952790016
+  },
+  "controlLimits": {
+    "whole_s": 60,
+    "execution_s": 50,
+    "file_cap_bytes": 16777216,
+    "additional_reservation_bytes": 536870912
+  },
+  "authoredControls": {
+    "node": 10,
+    "pythonFileBudget": 3,
+    "status": "unexecuted"
+  },
+  "oldEvidence": {
+    "runtime39bf": "historical-unexecuted",
+    "controlsF2e495": "actual5-pass-before-native-first-flush-correction",
+    "proofCommit": "9d4fd07a"
+  },
+  "appAndAssetsChanged": false,
+  "numericalOrTimingGatesChanged": false,
+  "heldCausation": "observed-retirement-with-reported-guards-only-no-specific-camera-gap-cause",
+  "nativeQualified": false,
+  "metricPose": null
+}
