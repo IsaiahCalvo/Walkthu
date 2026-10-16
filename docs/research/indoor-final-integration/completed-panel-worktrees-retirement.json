@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-completed-worktree-retirement-v1",
+  "started_utc": "2026-10-16T20:45:18.110647+00:00",
+  "raw_inputs_or_external_artifacts_removed": false,
+  "dependency_handling": "Only ignored installed directories in completed checkouts. Committed lockfiles and other hardlinks retained; no global cache or active build changes.",
+  "retired": [
+    {
+      "path": "/workspace/scratch/indoor-original-flow-web",
+      "completed_commit": "f8ffa1ed3037314f9b851fa2535827edf7a17052",
+      "committed_tree": "71dd2d2d707663c2f75c13fccee51882fdf3fc00",
+      "tracked_status": "clean",
+      "ignored_status": "!! apps/web/node_modules/\n!! node_modules/",
+      "active_uses": [],
+      "cross_worktree_root_aliases": [],
+      "recreation": "git worktree add FRESH_PATH f8ffa1ed3037314f9b851fa2535827edf7a17052",
+      "overlay_free_before": 441122816,
+      "overlay_free_after": 700252160,
+      "git_commit_still_available": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-panel-interaction-suspension",
+      "completed_commit": "f7c299a9bf4a8ae7206e7a8f9b28c8efa1fa52bb",
+      "committed_tree": "f0365f908794f8fe3dd6bd1c44c89c79aa0660c1",
+      "tracked_status": "clean",
+      "ignored_status": "!! apps/web/node_modules/\n!! node_modules/",
+      "active_uses": [],
+      "cross_worktree_root_aliases": [],
+      "recreation": "git worktree add FRESH_PATH f7c299a9bf4a8ae7206e7a8f9b28c8efa1fa52bb",
+      "overlay_free_before": 700252160,
+      "overlay_free_after": 966832128,
+      "git_commit_still_available": true
+    }
+  ],
+  "status": "completed",
+  "elapsed_s": 8.92888543297886
+}

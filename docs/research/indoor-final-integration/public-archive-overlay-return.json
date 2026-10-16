@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-byte-preserving-storage-return-v1",
+  "started_utc": "2026-10-16T20:46:16.198048+00:00",
+  "purpose": "Use space from clean completed checkout retirement to reduce tmpfs usage and reserve bounded replay/guest capacity.",
+  "active_tum_vi_archive_untouched": true,
+  "raw_input_bytes_or_evidence_lost": false,
+  "rows": [
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/planar.tgz",
+      "preserved_path": "/tmp/walkthu-preserved-public-archives-1802/planar.tgz",
+      "bytes": 211008272,
+      "sha256": "e4a921052d342fd52fac74509bb75f65149acbda3d31b25f36402041625fdba9",
+      "open_fds_before": [],
+      "original_path_resolves_identical_bytes": true,
+      "new_storage": "original regular file; former tmp path preserved as reverse symlink",
+      "both_paths_resolve_same_verified_bytes": true
+    },
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/desk.tgz",
+      "preserved_path": "/tmp/walkthu-preserved-public-archives-1802/desk.tgz",
+      "bytes": 344011403,
+      "sha256": "e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c",
+      "open_fds_before": [],
+      "original_path_resolves_identical_bytes": true,
+      "new_storage": "original regular file; former tmp path preserved as reverse symlink",
+      "both_paths_resolve_same_verified_bytes": true
+    }
+  ],
+  "free_before": {
+    "tmp": 1596477440,
+    "overlay": 966811648
+  },
+  "status": "completed",
+  "elapsed_s": 15.051025248976657,
+  "free_after": {
+    "tmp": 2151206912,
+    "overlay": 411779072
+  }
+}
