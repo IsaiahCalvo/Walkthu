@@ -173,7 +173,9 @@ export class IndoorCaptureController {
   status(ticket: number, value: unknown) {
     if (!this.owns(ticket)) return;
     if (!object(value) || value.protocol !== PROTOCOL) { this.stop("invalid-native-status"); this.update({ phase: "failed" }); return; }
-    if (id(value.sessionEpoch) && this.nativeEpoch !== null && value.sessionEpoch !== this.nativeEpoch) return;
+    if (id(value.sessionEpoch) && this.nativeEpoch !== null && value.sessionEpoch !== this.nativeEpoch) {
+      this.stop("unexpected-native-epoch"); this.update({ phase: "failed" }); return;
+    }
     if ((value.state === "warming" || value.state === "capturing-candidates") && id(value.sessionEpoch)) {
       this.nativeEpoch = value.sessionEpoch;
       this.update({ phase: value.state === "warming" ? "starting" : "capturing", reason: "position-unavailable" });
@@ -264,6 +266,11 @@ export function decodeCaptureGray(value: string, pixels: number): Uint8Array {
 }
 export type NativeFeatureObservation = Readonly<{
   observations: FeatureObservationResult;
+  rawSourceClock: RawClock; rawReceiptClock: RawClock;
+  rawFrameId: string; rawFrameEpoch: string; rawPixelTransform: string;
+  sourceDimensions: NativeCaptureFrame["sourceDimensions"]; cropRect: NativeCaptureFrame["cropRect"];
+  sourceRowStride: number; sourcePixelStride: number; outputWidth: number; outputHeight: number; outputRowStride: number;
+  rotationDegreesToUpright: number; rotationAppliedToPixels: false; nativeFrameId: null; mirroring: "unknown";
   rawImageTimestampNs: string; rawImageClockId: string; rawImageClockEpoch: string;
   rawReceiptTimestampNs: string; receiptOriginNs: string; rawCaptureResult: RawCaptureResult | null; rawCaptureResultFrameNumber: string | null;
   acquisitionClockMapping: null; backendConsumedWatermark: null;
@@ -285,13 +292,18 @@ export function createIndoorFeatureProcessor(onObservations?: (value: NativeFeat
       const result = tracker.accept({ width: packet.outputWidth, height: packet.outputHeight, format: "gray8",
         data: decodeCaptureGray(packet.pixelsBase64, packet.outputWidth * packet.outputHeight), stride: packet.outputRowStride,
         frameId: packet.frameId, epoch: `${packet.sessionEpoch}:${packet.frameEpoch}`,
-        imageTransformId: JSON.stringify([packet.sourceDimensions, packet.cropRect, packet.sourceRowStride, packet.sourcePixelStride, packet.outputWidth, packet.outputHeight, packet.rotationDegreesToUpright]),
+        imageTransformId: JSON.stringify([packet.sourceDimensions, packet.cropRect, packet.sourceRowStride, packet.sourcePixelStride, packet.outputWidth, packet.outputHeight, packet.rotationDegreesToUpright, packet.pixelTransform]),
         nativeFrameId: null, callbackFrameId: packet.token,
         receiptClock: { id: packet.receiptClock.id, epoch: packet.sessionEpoch, value: Number(relative) / 1e6, unit: "ms",
           rawNanoseconds: packet.receiptClock.value, originNanoseconds: receiptOrigin!.toString(), derivation: "bounded-exact-integer-ns-difference-divided-by-1e6", acquisitionMapping: null },
         captureClock: null });
       const observations = adapter.accept(result);
-      await onObservations?.(Object.freeze({ observations, rawImageTimestampNs: packet.sourceClock.value, rawImageClockId: packet.sourceClock.id,
+      await onObservations?.(Object.freeze({ observations, rawSourceClock: packet.sourceClock, rawReceiptClock: packet.receiptClock,
+        rawFrameId: packet.frameId, rawFrameEpoch: packet.frameEpoch, rawPixelTransform: packet.pixelTransform,
+        sourceDimensions: packet.sourceDimensions, cropRect: packet.cropRect, sourceRowStride: packet.sourceRowStride, sourcePixelStride: packet.sourcePixelStride,
+        outputWidth: packet.outputWidth, outputHeight: packet.outputHeight, outputRowStride: packet.outputRowStride,
+        rotationDegreesToUpright: packet.rotationDegreesToUpright, rotationAppliedToPixels: false, nativeFrameId: null, mirroring: "unknown",
+        rawImageTimestampNs: packet.sourceClock.value, rawImageClockId: packet.sourceClock.id,
         rawImageClockEpoch: packet.sourceClock.epoch, rawReceiptTimestampNs: packet.receiptClock.value, receiptOriginNs: receiptOrigin!.toString(), rawCaptureResult: packet.captureResult, rawCaptureResultFrameNumber: packet.captureResultFrameNumber, acquisitionClockMapping: null, backendConsumedWatermark: null }));
       return { state: observations.state, featureCount: observations.observations.length, reason: observations.reason };
     },

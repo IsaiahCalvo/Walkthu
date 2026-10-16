@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
-import { getIndoorCaptureView } from "../../../modules/walkthu-indoor-capture";
+import { getIndoorCaptureView, type IndoorCaptureViewHandle } from "../../../modules/walkthu-indoor-capture";
 import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot } from "./indoor-capture-controller";
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
@@ -28,13 +28,14 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
     return () => { subscription.remove(); controller.setMounted(false); available.current = false; };
   }, [controller]);
   const ticket = snapshot.generation;
+  const attach = useCallback((value: IndoorCaptureViewHandle | null) => { controller.setTransport(ticket, value); }, [controller, ticket]);
   const stop = () => controller.stop();
   const close = () => { controller.stop("closed"); onClose(); };
   return (
     <View style={styles.container}>
       {snapshot.active && NativeView ? (
         <NativeView style={styles.preview} active pixelsEnabled={snapshot.pixelsEnabled}
-          ref={value => { controller.setTransport(ticket, value); }}
+          ref={attach}
           onCaptureStatus={event => controller.status(ticket, event.nativeEvent)}
           onFrame={event => { void controller.receiveFrame(ticket, event.nativeEvent); }}
           onImu={event => { void controller.receiveImu(ticket, event.nativeEvent); }} />

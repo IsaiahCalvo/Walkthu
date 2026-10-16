@@ -174,3 +174,27 @@ describe("capture provenance failure boundaries", () => {
     expect(seen).toHaveLength(1); expect(c.snapshot()).toMatchObject({ phase: "failed", metricPose: null }); expect(seen[0].observations.provenance?.captureClock).toBeNull();
   });
 });
+
+describe("complete handoff identity", () => {
+  it("preserves whitelisted raw clocks and geometry including timestamp-source property and pixel transform", async () => {
+    const seen: NativeFeatureObservation[] = []; const p = createIndoorFeatureProcessor(value => { seen.push(value); });
+    const { controller: c, ticket } = await running(p);
+    const e = event(1, epoch, texture()); e.sourceClock.timestampSource = "api-reported-realtime"; e.pixelTransform = "authored-explicit-transform-one";
+    await c.receiveFrame(ticket, e);
+    expect(seen[0]).toMatchObject({ rawSourceClock: { ...e.sourceClock }, rawReceiptClock: { ...e.receiptClock, timestampSource: null },
+      rawFrameId: e.frameId, rawFrameEpoch: "0", rawPixelTransform: e.pixelTransform, sourceDimensions: [640, 480], cropRect: [0, 0, 640, 480],
+      sourceRowStride: 640, sourcePixelStride: 1, outputWidth: 160, outputHeight: 120, outputRowStride: 160, rotationAppliedToPixels: false,
+      nativeFrameId: null, mirroring: "unknown", acquisitionClockMapping: null, backendConsumedWatermark: null });
+    expect(seen[0].observations.provenance?.imageTransformId).toContain(e.pixelTransform);
+    const next = event(2, epoch, texture(2)); next.pixelTransform = "authored-explicit-transform-two";
+    await c.receiveFrame(ticket, next);
+    expect(seen[1].observations.state).toBe("seeded"); expect(seen[1].observations.streamId).toBe(seen[0].observations.streamId);
+  });
+  it("a mismatched native epoch on the current JS ticket immediately retires prior software features", async () => {
+    const reset = vi.fn(); const processor = { processFrame: () => ({ state: "observed" as const, featureCount: 10, reason: "authored-processed" }), reset };
+    const { controller: c, ticket } = await running(processor); await c.receiveFrame(ticket, event()); expect(c.snapshot().featureCount).toBe(10);
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: "unexpected-session", state: "warming" });
+    expect(c.snapshot()).toMatchObject({ active: false, phase: "failed", featureState: "unknown", featureCount: 0, reason: "unexpected-native-epoch", metricPose: null });
+    expect(reset).toHaveBeenCalledOnce();
+  });
+});
