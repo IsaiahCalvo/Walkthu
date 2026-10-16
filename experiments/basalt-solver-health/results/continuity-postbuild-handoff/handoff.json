@@ -1,0 +1,237 @@
+{
+  "schema": "walkthu-continuity-source-only-postbuild-handoff-v1",
+  "status": "build-and-runtime-held-while-guest-active",
+  "cwd": "/workspace/scratch/indoor-basalt-original-native-profile",
+  "prospective_build_plan": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+    "sha256": "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3"
+  },
+  "prior2958_plan_retained": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-SDK180-v7.json",
+    "sha256": "2958afbea335ab2f46b0ece9866c3f904199d937e29d0f4c14d206b9f3516160"
+  },
+  "compiler_commands_profiles_known_inputs_and_reuse_exactly_same": true,
+  "changed_or_new_source_pins": [
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_replay.py",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/source-freeze.json",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/test_plan_replay.py"
+  ],
+  "closure_exclusions": [],
+  "build_command": [
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/build.py",
+    "--plan",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+    "--sha256",
+    "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+    "--output",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92"
+  ],
+  "successful_build_receipt_path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+  "successful_build_receipt_sha256": null,
+  "build_receipt_hash_state": "not produced; compute actual bytes only after terminal success",
+  "seal_command_template": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_replay.py",
+    "--build-plan",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+    "--build-plan-sha256",
+    "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+    "--build-receipt",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+    "--receipt-sha256",
+    "ACTUAL_SUCCESSFUL_RECEIPT_SHA256",
+    "--output",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-2f237bbe.json",
+    "--command-json",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-2f237bbe.json",
+    "--run-output",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91"
+  ],
+  "generated_runtime_command_json": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-2f237bbe.json",
+  "native_compiler_commands_after_build": [],
+  "runtime_bounds": {
+    "whole_s": 600,
+    "execution_s": 540,
+    "actual_controls_s": 45,
+    "case_s": 225,
+    "node_heap_MiB": 512,
+    "raw_case_MiB": 192,
+    "raw_row_bytes": 1048576,
+    "ABI_tape_case_MiB": 32,
+    "aggregate_output_MiB": 512,
+    "disk_reserve_MiB": 512
+  },
+  "denominators": {
+    "public_emissions": 1202,
+    "profiles": 2,
+    "emissions_each": 601,
+    "authored_control_emissions_separate": 6,
+    "separate_consumer_prefix_checks": 202,
+    "prefixes": "2x101 independent pure consumer prefix re-evaluation; zero extra estimator queries"
+  },
+  "source_module_sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+  "old_geometric_module": {
+    "path": "/workspace/scratch/basalt-geometric-residual-observer-external/mono-quality-backend-v1/build/reactor.wasm",
+    "sha256": "eb74b3f2411a189dbcbcf383be761da83a4d5c718983e0f3eed7fa71385b3a20",
+    "bytes": 4735854
+  },
+  "host": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "bytes": 83404,
+    "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+  },
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "bytes": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "profiles": {
+    "tracking240": {
+      "calibration": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-calibration.json",
+        "bytes": 2686,
+        "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+      },
+      "config": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-config.json",
+        "bytes": 2404,
+        "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+      },
+      "original_summary": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/summary.json",
+        "bytes": 2602,
+        "sha256": "aa4ca2a33b7073010c09e9ed32efde2069cdeea990fcba53d2430058df521dd1"
+      },
+      "processing_identity": "tumvi-native-floor-nearest-center-full512square-div256-240x240-gray8-reexpand256-v1",
+      "original_abi_tape": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/abi-tape.jsonl",
+        "bytes": 3229857,
+        "sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3"
+      },
+      "original_raw": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/raw.jsonl",
+        "bytes": 9169926,
+        "sha256": "2ee2c0363ea315f00b9892058c8d8e1dacb54aed20bd5082c013d277f7daf01d"
+      },
+      "expected_new_module_sha256": "cd743aab243362c29b72794a593d2a262cc1f490ef7fe7f571e158a2fe144e23",
+      "new480_hash_state": "future relink must equal retained240 bytes"
+    },
+    "exploratory480": {
+      "calibration": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/provided-calibration.json",
+        "bytes": 2687,
+        "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+      },
+      "config": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/provided-config.json",
+        "bytes": 2404,
+        "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+      },
+      "original_summary": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/summary.json",
+        "bytes": 2666,
+        "sha256": "f8e6c763fdfe65b6870722070626b5501885740181a14859c63dcc9434cd758b"
+      },
+      "processing_identity": "tumvi-native-floor-nearest-center-full512square-div256-480x480-gray8-reexpand256-v1",
+      "original_abi_tape": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/abi-tape.jsonl",
+        "bytes": 5242199,
+        "sha256": "3a09f9717d1667f1137a08f499d0535958787754db209f94832d6fa63fd16ec8"
+      },
+      "original_raw": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/raw.jsonl",
+        "bytes": 21239415,
+        "sha256": "3c8e9669cd6573bb0d4fadcf1c540796178020c6c61628980fd4e28803d55022"
+      },
+      "expected_new_module_sha256": null,
+      "new480_hash_state": "unbuilt; no invented digest"
+    }
+  },
+  "future_raw_inventory": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/tracking240/raw.jsonl",
+      "expected_records": 601,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/tracking240/actual-abi-tape.jsonl",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/tracking240/actual-creation-admission.json",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/tracking240/report.json",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/exploratory480/raw.jsonl",
+      "expected_records": 601,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/exploratory480/actual-abi-tape.jsonl",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/exploratory480/actual-creation-admission.json",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91/exploratory480/report.json",
+      "expected_records": null,
+      "sha256": null,
+      "hash_state": "unknown-before-actual-terminal-seal",
+      "raw_values_to_git": false
+    }
+  ],
+  "expected_root_files": [
+    "receipt.json",
+    "actual-controls.json",
+    "actual-controls.txt",
+    "tracking240.txt",
+    "exploratory480.txt"
+  ],
+  "independent_consumer_source": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/PLAN.md",
+  "independent_compiled_closure_review_required": true,
+  "prepared_source_proof_is_independent_review": false,
+  "equality_scope_limits": [
+    "public selected state/pose/delta/landmark/observation fields only",
+    "no private inactive caches/damping/history/marginal-prior/IMU/reverse-index equality",
+    "restore is trial-local; earlier accepted steps, triangulation and later marginalization are not rolled back"
+  ],
+  "original_strict_provider_lost_preserved": true,
+  "recovery_qualified": false,
+  "physical_accuracy": null,
+  "native_qualified": false,
+  "GT_read": false,
+  "actual_estimator_executed_by_this_handoff": false
+}

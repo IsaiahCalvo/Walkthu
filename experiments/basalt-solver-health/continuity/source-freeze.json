@@ -1,5 +1,5 @@
 {
-  "status": "SDK90s-timeout-before-any-compiler-retained; pendingresource-quiet-final480-withSDK180",
+  "status": "source-only-postbuild-replay-closure-fix-and16-authored-controls-passed; heavy-build-and-runtime-held",
   "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
     {
@@ -39,8 +39,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
-      "bytes": 2588,
-      "sha256": "b01729e60d3fa8eef3b8b91fb5aa40783bda421ab2610bcc5909771dee3a55eb"
+      "bytes": 7228,
+      "sha256": "f2d9291998d23b5a8dc8b2d4c379c5010c8bda84665bbf01d58515fcd3461ed6"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/prepare.py",
@@ -81,6 +81,11 @@
       "path": "experiments/basalt-solver-health/continuity/test_core.cc",
       "bytes": 3596,
       "sha256": "149777f8c267aab47f5f6eb24d3553c2daed166ba68d531decbc2b3fd464c7ee"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/test_plan_replay.py",
+      "bytes": 3716,
+      "sha256": "cf6b27dc0bce05c7d2a8363a0c7abfe2255dff691d14b28120a7e8697f7cedba"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/test_resource_watch.py",
@@ -140,5 +145,14 @@
     "compiler_executed": false,
     "cause": "unknown; no integrity mismatch reported",
     "OOM_counter_delta": 0
+  },
+  "replay_metadata_controls": {
+    "authored_assertions": 16,
+    "elapsed_s": 0.8413838539854623,
+    "receipt_sha256": "d28c41c4eef1fcf1c1b5abba989475ba0db42ebd942ee31cd482d683c3cf396b",
+    "source_unchanged": true,
+    "group_absent": true,
+    "no_estimator": true,
+    "whole_build_closure_exclusions": []
   }
 }

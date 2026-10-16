@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "two-successful-authored-metadata-only-checks; no actual-artifact-replay",
+  "files": [
+    {
+      "path": "final-controls.txt",
+      "bytes": 114,
+      "sha256": "5084c1a4ef26ca170bfe690601e0de32fbc923e6e88719a808ba92e4987d1c2c"
+    },
+    {
+      "path": "final-receipt.json",
+      "bytes": 8119,
+      "sha256": "d28c41c4eef1fcf1c1b5abba989475ba0db42ebd942ee31cd482d683c3cf396b"
+    },
+    {
+      "path": "initial-controls.txt",
+      "bytes": 114,
+      "sha256": "5084c1a4ef26ca170bfe690601e0de32fbc923e6e88719a808ba92e4987d1c2c"
+    },
+    {
+      "path": "initial-receipt.json",
+      "bytes": 8119,
+      "sha256": "e9e7fbda1a68c09e138c3e53d09bbe60a9eaddd04a9804776b3f31bd8cb0abef"
+    }
+  ]
+}
