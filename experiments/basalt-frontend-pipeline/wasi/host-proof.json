@@ -1,0 +1,14 @@
+{
+  "base": {
+    "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+    "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+  },
+  "host_sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1",
+  "exact_reverse_reconstruction": true,
+  "differences": [
+    "separate frontend host namespace",
+    "replace actual ABI client constructor and forward the explicit bounded pixel argument; WASI/client-lifetime/memory/phase helpers unchanged"
+  ],
+  "frontend_exports_are_different": true,
+  "new_module_not_yet_built": true
+}

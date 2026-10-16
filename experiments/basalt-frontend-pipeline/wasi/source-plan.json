@@ -141,6 +141,7 @@
     "-Wl,--export=walkthu_front_result_ptr",
     "-Wl,--export=walkthu_front_result_len",
     "-Wl,--export=walkthu_front_call",
+    "-Wl,--allow-undefined-file=/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/exception-imports.txt",
     "-o",
     "@OUTPUT@/frontend.wasm"
   ],
