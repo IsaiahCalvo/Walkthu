@@ -1,0 +1,169 @@
+{
+  "state": "complete",
+  "passed": true,
+  "sdk_executed": false,
+  "hardware_qualified": false,
+  "plan_sha256": "fa135a794b46f7549409e3f91a516b3888e684d74fa10162151a41ed6efec633",
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/arcore-pose-api-check/execution-postfix/arcore-classes.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36/android.jar:/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar",
+        "-d",
+        "/workspace/scratch/arcore-pose-api-check/execution-postfix/module-classes",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt"
+      ],
+      "label": "compile-real-android-arcore-expo-api",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 41.37201759700838,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 423470,
+        "files": 4,
+        "free_bytes": 9232072704
+      },
+      "declared_inclusive_command_cap_s": 65,
+      "pid": 230695,
+      "process_group": 230695,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          230695,
+          12910496
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 574640,
+        "files": 39,
+        "free_bytes": 9231790080
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--esModuleInterop",
+        "--jsx",
+        "react-jsx",
+        "--types",
+        "react",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/index.ts"
+      ],
+      "label": "typescript-narrow-boundary",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 5.569080305009265,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 581612,
+        "files": 39,
+        "free_bytes": 9231785984
+      },
+      "declared_inclusive_command_cap_s": 35,
+      "pid": 230789,
+      "process_group": 230789,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          230789,
+          12914831
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 581854,
+        "files": 40,
+        "free_bytes": 9231785984
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "expected_controls": 63,
+  "reused_controls": {
+    "count": 63,
+    "executed_in_initial_attempt": true,
+    "reexecuted": false
+  },
+  "original_failed_stage_elapsed_lower_bound_s": 50.58990470999561,
+  "arcore_classes_sha256": "efc678bbf0a813896cce59dba60ee32636b6f3826b82fbec77d57b5865633432",
+  "source_tools_unchanged": true,
+  "outputs": {
+    "arcore-classes.jar": "efc678bbf0a813896cce59dba60ee32636b6f3826b82fbec77d57b5865633432",
+    "module-classes/expo/modules/walkthuarcorepose/PoseContractsKt.class": "d4206e69cf20781ea03aca9fda2e8e29dc081a1926ed2950cd6597856ecedbda",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$15.class": "64dd210de80537a36897e99b4daf32f0b191d2d65bd6edb22e0201c3062e9bc7",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$6.class": "0206fca7d622731d2fc41242af008cab038ffa83a8d18ef6318a26b46d5a0400",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.class": "24255da533fc1abfa09624231b2d72ac407fe382685b11b8479a525fea02eaa0",
+    "module-classes/expo/modules/walkthuarcorepose/ArcorePoseView$Run.class": "886452cc349bc033b92d9049bd2a1343e2df1d9aef64daa3138a7077d8062c27",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$$inlined$Function$1.class": "8541b278e5da9704264554e5e0c18ef744527b921965711ee52bc6ec6a8044e5",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$12.class": "41a8457e0ad9a840e32ee6652730b30b7776d2bd5ba8e44e74a4d96733e0fc50",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$7.class": "613ffe4b475bf96b9119905004cd4725577e65b7c5813411947bd122cb141925",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$$inlined$Function$2.class": "2b57a6c9efe13d0a0fe2457a89eb22f143a17228f103b0fcddf7be4ee4a64a2c",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$1.class": "bcc4f1d74ff04105a040b25d8645ea116e9e8e3bc5ad061769cbd000dfdd3fee",
+    "module-classes/expo/modules/walkthuarcorepose/CameraLease.class": "45a59263f0d081a61e13e08135fb17bd4abf1e6e9c83949ddd22e64fd7c6ba7a",
+    "module-classes/expo/modules/walkthuarcorepose/ArcorePoseView$Renderer.class": "b6b774e7fc2fe85ea10de6468c44232e6e6f34efe76c9c53619a8b6cb8126673",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$11.class": "42cffbb688cada970aa87a0aeb97c1421e8b69e8d88aa144d750842f27a0eaa2",
+    "module-classes/expo/modules/walkthuarcorepose/ArcorePoseView.class": "b4aa12490a0914f1dd43476ab4bba7c2ffa2aea431accceffd8f4fbaa9fd95f0",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$2.class": "b8d7973eb7db7a359c7f0d24f4cb5daf87c041af720371bfec28166bc8f329b8",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$4.class": "efae9cb8b6c67a403ba0f4d900accabe12e66325ceca6d15f814916a7794c17a",
+    "module-classes/expo/modules/walkthuarcorepose/PoseAck.class": "2155d1a13467fc1293c6ada56c3a6de542928b9551250f9e3d8f27e8261f77a7",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$1$2$2.class": "c791a011fb5e3733f4b8cb855f7c821ba683f2ef97e5099a2eb2c016a6df076c",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$Prop$3.class": "3348053fb2668d3a667454340edeca7c193f76a0d8c88af32aa6c7a54f6ab7a4",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$$inlined$View$1.class": "34ae97dbdc55b1bc11ae0f6d8f15ff054e54f8790845be163f34b8955c7c1a7d",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$Prop$2.class": "3b20d2430f36213f4b3dd17089d0f5535b0193fb380d9978ba03231e89cbb431",
+    "module-classes/expo/modules/walkthuarcorepose/PoseClock.class": "b7688418dd6ef4cf8de8a412f9693ba7a8462ae10a772b692bd0b4d7e216d8d4",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$OnViewDestroys$1.class": "8dabd59780851efaa5b8ec40a3e5543138ba42c3606dae9ca3b4e96f13e99b1f",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$Prop$1.class": "89dbf8fdb1f0e335502e50126fd73bf8f5bc278fdd5c3cd793d23c551cb67509",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$8.class": "fde365707f7292e06847f812ac158a228b35c65d9403591949196c0b381415bb",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$3.class": "b240ae606d2d0e258f18e77ca83f2b3cf00a2a11ccb20a1584cbc84e50dc869f",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$5.class": "55d0e1c94ffd4ec505a08b800fc1416ecade79d7f5b28bc93dc70a88216631cb",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$9.class": "c12afa07aaeb1b7554d2cd1dd6f23494c9ac306bb0f8210bccdada4c1894b2cd",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$10.class": "ca2c570c54f0423da7619d6e47874d28fd2e60e9a411a57361189e8b874cedb6",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$14.class": "2f4b25b9e15cca67deccc1502d5dfba91be661fe86406a891f17d510ca35a198",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$13.class": "68c257dd734da7e46447d4d038740c481d8ca935488229831af2df332c749389",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$1$2$1.class": "323e6645799c628353c331365c00069004318eaffe2f3997364bd7abf54e6bfb",
+    "module-classes/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule$definition$1$2$3.class": "2a1a680a0743304ddab68dfaa8fa0a4cd99b4268c0db1cf0bd007f2950e384b3"
+  },
+  "no_child_running": true,
+  "budget_sha256": "0dc28b8dc60c4e164cb1dd5315353ebae000d9d4981b679fb231c3b7f3154613",
+  "elapsed_lower_bound_s": 54.45104396100214,
+  "cumulative_lower_bound_s": 105.04094867099775
+}

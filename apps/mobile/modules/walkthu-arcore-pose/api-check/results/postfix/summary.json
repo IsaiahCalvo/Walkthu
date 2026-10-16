@@ -1,0 +1,41 @@
+{
+  "scope": "Actual API declaration compilation and TS; no ARCore SDK session/device execution",
+  "source_freeze_sha256": "edee0b01961a6a09072806586aaf9655c97b850ea624fc37ce8b3ee237794236",
+  "plan_sha256": "fa135a794b46f7549409e3f91a516b3888e684d74fa10162151a41ed6efec633",
+  "actual_outer_exit_code_observed": 0,
+  "original_failed_stage_elapsed_lower_bound_s": 50.58990470999561,
+  "postfix_post_publication_elapsed_lower_bound_s": 54.451613249999355,
+  "cumulative_lower_bound_s": 105.04151795999496,
+  "cumulative_cap_s": 180,
+  "exact_exit_tail_unmeasured": true,
+  "passed": true,
+  "source_tools_unchanged": true,
+  "no_child_running": true,
+  "actual_control_count_reused_not_reexecuted": 63,
+  "compiled_artifact_count": 34,
+  "jobs": [
+    {
+      "label": "compile-real-android-arcore-expo-api",
+      "exit": 0,
+      "wall_s": 41.37201759700838,
+      "active_groups": 0,
+      "active_owned": 0
+    },
+    {
+      "label": "typescript-narrow-boundary",
+      "exit": 0,
+      "wall_s": 5.569080305009265,
+      "active_groups": 0,
+      "active_owned": 0
+    }
+  ],
+  "evidence_sha256": {
+    "budget.json": "0dc28b8dc60c4e164cb1dd5315353ebae000d9d4981b679fb231c3b7f3154613",
+    "typescript-narrow-boundary.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt.json": "18bb8fc868eb1903bb32ca0205192540a994c19dcf5d71605c94f4f602bc39f0",
+    "compile-real-android-arcore-expo-api.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "cross_module_camera_closed_proof": null,
+  "hardware_qualified": false,
+  "physical_accuracy": null
+}
