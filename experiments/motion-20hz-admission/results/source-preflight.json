@@ -1,0 +1,17 @@
+{
+  "scope": "static source text parsing only; target modules NOT imported/executed",
+  "ast_parsed_files": [
+    "admission.py",
+    "capped_entry.py",
+    "controls.py",
+    "pipeline.py",
+    "public_replay.py",
+    "retention.py",
+    "supervise.py",
+    "test_admission.py"
+  ],
+  "authored_tests_written_not_run": 17,
+  "authored_controls_written_not_run": 21,
+  "new_dataset_hash_or_rows_read": false,
+  "source_freeze_sha256": "d802a1ddc41201bed6d391b946db033067244c3daa665524648097010a117f09"
+}

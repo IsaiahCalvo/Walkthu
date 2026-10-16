@@ -1,0 +1,32 @@
+{
+  "scope": "source-only before tests/imports/replay/newtargetrows/metrics",
+  "declaration_commit": "3bc12c2",
+  "protocol_sha256": "87dce50173e73603a59e416443089068c904f15fa8c85c5654cbbd54eee816f3",
+  "files_sha256": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "LICENSE": "a6c235338683980a7eb325231289be3bc0d849e1778638decdd33a344ddfcaef",
+    "README.md": "5213fab2c437dde7182265aa89698999500eb20ca306f2267309f8d61a0d30d7",
+    "admission.py": "9e960c66e897bb12e6e1801a72c6302d62f825ceba05a74667f4e9ca2eb3d041",
+    "capped_entry.py": "47b3a3e94400c211a9a9fa4fa395c9dd6a31919ae51d660f515988c3afc280c7",
+    "controls.py": "93aa4f88260306cbc7101d0b1f99e21a33e26508f528a5657e0bdbda212a9856",
+    "pipeline.py": "d2ac454fd7c79b9fdd060068201bc2558e6c7e4d39f89cf4109fbe2477dd1925",
+    "protocol.md": "87dce50173e73603a59e416443089068c904f15fa8c85c5654cbbd54eee816f3",
+    "public_replay.py": "111a86aed3c3bd1940731e44389206ba202a24755c870af5531e262369631177",
+    "retention.py": "6f25d67c37348907ed835d6ca405b4d23ce3805b5e31e1aebe7c7d23c17d33d1",
+    "supervise.py": "ce52f909c326567d2fd1a1cfccd9b67d315838ae2f44d574ca1beaf787ba8068",
+    "test_admission.py": "910a40ed39dbedc3504c575c65a5520237cdc3837fa1139bfa9f4b1e6d5e18c8"
+  },
+  "interpreter_resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "interpreter_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "real_sensor_rows_read_or_hashed_this_lane": false,
+  "historical50hz_report_read": true,
+  "test_partition_untouched": false,
+  "new_20hz_target_metrics_seen": false,
+  "native_hardware_qualification": null,
+  "reference_sources_sha256": {
+    "experiments/activity-eligibility/activity.py": "c8aa113189f86bdf56d130c3f092ebf1eced143c946fd8e6508c2db453dc4141",
+    "experiments/basalt-incremental-support/execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
+    "experiments/basalt-vio-reactor/processes.py": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4"
+  },
+  "source_path_semantics": "owned files and explicit imported-reference whitelist resolved in executing current checkout"
+}
