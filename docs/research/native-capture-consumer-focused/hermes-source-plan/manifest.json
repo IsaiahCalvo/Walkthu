@@ -1,0 +1,17 @@
+{
+  "kind": "SOURCE-ONLY proposal; compiler/version/controls not executed",
+  "files": {
+    "compatibility.js": {
+      "sha256": "33b6450995788981ae16d696fec26b47b2ca6c7eb6f0541845dcf313d46e6ce0",
+      "bytes": 575
+    },
+    "invalid-syntax.js": {
+      "sha256": "059eede6e9b5d828187badb4152c0a276f439ffb500a4703702fdcfc5865c489",
+      "bytes": 26
+    },
+    "plan.json": {
+      "sha256": "3b6126c481cea2b3f6cf5b2d932782962ca88af050abbe904319e4dc71ad0b1b",
+      "bytes": 5760
+    }
+  }
+}
