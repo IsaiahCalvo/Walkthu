@@ -80,8 +80,15 @@ def reconcile_members(archive_path, dataset, stage_root, staged, deadline, verif
         if stat_identity(os.fstat(body.fileno())) != verified_archive_identity:
             raise ValueError("Original archive changed after its checksum verification")
         with tarfile.open(fileobj=body, mode="r:") as archive:
-            for entry in archive:
+            while True:
                 check_deadline(deadline)
+                # TarFile.next normally probes the last skipped-body byte.
+                # Align to the next header first so unselected bodies are
+                # never read, including the original reference body.
+                body.seek(archive.offset)
+                entry = archive.next()
+                if entry is None:
+                    break
                 path = PurePosixPath(entry.name)
                 name = str(path)
                 if (len(seen) >= MAX_MEMBERS or len(entry.name) > 1024 or path.is_absolute() or

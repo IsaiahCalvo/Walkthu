@@ -186,6 +186,8 @@ class PublicArchiveControls(unittest.TestCase):
             excluded = tarfile.TarInfo(dataset.name + "/mav0/mocap0/data.csv")
             excluded_body = b"excluded authored sentinel!\n"
             excluded.size = len(excluded_body)
+            staged["_authored_excluded_range"] = (archive.fileobj.tell() + 512,
+                                                  archive.fileobj.tell() + 512 + len(excluded_body))
             archive.addfile(excluded, io.BytesIO(excluded_body))
         return archive_path, dataset, stage, staged
 
@@ -241,6 +243,45 @@ class PublicArchiveControls(unittest.TestCase):
                 stream.write(b"changed after checksum")
             with self.assertRaises(ValueError):
                 reconcile_members(*values, time.monotonic() + 10, before)
+
+    def test_metadata_seek_does_not_probe_any_excluded_body_byte(self):
+        import tempfile
+        import time
+        from public_archive import archive_identity, reconcile_members
+        original_open = Path.open
+        control = self
+        with tempfile.TemporaryDirectory() as root:
+            values = self.fixture(Path(root))
+            excluded_start, excluded_end = values[3]["_authored_excluded_range"]
+            identity = archive_identity(values[0])
+
+            class CheckedArchive:
+                def __init__(self, stream):
+                    self.stream = stream
+
+                def __getattr__(self, key):
+                    return getattr(self.stream, key)
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *arguments):
+                    return self.stream.__exit__(*arguments)
+
+                def read(self, size=-1):
+                    start = self.stream.tell()
+                    block = self.stream.read(size)
+                    control.assertFalse(start < excluded_end and start + len(block) > excluded_start,
+                                        "Unselected reference sentinel body byte was read")
+                    return block
+
+            def opened(path, *arguments, **keywords):
+                stream = original_open(path, *arguments, **keywords)
+                return CheckedArchive(stream) if path == values[0] else stream
+
+            with patch.object(Path, "open", autospec=True, side_effect=opened):
+                result = reconcile_members(*values, time.monotonic() + 10, identity)
+            self.assertEqual(result["selected_member_bodies_hashed"], 603)
 
 
 if __name__ == "__main__":

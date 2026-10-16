@@ -6,11 +6,11 @@
     "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
     "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
     "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
-    "test_public_runtime.py": "bbca60f27559fb62cfb80de446c1a7155faa805093069acc72970326d7093d10",
-    "public-runtime-protocol.md": "aeb1341ba6f7bd23f189e5bd7c28c10fcb0e507eb322ecbb34e7d1970a88ad8b",
-    "public_archive.py": "76295629bf82d17d2d4b8a181374fd6799518cd924ad203b8f405645a01bcf9a"
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "public-runtime-protocol.md": "c825074b26bb128c01e43ec657a0bd8c6abfa95be5f3b4fded2204fdd141f3e0",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7"
   },
-  "unreleased_binding_example_sha256": "deff5d44e6aa4940562b6aae9d94f14029fc81650828f3af0ff5db2434f62951",
+  "unreleased_binding_example_sha256": "5170139a75e096b9efcb12a2c7974cff799eca6854f849fcac1804a0e4fd89c0",
   "command": [
     "/workspace/scratch/rgbd-odometry-venv/bin/python",
     "experiments/openvins-calibration/public_replay.py",
@@ -38,7 +38,7 @@
     "-v"
   ],
   "controls_outer_cap_s": 20,
-  "authored_controls": 16,
+  "authored_controls": 17,
   "controls_executed": false,
   "caps_seconds": {
     "inclusive_whole_stage": 1080,
@@ -116,5 +116,12 @@
     "same_deadline_passed_to_reconciliation": true,
     "prior_basalt_per_member_ledger": "absent; prior extraction controlflow/wholearchive identity only"
   },
-  "completion_semantics": "completed-diagnostics means fixed experiment completion; all_native_commands_succeeded separately reported; failed cases cannot recover"
+  "completion_semantics": "completed-diagnostics means fixed experiment completion; all_native_commands_succeeded separately reported; failed cases cannot recover",
+  "tar_metadata_seek_amendment": {
+    "prior_source_commit": "aa66c6b996fd932943ce59089d2177d0406a146b",
+    "prior_freeze_sha256": "52052601e33a7f941ae538a4e9c63fab38bbc45f3b58d798a35cc915f81eb59d",
+    "no_actual_controls_or_data_execution_before_amendment": true,
+    "method": "explicit seek to TarFile.offset before next metadata parse; avoid last-unselected-body-byte probe",
+    "authored_excluded_body_byte_range_control": true
+  }
 }
