@@ -1,0 +1,30 @@
+{
+  "scope": "Source-only post-terminal observation, separate from frozen runner that stopped before final tool recheck",
+  "source_freeze_sha256": "a982a11f40fc3885bbdc6f1b0fb58abd3f3ae83e0e35e7781fe45d32da0c122e",
+  "matched_source_leaves": 17,
+  "source_leaf_count": 17,
+  "source_matches": {
+    "apps/mobile/modules/walkthu-arcore-pose/LICENSE": true,
+    "apps/mobile/modules/walkthu-arcore-pose/README.md": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md": true,
+    "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/expo-event-source-evidence.json": true,
+    "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json": true,
+    "apps/mobile/modules/walkthu-arcore-pose/index.ts": true,
+    "apps/mobile/modules/walkthu-arcore-pose/package.json": true,
+    "apps/mobile/modules/walkthu-arcore-pose/protocol.md": true,
+    "apps/mobile/modules/walkthu-arcore-pose/source-acquisition.json": true,
+    "apps/mobile/modules/walkthu-arcore-pose/source-history/initial-c6f7e694.json": true,
+    "docs/research/android-arcore-pose.md": true
+  },
+  "actual_outer_exit_code_observed": 1,
+  "post_write_elapsed_lower_bound_s": 50.58990470999561,
+  "exact_exit_tail_unmeasured": true,
+  "tool_postverification_completed": false,
+  "hardware_qualified": false
+}
