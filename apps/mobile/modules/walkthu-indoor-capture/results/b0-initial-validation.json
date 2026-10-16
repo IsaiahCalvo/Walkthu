@@ -1,0 +1,40 @@
+{
+  "scope": "actual initial immutable B0 dependency-resolution failure, not Android API incompatibility",
+  "compiled_classes_qualified": false,
+  "controls_passed": 6,
+  "receipt_sha256": "5053c1d8e631c2c00c5db4b1a207cac54d3a3342f68b1d38ba298d62a14ac853",
+  "source_commit": "25f6617",
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-source-independent-audit.json",
+      "bytes": 88479,
+      "sha256": "e8342550575ce7e8970a8929d439f7f081d22ae3e41952487d757eca9e5f35db"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-initial-failed-execution.json",
+      "bytes": 4850232,
+      "sha256": "5053c1d8e631c2c00c5db4b1a207cac54d3a3342f68b1d38ba298d62a14ac853"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-initial-failed-gradle.log",
+      "bytes": 1865,
+      "sha256": "a557800244e78c64265ba453ab85e14780a60fa91abef00d6fa200939550a689"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-authored-controls.json",
+      "bytes": 742,
+      "sha256": "895595ce4904d971e5e8e403087f5a3f189c5b35d694d527bb7e2848266b4aee"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-authored-controls.log",
+      "bytes": 764,
+      "sha256": "bbd02c5acba5b68fb5a5588f7a8604e8ed5f9876ebb7d77175f9f6d54c9be96a"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-authored-controls-runner.py",
+      "bytes": 2596,
+      "sha256": "4923ee9eb7de809e4ab6ca14b38a383babd5b847fd98e2f55da9dff91ce18d08"
+    }
+  ],
+  "next": "source-review upstream managed HTTP proxy chaining and tiny transport preflight before any separately admitted actual compile retry"
+}

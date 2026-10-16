@@ -1,0 +1,24 @@
+{
+  "state": "passed",
+  "scope": "six tiny authored archive and loopback transport controls; no SDK/compiler/external network",
+  "source_freeze": "b2af99d8895cccce40e8b0509e5f3d5c4129867edbab5132f96cb4d87548286e",
+  "started_utc": "2026-10-16T11:45:22.574559+00:00",
+  "verified_inputs": 417,
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b",
+    "-p",
+    "test_controls.py",
+    "-v"
+  ],
+  "group": 213577,
+  "exit_code": 0,
+  "remaining_group": [],
+  "source_after_verified_inputs": 417,
+  "log_sha256": "bbd02c5acba5b68fb5a5588f7a8604e8ed5f9876ebb7d77175f9f6d54c9be96a",
+  "elapsed_s": 0.8282248280011117
+}
