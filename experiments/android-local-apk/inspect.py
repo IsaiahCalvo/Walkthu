@@ -10,6 +10,7 @@ import time
 import zipfile
 
 from apk_assets import ASSETS, MANIFEST_SHA256
+from original_flow_assets import source_pin, verify_archive
 
 SDK = Path('/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0')
 JAVA = Path('/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java')
@@ -70,16 +71,21 @@ def embedded_config(archive, require_self_test=False):
             'js_entry_execution': 'unknown', 'update_compatibility': 'not-executed'}
 
 
-def inspect(apk, abi, require_self_test=False):
+def inspect(apk, abi, require_self_test=False, require_original_flow=False):
     started = time.monotonic()
     result = {'schema': 'walkthu-local-apk-inspection-v1', 'device_execution': False,
               'apk_bytes': apk.stat().st_size, 'apk_sha256': sha(apk.read_bytes()),
               'source_sha256': sha(Path(__file__).read_bytes()), 'expected_abi': abi,
               'expected_manifest_sha256': MANIFEST_SHA256, 'passed': False}
+    original_flow_pin = source_pin() if require_original_flow else None
+    helper = Path(__file__).with_name('original_flow_assets.py')
+    result['original_flow_verifier_sha256'] = sha(helper.read_bytes())
+    result['expected_original_flow_manifest_sha256'] = original_flow_pin
     with zipfile.ZipFile(apk) as archive:
         names = archive.namelist()
         if len(set(names)) != len(names):
             raise ValueError('Duplicate APK ZIP entries')
+        result['original_flow_assets'] = verify_archive(archive, original_flow_pin)
         prefix = 'assets/walkthu-vio-assets/'
         wanted = {prefix + name for name in ASSETS | {'manifest.json'}}
         actual = {name for name in names if name.startswith(prefix) and not name.endswith('/')}
@@ -153,6 +159,9 @@ def inspect(apk, abi, require_self_test=False):
     result['apk_unchanged'] = apk.stat().st_size == result['apk_bytes'] and sha(apk.read_bytes()) == result['apk_sha256']
     if not result['apk_unchanged']:
         raise ValueError('APK changed during inspection')
+    if (sha(helper.read_bytes()) != result['original_flow_verifier_sha256'] or
+            (require_original_flow and source_pin() != original_flow_pin)):
+        raise ValueError('Original Flow inspection authority changed')
     result['elapsed_s'] = time.monotonic() - started
     result['passed'] = result['elapsed_s'] <= 120
     return result
@@ -165,11 +174,13 @@ def main():
     parser.add_argument('--abi', choices=['arm64-v8a', 'x86_64'], required=True)
     parser.add_argument('--require-self-test', action='store_true',
                         help='Require actual packaged Constants config to select the isolated self-test entry.')
+    parser.add_argument('--require-original-flow', action='store_true',
+                        help='Require the distinct optional asset namespace at the current reviewed native source pin.')
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit('Preserve earlier inspection; select a fresh output')
     try:
-        result = inspect(args.apk.resolve(strict=True), args.abi, args.require_self_test)
+        result = inspect(args.apk.resolve(strict=True), args.abi, args.require_self_test, args.require_original_flow)
     except Exception as error:
         result = {'passed': False, 'device_execution': False, 'failure': repr(error)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
