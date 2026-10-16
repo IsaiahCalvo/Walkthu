@@ -1,0 +1,9 @@
+{
+  "sample_unix_s": 1792160091.2837868,
+  "scope_process_groups": [
+    235018
+  ],
+  "current_rows": [],
+  "live": 0,
+  "scope": "Only fresh Node control group; no global/historical-zero claim"
+}

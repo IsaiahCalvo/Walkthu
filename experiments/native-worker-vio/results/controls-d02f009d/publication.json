@@ -1,0 +1,21 @@
+{
+  "scope": "Additive actual30-control evidence only; no backend or hardware proof",
+  "files": {
+    "experiments/native-worker-vio/results/controls-d02f009d/post-attempt-processes.json": {
+      "bytes": 198,
+      "sha256": "333e6dbae841e96dd84601fc5f50627c415de34facc18567acea623bdbd18fe3"
+    },
+    "experiments/native-worker-vio/results/controls-d02f009d/receipt.json": {
+      "bytes": 1253,
+      "sha256": "b9df0f8e1e19a8d09489168d04ebedef0927c7ed04f9db3d658692e81ccd6305"
+    },
+    "experiments/native-worker-vio/results/controls-d02f009d/report.md": {
+      "bytes": 1718,
+      "sha256": "f0680603df7100627f46237caf77839bad75adb3be776a870c526ed3798f64c4"
+    },
+    "experiments/native-worker-vio/results/controls-d02f009d/stdout.log": {
+      "bytes": 7264,
+      "sha256": "a363634ce37f70bfe646f7804a793d4d7f5473450d8cce848f38e29064422bfb"
+    }
+  }
+}
