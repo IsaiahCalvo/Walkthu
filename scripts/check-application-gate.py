@@ -51,11 +51,12 @@ commands = {
     'client-bundle-audit': ['npm', 'run', 'audit:client-bundles', '-w', '@walkthrough/web'],
 }
 command = commands[args.stage]
-source_paths = ['apps', 'packages', 'package.json', 'package-lock.json',
+source_paths = ['apps', 'packages', 'scripts', 'package.json', 'package-lock.json',
                 'experiments/native-worker-vio', 'experiments/visual-features',
                 'experiments/original-flow-native-runtime', 'experiments/basalt-frontend-pipeline',
                 'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge',
-                'experiments/native-auxiliary-adapter']
+                'experiments/native-auxiliary-adapter',
+                'experiments/basalt-generic-context', 'experiments/basalt-generic-native-worker']
 metadata_deadline = start + 30
 interrupt_signals = []
 cleaning = False

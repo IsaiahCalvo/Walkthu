@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-final-gate-resource-plan-v12",
+  "release": false,
+  "root": "/workspace/scratch/indoor-runtime",
+  "label": "mounted-full-v12",
+  "source_commit": null,
+  "source_trees": {},
+  "tools": {},
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "workers": 1,
+  "node_options": "--max-old-space-size=2048",
+  "phase_caps_s": {
+    "preflight": 30,
+    "execution": 3600,
+    "cleanup": 20,
+    "postcheck": 30
+  },
+  "outer_cap_s": 3740,
+  "resource_period_s": 0.5,
+  "resource_samples_capacity": 8000,
+  "projected_extra_bytes": 3221225472,
+  "projected_extra_basis": "Prospective3GiB physical working allowance from root:2GiB per-Node heap flag plus1GiB overhead/main/other processes. Heap flags are not aggregate OS quotas; stop heavy Gradle/replay and enforce live monitor.",
+  "limits": [
+    "Template only: fill exact source/tools after final app freeze, then root may release.",
+    "Failed older attempts remain failed; separate passing stages never establish full verification."
+  ]
+}
