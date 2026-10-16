@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 11:43 UTC
+## Current execution checkpoint — 2026-10-16 12:04 UTC
 
 The Goal remains active. Actual-viewer page linking, named physical levels and
 bounded local archives are implemented and browser tested. The live cross-device
@@ -22,7 +22,9 @@ report alone does not finish this Goal. No new owner walk is a dependency.
 
 - **Full application CI passed** on `46ad99c` in the existing GitHub verify
   workflow (job 561s). Its apps/packages/root dependency objects exactly match
-  local `df1757f`. The pinned workflow/API job and step results are preserved in
+  local `df1757f`. The subsequently exported exact-time shared cue is newer than
+  that full CI checkpoint; its focused checks are recorded below. The pinned
+  workflow/API job and step results are preserved in
   [the CI evidence](../research/indoor-final-integration/ci-38893077304/report.md).
   `gh --log` returned zero bytes, so no per-test CI counts are invented. Local
   V5 was intentionally interrupted after learning this result: 158.173s,
@@ -57,21 +59,37 @@ report alone does not finish this Goal. No new owner walk is a dependency.
   activation is97.39%positive/24.88%negative and86.29%standing-cycling; overlapping
   queries are correlated. Hand/DC/alias failures also remain. This cue does not
   authorize walking, heading, zero velocity or position. See
-  [exact results](../research/motion-20hz-admission-results.md). A separate shared
-  exact-time causal port/private-existing-trace cadence contract is source-only.
+  [exact results](../research/motion-20hz-admission-results.md). The separate shared
+  exact-time cue now passes19 authored tests plus full shared types in33.119/60s,
+  independently audited. Root exports it through the public shared API; the new
+  export also passes shared types in14.707s. Native Double bits/exact fractions
+  remain distinct from timestamp precision/session mapping. Private-existing-trace
+  cadence/differential checks and live-provider wiring remain pending.
 - Optional Android same-session capture is source-reviewed and passes actual
   Kotlin compilation/51 helper controls in23.144s. **Android API compilation and
-  app mounting are still pending.** Four official tool archives457,359,786B are
-  downloaded and digest-verified, not yet extracted. A safe-extraction/metered
-  Gradle runner is under source review; it needs explicit CPU release before
-  execution. Pure helper compilation is not native API/JNI/hardware proof.
+  app mounting are still pending.** Four official tool archives457,359,786B were
+  digest-verified and safely extracted. Two actual B0 attempts stopped before API
+  classes: direct networking failed because this cloud requires its managed proxy;
+  corrected TLS then hit our four-connection relay cap. Both failures remain,
+  cumulatively381.903s/zero final owned processes. Eleven controls and a three-POM
+  managed-proxy preflight pass, including the previously unresolved foojay marker.
+  A narrow32-slot/cached-tool reuse amendment is source reviewed and awaits its
+  controls/next explicitly bounded compile. No new tool download/deletion, paid
+  build or credential request is needed. Pure helper compilation is not native
+  API/JNI/hardware proof. An actual JSfeat mobile consumer is source reviewed,
+  with20 focused tests and full mobile types passing in34.438s; its exclusive app
+  mounting is still pending.
 - SDK57 Expo Go's exact source lock includes `react-native-webview13.16.1`.
   This corrects a name-based inference from the different Pod name; installed
   phone binary/runtime remain unverified. A bounded default-off frame/IMU string
-  bridge and actual Chromium/reactor-WASM probe are being implemented in
-  `experiments/go-webview-vio-bridge`; controls/runtime are still unrun. Transport
-  receipt, frontend completion and backend consumption remain distinct. This
-  route adds neither ARKit nor missing camera acquisition/K/extrinsics.
+  bridge is implemented in `experiments/go-webview-vio-bridge`;12 contract controls
+  pass. Its real Chromium/reactor-WASM attempt failed during the nominal case on
+  a1000ms transaction deadline; the partial frame ordinal/count is unknown and
+  empty/frozen were unexecuted. Zero live workers remain, but a PID1 zombie means
+  strict cleanup failed. Exact failure proof is retained; additive subreaper/stage
+  telemetry diagnostics keep the original deadlines and await source review.
+  Transport receipt, frontend completion and backend consumption stay distinct.
+  This route adds neither ARKit nor missing acquisition/K/extrinsics.
 - Twelve still-prior decoder controls pass without camera execution. Still EXIF
   cannot qualify video calibration. The stable SDK57 phone lab/QR/inbox remains
   unchanged; no paid build, credential, Mac, restart or new walk is required.

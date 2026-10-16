@@ -32,6 +32,30 @@ these benchmark diagnostics closes unknown live camera K/acquisition/extrinsics.
 The page-linking product path is already integrated; the usable cross-device
 tracking Goal remains active. All older sections below retain historical states.
 
+## New shared integration and capture execution — 12:04 UTC
+
+The exact-time20/50Hz cue is now public shared API, with19 authored tests/full
+shared typecheck passing33.119/60s and a separate root export typecheck passing
+14.707s. The full CI checkpoint above predates this addition. This remains a
+periodicity diagnostic, with physical authorities null; native Double bits and
+exact fractions preserve representation rather than acquisition precision.
+Private cadence/differential and provider wiring remain separate tasks.
+
+Go's12 contract controls pass. Its actual real-estimator Chromium attempt fails
+on a1000ms nominal-case transaction; partial completed counts are unknown,
+empty/frozen unexecuted and zombie-only strict cleanup failure preserved. See
+`experiments/go-webview-vio-bridge/results/execution-f2bc1e72/report.md`. A separate
+subreaper/stage-timing diagnostic retains those inputs and deadlines, still unrun.
+
+Android's first two real-API attempts reached Gradle but stopped before classes:
+first direct sockets bypassed required cloud proxy; then our four-slot relay
+returned503 during resolver concurrency. Cumulative381.903s retained/zero owned
+processes. Managed TLS and all three fixed official POMs now pass; finite32-slot
+admission and verified existing-tool reuse are the next compile method. The
+actual mobile JSfeat consumer passes20 focused tests and full mobile types in
+34.438s, unmounted until API build.
+No new phone walk, paid service, QR/lab/inbox change or production merge occurs.
+
 ## Executed implementation
 
 | Piece | Result | Boundary |
