@@ -81,10 +81,9 @@ describe("page link prototype", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
     expect(dialog.getByText("Remove this connection?")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Keep connection" }));
-    expect(
-      dialog.getByRole("button", { name: "Unlink connection" }),
-    ).toBeTruthy();
-    fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
+    const unlinkAfterCancel = dialog.getByRole("button", { name: "Unlink connection" });
+    expect(unlinkAfterCancel).toBeTruthy();
+    fireEvent.click(unlinkAfterCancel);
     fireEvent.click(dialog.getByRole("button", { name: "Unlink both pages" }));
     expect(
       canvas.edge("Connect page right"),
