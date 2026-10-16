@@ -13,7 +13,69 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 15:29 UTC
+## Current execution checkpoint — 2026-10-16 15:57 UTC
+
+Goal active; continue implementation, not a checkpoint-only handoff. New source
+fixes and actual checks are integrated; no scheduler or owner walk is required.
+
+- Fixed source-proven Basalt adapter incompatibilities. Full states legitimately
+  shrink5→3 after marginalization; inner rejected LM steps can skip linearization
+  indices; complete exhausted optimization may be false/false with all attempts
+  rejected. The adapter now respects the actual observer/solver protocol while
+  preserving30current/30persistent/.05coverage and8landmarks/3transitions. Actual
+  final65tests/shared/public ES2017 pass25.985s/120,63inputs/fourtools unchanged,
+  cleanup0. Startup non-convergence waits; loss after a candidate still retires.
+  Exact leafSHA5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55.
+- Actual-viewer UI audit found the floating sheet-level control could cover the
+  anchored top picker/search. It now stays mounted but hidden/inert while a picker
+  is open, retaining an unfinished new-level name. Actual16focused tests and scoped
+  lint pass; no browser/fulltypes claim. Owner's other five requested mechanisms
+  are present. Source and saved logs are in page-link-owner-ui-fix-results.*.
+- Corrected offline assets actually materialize14.785s/60: seven files5,094,541B,
+  manifeste5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae,
+  WorkerSHAa84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53.
+  Only Worker/manifest changed;9224WASM/config/licenses unchanged. Actual APK
+  verifier checks all7 and rejects the previous985d bundle. Native Gradle pin
+  agrees. The isolated native tree is synced at8f83e3b; no current APK exists.
+- Full Node22 v2 remains FAILED/interrupted, gracefully superseded for the confirmed
+  solver bug after1208.501s (not a timeout). Lint/533shared passed; one PDF geometry
+  failure was reported; other web/mobile/types/build/audit are unqualified. Source
+  trees unchanged/cleanup0. The unchanged PDF file separately passes26tests under
+  quiet Node22, caller16.275s/90; rotation4.041s with original5s limit. This supports
+  load sensitivity but does not identify the sole cause or establish a full pass.
+- Actual previous local native build timed out1191.463s/1200 after Worklets linked
+  and Reanimated native compilation started. All142 observed task headers and
+  original receipt/log/tool/source/assets/scheduler hashes are retained in
+  experiments/android-local-apk/results/assemble-native-timeout. No APK;174owned
+  identities observed/0active/adopted[]. Cached native objects remain for a changed
+  corrected-source incremental build with two CPUs after the public replay.
+- ONE changed causal public replay is NOW RUNNING, original180s whole bound and
+ 900RPC/1000frame/5000init/250UI gates:121nominal+60prefix+empty1+frozen2. It uses
+  the final solver leaf and bounded telemetry completion/drain correction. Do not
+  run the old leaf or infer a result before terminal; the older3-emission/2-ACK
+  failure remains. Native compile/emulator extraction are held during this replay.
+- Free cloud Android runtime is feasible to attempt without KVM using documented
+  explicit softwareTCG. The x86_64 host needs a separately built x86_64 APK; runner
+  now has explicit --abi choice (defaultarm64). Three official pinned archives
+ 1,141,112,381B actually acquire/verify92.935s/600; ZIP totals2,703,224,655B.
+  No extraction/emulator/adb/boot yet. /tmp is separate tmpfs but shares16GiB cgroup;
+  keep staging/guest bounded, account for real anon/shmem/kernel plus reclaimable
+  file cache. No paid build, owner credential or phone dependency follows.
+- Actual frozen magnetic reference experiment proof4e7651a is integrated:1374heldout
+  queries,1127provided-reference negatives→37false candidates/1090abstentions,
+ 22unknown/225not establishednegative. This3.28305% conditional robot-reference
+  rate is not population/mobile FPR; automatic revisit fixes remain disabled.
+
+Next executable: finish/persist the changed public replay and diagnose its real
+outcome; then assemble the corrected arm64 APK incrementally and inspect packaged
+assets/signature/ABI/fingerprint. Advance software-emulator extraction/boot and a
+separate x86_64 build when resources permit. Run final full verify:lint after
+runtime source is settled. Keep all earlier failures; physical accuracy, carry
+heading, floors and same-world recovery remain unknown. Stable Go lab/QR/inbox
+and production are unchanged; no paid service, raw/customer upload, mandatory
+survey or new owner walk.
+
+## Earlier execution checkpoint — 2026-10-16 15:29 UTC
 
 The Goal remains active. Actual viewer linking and the live native/OSS source path
 are implemented; APK delivery and sustained causal qualification remain underway.
