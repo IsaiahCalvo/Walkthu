@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  22:12:03
+   Duration  17.46s (transform 2.93s, setup 111ms, import 4.43s, tests 7.06s, environment 4.97s)
+

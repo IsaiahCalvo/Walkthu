@@ -1,0 +1,80 @@
+{
+  "state": "passed",
+  "full_verification": false,
+  "commands": [
+    {
+      "name": "panel-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ],
+      "state": "passed",
+      "process_group": 347222,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "elapsed_s": 19.165784051001538
+    },
+    {
+      "name": "scoped-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ],
+      "state": "passed",
+      "process_group": 347305,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "elapsed_s": 12.644789473008132
+    }
+  ],
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "plan_sha256": "feccfc0b164dc13f600e7d603a7570dc1d182ea1df6d09f4570d23dbd0c87e2b",
+  "source_commit": "b943bdc9c3d887b1528400fa4bce5eca08bf1df4",
+  "cpu_affinity": [
+    4
+  ],
+  "source_after_verified": true,
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 13647515648,
+    "peak_memory_current_bytes": 16651239424,
+    "minimum_disk_free_bytes": 1730273280,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 3381465088,
+      "shmem": 8246894592,
+      "kernel": 1950711808,
+      "memory_current": 16577687552,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1730273280,
+      "conservative_bytes": 13579071488,
+      "stage": "scoped-lint",
+      "monotonic_s": 159357.935814414,
+      "ordinal": 63
+    }
+  },
+  "elapsed_s": 34.908494086004794
+}

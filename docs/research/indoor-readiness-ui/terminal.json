@@ -1,0 +1,12 @@
+{
+  "source_commit": "b943bdc9c3d887b1528400fa4bce5eca08bf1df4",
+  "plan_sha256": "feccfc0b164dc13f600e7d603a7570dc1d182ea1df6d09f4570d23dbd0c87e2b",
+  "actual_exit": 0,
+  "terminal_elapsed_s": 34.908765486004995,
+  "terminal_remaining_owned": [],
+  "tests_passed": 28,
+  "files_passed": 2,
+  "lint_exit": 0,
+  "whole_verification": false,
+  "terminal_tail_after_print_s": null
+}

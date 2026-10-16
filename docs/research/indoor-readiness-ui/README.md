@@ -1,0 +1,11 @@
+# Manual fixes and live camera alignment
+
+The actual Location panel distinguishes a saved manual position from a current camera anchor. An entrance tap before a usable pose says “Location saved. Camera alignment is waiting.” Only actual engine readiness changes this to “Camera motion ready. Confirm where you are now.” Manual corrections remain available; no future pose is attached to an old tap and no estimator-origin assumption is added.
+
+The real mounted panel/native-provider/engine regression starts with a pre-pose tap, receives a later native pose, then requires two current confirmations before displaying an estimate. The existing WebXR panel, source-loss, page-link, auxiliary batch and authority cases also remain enabled. Product source is b943bdc9; the upstream auxiliary integration is e08206d1.
+
+Actual pinned Node22 check: 28/28 tests across two canonical panel files PASS (19.165784s stage); three-file ESLint PASS (12.644789s). Whole terminal observation34.908765s/240; protected app/shared/dependency/eleven-root source identities unchanged, all owned children empty and OOM counters unchanged. The .5-second cgroup monitor is sampled, not an aggregate memory quota. Existing5s/10s case/hook limits are unchanged. Tests use authored transport/geometry and actual engine/components; this does not qualify hardware, tracking accuracy or the complete application gate.
+
+The first check refused before launching a child because its output folder was on the constrained source volume, below the existing512MiB disk reserve. That1.950680s failure is retained. The next source version uses a fresh external temporary folder. One mistaken caller digest then correctly refused before output/child creation; duration is unknown and no tests ran. The correct pinned invocation completed as described. No permission, timeout, assertion or product-policy bypass was introduced to obtain the pass.
+
+`plan.json`, checker, receipts, raw logs and resource samples preserve actual inputs/results. The final receipt time precedes the terminal print by a small measured interval; the process-return tail after that print is not independently measured. Complete `npm run verify:lint` on settled source remains required.

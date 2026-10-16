@@ -1,0 +1,9 @@
+{
+  "status": "failed-before-output-or-child",
+  "expected_plan_sha256": "feccfc0b164dc13f600e7d603a7570dc1d182ea1df6d09f4570d23dbd0c87e2b",
+  "supplied_wrong_sha256": "6641969013f42bb5b84835b96e437e0a80977aedc70493f9b321d988ec95c52f",
+  "error": "ValueError: Caller must pin the immutable plan",
+  "tests_run": 0,
+  "elapsed_s": null,
+  "no_runtime_claim": true
+}
