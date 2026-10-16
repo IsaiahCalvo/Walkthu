@@ -1,4 +1,5 @@
 """Bound one real-viewer browser attempt; keep raw local exports outside Git."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -13,7 +14,11 @@ import uuid
 
 start = time.monotonic()
 deadline = start + 540
-root = pathlib.Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser()
+parser.add_argument('root')
+parser.add_argument('--scenario-script', choices=['experiments/page-link-owner-browser-check.cjs'])
+arguments = parser.parse_args()
+root = pathlib.Path(arguments.root).resolve()
 attempt = str(uuid.uuid4())
 external = root.parent / 'viewer-session-browser-external' / attempt
 external.mkdir(parents=True, exist_ok=False)
@@ -40,6 +45,8 @@ signal.signal(signal.SIGINT, interrupted)
 paths = ['apps', 'packages', 'package.json', 'package-lock.json',
          'scripts/check-indoor-runtime-browser.cjs', 'scripts/check-camera-observations-browser.cjs',
          'scripts/session-archive-browser-reader.cjs', 'scripts/check-indoor-session-viewer-browser.py']
+if arguments.scenario_script:
+    paths.append(arguments.scenario_script)
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=root, text=True, timeout=max(.001, min(5, metadata_deadline - time.monotonic()))).strip()
 def source():
@@ -123,15 +130,17 @@ try:
             raise
         except Exception:
             time.sleep(min(.5, max(0, ready_deadline - time.monotonic())))
-    for script, folder, cap in [('check-indoor-runtime-browser.cjs', 'runtime', 240),
-                               ('check-camera-observations-browser.cjs', 'camera', 180)]:
+    browser_commands = [(arguments.scenario_script, 'page-link-owner', 240)] if arguments.scenario_script else [
+        ('check-indoor-runtime-browser.cjs', 'runtime', 240), ('check-camera-observations-browser.cjs', 'camera', 180)]
+    for script, folder, cap in browser_commands:
         if time.monotonic() >= deadline:
             raise TimeoutError('Cumulative attempt cap540s')
         command = {'script': script, 'cap_s': cap, 'started_elapsed_s': time.monotonic() - start,
                    'exit_code': None, 'timed_out': False}
         commands.append(command)
         with (external / f'{folder}.log').open('wb') as log:
-            worker = subprocess.Popen(['node', 'scripts/' + script, str(external / folder)],
+            worker_script = script if arguments.scenario_script else 'scripts/' + script
+            worker = subprocess.Popen(['node', worker_script, str(external / folder)],
                                       cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT,
                                       start_new_session=True)
             processes.append(worker)
