@@ -1,0 +1,122 @@
+{
+  "source_commit": "b373fdf8b09ff369483f40a5e9d2f4d942fdc3c4",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": "d14bf87facfbcdf7b56c7c36dbd4b8dec3ceb8d070259c0629ef49bc03bf9279",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": "44064960a4b34b3bd9dae8b5817be13efb1b62e3e0ba5411e90b73ae4772d129"
+  },
+  "runs": [
+    {
+      "label": "initial-failure",
+      "uuid": "c8901e7636414f1097062166d1791003",
+      "state": "failed",
+      "whole_wall_s": 13.43905444999109,
+      "cpu": 1,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "strictmode-regression",
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "/workspace/scratch/indoor-original-flow-mount/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/features/capture/OriginalFlowIndoorSession.test.ts",
+            "-t",
+            "StrictMode effect replay",
+            "--maxWorkers=1"
+          ],
+          "cwd": "/workspace/scratch/indoor-original-flow-mount/apps/mobile",
+          "cap_s": 50,
+          "state": "failed",
+          "pid": 313254,
+          "exit_code": 1,
+          "wall_s": 13.265940136014251,
+          "final_owned_group": [],
+          "log_sha256": "731178f663986bef32d25b0d1bd40234a931527d710c7d561577d6a3cd122c05"
+        }
+      ]
+    },
+    {
+      "label": "fixed",
+      "uuid": "f5534b3d45594872958d5741041bb867",
+      "state": "passed",
+      "whole_wall_s": 108.85697394699673,
+      "cpu": 2,
+      "inputs_unchanged": true,
+      "stages": [
+        {
+          "label": "component-controls",
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "/workspace/scratch/indoor-original-flow-mount/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/features/capture/OriginalFlowIndoorSession.test.ts",
+            "--maxWorkers=1"
+          ],
+          "cwd": "/workspace/scratch/indoor-original-flow-mount/apps/mobile",
+          "cap_s": 55,
+          "state": "passed",
+          "pid": 313858,
+          "exit_code": 0,
+          "wall_s": 22.145796752010938,
+          "final_owned_group": [],
+          "log_sha256": "d66b47168c0f6fb109b5b24777e2f8b2061a0cd88771cb2ccdf31c0a0c285e39"
+        },
+        {
+          "label": "mobile-types",
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "/workspace/scratch/indoor-original-flow-mount/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--incremental",
+            "false",
+            "-p",
+            "apps/mobile/tsconfig.json"
+          ],
+          "cwd": "/workspace/scratch/indoor-original-flow-mount",
+          "cap_s": 100,
+          "state": "passed",
+          "pid": 313966,
+          "exit_code": 0,
+          "wall_s": 72.75986697600456,
+          "final_owned_group": [],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "label": "lint",
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "/workspace/scratch/indoor-original-flow-mount/node_modules/eslint/bin/eslint.js",
+            "--config",
+            "apps/web/eslint.config.mjs",
+            "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+            "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts"
+          ],
+          "cwd": "/workspace/scratch/indoor-original-flow-mount",
+          "cap_s": 55,
+          "state": "passed",
+          "pid": 314266,
+          "exit_code": 0,
+          "wall_s": 13.26038763098768,
+          "final_owned_group": [],
+          "log_sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+        }
+      ]
+    }
+  ],
+  "finding": "React.StrictMode setup/cleanup/setup reused a retired owner and its pending close Promise; late completion reset live replacement opt-in before camera mounted.",
+  "fix": [
+    "Fresh RunOwner and emitter namespace for each committed layout-effect lifetime.",
+    "Captured-owner retirement and asynchronous completion require exact mounted/current identity before UI or diagnostic publication.",
+    "Capture wrapper reset binds to owner that entered permission/acquisition; pre-start capture effect cleanup cannot retire replacement.",
+    "Actual process methods reject retired/noncurrent owners, preserving pending native frame identity."
+  ],
+  "actual_scope": "Actual OriginalFlowIndoorSession +IndoorCaptureSession/controller/emitter, with explicit authored native-view and Worker hook ports. StrictMode opt-in, actual Start permission path, frame forwarding, candidate source and fulfilled frame ACK are exercised.",
+  "limits": [
+    "No observed production-RN StrictMode, device, camera/Worker execution or physical qualification inferred.",
+    "No existing native, QR, lab, backend, shared, JS Worker hook or app config edits.",
+    "Initial helper inherited CPU1 instead of granted CPU2; actual affinity is preserved in receipt. Final check ran CPU2 after explicit Physical release.",
+    "Initial13.439054s and final108.856974s are separate actual attempts; total122.296028s. No performance claim under shared host contention.",
+    "Lint retains repository Next pages-directory warning, exit0.",
+    "JS hook owner has its own per-effect live callback guard; old runtime callback identity review remains separately owned by JS."
+  ]
+}

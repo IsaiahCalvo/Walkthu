@@ -1,0 +1,90 @@
+{
+  "state": "passed",
+  "cpu": 2,
+  "whole_cap_s": 180,
+  "contention": "Other ordinary/native/public work may share host; no performance claim. Authored source/ABI port controls only, no numerical or hardware proof.",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/capture-processing-cap.ts": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955",
+    "apps/mobile/src/features/capture/capture-processing-cap.test.ts": "3c4bd9a152162fb89c8187e87fbcc805eeb063486bd8c69741871092eb172ae8",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "46f601c101f25889c269f47169f4a56bb574859df4bd5f716cb06f1cd3a50970",
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.ts": "2cca038a7d3a4dd6afc1e322e1924a68975faf35d8157e79c2016dd6537d6f98",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": "eaedc1c69215293e54920d6ec8d2ce5dfe27b9ae575b49adac7ad2a7b0b76bfa",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": "d14bf87facfbcdf7b56c7c36dbd4b8dec3ceb8d070259c0629ef49bc03bf9279",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": "44064960a4b34b3bd9dae8b5817be13efb1b62e3e0ba5411e90b73ae4772d129",
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": "c99819fb97a95b84d35bf1213a219b1e13ede5f21acf80ce71e598f35ecf08a3",
+    "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": "05db5b2bfd3c8faa4ff12fd899eaacecaef79a1a025e4f05ffd2e91fea1564ce",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "a429502a3fda0f27417cc030239515fdb9b2ce0161e5f3d95fbedb78229a2471",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "3c15878b84d60553f01ca6dc144c4e5cc2ded1468bc73864323a15eb60824470",
+    "apps/mobile/src/features/capture/original-flow-worker-status.ts": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+    "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": "1b8362a14dc741eb12d426913853a2793e4740ca4bfa5d352c788e872cc8eb1f",
+    "apps/mobile/src/features/capture/original-flow-asset-capability.ts": "f6626dd78433e5819d9f9f50fe71404b7f31997e328510cb574861d3ec8de9c5",
+    "experiments/original-flow-native-runtime/pins.d.mts": "61fa70289bb672681dec35dba60eac0c29d51de0be5e4fb785ce8fc3fa739e1d",
+    "experiments/original-flow-native-runtime/controller.mjs": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
+    "experiments/original-flow-native-runtime/controller.d.mts": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
+    "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+    "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a"
+  },
+  "source_change": "Explicit experimental originalFlow mount, versioned512cap/default80, selector and receipt-only viewer emitter",
+  "stages": [
+    {
+      "label": "component-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/OriginalFlowIndoorSession.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount/apps/mobile",
+      "cap_s": 55,
+      "state": "passed",
+      "pid": 313858,
+      "exit_code": 0,
+      "wall_s": 22.145796752010938,
+      "final_owned_group": [],
+      "log_sha256": "d66b47168c0f6fb109b5b24777e2f8b2061a0cd88771cb2ccdf31c0a0c285e39"
+    },
+    {
+      "label": "mobile-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false",
+        "-p",
+        "apps/mobile/tsconfig.json"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 100,
+      "state": "passed",
+      "pid": 313966,
+      "exit_code": 0,
+      "wall_s": 72.75986697600456,
+      "final_owned_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-mount/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+        "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-mount",
+      "cap_s": 55,
+      "state": "passed",
+      "pid": 314266,
+      "exit_code": 0,
+      "wall_s": 13.26038763098768,
+      "final_owned_group": [],
+      "log_sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 108.85697394699673
+}

@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1675,
+      "sha256": "bb83fced33299bbf10c56f9f80655593a78dcd90e62b8aa4bc45017dfe46753a"
+    },
+    {
+      "path": "fixed/command.py",
+      "bytes": 4751,
+      "sha256": "52b8ad42de4df4bd7f5658cc4d6fbfa692e23bc01d5dfb17c4e82ad5765da687"
+    },
+    {
+      "path": "fixed/component-controls.log",
+      "bytes": 247,
+      "sha256": "d66b47168c0f6fb109b5b24777e2f8b2061a0cd88771cb2ccdf31c0a0c285e39"
+    },
+    {
+      "path": "fixed/lint.log",
+      "bytes": 255,
+      "sha256": "633c6292618e23ca86eeadb872a52a68a687045887e6fb4daf523dc078d0761b"
+    },
+    {
+      "path": "fixed/mobile-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "fixed/receipt.json",
+      "bytes": 5300,
+      "sha256": "aae6f4eb6e25858e8910ace3b7451b37020931551c9e4abeaaa72799d7519bbd"
+    },
+    {
+      "path": "initial-failure/command.py",
+      "bytes": 4394,
+      "sha256": "4ea5dadf1b1b10ceab24166bd62b0b2f7246de9668831ca8546e9412eb5c3935"
+    },
+    {
+      "path": "initial-failure/receipt.json",
+      "bytes": 3947,
+      "sha256": "9c8a9897564cb216e039ef0e982a48d85bcf03bd459e9612b1bf1cdeabb79710"
+    },
+    {
+      "path": "initial-failure/strictmode-regression.log",
+      "bytes": 2925,
+      "sha256": "731178f663986bef32d25b0d1bd40234a931527d710c7d561577d6a3cd122c05"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 5614,
+      "sha256": "6431227869c465bd055d649b7aaff4437abb3f484660e7d833de74879936ef46"
+    }
+  ]
+}

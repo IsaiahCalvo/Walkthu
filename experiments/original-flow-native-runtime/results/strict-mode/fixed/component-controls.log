@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-original-flow-mount/apps/mobile
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:08:55
+   Duration  16.29s (transform 3.75s, setup 0ms, import 5.41s, tests 3.44s, environment 5.93s)
+
