@@ -1,0 +1,32 @@
+{
+  "scope": "Twelve frozen authored source controls; no actual metadata/native/data execution",
+  "source_head": "d7b4ad3e1a00f2dc467526c0a6b4d014815d8163",
+  "method_freeze_sha256": "2af9e0cbcc6dac47d4480966e88323f1955b8dfc3b945f8e5369099af092fdfb",
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "18s",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/openvins-calibration",
+    "-p",
+    "test_posthoc_runtime.py",
+    "-v"
+  ],
+  "cwd": "/workspace/scratch/indoor-openvins-calibration",
+  "pid": 208119,
+  "exit_code": 0,
+  "wall_s": 0.2530375819915207,
+  "outer_cap_s": 20,
+  "within_outer_cap": true,
+  "log": "/workspace/scratch/openvins-calibration-external/posthoc-controls/3c4c9b9f-9c0d-4cce-ba83-cf1a5d295262/controls.log",
+  "log_sha256": "7a5f6c2976ddc296626889ee082f403a1bb07262a7be97920a73dfc864119e7e",
+  "log_bytes": 2269,
+  "source_owned_hashes_verified": 8,
+  "tests": 12,
+  "status": "passed"
+}

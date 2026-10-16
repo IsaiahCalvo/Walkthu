@@ -1,0 +1,14 @@
+{
+  "scope": "Actual metadata supervisor group and Python/build/native executables in owned worktree; scanner excluded",
+  "supervision_receipt_sha256": "736165c68d0a2443773e588e8b13874512bb1a246c4978132ff23c6392e1a60f",
+  "metadata_receipt_sha256": "50c6c3dceef94f3bcbf9fd23c16e007e77ca5dda5628add6099df011e80abe30",
+  "terminal_stdout_sha256": "c0471270a0ae387fa9fe92851aa1a2eaa2b4471abb8dd80eaf0736c03c27e2f8",
+  "supervisor_group": 208275,
+  "remaining_group_members": [],
+  "live_owned_workers": [],
+  "live_owned_count": 0,
+  "old_native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "old_native_stage_status": "failed",
+  "actual_metadata_status": "passed",
+  "metadata_declares_child_processes_started": 0
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-openvins-posthoc-actual-publication-v1",
+  "result": "passed-current-metadata-only",
+  "old_native_stage_status": "failed",
+  "old_native_cumulative_wall_s": 1508.8604496509797,
+  "public_stage_admitted": false,
+  "native_qualified_positions": 0,
+  "files": {
+    "experiments/openvins-calibration/results/posthoc-actual-receipt.json": {
+      "sha256": "50c6c3dceef94f3bcbf9fd23c16e007e77ca5dda5628add6099df011e80abe30",
+      "bytes": 116712
+    },
+    "experiments/openvins-calibration/results/posthoc-actual-terminal.stdout.json": {
+      "sha256": "c0471270a0ae387fa9fe92851aa1a2eaa2b4471abb8dd80eaf0736c03c27e2f8",
+      "bytes": 502
+    },
+    "experiments/openvins-calibration/results/posthoc-actual-supervision.json": {
+      "sha256": "736165c68d0a2443773e588e8b13874512bb1a246c4978132ff23c6392e1a60f",
+      "bytes": 2166
+    },
+    "experiments/openvins-calibration/results/posthoc-actual-controls.json": {
+      "sha256": "32c6d6727347f19ce21f170eb0cf892e76f8114cfbd16352b9e0914d73030de6",
+      "bytes": 1029
+    },
+    "experiments/openvins-calibration/results/posthoc-actual-controls.log": {
+      "sha256": "7a5f6c2976ddc296626889ee082f403a1bb07262a7be97920a73dfc864119e7e",
+      "bytes": 2269
+    },
+    "experiments/openvins-calibration/results/independent-posthoc-actual.json": {
+      "sha256": "ea529acb9ec7134815005da8c0eaa638cfd331c31e953217674d3d7833d76b55",
+      "bytes": 64214
+    },
+    "experiments/openvins-calibration/results/posthoc-actual-process-audit.json": {
+      "sha256": "d089278d7b8a6ca91e4278e2a2ab0bf69d7b4a9797d1a48b73a5f33b64e648c5",
+      "bytes": 757
+    },
+    "docs/research/openvins-posthoc-runtime-results.md": {
+      "sha256": "371140cba3d31cc0b30d46bb510c2fbc45efa178bc9538c249545e74c70e7daa",
+      "bytes": 2484
+    }
+  }
+}

@@ -1,0 +1,17 @@
+test_alias_to_unlisted_file_with_same_bytes_is_not_promoted (test_posthoc_runtime.CanonicalRuntimeAdmission.test_alias_to_unlisted_file_with_same_bytes_is_not_promoted) ... ok
+test_compile_or_library_link_cannot_use_runtime_alias_escape (test_posthoc_runtime.CanonicalRuntimeAdmission.test_compile_or_library_link_cannot_use_runtime_alias_escape) ... ok
+test_current_alias_to_existing_canonical_pin_is_allowed_without_history_claim (test_posthoc_runtime.CanonicalRuntimeAdmission.test_current_alias_to_existing_canonical_pin_is_allowed_without_history_claim) ... ok
+test_deadline_and_malformed_runtime_pin_fail_closed (test_posthoc_runtime.CanonicalRuntimeAdmission.test_deadline_and_malformed_runtime_pin_fail_closed) ... ok
+test_header_non_elf_wrong_type_and_missing_original_basis_fail (test_posthoc_runtime.CanonicalRuntimeAdmission.test_header_non_elf_wrong_type_and_missing_original_basis_fail) ... ok
+test_unlisted_canonical_mismatched_content_and_forged_observation_fail (test_posthoc_runtime.CanonicalRuntimeAdmission.test_unlisted_canonical_mismatched_content_and_forged_observation_fail) ... ok
+test_history_never_resets_failed_wall_or_unknown_started_state (test_posthoc_runtime.SavedMetadataGuards.test_history_never_resets_failed_wall_or_unknown_started_state) ... ok
+test_missing_nonregular_symlink_and_pending_attempt_receipts_are_unknown (test_posthoc_runtime.SavedMetadataGuards.test_missing_nonregular_symlink_and_pending_attempt_receipts_are_unknown) ... ok
+test_original_failed_status_and_pre_post_sequence_are_preserved (test_posthoc_runtime.SavedMetadataGuards.test_original_failed_status_and_pre_post_sequence_are_preserved) ... ok
+test_selected_mismatch_never_falls_through_to_runtime_allowance (test_posthoc_runtime.SavedMetadataGuards.test_selected_mismatch_never_falls_through_to_runtime_allowance) ... ok
+test_slow_final_durable_write_cannot_return_a_budget_pass (test_posthoc_runtime.SavedMetadataGuards.test_slow_final_durable_write_cannot_return_a_budget_pass) ... ok
+test_terminal_observation_includes_fast_durable_publication (test_posthoc_runtime.SavedMetadataGuards.test_terminal_observation_includes_fast_durable_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.011s
+
+OK
