@@ -11,7 +11,9 @@ if DEST.exists():raise SystemExit('Refuse existing harness; preserve earlier att
 DEST.mkdir(parents=True)
 receipt={'state':'preparing','scope':'actual Java/Kotlin source API compile; C++/APK/runtime excluded','copied':[]}
 def record(source,target):
- data=source.read_bytes();target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+ data=source.read_bytes()
+ if sum(row['bytes'] for row in receipt['copied'])+len(data)>16777216:raise RuntimeError('source-copy cap before write')
+ target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
  receipt['copied'].append({'source':str(source),'target':str(target.relative_to(DEST)),'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
 for source,target in [('settings.gradle','settings.gradle'),('build.gradle','build.gradle'),('core-api.gradle','core-api/build.gradle')]:record(HERE/source,DEST/target)
 for source,name in [(INSTALLED/'@react-native/gradle-plugin','react-native'),(INSTALLED/'expo-modules-core/expo-module-gradle-plugin','expo-module')]:

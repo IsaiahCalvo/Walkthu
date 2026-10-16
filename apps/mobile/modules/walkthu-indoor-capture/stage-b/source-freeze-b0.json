@@ -138,8 +138,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 5649,
-      "sha256": "2ea0d45f1948183fd030edf251bcb301b8fb536aebc652af29cde3a68de3781d"
+      "bytes": 6227,
+      "sha256": "504b9b3d08919623e00cc25d04fbc1edf912f70fda0c9178cb46362f17ee1781"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -152,19 +152,24 @@
       "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-output-audit-source-freeze-b0.json",
+      "bytes": 113679,
+      "sha256": "a4ad0f7efee68df0922d3be73704975e283a61d49a50129adf8c168d2051ae69"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
-      "bytes": 3117,
-      "sha256": "0694ad39cd503d8f4d9a4c4af309e32af4afb57eecf0e64a3487f5dacd813eda"
+      "bytes": 3239,
+      "sha256": "278a84fb1ef0ae414da845a1944c9879e57a9f18d81897ab1ac6de1d10dc200c"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 4771,
-      "sha256": "c594210ed4578558983be2299e1461b7229c8386fe7b391403f4e47932d0ef76"
+      "bytes": 5356,
+      "sha256": "5189caf535fdd8f1ec8a098e4e9a6d1d3ae422a2bed5ad0cd65538da2f7db39b"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 14589,
-      "sha256": "643b88c981ddf8d69ed2992f6317cb994df4206293bbfa044e0a61b06a892cb1"
+      "bytes": 15880,
+      "sha256": "347ec26536ead584413273cf5974496d19e3fedb184ed1b7e19862d8de0630e8"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -537,6 +542,21 @@
       "sha256": "4ac9e39825ed5f5bf77bbdf1ee01ce5dced9a6b9eefaac44e807f187a3e32284"
     },
     {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
+      "bytes": 1183,
+      "sha256": "8cb397c7d640a836c2edce904cf2fbf90c069a2b228b539c0243e3d7997854bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
+      "bytes": 1503,
+      "sha256": "7a3900c9618c4a5c7971c11e81ce51e15ac39e01de8b2ab692f40e3a403d9ab7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
+      "bytes": 513,
+      "sha256": "aaa1cffec62241e86d03d72a5b630b81e1cabcf6cf9863866b0d4fd0e7be5d31"
+    },
+    {
       "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts",
       "bytes": 1331,
       "sha256": "fd66179022462615f054ccf03af25bc8b9399dc6b492d75b022bf2961f0f034e"
@@ -625,21 +645,6 @@
       "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/TaskUtilsTest.kt",
       "bytes": 2225,
       "sha256": "af7dda84b50ef5cd6f81b3fc558578a5bb16aafd9cd3d38d2fd280eb534e8768"
-    },
-    {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
-      "bytes": 1183,
-      "sha256": "8cb397c7d640a836c2edce904cf2fbf90c069a2b228b539c0243e3d7997854bf"
-    },
-    {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
-      "bytes": 1503,
-      "sha256": "7a3900c9618c4a5c7971c11e81ce51e15ac39e01de8b2ab692f40e3a403d9ab7"
-    },
-    {
-      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
-      "bytes": 513,
-      "sha256": "aaa1cffec62241e86d03d72a5b630b81e1cabcf6cf9863866b0d4fd0e7be5d31"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/AndroidManifest.xml",
@@ -2082,8 +2087,8 @@
       "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
     }
   ],
-  "input_count": 416,
-  "total_source_bytes": 1639385,
+  "input_count": 417,
+  "total_source_bytes": 1755640,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2094,5 +2099,6 @@
     "Android API compilation",
     "OS-enforced proxy egress",
     "filesystem quota"
-  ]
+  ],
+  "amendment": "Source audit: actual Core+module class hashes, bounded Maven/Gradle inventories, outer kill fallback, source-copy pre-write cap; prior freeze retained unchanged"
 }

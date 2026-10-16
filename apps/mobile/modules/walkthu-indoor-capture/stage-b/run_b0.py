@@ -29,6 +29,16 @@ def snapshot(root):
   if p.is_symlink():rows.append({'path':str(p.relative_to(root)),'link':os.readlink(p)})
   elif p.is_file():rows.append({'path':str(p.relative_to(root)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
  return rows
+def bounded_inventory(root,max_files=20000,max_bytes=1073741824):
+ rows=[];total=0
+ for path in sorted(root.rglob('*')):
+  remaining()
+  if path.is_symlink():raise RuntimeError('inventory symlink requires review')
+  if not path.is_file():continue
+  size=path.stat().st_size;total+=size
+  if len(rows)>=max_files or total>max_bytes:raise RuntimeError('artifact inventory bound')
+  rows.append({'path':str(path.relative_to(root)),'bytes':size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+ return {'root':str(root),'files':rows,'file_count':len(rows),'total_bytes':total}
 def disk_check():
  remaining()
  if tree_bytes(BASE)>4294967296:raise RuntimeError('tools/Maven disk cap')
@@ -125,7 +135,8 @@ try:
  receipt['license_acceptance']={'license':'android-sdk-license','text_sha256':license_sha256,'local_acceptance_hash_sha1':license_hash,'authority':'parent explicitly authorized routine free Android build license acceptance','scope':'local Android API compile; no paid account/service','accepted':True}
  (run/'android-sdk-license.txt').write_text(license_text)
  receipt['tool_paths']={'gradle':str(gradle),'jdk':str(jdk),'sdk':str(sdk)}
- receipt['jdk_inputs']=snapshot(jdk);receipt['sdk_before']=snapshot(sdk);save()
+ receipt['jdk_inputs']=snapshot(jdk);receipt['sdk_before']=snapshot(sdk)
+ receipt['gradle_inputs']=bounded_inventory(gradle,max_files=1000,max_bytes=536870912);save()
  environment=os.environ.copy();environment.update(JAVA_HOME=str(jdk),ANDROID_HOME=str(sdk),ANDROID_SDK_ROOT=str(sdk),GRADLE_USER_HOME=str(BASE/'gradle-home'))
  command([sys.executable,str(HERE/'prepare.py'),str(run/'harness')],'prepare',environment)
  proxy=Transport();port=proxy.start();receipt['proxy_port']=port
@@ -138,10 +149,20 @@ try:
   '-Dhttp.nonProxyHosts=localhost|127.*','-Dorg.gradle.java.installations.auto-download=false',
   '-Pandroid.builder.sdkDownload=false',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']
  command(argv,'gradle-api-compile',environment)
- output=run/'harness/outputs/walkthu-indoor-capture'
- required=['IndoorCaptureView.class','WalkthuIndoorCaptureModule.class','CaptureContractsKt.class']
- receipt['required_classes']={name:[str(p.relative_to(run)) for p in output.rglob(name)] for name in required}
- if any(not found for found in receipt['required_classes'].values()):raise RuntimeError('actual module class missing')
+ outputs=run/'harness/outputs'
+ required={'walkthu-indoor-capture':['IndoorCaptureView.class','WalkthuIndoorCaptureModule.class','CaptureContractsKt.class'],'expo-modules-core':['ExpoView.class','ModuleRegistryAdapter.class']}
+ receipt['required_classes']={}
+ for project,names in required.items():
+  for name in names:
+   paths=sorted((outputs/project).rglob(name));rows=[]
+   for path in paths:
+    remaining()
+    if path.is_symlink() or path.stat().st_size>16777216:raise RuntimeError('compiled class path/size')
+    rows.append({'path':str(path.relative_to(run)),'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+   receipt['required_classes'][project+'/'+name]=rows
+   if not rows:raise RuntimeError('actual module/Core class missing: '+project+'/'+name)
+ receipt['resolved_maven_artifacts']=bounded_inventory(gradle_home/'caches/modules-2/files-2.1')
+ if receipt['resolved_maven_artifacts']['file_count']==0:raise RuntimeError('resolved artifact inventory empty')
  receipt.update(state='execution-complete',exit_code=0)
 except BaseException as error:
  receipt.update(state='failed',exit_code=124 if isinstance(error,TimeoutError) else 130 if isinstance(error,InterruptedError) else 1,error_class=type(error).__name__,error=str(error))
