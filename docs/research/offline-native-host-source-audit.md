@@ -1,0 +1,9 @@
+# Offline native host source audit
+
+Read-only audit of the offline asset module, actual WebView exports/Android message dispatch, native lifecycle, Basalt source presentation and APK input guards. Initial root wasb1c8a63; final source snapshot was44ffd745. Exact21 inspected source hashes and evidence limits are in the adjacent JSON. No compiler, JVM, project import, browser, Android, APK, sensor or truth execution was performed.
+
+One actionable input-closure gap was found: the APK builder omitted imported `experiments/native-worker-vio` React Native runtime code from its before/after source guard. The seven packaged static asset hashes did not bind these separate Metro inputs. Root added that directory and `visual-features`, including `.mjs`/`.js`; this audit independently reread the corrected source. Root also fixed the explicit Metro watch folder. No tests or config commands were duplicated here.
+
+No additional concrete compile/lifecycle blocker was found in the reviewed source. Installed Expo exposes the actual DEFAULT queue API used here and runs it on a serial Handler; installed react-native-webview exports the named WebView and dispatches native postMessage on document, which the host listens to. Native creation verifies all whitelisted packaged bodies before publication; destruction closes a concurrently created server instead of publishing it. Stop closes listener/current connection/timer with observed termination, and the read-only loopback surface accepts only seven bounded static GET routes. It has no sensor, upload, arbitrary-file or proxy route.
+
+These are source findings, not Kotlin/Gradle, manifest merge, Android WebView, camera, physical tracking or accuracy qualification. The root owns the actual APK build. Existing JS smoke and other compiler results were not rerun or extended. All conditional/loss/unknown provenance limits remain.

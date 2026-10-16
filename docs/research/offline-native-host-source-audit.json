@@ -1,0 +1,60 @@
+{
+  "schema": "walkthu-offline-native-host-readonly-source-audit-v1",
+  "requested_initial_root_commit": "b1c8a6326f9461889bb7b56c758a5b2de8db92e3",
+  "final_observed_root_commit": "44ffd745cfa6b5acb782f1913020fee776655abd",
+  "source_sha256": {
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/AssetHttp.kt": "02b84d4050e01a629d397237f2b19ff20e92fd8499fb7f6567eeba2c5f7681a5",
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/VioAssetServer.kt": "6085c4671ad15e4fe9b748d2deba0d081e3c6c276c6e48e4a881a1ca79aa987d",
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt": "bfa1abfe01e2ef53de06d0cea26833cbbd0ba3d1decc90406628abfdf6c85b42",
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": "8de79cfe07323506c614a2948de3fb31ab462ce2035f8b08f2ca25dcbaa24fa2",
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/AndroidManifest.xml": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066",
+    "apps/mobile/modules/walkthu-vio-assets/index.ts": "eb2edde04aef0a5d8eaa2290b585a0bd612bba3bc0f28074afb7c6a09347388b",
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e",
+    "experiments/native-worker-vio/OfflineNativeWorkerHost.tsx": "78e70406411b92088cfd53a70205e5e8d7f1bf72005281f3191f2fad56c36061",
+    "experiments/native-worker-vio/webview-host.mjs": "bf6032b2062ae83ebf9531238eff0583c3576352e635d0e4bbfd3addfc7e5a58",
+    "experiments/native-worker-vio/endpoint.mjs": "55377ad00ed888a422223e9cca830a5acf5dd901b8910c1733e6f4a88533015c",
+    "experiments/native-worker-vio/bridge-client.mjs": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+    "apps/mobile/plugins/with-indoor-local-assets.cjs": "01eb37c53d30d5937da928a5a27cd03a07adf258224ac11a4bcced29675e1e85",
+    "apps/mobile/metro.config.cjs": "96a6255e59ff02baa5c99e3e922e1e214fc6fbf46733656925c642ede460d93f",
+    "experiments/android-local-apk/build.py": "bcecf27ba5389ac0bb5bc22ab0b56e131388911d403f0d757e89ba4429028884",
+    "experiments/android-local-apk/apk_assets.py": "13c3b3a2d20e8d3c212a09606255412fb6510e4504501511b3270b6fc3e8ab0e",
+    "node_modules/react-native-webview/lib/index.d.ts": "c62af838c0e16f45f1aa94657eace2320ea3de2fd4a14680f135ac4aa1da4dda",
+    "node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewManagerImpl.kt": "0ab91755bd50f9000a062a8b5f4408ab0582db20165fa809751456375321d37d",
+    "node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt": "a479a4445b7ee6ee92aa2693d237e71b3b239374b92edaeec34f5b90c32051e3",
+    "node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt": "9ea73227b5c317b6f3b4ced9ad0b39df82e6dd7bbd635700e0d10558e1192b8f",
+    "node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt": "1a0e42e937256c4fa35857816fe7b07c2df7d08b1e038bf5c87a948db97c6430"
+  },
+  "result": "No remaining concrete source blocker found in reviewed scope; not compiled or runtime-qualified",
+  "checks": [
+    "Exact seven-route parser bounded4096ASCII headers rejects body/range/cookie/auth/traversal/origin mismatch; no source upload route",
+    "Packaged manifest and all bodies verified with fixedWASM/config hashes, byte/deadline/aggregate bounds before native publication",
+    "Native one-owner operation serializes real DEFAULT Expo handler queue; OnDestroy publication guard closes a late-created server",
+    "Stop closes listener/current socket/watchdog and observes threads; request errors retire no estimator source state",
+    "Real installed Expo runOnQueue(Queues.DEFAULT) and named react-native-webview WebView export verified in installed primary source",
+    "Actual Android postMessage dispatches document event; selected host listens document+window with WeakSet same-event dedup",
+    "Loopback-only Android network-security plugin exists; generated manifest/real device execution not inspected",
+    "Worker/client deadlines, one outstanding exchange, current source/epoch guards and null/loss paths reviewed; no heading/floor/physical accuracy promotion"
+  ],
+  "findings": [
+    {
+      "id": "APK-source-input-closure",
+      "initial": "Build source_inputs omitted imported experiments/native-worker-vio RN runtime .mjs/.tsx code; seven static asset guards did not bind those Metro inputs",
+      "disposition": "Root fixed source_inputs to include native-worker-vio+visual-features and .mjs/.js; source lines independently re-read. Root separately added explicit Metro watchFolder; no config/test command rerun by this audit."
+    }
+  ],
+  "execution": {
+    "compiler": false,
+    "JVM": false,
+    "Node_project_import": false,
+    "Chromium": false,
+    "Android": false,
+    "APK_build": false,
+    "sensor_or_truth_rows": false
+  },
+  "limits": [
+    "Source review does not prove Kotlin/Gradle compilation, manifest merge/permission outcome or WebView behavior on Android",
+    "No duplicate root APK build or JS smoke; existing independent results not borrowed",
+    "No raw customer input, pose coordinates or device recordings accessed"
+  ]
+}
