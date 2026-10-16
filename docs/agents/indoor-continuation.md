@@ -13,7 +13,56 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 12:04 UTC
+## Current execution checkpoint — 2026-10-16 12:24 UTC
+
+The Goal is active. Actual-viewer page links are implemented and browser tested;
+usable automatic cross-device tracking is not yet delivered. Continue execution
+without an owner walk, production merge or hourly reminder.
+
+- The newer full CI run38897939782 on36bcce2 failed. API annotations identify
+  BigInt literal syntax rejected by the web consumer’s ES2017 target. Rooteb0b054
+  changes28 literals to exactly equivalent constructors, preserving arithmetic
+  and compiler targets. All19 cue tests, full shared types and full web types
+  pass on the amended source in90.095s, with unchanged source and absent process
+  groups. Exact CI annotations, independent source audit and actual logs are in
+  `docs/research/indoor-final-integration/activity-bigint-compatibility/`.
+  Earlier full CI38893077304 remains a pass on its earlier exact source; no new
+  full verify pass is claimed for the latest integration.
+- The existing private trace and four fixed public30s regression prefixes now
+  execute successfully. All1,613 acceleration samples preserve native/receipt/
+  vector bits; cadence is conditionally20Hz, not50Hz. All2,182 shared/reference
+  prefix decisions match, max feature delta1.01e-14. The six phases and eight
+  controls pass, cumulative76.054/180s, no child remains. Independent actual
+  audit70f1becb and sanitized proof are integrated in1e79cec. Activity windows
+  do not authorize walking, ZUPT, heading or pose; no raw trace is committed.
+- Actual CaptureScreen exclusive camera composition is implemented in isolated
+  source17c12e8: committed-scope retirement, no late callback closing a newer
+  camera, and admitted media copies complete only under their original scope.
+  Its46 tests (12 composition,20 controller,14 audio) plus mobile types pass in
+  27.360s, unchanged source and zero owned descendants. Proof168613e is saved;
+  native API compilation and actual Metro export remain separate pending checks.
+- Android B0 third attempt reached real RN plugin compilation but timed out:
+  600.003s execution,620.124s total, zero owned descendants, unchanged inputs.
+  The32-slot relay worked with peak11 and no admission rejections. No ExpoCore/
+  capture classes are qualified. Original three attempts total1002.027s; their
+  failures remain. A narrow same-harness/cache continuation is prepared with
+  remaining867,534,725B Maven/preflight allowance, not a reset download budget.
+- The additive Go bridge diagnostic passes3 Python+6 trace+12 bridge controls.
+  In real Chromium/WASM, nominal frame0 completed an estimator pump; frame1
+  exceeded the unchanged1s transaction limit during1091.6ms frontend work.
+  Six planned frames retain1 completed/1 timed out/4 unexecuted; secondary late
+  telemetry-after-seal is also retained. Whole attempt21.030/60s, current process
+  groups absent, native qualification zero. Exact proof27ae192 is isolated;
+  moving frontend work off the page thread and retiring queued handlers are
+  active implementation work, not yet a passing runtime.
+
+Next: source-reviewed GT-free observer controls, actual offline mobile bundle
+export, then resume unchanged Android API compilation from exact caches. Native
+capture metadata/calibration and worker frontend lanes may advance source code
+in parallel. Inspect agents and explicit CPU-release receipts before compilers.
+Preserve the stable phone lab/QR/inbox; no publication or owner trial is needed.
+
+## Earlier execution checkpoint — 2026-10-16 12:04 UTC
 
 The Goal remains active. Actual-viewer page linking, named physical levels and
 bounded local archives are implemented and browser tested. The live cross-device
