@@ -88,6 +88,6 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
           catch (error) { setNotice(error instanceof Error ? error.message : "Connection unavailable."); }
         }} />
     </div>}
-    <div className="plf-notice" role="status" aria-live="polite">{safeLinks.length < links.length ? "Some links reference an older plan revision and are hidden. " : ""}{notice}</div>
+    <div className={side ? "sr-only" : "plf-notice"} role="status" aria-live="polite">{safeLinks.length < links.length ? "Some links reference an older plan revision and are hidden. " : ""}{notice}</div>
   </section>;
 }

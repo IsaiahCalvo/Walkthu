@@ -62,7 +62,7 @@ def main():
         if args.phone:
             suites.append(('real-phone-orientation', [args.oss_python, 'experiments/oss-indoor-evaluation/replay_orientation.py', str(args.phone.resolve()), '--cache', cache, '--output', str(out / 'orientation.json')], ROOT))
     if args.web:
-        suites.append(('page-link-model-ui', ['npm', 'exec', '--', 'vitest', 'run', 'src/lib/indoor-page-links.test.ts', 'src/components/dev/indoor-page-links/indoor-page-links.test.tsx', 'src/components/dev/indoor-page-links/page-link-sheet-adapter.test.ts'], ROOT / 'apps/web'))
+        suites.append(('page-link-model-ui', ['npm', 'exec', '--', 'vitest', 'run', 'src/components/viewer/page-links', 'src/lib/indoor-page-links.test.ts', 'src/components/dev/indoor-page-links', 'src/components/viewer/viewer-toolbar-layout.test.tsx', 'src/components/viewer/viewer-toolbar-readonly.test.tsx'], ROOT / 'apps/web'))
     results = []
     for name, command, cwd in suites:
         started = time.monotonic()
