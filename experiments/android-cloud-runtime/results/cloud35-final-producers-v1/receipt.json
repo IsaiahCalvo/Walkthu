@@ -1,0 +1,2300 @@
+{
+  "schema": "walkthu-android-cloud-runtime-boot-v1",
+  "status": "failed",
+  "source_sha256": "40bd39697688743c7b88da6e2b53e5f54c4557d86bb7678bea3a3b16b2bb656b",
+  "sources_sha256": {
+    "run.py": "40bd39697688743c7b88da6e2b53e5f54c4557d86bb7678bea3a3b16b2bb656b",
+    "selftest.py": "1fb8b4e439bc30a46fbb39bb369d3dd5a689bce64ac7d504ddfbb77c9b1d3130"
+  },
+  "run_id": "cloud35-final-producers-v1",
+  "host_monotonic_start_ns": 147992966567637,
+  "commands": [
+    {
+      "label": "connect-1",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 147993083778132,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 147993952793919
+    },
+    {
+      "label": "boot-property-1",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 147993954412441,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 147994161206537
+    },
+    {
+      "label": "connect-2",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 147996164622454,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148006241953305
+    },
+    {
+      "label": "boot-property-2",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148006245525002,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148006475575092
+    },
+    {
+      "label": "connect-3",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148010144459548,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148010419517099
+    },
+    {
+      "label": "boot-property-3",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148010420918475,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148010673851975
+    },
+    {
+      "label": "connect-4",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148013882359583,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148014150136464
+    },
+    {
+      "label": "boot-property-4",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148014160767519,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148014407258780
+    },
+    {
+      "label": "connect-5",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148016512753092,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148016754324323
+    },
+    {
+      "label": "boot-property-5",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148016779953858,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148017006041206
+    },
+    {
+      "label": "connect-6",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148019236405152,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148019488161385
+    },
+    {
+      "label": "boot-property-6",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148019499250118,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148019739096320
+    },
+    {
+      "label": "connect-7",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148022122370878,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148052340618248
+    },
+    {
+      "label": "boot-property-7",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148052352387808,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148052583471891
+    },
+    {
+      "label": "connect-8",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148054603315119,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148084754441407
+    },
+    {
+      "label": "boot-property-8",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148084758223655,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148085040488812
+    },
+    {
+      "label": "connect-9",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148087051239608,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148117203473718
+    },
+    {
+      "label": "boot-property-9",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148117364748798,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148118119537605
+    },
+    {
+      "label": "connect-10",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148120138165236,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148150235495313
+    },
+    {
+      "label": "boot-property-10",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148150238643393,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148150470302646
+    },
+    {
+      "label": "connect-11",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148152483826512,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148182675843353
+    },
+    {
+      "label": "boot-property-11",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148182687432040,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148182922646412
+    },
+    {
+      "label": "connect-12",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148184930120612,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148215142202962
+    },
+    {
+      "label": "boot-property-12",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148215146675841,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148215393152839
+    },
+    {
+      "label": "connect-13",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148217409690753,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148247600357022
+    },
+    {
+      "label": "boot-property-13",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148247605987446,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148247863891462
+    },
+    {
+      "label": "connect-14",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "timed-out",
+      "host_start_ns": 148249894648929,
+      "exit": -9,
+      "timed_out": true,
+      "host_end_ns": 148280107564517
+    },
+    {
+      "label": "boot-property-14",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148280122558272,
+      "exit": 1,
+      "timed_out": false,
+      "host_end_ns": 148280378842705
+    },
+    {
+      "label": "connect-15",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148282437133074,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148282707940422
+    },
+    {
+      "label": "boot-property-15",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148282710539931,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148309223662307
+    },
+    {
+      "label": "connect-16",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148311243103011,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148311486186580
+    },
+    {
+      "label": "boot-property-16",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148311493552169,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148321808126077
+    },
+    {
+      "label": "connect-17",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148323818160083,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148324075597968
+    },
+    {
+      "label": "boot-property-17",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148324078482681,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148334038138967
+    },
+    {
+      "label": "connect-18",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148336059076153,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148336311673718
+    },
+    {
+      "label": "boot-property-18",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148336314252056,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148346116295097
+    },
+    {
+      "label": "connect-19",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148348151545683,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148348446985552
+    },
+    {
+      "label": "boot-property-19",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148348450847223,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148355682953304
+    },
+    {
+      "label": "connect-20",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148358124388825,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148358557444704
+    },
+    {
+      "label": "boot-property-20",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148359133915998,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148368406654530
+    },
+    {
+      "label": "connect-21",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148370415913717,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148370661576374
+    },
+    {
+      "label": "boot-property-21",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148370677607717,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148377030136257
+    },
+    {
+      "label": "connect-22",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148379035502411,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148379282789745
+    },
+    {
+      "label": "boot-property-22",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148379297299711,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148389508230688
+    },
+    {
+      "label": "connect-23",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148391520940778,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148391804134678
+    },
+    {
+      "label": "boot-property-23",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148391813415234,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148401307007244
+    },
+    {
+      "label": "connect-24",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148403336887425,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148403616203637
+    },
+    {
+      "label": "boot-property-24",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148403630156604,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148413599122534
+    },
+    {
+      "label": "connect-25",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148415610613026,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148415834385248
+    },
+    {
+      "label": "boot-property-25",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148415839032636,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148425570606941
+    },
+    {
+      "label": "connect-26",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148427614812436,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148427901285919
+    },
+    {
+      "label": "boot-property-26",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148427913772702,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148432875203711
+    },
+    {
+      "label": "connect-27",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148434894891654,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148435142397298
+    },
+    {
+      "label": "boot-property-27",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148435146527784,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148441148270592
+    },
+    {
+      "label": "connect-28",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148443182381692,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148443438055234
+    },
+    {
+      "label": "boot-property-28",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148443444525669,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148448283141246
+    },
+    {
+      "label": "connect-29",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148450324658133,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148450618574549
+    },
+    {
+      "label": "boot-property-29",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148450626888252,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148455179662166
+    },
+    {
+      "label": "connect-30",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148457216654742,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148457515067525
+    },
+    {
+      "label": "boot-property-30",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148457529941287,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148462132291553
+    },
+    {
+      "label": "connect-31",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148464168243435,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148464451851372
+    },
+    {
+      "label": "boot-property-31",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148464484674344,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148469463371116
+    },
+    {
+      "label": "connect-32",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148471494005581,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148471770443485
+    },
+    {
+      "label": "boot-property-32",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148471776600715,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148475365331757
+    },
+    {
+      "label": "connect-33",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148477431123268,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148477834651441
+    },
+    {
+      "label": "boot-property-33",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148477846365803,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148482281283049
+    },
+    {
+      "label": "connect-34",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148484311079169,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148484559865104
+    },
+    {
+      "label": "boot-property-34",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148484571122924,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148488667672858
+    },
+    {
+      "label": "connect-35",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148490698685129,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148490965888465
+    },
+    {
+      "label": "boot-property-35",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148490979492070,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148495264142733
+    },
+    {
+      "label": "connect-36",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148497286237366,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148497560226923
+    },
+    {
+      "label": "boot-property-36",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148497576361840,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148517051743796
+    },
+    {
+      "label": "connect-37",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148519108794371,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148519389879721
+    },
+    {
+      "label": "boot-property-37",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148519400458347,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148524600181663
+    },
+    {
+      "label": "connect-38",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148526627209933,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148526902546212
+    },
+    {
+      "label": "boot-property-38",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148526910271928,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148530939201256
+    },
+    {
+      "label": "connect-39",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148532958868511,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148533242297724
+    },
+    {
+      "label": "boot-property-39",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148533248530884,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148536028579062
+    },
+    {
+      "label": "connect-40",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148538108258352,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148538356182967
+    },
+    {
+      "label": "boot-property-40",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148538359842790,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148541112196984
+    },
+    {
+      "label": "connect-41",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148543163382844,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148543439631263
+    },
+    {
+      "label": "boot-property-41",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148543446468041,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148547698442424
+    },
+    {
+      "label": "connect-42",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148549748227861,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148550122215472
+    },
+    {
+      "label": "boot-property-42",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148550132993353,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148552450812952
+    },
+    {
+      "label": "connect-43",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148554493141063,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148554883352753
+    },
+    {
+      "label": "boot-property-43",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148554889880303,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148557908646569
+    },
+    {
+      "label": "connect-44",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148559950457328,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148560226630255
+    },
+    {
+      "label": "boot-property-44",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148560259539475,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148566677785595
+    },
+    {
+      "label": "connect-45",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148568725641505,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148569017745546
+    },
+    {
+      "label": "boot-property-45",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148569058611744,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148574634196454
+    },
+    {
+      "label": "connect-46",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148576649924438,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148576902496538
+    },
+    {
+      "label": "boot-property-46",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148576912955218,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148579988059068
+    },
+    {
+      "label": "connect-47",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148582011448384,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148582282482423
+    },
+    {
+      "label": "boot-property-47",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "complete",
+      "host_start_ns": 148582287221388,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148589183373148
+    },
+    {
+      "label": "connect-48",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 148591220746888,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 148591531915122
+    },
+    {
+      "label": "boot-property-48",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "-s",
+        "127.0.0.1:5555",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "state": "aborted-during-phase",
+      "host_start_ns": 148591554899551,
+      "cleanup_exit": -15
+    }
+  ],
+  "boot": "started",
+  "smoke": "not-executed",
+  "app_selftest": {
+    "status": "not-executed"
+  },
+  "guest_pose_or_hardware_qualification": "unknown",
+  "budgets_seconds": {
+    "boot_cumulative": 600,
+    "boot_prior_actual": 0,
+    "boot_remaining": 600,
+    "smoke": 120,
+    "cleanup": 15
+  },
+  "network": "owned network namespace; loopback only; no external interface",
+  "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+  "memory_before": {
+    "current": 15525859328,
+    "max": "17179869184",
+    "stat": {
+      "anon": 1460486144,
+      "file": 12139954176,
+      "kernel": 1921921024,
+      "shmem": 6599761920,
+      "inactive_file": 964509696,
+      "slab_reclaimable": 1846845304
+    },
+    "events": "low 0\nhigh 0\nmax 55404\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "apk": {
+    "sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a",
+    "x86_64_library_count": 26,
+    "arm64_library_count": 0,
+    "abi_scope": "ZIP inventory, actual install still required"
+  },
+  "avd_mount": {
+    "argv_scope": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-final-producers-v1/avd",
+    "exit": 0,
+    "output": "",
+    "logical_capacity_bytes": 8589934592,
+    "allocated_monitor_cap_bytes": 1073741824,
+    "note": "Namespace-private tmpfs; 6 GiB sparse userdata logical size is not allocated RAM."
+  },
+  "adb_auth": "disabled only inside verified loopback-only network namespace; no customer data",
+  "kernel_log": "emulator.log includes -show-kernel stdout; raw guest clocks not mapped to host",
+  "emulator_argv": [
+    "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+    "-avd",
+    "WalkthuCloud35",
+    "-accel",
+    "off",
+    "-gpu",
+    "software",
+    "-no-window",
+    "-no-audio",
+    "-no-snapshot",
+    "-no-boot-anim",
+    "-no-metrics",
+    "-show-kernel",
+    "-skip-adb-auth",
+    "-cores",
+    "1",
+    "-memory",
+    "2560",
+    "-camera-back",
+    "emulated",
+    "-camera-front",
+    "none",
+    "-partition-size",
+    "6144",
+    "-port",
+    "5554"
+  ],
+  "observed_elapsed_seconds_lower_bound": 601.3149311820162,
+  "memory_guard": {
+    "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+    "latest_current_bytes": 16245886976,
+    "latest_estimate_bytes": 12029353984,
+    "estimate_stop_bytes": 16106127360,
+    "cgroup_limit": "17179869184",
+    "oom_increase": false
+  },
+  "error": "TimeoutError: Current phase deadline reached",
+  "kernel_observation": {
+    "state": "observed",
+    "linux_version_line": true,
+    "init_started": true,
+    "kernel_panic": false,
+    "bytes": 287108,
+    "sha256": "2f801e6fbd4715e79f772a25ac93b40235d79c613e5c15731f60e823f1b8b834",
+    "boot_completion": "unknown-use-adb-property",
+    "hardware_qualification": "unknown"
+  },
+  "sources_unchanged": true,
+  "cleanup": {
+    "error": null,
+    "leaders": [
+      {
+        "pid": 294679,
+        "role": "adb-server",
+        "exit": -15
+      },
+      {
+        "pid": 294680,
+        "role": "emulator",
+        "exit": -9
+      },
+      {
+        "pid": 294681,
+        "role": "connect-1",
+        "exit": 0
+      },
+      {
+        "pid": 294690,
+        "role": "boot-property-1",
+        "exit": 1
+      },
+      {
+        "pid": 294767,
+        "role": "connect-2",
+        "exit": 0
+      },
+      {
+        "pid": 294790,
+        "role": "boot-property-2",
+        "exit": 1
+      },
+      {
+        "pid": 294793,
+        "role": "connect-3",
+        "exit": 0
+      },
+      {
+        "pid": 294795,
+        "role": "boot-property-3",
+        "exit": 1
+      },
+      {
+        "pid": 294798,
+        "role": "connect-4",
+        "exit": 0
+      },
+      {
+        "pid": 294800,
+        "role": "boot-property-4",
+        "exit": 1
+      },
+      {
+        "pid": 294804,
+        "role": "connect-5",
+        "exit": 0
+      },
+      {
+        "pid": 294807,
+        "role": "boot-property-5",
+        "exit": 1
+      },
+      {
+        "pid": 294808,
+        "role": "connect-6",
+        "exit": 0
+      },
+      {
+        "pid": 294811,
+        "role": "boot-property-6",
+        "exit": 1
+      },
+      {
+        "pid": 294877,
+        "role": "connect-7",
+        "exit": -9
+      },
+      {
+        "pid": 294921,
+        "role": "boot-property-7",
+        "exit": 1
+      },
+      {
+        "pid": 294926,
+        "role": "connect-8",
+        "exit": -9
+      },
+      {
+        "pid": 295022,
+        "role": "boot-property-8",
+        "exit": 1
+      },
+      {
+        "pid": 295024,
+        "role": "connect-9",
+        "exit": -9
+      },
+      {
+        "pid": 295084,
+        "role": "boot-property-9",
+        "exit": 1
+      },
+      {
+        "pid": 295128,
+        "role": "connect-10",
+        "exit": -9
+      },
+      {
+        "pid": 295173,
+        "role": "boot-property-10",
+        "exit": 1
+      },
+      {
+        "pid": 295187,
+        "role": "connect-11",
+        "exit": -9
+      },
+      {
+        "pid": 295267,
+        "role": "boot-property-11",
+        "exit": 1
+      },
+      {
+        "pid": 295268,
+        "role": "connect-12",
+        "exit": -9
+      },
+      {
+        "pid": 295326,
+        "role": "boot-property-12",
+        "exit": 1
+      },
+      {
+        "pid": 295328,
+        "role": "connect-13",
+        "exit": -9
+      },
+      {
+        "pid": 295433,
+        "role": "boot-property-13",
+        "exit": 1
+      },
+      {
+        "pid": 295434,
+        "role": "connect-14",
+        "exit": -9
+      },
+      {
+        "pid": 295502,
+        "role": "boot-property-14",
+        "exit": 1
+      },
+      {
+        "pid": 295511,
+        "role": "connect-15",
+        "exit": 0
+      },
+      {
+        "pid": 295513,
+        "role": "boot-property-15",
+        "exit": 0
+      },
+      {
+        "pid": 295594,
+        "role": "connect-16",
+        "exit": 0
+      },
+      {
+        "pid": 295596,
+        "role": "boot-property-16",
+        "exit": 0
+      },
+      {
+        "pid": 295604,
+        "role": "connect-17",
+        "exit": 0
+      },
+      {
+        "pid": 295606,
+        "role": "boot-property-17",
+        "exit": 0
+      },
+      {
+        "pid": 295611,
+        "role": "connect-18",
+        "exit": 0
+      },
+      {
+        "pid": 295620,
+        "role": "boot-property-18",
+        "exit": 0
+      },
+      {
+        "pid": 295656,
+        "role": "connect-19",
+        "exit": 0
+      },
+      {
+        "pid": 295658,
+        "role": "boot-property-19",
+        "exit": 0
+      },
+      {
+        "pid": 295687,
+        "role": "connect-20",
+        "exit": 0
+      },
+      {
+        "pid": 295689,
+        "role": "boot-property-20",
+        "exit": 0
+      },
+      {
+        "pid": 295704,
+        "role": "connect-21",
+        "exit": 0
+      },
+      {
+        "pid": 295706,
+        "role": "boot-property-21",
+        "exit": 0
+      },
+      {
+        "pid": 295718,
+        "role": "connect-22",
+        "exit": 0
+      },
+      {
+        "pid": 295720,
+        "role": "boot-property-22",
+        "exit": 0
+      },
+      {
+        "pid": 295744,
+        "role": "connect-23",
+        "exit": 0
+      },
+      {
+        "pid": 295746,
+        "role": "boot-property-23",
+        "exit": 0
+      },
+      {
+        "pid": 295784,
+        "role": "connect-24",
+        "exit": 0
+      },
+      {
+        "pid": 295786,
+        "role": "boot-property-24",
+        "exit": 0
+      },
+      {
+        "pid": 295869,
+        "role": "connect-25",
+        "exit": 0
+      },
+      {
+        "pid": 295871,
+        "role": "boot-property-25",
+        "exit": 0
+      },
+      {
+        "pid": 295878,
+        "role": "connect-26",
+        "exit": 0
+      },
+      {
+        "pid": 295881,
+        "role": "boot-property-26",
+        "exit": 0
+      },
+      {
+        "pid": 295891,
+        "role": "connect-27",
+        "exit": 0
+      },
+      {
+        "pid": 295893,
+        "role": "boot-property-27",
+        "exit": 0
+      },
+      {
+        "pid": 295957,
+        "role": "connect-28",
+        "exit": 0
+      },
+      {
+        "pid": 295959,
+        "role": "boot-property-28",
+        "exit": 0
+      },
+      {
+        "pid": 295979,
+        "role": "connect-29",
+        "exit": 0
+      },
+      {
+        "pid": 295981,
+        "role": "boot-property-29",
+        "exit": 0
+      },
+      {
+        "pid": 295983,
+        "role": "connect-30",
+        "exit": 0
+      },
+      {
+        "pid": 295985,
+        "role": "boot-property-30",
+        "exit": 0
+      },
+      {
+        "pid": 295996,
+        "role": "connect-31",
+        "exit": 0
+      },
+      {
+        "pid": 295998,
+        "role": "boot-property-31",
+        "exit": 0
+      },
+      {
+        "pid": 296001,
+        "role": "connect-32",
+        "exit": 0
+      },
+      {
+        "pid": 296003,
+        "role": "boot-property-32",
+        "exit": 0
+      },
+      {
+        "pid": 296060,
+        "role": "connect-33",
+        "exit": 0
+      },
+      {
+        "pid": 296063,
+        "role": "boot-property-33",
+        "exit": 0
+      },
+      {
+        "pid": 296069,
+        "role": "connect-34",
+        "exit": 0
+      },
+      {
+        "pid": 296071,
+        "role": "boot-property-34",
+        "exit": 0
+      },
+      {
+        "pid": 296074,
+        "role": "connect-35",
+        "exit": 0
+      },
+      {
+        "pid": 296076,
+        "role": "boot-property-35",
+        "exit": 0
+      },
+      {
+        "pid": 296087,
+        "role": "connect-36",
+        "exit": 0
+      },
+      {
+        "pid": 296089,
+        "role": "boot-property-36",
+        "exit": 0
+      },
+      {
+        "pid": 296131,
+        "role": "connect-37",
+        "exit": 0
+      },
+      {
+        "pid": 296133,
+        "role": "boot-property-37",
+        "exit": 0
+      },
+      {
+        "pid": 296140,
+        "role": "connect-38",
+        "exit": 0
+      },
+      {
+        "pid": 296142,
+        "role": "boot-property-38",
+        "exit": 0
+      },
+      {
+        "pid": 296145,
+        "role": "connect-39",
+        "exit": 0
+      },
+      {
+        "pid": 296147,
+        "role": "boot-property-39",
+        "exit": 0
+      },
+      {
+        "pid": 296152,
+        "role": "connect-40",
+        "exit": 0
+      },
+      {
+        "pid": 296154,
+        "role": "boot-property-40",
+        "exit": 0
+      },
+      {
+        "pid": 296159,
+        "role": "connect-41",
+        "exit": 0
+      },
+      {
+        "pid": 296161,
+        "role": "boot-property-41",
+        "exit": 0
+      },
+      {
+        "pid": 296186,
+        "role": "connect-42",
+        "exit": 0
+      },
+      {
+        "pid": 296188,
+        "role": "boot-property-42",
+        "exit": 0
+      },
+      {
+        "pid": 296197,
+        "role": "connect-43",
+        "exit": 0
+      },
+      {
+        "pid": 296199,
+        "role": "boot-property-43",
+        "exit": 0
+      },
+      {
+        "pid": 296214,
+        "role": "connect-44",
+        "exit": 0
+      },
+      {
+        "pid": 296216,
+        "role": "boot-property-44",
+        "exit": 0
+      },
+      {
+        "pid": 296221,
+        "role": "connect-45",
+        "exit": 0
+      },
+      {
+        "pid": 296223,
+        "role": "boot-property-45",
+        "exit": 0
+      },
+      {
+        "pid": 296257,
+        "role": "connect-46",
+        "exit": 0
+      },
+      {
+        "pid": 296259,
+        "role": "boot-property-46",
+        "exit": 0
+      },
+      {
+        "pid": 296264,
+        "role": "connect-47",
+        "exit": 0
+      },
+      {
+        "pid": 296266,
+        "role": "boot-property-47",
+        "exit": 0
+      },
+      {
+        "pid": 296285,
+        "role": "connect-48",
+        "exit": 0
+      },
+      {
+        "pid": 296287,
+        "role": "boot-property-48",
+        "exit": -15
+      }
+    ]
+  },
+  "memory_after": {
+    "current": 13548269568,
+    "max": "17179869184",
+    "stat": {
+      "anon": 579383296,
+      "file": 11298828288,
+      "kernel": 1669226496,
+      "shmem": 7106539520,
+      "inactive_file": 570036224,
+      "slab_reclaimable": 1608980656
+    },
+    "events": "low 0\nhigh 0\nmax 64426\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "owned_allocated_bytes": 511356928,
+  "log_hashes": {
+    "boot-property-48.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "connect-48.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-47.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-47.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-46.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-46.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-45.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-45.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "framework-diagnostic-preserve.log": "2675c309ff87f8658358da1b8451c80f7e43fd2a97db648acc10513f5f21ac72",
+    "boot-property-44.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-44.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-43.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-43.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-42.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-42.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "framework-diagnostic.log": "ab27fdfb9f01fa0ff37bbee02040dbc898eebfbea9638714a771f43733990df6",
+    "boot-property-41.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-41.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-40.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-40.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-39.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-39.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-38.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-38.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-37.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-37.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-36.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-36.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-35.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-35.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-34.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-34.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-33.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-33.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-32.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-32.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-31.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-31.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-30.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-30.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-29.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-29.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-28.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-28.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-27.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-27.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-26.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-26.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-25.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-25.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-24.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-24.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-23.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-23.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-22.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-22.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-21.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-21.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-20.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-20.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-19.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-19.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-18.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-18.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-17.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-17.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-16.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-16.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-15.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "connect-15.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-14.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-14.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-13.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-13.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-12.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-12.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-11.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-11.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-10.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-10.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-9.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-9.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-8.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-8.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-7.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot-property-6.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-6.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-5.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-5.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-4.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-4.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-3.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-3.log": "3dd82ee0aa59cc762469fb6b31ce2947cbafa878de1ea1d383637d5c65d4a929",
+    "boot-property-2.log": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f",
+    "connect-2.log": "7e1b8a2e9d6aeb43475a3b952368ba07364ddd5fda421b6b5c90116665e84b22",
+    "boot-property-1.log": "b920b01a8cc82079e7340422e8ad0a4f8c816959fdd7d4c2d5617fee23128a70",
+    "connect-1.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43",
+    "emulator.log": "2f801e6fbd4715e79f772a25ac93b40235d79c613e5c15731f60e823f1b8b834",
+    "adb-server.log": "4be4dacdd174663c3dbc348d2e2910802bff0f562b0266860e5d266929ee0014",
+    "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

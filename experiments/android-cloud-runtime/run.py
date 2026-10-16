@@ -95,6 +95,14 @@ def kernel_summary(path):
             'boot_completion': 'unknown-use-adb-property', 'hardware_qualification': 'unknown'}
 
 
+def framework_commands():
+    # Read-only observations, not readiness gates. No app/customer input is present.
+    return [('zygote', ['getprop', 'init.svc.zygote']),
+            ('system-server', ['pidof', 'system_server']),
+            ('framework-errors', ['logcat', '-d', '-t', '150', '-s',
+                                  'AndroidRuntime:E', 'Zygote:E', 'art:E'])]
+
+
 def avd_config(avd, image):
     return '\n'.join(['AvdId=WalkthuCloud35', 'abi.type=x86_64', 'tag.id=default',
         'target=android-35', 'hw.cpu.arch=x86_64', 'hw.cpu.ncore=1', 'hw.ramSize=2560',
@@ -347,6 +355,7 @@ def main():
         save()
         start(emu, 'emulator')
         n = 0
+        diagnostic_due = [300, 900]
         while True:
             guard()
             n += 1
@@ -355,6 +364,18 @@ def main():
                             'boot-property-%d' % n, True, timeout_seconds=30)
             if ready == '1':
                 break
+            if (diagnostic_due and time.monotonic() - boot_start >= diagnostic_due[0]
+                    and receipt['commands'][-1].get('exit') == 0):
+                due = diagnostic_due.pop(0)
+                receipt.setdefault('framework_diagnostics', []).append({
+                    'scheduled_after_host_seconds': due, 'status': 'started',
+                    'scope': 'read-only guest state; errors/absence not inferred from timeout'})
+                save()
+                for label, query in framework_commands():
+                    command(adb + ['-s', '127.0.0.1:5555', 'shell'] + query,
+                            'diagnostic-%d-%s' % (due, label), True, timeout_seconds=30)
+                receipt['framework_diagnostics'][-1]['status'] = 'observed-command-exits-consult-logs'
+                save()
             time.sleep(min(2, max(0, phase_deadline - time.monotonic())))
         receipt['boot'] = 'passed'
         receipt['boot_wall_seconds'] = time.monotonic() - boot_start

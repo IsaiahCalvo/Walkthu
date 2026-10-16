@@ -41,6 +41,14 @@ class PureControls(unittest.TestCase):
         self.assertIn('-skip-adb-auth', command)
         self.assertEqual(command[command.index('-accel') + 1], 'off')
 
+    def test_framework_diagnostics_are_bounded_readonly_observations(self):
+        queries = dict(r.framework_commands())
+        self.assertEqual(queries['zygote'], ['getprop', 'init.svc.zygote'])
+        self.assertEqual(queries['system-server'], ['pidof', 'system_server'])
+        self.assertEqual(queries['framework-errors'],
+                         ['logcat', '-d', '-t', '150', '-s', 'AndroidRuntime:E', 'Zygote:E', 'art:E'])
+        self.assertNotIn('setprop', repr(queries))
+
     def test_kernel_progress_does_not_assert_android_boot(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / 'kernel.log'

@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "namespace": "started",
+  "source_sha256": "40bd39697688743c7b88da6e2b53e5f54c4557d86bb7678bea3a3b16b2bb656b",
+  "exit": 1,
+  "adopted_cleanup_error": null,
+  "wall_seconds_lower_bound": 602.0563253310102
+}
