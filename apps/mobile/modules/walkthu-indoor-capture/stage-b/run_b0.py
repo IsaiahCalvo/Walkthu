@@ -9,10 +9,10 @@ A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
 REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
 REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
-CONTINUATION=BASE/'runs/c70cbe99-1314-40fc-a8b9-c80f6d1d7a9e/receipt.json'
-CONTINUATION_SHA='a4cc118829c84c59358dd5e55f20e508ce5cf7b1e31db37d29e519ffcaa93c65'
-MAVEN_PRIOR_BYTES=246527858
-MAVEN_REMAINING_BYTES=827213966
+CONTINUATION=BASE/'runs/246fc3ca-6e93-4aa6-8107-e66797136fe9/receipt.json'
+CONTINUATION_SHA='d946fcc15754c74b95c1e7cf2ffed0354aa49dec29d55b0abfcfd92dcfe47be9'
+MAVEN_PRIOR_BYTES=483869699
+MAVEN_REMAINING_BYTES=589872125
 harness=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}

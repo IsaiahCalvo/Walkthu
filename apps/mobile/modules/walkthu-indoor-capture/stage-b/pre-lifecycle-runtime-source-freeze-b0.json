@@ -1,0 +1,2269 @@
+{
+  "state": "source-frozen-before-controls/extraction/Gradle",
+  "inputs": [
+    {
+      "path": "/etc/codex/network-policy.json",
+      "bytes": 256,
+      "sha256": "266ee47b22dd736206e1454a525c3003a458e742c7fca6b13765f4d8b5289275"
+    },
+    {
+      "path": "/etc/ssl/certs/java/cacerts",
+      "bytes": 173333,
+      "sha256": "868fb2afa4707cd1a660ad5174b7b141c38159c3976d86980ecde8bdec571d27"
+    },
+    {
+      "path": "/tmp/walkthu-android-capture-stage-b/android-repository.xml",
+      "bytes": 421568,
+      "sha256": "237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/README.md",
+      "bytes": 6680,
+      "sha256": "543ae2714aa136fedf537448646f54f07a0ed8089320e4e7bc6006c24166d052"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/head-probe.json",
+      "bytes": 885,
+      "sha256": "f34009927d8b33efea25d54157ab6a2c80faaec347b6d34acfbcaa5fd2550f6c"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/package.json",
+      "bytes": 6314,
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    },
+    {
+      "path": "/tmp/walkthu-reactnative-redirect/primary-source.json",
+      "bytes": 747,
+      "sha256": "7e59d5a7555911d643477eb2c67c7a17d2fab24cadb195b442dc6162d15a6a8b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/LICENSE",
+      "bytes": 1077,
+      "sha256": "114f878ae76606da8eea2737674d4a47728011b27aab5fdfdc5fe35905bde6bd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/README.md",
+      "bytes": 4307,
+      "sha256": "f396e2ff0ac99e41cbe0d7c9c86d90bdbb02e378050e67abd4b4314e05c3f22e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "bytes": 515,
+      "sha256": "0adcd7830375b5fcffe69d85a14adde465c0792b9a1519b12e1bac684d8144c8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "bytes": 4817,
+      "sha256": "ddd80e91484f09b139dc83e3d6d1e0d4cd6c4aad16f10bb28903cfc769033b6f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml",
+      "bytes": 232,
+      "sha256": "a1aadcf70eb6445f7948e7b8460f1b2ae8731835876392ad9c6577f8cf6edcb1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 5948,
+      "sha256": "82bbbefecdbecc55e214ddc152fed9ecacbce45341291df915039a1672cd3122"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 22763,
+      "sha256": "fe4eae4cb26eec69af2e53054c7af0035c38b689c332c3cebb0dee26480d0cab"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 858,
+      "sha256": "7e959849e15124f5147a8eff5ae7bc2f2685fa31fc075a0b5f00d7af6b5ac33b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json",
+      "bytes": 113,
+      "sha256": "1cb82c612ae058fd61acc9b4f7a2be0113ac300d348db39952c82dd15a3a72cb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "bytes": 1189,
+      "sha256": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/package.json",
+      "bytes": 101,
+      "sha256": "14c17d499545abadd934b6a332c9a4a803bc83d36bf23e5ca3d6b234c080cb67"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition-source.py",
+      "bytes": 4676,
+      "sha256": "52e5f8ecc83b22cd306b89b06e5284da60548685586813cd450db91873ffdcf6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition.json",
+      "bytes": 5770,
+      "sha256": "3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-checkpoint.md",
+      "bytes": 2611,
+      "sha256": "78bb0bf402561d594a3f8aec9fa4381f8eb874127501efbadf56e51e27552598"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-compiler.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-controls.log",
+      "bytes": 107,
+      "sha256": "d336e3710897bbee0dfe97e84aeb081c1bfff6c0333db57938ff5c4d9167a8a9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-execution-source.py",
+      "bytes": 5981,
+      "sha256": "4cd5ae4955822ece2811cdf6dfbd4dd76c6ecaaf0e3ac54de6fd61670891a2fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-execution.json",
+      "bytes": 5567,
+      "sha256": "bd3569710352d5ec65c4c2c1e0c0e29036d953c811fa3f04e8de16bff05dc0aa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-validation.json",
+      "bytes": 4659,
+      "sha256": "aa379381c222a5d7d8c3c2c1692fd7fca772cd5d09ea0249a01667e47def7bdf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/b1-acquisition-source.py",
+      "bytes": 4763,
+      "sha256": "8589e687fb9926280a9f77f59777d9728a2c969586b6d0d908a84b070ee7440e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/b1-acquisition.json",
+      "bytes": 3111,
+      "sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/checkpoint.md",
+      "bytes": 1304,
+      "sha256": "67571a753ddad97aa1df3ca1f02527ff3686c4832530ec1c75227f9ca7462572"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/publication-manifest.json",
+      "bytes": 5490,
+      "sha256": "d2badaf6f6f7e98adbe04ffa0abd8bf66634436e100cb97f7a8ba17771880375"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/reactnative-redirect-source-proof.json",
+      "bytes": 2537,
+      "sha256": "5fd32d2c873fcb856693fe4c4366af8314dfdd5d4a5fdd3af29c3601eafb0f4c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/source-independent-audit.json",
+      "bytes": 11945,
+      "sha256": "8bfffbbd6538952f5343196bbf136a90a3a83f763448d1abe65382327105d006"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/source-evidence.json",
+      "bytes": 18675,
+      "sha256": "89a361bd0102ba2408fed5e0a6b338fdf3be11d8bfc64d416b2243310b196b0c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/source-protocol.md",
+      "bytes": 726,
+      "sha256": "525d52292799d3761de1ca02225841446c40b5eb32cade12c424dbba2d6aac89"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
+      "bytes": 20196,
+      "sha256": "54f4203cb1d877d76b5f1655a798138bca824b227807a1e2f21c2e35d082842e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
+      "bytes": 805,
+      "sha256": "ccd34b3748ff10d32e4675db674758f63201ccbee5a6e59e239597fc026734e1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/cache_admission.py",
+      "bytes": 4016,
+      "sha256": "e898a283b59bf34188cfa40b5789d6ce9a04f22eced0f751bcc1498943375a65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
+      "bytes": 3143869,
+      "sha256": "47117095d9ca9a09e8fb0320a77e9a729c78c9cf2c522746f0041c9d2bdbc4b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
+      "bytes": 1523,
+      "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-continuation-inputs.json",
+      "bytes": 2802400,
+      "sha256": "a50d1b4978a7fd6278e8153dc38df940d70b3dd467dada468d7ae2e8e187fcbc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-source-freeze-b0.json",
+      "bytes": 118503,
+      "sha256": "f7da5b6e320a93df054af253b9c878977e0f75cf124b24533cc94d3327a57a8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-continuation-inputs.json",
+      "bytes": 2903511,
+      "sha256": "eee24ce6c8aeb1db808c4d8245365ab48fd4e9f39e0e2afe04203daad8e30f0b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-source-freeze-b0.json",
+      "bytes": 119245,
+      "sha256": "a1fdc04cc084bfa30dea85c1e55bdd2bef8084e09b325b12c6b2bd387a56bf68"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-cache-reuse-source-freeze-b0.json",
+      "bytes": 115498,
+      "sha256": "c2d02f63e5b16821c94d8dd796fa95b511cb3967ceebec468c1ba107f3f55f4d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json",
+      "bytes": 115202,
+      "sha256": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json",
+      "bytes": 114126,
+      "sha256": "b2af99d8895cccce40e8b0509e5f3d5c4129867edbab5132f96cb4d87548286e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-output-audit-source-freeze-b0.json",
+      "bytes": 113679,
+      "sha256": "a4ad0f7efee68df0922d3be73704975e283a61d49a50129adf8c168d2051ae69"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-continuation-inputs.json",
+      "bytes": 2906897,
+      "sha256": "c6ef45df25df413dda2aa718a6aaccf07ad2fd1c5d097bed77e85ec210d988b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-source-freeze-b0.json",
+      "bytes": 120505,
+      "sha256": "c0f77920684530353474f2f92eea6fc33208af007aab3185ed3dcb9245cbf49d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-same-harness-source-freeze-b0.json",
+      "bytes": 115991,
+      "sha256": "ef2af5fa309dab8e3ce13ac7e725166bd762f2af4dd009681e9cc26c8424a31c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-tls-pending-source-freeze-b0.json",
+      "bytes": 114966,
+      "sha256": "d1c02f6fe1a473bacc77760eb59b525975f94fa88c6dad2e7944ce44eea005ed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-continuation-inputs.json",
+      "bytes": 2273135,
+      "sha256": "9f7f6e4cc212cff91d50c7628567738171e9ddce060a61bbc52ca7767d847b94"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-source-freeze-b0.json",
+      "bytes": 117515,
+      "sha256": "e50361b223360a935cedceea2f737aff6ccb6a52b08c0e922a9d8ff5857c3f03"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
+      "bytes": 3268,
+      "sha256": "93236658711eef934523bba9afcd971f47c5a32e94631b2eb8adb10a90144b0c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
+      "bytes": 16459,
+      "sha256": "f389c342a9e2df7bc3253b3e7c177fd185773125b194195ffac9ad0e3621bc92"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
+      "bytes": 22581,
+      "sha256": "e9e1319e4b3b7611a073323bb34b5b54d1c196a610e255bae19c69aeba60b2f5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
+      "bytes": 5672,
+      "sha256": "a78639e4a156987a807d9291d61f84334c8387ef0831dc02525d8c387ca0a57c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle",
+      "bytes": 793,
+      "sha256": "c6a16eea7cae2f9900eb39cef76e190b9842b2c00db48242af7a418ec130b1c3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle",
+      "bytes": 557,
+      "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/source-freeze.json",
+      "bytes": 3462,
+      "sha256": "b88e28f10b2b02231538b60918e75eb7f3ab9851f7f51bdbcd953966330d6c3b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_cache_admission.py",
+      "bytes": 2987,
+      "sha256": "3c003cab48da9c399668db2e2cd7b4a0b8bebc5b82b361729d2a5cbb92a5636a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
+      "bytes": 8627,
+      "sha256": "dd6c84b7e3a2236bc2f9d6f19aa5bcece8a33c518704bdfd719064a43267cd18"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
+      "bytes": 4180,
+      "sha256": "f010bee2676ce6c432867b8825ce201099cd38a8a97d021a32009c21778a0fc6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
+      "bytes": 9684,
+      "sha256": "f2715cd9a9a665636716c2e7e01f4d39814dbbde70369aa4f7918db28e5a20d8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport_preflight.py",
+      "bytes": 4813,
+      "sha256": "8ac476b71b8f1ab69f08ac95652f3dc5b5be9d435ae2dfd9ebd57221212f7860"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
+      "bytes": 3262,
+      "sha256": "2dcd26951c7f5ba3b44365af1a0e7bbde2e39476c0c1ccc212e3fe5df9de5c83"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/toolchain-protocol.md",
+      "bytes": 2718,
+      "sha256": "527b884840cb17f34a3c372a3952bf518dc33c73df665729db665accf3646b84"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/README.md",
+      "bytes": 719,
+      "sha256": "f6a2c8e8459f3f292f650a1606d324be7cf07a741eabf75689b7c8e136c94dca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/build.gradle.kts",
+      "bytes": 1250,
+      "sha256": "ee786a7e536c0ded0ace21a08f066868f542706cff989b5ea589c3265bc89e99"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml",
+      "bytes": 856,
+      "sha256": "eea932505dd9efd2d660d8d10efddbe84b74ed47456d995099af7ab5d97d6802"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/wrapper/gradle-wrapper.jar",
+      "bytes": 45457,
+      "sha256": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/wrapper/gradle-wrapper.properties",
+      "bytes": 252,
+      "sha256": "3e402c9f5eea1b468cf81ffe552757b0190d0a3ade2ee723e65b643109e9d987"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradlew",
+      "bytes": 8728,
+      "sha256": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradlew.bat",
+      "bytes": 3134,
+      "sha256": "07a4bb3ec77dcc9f4b486423e6ec45f4d7d9523787b95681726c30dbba3079cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/package.json",
+      "bytes": 898,
+      "sha256": "19b7dbade39c3108c0191169205c718c53a7988c145aac82a3eced3fc97c4b96"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/README.md",
+      "bytes": 428,
+      "sha256": "22d60aee0e462e46258ebd3401aca3a121c01f4ef381f92a81566bc1e85a1003"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts",
+      "bytes": 2265,
+      "sha256": "b45b3f39996d9db2b54c68cca073063c605d313aae548f633b6a00fc6df556b0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactExtension.kt",
+      "bytes": 8567,
+      "sha256": "19b5f95c598f8f82588c0f5a54d584a7c0ff6fc810dc09b9e3280dccaf430745"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactPlugin.kt",
+      "bytes": 14538,
+      "sha256": "0d8511fc8c814b40a910b894986665784ef36a977c139923e92bfc62ef4cb845"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactRootProjectPlugin.kt",
+      "bytes": 3622,
+      "sha256": "3790f998e6c3d90cb884923d33e98b5f68789bce3854e4ce82962219677db213"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/TaskConfiguration.kt",
+      "bytes": 4279,
+      "sha256": "7fe0443053d94f97ef5e76e705fd0afa0bcdf6a3fe189057ac34ea60b0a7d7c8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/internal/PrivateReactExtension.kt",
+      "bytes": 2739,
+      "sha256": "ebd6ad809ce1824af5fe6bba99af8bfede46817c45ec18cab407ddbf1accb968"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/BundleHermesCTask.kt",
+      "bytes": 6988,
+      "sha256": "96d3095eb67ff73b709c8a0af672a0312ef727d78c9df0f871a2a2d5ce0436ff"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateAutolinkingNewArchitecturesFileTask.kt",
+      "bytes": 9320,
+      "sha256": "81459bbf11cc150f52121a72ad2066257d6801175564a612750d60ea01bae564"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateCodegenArtifactsTask.kt",
+      "bytes": 3180,
+      "sha256": "aa75491694baf5b6685d09229375585a410e1b0af85198e776daa41563b5fd88"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateCodegenSchemaTask.kt",
+      "bytes": 2291,
+      "sha256": "43a2bd281b4da8a84060f14e2866664b23d11619430516656720fb45f687db5b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt",
+      "bytes": 3743,
+      "sha256": "7bc24eb0f531473642f29d7c5984cc5dd697108742e39fc6143e3027845cf4f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GeneratePackageListTask.kt",
+      "bytes": 7545,
+      "sha256": "f3f797bd1a6d7b5622572026f8d4c2af3e48fbe3d5b2d20ef75cf1447134d83f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/BuildCodegenCLITask.kt",
+      "bytes": 1980,
+      "sha256": "a123001cf8654b33e51725ff133937ac8d7ac513d51b5ceff4cb345e80edcb34"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/CustomExecTask.kt",
+      "bytes": 1381,
+      "sha256": "668b3641a586004563e454a0d2352700c8698592fa7d5587fb0ef96568f0dd10"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareBoostTask.kt",
+      "bytes": 1510,
+      "sha256": "5c23c247016b9d5a3e9da989cfc933548f9ae84fe96a81c75470a1d488a9d212"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareGflagsTask.kt",
+      "bytes": 4261,
+      "sha256": "51e12b23f9de1ac294dfb6f3be82bb5bd1f9f1f68a311aeead0948f241a8b62b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareGlogTask.kt",
+      "bytes": 3328,
+      "sha256": "bdb136382b15bf4e2464077bb4b1fc703be02ec02e3fcec1f9fb7a4e51a0b682"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PreparePrefabHeadersTask.kt",
+      "bytes": 3128,
+      "sha256": "0eabae4a972d106aa8cf17fec68b3af8190f0eecd3a7e7abdc44d383d644781f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/utils/PrefabPreprocessingEntry.kt",
+      "bytes": 1010,
+      "sha256": "e000a5694e87941e76c7c07eaef18eb313208282df0440627ccfdeefba581c69"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/AgpConfiguratorUtils.kt",
+      "bytes": 6076,
+      "sha256": "28c55317d1875ab2942e9189e6159470f5c8c07ec5896e5a4f736f766c985ec7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/BackwardCompatUtils.kt",
+      "bytes": 2226,
+      "sha256": "ce4ddad3960d60a34c347d2389ebd916abb7afcc1054b21eb7203c05a64e7bfd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/DependencyUtils.kt",
+      "bytes": 12060,
+      "sha256": "11809a555a87ab59778a6e0c93dfa80175292ba71396276810da137dd13fb78d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/FileUtils.kt",
+      "bytes": 415,
+      "sha256": "d357db01b6c2ea653f093f1819bf865e63f542de6033a4fb9e4f1d7c14c79b7d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt",
+      "bytes": 2637,
+      "sha256": "59c1c524187e4b8720545c1e6e367bc4ec1877cdf712150331a33bdce45b7fab"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/NdkConfiguratorUtils.kt",
+      "bytes": 5531,
+      "sha256": "6d1c4b56501156d5e7ee658ee8c461e63519918625ece138006ae2627ae78e66"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/PathUtils.kt",
+      "bytes": 8971,
+      "sha256": "7b26acb6e51cd8fbc89475fdde90c0b619de8704fad3d2aecacddc25c5e2b28a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/ProjectUtils.kt",
+      "bytes": 5110,
+      "sha256": "b42f35e940e8e3e8baa5fd4fb493ca23f0c9bba90f1110535cd662a268a670f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/PropertyUtils.kt",
+      "bytes": 3982,
+      "sha256": "7ed3b77bde8b7857e5f97455b012f6f1a53067f25edf82f43b2990559b0f7ee5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/ReactExtensionTest.kt",
+      "bytes": 7997,
+      "sha256": "dfef69e707a83e25905415c86ab68e901ad211229755bdba626d08cc7d70ce67"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/TestReactExtension.kt",
+      "bytes": 319,
+      "sha256": "72f342a87825166fdb88460ff96497581a5c51d4cf04358352aa63725193db92"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesJsonTest.kt",
+      "bytes": 1866,
+      "sha256": "129a23ad5d13592c630a2da6bb27e3600f3d644d2ac918312f8602b778084e3b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/BundleHermesCTaskTest.kt",
+      "bytes": 15752,
+      "sha256": "0e3a208665d3028431bcdaa0c62daa51d5d8f30a13500355b30ee7a59a9f414c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateAutolinkingNewArchitecturesFileTaskTest.kt",
+      "bytes": 11761,
+      "sha256": "52c2e3ccfc376cb1b45d434931bae0f2634c3abecb1484ac08f6867e6e19e561"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateCodegenArtifactsTaskTest.kt",
+      "bytes": 6979,
+      "sha256": "8ce59692bd185d3b36f3465c0cfef931feb2d405ef89a840baba6c557229682f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateCodegenSchemaTaskTest.kt",
+      "bytes": 4312,
+      "sha256": "f2cdc6ce212216426d895c1c60a3e9ae657b1d7f5320ca89c6ca02fdcb990966"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateEntryPointTaskTest.kt",
+      "bytes": 3230,
+      "sha256": "e4831676228c36f086fbfd07466d6d81a7de6b1f2c07d7b0c0b34dcabacea42d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GeneratePackageListTaskTest.kt",
+      "bytes": 14844,
+      "sha256": "d97dc816f19dfe1dab51bb0d4c44875a49c1fc5e523c5de635578860477efcdf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/BuildCodegenCLITaskTest.kt",
+      "bytes": 1298,
+      "sha256": "3f1db26c500ef00f6ab63633c25b4a4538206719e2563547f7d31f08684d308d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/CustomExecTaskTest.kt",
+      "bytes": 959,
+      "sha256": "a3ee89c730658245e12f916150eb6e1e8e0d3efb3168420fc1789f54cde64df5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareBoostTaskTest.kt",
+      "bytes": 3842,
+      "sha256": "b5e003d0c05c9b410714d6eed5732e0d752a98a920cfcef2025de1ce8fc02c65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareGflagsTaskTest.kt",
+      "bytes": 6228,
+      "sha256": "c5c6b6405a331c88caae8e1af2dff95910f6d360307698c19de14918ab18d0d4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareGlogTaskTest.kt",
+      "bytes": 4462,
+      "sha256": "88b880d4a8c657bf65b998723d5dd9a7c3e10c8cbd26211e635488b96d4eeb48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PreparePrefabHeadersTaskTest.kt",
+      "bytes": 8093,
+      "sha256": "b6955eb9612a08fd576da31e985f31a9838a54dba41e3827ec09298bca85341c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/utils/PrefabPreprocessingEntryTest.kt",
+      "bytes": 800,
+      "sha256": "53fe88e6bacaf4bd03dca9725c47588a4a89f0cd64ad551f0fbfaeca9109b9fb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tests/TaskTestUtils.kt",
+      "bytes": 2153,
+      "sha256": "4d7634209fe1207b7cf4052a1aeb8c0fbf72bdbe55d32cad27b1f324d04f9961"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/AgpConfiguratorUtilsTest.kt",
+      "bytes": 1990,
+      "sha256": "1c365b98717217d3bfd5c2f951251bd635eb1272af2f24ed8c8c4d63230e3d42"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/BackwardCompatUtilsTest.kt",
+      "bytes": 1416,
+      "sha256": "705cc791eb91f6b00172f9fb5ea419ac2484927af1875ac5d9138f122d632347"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/DependencyUtilsTest.kt",
+      "bytes": 30981,
+      "sha256": "feb918c7f484fed60203463701b5ac52e3198873a622609b3bd5a7543b93d980"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/FileUtilsTest.kt",
+      "bytes": 1199,
+      "sha256": "0417e764892d72eaf2cdb34901454b92cf36ce6642c80cf85dd4416b24376ebb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/NdkConfiguratorUtilsTest.kt",
+      "bytes": 2576,
+      "sha256": "e6bc84d79eeed91dce059850eac96e2112e0ff5d65e3e174b251fff0eb6e93f3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/PathUtilsTest.kt",
+      "bytes": 11389,
+      "sha256": "fc13e92a18805f2e5fcd12533e997c802aad7787f79bac60350b539d7995ee4d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/ProjectUtilsTest.kt",
+      "bytes": 7891,
+      "sha256": "7d3ac786438a19f2382a036278786b9790959709f8c0b84e0fa57ac66e601ceb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/build.gradle.kts",
+      "bytes": 1903,
+      "sha256": "18d28065072ad8c93656deadfbcff095a05fd6a58e25d047eb69d839e347aa97"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/main/kotlin/com/facebook/react/ReactSettingsExtension.kt",
+      "bytes": 8286,
+      "sha256": "30c049531dd90851aa7135284acd95fb44a308e463c39b1356ae800afb790921"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/main/kotlin/com/facebook/react/ReactSettingsPlugin.kt",
+      "bytes": 691,
+      "sha256": "a2830538c53f00ae73ecbc0a6b93f78e7c28cf030b0712ef5b40bb60198aa3bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/test/kotlin/com/facebook/react/ReactSettingsExtensionTest.kt",
+      "bytes": 18375,
+      "sha256": "85b3ee2f5213cb8fc7491047fed24c9ae767bd79cf222b8e672a7a76bb4d7b04"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings.gradle.kts",
+      "bytes": 526,
+      "sha256": "4ac9e39825ed5f5bf77bbdf1ee01ce5dced9a6b9eefaac44e807f187a3e32284"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts",
+      "bytes": 1331,
+      "sha256": "fd66179022462615f054ccf03af25bc8b9399dc6b492d75b022bf2961f0f034e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingAndroidProjectJson.kt",
+      "bytes": 505,
+      "sha256": "37cd849a81cdede073c4b298f26cbd92a5d98fa524f4dc75b541b2a099e9ad84"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingConfigJson.kt",
+      "bytes": 419,
+      "sha256": "3b2b47160c46b013cb0e31b4d49e3e76555ecd5cac73ab86378f14e9599a4f41"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesJson.kt",
+      "bytes": 499,
+      "sha256": "05947ce034998c17bb96aa2649fb8022532b1ee3495388038dec48c872aeb9c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesPlatformAndroidJson.kt",
+      "bytes": 795,
+      "sha256": "4f9cdcced4000a3b70960e79000e18d66ee4aef401384c7aa914978870d12689"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesPlatformJson.kt",
+      "bytes": 346,
+      "sha256": "622ecf78315592bb9b6531a8eb8703e0c6fcd07fcd93ac037c1e75a4d214550e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingProjectJson.kt",
+      "bytes": 314,
+      "sha256": "61a9f8e5b894e5cf42270287459d88cd0576332e37477c2d8103b107050b053c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelCodegenConfig.kt",
+      "bytes": 418,
+      "sha256": "866beeaf9bb26011dadb12928f227b22e0ecccbb7610b9994eb0fc730f54189e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelCodegenConfigAndroid.kt",
+      "bytes": 292,
+      "sha256": "b8294039e52073e222f0d7233d68c7be6bb3ac017de216b3dc5730fd9a8357b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelPackageJson.kt",
+      "bytes": 314,
+      "sha256": "a03a6c2945b29e155d97f1bd1bcdbcb903494ae028753664de328fcb8e30b40f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/JsonUtils.kt",
+      "bytes": 1422,
+      "sha256": "903c2e16a73d7c00cdcc7d08b72cd32d301b901a529d186d5aace1230d2b8a63"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/KotlinStdlibCompatUtils.kt",
+      "bytes": 871,
+      "sha256": "8400222e66a7c34411892a7064c2778e36df7b83bd48268cb2cd848fdd25d96a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/Os.kt",
+      "bytes": 1322,
+      "sha256": "455966c5edc01cfec1c8e012dabf82cafb7e09144fa6d5e667c259a143a84f85"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/TaskUtils.kt",
+      "bytes": 703,
+      "sha256": "b8deab399fe0d844eeca747c0705730ef426e1915e391ada5485105864a51307"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/JsonUtilsTest.kt",
+      "bytes": 13322,
+      "sha256": "7f051f51daaa57782e485c7c50c01a11d65f9a2abb1b1bb786bcb80ef398a637"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/KotlinStdlibCompatUtilsTest.kt",
+      "bytes": 2181,
+      "sha256": "c749364287d2a49a54f09529eeb7e988b37495e23133f80190b66755a7dd1fe5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/OsTest.kt",
+      "bytes": 2360,
+      "sha256": "73c44c7639d8c9bfabfab1c43079308c080eb9452d35b567616181d013d8f537"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/TaskUtilsTest.kt",
+      "bytes": 2225,
+      "sha256": "af7dda84b50ef5cd6f81b3fc558578a5bb16aafd9cd3d38d2fd280eb534e8768"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
+      "bytes": 1183,
+      "sha256": "8cb397c7d640a836c2edce904cf2fbf90c069a2b228b539c0243e3d7997854bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
+      "bytes": 1503,
+      "sha256": "7a3900c9618c4a5c7971c11e81ce51e15ac39e01de8b2ab692f40e3a403d9ab7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
+      "bytes": 513,
+      "sha256": "aaa1cffec62241e86d03d72a5b630b81e1cabcf6cf9863866b0d4fd0e7be5d31"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/AndroidManifest.xml",
+      "bytes": 519,
+      "sha256": "519243eff61e86739e00846acd73f0b190335e0be6fcba85f3cd3fe9f4728267"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapBackingFieldAccessor.java",
+      "bytes": 340,
+      "sha256": "4ce56fa3008f5a6cd4882d15315415d2630ed53ec2a3d1b6ceaa712a5366edaf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapHelper.kt",
+      "bytes": 208,
+      "sha256": "d0800b1c98082d1f022b31a5412e523fbdbb31569b2633a7aa25ee31a7fb0760"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/FabricComponentsRegistry.kt",
+      "bytes": 919,
+      "sha256": "e95614a216f9ee3ad94f5cf03e4170d67aa9a72420540ca49847b682a4db9589"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryAdapter.java",
+      "bytes": 6363,
+      "sha256": "b92dc6428a6ba71f96cbfbd152ce9d093753cda818bdc06d4d42f40daf4d2e54"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryReadyNotifier.java",
+      "bytes": 892,
+      "sha256": "c488a51b1961ba9e6a4281eb5a140e09edcc2f8f10eaa5233817e8c2847d6e3b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/NativeModulesProxy.java",
+      "bytes": 4573,
+      "sha256": "f1e6ddd4e1473e4e9259e7cc3a1bef707636733ca640d143c1c85fc02e1ec7c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactAdapterPackage.java",
+      "bytes": 1079,
+      "sha256": "6d4ab5d72cbb859e7df13a99f2136ebb16dc3d5e1d06c835afd03a9afb3cf999"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactModuleRegistryProvider.java",
+      "bytes": 3112,
+      "sha256": "582ef1c9ccdf03e035303c8241fd4ceaad1d0c20c20989e9657b822d478ba166"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactPackagesProvider.java",
+      "bytes": 1144,
+      "sha256": "8e5865603e74e267f108570b5d938ce4b9fd3b7367f8ce024c7c990581f5c8d3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/apploader/RNHeadlessAppLoader.kt",
+      "bytes": 3144,
+      "sha256": "c5a8742f63211b5bac94ff500eccfe1ab72ced5fd8aefcfe2b478196f430b672"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt",
+      "bytes": 14084,
+      "sha256": "b319f6c6405c1b9b0a3049360170f4616c191f29341d39616d7c88179796a719"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/EventEmitterModule.java",
+      "bytes": 3059,
+      "sha256": "b9c90cb91a5041aea659caa574c296a9c315b97b8986fa8862481e6b4dfaef87"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/UIManagerModuleWrapper.java",
+      "bytes": 5659,
+      "sha256": "6e35c0564ba40c4b32e55e1cb90f335fa0df2176c096fafcc4688374dd192206"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/views/ViewManagerAdapterUtils.java",
+      "bytes": 268,
+      "sha256": "5ed9e43b420b1b7da111321429440cab66c74b8806bc74579abf078b4463e10f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/AppLoaderProvider.kt",
+      "bytes": 1426,
+      "sha256": "127fd47e7814e83cc78319a109e3693744bf7755b639b91b2710348ec76dd98a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/HeadlessAppLoader.java",
+      "bytes": 698,
+      "sha256": "b3c8180fb1aaddd936da8aff5dd420b8e17351a1fce96642b15518d44f187b00"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/BasePackage.java",
+      "bytes": 1572,
+      "sha256": "1628a3771142360ddf5013492b46f7558352c98bc758974a4944658f8669d427"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModulePriorities.kt",
+      "bytes": 821,
+      "sha256": "6ca2f105991a6632ac03419c6fb0f3d22e96c6e8ed42dea8c73ef23aaca99b23"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistry.java",
+      "bytes": 4377,
+      "sha256": "979bb197931121e5763e708c087145ca2a4c8798de103b191d2ca487c28f5128"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistryProvider.java",
+      "bytes": 1445,
+      "sha256": "5017b8dd8e84143701cdf42bb2c7ec5d2f1bc4005260b91d57d13c84dc002793"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/Promise.java",
+      "bytes": 912,
+      "sha256": "bddb459d855ead6a8eb11f3d43c1c0b8bd3970e0a2717b08d8a607f46b46205a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/MapArguments.java",
+      "bytes": 1992,
+      "sha256": "d858533b1358ab2d567764e98febcae938b4c98d0233af8f3359b7a2d4e489f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/ReadableArguments.java",
+      "bytes": 2464,
+      "sha256": "774b5276b91296f12295c873b79ad0a7b009084bf01c1c9e6a4db05f11eddfb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedException.java",
+      "bytes": 579,
+      "sha256": "d7b91b2e3f27dd095345f54ee53766980a96e1669a6ce60cd4b4fabb57514641"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedRuntimeException.java",
+      "bytes": 622,
+      "sha256": "39f40736f60cca34937a94728817ede4e8f9a0a1bd8a276c5a30221da8a1521b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ContextDestroyedException.kt",
+      "bytes": 275,
+      "sha256": "9f2255850393b8c8921424e4181ac603c7bb24eaaa7d5dd2c0b3f1aff67c8e62"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/InvalidArgumentException.java",
+      "bytes": 650,
+      "sha256": "8c4d79db4949167d742da819deefa4b9d0b7d871b7870e7e55c934a0f6071b54"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ModuleDestroyedException.kt",
+      "bytes": 689,
+      "sha256": "27743ed58674dcc5f29f85d7589a0f59de5250ea8048dadacf6a2a4e233f9b56"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityEventListener.java",
+      "bytes": 387,
+      "sha256": "f9b93a123333e4e2054901796be65982b12a101adb50a27b8a2fb72f2087d388"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityProvider.java",
+      "bytes": 140,
+      "sha256": "2e3f92f7bfdc4cd45579abcebf9c09049ce1996a59812a46f694fc8b27e1c342"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ApplicationLifecycleListener.java",
+      "bytes": 283,
+      "sha256": "35cfa4a0d0f8f54d7c16cb7fd20a1ce87a2870fff3a3497f8e40055e100499b0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Arguments.java",
+      "bytes": 818,
+      "sha256": "70ba2251a69da84b363dd082114a7d5bafcfaca5fa42855853d39fa34535b6c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/CodedThrowable.java",
+      "bytes": 331,
+      "sha256": "6a9e227e458af12f3618a468a8cc0567c7c01176dcc00169752324fe4e5fa9ff"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Consumer.java",
+      "bytes": 93,
+      "sha256": "88d452d43c714818966a3878415a89301a1e6915e38a1ff03d95ceb283ce3905"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/DoNotStrip.java",
+      "bytes": 559,
+      "sha256": "f88bde014cb772ae65b8007586749bd0ea3643d3603f5267dfbd16377183bcaa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/InternalModule.java",
+      "bytes": 744,
+      "sha256": "ebdc67779ec5517429869ecf4abaec3c03e24550b87ee8f7b8a7134e90eaed44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/JavaScriptContextProvider.java",
+      "bytes": 375,
+      "sha256": "0210f2aca75f7c9d762d36249c6b382e5b2718c167875e5ad4a4594714d6863a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/LifecycleEventListener.java",
+      "bytes": 152,
+      "sha256": "134c0f9ad6432ffdfc007af6b467655daa98f438e0f36a97ad2e7a188795c4b8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Package.java",
+      "bytes": 1028,
+      "sha256": "1227e08612f81e13e58a705eeb69dcedfd88b2d92f8dba5d7ac255b66b0efd28"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityHandler.java",
+      "bytes": 3492,
+      "sha256": "03390994d2bd2279317d42342d9777c4f03e547ca5d5f84bf6fb1e92489877ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityLifecycleListener.java",
+      "bytes": 1454,
+      "sha256": "68d7ef7e500062d6549a9ad4833e980823c582d4fbd7d799d63325d0b167bf16"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactNativeHostHandler.java",
+      "bytes": 3081,
+      "sha256": "76ab5da69d94333db55ca8a5e23998381e705a0bbe646540652d922e8d5abfe8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/RegistryLifecycleListener.java",
+      "bytes": 261,
+      "sha256": "20f9cd19e16b7745c42a5ee63934d1b4dd9885d5e4dc7d2451ab7554789ce71c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/SingletonModule.java",
+      "bytes": 96,
+      "sha256": "7431f25af404bdeb8c78693caa1390b03425a841a55bd764e60a66329f9349f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/EventEmitter.java",
+      "bytes": 593,
+      "sha256": "299d798c3a4ca1922216b178e611e47184246f7458b4445b02b76440608a64d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/UIManager.java",
+      "bytes": 618,
+      "sha256": "ba83827b766324b3afb26255b050021059b933f36e1986a5b7296a917b5944f7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandler.kt",
+      "bytes": 222,
+      "sha256": "cb2769d85884b5522522f78f245ce40cc56e21d4472a4f1d8a7ff624bd78192b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandlers.kt",
+      "bytes": 313,
+      "sha256": "f0b40719ec316466d25df43f491490e91fa2459786bc43cf713838c9db363076"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogType.kt",
+      "bytes": 662,
+      "sha256": "11d5c3e1b576aa1ad24c8d94b53b5daad7418f2e3517e527889c855ec36308d8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/Logger.kt",
+      "bytes": 2909,
+      "sha256": "cdcefe630d2931724316a0f79acfcd1d8ce8fcf92dc67a38859b5094556e8da0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerTimer.kt",
+      "bytes": 251,
+      "sha256": "ac839ef0a84d9c0c2f0b5dd19851b3701b61cf0fb56b00dd8501c26be7533098"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerUtils.kt",
+      "bytes": 217,
+      "sha256": "459b632ed4d82cac173b0346a8a835cb1777837ba80e66112f70968dc57f6cc8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/OSLogHandler.kt",
+      "bytes": 908,
+      "sha256": "255b8e7d211744ab7a487eafa38fdfee02b1eb5f28cb454b761ef2b8983096f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLog.kt",
+      "bytes": 4015,
+      "sha256": "1d587c739f4d4fb4c28ba552d3f3ee8cec0ff826ea25713ba3f78031b11a3e95"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogHandler.kt",
+      "bytes": 664,
+      "sha256": "d4f5c33e099d4a9dd541fbdb578014421f07d7b4e52be8dd11f76b8909ca3dea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogSerialDispatchQueue.kt",
+      "bytes": 905,
+      "sha256": "a59ed9dde41fa5d3ebf99b1c80426227a699fbb901ea6778fad18cbe9046cdbb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/EmulatorUtilities.kt",
+      "bytes": 1489,
+      "sha256": "5d33b3044b629cf495095f10cf58760df93c1a5533ea0937954e1bee0493be71"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/FileUtilities.java",
+      "bytes": 753,
+      "sha256": "2f133cba690b0191f8764aa85fd2ac38d001241e89fe162783e5bfb7b68e0bbb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/KotlinUtilities.kt",
+      "bytes": 346,
+      "sha256": "ab212ef3e59460fb89640eea457e5d1aadbe30c3aee7b83a6ffe688098dfd629"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/VRUtilities.kt",
+      "bytes": 381,
+      "sha256": "dfb1f9409f6c051ee47ccdeff529c61f30d0e3400f32996d54b33e6d686c703a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/camera/CameraViewInterface.java",
+      "bytes": 213,
+      "sha256": "b7b5b903d6d7b6fbbd8a3663f567f3f7cae1f8104dad5964c3eb352c73264e27"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/constants/ConstantsInterface.kt",
+      "bytes": 305,
+      "sha256": "3c08d2067516bcd6f61e0dcbcc088e8a8572fd2afb22e66df82851dbcba5885a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/filesystem/Permission.kt",
+      "bytes": 268,
+      "sha256": "5d19086988dfec92b376e44d5ed53e767c7d544263b7057eb40e08aa1e3fa8be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/imageloader/ImageLoaderInterface.kt",
+      "bytes": 898,
+      "sha256": "1f0649e4007aa2b50af4ea06ee70e778a5b22835abeb94b4b587e1f409511e32"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/Permissions.java",
+      "bytes": 2753,
+      "sha256": "609fb9d243147f1be8d160b8276fd4c8eb2453d63acbf80ab76248e24f678471"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponse.kt",
+      "bytes": 531,
+      "sha256": "695e819ff80e7093f5f55122744a4e13730f66e1cc8215907570c66d07f92c83"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponseListener.java",
+      "bytes": 199,
+      "sha256": "fe6a06282ffd31d74e07d5b41e12425e78e8e4ed8ffb0ce77c84f602ce1aa4f5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsStatus.java",
+      "bytes": 308,
+      "sha256": "54b7925a4ab676c7266da86d13ec6036e58223d9a6ef376322805c21f1289223"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumer.java",
+      "bytes": 1705,
+      "sha256": "d6e319c67fa8a286b2b7e185dc745ea3216a471de26ba7228f6a16dbc8ebccc5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumerInterface.java",
+      "bytes": 1312,
+      "sha256": "df51c7e66376441ceae6ca4834e55b6c3c3e2dac1d7d24eb3e56d7677bd947bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskExecutionCallback.java",
+      "bytes": 214,
+      "sha256": "fdd691fddb34da81cd06478b25c3c2e08a63ee3d0ba6bdf17e6e4614ba0281f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskInterface.java",
+      "bytes": 679,
+      "sha256": "ef095030ddcf3dcd664a87f72ed7d8469c6de3f2e543abc5976e18a398e324a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerInterface.java",
+      "bytes": 613,
+      "sha256": "1b9b072db9226bfb2a976abd53f844a2f838aad928349c31eeb5d7fe9b947a99"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerUtilsInterface.java",
+      "bytes": 1172,
+      "sha256": "f2010a941bfe900d215bf877eb17c400d142bd1e912de5ac04c5e2da560d5ac2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceInterface.java",
+      "bytes": 2947,
+      "sha256": "3be34f1753f4a24577f3204934e69744b8d73dd6cebd5d7a23b5a57c100f2494"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderHelper.kt",
+      "bytes": 1759,
+      "sha256": "1f3d050952d3f18e0e7af404e0249aa90fdc200972a96733aa04a25d46d77e5f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderInterface.java",
+      "bytes": 688,
+      "sha256": "e5d929620ebb404fe0e55628aea0eae960499e7389e45ce482b6721025bad74d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AndroidExtensions.kt",
+      "bytes": 977,
+      "sha256": "4b03db6f967c46a82889f73ff1c48af073b3616ee5a77b82d1f1bf3c5ad039a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt",
+      "bytes": 12909,
+      "sha256": "1a0e42e937256c4fa35857816fe7b07c2df7d08b1e038bf5c87a948db97c6430"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ArrayExtenstions.kt",
+      "bytes": 287,
+      "sha256": "476fef1b2c8d72d86eb19fead4d264fcc01ff9349cda024471534815fb45ea8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ConcatIterator.kt",
+      "bytes": 391,
+      "sha256": "b12eeb41a01bccf9148dd15db6a4ebb7e22f688a264bcb5a8efcf4e64f9dc8bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/CoreLogger.kt",
+      "bytes": 203,
+      "sha256": "09a5c18ee3d1446fa45415537a381dd898f74cfaab997c9277ab083b0b9786c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/DynamicExtenstions.kt",
+      "bytes": 550,
+      "sha256": "617722b95c32a3b7b2a8e7322deb2b39a7e6c1e5410022c348cc988ae33f8b52"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/EnumExtensions.kt",
+      "bytes": 887,
+      "sha256": "663d7cf0eed14e7aa47c561ae5846b9fa7d84d7ce6ad548df206803dadce1750"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoBridgeModule.kt",
+      "bytes": 1425,
+      "sha256": "e6257166c7016aeb7a8c529cb49f74678c739283a99e7aaffc214801a52a0bc9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoModulesHelper.kt",
+      "bytes": 433,
+      "sha256": "87fd48ed511b96c524e1c03891739958ca0d12bad5e854ebfd3ea3ff8b2c16a2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/FilteredIterator.kt",
+      "bytes": 635,
+      "sha256": "ec3458f93adff7ed2148f80a701fb8efc78b3d654ccaf7629a2cbc1b680ee5bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KClassExtensions.kt",
+      "bytes": 549,
+      "sha256": "2eedba3e2ef9383b07f393de743443fe77cbc70e357dafd601d8ac59d0ab9e7d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KPromiseWrapper.kt",
+      "bytes": 446,
+      "sha256": "f88716b9d0f62c93fe0a3fe4281e62aabe26a1e78364efa8807599f3f57151fa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KotlinInteropModuleRegistry.kt",
+      "bytes": 4558,
+      "sha256": "6f081133d5b4d5248fb76b84400433599d3af6b5bdc5bd7d39e9a4ff73d90ce8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleHolder.kt",
+      "bytes": 4075,
+      "sha256": "7924246ae7b33a91d2200edbb802a72c9e6db25b2e08575e0cb41cb7daf4fe3f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleRegistry.kt",
+      "bytes": 5420,
+      "sha256": "30fda98ff5b64ac01fb1c2fd278afed815b790719bf91c2a2005b5a82e46db02"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModulesProvider.kt",
+      "bytes": 262,
+      "sha256": "7eea22b66f5026931c10f49a0516d40e4e0d65ff933ab693e6f1d5203f85612a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Promise.kt",
+      "bytes": 2624,
+      "sha256": "d1c9c63ba03dbb5d2f0b608f0f907565fd0e582fa0de459e93de9605652faa37"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactExtensions.kt",
+      "bytes": 542,
+      "sha256": "db7ff36fda533ac05c7b0f31e69dbf05d8e16221c2f94fa6243e5249639a1455"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactLifecycleDelegate.kt",
+      "bytes": 1409,
+      "sha256": "7e48c60a7d2172cd32e21008027cd264fdbdd1a6ead146afea600be039f49e96"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableArrayIterator.kt",
+      "bytes": 427,
+      "sha256": "236c6d1be6dc3637d86dcf08fbeac16487f857cdc94715a3764db0560174bbbd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableTypeExtensions.kt",
+      "bytes": 518,
+      "sha256": "2e99026d74b8b65c166df42c39067bb2b1962665cd790e868405ffaba81e1844"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/RuntimeContext.kt",
+      "bytes": 223,
+      "sha256": "5cc016ba08aaaccd8066cf4c90b4f16b41d12aa74a74a888f957250848d961c6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Utils.kt",
+      "bytes": 629,
+      "sha256": "97a7754ba7515447b1c080f871d5e38fd655bd3ac688402d2ec02a9125aead98"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAware.kt",
+      "bytes": 2105,
+      "sha256": "ce357e46b1411642026ad96d7159c1df2860e8b04ff35288507cb89001decc06"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAwareHelper.kt",
+      "bytes": 1207,
+      "sha256": "0de78834aa244730a5728cc644237c62e0690ac375b2ad09b687afde0d646560"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/OnActivityAvailableListener.kt",
+      "bytes": 525,
+      "sha256": "4c91fe4b4a857a1aeab986a78ccfedbd904481998f32e233bf2c5f8e8611d4e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/ActivityResultsManager.kt",
+      "bytes": 3413,
+      "sha256": "1775851ce69d871b1643c0f534c80e92d7ea732957aeb65a8df4865f6d520e99"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultCaller.kt",
+      "bytes": 2147,
+      "sha256": "52f6f0c7daf4baadc0f63f128ee1ccb4b5547a1538ed0b6a249171f5b3343cb5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultContract.kt",
+      "bytes": 1034,
+      "sha256": "9d9fec2cff16a41cb6a0abcee06f0b42a1519338c251abe0249ced8d1177a73c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultFallbackCallback.kt",
+      "bytes": 643,
+      "sha256": "6c405172c19ab6cb6650505557719cf60d132ca3ef258e520b1da1ec2b439b29"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultLauncher.kt",
+      "bytes": 1342,
+      "sha256": "c50d1ff20cd45120efda116186078c1735fa017db0e6584ba75ae01ab77b2e25"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultRegistry.kt",
+      "bytes": 16198,
+      "sha256": "cb866b0f357f516156824fb17176272fda625cd9aa0bcc608ec3c64a3ab10508"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/DataPersistor.kt",
+      "bytes": 4003,
+      "sha256": "ab458d6e60a7c4cc009f9b80a0bc0c067d6835232f15f6d463d9e5aaf2dab4eb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructor.kt",
+      "bytes": 100,
+      "sha256": "83fb076bd68cf094e2efb9635f7c3b0ab6a90e542e63cd97f0b4a6ccc673c331"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructorFactory.kt",
+      "bytes": 1367,
+      "sha256": "f11f3ad54d0663b6924c82b404a9050ab4b55d32157cb40bc000f8d10273cde1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/UnsafeAllocator.kt",
+      "bytes": 1709,
+      "sha256": "3189ea9d764c650067646c0f948126a6a41f71fa2d02c1862975432b2e06a4dc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/apifeatures/Features.kt",
+      "bytes": 452,
+      "sha256": "0303a892459f99dac71819fcabf06a7ba8a181f0568230eb5aab62e20968e7e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassComponentBuilder.kt",
+      "bytes": 22075,
+      "sha256": "8fcc4148fdaeb594d35488e357e3de2d5ab5337803524ed4501e51ab6cc4d4a9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassDefinitionData.kt",
+      "bytes": 694,
+      "sha256": "ec67b503fed79da9f6f8c35ea7935a9f3ab9cf5915651fdcd0a594b95e771b37"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/CoreModule.kt",
+      "bytes": 4126,
+      "sha256": "43dfcd81efa38bbdd600bb62d9425081b68159b6604892ccb66dbc6f60f657c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/JSLoggerModule.kt",
+      "bytes": 2687,
+      "sha256": "2b99661ad033bc1b7ec27e41d1c564d2e3b61560130cd382db4a4465fbc58fe8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/NativeModulesProxyModule.kt",
+      "bytes": 1065,
+      "sha256": "dde06293484765b5f6bffe2182a0973ad70bb2ab21b5b6e7b7d397df7205320a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoNetworkInspectOkHttpInterceptors.kt",
+      "bytes": 4852,
+      "sha256": "56598d0dd751c3efd5b35b11dfe021c0cf8fb8e0096c1e0b4f82d32d3e0bab8c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoRequestCdpInterceptor.kt",
+      "bytes": 2861,
+      "sha256": "89cf7a121f4fde2f15aa7f5dad7fb87d12d425f67e61023935d0410f6f765abf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/OkHttpExtensions.kt",
+      "bytes": 1338,
+      "sha256": "023f15193a27989b006c6c08989921682ddae2951b82be357f203642112a35fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/cdp/CdpNetworkTypes.kt",
+      "bytes": 7468,
+      "sha256": "868ad04b485b98706c162adfaeab02cb097003a951f074f0669ac5c317187096"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/edgeToEdge/EdgeToEdgePackage.kt",
+      "bytes": 2499,
+      "sha256": "c45e997e0ebe582e03461be7338e0b4e2603a57a3a0f33088d3849b969b63b87"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventEmitter.kt",
+      "bytes": 804,
+      "sha256": "b88ecf5dad4f4e35896ebb1f8dcd4b3ed56703ed70f96b608c36db413e0bdc66"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventListener.kt",
+      "bytes": 805,
+      "sha256": "5a365b95a085ca8c75eea1829e0ea06e5dd1da39fcc4f5be3c59692d2640deb9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventName.kt",
+      "bytes": 713,
+      "sha256": "ddbeb799855a53bdd4708c84edf793c3dd206a1f1a8132b2eb03508fae0272f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventsDefinition.kt",
+      "bytes": 258,
+      "sha256": "5d26ab8949b983cf531f7bba719b4b607406279eb0bb9829994c885600a2bd0f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/KModuleEventEmitterWrapper.kt",
+      "bytes": 5157,
+      "sha256": "bef9ac8448eb016ede023eaf98ea750184b31f89c9925fb09877f21c8b4ecaf2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/OnActivityResultPayload.kt",
+      "bytes": 217,
+      "sha256": "931c431495bfa9400d81c411c0ecba9ea16c3404e7d60c45fca66d5acc35adfd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CodedException.kt",
+      "bytes": 8717,
+      "sha256": "4868b244feb659e27907293335fa3d627b229ec97ecb5aa445f088a74186cb2f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CommonExceptions.kt",
+      "bytes": 2765,
+      "sha256": "48271e4ced56476498aef4edf6747e19683bc5834fce90e556db30c95deea0f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/ExceptionDecorator.kt",
+      "bytes": 692,
+      "sha256": "20e3a8f5b751090f62e33a8f5faa6753607421f561875779f83377a86e44135e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AnyFunction.kt",
+      "bytes": 3245,
+      "sha256": "4e57d6787a224af01cb05d719c858f683867d5652d33764f4419940b8116c9e9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionBuilder.kt",
+      "bytes": 13933,
+      "sha256": "1bd39304dd7fb3f3224388ef078ef48fa929e795f3d3f94d72478c186df7d958"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt",
+      "bytes": 3036,
+      "sha256": "9ea73227b5c317b6f3b4ced9ad0b39df82e6dd7bbd635700e0d10558e1192b8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionWithPromiseComponent.kt",
+      "bytes": 526,
+      "sha256": "28b3737e0c2e9d3399f2048a24856cc485084b5a3e20861025ee83822fcf87b8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt",
+      "bytes": 635,
+      "sha256": "a479a4445b7ee6ee92aa2693d237e71b3b239374b92edaeec34f5b90c32051e3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/FunctionBuilder.kt",
+      "bytes": 4587,
+      "sha256": "5a29e6a7111ae4af64eb18a27943d66aec9cee2797c9367830d6f3d49d3c2b55"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt",
+      "bytes": 1937,
+      "sha256": "d0e6ab334a6b4b3614cb9afd2505f5b45373af62853b5f729e37b336adbe426a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SyncFunctionComponent.kt",
+      "bytes": 1463,
+      "sha256": "3ea7fee0b8dfe1dd6f2295be599e58da80c2f11c95bebca3e315a4565232529b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/UntypedAsyncFunctionComponent.kt",
+      "bytes": 3565,
+      "sha256": "9dde61fe61ba28a77962c17f972bf26fd194d307496c3c823b69f45d7c076523"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ArrayBuffer.kt",
+      "bytes": 704,
+      "sha256": "ead492560f16680b35cb154253aa7fb62bd3e7e2fed73d60458a9475eab74368"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/CppType.kt",
+      "bytes": 1369,
+      "sha256": "5d7809e85c8219d9b4060b73db8f2429aebb469fef4c31ba879ca67a28b2625e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ExpectedType.kt",
+      "bytes": 6733,
+      "sha256": "b8d50f0b3732050fa03559a2dd261515a5e3975abac8987cbc2c1c8542bc59fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIDeallocator.kt",
+      "bytes": 2473,
+      "sha256": "ae1b4e44dd4c5832209c766f0fd159585f328cf83b396411bcfdbd79b8f2faf1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIFunctionBody.kt",
+      "bytes": 1286,
+      "sha256": "921d0b4610d74bf9cb7371192c59a9fb41fde0abe73be417b8c2fbcbee988308"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIUtils.kt",
+      "bytes": 632,
+      "sha256": "b44c18b2e801c7b287d46c6621ed19a8eb7b79f46bd079e6110f46f1dc1b7e20"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JSIContext.kt",
+      "bytes": 3939,
+      "sha256": "82ca0586757c4ca9cdd68cc544f613d9060497c51b2c28fd6fe6752c7fe755be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt",
+      "bytes": 4258,
+      "sha256": "89b19584a6a44f313c0f1d9234c76ca10cee1e461ec36bbe7a7604b8a7fd58de"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptArrayBuffer.kt",
+      "bytes": 1075,
+      "sha256": "d8471a954c2a7c5d26096fcf4ea43edd3e8114692f3a15a00aaaf29068a4004a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptFunction.kt",
+      "bytes": 1725,
+      "sha256": "e5ae2582ca539eada68760882e8403b45bcaad63300dd0dd2a42a92ff06e5310"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptModuleObject.kt",
+      "bytes": 1319,
+      "sha256": "2c9f0d017a4f1b9ca98af54048979d680ee34ba0ebc32873bacd2ee2fb438f15"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptObject.kt",
+      "bytes": 5695,
+      "sha256": "cd95c6771aaa6d7e61719423c5cfe7bd2ecbfcea43940f48f25288395abed045"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptTypedArray.kt",
+      "bytes": 2052,
+      "sha256": "5e2db9a58a6625c39379bed126741047128af55b8b2a64e9a55d635ac6b4c4f3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptValue.kt",
+      "bytes": 1943,
+      "sha256": "1b762e6169d6815e80e292ad056ae589f7945d2618fba895290d3be7e3f8d4e0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptWeakObject.kt",
+      "bytes": 618,
+      "sha256": "ea4c79bd637387346682f5f5b1f2f24e739fb78898ba2b1a3e88a3b5828d910c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/MainRuntimeInstaller.kt",
+      "bytes": 1708,
+      "sha256": "38f3320fae1c5c7fca3aa08cc533afb55cca01190f46bcbffad6a57c3688ff24"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt",
+      "bytes": 2617,
+      "sha256": "43dec1572af7d907d63fc6340c12689e79d128a2f45b7b9a0b768e1a57f22b0f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/PromiseImpl.kt",
+      "bytes": 2700,
+      "sha256": "73d3fe0fd30eb4604966034a0114f21510012c4c37d6db3f5ade4dbdc7854610"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ReturnType.kt",
+      "bytes": 532,
+      "sha256": "42ff2f683ed10a072d6df4a27ad577aa7139ef490d9fa8e2e0b5024210c74161"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/WorkletRuntimeInstaller.kt",
+      "bytes": 524,
+      "sha256": "5ce69ffeb1608cb2c908404a6d99813624a9c18523a974cc589d6db69680d289"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/decorators/JSDecoratorsBridgingObject.kt",
+      "bytes": 7066,
+      "sha256": "c7d0b0f44fa528483b7a9795866aa3cccb557a34f1c6e05017a77536299f3d54"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/tests/RuntimeHolder.kt",
+      "bytes": 1247,
+      "sha256": "2dd99b0cc6930872d17716ef1aa38903afc7aab67bcee21461fb0fffd9fcb06b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Serializable.kt",
+      "bytes": 960,
+      "sha256": "3f29c58b50f1b99955e8194adf6f87dd52e532420956b5ed0aaa000028fe8dd7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Worklet.kt",
+      "bytes": 1804,
+      "sha256": "efdd83c6b7149b1bcfddc476354151d3c27a1de120c34679186793750a7068d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/WorkletNativeRuntime.kt",
+      "bytes": 257,
+      "sha256": "b43ec79856af10b2a5fd1202472f642a48044baebef099ed9499e7399b4c9ba9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/DefinitionMarker.kt",
+      "bytes": 91,
+      "sha256": "54d7674ab1304da1285c9b071ea2c4db1c59afb6b4ffd67c5a32a3d73a54fc53"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/Module.kt",
+      "bytes": 2606,
+      "sha256": "613b7a9f64e37fa3c25d55b849e8cb77b76e10f3ac4f56b0ea0125c43626a244"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleConvertersBuilder.kt",
+      "bytes": 1924,
+      "sha256": "06f6c905454ab3c8da885ff339c58be3f92e67ba35fed39fe65f1aaa0fe5919a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionBuilder.kt",
+      "bytes": 7615,
+      "sha256": "ee8cd99322eec4ecf68eca3c446df82271ed11b597215ae919f1334144855109"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionData.kt",
+      "bytes": 1135,
+      "sha256": "463a91bf3181537abf1c624191fbd3bf56b70c536e6227fa93cba1be5611dabe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponent.kt",
+      "bytes": 788,
+      "sha256": "75b26875c6a9b12d7c7873f25f49b112c99b49e5ce43709d00e0befa10e2e2a0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponentBuilder.kt",
+      "bytes": 476,
+      "sha256": "016b6ce08f9840ddbb474a2cfdde61f58c8a7ecdf74e929a8c7b4156c96aee7b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/EventObservingDefinition.kt",
+      "bytes": 728,
+      "sha256": "033946785ebe9ffae8bdf8044bd04a28eaa8b813836e54286ece21bfe4e7f7fb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionBuilder.kt",
+      "bytes": 22224,
+      "sha256": "464007021d5b269f670d64a5255addea892395ca9542f0e8637fdcd7f17b8bad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionData.kt",
+      "bytes": 1270,
+      "sha256": "9a7e657adce9b6a770f9300c451d36e2ac9ea8baa85b15678ecddb618bb08881"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponent.kt",
+      "bytes": 1605,
+      "sha256": "ae7208f2b26a11d831fc5f43b2a9fcc3eae38574e098565e86d79873f0b3e803"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponentBuilder.kt",
+      "bytes": 2024,
+      "sha256": "b87fddffac4afe7ea5996e1db562d2b899bed33031820e05350b4fb70dbbdf94"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/AppContextProvider.kt",
+      "bytes": 449,
+      "sha256": "7a01e3a4b8374168fac5109e6d8f0258fdf5caa64bd0764426cc303696e23be8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/CurrentActivityProvider.kt",
+      "bytes": 869,
+      "sha256": "d741b59f0cdb68d21488a72ae05276eaa633c8f4400683bc20c6f24ef8c620c9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Field.kt",
+      "bytes": 248,
+      "sha256": "b6656369b0a5b4750f58b1ef98557b03d361f146e4005c8bdbf0ce1d71ac19a8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Record.kt",
+      "bytes": 145,
+      "sha256": "1280acfcc447bd5624195ecd44e266274b9eab7515ceacc8b5d327d9b9410b38"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/RecordTypeConverter.kt",
+      "bytes": 6417,
+      "sha256": "892cb77e805e35c2cac7f5a90746ad4a2d61f24b566c31c5ce7f796b192c289d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Required.kt",
+      "bytes": 138,
+      "sha256": "8ffa3c165130d6c43bb86fd4d6759f47c0900b85208d9a87e19c195e41808421"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/FormattedRecord.kt",
+      "bytes": 225,
+      "sha256": "f46fac558b60d1d0b1198910024474828ddb26bb061e9d5ec31eea6766a13f18"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/Formatter.kt",
+      "bytes": 1859,
+      "sha256": "e3ef35ef60d8f7f17137fbad2fe4b8582434fd3d0fe25703f274417aa11ad347"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/PropertySelector.kt",
+      "bytes": 2772,
+      "sha256": "7c9dea4ff211c5c4ac2ef3f9235f466630a98dddd58d7e010bde5ae0735bdaee"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/RecordExtension.kt",
+      "bytes": 208,
+      "sha256": "5b87771d5b4b12d02faf26587a0c3731167156da48aa443abfc00c944cc6d530"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueOrSkip.kt",
+      "bytes": 183,
+      "sha256": "baf3f7df98f6153e9c7d287dcf4a340caa3d454cd368cf093758114eb8c68253"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueSelector.kt",
+      "bytes": 238,
+      "sha256": "23d354b12237d464ee2ee16752eec9f540b6c5157f62ffc9e7febab6f384d430"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/MainRuntime.kt",
+      "bytes": 3353,
+      "sha256": "19c1c3a836ed0bae65ea1ed745808e42235154c9d0c869642c1b7957fbff5992"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/Runtime.kt",
+      "bytes": 997,
+      "sha256": "3dcfbab1399d8b00c33924627dd4ff5c5d7fa4f94515f54e36d97eaa78ebf936"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/WorkletRuntime.kt",
+      "bytes": 2227,
+      "sha256": "8baccd5bf3a4fe3e01e8a146dd75b9d138785c6ae1a6a1197a791aebbbeb1cdc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/AppDirectoriesService.kt",
+      "bytes": 500,
+      "sha256": "b70946c42731ed59a469947ae84041702f00275dccabba6b25860dd7f4592004"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/FilePermissionService.kt",
+      "bytes": 1414,
+      "sha256": "0c1e0168fadd2551873115fce2cb15441f5d66271a19f9268321de59a0e5d8b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/Service.kt",
+      "bytes": 1477,
+      "sha256": "f6cfbcc439bb58415ece567921c98e29d5019919d46432ecdb25d1ad3febe09c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/ServicesRegistry.kt",
+      "bytes": 1604,
+      "sha256": "da62f419022d4c3052d02193c40e5c1bfa5b1c437798fdd8afb396e552971e49"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/ClassRegistry.kt",
+      "bytes": 498,
+      "sha256": "7fab4b61f6cd8c10c37d2c4410d7f81d896b5f33e43b254550862a2eabdc02d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObject.kt",
+      "bytes": 2728,
+      "sha256": "6205ae6fb4981ee8cb4af6d7e38b12e3ce990389a45555949add2c66240a64f5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectRegistry.kt",
+      "bytes": 4357,
+      "sha256": "c41c2a8aab60bef0476b2f805aa863507b96144701d782a228e76c1afbf1b4b3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectTypeConverter.kt",
+      "bytes": 2939,
+      "sha256": "6cea1f68330e8b163bce6559729af2f9e013c459a3a8a69b601030a8a1ddcde1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedRef.kt",
+      "bytes": 1013,
+      "sha256": "d3cb816f1f896fbdd3e861211a373b2424d79bca667eaa9676f02125cee7b29c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/tracing/ExpoTrace.kt",
+      "bytes": 2093,
+      "sha256": "bb4f3cacc63a57d799deb2281646014e2f5b2a7ec9defd6677f43a8a372b96b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/SavableTrait.kt",
+      "bytes": 1973,
+      "sha256": "d34747496066a47481847f58e9b26524b19662b9fa15a2d041c100b8970c36e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/Trait.kt",
+      "bytes": 221,
+      "sha256": "5de8f654f49d0ea91e2a674c04ce6bfd4ec4ae33b184df49628405b8ce57e63f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/ConcreteTypedArrays.kt",
+      "bytes": 4847,
+      "sha256": "15e618c9f4dcdf57dce949b42bc2f92eb17d02aabf45a8ee44ea0de61eb301a0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/GenericTypedArray.kt",
+      "bytes": 243,
+      "sha256": "649175e74cd6fb138582cb75b50b039dc92ef38d85f2c2595a2a33abb5c5506c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArray.kt",
+      "bytes": 1941,
+      "sha256": "cb9f3746fa23841a7fd66e87d84ad1151340599f39672806454c8335d5b2704f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArrayIterator.kt",
+      "bytes": 273,
+      "sha256": "deaee460c719d6b674ce2afeed069a640879769f7290a7e29b5b279a0899eed8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyType.kt",
+      "bytes": 9734,
+      "sha256": "259c85c9babb8def155049f168f03fc93746cf3efea0020a208d9098f2d3fbfa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyTypeConverter.kt",
+      "bytes": 1596,
+      "sha256": "374a7798136184e7793d68c1cb9cb474b5ee07ed16d77377278458e3f6f310ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ArrayTypeConverter.kt",
+      "bytes": 3215,
+      "sha256": "5075c703cba5bb8c6ebfb7f7dbb7c4a51a6e2b2a200b95d0b4b480bccfc9cdfd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ByteArrayTypeConverter.kt",
+      "bytes": 548,
+      "sha256": "7c8aa89dc3a715b8eedce1c78c161d5e220f0cc01eda342d9113a93a7f173c3a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ColorTypeConverter.kt",
+      "bytes": 9600,
+      "sha256": "eb527837e4ba84d89144144b3cb1b190acdfbe1a562323bdd0de0dd5dae7cd01"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DateTypeConverter.kt",
+      "bytes": 1692,
+      "sha256": "3fe24d1ea0d704b66a78d60399426172a387e710907aaa5e3efa120743e678a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DurationTypeConverter.kt",
+      "bytes": 1002,
+      "sha256": "fc7ff2e4c1eec1c3735a8564d44e2f494a7851f33f035466f24636b9f1d3e942"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Either.kt",
+      "bytes": 4511,
+      "sha256": "313af7710de48fd700c4f47016baac41a0d4ecb5bf713773403b040c1c931ae3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EitherTypeConverter.kt",
+      "bytes": 7344,
+      "sha256": "e94cfdc1462c77401ca72ed2a11e883a8ce29df2ca15d6365d60ce405a45a661"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnforceType.kt",
+      "bytes": 2170,
+      "sha256": "28a5adde0b8488abc05406af80afc5bfc4368f55e7f1bf304898abedcd299377"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnumTypeConverter.kt",
+      "bytes": 3954,
+      "sha256": "4e2e004054201b0a26a17d4e2b0997443ff76ebf0a48942a14b2ccb6ce32e723"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Enumerable.kt",
+      "bytes": 188,
+      "sha256": "818a21c3781ea674b2b717d96b781ac4fa249393334051316b8b413d5271b213"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ExpoDynamic.kt",
+      "bytes": 1588,
+      "sha256": "5aeb7f2fc11f33da3d663eec595001b37b7d97bfd9393502edfff702a9646c45"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt",
+      "bytes": 6774,
+      "sha256": "ce02957a6c7b94f0482505a6bf788c26deae94225abd0a1cd4aa61209f986769"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterHelper.kt",
+      "bytes": 8479,
+      "sha256": "9091ae63e9c68835936829d8b73bf2e69e334acf5dbea050699b53ea9cab48f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterProvider.kt",
+      "bytes": 4107,
+      "sha256": "263fba1a2c217ec38ff591d3f17d41a8bc03c24552a911bc81382509f397fc15"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JavaScriptFunctionTypeConverter.kt",
+      "bytes": 793,
+      "sha256": "f1fc5e974225f5b7f0cce70dbc5b0985a4ad322cfde9706a58becc9576b05a3f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ListTypeConverter.kt",
+      "bytes": 2732,
+      "sha256": "c2c8ee7a9c9b3f2e1ad6a450f1d1995f693cf4392034efeb64998957181eb308"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/MapTypeConverter.kt",
+      "bytes": 2536,
+      "sha256": "db0112bcec967e6db22d51b384ab2f72b6fed9ffbaf0c3f27373a7b8a4e3677e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/NullableTypeConverter.kt",
+      "bytes": 993,
+      "sha256": "c595d94b0f118819cc66a589a520ac3d8818b1ef876e66349d6bdfab94e5d48d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/PairTypeConverter.kt",
+      "bytes": 2440,
+      "sha256": "039874adb8f7de76384e88496e2acfea5999678f95e7ded63da4e0c6ade808b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReadableArgumentsTypeConverter.kt",
+      "bytes": 1031,
+      "sha256": "25d1831f3b5323252fcf539ffd949bd8a2edf4a134eebead7063a88d08a4b66f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt",
+      "bytes": 2565,
+      "sha256": "61d9f4c8039ea16a3c833885cc36c72cf81b4832c68a73fed88535dea746a45f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/SetTypeConverter.kt",
+      "bytes": 2301,
+      "sha256": "b0318ea66da94c14f0881c346930d827ad88f75b145ba314d9d3c16c56d4d036"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverter.kt",
+      "bytes": 3128,
+      "sha256": "0e91a9b86486306c99a7353110aec1fdbf0d22d1a07867e15c323b2bcb88fe82"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterCollection.kt",
+      "bytes": 3508,
+      "sha256": "6526e0e9c06e20d3f692d291dfae6cefb23a7a233cd1d996acec3961133231da"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt",
+      "bytes": 12927,
+      "sha256": "4b141f7b442479cc3e5c511e2708e3e5f333d2aeefdf511dc3ba2be285f53aeb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypedArrayTypeConverter.kt",
+      "bytes": 2433,
+      "sha256": "c944bf3b86b46ce5c999fe2facc66d5f1583bd139e7b8dcbe7ed7b92ad796798"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/UnitTypeConverter.kt",
+      "bytes": 401,
+      "sha256": "17c50d31dbf8083ad61da344d4be8e1f54d90c5bfc1b95ef24ff40f551c40c73"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefined.kt",
+      "bytes": 1301,
+      "sha256": "63b9e5d63c693e6e429acda4c7c6e48b833647ab67f55a6181a3cdace4b4609f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefinedTypeConverter.kt",
+      "bytes": 1156,
+      "sha256": "8b89d73c67635270eec2cbc1765be601669dd1afa282a023b5b4a9d48f45f6e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/folly/FollyDynamicExtensionConverter.kt",
+      "bytes": 1287,
+      "sha256": "25ac1d8e220180c9731a9997cca25ed1dc85ec66e2d3e32d59e2a8cc268a2288"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/FileTypeConverter.kt",
+      "bytes": 915,
+      "sha256": "a5a7593481fe6e5bf9fde1844215c4807d3b82edc789f5502beeb06bcdc8a519"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/PathTypeConverter.kt",
+      "bytes": 951,
+      "sha256": "2b134888737bcdb547d88e8293818c3d70514577ecd70e646b529ff680349240"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/URLTypConverter.kt",
+      "bytes": 799,
+      "sha256": "0d4b81e4b68e5b28dffb374f193400399e105cec884f2b6766e62053ac25d2b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/UriTypeConverter.kt",
+      "bytes": 1498,
+      "sha256": "145a68a354b055470b9782c5df5bf60b0d98f34c3db58a76aa1eabe0b41d5b8d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/SerializableTypeConverter.kt",
+      "bytes": 642,
+      "sha256": "215612d09f6e29329ad521ef84f5773a77798450053251fd6ab2216540d604d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/WorkletTypeConverter.kt",
+      "bytes": 1046,
+      "sha256": "9324d2090388a447b799cb05e9a35b50e01b0989db915dbdeb7bc07e7c0b5cad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Exceptions.kt",
+      "bytes": 261,
+      "sha256": "44421d4cc945e3be2290b7dda017625d543d67a44becf5a6e4b967c65d1ee360"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Uuidv5.kt",
+      "bytes": 741,
+      "sha256": "562d34002c2de9e13ccad711202150d874857b87f2eca223ca819738ef3dba34"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEvent.kt",
+      "bytes": 2316,
+      "sha256": "90133e0f2fd1191d20975b0857453c8a28e6c3db042f7542ac4f04667c94d917"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt",
+      "bytes": 1624,
+      "sha256": "5f2cf7710f40843847f6e9144d8b114b2dfe84c15e07bf1ade08999511776527"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/AnyViewProp.kt",
+      "bytes": 380,
+      "sha256": "1227da99c2b97e70e360bb9847b59cd553437910bc67927a730d459082370b65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/CallbacksDefinition.kt",
+      "bytes": 91,
+      "sha256": "cec7eddd8b167f5249b04a729787b08c08d85f19b7ced2f08740d11b191aa131"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ConcreteViewProp.kt",
+      "bytes": 1325,
+      "sha256": "1e32953f678542ea114568dceb537da26651fa2eb4c9a5488b276f1a34ef5fcd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ErrorView.kt",
+      "bytes": 539,
+      "sha256": "1be4e197ae748551208b4daad2e333fd2a930299d93346093d1796bffa7515ed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoView.kt",
+      "bytes": 2436,
+      "sha256": "99748a6ec617d2685effd83561a25846d87f92b3fd57102b8b8fdbf973bf9a26"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/FilteredReadableMap.kt",
+      "bytes": 1269,
+      "sha256": "d3f6769b76cc57fe95638e92ed22fab27b4f770deeb3c4c739d97e22086c4064"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/GroupViewManagerWrapper.kt",
+      "bytes": 3580,
+      "sha256": "926cd740ffac5030de850d1d61aece390392b458167db92895c9175524872253"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ShadowNodeProxy.kt",
+      "bytes": 628,
+      "sha256": "899e584156a9f7877b710515ae7d1b8a27f7ccb35d4a3aa9949ce7c86a199f78"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/SimpleViewManagerWrapper.kt",
+      "bytes": 1948,
+      "sha256": "1efc28098e776b9df805408f9ea2cdc32a6067b598c8664974c300fb345f659d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt",
+      "bytes": 16682,
+      "sha256": "ee6085caa21669de8adc6c678c35ba56cca197d917c2c7274d0998f46d141a3e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewFunctionHolder.kt",
+      "bytes": 257,
+      "sha256": "45efc0bc662a80fd8b148abb0b7514e93f23a01a838a120bebfcab8a8bb0e4a6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinition.kt",
+      "bytes": 741,
+      "sha256": "a76121162f5ff73439e7f5a4b42ccf25ce2ce0c461b30051153bd2e70e4f4ebf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinitionBuilder.kt",
+      "bytes": 2024,
+      "sha256": "d26fd93fcad4573196ac082fb192cfe02b3b98a84f82145ca3219b1bba459a13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerDefinition.kt",
+      "bytes": 1589,
+      "sha256": "3bec884b5907474b1159e3c1db7efdc1e56fc21d8fcbfcbcac78e0233ed4a364"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerType.kt",
+      "bytes": 84,
+      "sha256": "4bf2f596656609cd51c85ca2d1e44a9155ce0baa4b6e022708e32d53437c621e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerWrapperDelegate.kt",
+      "bytes": 3795,
+      "sha256": "b572abf57fd10079886418b32fe02d8b130bd0751a7458bc0b2338e0e6cafdb8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewTypeConverter.kt",
+      "bytes": 996,
+      "sha256": "9cc1c6ce852bfe2dfdc42fef0b87be48970e5f22f7832200ee64ba8c17fa68da"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewWrapperDelegateHolder.kt",
+      "bytes": 129,
+      "sha256": "6981ea4126ef0c9436cdcc36a77e4b598dab38f485de6fb18c8947a99eacc3be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/decorators/CSSProps.kt",
+      "bytes": 5782,
+      "sha256": "f866912d73899756caf4535edd9d2a717342185c36d47eb7961b828fd295b471"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/withoutCompose/expo/modules/kotlin/views/ModuleDefinitionBuilderComposeExtension.kt",
+      "bytes": 293,
+      "sha256": "ae5109a2b153b6a9f8eba0054ddf7e7bf2b8d63e639c5e2c61b48e34b651a4fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/build.gradle.kts",
+      "bytes": 1954,
+      "sha256": "a1b2217c4b47d0232afd26d7bcb4bf62cd73ca06c1e6983bd5559b61ded0bb0b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/AutolinkingIntegration.kt",
+      "bytes": 244,
+      "sha256": "a7c1c587f2696144b425b05633c5b14f95f45e63294dc74e060aff99c9a086e3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ExpoModulesGradlePlugin.kt",
+      "bytes": 1923,
+      "sha256": "ac2ab9cd40707eadf40db54f1c03260dfc79d25db46369af50eb2ea9cec7791c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ExtraPropertiesExtension.kt",
+      "bytes": 306,
+      "sha256": "925f476605ddd4d0e1285a232472be2343728fbf21aabf31f47d383412088917"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ProjectConfiguration.kt",
+      "bytes": 3717,
+      "sha256": "58ff714daecca31154d83ae9da5a4a3085e568df3b876244325ee9e6ae34ce87"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/Version.kt",
+      "bytes": 797,
+      "sha256": "32a4e535cb79a2e086754cf9bf05898579b2e686f917f7c260c150fff413a24e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/Warnings.kt",
+      "bytes": 464,
+      "sha256": "67f87df4b9049eda9475db6c4c07ec55ec77ee91414a1f1a261062df6278eb35"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/AndroidLibraryExtension.kt",
+      "bytes": 578,
+      "sha256": "a8a1a82a46c1d47d4201827d1fc1cdbcc4ca2e4a62f38973dc8a45267337663a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/MavenPublicationExtension.kt",
+      "bytes": 9590,
+      "sha256": "53d754f9222cf4172ca906df3144fce01c345947e6bdba9c7eb325b525d8975d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/gradle/ExpoGradleHelperExtension.kt",
+      "bytes": 2343,
+      "sha256": "a01f7923182868fef4e6d22e5e3e1257084fabefe95601ae7d01cd3b9d6b6cbc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/gradle/ExpoModuleExtension.kt",
+      "bytes": 1499,
+      "sha256": "b8ea14708970fd90dc9fa5d5030271af2c269e68775b960c9c7c7afb744c45e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/withAutolinkingPlugin/kotlin/expo/modules/plugin/AutolinkingIntegrationImpl.kt",
+      "bytes": 1951,
+      "sha256": "b62341cdb9c2035e94d451f5caa8b61e988419ddab56e23b40e61e9fa01771a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/withoutAutolinkingPlugin/kotlin/expo/modules/plugin/AutolinkingIntegrationImpl.kt",
+      "bytes": 447,
+      "sha256": "740171fb15018328bc7b62283e8b3d06d1b084c7b1997329317b71e4c420ec9a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactAndroid/build.gradle.kts",
+      "bytes": 30466,
+      "sha256": "05c752944d70162dab5af691bccae338a12ad2bd1319d432259bcfad37c7f739"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactAndroid/gradle.properties",
+      "bytes": 1663,
+      "sha256": "915c30858a071760fb627a6df373e19f89f64fe9928981bd9885ec5d5b56d08b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json",
+      "bytes": 6314,
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/preserved-fourth-partial/manifest.json",
+      "bytes": 85416,
+      "sha256": "45e176fcb1dfd31a74ad200a0f7907a631518b53ffc3a1c1ea6d8901b65bb01d"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/preserved-third-partial/manifest.json",
+      "bytes": 8021,
+      "sha256": "06e3bed884399befaa00cf3d995fef8e133819639e1c92f35f26e62e31c8800c"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json",
+      "bytes": 4856735,
+      "sha256": "81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/0464c2e5-12f4-4982-8530-35e8a6acb580/receipt.json",
+      "bytes": 7906589,
+      "sha256": "0a84cffb8722179bb27125e1d6f32efcc4ea040fd796b2af8354886bdc9f2f76"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/2475d74d-e1a8-4efe-a3bc-cfdf370d67b0/receipt.json",
+      "bytes": 7781342,
+      "sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/receipt.json",
+      "bytes": 4977519,
+      "sha256": "49c5b39211398af5ef558bf6b597a00e435ef8d3a6d152b937570ea0d00394b1"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/b8eef3ee-31a2-4ccc-93df-569fc8802303/receipt.json",
+      "bytes": 7900186,
+      "sha256": "9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9"
+    }
+  ],
+  "input_count": 443,
+  "total_source_bytes": 47343783,
+  "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
+  "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
+  "not_claimed": [
+    "authored Python controls executed",
+    "tool extraction",
+    "SDK license accepted yet",
+    "Gradle execution",
+    "Android API compilation",
+    "OS-enforced proxy egress",
+    "filesystem quota"
+  ],
+  "amendment": "Exact officialRNredirect hostname443 only, no TLSpathfilterclaim;19controlsprepared;remaining827213966; additional12994sourcebody charged total; samecode/tools/harness; no runtime thissnapshot"
+}

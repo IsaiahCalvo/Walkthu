@@ -1,0 +1,32 @@
+{
+  "scope": "actual cache ZIP/POM/log inspection only; no new acquisition/compiler/test; observed hashes not invented publisher sidecars",
+  "actual_module_classpath": "lifecycle-runtime2.1.0 + lifecycle-common2.3.1",
+  "actual_core_classpath": "lifecycle-runtime2.6.2 + lifecycle-common2.6.2",
+  "cause": "CameraX common2.1.0 compile dependency; module resolved common2.3.1 lacking observer; Core private implementation does not export its newer lifecycle API",
+  "correction": "direct androidx.lifecycle:lifecycle-runtime:2.6.2; published POM compile dependency common[2.6.2], coherent runtime/common version; no source stubs or Kotlin behavioral changes",
+  "license": "Apache License2.0 in cached official runtime2.6.2 POM, Android Open Source Project; artifact source https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.2/lifecycle-runtime-2.6.2.pom",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.6.2/215a04540686cebedbcc96d6ba95cf413f2ab9dd/lifecycle-runtime-2.6.2.pom",
+      "bytes": 6877,
+      "observed_sha256": "8175255546e2a5f510865f84ace680660954730240b1905d9175b4345beda977"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/fc466261d52f4433863642fb40d12441ae274a98/lifecycle-common-2.3.1.jar",
+      "bytes": 23505,
+      "observed_sha256": "15848fb56db32f4c7cdc72b324003183d52a4884d6bf09be708ac7f587d139b5",
+      "DefaultLifecycleObserver_class_present": false
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar",
+      "bytes": 52314,
+      "observed_sha256": "f34831b6c71cd844e1d35d1be49d5e79447c5ab856346531b1e8676fda7374b1",
+      "DefaultLifecycleObserver_class_present": true
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/d3a00346a43d27bd38a63e127fa81114420349d1/camera-lifecycle-1.5.1.pom",
+      "bytes": 5505,
+      "observed_sha256": "fe6c15d461318add4ed222abd8f14c6b548ade12d8ea79dbe18a081935fb66af"
+    }
+  ]
+}

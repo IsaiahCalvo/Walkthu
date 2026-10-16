@@ -48,8 +48,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
-      "bytes": 515,
-      "sha256": "0adcd7830375b5fcffe69d85a14adde465c0792b9a1519b12e1bac684d8144c8"
+      "bytes": 662,
+      "sha256": "e33cd91a70d19199367afb3019d28f5c580c68f7ab26517377df11b08daee136"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
@@ -147,6 +147,11 @@
       "sha256": "67571a753ddad97aa1df3ca1f02527ff3686c4832530ec1c75227f9ca7462572"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/lifecycle-runtime-dependency-source-proof.json",
+      "bytes": 2356,
+      "sha256": "dbd54ecc59a63772576f08497788c01181b9e9afb6da76bf4ba74b9e0f314465"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/publication-manifest.json",
       "bytes": 5490,
       "sha256": "d2badaf6f6f7e98adbe04ffa0abd8bf66634436e100cb97f7a8ba17771880375"
@@ -173,8 +178,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 20196,
-      "sha256": "54f4203cb1d877d76b5f1655a798138bca824b227807a1e2f21c2e35d082842e"
+      "bytes": 21540,
+      "sha256": "e4c4c84e61dc11d9607f5515e6f00321490868c5c22b97c9c5c9ceb8625c7e94"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -188,8 +193,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
-      "bytes": 3143869,
-      "sha256": "47117095d9ca9a09e8fb0320a77e9a729c78c9cf2c522746f0041c9d2bdbc4b6"
+      "bytes": 3694872,
+      "sha256": "1fcb11de1c691e4b4f2047aab3c0a3c55cd0e60ef4326d3aeb3cccad093e7ace"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
@@ -225,6 +230,16 @@
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json",
       "bytes": 115202,
       "sha256": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-continuation-inputs.json",
+      "bytes": 3143869,
+      "sha256": "47117095d9ca9a09e8fb0320a77e9a729c78c9cf2c522746f0041c9d2bdbc4b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-source-freeze-b0.json",
+      "bytes": 122077,
+      "sha256": "819ab3eb9af56dd93b349fa245720941f9702f28a6fbbfe352af73b6374b998e"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json",
@@ -279,7 +294,7 @@
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
       "bytes": 22581,
-      "sha256": "e9e1319e4b3b7611a073323bb34b5b54d1c196a610e255bae19c69aeba60b2f5"
+      "sha256": "db3d34f919e84513bdaaaac7bed65775f7f8a41f9dcea2457d82a443b1065b5e"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -2265,5 +2280,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Exact officialRNredirect hostname443 only, no TLSpathfilterclaim;19controlsprepared;remaining827213966; additional12994sourcebody charged total; samecode/tools/harness; no runtime thissnapshot"
+  "amendment": "Direct actual lifecycle-runtime2.6.2 API dependency only;19controls unchanged; remaining589872125; exact current Core/cache/tool sourcepins; Kotlin/helpers/harness unchanged; no runtime thissnapshot"
 }
