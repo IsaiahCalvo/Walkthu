@@ -277,7 +277,10 @@ export class IndoorCaptureController {
   setMounted(value: boolean) { this.mounted = value; if (!value) this.stop("unmounted"); }
   setAppActive(value: boolean) { this.appActive = value; if (!value) this.stop("app-backgrounded"); }
   setTransport(ticket: number, value: CaptureTransport | null) {
-    if (ticket === this.state.generation) { this.transport = value; if (value && this.nativeEpoch) void this.readNativeClock(ticket); }
+    if (ticket === this.state.generation) {
+      if (this.transport !== value) { this.lastClockRequestMs = null; this.update({ nativeClockRead: null }); }
+      this.transport = value; if (value && this.nativeEpoch) void this.readNativeClock(ticket);
+    }
   }
   private hostNow() { return this.options.nowSessionMs?.() ?? performance.now() - this.clockOrigin; }
   /** One actual native call at a time, at most once per second of this host clock. No first-callback offset. */
@@ -288,7 +291,7 @@ export class IndoorCaptureController {
       Object.freeze({ state, reason, generation: ticket, sessionEpoch: epoch, hostBeforeMs: null, hostAfterMs: null,
         response: null, bracket: null, mapping: null, physicalAcquisitionErrorMs: null, ...extra });
     if (this.clockBusy) {
-      if (this.clockBusy.ticket !== ticket) this.update({ nativeClockRead: diagnostic("unknown", "prior-native-read-still-pending") });
+      if (this.clockBusy.ticket !== ticket || this.clockBusy.handle !== handle) this.update({ nativeClockRead: diagnostic("unknown", "prior-native-read-still-pending") });
       return;
     }
     if (!handle.readElapsedRealtimeClock) { this.update({ nativeClockRead: diagnostic("unknown", "native-clock-method-unavailable") }); return; }

@@ -3,20 +3,20 @@
   "baseCommit": "a65f6e2",
   "status": "SOURCE ONLY; tests/types/lint UNRUN during another CPU lease",
   "declaredCases": {
-    "controller": 37,
+    "controller": 38,
     "actualComponentWithAuthoredHost": 4,
     "unchangedExistingCaptureComposition": 12
   },
   "owned": [
     {
       "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
-      "bytes": 49198,
-      "sha256": "2fa27eb4f70adc192c47d9345f6c10233b69becf5d7366e2033d2cdf51eff802"
+      "bytes": 49356,
+      "sha256": "3f2b17bc25024d366eb3b9a33c1bec197d9f2e8b2f27b5b629d85db7b3dc3d3a"
     },
     {
       "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
-      "bytes": 40181,
-      "sha256": "0af5569b7158f86c8930b0b8472fe2b8b9a639c7805e3211f564125d5343d6f0"
+      "bytes": 41050,
+      "sha256": "62d7fc4458a9ff504dab9c2333fab45d678a409c60eb9820af615420b58bbde1"
     },
     {
       "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
@@ -50,5 +50,6 @@
       "bytes": 1640,
       "sha256": "72e4b71d748cd023ee53ff5ed943f173f4680ee4980e53e6dd4c5e6d648b182a"
     }
-  ]
+  ],
+  "amendment": "Source-only same-generation native-view replacement retires old clock diagnostic and preserves one global pending native call; new regression UNRUN."
 }

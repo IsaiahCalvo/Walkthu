@@ -327,6 +327,13 @@ describe("actual native getter, auxiliary and checked metadata ingress",()=>{
     wait.resolve(readResponse());await microtasks();expect(c.snapshot()).toEqual(snapshot);expect(read).toHaveBeenCalledOnce();
     await c.readNativeClock(ticket);expect(read).toHaveBeenCalledOnce();
   });
+  it("retires a current-generation old view handle while preserving one actual native read flight",async()=>{
+    const wait=deferred<unknown>(),read=vi.fn(()=>wait.promise);const {controller:c,ticket}=await clockCapture(read);
+    const replacement={acknowledgeFrame:async()=>true,acknowledgeImu:async()=>true,readElapsedRealtimeClock:vi.fn(async()=>readResponse())};
+    c.setTransport(ticket,replacement);const pending=c.snapshot();expect(pending.nativeClockRead?.reason).toBe("prior-native-read-still-pending");
+    wait.resolve(readResponse());await microtasks();expect(c.snapshot()).toEqual(pending);expect(replacement.readElapsedRealtimeClock).not.toHaveBeenCalled();
+    await c.readNativeClock(ticket);expect(replacement.readElapsedRealtimeClock).toHaveBeenCalledOnce();expect(c.snapshot().nativeClockRead?.reason).toBe("relative-clock-rate-unbounded");
+  });
   it("reports optional-method absence separately from unavailable/failed/malformed/foreign native responses",async()=>{
     const absent=await clockCapture();expect(absent.controller.snapshot().nativeClockRead?.reason).toBe("native-clock-method-unavailable");
     for(const response of [{...readResponse(),status:"unavailable",sessionEpoch:null,valueNs:null},

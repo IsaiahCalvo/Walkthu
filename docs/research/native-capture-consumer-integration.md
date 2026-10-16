@@ -139,7 +139,7 @@ existing mounted IndoorCaptureSession and feature processor. Their exact four
 source hashes and four read-only contract/helper inputs are in
 `native-capture-consumer-focused/metadata-source/source-freeze.json`.
 
-**37 controller cases +4 actual-component cases are authored but UNRUN.** Full
+**38 controller cases +4 actual-component cases are authored but UNRUN.** Full
 mobile typing/lint and existing12 composition cases have not been rerun on this
 source. Native API10/old39 mobile passes are historical prerequisites, not this
 consumer's execution evidence. No camera source, data, clock, native, package,
