@@ -126,8 +126,18 @@ checker does not clear an older `execution.json` at startup. A future interrupte
 rerun must therefore not treat that path alone as fresh success. The current
 recorded invocation exited0 and produced the recorded hash; this limitation does
 not invalidate that successful numeric run. A separately versioned checked runner
-will publish a fresh pending run identity before starting long work and retain
+now publishes a fresh pending run identity before starting long work and retains
 pending/failure after interruption; this stage preserves the executed checker.
+`checked-runner.cjs` copies bounded inputs and the exact checker source into a
+unique owned directory, records their hashes and validates only new regular-file
+outputs. It never removes arbitrary prior files. Ten authored tiny-child tests
+pass, including stale preexisting success, external SIGTERM/SIGKILL, own timeout,
+exact nonzero child exit, malformed/missing/rejected output and input/output
+bounds, reserved receipt names and rejected async validators. These validate orchestration only; the43.449s browser run was not
+repeated and its original evidence/source manifest stays unchanged. SIGKILL can
+leave an owned child process alive, so an external supervisor must also clean up
+that child process group; the fresh receipt remains pending instead of success.
+Use one runner per prefix. [Runner validation][runner] records the separate stage.
 
 ## What this enables next
 
@@ -166,3 +176,4 @@ undo the actual component execution or require waiting for another owner walk.
 [execution]: ../../experiments/basalt-wasm/results/execution.json
 [validation]: ../../experiments/basalt-wasm/results/validation.json
 [license]: ../../experiments/basalt-wasm/LICENSE
+[runner]: ../../experiments/basalt-wasm/results/runner-validation.json

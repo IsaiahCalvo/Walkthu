@@ -1,0 +1,46 @@
+{
+  "scope": "checked orchestration only, no repeated original browser/numeric run",
+  "frozen_numeric_stage_commit": "9c25f6d",
+  "command": "node --test experiments/basalt-wasm/checked-runner.test.cjs",
+  "passed_tests": 10,
+  "failed_tests": 0,
+  "duration_ms": 2501.397335,
+  "files": {
+    "checked-runner.cjs": {
+      "bytes": 6401,
+      "sha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8"
+    },
+    "checked-runner.test.cjs": {
+      "bytes": 5998,
+      "sha256": "ab812cd58129d0b6160e59507597eff1b7b1081e844a00d21fefc8ce834d6fc3"
+    },
+    "README.md": {
+      "bytes": 3200,
+      "sha256": "55ef3860eac6960c9e68c5f057eb66b98fd4ccf44bc9ee25c4e6d2d005814594"
+    }
+  },
+  "cases": [
+    "fresh pending replaces stale success; owned hashes",
+    "nonzero7 preserved",
+    "missing malformed rejected outputs fail",
+    "deadline124",
+    "bounded inputcopies and provenance",
+    "symlink output rejected",
+    "external SIGTERM143 and SIGKILLpending",
+    "spawn error failed",
+    "async validators rejected synchronously, rejection consumed",
+    "receipt.json reserved input/output"
+  ],
+  "limits": [
+    "No browser or compiler replay",
+    "SIGKILL may leave child alive; enclosing supervisor cleanup required",
+    "One active runner per output prefix"
+  ],
+  "review": "Independent review found three defects; all fixed with regression tests; final snapshot audit pending",
+  "fixed_review_findings": [
+    "postchild output validation failure incorrectly retainedexit0; nowexit1",
+    "async validator could reject aftersuccess; explicitsync-onlycontract",
+    "receipt.json collision; nowreserved"
+  ],
+  "original_validation_manifest_scope": "Snapshot at9c25f6d; additive README/current-report changes do not rewrite prior source/result evidence"
+}

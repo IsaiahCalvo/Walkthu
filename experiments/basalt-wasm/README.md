@@ -16,6 +16,23 @@ python experiments/basalt-wasm/build.py --external /external/wasm-tools --source
 timeout 60 node experiments/basalt-wasm/check.cjs /external/wasm-tools
 ```
 
+The commands above preserve the originally executed checker. For new runs use
+the checked runner instead: `node experiments/basalt-wasm/checked-runner.cjs
+/external/wasm-tools`. It copies bounded inputs and the exact checker source into
+a new UUID directory under `checked-runs`, then runs that source there. Its fresh
+`current.json` and per-run `receipt.json` are pending before launching a child;
+only that run's bounded regular JSON output can become success. Timeout is124,
+SIGTERM143, SIGINT130, and other child failures retain their nonzero exit code.
+A SIGKILL of the runner leaves the fresh receipt pending. Do not infer completion
+from an old `execution.json`, or from pending after an external interruption.
+The runner kills its child process group on its own deadline/handled signals;
+if a surrounding service uses SIGKILL, that service must also clean up the owned
+child process group. Use one runner per output prefix; retain explicit external
+resource limits for the enclosing job. No arbitrary prior output is deleted.
+
+`node --test experiments/basalt-wasm/checked-runner.test.cjs` checks orchestration
+with authored tiny Node children, not another browser or numerical validation.
+
 Existing source/cache versions and paths are explicit in `build.py`; its archive
 and extraction checks precede compilation. Native and WASM compile the same
 original wrapper and unmodified upstream template. One compiler runs at a time
