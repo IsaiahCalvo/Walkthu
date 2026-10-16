@@ -1,0 +1,808 @@
+{
+  "method": "Post-exit browser/supervisor/lease metadata, same-page heartbeat trace metadata and opaque artifact hashes only. No raw input/feature/pose/IMU rows parsed; no GT or replay.",
+  "status": "failed",
+  "source_freeze_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "complete_outer_wall_s": 45.97976577098598,
+  "expected_transactions": 184,
+  "dispatched": 184,
+  "completed": 184,
+  "retained": 184,
+  "unknown_transaction_outcomes": 0,
+  "missing_transactions": 0,
+  "native_qualified_positions": 0,
+  "failure": "nominal UI heartbeat260.6ms exceeds unchanged250ms",
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expectedFrames": 121,
+      "dispatchedFrames": 121,
+      "completedFrames": 121,
+      "retainedRawRecords": 121,
+      "sourceSummary": {
+        "rows": 121,
+        "finiteEmissions": 121,
+        "metadataComplete": 121,
+        "sourceRejected": 0,
+        "originalCurrentSupport": 119,
+        "supportLost": 0,
+        "optimizerAttempted": 117,
+        "optimizerConverged": 114,
+        "graphBeforeNonempty": 92,
+        "graphAfterNonempty": 93,
+        "maximumBeforeAssociatedIds": 34,
+        "maximumAfterAssociatedIds": 34,
+        "conditionalCandidates": 87,
+        "firstConditionalIndex": 34,
+        "lastConditionalIndex": 120,
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 87,
+          "lost": 0
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 3,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 87
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 303.5,
+        "previousNowMs": 17315.5,
+        "maximumGapMs": 260.59999999403954,
+        "samples": 165,
+        "previousPhase": "processing"
+      },
+      "traceCollection": {
+        "accepted": 6357,
+        "durable": 6357,
+        "pendingRecords": 0,
+        "pendingBytes": 0,
+        "inflightRecords": 0,
+        "inflightBytes": 0,
+        "unknownDurabilityRecords": 0,
+        "failure": null,
+        "sealed": true,
+        "status": "all-persisted-sealed"
+      },
+      "traceFlush": {
+        "submitted": 6357,
+        "pending": 0,
+        "sealed": true,
+        "failure": null,
+        "iframeTraceCount": 4855,
+        "footerAcknowledged": true,
+        "batches": {
+          "accepted": 6357,
+          "durable": 6357,
+          "pendingRecords": 0,
+          "pendingBytes": 0,
+          "inflightRecords": 0,
+          "inflightBytes": 0,
+          "unknownDurabilityRecords": 0,
+          "failure": null,
+          "sealed": true
+        },
+        "meaning": "all trace metadata accepted and Node file-persisted; no acquisition/backend-consumption authority"
+      },
+      "caseCleanup": "passed",
+      "postCaseGuards": "passed",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "workerLifecycle": {
+        "retired": true,
+        "terminated": true,
+        "handlersDetached": true,
+        "initializationFailed": false,
+        "lastWorkerStage": "worker-rpc-end",
+        "lastStartupPhase": "host-create-end",
+        "lastRpcTiming": {
+          "id": 122,
+          "action": "dispose",
+          "sentMs": 17065.69999998808,
+          "deadlineMs": 17965.69999998808,
+          "allowanceMs": 900
+        },
+        "primaryError": null,
+        "realm": "iframe",
+        "nowMs": 17069.09999999404,
+        "timeOrigin": 1792171679709.5,
+        "listenerPending": false,
+        "listenerDetached": true,
+        "diagnostic": {
+          "pendingOrdinal": null,
+          "completionPosted": null,
+          "active": false,
+          "retired": true,
+          "failure": null,
+          "staged": 121,
+          "drained": 121
+        },
+        "pendingAction": "dispose",
+        "pendingSentMs": 17065.69999998808,
+        "pendingDeadlineMs": 17965.69999998808
+      }
+    },
+    "prefix": {
+      "status": "passed",
+      "expectedFrames": 60,
+      "dispatchedFrames": 60,
+      "completedFrames": 60,
+      "retainedRawRecords": 60,
+      "sourceSummary": {
+        "rows": 60,
+        "finiteEmissions": 60,
+        "metadataComplete": 60,
+        "sourceRejected": 0,
+        "originalCurrentSupport": 58,
+        "supportLost": 0,
+        "optimizerAttempted": 56,
+        "optimizerConverged": 53,
+        "graphBeforeNonempty": 31,
+        "graphAfterNonempty": 32,
+        "maximumBeforeAssociatedIds": 34,
+        "maximumAfterAssociatedIds": 34,
+        "conditionalCandidates": 26,
+        "firstConditionalIndex": 34,
+        "lastConditionalIndex": 59,
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 26,
+          "lost": 0
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 3,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 26
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 106.2999999821186,
+        "previousNowMs": 5606.5999999940395,
+        "maximumGapMs": 122.30000001192093,
+        "samples": 55,
+        "previousPhase": "processing"
+      },
+      "traceCollection": {
+        "accepted": 3141,
+        "durable": 3141,
+        "pendingRecords": 0,
+        "pendingBytes": 0,
+        "inflightRecords": 0,
+        "inflightBytes": 0,
+        "unknownDurabilityRecords": 0,
+        "failure": null,
+        "sealed": true,
+        "status": "all-persisted-sealed"
+      },
+      "traceFlush": {
+        "submitted": 3141,
+        "pending": 0,
+        "sealed": true,
+        "failure": null,
+        "iframeTraceCount": 2419,
+        "footerAcknowledged": true,
+        "batches": {
+          "accepted": 3141,
+          "durable": 3141,
+          "pendingRecords": 0,
+          "pendingBytes": 0,
+          "inflightRecords": 0,
+          "inflightBytes": 0,
+          "unknownDurabilityRecords": 0,
+          "failure": null,
+          "sealed": true
+        },
+        "meaning": "all trace metadata accepted and Node file-persisted; no acquisition/backend-consumption authority"
+      },
+      "caseCleanup": "passed",
+      "postCaseGuards": "passed",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "workerLifecycle": {
+        "retired": true,
+        "terminated": true,
+        "handlersDetached": true,
+        "initializationFailed": false,
+        "lastWorkerStage": "worker-rpc-end",
+        "lastStartupPhase": "host-create-end",
+        "lastRpcTiming": {
+          "id": 61,
+          "action": "dispose",
+          "sentMs": 5522.5999999940395,
+          "deadlineMs": 6422.5999999940395,
+          "allowanceMs": 900
+        },
+        "primaryError": null,
+        "realm": "iframe",
+        "nowMs": 5528,
+        "timeOrigin": 1792171698327.3,
+        "listenerPending": false,
+        "listenerDetached": true,
+        "diagnostic": {
+          "pendingOrdinal": null,
+          "completionPosted": null,
+          "active": false,
+          "retired": true,
+          "failure": null,
+          "staged": 60,
+          "drained": 60
+        },
+        "pendingAction": "dispose",
+        "pendingSentMs": 5522.5999999940395,
+        "pendingDeadlineMs": 6422.5999999940395
+      }
+    },
+    "empty": {
+      "status": "passed",
+      "expectedFrames": 1,
+      "dispatchedFrames": 1,
+      "completedFrames": 1,
+      "retainedRawRecords": 1,
+      "sourceSummary": {
+        "rows": 1,
+        "finiteEmissions": 0,
+        "metadataComplete": 0,
+        "sourceRejected": 1,
+        "originalCurrentSupport": 0,
+        "supportLost": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "conditionalCandidates": 0,
+        "firstConditionalIndex": null,
+        "lastConditionalIndex": null,
+        "providerStates": {
+          "waiting": 0,
+          "conditional": 0,
+          "lost": 1
+        },
+        "providerReasons": {
+          "public-source-rejected": 1
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 110,
+        "previousNowMs": 410.40000000596046,
+        "maximumGapMs": 100.40000000596046,
+        "samples": 3,
+        "previousPhase": "processing"
+      },
+      "traceCollection": {
+        "accepted": 79,
+        "durable": 79,
+        "pendingRecords": 0,
+        "pendingBytes": 0,
+        "inflightRecords": 0,
+        "inflightBytes": 0,
+        "unknownDurabilityRecords": 0,
+        "failure": null,
+        "sealed": true,
+        "status": "all-persisted-sealed"
+      },
+      "traceFlush": {
+        "submitted": 79,
+        "pending": 0,
+        "sealed": true,
+        "failure": null,
+        "iframeTraceCount": 58,
+        "footerAcknowledged": true,
+        "batches": {
+          "accepted": 79,
+          "durable": 79,
+          "pendingRecords": 0,
+          "pendingBytes": 0,
+          "inflightRecords": 0,
+          "inflightBytes": 0,
+          "unknownDurabilityRecords": 0,
+          "failure": null,
+          "sealed": true
+        },
+        "meaning": "all trace metadata accepted and Node file-persisted; no acquisition/backend-consumption authority"
+      },
+      "caseCleanup": "passed",
+      "postCaseGuards": "passed",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "workerLifecycle": {
+        "retired": true,
+        "terminated": true,
+        "handlersDetached": true,
+        "initializationFailed": false,
+        "lastWorkerStage": "worker-rpc-end",
+        "lastStartupPhase": "host-create-end",
+        "lastRpcTiming": {
+          "id": 2,
+          "action": "dispose",
+          "sentMs": 336.80000001192093,
+          "deadlineMs": 1236.800000011921,
+          "allowanceMs": 900
+        },
+        "primaryError": null,
+        "realm": "iframe",
+        "nowMs": 338.59999999403954,
+        "timeOrigin": 1792171705768.2,
+        "listenerPending": false,
+        "listenerDetached": true,
+        "diagnostic": {
+          "pendingOrdinal": null,
+          "completionPosted": null,
+          "active": false,
+          "retired": true,
+          "failure": null,
+          "staged": 1,
+          "drained": 1
+        },
+        "pendingAction": "dispose",
+        "pendingSentMs": 336.80000001192093,
+        "pendingDeadlineMs": 1236.800000011921
+      }
+    },
+    "frozen": {
+      "status": "passed",
+      "expectedFrames": 2,
+      "dispatchedFrames": 2,
+      "completedFrames": 2,
+      "retainedRawRecords": 2,
+      "sourceSummary": {
+        "rows": 2,
+        "finiteEmissions": 1,
+        "metadataComplete": 1,
+        "sourceRejected": 1,
+        "originalCurrentSupport": 0,
+        "supportLost": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "conditionalCandidates": 0,
+        "firstConditionalIndex": null,
+        "lastConditionalIndex": null,
+        "providerStates": {
+          "waiting": 1,
+          "conditional": 0,
+          "lost": 1
+        },
+        "providerReasons": {
+          "optimizer-warmup": 1,
+          "public-source-rejected": 1
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 322.80000001192093,
+        "previousNowMs": 823,
+        "maximumGapMs": 103.5,
+        "samples": 5,
+        "previousPhase": "fixture"
+      },
+      "traceCollection": {
+        "accepted": 132,
+        "durable": 132,
+        "pendingRecords": 0,
+        "pendingBytes": 0,
+        "inflightRecords": 0,
+        "inflightBytes": 0,
+        "unknownDurabilityRecords": 0,
+        "failure": null,
+        "sealed": true,
+        "status": "all-persisted-sealed"
+      },
+      "traceFlush": {
+        "submitted": 132,
+        "pending": 0,
+        "sealed": true,
+        "failure": null,
+        "iframeTraceCount": 98,
+        "footerAcknowledged": true,
+        "batches": {
+          "accepted": 132,
+          "durable": 132,
+          "pendingRecords": 0,
+          "pendingBytes": 0,
+          "inflightRecords": 0,
+          "inflightBytes": 0,
+          "unknownDurabilityRecords": 0,
+          "failure": null,
+          "sealed": true
+        },
+        "meaning": "all trace metadata accepted and Node file-persisted; no acquisition/backend-consumption authority"
+      },
+      "caseCleanup": "passed",
+      "postCaseGuards": "passed",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "workerLifecycle": {
+        "retired": true,
+        "terminated": true,
+        "handlersDetached": true,
+        "initializationFailed": false,
+        "lastWorkerStage": "worker-rpc-end",
+        "lastStartupPhase": "host-create-end",
+        "lastRpcTiming": {
+          "id": 3,
+          "action": "dispose",
+          "sentMs": 574.0999999940395,
+          "deadlineMs": 1474.0999999940395,
+          "allowanceMs": 900
+        },
+        "primaryError": null,
+        "realm": "iframe",
+        "nowMs": 576.2000000178814,
+        "timeOrigin": 1792171708614.6,
+        "listenerPending": false,
+        "listenerDetached": true,
+        "diagnostic": {
+          "pendingOrdinal": null,
+          "completionPosted": null,
+          "active": false,
+          "retired": true,
+          "failure": null,
+          "staged": 2,
+          "drained": 2
+        },
+        "pendingAction": "dispose",
+        "pendingSentMs": 574.0999999940395,
+        "pendingDeadlineMs": 1474.0999999940395
+      }
+    }
+  },
+  "prefix_comparison": {
+    "expected": 60,
+    "full_rows": 121,
+    "prefix_rows": 60,
+    "compared": 60,
+    "mismatches": [],
+    "passed": true,
+    "excluded_fields": [
+      "emission_steady_ns",
+      "receipt_steady_ns",
+      "emissionSteadyNs",
+      "receiptSteadyNs"
+    ],
+    "truth_read": false,
+    "fit": "none",
+    "ordered_full_fields": true,
+    "inputs": {
+      "expected": 60,
+      "passed": true
+    }
+  },
+  "heartbeat_maximum_events": {
+    "nominal": {
+      "realm": "page",
+      "nowMs": 8165,
+      "timeOrigin": 1792171679395.3,
+      "transaction": 54,
+      "eventOrdinal": 2893,
+      "heartbeat": {
+        "startNowMs": 303.5,
+        "previousNowMs": 7904.4000000059605,
+        "gapMs": 260.59999999403954,
+        "maximumGapMs": 260.59999999403954,
+        "samples": 77,
+        "fromPhase": "processing",
+        "toPhase": "research-drain"
+      }
+    },
+    "prefix": {
+      "realm": "page",
+      "nowMs": 1730.4000000059605,
+      "timeOrigin": 1792171698216.9,
+      "transaction": 13,
+      "eventOrdinal": 7060,
+      "heartbeat": {
+        "startNowMs": 106.2999999821186,
+        "previousNowMs": 1608.0999999940395,
+        "gapMs": 122.30000001192093,
+        "maximumGapMs": 122.30000001192093,
+        "samples": 16,
+        "fromPhase": "fixture",
+        "toPhase": "processing"
+      }
+    },
+    "empty": {
+      "realm": "page",
+      "nowMs": 210.40000000596046,
+      "timeOrigin": 1792171705653.6,
+      "transaction": null,
+      "eventOrdinal": 9509,
+      "heartbeat": {
+        "startNowMs": 110,
+        "previousNowMs": 110,
+        "gapMs": 100.40000000596046,
+        "maximumGapMs": 100.40000000596046,
+        "samples": 1,
+        "fromPhase": "setup",
+        "toPhase": "init"
+      }
+    },
+    "frozen": {
+      "realm": "page",
+      "nowMs": 626.5,
+      "timeOrigin": 1792171708289.5,
+      "transaction": 0,
+      "eventOrdinal": 9610,
+      "heartbeat": {
+        "startNowMs": 322.80000001192093,
+        "previousNowMs": 523,
+        "gapMs": 103.5,
+        "maximumGapMs": 103.5,
+        "samples": 3,
+        "fromPhase": "init",
+        "toPhase": "fixture"
+      }
+    }
+  },
+  "trace_event_counts": {
+    "nominal": 6357,
+    "prefix": 3141,
+    "empty": 79,
+    "frozen": 132
+  },
+  "trace_events": 9709,
+  "trace_failure": null,
+  "node_phase_charges": {
+    "realm": "node",
+    "timeOriginMs": 1792171673443.905,
+    "overlappingCategoriesMustNotBeSummed": true,
+    "totalNodeMs": 39052.394145,
+    "phases": {
+      "producer-preload": {
+        "completedPairs": 4,
+        "sumMs": 1048.3615970000028,
+        "maximumMs": 286.9483590000018,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "producer-first-packet": {
+        "completedPairs": 4,
+        "sumMs": 904.4186559999962,
+        "maximumMs": 257.62216400000034,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "browser-launch": {
+        "completedPairs": 4,
+        "sumMs": 1178.4023100000031,
+        "maximumMs": 534.2320359999994,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "page-setup": {
+        "completedPairs": 4,
+        "sumMs": 1578.7909299999928,
+        "maximumMs": 636.0174849999967,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "image-base64": {
+        "completedPairs": 184,
+        "sumMs": 42.15645000000859,
+        "maximumMs": 2.649323000001459,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "source-wire-encode": {
+        "completedPairs": 184,
+        "sumMs": 491.24349100000836,
+        "maximumMs": 32.08002699999997,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "source-identity-persist": {
+        "completedPairs": 184,
+        "sumMs": 77.21529000000555,
+        "maximumMs": 4.182855999999447,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "diagnostic-parse": {
+        "completedPairs": 184,
+        "sumMs": 42.02967400000307,
+        "maximumMs": 3.229561999996804,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "diagnostic-file": {
+        "completedPairs": 184,
+        "sumMs": 47.215561000009075,
+        "maximumMs": 6.220451999999568,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "diagnostic-persist": {
+        "completedPairs": 184,
+        "sumMs": 283.5609939999913,
+        "maximumMs": 27.703652000000147,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "trace-batch-persist": {
+        "completedPairs": 196,
+        "sumMs": 355.04489799997646,
+        "maximumMs": 9.292535000000498,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "case-cleanup": {
+        "completedPairs": 4,
+        "sumMs": 979.3296199999968,
+        "maximumMs": 502.0352920000005,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "between-case-source-guards": {
+        "completedPairs": 4,
+        "sumMs": 3634.517932999999,
+        "maximumMs": 1079.1915399999998,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      },
+      "final-source-guards": {
+        "completedPairs": 1,
+        "sumMs": 936.9318869999988,
+        "maximumMs": 936.9318869999988,
+        "unfinishedBegins": 0,
+        "missingBegins": 0
+      }
+    },
+    "initialSourceGuardsMs": 2257.504451
+  },
+  "final_trace_integrity": "passed",
+  "final_source_guards": "passed",
+  "page_errors": [],
+  "group_absent": true,
+  "final_owned": [],
+  "external_artifacts": [
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/asset-requests.json",
+      "bytes": 8125,
+      "sha256": "76febcbc8643213de56e8ba76d241b841ad98054f765154ff79a78bd88648482"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/browser.json",
+      "bytes": 136799,
+      "sha256": "0d3caa1b9489e9910cb5a08a745fedfb7d94ebb76e7ca636af1fe59218bf7c27"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/empty-input-identities.jsonl",
+      "bytes": 475,
+      "sha256": "179b73ceb7b49a8cccf418ce8a2be41a3987f30f50419a7d47883ab9f7a15fc4"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/empty-producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/empty-raw.jsonl",
+      "bytes": 481,
+      "sha256": "eba0a401a6995e177df0a54c2c1a40ffbe9c2b3bdeada95e9952117c418ce113"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/frontend.js",
+      "bytes": 14577,
+      "sha256": "4434394d139b0489c445a34c6e13c8394cbcdddda684d23e40525b961532cde4"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/frozen-input-identities.jsonl",
+      "bytes": 950,
+      "sha256": "65e8486180b4a3f25ad3723a907ebda81ae1757fc5dd3e833d0bf08634afc50c"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/frozen-producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/frozen-raw.jsonl",
+      "bytes": 3652,
+      "sha256": "b200085c877601d61b607f8bc8cdb3c3f8c7c8bff595c75ab9c61f1c00f4482a"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/nominal-input-identities.jsonl",
+      "bytes": 57607,
+      "sha256": "27aba528ce8a047d70d7bb113d16f04c9cc1b39c378c31b95c02c4f986fbbafd"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/nominal-producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/nominal-raw.jsonl",
+      "bytes": 1341037,
+      "sha256": "6cecbd0dcfc080f773c089a6bac027f93738f8d610a84750c60c03ec7e721700"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/phases.jsonl",
+      "bytes": 664791,
+      "sha256": "8778ee8136a0e8beb5256f963c1f8d461278b190b29968fae2fb6047aa5e5e3d"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/prefix-input-identities.jsonl",
+      "bytes": 28550,
+      "sha256": "0c913fa3bd9b7d2dadf49c66e6be078f76655a177bd21a55f99adacbf6d8d417"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/prefix-producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/prefix-raw.jsonl",
+      "bytes": 556176,
+      "sha256": "a84ea38181921517acffc7c022797dd708707fb9663eb063b4a50170b8d5a7e8"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/provided-q2-calibration.json",
+      "bytes": 2971,
+      "sha256": "24fabb2ac6a24e1cb04da6bc2a2b432c0ad89574e934187862bb80ad2125c3b3"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/stdout.txt",
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/supervisor.json",
+      "bytes": 6831,
+      "sha256": "f522d1cebbae99506b8da38d1cb1e15e6ce712e4e2c27232f8baf45f493d7e3f"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/trace.jsonl",
+      "bytes": 1945003,
+      "sha256": "cf5d97e50545acd91ce7cce05568708655bad7be412b0f0e7e92fb90e189496b"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed/worker-runtime.js",
+      "bytes": 239923,
+      "sha256": "0850f6726ce0f43e159282ebda873bdfb9e9d217ff70d4e3a55ca6e3d23f2eb7"
+    }
+  ],
+  "historical_comparison_limit": "Earlier aa2a267/79.045895s failed and omitted144 transactions. Different process environment/progress; current success of completion does not establish polling as sole cause or measured speedup."
+}

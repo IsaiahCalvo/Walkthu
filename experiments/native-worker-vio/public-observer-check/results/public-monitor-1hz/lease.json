@@ -1,0 +1,80 @@
+{
+  "uuid": "bd220097-f3f0-4820-8acd-fd5c47c4deed",
+  "action": "browser",
+  "status": "failed",
+  "whole_cap_s": 180,
+  "source_freeze_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "inner_run": "/workspace/scratch/native-worker-vio-external/public-observer/runs/bd220097-f3f0-4820-8acd-fd5c47c4deed",
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 271655,
+    "historical_pid1_zombies_claimed": false
+  },
+  "supervisor_pid": 271656,
+  "exit_code": 1,
+  "cleanup": {
+    "observed_owned_processes": 31,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "supervisor_actual_exit_code": 1,
+  "complete_inner_process_wall_s": 44.486834099981934,
+  "owned_supervisor_group_absent": true,
+  "final_guards": "passed",
+  "supervisor_stdout": {
+    "bytes": 5603,
+    "sha256": "7fc58f6b2a17b525a53b14d5218b363dc6dd05bfc49be978d10ca8ce22ee17f5"
+  },
+  "monitor_accounting": {
+    "sampling_interval_s": 1.0,
+    "cpu_scope": "RUSAGE_SELF user/system only; excludes child CPU",
+    "phase_scope": "watch-total includes ownership/disk/waits; nested phases must not be summed",
+    "ownership_limit": "sampled ancestry with Linux startticks; final original cleanup and fresh subreaper adopted-child cleanup remain mandatory; not continuous process attestation",
+    "disk_limit": "hard32MiB per-file RLIMIT unchanged; aggregate128MiB sampled1Hz and checked at child exit/finalization, not an aggregate filesystem quota",
+    "phases": {
+      "ownership-sample": {
+        "calls": 43,
+        "wall_s": 3.6701544050010853,
+        "user_s": 2.2313619999999985,
+        "system_s": 1.2459850000000008,
+        "maximum_wall_s": 0.4618142489925958
+      },
+      "disk-sample": {
+        "calls": 43,
+        "wall_s": 0.10505130788078532,
+        "user_s": 0.04125900000000027,
+        "system_s": 0.05567000000000011,
+        "maximum_wall_s": 0.0115289639797993
+      },
+      "watch-total": {
+        "calls": 1,
+        "wall_s": 41.44207713598735,
+        "user_s": 2.420772,
+        "system_s": 1.3815080000000002,
+        "maximum_wall_s": 41.44207713598735
+      },
+      "cleanup": {
+        "calls": 1,
+        "wall_s": 0.6836648210010026,
+        "user_s": 0.34117,
+        "system_s": 0.22418200000000033,
+        "maximum_wall_s": 0.6836648210010026
+      },
+      "adopted-cleanup": {
+        "calls": 1,
+        "wall_s": 0.28753025000332855,
+        "user_s": 0.1814720000000003,
+        "system_s": 0.05594699999999975,
+        "maximum_wall_s": 0.28753025000332855
+      }
+    }
+  },
+  "wall_s": 45.068931783986045,
+  "measurement_scope": "includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail"
+}

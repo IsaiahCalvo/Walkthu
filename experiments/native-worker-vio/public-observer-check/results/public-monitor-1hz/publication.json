@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-public-observer-publication-v1",
+  "source_freeze_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "status": "failed",
+  "all_transactions_completed": 184,
+  "causal_pairs": 60,
+  "native_qualified_positions": 0,
+  "raw_rows_in_git": false,
+  "leaves": [
+    {
+      "path": "asset-requests.json",
+      "bytes": 8125,
+      "sha256": "76febcbc8643213de56e8ba76d241b841ad98054f765154ff79a78bd88648482"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 136799,
+      "sha256": "0d3caa1b9489e9910cb5a08a745fedfb7d94ebb76e7ca636af1fe59218bf7c27"
+    },
+    {
+      "path": "lease.json",
+      "bytes": 2998,
+      "sha256": "eb6d34bd3c19e13995e097b1604601e4f4878ea3dda5554e71303823f2ebeb91"
+    },
+    {
+      "path": "metadata-summary.json",
+      "bytes": 26162,
+      "sha256": "5602260d7d744d357151fbbff95500a56c24c33b2e2e6d50e0bd8801b9140bc4"
+    },
+    {
+      "path": "node-stdout.txt",
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 2345,
+      "sha256": "6451350bccde75e1e31074d445600c13b5537fb755317cb136f723d35ac4284a"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 2592,
+      "sha256": "e777854e56917724ff54afe3959413f95836943a709f3490fc404d392f18b0e9"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 5882,
+      "sha256": "4372b6c478e9cd8b7e2a7439c94eae8cc084caed3c911b932eff55023e28d1cd"
+    },
+    {
+      "path": "report.md",
+      "bytes": 3962,
+      "sha256": "036cc906f272905eb1bfaceb49d0022cecca5356f330418129a734fd04381aac"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 66305,
+      "sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 5603,
+      "sha256": "7fc58f6b2a17b525a53b14d5218b363dc6dd05bfc49be978d10ca8ce22ee17f5"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 6831,
+      "sha256": "f522d1cebbae99506b8da38d1cb1e15e6ce712e4e2c27232f8baf45f493d7e3f"
+    }
+  ]
+}

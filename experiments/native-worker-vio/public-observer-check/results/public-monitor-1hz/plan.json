@@ -1,0 +1,107 @@
+{
+  "status": "Research-local monitor-only1Hz amendment; aa2a267 failed replay and2negativePASS immutable; new monitor controls/public replay initially UNRUN",
+  "cases": {
+    "nominal": 121,
+    "prefix": 60,
+    "empty": 1,
+    "frozen": 2
+  },
+  "transactions": 184,
+  "unique_source_camera_indices": 121,
+  "whole_attempt_s": 180,
+  "cleanup_and_postguards_reserved_s": 20,
+  "runtime_bounds_ms": {
+    "init": 5000,
+    "worker_rpc": 900,
+    "frame_processing": 1000,
+    "watchdog": 1001,
+    "UI_heartbeat": 250
+  },
+  "new_infrastructure_bounds_ms": {
+    "browser_launch": 15000,
+    "page_navigation": 5000,
+    "producer_first_packet": 5000
+  },
+  "native_compile_or_relink": false,
+  "dataset_acquisition": false,
+  "truth_input": false,
+  "native_qualified_positions": 0,
+  "module": {
+    "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+    "bytes": 4657484,
+    "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+  },
+  "source": {
+    "root": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
+    "archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+    "camera_csv_sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+    "imu_csv_sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+    "license": "CC-BY4 public TUM-VI, not customer input"
+  },
+  "provided_calibration": {
+    "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+    "bytes": 10779,
+    "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+  },
+  "original_config": {
+    "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "prefix_pairs_required": 60,
+  "one_packet_outstanding": true,
+  "maximum_IMU_records": 64,
+  "maximum_wire_bytes": 524288,
+  "maximum_external_row_bytes": 1048576,
+  "maximum_external_output_file_bytes": 33554432,
+  "maximum_whole_output_bytes": 134217728,
+  "qualification": "conditional software model/current graph-lineage evidence or explicit abstention; all physical authority unknown",
+  "provider_source_commit": "53b5e9efc841948f1be5ec923ae75e350476a77c",
+  "new_controls": 6,
+  "new_controls_whole_cap_s": 20,
+  "trace_ledger_max_events": 16384,
+  "per_iframe_footer_max_events": 8192,
+  "prior_asset_bundle": "97d43d/985d2843 historical; final native assetse5cd3a83 separately materialized",
+  "telemetry_control_count": 5,
+  "telemetry_controls_whole_cap_s": 60,
+  "telemetry_policy": {
+    "pending_rows": 1,
+    "maximum_encoded_row_bytes": 1048576,
+    "completion_post_before_external_write": true,
+    "drain_before_source_ACK_and_next_frame": true,
+    "drain_before_footer_case_or_comparison": true,
+    "drain_deadline": "within unchanged180s whole stage; no independent unbounded phase",
+    "failure": "no silent discard; pending/failed drain prevents successful footer/continuation",
+    "Worker_timeout_retirement": "actual termination+detached handlers/listener+settled owned task; no ABI reentry or destructor claim"
+  },
+  "infrastructure_bound_scope": "Only navigation has a5000ms setup subdeadline; remaining infrastructure is measured and constrained by180s whole attempt. Original init5000/RPC900/frame1000/UI250 unchanged.",
+  "source_encoding_phase_control": "1 authored exact65536-byte Base64 equivalence/mutation/cap control PASS3.593s/20; no producer/public pixel read",
+  "footer_phase_charges": "Real Node per-phase completed sums/max/count and unfinished/missing boundaries; categories may overlap and must not be summed; iframe encode/drain remains separately clocked",
+  "trace_batches": {
+    "maximum_rows": 512,
+    "maximum_encoded_bytes": 262144,
+    "maximum_row_bytes": 4096,
+    "maximum_owned_batches": 2,
+    "maximum_total_encoded_bytes": 524288,
+    "maximum_rows_owned": 1024,
+    "per_input": "observed prefix file-persist ACK before next input; later heartbeats explicitly pending",
+    "stop": "pre-stop prefix inside live heartbeat; quiesce producers, seal and persist ALL before cleanup proof",
+    "unknown": "failed write/wrong receipt retains unknown-durability count; interrupted browser live-buffer count unknown, never zero inferred",
+    "native_authority": false
+  },
+  "batch_controls": 7,
+  "batch_controls_whole_cap_s": 60,
+  "runtime_gates_unchanged": true,
+  "monitoring": {
+    "scope": "lease.py and supervise.py use research-local monitoring.watch at1Hz; global historical processes.py unchanged",
+    "cadence": "sample immediately then at most once per second; terminal ownership/disk sample required; wait uses exact remaining timeout; slow samples charged",
+    "phase_accounting": "real elapsed/user/system CPU RUSAGE_SELF for watch-total/ownership-sample/disk-sample/cleanup/adopted-cleanup; nested scopes must not be summed; no past attribution",
+    "external_observer": "new observe.py waits for lease without third periodic /proc sampling; final original starttick and fresh subreaper cleanup mandatory",
+    "cleanup": "original Linux starttick remember/active/cleanup functions plus original subreaper adopted-child reaping; final process-group absent andzeroowned still gate success",
+    "disk": "samehard32MiB RLIMIT,128MiB aggregate checked1Hz plus childexit/finalpublication; no filesystem aggregate quota and transientgrowth remainspossible",
+    "public_gates": "all184 inputs/180s and5000/900/1000/1001/250ms unchanged; nofrontend/backend/asset edits",
+    "sampling_limit": "short-lived descendants may evade sampled ancestry; fresh subreaper cleanup accounts for adopted descendants; not continuous process attestation"
+  },
+  "monitor_controls": 4,
+  "monitor_controls_whole_cap_s": 60
+}

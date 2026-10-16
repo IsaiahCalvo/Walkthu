@@ -1,0 +1,241 @@
+{
+  "uuid": "bd220097-f3f0-4820-8acd-fd5c47c4deed",
+  "action": "browser",
+  "status": "failed",
+  "whole_cap_s": 180,
+  "cleanup_reserved_s": 20,
+  "exit_code": 1,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": true,
+  "expected_controls": null,
+  "expected_cases": {
+    "nominal": 121,
+    "prefix": 60,
+    "empty": 1,
+    "frozen": 2
+  },
+  "all_frame_denominators": 184,
+  "freeze_sha256": "4c4153f55032da8ffa2dac1c647d628d3024585a3bb09f2dbcb5232387583a38",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 271656,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 271657,
+  "cleanup": {
+    "observed_owned_processes": 29,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "actual_exit_code": 1,
+  "adopted_cleanup": {
+    "reaped": [
+      {
+        "pid": 271698,
+        "wait_status": 0
+      },
+      {
+        "pid": 271699,
+        "wait_status": 0
+      },
+      {
+        "pid": 271788,
+        "wait_status": 0
+      },
+      {
+        "pid": 271789,
+        "wait_status": 0
+      },
+      {
+        "pid": 271852,
+        "wait_status": 0
+      },
+      {
+        "pid": 271853,
+        "wait_status": 0
+      },
+      {
+        "pid": 271914,
+        "wait_status": 0
+      },
+      {
+        "pid": 271915,
+        "wait_status": 0
+      },
+      {
+        "pid": 271666,
+        "wait_status": 0
+      }
+    ],
+    "signalled": [
+      {
+        "pid": 271666,
+        "signal": 15
+      },
+      {
+        "pid": 271698,
+        "signal": 15
+      },
+      {
+        "pid": 271699,
+        "signal": 15
+      },
+      {
+        "pid": 271788,
+        "signal": 15
+      },
+      {
+        "pid": 271789,
+        "signal": 15
+      },
+      {
+        "pid": 271852,
+        "signal": 15
+      },
+      {
+        "pid": 271853,
+        "signal": 15
+      },
+      {
+        "pid": 271914,
+        "signal": 15
+      },
+      {
+        "pid": 271915,
+        "signal": 15
+      }
+    ],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "process_group_absent": true,
+  "post_source_guards": "passed",
+  "retained_files": {
+    "nominal-input-identities.jsonl": {
+      "bytes": 57607,
+      "sha256": "27aba528ce8a047d70d7bb113d16f04c9cc1b39c378c31b95c02c4f986fbbafd"
+    },
+    "prefix-input-identities.jsonl": {
+      "bytes": 28550,
+      "sha256": "0c913fa3bd9b7d2dadf49c66e6be078f76655a177bd21a55f99adacbf6d8d417"
+    },
+    "asset-requests.json": {
+      "bytes": 8125,
+      "sha256": "76febcbc8643213de56e8ba76d241b841ad98054f765154ff79a78bd88648482"
+    },
+    "frozen-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prefix-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout.txt": {
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    "empty-input-identities.jsonl": {
+      "bytes": 475,
+      "sha256": "179b73ceb7b49a8cccf418ce8a2be41a3987f30f50419a7d47883ab9f7a15fc4"
+    },
+    "browser.json": {
+      "bytes": 136799,
+      "sha256": "0d3caa1b9489e9910cb5a08a745fedfb7d94ebb76e7ca636af1fe59218bf7c27"
+    },
+    "phases.jsonl": {
+      "bytes": 664791,
+      "sha256": "8778ee8136a0e8beb5256f963c1f8d461278b190b29968fae2fb6047aa5e5e3d"
+    },
+    "frozen-input-identities.jsonl": {
+      "bytes": 950,
+      "sha256": "65e8486180b4a3f25ad3723a907ebda81ae1757fc5dd3e833d0bf08634afc50c"
+    },
+    "frozen-raw.jsonl": {
+      "bytes": 3652,
+      "sha256": "b200085c877601d61b607f8bc8cdb3c3f8c7c8bff595c75ab9c61f1c00f4482a"
+    },
+    "nominal-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prefix-raw.jsonl": {
+      "bytes": 556176,
+      "sha256": "a84ea38181921517acffc7c022797dd708707fb9663eb063b4a50170b8d5a7e8"
+    },
+    "worker-runtime.js": {
+      "bytes": 239923,
+      "sha256": "0850f6726ce0f43e159282ebda873bdfb9e9d217ff70d4e3a55ca6e3d23f2eb7"
+    },
+    "empty-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "empty-raw.jsonl": {
+      "bytes": 481,
+      "sha256": "eba0a401a6995e177df0a54c2c1a40ffbe9c2b3bdeada95e9952117c418ce113"
+    },
+    "trace.jsonl": {
+      "bytes": 1945003,
+      "sha256": "cf5d97e50545acd91ce7cce05568708655bad7be412b0f0e7e92fb90e189496b"
+    },
+    "frontend.js": {
+      "bytes": 14577,
+      "sha256": "4434394d139b0489c445a34c6e13c8394cbcdddda684d23e40525b961532cde4"
+    },
+    "nominal-raw.jsonl": {
+      "bytes": 1341037,
+      "sha256": "6cecbd0dcfc080f773c089a6bac027f93738f8d610a84750c60c03ec7e721700"
+    },
+    "provided-q2-calibration.json": {
+      "bytes": 2971,
+      "sha256": "24fabb2ac6a24e1cb04da6bc2a2b432c0ad89574e934187862bb80ad2125c3b3"
+    }
+  },
+  "monitor_accounting": {
+    "sampling_interval_s": 1.0,
+    "cpu_scope": "RUSAGE_SELF user/system only; excludes child CPU",
+    "phase_scope": "watch-total includes ownership/disk/waits; nested phases must not be summed",
+    "ownership_limit": "sampled ancestry with Linux startticks; final original cleanup and fresh subreaper adopted-child cleanup remain mandatory; not continuous process attestation",
+    "disk_limit": "hard32MiB per-file RLIMIT unchanged; aggregate128MiB sampled1Hz and checked at child exit/finalization, not an aggregate filesystem quota",
+    "phases": {
+      "ownership-sample": {
+        "calls": 41,
+        "wall_s": 3.036966551124351,
+        "user_s": 1.8486449999999994,
+        "system_s": 1.0203119999999999,
+        "maximum_wall_s": 0.3132392620027531
+      },
+      "disk-sample": {
+        "calls": 41,
+        "wall_s": 0.09708952507935464,
+        "user_s": 0.06016800000000022,
+        "system_s": 0.03617399999999954,
+        "maximum_wall_s": 0.006733947986504063
+      },
+      "watch-total": {
+        "calls": 1,
+        "wall_s": 39.30037498398451,
+        "user_s": 2.112657,
+        "system_s": 1.117738,
+        "maximum_wall_s": 39.30037498398451
+      },
+      "cleanup": {
+        "calls": 1,
+        "wall_s": 0.36536267399787903,
+        "user_s": 0.18749799999999972,
+        "system_s": 0.0776190000000001,
+        "maximum_wall_s": 0.36536267399787903
+      },
+      "adopted-cleanup": {
+        "calls": 1,
+        "wall_s": 0.5989061239815783,
+        "user_s": 0.3968530000000001,
+        "system_s": 0.151281,
+        "maximum_wall_s": 0.5989061239815783
+      }
+    }
+  },
+  "wall_s": 41.19019438800751,
+  "wall_measurement": "lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success"
+}
