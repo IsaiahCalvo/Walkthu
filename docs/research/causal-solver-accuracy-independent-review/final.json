@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-causal-solver-final-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "2390f25dd2a8c3236741c1c791ec079466f72caf",
+  "amendment_chain": [
+    "b8370b666bf086b0a8a11dc2164de50a3a4d9c48",
+    "2390f25dd2a8c3236741c1c791ec079466f72caf"
+  ],
+  "plan_sha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+  "initial_review_sha256": "17a05d8775802540b12f8da1df7571d3a961a50f375942d12cab7b72d93e5c7a",
+  "selected_source_files": {
+    "experiments/causal-solver-accuracy/adapter.py": {
+      "git_blob": "87ac0813954e65f275dd8d93922e5b1409aa7f1c",
+      "sha256": "6a76ed4be2449b9915fc18b4fa945f70cbd748ba3f73cc8ae944d75ac1dbc48e",
+      "bytes": 6015
+    },
+    "experiments/causal-solver-accuracy/evaluator.py": {
+      "git_blob": "3a3649202f066eb2584041452e033807d582450d",
+      "sha256": "01dd84ddfcdc48f43c10f95d3b3944d528cac3cea7bea6addf98486970c30697",
+      "bytes": 6777
+    },
+    "experiments/causal-solver-accuracy/run.py": {
+      "git_blob": "1e50dd8cfaa918450411815bb5c7af5d11b465c3",
+      "sha256": "2c0264f8d2b413d66ef9593f63d25fbe4daaa6df4058644ada5fb5505d994c3e",
+      "bytes": 11810
+    },
+    "experiments/causal-solver-accuracy/cli.py": {
+      "git_blob": "d87216d23bc40f02de72bbf2ea2db3dd2a4a00ec",
+      "sha256": "b7eefc435c42e254c595e284507577f47b760f91a5bb0be9e84554a59ca3b622",
+      "bytes": 2579
+    },
+    "experiments/causal-solver-accuracy/test_adapter.py": {
+      "git_blob": "ac0cc2e7f206bcd80d3b85114be10e901363cf95",
+      "sha256": "df1395ed2c4c995c51d699130a946ee06b3d7217d34ad72eb63376acba0f2b68",
+      "bytes": 6023
+    },
+    "experiments/causal-solver-accuracy/test_evaluator.py": {
+      "git_blob": "7b5b60ff5b26205eaf8a402e42be62ed52731a75",
+      "sha256": "fd9f65cde469698245a9d69aae03ab8a81c919ed5a189099544b7f65549a417b",
+      "bytes": 6305
+    },
+    "experiments/causal-solver-accuracy/PROTOCOL.md": {
+      "git_blob": "33a5117654541c52ff8e1b16151769cca0aa1b4f",
+      "sha256": "0e906b7505324ce48e2a598b4361ae6bdd1da2688bcc32c5365ff311a42ae9f8",
+      "bytes": 6224
+    },
+    "experiments/causal-solver-accuracy/plan.json": {
+      "git_blob": "7f402673613e3647ddcd2dd209d3a108930cdf69",
+      "sha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+      "bytes": 15967
+    }
+  },
+  "authored_test_methods_defined_not_executed": 44,
+  "resolved": [
+    "Exact nonboolean integer registration/source index/revision guards",
+    "Hash and parse identical plan bytes in outer and CLI; pinned outer interpreter",
+    "Final checked resource/output observations through receipt, terminal and stdout return; exact stage outcomes/durations/owned cleanup",
+    "Mandatory matching receipt/terminal/stdout hash and process exit0; late failures cannot qualify",
+    "Known analysis/aggregate.json final postcleanup bytes/SHA and captured-hash comparison"
+  ],
+  "mathematical_conclusion": "No identified defect in fixed first initialized IMU pose SE3/scale1, WXYZ/IMU frame, closed20ms reference association, group-relative errors or full/prefix/common-window accounting. Evaluator numerical body unchanged except explicit m/rad output metadata.",
+  "remaining_source_blockers": [],
+  "limits": [
+    "No project modules imported or executed",
+    "No controls/tests/scoring/build run",
+    "No vectors/GT rows/output numeric aggregates parsed",
+    "No full artifact/closure/raw-file rehash; source-only selected immutable blobs",
+    "Future actual execution requires root resource lease, actual outcome/cleanup and mandatory terminal review; no app admission/physical accuracy inference"
+  ]
+}
