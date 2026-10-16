@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-owned-ui-server-retirement-v1",
+  "authorization": "Root explicitly authorized exact owned completed ephemeral page-link server stop; all active lanes confirmed no3016 dependencies.",
+  "actions": [
+    {
+      "pid": 130322,
+      "signal": "SIGTERM",
+      "verified_start_ticks": 8604678,
+      "reason": "Gracefully stop Next server; allow CLI/bash to exit through their existing child lifecycle."
+    }
+  ],
+  "before_action_memory": {
+    "current": 17174355968,
+    "conservative_anon_shmem_kernel": 14929379328,
+    "components": {
+      "anon": 4728619008,
+      "shmem": 8375566336,
+      "kernel": 1825193984,
+      "file": 10619641856
+    },
+    "events": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "observed_wall_s": 0.6036329060152639,
+  "after_named_pids": {
+    "130301": null,
+    "130302": null,
+    "130322": null
+  },
+  "named_all_absent": true,
+  "group_members": [],
+  "after_memory": {
+    "current": 16998506496,
+    "conservative_anon_shmem_kernel": 14752342016,
+    "components": {
+      "anon": 4492697600,
+      "shmem": 8375570432,
+      "kernel": 1884073984,
+      "file": 10621026304
+    },
+    "events": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "time_utc": "2026-10-16T22:24:21Z",
+  "dependency_confirmation": {
+    "root": "Explicitly confirmed all active lanes have no3016 use and server is completed ephemeral proof only",
+    "JS": "No dependency; runtime/postanalysis terminal; negative-v2 source only",
+    "Activity": "No dependency; isolated source-only consumer prep",
+    "Mono": "No dependency; runtime terminal/source only",
+    "Tracking": "No dependency; active isolated guest uses other loopback ports",
+    "Dense": "Completed; root confirmed no consumer"
+  },
+  "scope_limits": [
+    "No /proc/environ read",
+    "Read-only PID stat metadata established exact descendants/group only; no unrelated argv/env sweep",
+    "No app or cache deletion; only SIGTERM to exact owned Next PID",
+    "Port connection absence is one-time observation, supplemented by explicit agent coordination",
+    "Memory differences observed amid concurrent jobs; not exact server-attributable freed memory"
+  ],
+  "cache_and_proof_retention": {
+    "operations": "No filesystem deletion, no cache eviction, no signals to guest/root compiler/other services",
+    "server_worktree_exists": true,
+    "server_next_cache_exists": true,
+    "handoff_log_exists": true,
+    "actual_ui_proof_commit_retained": "f15da1552c519fc4de6843f4298735f023a7acd6",
+    "new_heic_fix_proof_commit_retained": "cc87424080e466ba9891178106c556501c0aa304"
+  },
+  "observed_memory_current_delta_bytes": -175849472,
+  "observed_conservative_delta_bytes": -177037312
+}

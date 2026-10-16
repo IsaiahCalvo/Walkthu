@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-indoor-resource-retirement-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "f1d2e0fd55b883b7704a9251d1335828dea1eb6c156bccc746425c1d7bb29f5e",
+      "bytes": 2766
+    },
+    "page-link-3016-after-listener.txt": {
+      "sha256": "14f4ea5bdea2bd6f8d856ec28619243555e53de100d4bca155a751876e97a843",
+      "bytes": 64
+    },
+    "page-link-3016-before.json": {
+      "sha256": "7cf5d396f0d3b7fbe73b519f3d73b6f787c37862bc0254389a8b59f15043cc18",
+      "bytes": 3850
+    },
+    "page-link-3016-result.json": {
+      "sha256": "ef3e4f68ad2da8624fe48213ffa9d3d6fe82b1b86f7d46a8ea171fb2f9ca5195",
+      "bytes": 2754
+    },
+    "stop-owned-page-link-server.py": {
+      "sha256": "64dd59d069a7fbdbe23544bea9e056f0c3aa72a2d86a912060ebaefabc2f387e",
+      "bytes": 2489
+    }
+  }
+}

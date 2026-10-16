@@ -1,0 +1,131 @@
+{
+  "time_utc": "2026-10-16T22:24:00Z",
+  "pids": {
+    "130301": {
+      "pid": 130301,
+      "comm": "bash",
+      "state": "S",
+      "ppid": 543,
+      "pgrp": 130301,
+      "session": 130301,
+      "start_ticks": 8604449,
+      "cmdline": "/bin/bash -c [two local Supabase fixture assignments redacted] node /workspace/Walkthu/node_modules/next/dist/bin/next dev --webpack --port 3016 --hostname 0.0.0.0 > /tmp/plf-server-handoff.log 2>&1",
+      "status": {
+        "Uid": "1000\t1000\t1000\t1000",
+        "VmSize": "4496 kB",
+        "VmRSS": "1704 kB",
+        "RssAnon": "288 kB",
+        "RssFile": "1416 kB",
+        "RssShmem": "0 kB",
+        "Threads": "1"
+      },
+      "cwd": "/workspace/scratch/page-link-focus/apps/web",
+      "exe": "/usr/bin/bash",
+      "smaps_rollup": {
+        "Rss": "1704 kB",
+        "Pss": "653 kB",
+        "Shared_Clean": "1416 kB",
+        "Shared_Dirty": "0 kB",
+        "Private_Clean": "0 kB",
+        "Private_Dirty": "288 kB"
+      },
+      "approx_start_utc": "2026-10-16T01:50:39Z"
+    },
+    "130302": {
+      "pid": 130302,
+      "comm": "MainThread",
+      "state": "S",
+      "ppid": 130301,
+      "pgrp": 130301,
+      "session": 130301,
+      "start_ticks": 8604460,
+      "cmdline": "node /workspace/Walkthu/node_modules/next/dist/bin/next dev --webpack --port 3016 --hostname 0.0.0.0",
+      "status": {
+        "Uid": "1000\t1000\t1000\t1000",
+        "VmSize": "9919304 kB",
+        "VmRSS": "56064 kB",
+        "RssAnon": "29200 kB",
+        "RssFile": "26864 kB",
+        "RssShmem": "0 kB",
+        "Threads": "11"
+      },
+      "cwd": "/workspace/scratch/page-link-focus/apps/web",
+      "exe": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "smaps_rollup": {
+        "Rss": "56064 kB",
+        "Pss": "42047 kB",
+        "Shared_Clean": "26640 kB",
+        "Shared_Dirty": "0 kB",
+        "Private_Clean": "208 kB",
+        "Private_Dirty": "29216 kB"
+      },
+      "approx_start_utc": "2026-10-16T01:50:39Z"
+    },
+    "130322": {
+      "pid": 130322,
+      "comm": "next-server (v1",
+      "state": "S",
+      "ppid": 130302,
+      "pgrp": 130301,
+      "session": 130301,
+      "start_ticks": 8604678,
+      "cmdline": "next-server (v16.2.10)",
+      "status": {
+        "Uid": "1000\t1000\t1000\t1000",
+        "VmSize": "20307888 kB",
+        "VmRSS": "259704 kB",
+        "RssAnon": "213964 kB",
+        "RssFile": "45740 kB",
+        "RssShmem": "0 kB",
+        "Threads": "15"
+      },
+      "cwd": "/workspace/scratch/page-link-focus/apps/web",
+      "exe": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "smaps_rollup": {
+        "Rss": "259704 kB",
+        "Pss": "245596 kB",
+        "Shared_Clean": "26780 kB",
+        "Shared_Dirty": "0 kB",
+        "Private_Clean": "18944 kB",
+        "Private_Dirty": "213980 kB"
+      },
+      "approx_start_utc": "2026-10-16T01:50:41Z"
+    }
+  },
+  "clock_ticks_per_second": 100,
+  "group_or_descendant_stat_scope": {
+    "130301": {
+      "ppid": 543,
+      "pgrp": 130301,
+      "session": 130301,
+      "state": "S",
+      "start_ticks": 8604449
+    },
+    "130302": {
+      "ppid": 130301,
+      "pgrp": 130301,
+      "session": 130301,
+      "state": "S",
+      "start_ticks": 8604460
+    },
+    "130322": {
+      "ppid": 130302,
+      "pgrp": 130301,
+      "session": 130301,
+      "state": "S",
+      "start_ticks": 8604678
+    }
+  },
+  "memory": {
+    "current": 17151356928,
+    "conservative_anon_shmem_kernel": 14877638656,
+    "components": {
+      "anon": 4663066624,
+      "shmem": 8374927360,
+      "kernel": 1839644672,
+      "file": 10647822336
+    },
+    "events": "low 0\nhigh 0\nmax 101022\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "cmdline_redaction": "Only bash inline local fixture assignments redacted. /proc/environ was not read."
+}
