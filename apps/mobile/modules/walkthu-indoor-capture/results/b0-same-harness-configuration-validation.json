@@ -1,0 +1,57 @@
+{
+  "state": "actual original plugins compiled; module defaultConfig.versionName configuration failure retained",
+  "source_commit": "86d0cdf",
+  "source_freeze": "e50361b223360a935cedceea2f737aff6ccb6a52b08c0e922a9d8ff5857c3f03",
+  "receipt_sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc",
+  "owner_controls_passed": 17,
+  "actual_gradle_tasks_executed": 6,
+  "tasks_up_to_date": 4,
+  "partial_compiled_count": 147,
+  "partial_compiled_bytes": 875547,
+  "cache_metadata_entry_count": 12864,
+  "cache_metadata_file_bytes": 913799552,
+  "cache_post_byte_identity": "unknown, metadata inventory only; new admission must hash actual bytes again",
+  "total_elapsed_s": 335.00117663700075,
+  "cumulative_b0_wall_s": 1337.028418528993,
+  "current_tls_bytes": 25819635,
+  "cumulative_tls_bytes": 232026734,
+  "remaining_aggregate_maven_tls_bytes": 841715090,
+  "stage_b_accounted_bytes": 690301372,
+  "a1_b_tool_metadata_tls_accounted_bytes": 754517068,
+  "wire_bytes_claim": false,
+  "final_owned": [],
+  "actual_core_module_classes_qualified": false,
+  "next": "source-backed ownmodule versionName/versionCode correction, exact current harness+cache freeze and reduced841715090B budget before any new compile",
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-configuration-failure.json",
+      "bytes": 7781342,
+      "sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-configuration-failure.log",
+      "bytes": 3062,
+      "sha256": "5c0938ce016b37d04368baccdb0dbe13a80530bb932747f75bde99953263b44a"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-cache-lock-diagnostic.json",
+      "bytes": 9738,
+      "sha256": "173781c7c8d3e773da46b31a9fa912ece33b83420e72efbffdfca09d6599206e"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/same-harness-seventeen-controls.json",
+      "bytes": 770,
+      "sha256": "eb8d5d0889a99c1fa99d6e3bc0a79de0037e1c5dfd2aa8843a0001d0f868ff01"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/same-harness-seventeen-controls.log",
+      "bytes": 2271,
+      "sha256": "5a9c0e844c9a15bd20d917141923ac152d4b69b6d37f76ad010459a1d2439afb"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/same-harness-seventeen-controls-runner.py",
+      "bytes": 2624,
+      "sha256": "a1a767c9aca0b6a5683ae5fbbe36d656a2aadc41f9e3f34edd5535f4efc71b2f"
+    }
+  ]
+}

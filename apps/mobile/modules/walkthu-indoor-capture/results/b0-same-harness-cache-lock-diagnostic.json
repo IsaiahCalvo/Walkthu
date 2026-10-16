@@ -1,0 +1,308 @@
+{
+  "scope": "read-only process/owned-cache-lock metadata, no env or command values",
+  "utc": "2026-10-16T12:28:23.165393+00:00",
+  "java_processes": [
+    {
+      "pid": 218690,
+      "ppid": 218612,
+      "state": "S",
+      "start_ticks": "12422138",
+      "user_cpu_ticks": "1091",
+      "system_cpu_ticks": "139",
+      "thread_count": "24",
+      "wait_channel": "__futex_wait",
+      "cache_lock_fds": [],
+      "owned_by_current_supervisor": true,
+      "ancestor_pids": [
+        218612,
+        218611,
+        543
+      ],
+      "persisted_pending_receipt_pid_match": false
+    },
+    {
+      "pid": 218730,
+      "ppid": 218690,
+      "state": "S",
+      "start_ticks": "12422602",
+      "user_cpu_ticks": "14196",
+      "system_cpu_ticks": "1832",
+      "thread_count": "79",
+      "wait_channel": "__futex_wait",
+      "cache_lock_fds": [
+        {
+          "fd": 309,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/journal-1/journal-1.lock",
+          "device_inode": [
+            0,
+            27,
+            1442260
+          ]
+        },
+        {
+          "fd": 310,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/fileHashes/fileHashes.lock",
+          "device_inode": [
+            0,
+            27,
+            1442263
+          ]
+        },
+        {
+          "fd": 311,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/9.0.0/fileHashes/fileHashes.lock",
+          "device_inode": [
+            0,
+            27,
+            1461099
+          ]
+        },
+        {
+          "fd": 312,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
+          "device_inode": [
+            0,
+            27,
+            1461101
+          ]
+        },
+        {
+          "fd": 315,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/9.0.0/checksums/checksums.lock",
+          "device_inode": [
+            0,
+            27,
+            1461107
+          ]
+        },
+        {
+          "fd": 316,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/fileContent/fileContent.lock",
+          "device_inode": [
+            0,
+            27,
+            1442281
+          ]
+        },
+        {
+          "fd": 317,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/md-supplier/md-supplier.lock",
+          "device_inode": [
+            0,
+            27,
+            1442283
+          ]
+        },
+        {
+          "fd": 318,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/md-rule/md-rule.lock",
+          "device_inode": [
+            0,
+            27,
+            1442286
+          ]
+        },
+        {
+          "fd": 319,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/jars-9/jars-9.lock",
+          "device_inode": [
+            0,
+            27,
+            1442306
+          ]
+        },
+        {
+          "fd": 320,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
+          "device_inode": [
+            0,
+            27,
+            1461125
+          ]
+        },
+        {
+          "fd": 322,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/generated-gradle-jars/generated-gradle-jars.lock",
+          "device_inode": [
+            0,
+            27,
+            1442342
+          ]
+        },
+        {
+          "fd": 325,
+          "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/modules-2.lock",
+          "device_inode": [
+            0,
+            27,
+            1445317
+          ]
+        },
+        {
+          "fd": 334,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
+          "device_inode": [
+            0,
+            27,
+            1461291
+          ]
+        },
+        {
+          "fd": 495,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/noVersion/buildLogic.lock",
+          "device_inode": [
+            0,
+            27,
+            1470934
+          ]
+        },
+        {
+          "fd": 496,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/.gradle/9.0.0/executionHistory/executionHistory.lock",
+          "device_inode": [
+            0,
+            27,
+            1471091
+          ]
+        },
+        {
+          "fd": 499,
+          "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/.gradle/9.0.0/executionHistory/executionHistory.lock",
+          "device_inode": [
+            0,
+            27,
+            1471077
+          ]
+        }
+      ],
+      "owned_by_current_supervisor": true,
+      "ancestor_pids": [
+        218690,
+        218612,
+        218611,
+        543
+      ],
+      "persisted_pending_receipt_pid_match": false
+    }
+  ],
+  "capture_cache_kernel_locks": [
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/.gradle/buildOutputCleanup/buildOutputCleanup.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/modules-2.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/generated-gradle-jars/generated-gradle-jars.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/.gradle/buildOutputCleanup/buildOutputCleanup.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/jars-9/jars-9.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/md-rule/md-rule.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/md-supplier/md-supplier.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/fileContent/fileContent.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/9.0.0/checksums/checksums.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/buildOutputCleanup/buildOutputCleanup.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/9.0.0/fileHashes/fileHashes.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/fileHashes/fileHashes.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/journal-1/journal-1.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/.gradle/noVersion/buildLogic.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/.gradle/9.0.0/executionHistory/executionHistory.lock"
+    },
+    {
+      "pid": 218730,
+      "blocked": false,
+      "type": "POSIX",
+      "mode": "WRITE",
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/.gradle/9.0.0/executionHistory/executionHistory.lock"
+    }
+  ],
+  "qualification": "proc locks/fd snapshot only; absence does not prove no Gradle-level wait",
+  "identified_current_supervisor_pids": [
+    218611,
+    218612
+  ],
+  "live_pending_receipt_pid_note": "pending command pid is not saved until terminal; ownership derived from parent chain and exact runner/freeze argv match without exposing argument values"
+}

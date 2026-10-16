@@ -1,0 +1,48 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36853 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=36853 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :react-native:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module:pluginDescriptors UP-TO-DATE
+> Task :expo-module:processResources UP-TO-DATE
+> Task :react-native:shared:compileKotlin UP-TO-DATE
+> Task :react-native:shared:compileJava NO-SOURCE
+> Task :react-native:shared:processResources NO-SOURCE
+> Task :react-native:shared:classes UP-TO-DATE
+> Task :react-native:shared:jar UP-TO-DATE
+> Task :react-native:react-native-gradle-plugin:compileKotlin
+> Task :react-native:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :react-native:react-native-gradle-plugin:pluginDescriptors
+> Task :react-native:react-native-gradle-plugin:processResources
+> Task :react-native:react-native-gradle-plugin:classes
+> Task :react-native:react-native-gradle-plugin:jar
+> Task :expo-module:compileKotlin
+w: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/src/main/kotlin/expo/modules/plugin/android/AndroidLibraryExtension.kt:9:24 'var targetSdk: Int?' is deprecated. Will be removed from library DSL in v9.0. Use testOptions.targetSdk or/and lint.targetSdk instead.
+
+> Task :expo-module:compileJava NO-SOURCE
+> Task :expo-module:classes UP-TO-DATE
+> Task :expo-module:jar
+
+[Incubating] Problems report is available at: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring project ':walkthu-indoor-capture'.
+> 'android.defaultConfig.versionName' is not defined
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 4m 20s
+10 actionable tasks: 6 executed, 4 up-to-date
