@@ -20,16 +20,21 @@ beforeEach(() => {
   });
 });
 afterEach(cleanup);
+function renderPageCanvas() {
+  render(<IndoorPageLinks />);
+  // Avoid re-querying unrelated SVG-heavy thumbnails and the overview for each edge.
+  return within(screen.getByRole("region", { name: "Page connection canvas" }));
+}
 describe("page link prototype", () => {
   it("shows already-connected pages and stages a new reciprocal connection", () => {
-    render(<IndoorPageLinks />);
+    const canvas = renderPageCanvas();
     expect(
-      screen.getByRole("button", {
+      canvas.getByRole("button", {
         name: "Manage right connection to Sheet 2",
       }),
     ).toBeTruthy();
     fireEvent.click(
-      screen.getByRole("button", { name: "Connect page bottom" }),
+      canvas.getByRole("button", { name: "Connect page bottom" }),
     );
     const dialog = screen.getByRole("dialog");
     expect(
@@ -44,82 +49,82 @@ describe("page link prototype", () => {
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Connect pages" }),
     );
-    expect(
-      screen.getByRole("button", {
-        name: "Manage bottom connection to Sheet 3",
-      }),
-    ).toBeTruthy();
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Manage bottom connection to Sheet 3",
-      }),
-    );
+    const bottomConnection = canvas.getByRole("button", {
+      name: "Manage bottom connection to Sheet 3",
+    });
+    expect(bottomConnection).toBeTruthy();
+    fireEvent.click(bottomConnection);
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: /Open Sheet 3/,
       }),
     );
     expect(
-      screen.getByRole("button", { name: "Manage top connection to Sheet 1" }),
+      canvas.getByRole("button", { name: "Manage top connection to Sheet 1" }),
     ).toBeTruthy();
   });
   it("requires an unlink review before clearing an occupied edge", () => {
-    render(<IndoorPageLinks />);
+    const canvas = renderPageCanvas();
     fireEvent.click(
-      screen.getByRole("button", {
+      canvas.getByRole("button", {
         name: "Manage right connection to Sheet 2",
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Unlink connection" }));
-    expect(screen.getByText("Remove this connection?")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Keep connection" }));
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
+    expect(dialog.getByText("Remove this connection?")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Keep connection" }));
     expect(
-      screen.getByRole("button", { name: "Unlink connection" }),
+      dialog.getByRole("button", { name: "Unlink connection" }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Unlink connection" }));
-    fireEvent.click(screen.getByRole("button", { name: "Unlink both pages" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Unlink both pages" }));
     expect(
-      screen.getByRole("button", { name: "Connect page right" }),
+      canvas.getByRole("button", { name: "Connect page right" }),
     ).toBeTruthy();
   });
   it("searches candidate titles and preserves unknown floor status", () => {
-    render(<IndoorPageLinks />);
+    const canvas = renderPageCanvas();
     fireEvent.click(
-      screen.getByRole("button", { name: "Connect page bottom" }),
+      canvas.getByRole("button", { name: "Connect page bottom" }),
     );
-    fireEvent.change(screen.getByRole("searchbox", { name: "Find a page" }), {
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.change(dialog.getByRole("searchbox", { name: "Find a page" }), {
       target: { value: "Annex" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Sheet 6, Annex/ }));
+    fireEvent.click(dialog.getByRole("button", { name: /Sheet 6, Annex/ }));
     fireEvent.click(
-      screen.getByRole("button", { name: "Add pending connection" }),
+      dialog.getByRole("button", { name: "Add pending connection" }),
     );
-    expect(screen.getByRole("status").textContent).toContain(
+    expect(canvas.getByRole("status").textContent).toContain(
       "floor confirmation pending",
     );
     fireEvent.click(
-      screen.getByRole("button", {
+      canvas.getByRole("button", {
         name: "Manage bottom connection to Sheet 6",
       }),
     );
-    expect(screen.getByText("Pending floor confirmation")).toBeTruthy();
+    expect(
+      within(screen.getByRole("dialog")).getByText("Pending floor confirmation"),
+    ).toBeTruthy();
   });
   it("shows the exact occupied connection before replacement", () => {
-    render(<IndoorPageLinks />);
+    const canvas = renderPageCanvas();
     fireEvent.click(
-      screen.getByRole("button", {
+      canvas.getByRole("button", {
         name: "Manage right connection to Sheet 2",
       }),
     );
+    const dialog = within(screen.getByRole("dialog"));
     fireEvent.click(
-      screen.getByRole("button", { name: "Choose a different page" }),
+      dialog.getByRole("button", { name: "Choose a different page" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: /Sheet 3, West wing/ }));
-    expect(screen.getByText("Replace 1 existing connection")).toBeTruthy();
-    expect(screen.getByText(/Sheet 1 → Sheet 2 will be unlinked/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(dialog.getByRole("button", { name: /Sheet 3, West wing/ }));
+    expect(dialog.getByText("Replace 1 existing connection")).toBeTruthy();
+    expect(dialog.getByText(/Sheet 1 → Sheet 2 will be unlinked/)).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     expect(
-      screen.getByRole("button", {
+      canvas.getByRole("button", {
         name: "Manage right connection to Sheet 2",
       }),
     ).toBeTruthy();

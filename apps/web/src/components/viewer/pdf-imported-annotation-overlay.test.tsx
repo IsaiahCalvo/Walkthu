@@ -328,7 +328,7 @@ describe("PdfImportedAnnotationOverlay", () => {
   });
 
   it("persists a drag and applies the authoritative geometry", async () => {
-    mocks.commit.mockResolvedValueOnce({
+    const committed = Promise.resolve({
       ok: true,
       idempotent: false,
       edits: [
@@ -347,6 +347,7 @@ describe("PdfImportedAnnotationOverlay", () => {
         },
       ],
     });
+    mocks.commit.mockReturnValueOnce(committed);
     renderEditable(<StatefulEditableOverlay />);
     const dragTarget = screen.getByRole("button", {
       name: "Select imported PDF annotation: Panel note",
@@ -384,15 +385,17 @@ describe("PdfImportedAnnotationOverlay", () => {
       clientX: 30,
       clientY: 30,
     });
-    fireEvent.pointerUp(dragTarget, {
-      pointerId: 3,
-      clientX: 30,
-      clientY: 30,
+    // Await the actual mocked action and its React updates instead of polling the DOM.
+    await act(async () => {
+      fireEvent.pointerUp(dragTarget, {
+        pointerId: 3,
+        clientX: 30,
+        clientY: 30,
+      });
+      await committed;
     });
 
-    await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("saved"),
-    );
+    expect(screen.getByRole("status").textContent).toContain("saved");
     expect(mocks.commit).toHaveBeenCalledWith(
       expect.objectContaining({
         walkthroughId: WALKTHROUGH_ID,
