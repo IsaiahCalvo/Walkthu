@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "action": "build",
+  "source_commit": "89bfa0d",
+  "plan_sha256": "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413",
+  "candidate_whole_cap_s": 420,
+  "safety_observer_cap_s": 435,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root fullverifyCPU1/native x86CPU0/O3CPU3 concurrent per parent; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-build-8ce9351a-17c3-43c3-ac16-1bcbf5c9cbf2",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/build.py",
+    "--plan-sha256",
+    "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413"
+  ],
+  "started_utc": "2026-10-16T18:19:05Z",
+  "pid": 283495,
+  "exit_code": 0,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 186,
+    "sha256": "c0f71c698edf62004ab313f11bcf2e027644a1947a82b5dd754f0a7e20c47fb1"
+  },
+  "complete_process_wall_s": 214.70559560297988
+}

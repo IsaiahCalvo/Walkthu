@@ -1,0 +1,50 @@
+{
+  "actual-check-summary.json": {
+    "bytes": 1151,
+    "sha256": "1e2a32e98f6835eb0ddae651932ee04ed5a619a98a8f4b30e0d0370d30a6f8df"
+  },
+  "artifact-pins.json": {
+    "bytes": 1166,
+    "sha256": "a94ebf6705183ce3422e2926182b320838e648ecbbb855a0dbf0487506f81fab"
+  },
+  "authored-init-phases.json": {
+    "bytes": 3377,
+    "sha256": "4657801943ff9215e56f872429ebd1c0b6c92f6a36cbdef1afcec81d3248dada"
+  },
+  "job-1.txt": {
+    "bytes": 649,
+    "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+  },
+  "job-2.txt": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "job-3.txt": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "job-4.txt": {
+    "bytes": 123,
+    "sha256": "2971fa36a4e0200615adc05ec1be940aeb7003f34a255634676901b9d5b2493a"
+  },
+  "observation.json": {
+    "bytes": 1422,
+    "sha256": "673e37f5548248fce82f482603a1608f0c3abeffd3bfaf0b0a381cfeb6580fdf"
+  },
+  "outer-stdout.txt": {
+    "bytes": 186,
+    "sha256": "c0f71c698edf62004ab313f11bcf2e027644a1947a82b5dd754f0a7e20c47fb1"
+  },
+  "plan.json": {
+    "bytes": 1604286,
+    "sha256": "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413"
+  },
+  "receipt.json": {
+    "bytes": 238722,
+    "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+  },
+  "runtime-plan.json": {
+    "bytes": 1606343,
+    "sha256": "eb74a64ad99cd7307b3d20569c63f2c3ad3e97a5f915312079a91b5dd7d8e085"
+  }
+}

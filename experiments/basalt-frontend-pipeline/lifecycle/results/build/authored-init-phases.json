@@ -1,0 +1,167 @@
+[
+  {
+    "label": "startup-dip",
+    "stage": "encode-files-begin",
+    "monotonicMs": 1348.277199
+  },
+  {
+    "label": "startup-dip",
+    "stage": "encode-files-end",
+    "monotonicMs": 1351.02335
+  },
+  {
+    "label": "startup-dip",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 1351.280719
+  },
+  {
+    "label": "startup-dip",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 1351.555014
+  },
+  {
+    "label": "startup-dip",
+    "stage": "compile-begin",
+    "monotonicMs": 1352.772682
+  },
+  {
+    "label": "startup-dip",
+    "stage": "compile-end",
+    "monotonicMs": 1393.108281
+  },
+  {
+    "label": "startup-dip",
+    "stage": "instantiate-begin",
+    "monotonicMs": 1393.203111
+  },
+  {
+    "label": "startup-dip",
+    "stage": "instantiate-end",
+    "monotonicMs": 1404.404209
+  },
+  {
+    "label": "startup-dip",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 1404.721375
+  },
+  {
+    "label": "startup-dip",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 1423.264851
+  },
+  {
+    "label": "startup-dip",
+    "stage": "client-ready",
+    "monotonicMs": 1423.811163
+  },
+  {
+    "label": "invalid-source",
+    "stage": "encode-files-begin",
+    "monotonicMs": 1943.899625
+  },
+  {
+    "label": "invalid-source",
+    "stage": "encode-files-end",
+    "monotonicMs": 1944.358809
+  },
+  {
+    "label": "invalid-source",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 1945.014552
+  },
+  {
+    "label": "invalid-source",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 1945.081879
+  },
+  {
+    "label": "invalid-source",
+    "stage": "compile-begin",
+    "monotonicMs": 1945.301836
+  },
+  {
+    "label": "invalid-source",
+    "stage": "compile-end",
+    "monotonicMs": 1996.512522
+  },
+  {
+    "label": "invalid-source",
+    "stage": "instantiate-begin",
+    "monotonicMs": 1996.750643
+  },
+  {
+    "label": "invalid-source",
+    "stage": "instantiate-end",
+    "monotonicMs": 2004.842323
+  },
+  {
+    "label": "invalid-source",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 2005.164448
+  },
+  {
+    "label": "invalid-source",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 2005.39023
+  },
+  {
+    "label": "invalid-source",
+    "stage": "client-ready",
+    "monotonicMs": 2005.939788
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "encode-files-begin",
+    "monotonicMs": 2099.770985
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "encode-files-end",
+    "monotonicMs": 2100.65529
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 2100.746274
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 2100.779371
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "compile-begin",
+    "monotonicMs": 2101.804812
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "compile-end",
+    "monotonicMs": 2159.044564
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "instantiate-begin",
+    "monotonicMs": 2159.258213
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "instantiate-end",
+    "monotonicMs": 2171.86077
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 2172.061263
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 2172.333246
+  },
+  {
+    "label": "clock-reuse",
+    "stage": "client-ready",
+    "monotonicMs": 2172.466983
+  }
+]

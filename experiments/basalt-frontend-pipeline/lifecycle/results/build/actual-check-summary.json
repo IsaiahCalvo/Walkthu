@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "passed": true,
+  "tests": [
+    {
+      "name": "actual-current-support-dip-before-eligibility",
+      "passed": true,
+      "states": [
+        {
+          "index": 0,
+          "support": 40,
+          "shared": 0,
+          "state": "waiting"
+        },
+        {
+          "index": 1,
+          "support": 40,
+          "shared": 40,
+          "state": "waiting"
+        },
+        {
+          "index": 2,
+          "support": 29,
+          "shared": 29,
+          "state": "waiting"
+        },
+        {
+          "index": 3,
+          "support": 40,
+          "shared": 29,
+          "state": "waiting"
+        },
+        {
+          "index": 4,
+          "support": 40,
+          "shared": 40,
+          "state": "waiting"
+        },
+        {
+          "index": 5,
+          "support": 40,
+          "shared": 40,
+          "state": "waiting"
+        }
+      ]
+    },
+    {
+      "name": "actual-invalid-source-fatal-with-no-poisoned-ABI-reentry",
+      "passed": true
+    },
+    {
+      "name": "actual-clock-rollback-fatal",
+      "passed": true
+    }
+  ],
+  "nativeQualified": false,
+  "groundTruthRead": false
+}
