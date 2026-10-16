@@ -1,0 +1,94 @@
+import hashlib, json, os, pathlib, signal, subprocess, time, uuid
+
+
+PRIOR = 3.2230087780044414
+
+def main():
+    started = time.monotonic()
+    root = pathlib.Path('/workspace/scratch/indoor-android-capture-qualification')
+    output = pathlib.Path('/workspace/scratch/android-capture-qualification-checks') / str(uuid.uuid4())
+    output.mkdir()
+    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True, timeout=2).strip()
+    commands = [
+        ('normalizer-53-tests', ['node', '../../node_modules/vitest/vitest.mjs', 'run', '--config', 'vitest.config.ts',
+          'src/indoor/android-capture-qualification.test.ts', '--maxWorkers', '1', '--reporter=default', '--reporter=json',
+          '--outputFile=' + str(output/'tests.json')], root/'packages/shared'),
+        ('full-shared-types', ['node', 'node_modules/typescript/bin/tsc', '--noEmit', '-p', 'packages/shared/tsconfig.json'], root),
+        ('public-barrel-plus-normalizer-es2017', ['node', 'node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--skipLibCheck',
+          '--target', 'ES2017', '--lib', 'esnext,dom', '--module', 'ESNext', '--moduleResolution', 'Bundler', str(output/'public-entry.ts')], root),
+    ]
+    (output/'public-entry.ts').write_text('export * from "'+str(root/'packages/shared/src/index')+'";\nexport * from "'+str(root/'packages/shared/src/indoor/android-capture-qualification')+'";\n')
+    receipt = {'schema':'walkthu-android-capture-qualification-focused-checks-v1', 'source_commit':head, 'whole_cap_s':60, 'prior_failed_wall_s':PRIOR, 'new_remaining_cap_s':60-PRIOR,
+      'passed':False, 'commands':[{'name':n,'argv':a,'cwd':str(c),'state':'not-executed'} for n,a,c in commands]}
+    def save():
+        (output/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    def groups():
+        result = {str(g):[] for g in groups_started}
+        for path in pathlib.Path('/proc').glob('[0-9]*/stat'):
+            try:
+                raw=path.read_text(); fields=raw[raw.rindex(')')+2:].split(); group=fields[2]
+                if group in result: result[group].append({'pid':int(path.parent.name),'state':fields[0]})
+            except (OSError,ValueError,IndexError): pass
+        return result
+    groups_started=[]
+    tracked=[root/'packages/shared/src/indoor'/('android-capture-qualification'+suffix) for suffix in ['.ts','.test.ts','.LICENSE']]
+    tracked += [root/'packages/shared/src/indoor/android-video-calibration.ts', root/'packages/shared/src/indoor/android-camera-imu-binding.ts',
+        root/'packages/shared/src/index.ts', root/'packages/shared/tsconfig.json',root/'packages/shared/vitest.config.ts',
+        root/'node_modules/vitest/vitest.mjs',root/'node_modules/typescript/bin/tsc',pathlib.Path(__file__)]
+    save()
+    try:
+        if head != 'f91daa70418eb030526ad9e8593abc97dc1ef4a7': raise RuntimeError('source HEAD changed')
+        receipt['source_before']={str(p):digest(p) for p in tracked}
+        inventory=json.loads(pathlib.Path('/tmp/walkthu-android-capture-qualification-corrected-test-source.json').read_text())
+        for relative,entry in inventory['files'].items():
+            if digest(root/relative)!=entry['sha256']: raise RuntimeError('frozen source changed')
+        for item in receipt['commands']:
+            remaining=60-PRIOR-(time.monotonic()-started)-2
+            if remaining<=0: raise RuntimeError('whole deadline exhausted before spawn')
+            log=output/(item['name']+'.log'); child_start=time.monotonic()
+            with log.open('wb') as stream:
+                proc=subprocess.Popen(item['argv'],cwd=item['cwd'],stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+                groups_started.append(proc.pid); item.update(state='started',pid=proc.pid,timed_out=False); save()
+                try: proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired:
+                    item['timed_out']=True
+                finally:
+                    try: os.killpg(proc.pid,signal.SIGKILL)
+                    except ProcessLookupError: pass
+                    proc.wait(timeout=max(.1,60-PRIOR-(time.monotonic()-started)))
+            item.update(state='completed' if proc.returncode==0 and not item['timed_out'] else 'failed',
+                exit_code=proc.returncode,wall_s=time.monotonic()-child_start,log_sha256=digest(log))
+            save()
+            if item['state']!='completed': raise RuntimeError(item['name']+' failed')
+            if item['name']=='normalizer-53-tests':
+                tests=json.loads((output/'tests.json').read_text())
+                if tests['numPassedTests']!=53 or tests['numFailedTests']!=0: raise RuntimeError('expected 53 tests')
+        receipt['source_after']={str(p):digest(p) for p in tracked}
+        receipt['source_unchanged']=receipt['source_before']==receipt['source_after']
+        receipt['remaining_groups']=groups()
+        receipt['no_children_remaining']=not any(receipt['remaining_groups'].values())
+        receipt['elapsed_before_receipt_s']=time.monotonic()-started
+        receipt['passed']=receipt['source_unchanged'] and receipt['no_children_remaining'] and receipt['elapsed_before_receipt_s']+PRIOR<=60
+    except BaseException as error:
+        receipt['error']=str(error)
+    finally:
+        for group in groups_started:
+            try: os.killpg(group,signal.SIGKILL)
+            except ProcessLookupError: pass
+        receipt['final_groups']=groups(); receipt['no_children_remaining']=not any(receipt['final_groups'].values())
+        receipt['passed']=receipt['passed'] and receipt['no_children_remaining']
+        receipt['elapsed_before_final_write_s']=time.monotonic()-started
+        if receipt['elapsed_before_final_write_s']+PRIOR>60: receipt['passed']=False
+        save()
+    terminal={'receipt':str(output/'receipt.json'),'receipt_sha256':digest(output/'receipt.json'),
+        'post_receipt_wall_s':time.monotonic()-started,'prior_failed_wall_s':PRIOR,'passed':receipt['passed']}
+    if terminal['post_receipt_wall_s']+PRIOR>60: terminal['passed']=False
+    terminal['cumulative_post_receipt_wall_s']=terminal['post_receipt_wall_s']+PRIOR
+    print(json.dumps(terminal),flush=True)
+    return 0 if terminal['passed'] else 1
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

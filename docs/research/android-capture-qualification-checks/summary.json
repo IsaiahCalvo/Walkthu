@@ -1,0 +1,30 @@
+{
+  "state": "actual-focused-checks-passed",
+  "source_commit": "f91daa70418eb030526ad9e8593abc97dc1ef4a7",
+  "production_source_unchanged_since": "664eca4bc509e6935e8d91dcc2ef5a7e3b3884ab",
+  "prior_failed_attempt": {
+    "tests_passed": 52,
+    "tests_failed": 1,
+    "wall_s": 3.2230087780044414,
+    "reason": "authored stale-session fixture left its source clock epoch in old session; production correctly rejected contradiction"
+  },
+  "corrected_attempt": {
+    "tests_passed": 53,
+    "tests_failed": 0,
+    "full_shared_types": true,
+    "full_public_barrel_plus_new_leaf_es2017": true,
+    "post_receipt_wall_s": 30.59024462000525,
+    "receipt_sha256": "4644f4100d7dd1de3700540ff2df395a458d34c53cd29d1982e627854f35d7ce"
+  },
+  "cumulative_wall_s": 33.81325339800969,
+  "cumulative_cap_s": 60,
+  "owned_groups_absent": true,
+  "source_and_tools_unchanged": true,
+  "new_native_hardware_or_capture_execution": false,
+  "hardware_qualification": false,
+  "terminal_evidence": "exact runner terminal stdout captured in tool result; post-receipt wall includes publication lower-bound observation",
+  "external_json_reports": {
+    "/workspace/scratch/android-capture-qualification-checks/1e07077c-ed3b-48da-a287-b1164ab5cc90/tests.json": "5b88b1ce19cd21f10c04894947a8aea372f4ae737efbc795d585a2df7106ad7e",
+    "/workspace/scratch/android-capture-qualification-checks/2c16c77b-0436-42f5-8d3c-d93c812aa33f/tests.json": "d2550f39b96c217525b02cb3940ea2ead60c315fa63748824944a81a4daa3327"
+  }
+}

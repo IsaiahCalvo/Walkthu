@@ -1,0 +1,41 @@
+{
+  "excludes_self": true,
+  "files": {
+    "docs/research/android-capture-qualification-checks/corrected-receipt.json": {
+      "bytes": 6570,
+      "sha256": "4644f4100d7dd1de3700540ff2df395a458d34c53cd29d1982e627854f35d7ce"
+    },
+    "docs/research/android-capture-qualification-checks/corrected-tests.log": {
+      "bytes": 456,
+      "sha256": "12798ee13a51249c769324887afcda1674fcca5884d02c5b030685184355b6e4"
+    },
+    "docs/research/android-capture-qualification-checks/full-shared-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/android-capture-qualification-checks/initial-failure.json": {
+      "bytes": 3995,
+      "sha256": "7d0bc791b2f4bfd9af9abb4d3e6ef530193a59571355ac048b3aaa4aae14e880"
+    },
+    "docs/research/android-capture-qualification-checks/initial-failure.log": {
+      "bytes": 5282,
+      "sha256": "e8924a7a9dad8a760e02c734c3083501562c00d4b27f7e8feebc9134cbab4b3e"
+    },
+    "docs/research/android-capture-qualification-checks/initial-runner.py.source": {
+      "bytes": 6145,
+      "sha256": "94bdf29324842ae87ddef48a241d0e7aa4dcf4f22fc37b0c8ce92abeebcf76c8"
+    },
+    "docs/research/android-capture-qualification-checks/public-es2017.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/android-capture-qualification-checks/remaining-runner.py.source": {
+      "bytes": 6385,
+      "sha256": "a36e5786ce2ece9bd2fdde0705d7fe177cf9f8a670aabba00daad897560a754a"
+    },
+    "docs/research/android-capture-qualification-checks/summary.json": {
+      "bytes": 1496,
+      "sha256": "c95d9bd9de35dd18458e3189f6a00dc5653ffd58eabbdd0323b30f48c1ce4e17"
+    }
+  }
+}
