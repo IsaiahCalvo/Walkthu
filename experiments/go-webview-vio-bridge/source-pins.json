@@ -84,7 +84,7 @@
     {
       "path": "supervise.py",
       "bytes": 7268,
-      "sha256": "24c39937a60049965caabb9dcb9cde3d99aa04519d5eaf7c58ea7601da2cd8ce",
+      "sha256": "c1a4fd58cf3d6cd66bf208750ac6bfb9b7c90830c82ee71752eeca4ad1a7d2f9",
       "role": "owned-source-or-policy"
     },
     {
@@ -443,6 +443,12 @@
       "path": "source-pins.52af304.json",
       "bytes": 21839,
       "sha256": "ef51441bc61a4db411da2f1093562dbd1bff88f0b2f37fbd0c43b9ffe5df811d",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "source-pins.ebfc002.json",
+      "bytes": 22144,
+      "sha256": "cbddd7e6c047406defc23f6779f40fa955e60581788957b63d1e862d05fb8a3e",
       "role": "owned-source-or-policy"
     }
   ],

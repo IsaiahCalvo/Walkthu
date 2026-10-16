@@ -17,6 +17,7 @@ def limits():
     resource.setrlimit(resource.RLIMIT_FSIZE, (16777216, 16777216))
 
 def main():
+    started = time.monotonic()
     action = sys.argv[1]
     if action not in ('controls', 'browser'):
         raise ValueError('fixed-action-required')
@@ -45,7 +46,6 @@ def main():
         if total > 128 * 1024 * 1024:
             raise ValueError('aggregate-cap')
     save()
-    started = time.monotonic()
     child, owned, pins = None, set(), None
     try:
         if str(HERE) != '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge':
