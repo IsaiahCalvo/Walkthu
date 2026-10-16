@@ -6,7 +6,7 @@ BASE=HERE.parent
 
 def main():
  started=time.monotonic();sys.dont_write_bytecode=True;os.sched_setaffinity(0,{2})
- cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','assets']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--assets-manifest');cli.add_argument('--assets-sha256');args=cli.parse_args()
+ cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','assets','browser']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--assets-manifest');cli.add_argument('--assets-sha256');args=cli.parse_args()
  cap=120 if args.action=='controls'else 60 if args.action=='assets'else 180
  folder=Path('/tmp/walkthu-basalt-frontend-pipeline-external')/('worker-'+args.action+'-'+str(uuid.uuid4()));folder.mkdir()
  r={'status':'pending','action':args.action,'id':folder.name,'output':str(folder),'whole_cap_s':cap,'plan_sha256':args.plan_sha256,'nativeQualified':False,'numericalParity':'failed','liveLatencyQualified':False,'expectedTransactions':4 if args.action=='browser'else 0,'cases':{k:{'status':'not-executed','expected':v}for k,v in {'authored160x120':2,'authored240square':2}.items()}}
@@ -30,8 +30,9 @@ def main():
    path=Path(p['path'])
    if path.stat().st_size!=p['bytes']or sha(path)!=p['sha256']:raise ValueError('frozen-source-or-runtime-changed:'+str(path))
   if manifest:
-   for p in manifest['inputs']+manifest['outputs']:
-    if Path(p['path']).stat().st_size!=p['bytes']or sha(p['path'])!=p['sha256']:raise ValueError('asset-input-or-output-changed')
+   for name,p in manifest['files'].items():
+    path=Path(args.assets_manifest).parent/name
+    if path.stat().st_size!=p['bytes']or sha(path)!=p['sha256']:raise ValueError('asset-input-or-output-changed')
    if sha(args.assets_manifest)!=args.assets_sha256:raise ValueError('asset-manifest-changed')
  try:
   def interrupt(*_):raise InterruptedError('stage-interrupted')
@@ -46,9 +47,9 @@ def main():
   if args.action=='browser':
    if not args.assets_manifest or not args.assets_sha256 or sha(args.assets_manifest)!=args.assets_sha256:raise ValueError('exact-assets-required')
    manifest=json.loads(Path(args.assets_manifest).read_text())
-   if manifest['numericalParity']!='failed'or manifest['protocol']!='walkthu-original-flow-native-worker-assets/research-v1':raise ValueError('separate-experimental-artifact-authority')
+   if manifest['protocol']!='walkthu-original-flow-native-worker-assets/v1':raise ValueError('separate-experimental-artifact-authority')
   verify();disk();r['pre_guard_passed']=True;save()
-  command=[plan['runtime']['node']['path'],str(HERE/('mobile-materialize.cjs'if args.action=='assets'else'browser.cjs'))]
+  command=[plan['runtime']['node']['path'],str(HERE/('mobile-materialize.cjs'if args.action=='assets'else'mobile-browser.cjs'))]
   if args.action=='controls':command=[plan['runtime']['node']['path'],'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/name)for name in ['owner.test.mjs','webview-host.test.mjs','bridge-factory.test.mjs']]]
   if args.action=='assets':command +=[str(folder/'assets')]
   elif args.action=='browser':command +=[str(Path(args.assets_manifest).parent),str(folder/'browser'),str(planFile)]

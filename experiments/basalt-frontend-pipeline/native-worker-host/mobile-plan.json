@@ -569,8 +569,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/protocol.md",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/protocol.md",
-      "bytes": 4825,
-      "sha256": "b0e09d5c1f7a8c4b056491c1f044084bdd8d724b108c32bc9a07f0998f8dbd6a"
+      "bytes": 5882,
+      "sha256": "4a57427db464d12bb50519c47f6a07f6ffefe48383127f0cd210b49ab5bca283"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/browser.cjs",
@@ -1049,8 +1049,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-stage.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-stage.py",
-      "bytes": 6700,
-      "sha256": "c1224a5edde7980b617176d50172983594136f1785705e6480e25e7ae9e68f97"
+      "bytes": 6692,
+      "sha256": "de5768e0e61db7e3e657de92b107d5e90e1fe46ec5339c4fa7cd6891c716539d"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.d.mts",
@@ -1093,6 +1093,12 @@
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs",
       "bytes": 2053,
       "sha256": "52ac7e46b027b756bbce4e309229069c06fbf006ae47c5a291bd5aa539373b69"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-browser.cjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-browser.cjs",
+      "bytes": 7664,
+      "sha256": "6749d6bb172492727af38a56cfb48d8ecf6fe188bd04c8279ee513060c9cff49"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/plan.json",
@@ -1157,8 +1163,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
-      "bytes": 2531,
-      "sha256": "41a7ff2e84b9c71012cdf7a088a771e12d2a6c4d1cf90a95e912bcf7c1a4486c"
+      "bytes": 2595,
+      "sha256": "5f2967af093b88d8b836c1c2bb99a210c75f4e66c0793c7fddb05ac1bba6142b"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.kt",
