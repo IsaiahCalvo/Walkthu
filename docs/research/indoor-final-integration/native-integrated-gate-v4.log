@@ -1,0 +1,59 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  28 passed (28)
+      Tests  572 passed (572)
+   Start at  17:53:02
+   Duration  40.72s (transform 3.82s, setup 0ms, import 8.35s, tests 7.89s, environment 17ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx (4 tests | 1 failed) 15053ms
+     × shows already-connected pages and stages a new reciprocal connection 5628ms
+ ❯ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx (29 tests | 1 failed) 13914ms
+     × persists a drag and applies the authoritative geometry 5542ms
+ ❯ |unit| src/components/viewer/viewer-toolbar-layout.test.tsx (4 tests | 1 failed) 17011ms
+     × keeps tool names in Survey-style tooltips instead of the buttons 12885ms
+ ❯ |unit| src/components/viewer/pdf-imported-annotation-fixture.test.ts (1 test | 1 failed) 5968ms
+     × finds exact source ids for an appearance stream and synthesized Ink 5946ms
+ ❯ |unit| src/components/viewer/indoor-tracking/camera-observations.test.ts (13 tests | 1 failed) 12009ms
+     × bounds journal retention with explicit eviction rather than claiming a complete feature trace 10428ms
+ ❯ |unit| src/components/viewer/stroke-layer/geometry-eraser.test.ts (16 tests | 1 failed) 6740ms
+     × matches non-scaling centerline width at the current zoom 5556ms
+ ❯ |postgres-integration| src/lib/pdf-first-page-preview-postgres.test.ts (27 tests | 2 failed) 244371ms
+     × installs over an active legacy PDF without a preview so rollout can backfill it 31287ms
+     × leases, backs off, and fairly claims 'existing_floor_upload_cleanup_outbox' jobs 52433ms

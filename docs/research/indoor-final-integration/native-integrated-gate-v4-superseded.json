@@ -1,0 +1,8 @@
+{
+  "reason": "Stop superseded full scan after six observed test failures; integrate the independently checked app/test fixes and run a fresh complete gate on final source. Remaining old web/type/build stages are unrun, never called passed.",
+  "utc": "2026-10-16T18:31:10.604280+00:00",
+  "supervisor_pid": 276182,
+  "start_ticks": 14352986,
+  "signal": 15,
+  "initial_app_source_unchanged_until_supervisor_terminal": true
+}

@@ -1,0 +1,152 @@
+{
+  "schema": "walkthu-application-gate-v1",
+  "label": "native-integrated-gate-v4",
+  "cpu_affinity": [
+    1
+  ],
+  "attempt": "3555cfb4-1ac9-49be-9704-5cba85fcd164",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "supervisor_sha256": "0580cd7d832992c98b6b4937f603f14016ccd163c88732db4eeacaeb9a2e70b3",
+  "node_tool": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "state": "finished",
+  "passed": false,
+  "failure": "AttemptInterrupted('signal15')",
+  "source_commit": "ef02939fdf910b2e89e68908072d9747d03cf593",
+  "source_trees": {
+    "apps": "227450e3517cbc0cacf55cbb410f2eae6f7efc7d",
+    "packages": "dc7f0e88cad12d6cf1d133a84bbce71a23d6267d",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb"
+  },
+  "post_source_trees": {
+    "apps": "227450e3517cbc0cacf55cbb410f2eae6f7efc7d",
+    "packages": "dc7f0e88cad12d6cf1d133a84bbce71a23d6267d",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb"
+  },
+  "source_trees_unchanged": true,
+  "execution_cap_s": 3600,
+  "total_planned_phase_cap_s": 3680,
+  "preflight_cap_s": 30,
+  "postcheck_cap_s": 30,
+  "cleanup_cap_s": 20,
+  "process_group_id": 276212,
+  "elapsed_s": 2556.7765775939915,
+  "execution_elapsed_s": 2539.4290318730054,
+  "preflight_elapsed_s": 5.502462954988005,
+  "postcheck_elapsed_s": 0.7524144639901351,
+  "phase_within_caps": {
+    "preflight": true,
+    "execution": true,
+    "cleanup": true,
+    "postcheck": true
+  },
+  "phase_cap_failures": [],
+  "exit_code": -15,
+  "timed_out": false,
+  "interrupt_signals": [
+    15
+  ],
+  "linux_child_subreaper": true,
+  "cleanup_errors": [],
+  "original_members_after_exit": [
+    {
+      "pid": 276212,
+      "state": "S",
+      "ppid": 276182,
+      "pgid": 276212,
+      "start_ticks": 14353573
+    },
+    {
+      "pid": 276225,
+      "state": "S",
+      "ppid": 276212,
+      "pgid": 276212,
+      "start_ticks": 14353643
+    },
+    {
+      "pid": 276929,
+      "state": "S",
+      "ppid": 276225,
+      "pgid": 276212,
+      "start_ticks": 14378364
+    },
+    {
+      "pid": 276942,
+      "state": "S",
+      "ppid": 276929,
+      "pgid": 276212,
+      "start_ticks": 14378401
+    },
+    {
+      "pid": 276943,
+      "state": "S",
+      "ppid": 276942,
+      "pgid": 276212,
+      "start_ticks": 14378401
+    },
+    {
+      "pid": 276960,
+      "state": "S",
+      "ppid": 276943,
+      "pgid": 276212,
+      "start_ticks": 14378429
+    },
+    {
+      "pid": 277342,
+      "state": "S",
+      "ppid": 276960,
+      "pgid": 276212,
+      "start_ticks": 14382881
+    },
+    {
+      "pid": 277353,
+      "state": "S",
+      "ppid": 277342,
+      "pgid": 276212,
+      "start_ticks": 14383049
+    },
+    {
+      "pid": 277354,
+      "state": "S",
+      "ppid": 277353,
+      "pgid": 276212,
+      "start_ticks": 14383051
+    },
+    {
+      "pid": 284946,
+      "state": "R",
+      "ppid": 277354,
+      "pgid": 276212,
+      "start_ticks": 14592779
+    }
+  ],
+  "original_members_observation": "command return or interruption, before owned cleanup",
+  "original_live_members_after_exit": 10,
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 11.092583716002991,
+  "cleanup_complete": true,
+  "log_sha256": "b4e7b3c35e1e1728057ccddc9168ad414f9f50a17860ca49ca4d3576765bcb9f",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages and root dependency snapshot.",
+    "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+    "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+  ]
+}

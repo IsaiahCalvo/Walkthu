@@ -1,0 +1,16 @@
+{
+  "status": "failed-and-superseded",
+  "scope": "Partial required verify:lint scan on original ef02939 source; no full application pass",
+  "execution_s": 2539.4290318730054,
+  "elapsed_s": 2556.7765775939915,
+  "shared_tests_passed": 572,
+  "observed_web_test_failures": 6,
+  "remaining_web_tests": "unrun or results unavailable when deliberately stopped",
+  "later_types_build_audits": "unrun due stop; no passes inferred",
+  "reason": "Integrate reviewed mobile implementation and focused viewer test corrections after six known old failures; next complete gate must use final source",
+  "signal": 15,
+  "source_unchanged": true,
+  "cleanup_complete": true,
+  "remaining_owned": [],
+  "log_sha256": "b4e7b3c35e1e1728057ccddc9168ad414f9f50a17860ca49ca4d3576765bcb9f"
+}
