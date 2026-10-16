@@ -1,0 +1,11 @@
+{
+  "tool_session": 56193,
+  "actual_tool_exit_code": 0,
+  "status": "passed",
+  "post_primary_publication_wall_s_lower_bound": 153.22716437699273,
+  "budget_s": 600,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured",
+  "source_at_launch": "a3ed51f",
+  "later_additional_runtime_source_not_part_of_build_execution": true
+}

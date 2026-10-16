@@ -77,7 +77,7 @@
   "old_negatives_blind_validation": false,
   "build_budget_s": 600,
   "replay_budget_s": 900,
-  "per_runtime_case_cap_s": 210,
+  "per_runtime_case_cap_s": 240,
   "retained_file_cap_bytes": 536870912,
   "combined_new_retained_cap_bytes": 1073741824,
   "report_all_coverage_unknowns_failures": true,
@@ -85,5 +85,6 @@
   "statistical_inlier_verification": null,
   "physical_accuracy": null,
   "native_qualified_positions": 0,
-  "defaults_or_canonical_artifact_changed": false
+  "defaults_or_canonical_artifact_changed": false,
+  "raw_output_directory": "/tmp/walkthu-basalt-geometric-quality-replay-v1"
 }

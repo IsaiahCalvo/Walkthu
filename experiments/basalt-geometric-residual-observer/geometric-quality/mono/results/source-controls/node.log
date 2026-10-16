@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: all601 retain exact ns above JS safe integer and ID0
+ok 1 - all601 retain exact ns above JS safe integer and ID0
+  ---
+  duration_ms: 27.126487
+  type: 'test'
+  ...
+# Subtest: missing complete footer is refused
+ok 2 - missing complete footer is refused
+  ---
+  duration_ms: 334.792645
+  type: 'test'
+  ...
+# Subtest: reordered call ordinal is refused
+ok 3 - reordered call ordinal is refused
+  ---
+  duration_ms: 32.360498
+  type: 'test'
+  ...
+# Subtest: no camera without strictly later raw IMU
+ok 4 - no camera without strictly later raw IMU
+  ---
+  duration_ms: 21.485319
+  type: 'test'
+  ...
+# Subtest: raw source validity failure is not silently replayed as nominal
+ok 5 - raw source validity failure is not silently replayed as nominal
+  ---
+  duration_ms: 11.676436
+  type: 'test'
+  ...
+# Subtest: context mismatch is refused independently of a valid tape digest
+ok 6 - context mismatch is refused independently of a valid tape digest
+  ---
+  duration_ms: 11.26871
+  type: 'test'
+  ...
+# Subtest: extra or omitted queries cannot pass
+ok 7 - extra or omitted queries cannot pass
+  ---
+  duration_ms: 20.645764
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 890.055138

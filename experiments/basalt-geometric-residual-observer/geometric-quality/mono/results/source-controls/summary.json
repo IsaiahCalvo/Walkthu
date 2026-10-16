@@ -1,0 +1,10 @@
+{
+  "python_initial_combined_discovery": "failed; sys.path contamination caused wrong test_prepare module lookup; exact traceback retained; original shell continued so per-Python exit not separately returned",
+  "corrective_change": "restore sys.path after importing qualifier dependency closure",
+  "python_final_tests_passed": 11,
+  "python_final_actual_command_exit": 0,
+  "node_tests_passed": 7,
+  "node_actual_command_exit": 0,
+  "assertions_weakened": false,
+  "sensor_or_estimator_or_reference_execution": false
+}

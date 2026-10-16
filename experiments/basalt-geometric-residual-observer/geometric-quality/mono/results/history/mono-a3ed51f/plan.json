@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-geometric-quality-mono-fixed-plan-v1",
+  "source_only": true,
+  "completed_observer_receipt_sha256": "69051b5cf872caadf7cf881342f1815701939b437ff1b02464aa4d66bdd5f445",
+  "original_runtime_freeze_sha256": "b2231f21c80c2e99f738e5d249e02342d021ffa3e4410cd44b643953abfa24b5",
+  "runtime_context": {
+    "calibration": {
+      "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    "config": {
+      "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    "image_processing_identity": "tumvi-u16-f64-area320x240-floor256-gray8-reexpand256-v1"
+  },
+  "source_metadata_pins": {
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/results/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/scorer-handoff.json": "cc2416caecd590a1d822c082d8f8bc53674927ef6ef2bc64170503f1c2f89aeb",
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/producer.py": "a000ac1ab08104f42524ee488ccc27444cba05e820c64248f37f0905668d9888",
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/jsfeat-device-profiles/producer.py": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071",
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/case.mjs": "0a3825e146a59c328af300b71b22eb55d0d4781f30b057939ed3f0308c4f39e6",
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/abi-tape.mjs": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/producer.py": "fd71f3816eaf3cc58a045c9cd8c065a964805fc357970eb208e5a7d5459fb900",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+  },
+  "image_processing_identity": "tumvi-u16-f64-area320x240-floor256-gray8-reexpand256-v1",
+  "processing_order": "uint16 input -> float64 INTER_AREA resize320x240 -> floor(/256), clip uint8 -> frontend gray8*256",
+  "cases": [
+    {
+      "name": "basalt-nominal",
+      "queries": 601,
+      "abi_tape": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/abi-tape.jsonl",
+        "bytes": 3805958,
+        "sha256": "30bbca25f0a28c4d49b71325030566ae12da7c6a4152a3a38d3be2156a5e4079"
+      },
+      "original_raw_output": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/raw.jsonl",
+        "bytes": 14661913,
+        "sha256": "2d82d7e377ce7374912f53750303faa4ecf0b16b036314e92b8237f01edc4397"
+      }
+    },
+    {
+      "name": "jsfeat-nominal",
+      "queries": 601,
+      "abi_tape": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/abi-tape.jsonl",
+        "bytes": 3346273,
+        "sha256": "708f40917a0416ffee557e28f04d9b6cbbecf8685ec4aded042eb4a6b12aeb86"
+      },
+      "original_raw_output": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/raw.jsonl",
+        "bytes": 8069868,
+        "sha256": "36191e6062449c062b10e116dee08d651457900024dd4b0436a383e8dfde5554"
+      }
+    }
+  ],
+  "runtimes": [
+    "native",
+    "wasm"
+  ],
+  "runtime_queries": 2404,
+  "policies": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/policy.json",
+      "sha256": "4b21fc94ddfcd2707ec8531624977d803cd07b7364f239823ef6061231ebe763"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/support-policy.json",
+      "sha256": "a5d5856986e308462b067360a32ef53e2636d97ee434cb3ce11276a7e31571b9"
+    }
+  ],
+  "reference_or_image_rows_read": false,
+  "numerical_threshold_tuning": false,
+  "old_negatives_blind_validation": false,
+  "build_budget_s": 600,
+  "replay_budget_s": 900,
+  "per_runtime_case_cap_s": 210,
+  "retained_file_cap_bytes": 536870912,
+  "combined_new_retained_cap_bytes": 1073741824,
+  "report_all_coverage_unknowns_failures": true,
+  "unchanged_existing_provider_eligibility_required": true,
+  "statistical_inlier_verification": null,
+  "physical_accuracy": null,
+  "native_qualified_positions": 0,
+  "defaults_or_canonical_artifact_changed": false
+}

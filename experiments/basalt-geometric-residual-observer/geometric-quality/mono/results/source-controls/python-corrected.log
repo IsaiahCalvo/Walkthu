@@ -1,0 +1,13 @@
+test_missing_rows_and_mismatch_remain_in_counts (test_evaluate.Accounting.test_missing_rows_and_mismatch_remain_in_counts) ... ok
+test_provider_mismatch_not_hidden_by_equal_poses (test_evaluate.Accounting.test_provider_mismatch_not_hidden_by_equal_poses) ... ok
+test_quaternion_sign_is_same_rotation (test_evaluate.Accounting.test_quaternion_sign_is_same_rotation) ... ok
+test_truncated_output_is_not_a_completed_row (test_evaluate.Accounting.test_truncated_output_is_not_a_completed_row) ... ok
+test_changed_actual_transform_rejected_before_execution (test_prepare.Composition.test_changed_actual_transform_rejected_before_execution) ... ok
+test_fresh_external_only (test_prepare.Composition.test_fresh_external_only) ... ok
+test_independent_changes_commute_and_restore (test_prepare.Composition.test_independent_changes_commute_and_restore) ... ok
+test_mono_plan_preserves_all_queries_and_both_policies (test_prepare.Composition.test_mono_plan_preserves_all_queries_and_both_policies) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.028s
+
+OK

@@ -1,0 +1,10 @@
+{
+  "files_sha256": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/mono/test_prepare.py": "34d1ed4cafc004732a8e244dc7219532a0d5d6a45ae028ef175e158a25e4b605",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/mono/prepare.py": "c25b937ac79dd52029997fb88fe485b5d588a9c24d8bab209c316cedc2679ccd",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/mono/build.py": "3ac2b4f1d5ba420e106a918864dbc7299342ac25f3e55fcc1b63daebc0eb5bda",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/mono/plan.json": "8e41b128f7858fc3ca2bafab426f2ec5e562bd093c18cfa31cdfc997f8f7cefd",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/mono/PROTOCOL.md": "94964d8f1b6c4081aedde399ce6908689e47dbb241ec7bb45ae8db07877070f7"
+  },
+  "stage": "prospective mono observed build and exact sealed tape comparison; no new outputs"
+}
