@@ -52,6 +52,17 @@ def memory():
             'events': (root / 'memory.events').read_text()}
 
 
+def guarded_pause(seconds, guard, now=time.monotonic, sleep=time.sleep):
+    """Keep resource/deadline observation active without adding ADB queries."""
+    end = now() + seconds
+    while True:
+        guard()
+        remaining = end - now()
+        if remaining <= 0:
+            return
+        sleep(min(.5, remaining))
+
+
 def allocated(root):
     return sum(p.lstat().st_blocks * 512 for p in root.rglob('*') if p.is_file())
 
@@ -408,7 +419,7 @@ def main():
                             'diagnostic-%d-%s' % (due, label), True, timeout_seconds=30)
                 receipt['framework_diagnostics'][-1]['status'] = 'observed-command-exits-consult-logs'
                 save()
-            time.sleep(min(2, max(0, phase_deadline - time.monotonic())))
+            guarded_pause(min(2, max(0, phase_deadline - time.monotonic())), guard)
         receipt['boot'] = 'passed'
         receipt['boot_wall_seconds'] = time.monotonic() - boot_start
         receipt['smoke'] = 'started'

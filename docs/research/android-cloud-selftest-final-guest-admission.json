@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-final-guest-actual-admission/v1",
+  "prior_plan_commit": "da4ab38a",
+  "code_amendment": "Only split existing2s idle into guarded<=0.5s slices; activecommands alreadyguard at0.2s. ADBfrequency, deadlines, model/pose predicates unchanged.",
+  "source_files_sha256": {
+    "run.py": "08f2513f0b31531c16507c7b84c2df6eea0d44d9b82b688b96f715cddcd1d376",
+    "selftest.py": "32b4db60cd6b2e825ca3958719f15b63b1900e29673994fe4f65e6ee7ab5a40b",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+  },
+  "actual_three_guard_controls": {
+    "exit_code": 0,
+    "log_sha256": "44ec896446ac064fa7abd865e94e4c0f1ee1102445f73efc82efadcefd0e355d",
+    "scope": "authored fake-clock/guard only; not Android or Worker evidence"
+  },
+  "resource_snapshot_utc": "2026-10-16T21:12:35Z",
+  "memory_current": 13311295488,
+  "baseline_anon_shmem_kernel": 9873997824,
+  "guest_RAM_AVD_logs_reservation": 3892314112,
+  "additional_two_mobile_Node_heap_maxima": 1610612736,
+  "total_if_all_heaps_additional": 15376924672,
+  "guard_15GiB": 16106127360,
+  "extra_headroom_bytes": 729202688,
+  "cgroup_limit": 17179869184,
+  "OOM_before": "low 0\nhigh 0\nmax 94783\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "tmp_free": 2106994688,
+  "overlay_free": 319266816,
+  "limits_note": "Best-effort observed estimate, not OS quota/exclusiveRSS. Native buffers exceed heap caps; margin is not a guarantee. Actualguard/OOM failures remain failures.",
+  "other_jobs": "Rootmobilev2CPU2/768MiBperNode; alloldfullguards+finalMonowrapperterminalowned0; no newMono heavy job admitted.",
+  "run_id": "cloud35-original-flow-runtime20-v1",
+  "APK_sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+  "guest_execution": "not-started-at-this-admission-record"
+}

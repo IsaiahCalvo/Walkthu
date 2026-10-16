@@ -1,0 +1,8 @@
+test_half_second_observation_preserves_two_second_query_pause (test_guarded_pause.GuardedPauseControls.test_half_second_observation_preserves_two_second_query_pause) ... ok
+test_resource_failure_interrupts_pause_without_adding_commands (test_guarded_pause.GuardedPauseControls.test_resource_failure_interrupts_pause_without_adding_commands) ... ok
+test_zero_pause_still_checks_actual_guard (test_guarded_pause.GuardedPauseControls.test_zero_pause_still_checks_actual_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
