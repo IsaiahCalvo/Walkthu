@@ -12,6 +12,17 @@ Before handing over the QR, remotely check the manifest returns HTTP 200, `expo-
 
 The manifest URL and scope stay fixed across compatible updates. Regenerate the UUID/date and deploy new content-addressed bundles. Reopen/reload the same experience to fetch changes; static hosting does not force a live reload during an active recording. Expo Go SDK changes can require migrating the experiment; never promise every future native capability is OTA-compatible. BLE is still absent from Expo Go.
 
+Before replacing the static site, retain the currently published compatible
+launch bundle in the new `phone-site/bundles/` directory. Fetch the existing
+manifest from this same verified HTTPS origin, require its runtime/scope to match,
+bound the download, and verify the bundle's SHA-256 equals its content-addressed
+key before copying it. This keeps an already-fetched older manifest usable during
+the update. Do this **after** preparation clears/recreates the generated directory.
+Verify the existing QR PNG remains byte-identical, and upload only the closed
+static file list (no recordings, source workspace, credentials or customer files).
+The optional camera release uses manifest version 0.4.0 with the same runtime,
+scope, experience URL and QR; physical camera support remains unqualified.
+
 The owner successfully opened the initial build and supplied an 80-second real iPhone recording. Version0.2 adds playback/turn controls, automatic permission-gated location, honest rates/values and private one-tap sending. See [backend/README.md](./backend/README.md) for future-agent retrieval through the existing Supabase connector. Never ask the owner to attach JSON as the default path now.
 
 ## Why this works and important constraints

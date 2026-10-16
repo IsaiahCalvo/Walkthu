@@ -27,7 +27,7 @@ const manifest = {
   assets: [], metadata: {},
   extra: {
     scopeKey: '@anonymous/walkthu-motion-check-selfhosted',
-    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.3.0', sdkVersion: '57.0.0', orientation: 'portrait' },
+    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.4.0', sdkVersion: '57.0.0', orientation: 'portrait' },
     expoGo: {},
   },
 };
@@ -60,5 +60,6 @@ await writeFile(path.join(output, 'index.html'), `<!doctype html>
 <a href="${link}">Open in Expo Go</a><img src="/phone-qr.png" alt="Scan to open the Walkthu sensor experiment in Expo Go">
 <p>Press Play and allow requested phone permissions. Mark left/right turns, Pause when you stop walking, then Play to continue. Mark Back at start, press Stop, then Send test.</p>
 <p>This is a three-minute sensor check. It does not yet show your position on a floor plan. Send test delivers motion and permitted location to your private research inbox. Unsent stopped tests are saved on your phone for retry.</p>
+<p>The camera check is optional. It processes images on your phone and sends only quality/status summaries, without images or a position estimate.</p>
 <small>Requires Expo Go with SDK 57 support. Reopen the same experience for compatible updates. No TestFlight or paid developer membership.</small></html>`);
 console.log(JSON.stringify({ output, link, updateId: manifest.id, bundleBytes: bundle.length, bundleSha256: digest }));
