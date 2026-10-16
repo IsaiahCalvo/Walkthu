@@ -1,0 +1,49 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-provider-eligibility/packages/shared
+
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > requires current exact existing landmark-host lineage over three supported transitions 13ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > does not promote finite/converged zero-vision IMU propagation 5ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > does not promote new post-triangulation-only landmarks 6ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > does not confuse recycled numeric IDs with their old landmark hosts 12ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > does not turn a chain of disjoint pairwise supports into temporal landmark continuity 3ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > requires explicit allowUnmeasuredExperimentalModel rather than default authority 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > requires explicit allowConfiguredGravityZUpAssumption rather than default authority 0ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > pins the actual observed module, not the old graph-null artifact 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > does not mutate or alias caller frames or earlier snapshots 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > whitelists owner fields so extra input properties cannot forge authority 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > is causal under arbitrary later source mutation 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retains complete geometry uncertainty even with apparently coherent graph and solver 3ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on legacy missing observer and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on unknown metadata and requires fresh world 0ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on wrong expected target and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on wrong capture and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on source loss and requires fresh world 0ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on revision and requires fresh world 4ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on observer revision and requires fresh world 3ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on source epoch and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on instance epoch and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on unsafe numeric ns and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on IMU gap and requires fresh world 0ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on unconsumed target and requires fresh world 0ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on future lookahead and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on observer consumed mismatch and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on duplicate callback and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on dropped graph and requires fresh world 4ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on unknown geometry filled and requires fresh world 3ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on duplicate current landmark and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on future landmark host and requires fresh world 1ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on invalid solver and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on solver sequence and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on warmup not success and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on nonconvergence and requires fresh world 4ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on nonfinite pose and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > retires prior candidate on nonunit orientation and requires fresh world 2ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > loses on repeated targets and source drop gaps without revising the past 10ms
+ ✓ src/indoor/basalt-provider-state.test.ts > experimental actual Basalt observer conditional source boundary > never restores old world after explicit stop even if later graph looks healthy 3ms
+
+ Test Files  1 passed (1)
+      Tests  39 passed (39)
+   Start at  14:42:38
+   Duration  1.10s (transform 256ms, setup 0ms, import 339ms, tests 114ms, environment 0ms)
+
+JSON report written to /workspace/scratch/basalt-provider-state-focused/8ba18bb8-30f0-4712-8eb8-ec74b6f8ee7d/tests.json

@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "3ac95c8",
+  "testFiles": 1,
+  "passedTests": 40,
+  "failedTests": 0,
+  "testReportSha256": "4a078e377232641ef20306d8261c3a1641436593ebb67e0b032b7449a7b3eb94",
+  "receiptSha256": "a08e26db297e30aa204e63e505ea813983878dbeda99f3b01349bb1993f13eec",
+  "steps": [
+    {
+      "stage": "new-observer-provider-tests",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 2.5310571400041226
+    },
+    {
+      "stage": "shared-types",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 4.9156449000001885
+    },
+    {
+      "stage": "public-and-new-leaf-es2017",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 8.565108433016576
+    }
+  ],
+  "executionElapsedS": 16.09908321200055,
+  "cleanupElapsedS": 0.14299797598505393,
+  "wholeElapsedS": 16.352926327002933,
+  "sourceUnchanged": true,
+  "toolUnchanged": true,
+  "sourcePins": 66,
+  "toolPins": 4,
+  "originalOwnedMembers": [],
+  "remainingOwnedMembers": [],
+  "passed": true,
+  "externalAttempt": "/workspace/scratch/basalt-provider-state-focused/1e7901ef-8a4d-427a-b435-222b140a4184",
+  "tier": "authored software packet controls and static checks; no new estimator/backend/native/hardware replay",
+  "concurrentWork": "Root Gradle configuration may restart; elapsed not isolated performance"
+}

@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "196551bea8397aa65536b3de6d4cb588199d6fc2",
+  "testFiles": 1,
+  "passedTests": 39,
+  "failedTests": 0,
+  "testReportSha256": "7db11c3a952e9f4c3450d9f2739dee840b1505df07789db2a712e9e0394022ee",
+  "receiptSha256": "1186f12ed556d6ae736959a3fd80d5f47b3869b26f98f2c1fc0d56651fcf8d90",
+  "steps": [
+    {
+      "stage": "new-observer-provider-tests",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 2.491535050998209
+    },
+    {
+      "stage": "shared-types",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 20.60746196997934
+    },
+    {
+      "stage": "public-and-new-leaf-es2017",
+      "state": "passed",
+      "exitCode": 0,
+      "elapsedS": 8.703294178005308
+    }
+  ],
+  "executionElapsedS": 31.983715082984418,
+  "cleanupElapsedS": 0.22323129599681124,
+  "wholeElapsedS": 32.40739823898184,
+  "sourceUnchanged": true,
+  "toolUnchanged": true,
+  "sourcePins": 66,
+  "toolPins": 4,
+  "originalOwnedMembers": [],
+  "remainingOwnedMembers": [],
+  "passed": true,
+  "externalAttempt": "/workspace/scratch/basalt-provider-state-focused/8ba18bb8-30f0-4712-8eb8-ec74b6f8ee7d",
+  "tier": "authored software packet controls and static checks; no new estimator/backend/native/hardware replay",
+  "concurrentWork": "Root Gradle configuration may restart; elapsed not isolated performance"
+}

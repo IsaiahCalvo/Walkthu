@@ -1,8 +1,8 @@
 # Experimental Basalt provider boundary
 
-Source-only checkpoint from root58e9778. Tests/typecheck are UNRUN until a
-separate bounded lease; no compiler, replay, source acquisition, device walk or
-customer data was used. This original MIT leaf is not exported from the shared
+Initial source checkpoint from root 58e9778; actual focused checks are recorded
+below. No compiler, estimator replay, source acquisition, device walk or customer
+data was used. This original MIT leaf is not exported from the shared
 barrel yet; root owns integration and the actual Worker caller.
 
 The original app reactor07f3 exposes `graph_health:null`/`optimizer_health:null`.
@@ -135,3 +135,30 @@ requiring camera-specific lineage, and rejects inconsistent hosts for a shared
 ID. This does not establish unique physical landmarks. A new authored two-camera/
 four-ID negative exercises that distinction. Final matching40-test/types checks
 are pending; the original39 pass is not borrowed by the refined source.
+
+## Actual final checks
+
+The refined source3ac95c8 passed **40/40 authored controls**, full shared types
+and the complete public-barrel-plus-new-leaf ES2017 check. The final receipt is
+`basalt-provider-state-results/final40/receipt.json`, SHA256
+`a08e26db297e30aa204e63e505ea813983878dbeda99f3b01349bb1993f13eec`.
+Tests took2.531057s, shared types4.915645s and public/leaf ES2017 types8.565108s.
+Execution16.099083s, cleanup0.142998s, whole16.352926s all satisfy the declared
+110+10/120s limits. All66 input/artifact hashes and4 tools match before/after,
+including the actual existing observed module and host. Both original and final
+owned-process sets were empty. Root Gradle configuration could overlap by explicit
+authorization; no isolated timing/performance inference is made.
+
+The first39-pass snapshot is separately preserved under `initial39`; its source
+was subsequently tightened for stereo identity counting. No failed actual test
+was observed in this lane. The final positive/negative packet controls establish
+software policy behavior only. They do not execute Basalt, provide a real-world
+false-positive rate, verify hardware bridge/device behavior or establish physical
+calibration, gravity, scale, floor, heading or accuracy. No synthetic packet is
+substituted for a missing runtime observer in production.
+
+Root owns the barrel export; JS Worker owns the actual current-observer caller;
+the native session/real viewer own consent/receipt event and explicit physical map
+fixes. Those app integrations and their meaningful changed tests remain separate.
+The saved raw JSON Vitest reports remain external with aggregate hashes; committed
+logs contain only test names and static compiler output, not sensor traces.
