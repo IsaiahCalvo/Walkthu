@@ -17,7 +17,7 @@ function verified(value:OriginalFlowAssetAvailability,owner:string):value is Ori
 }
 /** Default-off new variant only. No old bundle fallback or automatic fresh world after loss. */
 export function useOfflineOriginalFlowNativeSource(options:{enabled:boolean;onState?(state:OriginalFlowNativeState):void;onCandidate?(candidate:BasaltConditionalCandidate|null,source:OriginalFlowSourceEvidence|null):void}){
- const [owner,setOwner]=useState<{context:string;close():Promise<{disposed:true;nativeQualified:false}>}|null>(null);
+ const owner=useRef<{context:string;close():Promise<{disposed:true;nativeQualified:false}>}|null>(null);
  const [availability,setAvailability]=useState<OriginalFlowAssetAvailability|null>(null),[runtime,setRuntime]=useState<OwnedRuntime|null>(null),[ready,setReady]=useState<string|null>(null);
  const listeners=useRef({onState:options.onState,onCandidate:options.onCandidate});
  useEffect(()=>{listeners.current={onState:options.onState,onCandidate:options.onCandidate};},[options.onState,options.onCandidate]);
@@ -26,10 +26,11 @@ export function useOfflineOriginalFlowNativeSource(options:{enabled:boolean;onSt
   if(++ordinal>Number.MAX_SAFE_INTEGER)throw Error('original-flow-host-context-overflow');
   const context='original-flow-native-'+ordinal;let live=true,owned:OwnedRuntime|null=null;
   let native:ReturnType<typeof getOriginalFlowAssetFactory>=null;
-  try{native=getOriginalFlowAssetFactory();}catch{native=null;}
-  if(!native){setAvailability(unavailable('original-flow-native-assets-module-unavailable',context));return;}
-  const assetFactory=native;
-  const lifetime=createOriginalFlowHostOwner({start:()=>assetFactory.start(context),stop:()=>assetFactory.stop(context),
+  const lifetime=createOriginalFlowHostOwner({start:async()=>{
+   try{native=getOriginalFlowAssetFactory();}catch{native=null;}
+   if(!native)throw Error('original-flow-native-assets-module-unavailable');
+   return native.start(context);
+  },stop:async()=>{if(native)await native.stop(context);},
    create:async(lease:OriginalFlowAssetAvailability)=>{
     if(!verified(lease,context)){setAvailability(unavailable(lease.reason||'new-original-flow-assets-not-verified',context));throw Error('new-original-flow-assets-not-verified');}
     if(live)setAvailability(lease);
@@ -38,11 +39,11 @@ export function useOfflineOriginalFlowNativeSource(options:{enabled:boolean;onSt
     if(!processor){binding.close('original-flow-processor-unavailable');throw Error('original-flow-processor-unavailable');}
     owned={context,binding,origin:lease.origin,processor,async close(){try{const result=await processor.close();if(result.disposed!==true)throw Error('original-flow-processor-disposal-unconfirmed');return{disposed:true,nativeQualified:false};}finally{binding.close('original-flow-owner-retired');}}};return owned;
    },onReady:(value:OwnedRuntime)=>{if(live)setRuntime(value);}});
-  setOwner({context,close:()=>{setReady(null);return lifetime.close();}});
+  owner.current={context,close:()=>lifetime.close()};
   void lifetime.begin().catch(()=>{if(live)setAvailability(unavailable('original-flow-native-assets-start-failed',context));void lifetime.close().catch(()=>undefined);});
-  return()=>{live=false;void lifetime.close().finally(()=>{setRuntime(current=>current?.context===context?null:current);setOwner(current=>current?.context===context?null:current);}).catch(()=>undefined);};
+  return()=>{live=false;void lifetime.close().finally(()=>{setRuntime(current=>current?.context===context?null:current);if(owner.current?.context===context)owner.current=null;}).catch(()=>undefined);};
  },[options.enabled]);
  return{processor:options.enabled&&runtime&&ready===runtime.context?runtime.processor:undefined,
   host:runtime?<NativeWorkerHost key={runtime.context} binding={runtime.binding} origin={runtime.origin}/>:null,
-  availability,close:()=>owner?.close()??Promise.resolve({disposed:true as const,nativeQualified:false as const})};
+  availability,close:()=>{setReady(null);return owner.current?.close()??Promise.resolve({disposed:true as const,nativeQualified:false as const});}};
 }
