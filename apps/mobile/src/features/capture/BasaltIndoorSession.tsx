@@ -200,7 +200,7 @@ function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
   return <View style={styles.container}>
     {runtime.host}
     <Text style={styles.status}>{runtime.availability?.status === "unavailable" ? "Offline tracking unavailable in this build." : status}</Text>
-    {processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
+    {runtime.processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
       onClose={() => { retire("basalt-session-closed"); latest.current.onClose(); }} /> :
       <Pressable accessibilityRole="button" onPress={() => { retire("basalt-session-closed"); latest.current.onClose(); }}><Text style={styles.text}>Close</Text></Pressable>}
   </View>;

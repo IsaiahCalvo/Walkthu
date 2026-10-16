@@ -1,0 +1,80 @@
+{
+  "protocol": "walkthu-cloud-worker-qualification-evidence/v1",
+  "files": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": {
+      "bytes": 15696,
+      "sha256": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c"
+    },
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": {
+      "bytes": 23311,
+      "sha256": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b"
+    },
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": {
+      "bytes": 5526,
+      "sha256": "0e7c796cb6fdbba9059c59735a92d999ebb6c00a6aba7a77a8fcbd9d2738dc2b"
+    },
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": {
+      "bytes": 18699,
+      "sha256": "6893dbd5bab9360f19060bb01d972164cf2a9ceb9b8bb1b4e3e4217a914c5555"
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "bytes": 8647,
+      "sha256": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f"
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "bytes": 54214,
+      "sha256": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3"
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "bytes": 47554,
+      "sha256": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62"
+    },
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": {
+      "bytes": 8268,
+      "sha256": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf"
+    },
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": {
+      "bytes": 10405,
+      "sha256": "f0ad09f2a54e17759440fc3983daa29458dd2b684682b81895f806dacb659557"
+    },
+    "docs/research/cloud-worker-status-checks/manifest.json": {
+      "bytes": 4267,
+      "sha256": "ae98a4f58518d0e3bbe16b1a831ad42f5d251c8418acc22a76e7bcba34c3dba5"
+    },
+    "docs/research/cloud-worker-status-checks/qualification.md": {
+      "bytes": 1997,
+      "sha256": "fe16a201278cc38f191fd6f03315239a18d503909450c8fb84c5b8c9db689f49"
+    },
+    "docs/research/cloud-worker-status-checks/ordinary-qualification/lint.log": {
+      "bytes": 1615,
+      "sha256": "7393c1d63058bfee50154cd08fd9bb27d84edf4c49f42573d2c2553632fbff22"
+    },
+    "docs/research/cloud-worker-status-checks/ordinary-qualification/mobile-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/cloud-worker-status-checks/ordinary-qualification/receipt.json": {
+      "bytes": 3637,
+      "sha256": "f81f752e62344b62838378bc45116a4b2eda0d1b4baf377babbfd4e824cc9765"
+    },
+    "docs/research/cloud-worker-status-checks/ordinary-qualification/run-checks.py": {
+      "bytes": 3462,
+      "sha256": "64aba132f50dc3244a31d60d85ec18fba04952df4fd91f66db06808016a611c1"
+    },
+    "docs/research/cloud-worker-status-checks/render-guard-corrected/lint.log": {
+      "bytes": 265,
+      "sha256": "9482d0e3c809e157653579737a9afa47bbb7330c642682c43fd6b2ac00bc2da8"
+    },
+    "docs/research/cloud-worker-status-checks/render-guard-corrected/receipt.json": {
+      "bytes": 2412,
+      "sha256": "469b20fd18b3e59ccf91c8f286a15805014443638cd8061119a6eefb8d879691"
+    },
+    "docs/research/cloud-worker-status-checks/render-guard-corrected/run-checks.py": {
+      "bytes": 3395,
+      "sha256": "1f7853d8a2dc789b5e0aa25c7cb478de88600f6ea01912ad8b73a2ae32279de8"
+    }
+  },
+  "mobile_types": "passed before equivalent one-line JSX guard correction",
+  "final_lint": "unknown: timed out",
+  "two_attempt_whole_sum_s": 231.98474122100743
+}

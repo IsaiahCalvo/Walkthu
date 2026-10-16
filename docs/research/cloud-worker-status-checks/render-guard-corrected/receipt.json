@@ -1,0 +1,42 @@
+{
+  "state": "failed",
+  "cpu": 2,
+  "whole_cap_s": 48,
+  "contention": "Concurrent frozen full verification CPU1; native and JS heavy attempts terminal; no latency or hardware qualification",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "0e7c796cb6fdbba9059c59735a92d999ebb6c00a6aba7a77a8fcbd9d2738dc2b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "6893dbd5bab9360f19060bb01d972164cf2a9ceb9b8bb1b4e3e4217a914c5555",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf",
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": "f0ad09f2a54e17759440fc3983daa29458dd2b684682b81895f806dacb659557"
+  },
+  "source_change": "Equivalent JSX guard uses actual runtime.processor instead of ref-containing memo wrapper; previous full mobile types passed",
+  "stages": [
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.tsx"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "cap_s": 45,
+      "state": "failed",
+      "pid": 285263,
+      "timed_out": true,
+      "exit_code": -15,
+      "wall_s": 45.34306620800635,
+      "final_owned_group": [],
+      "log_sha256": "9482d0e3c809e157653579737a9afa47bbb7330c642682c43fd6b2ac00bc2da8"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 45.42615925899008,
+  "cumulative_check_wall_s": 465.6671957850049
+}
