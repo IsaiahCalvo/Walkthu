@@ -1,0 +1,86 @@
+# Exact-cache OpenVINS continuation: source preparation, execution pending
+
+The original900s stage remains failed before linking. Its seven configure,
+diagnostic and target-build receipts retain858.8833693039778s whole wall, with
+41.116630696s nominal left below the60s reserve. The original85-file public
+manifest SHA256118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628
+and every original source/report byte remain unchanged. The independent original
+partial audit passed615checks:27 completed ELF objects totaling3,779,656B, nine
+requested translation units and two links unfinished. No linked estimator,
+loader/parser checks or public sensor/image/reference execution exists.
+
+The owner authorized a separate source-only preparation for one600s exact-cache
+continuation. Original history is retained and displayed separately. This600s
+includes actual preflight/failed preflight, cleanup/posthash, loaded-library audit,
+six original no-sensor guessed-K parser smokes and eight authored malformed-input
+parser rejects after successful linking. It reserves60s for cleanup/posthash and
+20s before that reserve for loader/parser checks. It executes the same requested
+target, original source, flags, libraries, seeds and cache; it permits no new
+configure, source/math/flag changes, omitted upstream source or repeated launched
+attempt. The allowance is smaller than the original cold build, with only nine
+units and two links pending; completion remains uncertain.
+
+## Actual read-only dependency capture
+
+Two bounded Ninja metadata captures completed in2.272s and4.451s, totaling6.724s
+inside the separately declared60s preparation allowance. These executed only
+`ninja -t deps` and `ninja -n -v walkthu_calibration_driver`. The first captured the
+actual1,477 unique files recorded across27 completed objects; the second added
+fixed system-standard-header supersets for unfinished units. Their full external
+closure contains3,452 files/36,183,436B with content hashes and symlink chains.
+The exact recorded dependency database SHA256 is
+e6056dc6148715d01fd6bed15eafabe07ae3d2c4995ad7db46d30318b98b4aa7;
+the final header-closure manifest SHA256 is
+05d6b3f6f6e8d726bb9ef870bb45c10df35b81e336e049eab8754eb6b1ed9c77.
+Receipts and the exact historical capture program are preserved; raw dependency
+file bodies remain external. These observations were made after the original
+partial build. They do not retroactively attest all system headers used by the
+original compiler. The cached-object identities and this limitation remain
+explicit; historical_cached_header_attestation staysfalse.
+
+The actual dry-run lists precisely nine pending compiler commands and two links.
+Canonical compiler tokens must match the original compilation database, including
+original flags with the declared -O1/-DNDEBUG/-g0 override and actual stdc++17.
+Before/after guards pin the cache, completed objects, command/source identities,
+original receipts, tools, full dependency prefix, seeds/masks, current system
+header file set, symlink chains and every captured header byte. New consumed
+headers must already belong to the pre-continuation pinned header/source/prefix
+sets. A changed source, flag, cached object, header, symlink, extra object or
+regeneration/rebuild plan fails. The actual original absolute CMake project-hook
+path is separately pinned so a later integrated checkout cannot mask changes in
+the original cache's hook.
+
+## Authored checks and source review
+
+The initial authored12-test cache/lifecycle suite passed in0.942s. After adding
+an explicit regression for the integrated-checkout versus original-hook path,
+the final13-test suite passed in1.305s. It covers exact pending plan/flags, stale
+or incomplete dependency records, source/header/link and object mutation, changed
+original receipt/action identities, unknown launch states, actual short Python
+child PID/exit/timeout/log cap, cleanup overruns and CLI refusal without release.
+These are build orchestration fixtures; they produce no estimator accuracy.
+
+An actual full source-only preflight under the preserved first profile9ed4e2c...
+passed in23.218s before the additional absolute-hook guard. That result is retained
+with its exact profile/log identity; it is not relabeled as validation of the
+newer profile. The current immutable source profile is
+resume-freeze.json SHA256
+db980a5113e6cf9bad716c5d820a644f816eca48ad2d86c96686f64992c34330,
+with97 owned-file pins plus the exact original absolute project-hook pin. It
+requires independent full review and parent CPU release before a compiler starts.
+
+No continuation compiler or original native numerical process has run. The root
+full-app verification retains CPU. If this exact source is cleared and the slot
+released, the next bounded command is:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/resume_native.py --external /workspace/scratch/openvins-calibration-external --execute
+```
+
+The new result must preserve original versus continuation/cumulative wall,
+actual exit/timeout/TERM/KILL/group states and failed postchecks. Original zombie
+no-children failure is never rewritten. Only actual linked target, loader,
+six-smoke/eight-reject and complete posthash/budget success can pass. Public data
+staging and the six fixed initial-K cases still require separate next-stage
+binding/review and CPU release. Calibration convergence, trajectory/carry accuracy,
+phone clocks/calibration and walking direction remain unknown; native-qualified0.
