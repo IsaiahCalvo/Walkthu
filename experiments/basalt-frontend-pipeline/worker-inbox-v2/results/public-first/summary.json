@@ -1,0 +1,180 @@
+{
+  "status": "failed",
+  "wholeProcessSeconds": 156.68420874900767,
+  "expected": 305,
+  "completed": 305,
+  "unknown": 0,
+  "causalPrefix": {
+    "expected": 101,
+    "exact": 101,
+    "passed": true,
+    "onlyExcludedFields": [
+      "input.control",
+      "actual host receipt/emission fields"
+    ]
+  },
+  "oldRowEquality": {
+    "expected": 305,
+    "exact": 305,
+    "complete": true,
+    "onlyExcludedFields": [
+      "actual host receipt/emission fields"
+    ]
+  },
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expected": 201,
+      "completed": 201,
+      "candidates": 168,
+      "emitted": 201,
+      "sourceRejected": 0,
+      "productCompletions": 201,
+      "acknowledged": 201,
+      "maximumRpcMs": 267.69999998807907,
+      "maximumFrameMs": 285.80000001192093,
+      "error": "unchanged-ui-heartbeat-gate",
+      "wholeWallMs": 46028.079017000004,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "heartbeatMaximum": 622,
+      "heartbeatMaximumObservation": {
+        "gapMs": 622,
+        "monotonicMs": 35646.19999998808,
+        "timeOrigin": 1792178272749.3,
+        "phase": "ready"
+      },
+      "heartbeatSamples": 1993,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 203,
+        "finished": 203,
+        "rawRowsWritten": 201,
+        "traceRecordsWritten": 203,
+        "failedOrAbortedBodies": 0,
+        "currentId": 203,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      }
+    },
+    "prefix": {
+      "status": "failed",
+      "expected": 101,
+      "completed": 101,
+      "candidates": 68,
+      "emitted": 101,
+      "sourceRejected": 0,
+      "productCompletions": 101,
+      "acknowledged": 101,
+      "maximumRpcMs": 396,
+      "maximumFrameMs": 397.90000000596046,
+      "error": "unchanged-ui-heartbeat-gate",
+      "wholeWallMs": 47770.261516,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "heartbeatMaximum": 1375.5,
+      "heartbeatMaximumObservation": {
+        "gapMs": 1375.5,
+        "monotonicMs": 8622.90000000596,
+        "timeOrigin": 1792178332864.6,
+        "phase": "research-durable-drain"
+      },
+      "heartbeatSamples": 1613,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 103,
+        "finished": 103,
+        "rawRowsWritten": 101,
+        "traceRecordsWritten": 103,
+        "failedOrAbortedBodies": 0,
+        "currentId": 103,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      }
+    },
+    "empty": {
+      "status": "passed",
+      "expected": 1,
+      "completed": 1,
+      "candidates": 0,
+      "emitted": 0,
+      "sourceRejected": 1,
+      "productCompletions": 1,
+      "acknowledged": 1,
+      "maximumRpcMs": 63.79999998211861,
+      "maximumFrameMs": 74.90000000596046,
+      "error": null,
+      "wholeWallMs": 4130.643632000007,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "heartbeatMaximum": 90.30000001192093,
+      "heartbeatMaximumObservation": {
+        "gapMs": 90.30000001192093,
+        "monotonicMs": 1364.2000000178814,
+        "timeOrigin": 1792178389156.6,
+        "phase": "research-init-drain"
+      },
+      "heartbeatSamples": 94,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 3,
+        "finished": 3,
+        "rawRowsWritten": 1,
+        "traceRecordsWritten": 3,
+        "failedOrAbortedBodies": 0,
+        "currentId": 3,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      }
+    },
+    "frozen": {
+      "status": "passed",
+      "expected": 2,
+      "completed": 2,
+      "candidates": 0,
+      "emitted": 1,
+      "sourceRejected": 1,
+      "productCompletions": 2,
+      "acknowledged": 2,
+      "maximumRpcMs": 168.69999998807907,
+      "maximumFrameMs": 183.5,
+      "error": null,
+      "wholeWallMs": 3471.016319999995,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "heartbeatMaximum": 41.5,
+      "heartbeatMaximumObservation": {
+        "gapMs": 41.5,
+        "monotonicMs": 1612.4000000059605,
+        "timeOrigin": 1792178398864.6,
+        "phase": "processing"
+      },
+      "heartbeatSamples": 102,
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 4,
+        "finished": 4,
+        "rawRowsWritten": 2,
+        "traceRecordsWritten": 4,
+        "failedOrAbortedBodies": 0,
+        "currentId": 4,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      }
+    }
+  },
+  "numericalParity": "failed",
+  "geometricHealth": null,
+  "nativeQualified": false,
+  "liveLatencyQualified": false,
+  "GTRead": false,
+  "method": "Postexit JSON parsing includes pose/feature objects; fields not used for fit, accuracy, or tuning. Same-realm heartbeat/trace arithmetic only. Page phases label observation time, not proven CPU-blocking cause."
+}

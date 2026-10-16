@@ -1,0 +1,30 @@
+{
+  "schema": "metadata-only-v2-publication",
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-inbox-v2/results/public-first/browser.json",
+      "bytes": 764120,
+      "sha256": "ee8b3a7cfac898afbd8be5b44b273b93e106d651d677ef4fbaae7908840dc051"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-inbox-v2/results/public-first/external-inventory.json",
+      "bytes": 4208,
+      "sha256": "58f0b3917a25ab94c77116783d44864cd900d6b641a09c128b14964c27205c6e"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-inbox-v2/results/public-first/observation.json",
+      "bytes": 2203,
+      "sha256": "053efce1d92ddd87e1a972239ab66f1ca60a78d75b7adf7a39d10d400ad6b2ee"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-inbox-v2/results/public-first/receipt.json",
+      "bytes": 1670,
+      "sha256": "8222822017547f7e7513c3d9d741faca6464d320cc26b551d78ad152a7d6d28d"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-inbox-v2/results/public-first/summary.json",
+      "bytes": 5009,
+      "sha256": "c42d736ea8a8c38b2331990898a244c3bfa86ea2f3597087fce8ff66d36feb18"
+    }
+  ]
+}

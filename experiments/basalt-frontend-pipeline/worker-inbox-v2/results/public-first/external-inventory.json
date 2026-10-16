@@ -1,0 +1,87 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/stdout.txt",
+    "bytes": 417423,
+    "sha256": "e93c1bcb43209d82de206aaab3364b1c32fc6c6dadd990ba916762da40211fc7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/receipt.json",
+    "bytes": 812304,
+    "sha256": "ee88a2e8ea55175323a313363ddc145030b421a680ee373a5a758cfd4e7691b6"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/frozen-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/empty-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/prefix-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/nominal-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/browser.json",
+    "bytes": 764120,
+    "sha256": "ee8b3a7cfac898afbd8be5b44b273b93e106d651d677ef4fbaae7908840dc051"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/frozen/trace.jsonl",
+    "bytes": 10409,
+    "sha256": "81d7c63577fe9c4ef3dccb8aef5b6f4fccffb2293840065a5d534dd6071be8c4"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/frozen/raw.jsonl",
+    "bytes": 11124,
+    "sha256": "5368bece99684041c650495d04a65abc5cfaa68d453077e67db001bd2abdddc6"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/empty/trace.jsonl",
+    "bytes": 8410,
+    "sha256": "e94d6687bf3fce3caf3a1525ad689dfec17f3f7caed6c44f6bfb3320d312d077"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/empty/raw.jsonl",
+    "bytes": 1931,
+    "sha256": "a9035de611aa0588d7f6bd71f37be0ac0b0512121cf0cfd93e92f54395468026"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/prefix/trace.jsonl",
+    "bytes": 204415,
+    "sha256": "718a914097fd9193c980756b480a5506aa13dcb39a14e609f704acc56d4efa84"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/prefix/raw.jsonl",
+    "bytes": 1688781,
+    "sha256": "4e5f5955fc374411986873113b2e588c0d4a61cae2e03f85af1bcbf26774df1b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/nominal/trace.jsonl",
+    "bytes": 402189,
+    "sha256": "85ed0983fbf80e2640819ff6c4d8f3548b6502a0e78bdd396798d03ce26744c1"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-2e4a4eac-386d-4cc5-ac3f-b5b3b60b6f0d/browser/nominal/raw.jsonl",
+    "bytes": 4183549,
+    "sha256": "228f0d05bf67fb653427b921701b07ebad93467d42a3d53626628076284fa90b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-4953d148-4af6-44d7-9ed3-43fdcd52e5e3/outer-stdout.txt",
+    "bytes": 175,
+    "sha256": "40d656a7fbe2190ac2e0efe8d208a877e3b640ba9f5c139e9e09ca05c5f045b8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-4953d148-4af6-44d7-9ed3-43fdcd52e5e3/observation.json",
+    "bytes": 2203,
+    "sha256": "053efce1d92ddd87e1a972239ab66f1ca60a78d75b7adf7a39d10d400ad6b2ee"
+  }
+]

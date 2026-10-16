@@ -1,0 +1,52 @@
+{
+  "status": "failed",
+  "action": "browser",
+  "source_commit": "a26e21a",
+  "plan_sha256": "579f6322f6cf27c5c8fe7b8cc4089b1f49e5f526cd3cf52244d38a2c363093e5",
+  "candidate_whole_cap_s": 600,
+  "safety_observer_cap_s": 615,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root post-web/mobile/types checks and realguest may overlap; CPU2 reserved; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-4953d148-4af6-44d7-9ed3-43fdcd52e5e3",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/stage.py",
+    "browser",
+    "--plan-sha256",
+    "579f6322f6cf27c5c8fe7b8cc4089b1f49e5f526cd3cf52244d38a2c363093e5",
+    "--assets-manifest",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-9104b0f2-558e-41b1-a00f-0adf13fa70f0/assets/manifest.json",
+    "--assets-sha256",
+    "cfc70972a4fcb1d6864e1f19c50e69bbc795ca8c38d848c65550cf4ae0132212"
+  ],
+  "actual_headless_browser_pre_pin": {
+    "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+    "bytes": 185257184,
+    "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886",
+    "authority": "cached Playwright getExecutableName(headless=true) and current registry path; separately captured before this new attempt, no historical-full-closure claim"
+  },
+  "started_utc": "2026-10-16T19:17:40Z",
+  "pid": 297703,
+  "exit_code": 1,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 175,
+    "sha256": "40d656a7fbe2190ac2e0efe8d208a877e3b640ba9f5c139e9e09ca05c5f045b8"
+  },
+  "actual_headless_browser_post_guard": true,
+  "complete_process_wall_s": 156.68420874900767
+}
