@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-viewer-smoke-v11-focused-results-v1",
+  "smoke_git_blob": "8dea75154f180e0751f7ea39e48e14091f76f64d",
+  "smoke_source_sha256": "241034feef67ccf5c5ff2a9e5c7dbab09da00a3b88c09fdef08ac5a7faea908b",
+  "actual_node_version": "v22.23.3",
+  "cpu": 2,
+  "heap_mib": 384,
+  "attempts": [
+    {
+      "attempt": "initial-missing-sparse-import",
+      "status": "failed",
+      "exit_code": 1,
+      "post_receipt_wall_s": 18.008184845006326,
+      "whole_cap_s": 120,
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "source_count": 11,
+      "resource_samples": 29,
+      "min_observed_overlay_free_bytes": 306544640,
+      "min_observed_tmp_free_bytes": 2075230208,
+      "max_observed_anon_shmem_kernel_bytes": 13880020992,
+      "oom_kill_final": 0,
+      "oom_final": 0,
+      "cache_delta_bytes": 0,
+      "reported_tmp_output_bytes_before_final_publication": 22669,
+      "receipt_sha256": "35eaedb97a9db747353be5ab98b0ad8b04e99016450527ac8c24237e3ce0774a",
+      "terminal_sha256": "45c9489cee5bcc74a744ffda08687274dd2f14e09fef9b813ed2acd2de5b623a",
+      "test_log_sha256": "06ec3a1056bf256c25716772291bdbbc76d28d75451bebcad1c69976bd38402b"
+    },
+    {
+      "attempt": "corrected-unchanged",
+      "status": "passed",
+      "exit_code": 0,
+      "post_receipt_wall_s": 47.93134036601987,
+      "whole_cap_s": 120,
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "source_count": 984,
+      "resource_samples": 84,
+      "min_observed_overlay_free_bytes": 303816704,
+      "min_observed_tmp_free_bytes": 2068250624,
+      "max_observed_anon_shmem_kernel_bytes": 13877219328,
+      "oom_kill_final": 0,
+      "oom_final": 0,
+      "cache_delta_bytes": 0,
+      "reported_tmp_output_bytes_before_final_publication": 363091,
+      "receipt_sha256": "b8236fd99c08400d819917b0a143cdee081175bb35e1d2d097a33aa77f065e0b",
+      "terminal_sha256": "341815d6cf3453a3ad23187bbc1c7f01eae626f6630867e09c03f530028ad364",
+      "test_log_sha256": "e28ba570cf385159820bff426301c5f807bb76fcf617ab7889d139fb521dfe6d"
+    }
+  ],
+  "cumulative_observed_post_receipt_wall_s": 65.9395252110262,
+  "cumulative_cap_s": 240,
+  "original_v11_failures_retained": true,
+  "classification": {
+    "initial_attempt": "incomplete sparse source closure caused setup/import failure before0tests",
+    "corrected_attempt": "4of4unchangedcases passed; original v11casefailure not reproduced",
+    "v11_terminal_failure_reason": "not yet available at publication",
+    "sole_cause": "unknown",
+    "fixture_patch": "unapplied and unexecuted; separate source-only proposal b21f42ac"
+  },
+  "timing_limits": {
+    "node22_result_durations": "reported by Vitest; no product performance claim",
+    "per_case_durations": "not emitted by default reporter on passing corrected file",
+    "terminal_post_write_wall": "observed after receipt write; excludes subsequent terminal-file publication and tool-return latency; no independent precise outer elapsed observation"
+  },
+  "scope": {
+    "application_source_edits": false,
+    "test_source_changes": false,
+    "case_limits_changed": false,
+    "browser_run": false,
+    "full_types_or_lint": false,
+    "full_application_pass": false,
+    "physical_accuracy_claim": false,
+    "cpu_released": true
+  }
+}

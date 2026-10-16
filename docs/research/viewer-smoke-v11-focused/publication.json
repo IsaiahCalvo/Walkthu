@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-viewer-smoke-v11-focused-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/README.md",
+      "bytes": 4034,
+      "sha256": "b0a8907734dd8ad9415b4d8523682e072d08a3cc3eb4047f63394946d8832461"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/plan.json",
+      "bytes": 200694,
+      "sha256": "210d7a53f55509ec47016f590412b0cc001358f33593e87e95f5012218d98804"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/receipt.json",
+      "bytes": 267182,
+      "sha256": "b8236fd99c08400d819917b0a143cdee081175bb35e1d2d097a33aa77f065e0b"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/resource-watch.jsonl",
+      "bytes": 21452,
+      "sha256": "9a113c7a325cfbb3bcaec85373ea58102b2e9a39d88128893241dba5cee1b534"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/run.py",
+      "bytes": 6801,
+      "sha256": "9139a629b3b153d64a43a3877024630bdbe8ee8565d5a428a86cd4b809ce2a13"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/terminal.json",
+      "bytes": 204,
+      "sha256": "341815d6cf3453a3ad23187bbc1c7f01eae626f6630867e09c03f530028ad364"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/corrected-unchanged/test.log",
+      "bytes": 245,
+      "sha256": "e28ba570cf385159820bff426301c5f807bb76fcf617ab7889d139fb521dfe6d"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/plan.json",
+      "bytes": 3781,
+      "sha256": "9b19ceaff3cd5dc605f48df74bd634d5d806184b8561eb3886bd73ad23adb551"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/receipt.json",
+      "bytes": 4805,
+      "sha256": "35eaedb97a9db747353be5ab98b0ad8b04e99016450527ac8c24237e3ce0774a"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/resource-watch.jsonl",
+      "bytes": 7407,
+      "sha256": "eb273c39a44515780defcd22d6962f988b5dd074c8abeeb464d0d2565d1ec4b6"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/run.py",
+      "bytes": 6764,
+      "sha256": "1ede1dbc2284c0d8337a0cdeeb8759263cb588fc9e64fdc267c215843a69bf60"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/terminal.json",
+      "bytes": 205,
+      "sha256": "45c9489cee5bcc74a744ffda08687274dd2f14e09fef9b813ed2acd2de5b623a"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/initial-missing-sparse-import/test.log",
+      "bytes": 2006,
+      "sha256": "06ec3a1056bf256c25716772291bdbbc76d28d75451bebcad1c69976bd38402b"
+    },
+    {
+      "path": "docs/research/viewer-smoke-v11-focused/summary.json",
+      "bytes": 3274,
+      "sha256": "30afeecbd4a1235abfd4e9f9bb5bf706fcec83a24bc685ee9ae94c89e442d275"
+    }
+  ]
+}

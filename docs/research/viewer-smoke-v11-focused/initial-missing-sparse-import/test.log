@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-annotation-fixture/apps/web
+
+ ❯ |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx [ src/components/viewer/walkthrough-viewer.smoke.test.tsx ]
+Error: Failed to resolve import "../../../../../../experiments/visual-features/tracker.js" from "src/components/viewer/indoor-tracking/camera-observations.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/indoor-annotation-fixture/apps/web/src/components/viewer/indoor-tracking/camera-observations.ts:2:63
+  1  |  import { VisualFeatureTracker } from "../../../../../../experiments/visual-features/tracker.js";
+     |                                        ^
+  2  |  import { FeatureObservationAdapter } from "../../../../../../experiments/visual-features/feature-observations.js";
+  3  |  import { createBrowserCameraFrames } from "./browser-camera-frames";
+ ❯ TransformPluginContext._formatLog ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29960:39
+ ❯ TransformPluginContext.error ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29957:14
+ ❯ normalizeUrl ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:26993:18
+ ❯ ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27056:30
+ ❯ TransformPluginContext.transform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27024:4
+ ❯ EnvironmentPluginContainer.transform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29745:14
+ ❯ loadAndTransform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:19729:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:24:16
+   Duration  11.81s (transform 3.34s, setup 109ms, import 0ms, tests 0ms, environment 5.07s)
+

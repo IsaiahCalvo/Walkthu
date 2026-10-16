@@ -1,0 +1,95 @@
+{
+  "status": "failed",
+  "plan_sha256": "9b19ceaff3cd5dc605f48df74bd634d5d806184b8561eb3886bd73ad23adb551",
+  "start_resource": {
+    "wall_s": 0.0017937619995791465,
+    "overlay_free_bytes": 306544640,
+    "tmp_free_bytes": 2077003776,
+    "anon_shmem_kernel_bytes": 13537509376,
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 96147,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "legacy_admission": {
+    "status": "blocked-before-launch",
+    "overlay_free_bytes": 308928512,
+    "required_overlay_reserve_bytes": 536870912
+  },
+  "source_before": {
+    "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "241034feef67ccf5c5ff2a9e5c7dbab09da00a3b88c09fdef08ac5a7faea908b",
+    "apps/web/src/components/viewer/stroke-layer/use-stroke-annotation-state.ts": "7222bc44583c142b98553bf061ab9805778392a95b160f2ded2ab341a0f3066b",
+    "apps/web/src/components/viewer/stroke-layer/stroke-layer-model.ts": "a31ba81a4147d961692b779353714aad99eafae7c35f1d5b1d045b32e2d709f4",
+    "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045",
+    "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc",
+    "apps/web/src/components/viewer/page-links/page-link-picker.tsx": "eb113eed01adbb70a97bc5640ca1e9381e57383fe4ad025fc0cc733e07c9f7c2",
+    "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx": "b880734f425a201c286c75d40f7376cda582bced97d5cc9b3e55e9bbbf8297ea",
+    "apps/web/src/components/viewer/viewer-toolbar.tsx": "d818d0aeb3c6c179d30b0646924b389019272c71af10288a9db2e72b0749e5d9",
+    "apps/web/src/components/viewer/walkthrough-viewer.tsx": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f"
+  },
+  "cache_bytes_before": 63864,
+  "command": [
+    "taskset",
+    "-c",
+    "2",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "../../node_modules/vitest/vitest.mjs",
+    "run",
+    "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+    "--config",
+    "vitest.config.ts",
+    "--project",
+    "unit",
+    "--maxWorkers",
+    "1",
+    "--no-file-parallelism",
+    "--no-cache"
+  ],
+  "contention": "Root full-v11 Node22 CPU1/4; guestCPU0; CPU2 leased; JSCPU3 released. Shared-memory/contention run, no quiet/product performance claim.",
+  "node_version_actual": "v22.23.3",
+  "pid": 334467,
+  "after_leader": [],
+  "exit_code": 1,
+  "failure": null,
+  "remaining_owned": [],
+  "source_after": {
+    "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "241034feef67ccf5c5ff2a9e5c7dbab09da00a3b88c09fdef08ac5a7faea908b",
+    "apps/web/src/components/viewer/stroke-layer/use-stroke-annotation-state.ts": "7222bc44583c142b98553bf061ab9805778392a95b160f2ded2ab341a0f3066b",
+    "apps/web/src/components/viewer/stroke-layer/stroke-layer-model.ts": "a31ba81a4147d961692b779353714aad99eafae7c35f1d5b1d045b32e2d709f4",
+    "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045",
+    "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc",
+    "apps/web/src/components/viewer/page-links/page-link-picker.tsx": "eb113eed01adbb70a97bc5640ca1e9381e57383fe4ad025fc0cc733e07c9f7c2",
+    "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx": "b880734f425a201c286c75d40f7376cda582bced97d5cc9b3e55e9bbbf8297ea",
+    "apps/web/src/components/viewer/viewer-toolbar.tsx": "d818d0aeb3c6c179d30b0646924b389019272c71af10288a9db2e72b0749e5d9",
+    "apps/web/src/components/viewer/walkthrough-viewer.tsx": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f"
+  },
+  "end_resource": {
+    "wall_s": 17.985123685008148,
+    "overlay_free_bytes": 306544640,
+    "tmp_free_bytes": 2076782592,
+    "anon_shmem_kernel_bytes": 13543395328,
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 97396,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "cache_bytes_after": 63864,
+  "resource_samples": 29,
+  "log_bytes": 2006,
+  "source_unchanged": true,
+  "cache_delta_bytes": 0,
+  "tmp_output_bytes": 22669,
+  "wall_before_receipt_s": 18.00608005799586
+}
