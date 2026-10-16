@@ -1,0 +1,106 @@
+{
+  "implementation_commit": "19cae6b25ccff06b86efa95c9cddbf55b59f97bd",
+  "implementation_parent": "ab34dcd155e096a8677ff8885912bb4bce1fff19",
+  "scope": "Actual viewer session-only page links; synthetic inputs; no physical positioning or durable storage qualification",
+  "source_sha256": {
+    "apps/web/public/dev-page-link-fixtures/image-page.png": "8305e09de3e20f59120f16e17d81a9426cb8fe84d3d13ad29c36041447fa3bd5",
+    "apps/web/public/dev-page-link-fixtures/two-pages.pdf": "a768099eff37edc648b31c1ba868a279ed0f273c09fe30ef9ff88254da1956fe",
+    "apps/web/src/app/dev/indoor-page-links/host/page.tsx": "d393cd4dd9aaa0c34fdf3435a0169f121198402bb0bc71bb17362b6e4948ca6d",
+    "apps/web/src/components/dev/indoor-page-links/host-fixture.tsx": "1441ac7b82eee7aa1eedb93007e87bcd3f510bc2d3f077c90d56aec7b438caae",
+    "apps/web/src/components/viewer/page-links/page-link-picker.tsx": "2b483f96aae8c89c2c5654bbec03255b5809fb6b732644b8ba25d9722a7af100",
+    "apps/web/src/components/viewer/page-links/page-preview-session.test.ts": "122357edae73fc87dac195c79e33e53890e989cc9d2fafdf393deb56123b8a02",
+    "apps/web/src/components/viewer/page-links/page-preview-session.ts": "12749787422a4f3f781341a346999528f052cdb617c02bda192e5e53effa3153",
+    "apps/web/src/components/viewer/page-links/sheet-preview.tsx": "bf64da595ce10b2abb869e6f2900f84ccf4bbb415a8c45cfe45239e6cd9869c6",
+    "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts": "4bb1426c84731f1f0f31cafb042a967cff3ffb57f51b2f1b22cdd49637b07967",
+    "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx": "8334d86d817ee0457c90578029d67dd66c20d584249b08d3cb8d6d6b32c8a17e",
+    "apps/web/src/components/viewer/page-links/viewer-page-links.css": "2556408cc98b1342c0452204b48a980ed5795e08a32cd21b8de0d11a56a7dddd",
+    "apps/web/src/components/viewer/use-viewer-page-navigation.ts": "5010449192f45ba0e5fed3913e11829ba4ccad8e9587530b1fd8b0a72844d86c",
+    "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "1163928f910e91e45f3af22fa06b5cec2292f65d59892dc83525566e78ad030c",
+    "apps/web/src/components/viewer/walkthrough-viewer.tsx": "c7c22e9b0676468f48eafed4bae069192d47d7ac897e68465fc22a55db83d771",
+    "scripts/check-page-link-host-browser.cjs": "e0b5739a20d820beae051c79a53a323dd0547892f0714785f9e7be02baf58a0e"
+  },
+  "reference_sha256": {
+    "docs/research/page-link-focus/selected-reference.png": "c2672b52535a296cf55928f87902a60663c3d08140f4866bb36407c2bdf9ca4b"
+  },
+  "next_config_restored": true,
+  "checks": {
+    "focused_vitest": {
+      "exit_code": 0,
+      "files": 8,
+      "tests_passed": 51,
+      "log": "focused-tests.log"
+    },
+    "scoped_eslint": {
+      "exit_code": 0,
+      "log": "scoped-eslint.log"
+    },
+    "web_tsc_no_emit": {
+      "exit_code": 0,
+      "log": "web-typecheck.log"
+    },
+    "browser": {
+      "runs": 2,
+      "viewports": [
+        [
+          1504,
+          1046
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "page_errors": 0,
+      "physical_device_test": false,
+      "backend_write": false
+    },
+    "full_verify": {
+      "exit_code": 143,
+      "terminated_owned_process_group": 138542,
+      "shared_tests_passed": 82,
+      "observed_postgres_test_failures": 7,
+      "web_suite_completed": false,
+      "build_completed": false,
+      "log": "verify-incomplete.log"
+    },
+    "verify_lint": {
+      "lint_shared_and_web_exit_code": 0,
+      "whole_command_exit_code": 143,
+      "terminated_owned_process_group": 139587,
+      "verification_shared_tests_passed": 82,
+      "verification_web_suite_completed": false,
+      "reason_stopped": "Duplicate verification after prior frozen-source run observed seven PostgreSQL authorization failures",
+      "log": "verify-lint-incomplete.log"
+    }
+  },
+  "artifacts_sha256": {
+    "docs/research/page-link-host/browser-repeat-results.json": "a223d0cd82ddcd2d435d465b7c6559bc5540ce82f9f0d77d66cd9f6453052d99",
+    "docs/research/page-link-host/browser-repeat.log": "8af5cf67ae107fa204d8a7ddf8a8308bcd7684c02f84a57d477e299bc504c249",
+    "docs/research/page-link-host/browser-results.json": "a223d0cd82ddcd2d435d465b7c6559bc5540ce82f9f0d77d66cd9f6453052d99",
+    "docs/research/page-link-host/browser.log": "59febe109d1d0fc105af3a7bb9f6896c4d167f1407b7bd4df6df346e3fecfa6f",
+    "docs/research/page-link-host/focused-tests.log": "a6fad138ea429524553c24b92611393179471ef390197d7651fcbe0cea3630b8",
+    "docs/research/page-link-host/linked-desktop.png": "c00152fcaec34cbc63bffd767eb4d84eb6d8b2fbc5b18eb51b81c57b87274473",
+    "docs/research/page-link-host/picker-desktop.png": "e13c5c5bae164e5c843d4f3406ca18acc78635f1f07d480f15fe2a886dd7364c",
+    "docs/research/page-link-host/picker-mobile.png": "bf403a6e13f5b3bc8f9d3ffd82f8f254a616758084ef061768a224cc4bf409c3",
+    "docs/research/page-link-host/scoped-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/research/page-link-host/verify-incomplete.log": "373042b87db28ac9e4420eabe5cd85b7f58e8ea75b25c79335baf6f27839e3d8",
+    "docs/research/page-link-host/verify-lint-incomplete.log": "124493891bd030fced6ed1c80a817207924ba739bb8e4e031f49bbd7272f1e6d",
+    "docs/research/page-link-host/web-typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "environment": {
+    "node": "v24.19.0",
+    "next": "16.2.10",
+    "pdfjs": "5.4.296",
+    "playwright": "1.59.1",
+    "dev_bundler": "Turbopack",
+    "temporary_turbopack_root": "/workspace",
+    "next_config_committed_change": false
+  },
+  "log_normalization": {
+    "change": "Only extra trailing LF bytes removed for repository whitespace checks",
+    "original_sha256": {
+      "verify-lint-incomplete.log": "483a8f60b672ce3c98e4decdb51ddad13f884280a4aad65bc1dc48432be82140",
+      "focused-tests.log": "3ad59522c26607403cc2c11c3f85a7e2b044bd3e8b45a139b19a8ff77989abcb"
+    }
+  }
+}

@@ -1,8 +1,28 @@
 # Page-link focus design QA
 
-Final result: **passed for the selected page-link controls and development
-integration scope**. Production viewer activation/persistence and full-app
-verification remain unproven; see the [implementation and validation report](docs/research/page-link-focus-integration.md).
+Final result: **passed for the selected page-link controls and session-only actual
+viewer PDF/image host integration**. Durable persistence, physical devices and
+full-app verification remain unproven; see the [actual-host validation report](docs/research/page-link-host-validation.md).
+
+## Actual-host extension
+
+The approved existing layout is now used by the actual WalkthroughViewer.
+The selected reference below, the earlier matching standalone capture, and the
+new actual-host desktop/mobile captures were inspected visually. Real fixture
+PDF/PNG aspect ratios are retained; no architectural art was invented to force
+them into the reference's portrait shape. The existing application's toolbar,
+rail and audio chrome remain intact. Link is after Pin, the focused page fits,
+controls retain 28px visuals/44px hits, and the anchored/bottom-sheet picker
+preserves the approved hierarchy.
+
+New actual-host browser checks pass twice on desktop and mobile with zero page
+errors. Ancestor focus scrolling and asynchronous preview cancellation issues
+found during this integration were corrected and rechecked. Current synthetic
+captures are in `docs/research/page-link-host/`. The sections below preserve the
+earlier standalone comparison and its historical limits; actual PDF/image host
+evidence is recorded in the new validation report. No unresolved blocking visual
+issue remains in this integration scope, and no full-app verification pass is
+claimed.
 
 ## Inputs and comparison state
 
