@@ -1,0 +1,1 @@
+{"status":"completed-research-policy-comparison","exact":808,"queries":302,"methods":2,"GTRead":false}

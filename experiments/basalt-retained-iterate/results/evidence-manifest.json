@@ -1,0 +1,137 @@
+{
+  "protocol": "walkthu-retained-iterate-evidence/v1",
+  "leaves": [
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/authored-controls.txt",
+      "bytes": 11026,
+      "sha256": "b387038be767920e0ded22b1cceb45597c2f9279b360e8886aaa72a740e9b095"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/bundle-controls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/plan.json",
+      "bytes": 8245,
+      "sha256": "b862afcd180eaac6a74e276e54d0eabf47aef6af6a69f109aee5a67a1dd71769"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/receipt.json",
+      "bytes": 8732,
+      "sha256": "eb4f28491fdefa6e472ee03182d9a6557938a259d706b59032fd1edaeafa344c"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/reverse-source-control.txt",
+      "bytes": 230,
+      "sha256": "66447de82fc1a694a9af1d706450ce2679f5b3e3906b186e4bb461823119442d"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-fixture-failure/source-freeze.json",
+      "bytes": 6274,
+      "sha256": "2920146aec0900d239f694031235a1d79da81ee9368e9ef06b740178e9bb08f4"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/authored-controls.txt",
+      "bytes": 10187,
+      "sha256": "7d7388763e754d38808dd40e0cc3d20ea6d919c327b7e5b60ae11f39a4b34330"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/bundle-controls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/isolated-types.txt",
+      "bytes": 2557,
+      "sha256": "0025a419db0561e72bd64b4dd81c3d5c220b5acd0c8d00887cc56417a3cb24b2"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/plan.json",
+      "bytes": 8245,
+      "sha256": "a1b8b4ed0034816ba6a87443a492df17dd2e662dd066439a49ff7bcbbc7394e1"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/receipt.json",
+      "bytes": 12690,
+      "sha256": "c8b5e1f685fcb8a4a2738a6dc857408766b51211e5368e08029d7700609161dd"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/reverse-source-control.txt",
+      "bytes": 230,
+      "sha256": "66447de82fc1a694a9af1d706450ce2679f5b3e3906b186e4bb461823119442d"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/initial-type-failure/source-freeze.json",
+      "bytes": 6274,
+      "sha256": "d1738bea4ec4aed730f7ea53c7f818041e315e3476d95804a40261dda9e207f1"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/aggregate.json",
+      "bytes": 31933,
+      "sha256": "a1da0f91469de29bea248ac3865b35486d0d0a6ce00948c9b9ffeac7a0c113d0"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/authored-controls.txt",
+      "bytes": 10191,
+      "sha256": "5278e50d7cdc726b102935fe0cc7888845091473a2a3096c0555629ce2751e7e"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/bundle-controls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/bundle-evaluator.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/executed-freeze.json",
+      "bytes": 6274,
+      "sha256": "d4b6247dee914a042db02ac0390b1921f8b0ee7d25933fdfb2fafe6aeb099fbd"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/executed-plan.json",
+      "bytes": 8245,
+      "sha256": "77449eab5d046975228dee46f315c6c1bebec13e057fedd821f9d26edd5da909"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/executed-run.py",
+      "bytes": 7915,
+      "sha256": "74d645ffb4d1de8138887e1418147a23ee5011c325c95ec863d415e8626e3d48"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/isolated-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/receipt.json",
+      "bytes": 16895,
+      "sha256": "391681a4b9913488039268d14e7ac6f790043cfb898fa16fcfba2be091d1f168"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/reverse-source-control.txt",
+      "bytes": 230,
+      "sha256": "638f93d150cf6e7ff28baa83af8a52659ef8bece262a5e58343db0cbe7b3c001"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/sealed-availability.txt",
+      "bytes": 103,
+      "sha256": "08b42ca7af2af51b2fa9c3dfb8fe7b425a73e771f8eec54a6dacd688cf2a27c5"
+    },
+    {
+      "path": "experiments/basalt-retained-iterate/results/public-first/summary.json",
+      "bytes": 2300,
+      "sha256": "66093974bc8e82c70c81c85ab6bec1f2be0156fb1cc7dfa87c96120c30a5bd60"
+    },
+    {
+      "path": "docs/research/basalt-retained-iterate/results.md",
+      "bytes": 4980,
+      "sha256": "4839fe4223d9808d5d4b36c863f6a56ad02b69c17cc9c814d7aa672b5c0fbd3a"
+    }
+  ],
+  "rawCoordinatePayloads": false,
+  "binaries": false
+}

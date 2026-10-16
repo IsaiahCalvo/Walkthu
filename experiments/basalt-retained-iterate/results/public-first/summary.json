@@ -1,0 +1,97 @@
+{
+  "protocol": "walkthu-retained-iterate-publication-summary/v1",
+  "analysisCompleted": true,
+  "trackingUsable": false,
+  "sourceStageRemainsFailed": true,
+  "controlCounts": {
+    "reverse": 1,
+    "node": 55
+  },
+  "leafTypesExit": 0,
+  "exactSavedStrictDecisions": 302,
+  "exactEnginePrefixDecisions": 808,
+  "cases": {
+    "nominal": {
+      "strict": {
+        "queries": 201,
+        "candidateQueries": 2,
+        "providerStates": {
+          "waiting": 123,
+          "conditional": 2,
+          "lost": 76
+        },
+        "feasibleIntervals": 0,
+        "estimatedQueriesAllFourSchedules": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "retained": {
+        "queries": 201,
+        "candidateQueries": 1,
+        "providerStates": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 121
+        },
+        "feasibleIntervals": 0,
+        "estimatedQueriesAllFourSchedules": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "prefix": {
+      "strict": {
+        "queries": 101,
+        "candidateQueries": 0,
+        "providerStates": {
+          "waiting": 101
+        },
+        "feasibleIntervals": 0,
+        "estimatedQueriesAllFourSchedules": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "retained": {
+        "queries": 101,
+        "candidateQueries": 1,
+        "providerStates": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 21
+        },
+        "feasibleIntervals": 0,
+        "estimatedQueriesAllFourSchedules": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "attemptWholeWallSeconds": [
+    8.538277846993878,
+    9.506116992997704,
+    12.487786518991925
+  ],
+  "cumulativeMeasuredAttemptWallSeconds": 30.532181358983507,
+  "waitingBetweenAttemptsIncluded": false,
+  "newRuntimeOrGT": false,
+  "appOrDefaultPromotion": false,
+  "coordinatePayloadsPublished": false,
+  "finalOwned": [],
+  "sourceUnchanged": true,
+  "resourceLimitsScope": "Node old-space is not an OS aggregate reservation; sampled conservative memory/output/disk stop thresholds, not hard disk quota",
+  "peakConservativeBytes": 10344808448,
+  "minimumTmpFreeBytes": 1809518592,
+  "minimumOverlayFreeBytes": 217890816
+}

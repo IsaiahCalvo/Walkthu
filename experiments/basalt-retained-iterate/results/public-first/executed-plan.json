@@ -1,0 +1,213 @@
+{
+  "protocol": "walkthu-retained-iterate-comparison/v1",
+  "preparedOnly": true,
+  "qualificationPolicy": "walkthu-retained-accepted-iterate/config7-v1",
+  "qualificationBasis": "explicit-unmeasured-Basalt-retained-accepted-iterate-and-current-graph-lineage/v1",
+  "context": {
+    "authority": "provided-TUMVI-room1-calibration-no-phone-authority",
+    "owner": {
+      "sourceClock": "TUMVI-author-common-nanoseconds",
+      "clockEpoch": "room1-author-export-1",
+      "frameEpoch": "original-flow-worker-first-origin-v1",
+      "worldEpoch": "public-original-flow-worker-world-v1",
+      "reactorHandle": 1,
+      "artifactSha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "declaration": {
+      "profileId": "provided-room1-DS240square-native-floor-nearest",
+      "profileRestartKey": "provided-calib:95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf:config:3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "allowUnmeasuredExperimentalModel": true,
+      "allowConfiguredGravityZUpAssumption": true,
+      "lineagePolicy": "rolling-four-mature-sets-v1"
+    }
+  },
+  "frontend": {
+    "bytes": 3271389,
+    "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+    "mime": "application/wasm"
+  },
+  "receipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/receipt.json",
+    "bytes": 16584,
+    "sha256": "338b107a645fda39df280cc67d3924df5b0162016514079eaa8bf4e3081f519b"
+  },
+  "browser": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/browser.json",
+    "bytes": 5999,
+    "sha256": "af361b74257c41fb590b619ccd211e5fa2626e94614f3f11ec6fab76144a22cd"
+  },
+  "sourceManifest": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-packaged-replay/results/preflight-final/manifest.json",
+    "bytes": 7693,
+    "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+  },
+  "cases": {
+    "nominal": {
+      "queries": 201,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/raw.jsonl",
+        "bytes": 2798591,
+        "sha256": "3d64d00253e6261df3c0195b727d460960bc750359fd97ff4acec74c4692300a"
+      }
+    },
+    "prefix": {
+      "queries": 101,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/raw.jsonl",
+        "bytes": 1271629,
+        "sha256": "edd273ed6e1b592a4b690bd00c4e76f0b15307d0c32079fdd46804cd1765ee22"
+      }
+    }
+  },
+  "schedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "syntheticTapsPx": [
+    [
+      450,
+      500
+    ],
+    [
+      500,
+      500
+    ]
+  ],
+  "syntheticPageSizePx": [
+    1000,
+    1000
+  ],
+  "expectedStrict": {
+    "nominal": {
+      "candidateQueries": 2,
+      "estimatedQueriesPerSchedule": 0
+    },
+    "prefix": {
+      "candidateQueries": 0,
+      "estimatedQueriesPerSchedule": 0
+    }
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/basalt-retained-iterate/README.md",
+      "bytes": 2400,
+      "sha256": "6f020eed8661052a227cecaf60d617677f2e0a8a1dbd6f8b79612efcdf092a47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/LICENSE",
+      "bytes": 1075,
+      "sha256": "46a17444892465d56af7db7386058997728f6e7541bea03864195148601899e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/README.md",
+      "bytes": 4223,
+      "sha256": "49a35122f2ae8749dcd957e2daafcf647f1b20abe7ee5b04b207f3bd7ee24338"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/checks.ts",
+      "bytes": 83,
+      "sha256": "e6f85400bdb5766ec621bf29fa87b74d41180da8e8a174a6e7b3c8ac53f34498"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/cli.ts",
+      "bytes": 4699,
+      "sha256": "762e657582a067b88a2e0087982fbdb4784d2a580ca3064c4ede27d7ea09d13c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/compare.test.ts",
+      "bytes": 2955,
+      "sha256": "750d2438dfdda995a7dd3ab213c047b93c96874a114cde7a951b069f5bb8d94a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/compare.ts",
+      "bytes": 7607,
+      "sha256": "4be404949ea6353d1084a5b92d299aa81d2588d7f4590da1abf1a2db9ce4663d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/fixtures.ts",
+      "bytes": 4549,
+      "sha256": "cdf4c41b77015ac1ca1abf4fdee3d84fcc417e56f183a55f31755a156a5e45a8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/generate.py",
+      "bytes": 6774,
+      "sha256": "f1781860c4c2ebfce0bc344885c7def1b7fd5b8c890b32a8f11f368bf2dcfd6e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/mechanical.patch",
+      "bytes": 4386,
+      "sha256": "518cb6c45445e1259392f37ccb3b2a1411b7169fe8ee6f826eb95115276f2985"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/provider.test.ts",
+      "bytes": 12775,
+      "sha256": "2f7e6a36d0e3fccb828b2b193a85b986e83469fecd403bb137b681accb34532b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/provider.ts",
+      "bytes": 21397,
+      "sha256": "20c0a5f15b6ef21d7e8c16c1bca64cabb643864ae80259a3c76e3f2d0609f971"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/reverse-proof.json",
+      "bytes": 1135,
+      "sha256": "4ef3016bce8907b669af2211aff575b8593cace4de99e23180edc2e28838da43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/run.py",
+      "bytes": 7915,
+      "sha256": "74d645ffb4d1de8138887e1418147a23ee5011c325c95ec863d415e8626e3d48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/test_reverse.py",
+      "bytes": 696,
+      "sha256": "2c287d37d86896efbb80f9db0b825e282794b1442054f2fdb18cc090d1d55792"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    }
+  ],
+  "GTRead": false,
+  "estimatorRerun": false,
+  "poseCoordinatesUsedOnlyInMemoryForActualEngine": true,
+  "coordinatesExported": false,
+  "currentStrictProviderUnchanged": true,
+  "geometricGateOrAppDefaultChanges": false,
+  "configMaxIterations": 7,
+  "configSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "originalSourceStageStatus": "failed",
+  "scope": "NEW provided DS/public research qualification only; no native/model/accuracy promotion",
+  "preparedNodeControls": 55,
+  "preparedReverseSourceControls": 1
+}

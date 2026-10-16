@@ -1,0 +1,6 @@
+test_exact_reverse_bytes_and_baseline_identity (test_reverse.SourceDerivation.test_exact_reverse_bytes_and_baseline_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
