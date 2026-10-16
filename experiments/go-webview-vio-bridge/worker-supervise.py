@@ -20,9 +20,9 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action = sys.argv[1]
-    if action not in ('controls', 'browser'):
+    if action not in ('controls', 'amendment-controls', 'browser'):
         raise ValueError('fixed-action-required')
-    cap = 20 if action == 'controls' else 60
+    cap = 60 if action == 'browser' else 20
     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
         raise ValueError('no-symlink-output-ancestors')
     run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')
@@ -32,7 +32,7 @@ def main():
     folder.mkdir(parents=True)
     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
-               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 6, 'worker_lifecycle': 4, 'bridge': 12} if action == 'controls' else None,
+               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'trace': 6, 'case_amendment': 5} if action == 'amendment-controls' else {'reaping': 3, 'trace': 6, 'worker_lifecycle': 4, 'bridge': 12} if action == 'controls' else None,
                'expected_cases': {'nominal': 3, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
     target = folder / 'supervisor.json'
     def save():
@@ -69,6 +69,8 @@ def main():
         receipt['subreaper'] = enable_subreaper()
         if action == 'controls':
             command = [sys.executable, str(HERE / 'worker-controls.py')]
+        elif action == 'amendment-controls':
+            command = ['node', '--test', str(HERE / 'worker-trace.test.cjs'), str(HERE / 'worker-cases.test.cjs')]
         else:
             command = ['node', str(HERE / 'worker-run.cjs'), str(folder), sys.argv[2]]
         remaining = cap - 4 - (time.monotonic() - started)

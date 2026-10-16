@@ -1,12 +1,12 @@
 {
-  "authority": "unchanged worker implementation source ACKc22ef71c; parent-authorized control-only20s orchestration cap, no new whole-method independent ACK claimed",
+  "authority": "SOURCE-only independent-case/complete-heartbeat amendment after actual56ef failed heartbeat; runtime UNRUN, independent new source ACK pending",
   "expo_camera_git_head": "ad1efa3fa5802156660198ba5d787f91014d8df3",
   "lab_expo_git_head": "396da4641605bb19c1e6b3efff1cafaab8890a29",
   "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
   "acquisition_requests": 12,
   "acquisition_body_bytes": 283532,
-  "controls": "new20s stage UNRUN;3Python+6trace+4lifecycle+12bridge; previous25assertionspassed but10s whole-stageFAILED",
-  "browser": "UNRUN same3cases/6frames with actual frontend+kernel in sameworker; original deadlines unchanged, added true100ms page heartbeat",
+  "controls": "UNRUN separate20s amendment-controls:6 existing trace+5 new case/heartbeat controls; unchanged25 not rerun",
+  "browser": "UNRUN independently cleaned fixed3cases/6frames under one60s cap, heartbeat start/gaps/phases retained, all unchanged data/init/UI bounds",
   "native_qualified_positions": 0,
   "sources": [
     {
@@ -89,8 +89,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/docs/research/go-webview-vio-bridge.md",
-      "bytes": 6703,
-      "sha256": "6e6b156aa8e4850888c6e4910d255a7de0ff93ada3291b496240f76fa2c32437",
+      "bytes": 7382,
+      "sha256": "5e0f755ed4f0a1ed8485cd83687e02c20bdf6451d8e5c60c85385667a62134ec",
       "role": "selected-source-or-notice"
     },
     {
@@ -567,20 +567,20 @@
     },
     {
       "path": "worker-run.cjs",
-      "bytes": 16130,
-      "sha256": "da9c5f259467b0aa35716f9e9bd69d5426a43ab3af0abf7dd01ec86ee1236a03",
+      "bytes": 18307,
+      "sha256": "aebf7e71e0496c433b6471af2e23389c17295edc2d7fa661dd23b142dd3679a6",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
       "path": "worker-supervise.py",
-      "bytes": 7867,
-      "sha256": "0b5fa61821e0d344d40dc8b231c6f41d932b3edf5cb433833112172a4e9328dc",
+      "bytes": 8121,
+      "sha256": "8f5fb0bfd093362254bd4807a9fade62a28dc3cb75d890c34e1e5c4a00f32ac2",
       "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
       "path": "worker-lease.py",
-      "bytes": 6144,
-      "sha256": "4c6c7de0874c6160e7d408171f89110ccbd38fa858a8078d9ca382868cf5482b",
+      "bytes": 6165,
+      "sha256": "2db6524b90b5895f46ebc20d36c19ecbdc56ab4fa8e736e0d949edf260f9cd3d",
       "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
@@ -591,8 +591,8 @@
     },
     {
       "path": "worker-trace.cjs",
-      "bytes": 4114,
-      "sha256": "646ac591af00fa7e26742399aca225532d482e99b6a0d07754f5e95573df7ddd",
+      "bytes": 5066,
+      "sha256": "cd52a5affaa482ff5ddbaab9413489aa0f6c6afd7f31d7493b5d4d9f38fc0fbc",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -609,8 +609,8 @@
     },
     {
       "path": "worker-protocol.md",
-      "bytes": 6554,
-      "sha256": "ba5a70836b47aeea45972c09fa8093862939cf20096b56f1b50fe1c1f0ba86fc",
+      "bytes": 9773,
+      "sha256": "6276a0fc23d8ab918bf84e72283ef6ea1ff097ffbe1eb6d1f7b6f00839c0c7b4",
       "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
@@ -684,6 +684,54 @@
       "bytes": 1555,
       "sha256": "2099f76c4c1d5a5969f8c6d73386504987b623b77a47cb842065870d586a46f6",
       "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "worker-cases.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 2301,
+      "sha256": "ce19dcc1ed0e56d009646615a68fbf9f9b5b1bd60890a4ccd297ceec69fb6ba1"
+    },
+    {
+      "path": "worker-cases.test.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 3406,
+      "sha256": "f5ff039a8f738d07b8f068e080ec594f42586cc1b4eb8a58d4260bf948589896"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-lease.py",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 6144,
+      "sha256": "4c6c7de0874c6160e7d408171f89110ccbd38fa858a8078d9ca382868cf5482b"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-pins.json",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 32597,
+      "sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-protocol.md",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 6554,
+      "sha256": "ba5a70836b47aeea45972c09fa8093862939cf20096b56f1b50fe1c1f0ba86fc"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-run.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 16130,
+      "sha256": "da9c5f259467b0aa35716f9e9bd69d5426a43ab3af0abf7dd01ec86ee1236a03"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-supervise.py",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 7867,
+      "sha256": "0b5fa61821e0d344d40dc8b231c6f41d932b3edf5cb433833112172a4e9328dc"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-trace.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 4114,
+      "sha256": "646ac591af00fa7e26742399aca225532d482e99b6a0d07754f5e95573df7ddd"
     }
   ],
   "runtimeArtifacts": [
@@ -719,7 +767,7 @@
     "controls": 1.7584509370062733,
     "browser_failed": 11.609411167009966
   },
-  "execution_cli": "python3 experiments/go-webview-vio-bridge/worker-lease.py controls|browser REVIEWED_WORKER_SHA256",
+  "execution_cli": "python3 experiments/go-webview-vio-bridge/worker-lease.py amendment-controls|browser REVIEWED_WORKER_SHA256",
   "prior_diagnostic_freeze_sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
   "history": "originalf2bc failed, diagnostic102114ad failed; onecompleted/onetimedout/fourunexecuted; no retroactivepass",
   "prior_worker_freeze_sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
@@ -736,5 +784,6 @@
       "rpc": 900,
       "init": 5000
     }
-  }
+  },
+  "previous_actual_worker_freeze_sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50"
 }

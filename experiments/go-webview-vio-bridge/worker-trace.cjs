@@ -4,7 +4,7 @@
   else root.GoBridgeTrace = factory();
 })(globalThis, function() {
 'use strict';
-const STAGES = Object.freeze(['case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
+const STAGES = Object.freeze(['case-start', 'case-end', 'rpc-deadline', 'rpc-clock-invalid', 'ui-heartbeat-start', 'ui-phase-setup', 'ui-phase-init', 'ui-phase-ready', 'ui-phase-processing', 'ui-phase-cleanup', 'ui-heartbeat', 'kernel-call-begin', 'kernel-call-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
   'transport-ack-posted', 'transport-ack-received', 'jsfeat-begin', 'jsfeat-end', 'rpc-dispatched', 'worker-rpc-begin',
   'worker-rpc-end', 'rpc-returned', 'pump-emitted', 'frontend-completion-posted', 'frontend-completion-received',
   'transaction-timeout', 'endpoint-error', 'worker-error', 'endpoint-retired']);
@@ -15,11 +15,20 @@ function createLedger() {
   const events = [], counts = {}, transactions = {};
   function accept(v) {
     const keys = ['case', 'stage', 'transaction', 'rpc', 'action', 'status', 'realm', 'nowMs', 'timeOrigin'];
-    if (!v || typeof v !== 'object' || Array.isArray(v) || Reflect.ownKeys(v).length !== keys.length || !keys.every(k => Object.hasOwn(v, k)) ||
+    if (!v || typeof v !== 'object' || Array.isArray(v) || Reflect.ownKeys(v).length !== keys.length + (v.stage === 'ui-heartbeat' ? 1 : 0) || !keys.every(k => Object.hasOwn(v, k)) ||
       !['nominal', 'empty', 'frozen'].includes(v.case) || !STAGES.includes(v.stage) ||
       ![v.transaction, v.rpc].every(n => n === null || Number.isSafeInteger(n) && n >= 0) ||
       !ACTIONS.includes(v.action) || !STATUSES.includes(v.status) || !['page', 'iframe', 'worker'].includes(v.realm) ||
       ![v.nowMs, v.timeOrigin].every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0) || events.length >= 512) throw Error('trace-contract-or-cap');
+    if (v.stage === 'ui-heartbeat') {
+      const h = v.heartbeat, hk = ['startNowMs', 'previousNowMs', 'gapMs', 'maximumGapMs', 'samples', 'fromPhase', 'toPhase'];
+      if (!h || Reflect.ownKeys(h).length !== hk.length || !hk.every(k => Object.hasOwn(h, k)) ||
+          !['startNowMs', 'previousNowMs', 'gapMs', 'maximumGapMs'].every(k => Number.isFinite(h[k]) && h[k] >= 0) ||
+          !Number.isSafeInteger(h.samples) || h.samples < 1 || h.samples > 512 || h.previousNowMs < h.startNowMs ||
+          h.gapMs !== v.nowMs - h.previousNowMs || h.maximumGapMs < h.gapMs ||
+          ![h.fromPhase, h.toPhase].every(p => ['setup', 'init', 'ready', 'processing', 'cleanup'].includes(p))) throw Error('heartbeat-metadata-contract');
+      v = { ...v, heartbeat: Object.freeze({ ...h }) };
+    }
     const event = Object.freeze({ ...v, eventOrdinal: events.length }); events.push(event);
     const key = v.case + ':' + v.stage; counts[key] = (counts[key] || 0) + 1;
     const tx = v.case + ':' + (v.transaction === null ? 'setup-or-cleanup' : v.transaction);
