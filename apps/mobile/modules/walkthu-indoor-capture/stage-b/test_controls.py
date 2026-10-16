@@ -1,0 +1,57 @@
+"""Authored tiny archive/transport controls; no SDK/compiler/official network."""
+import io,pathlib,socket,tarfile,tempfile,unittest,zipfile
+from safe_extract import extract
+from transport import Meter,Transport
+
+class Extraction(unittest.TestCase):
+ def tar(self,root,members):
+  archive=root/'fixture.tar.gz'
+  with tarfile.open(archive,'w:gz') as out:
+   for name,kind,body in members:
+    item=tarfile.TarInfo(name)
+    if kind=='file':item.size=len(body);out.addfile(item,io.BytesIO(body))
+    else:item.type=tarfile.SYMTYPE;item.linkname=body;out.addfile(item)
+  return archive
+ def test_internal_legal_link_and_bytes(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   root=pathlib.Path(temporary);archive=self.tar(root,[('jdk/legal/base/LICENSE','file',b'original notice'),('jdk/legal/other/LICENSE','link','../base/LICENSE')])
+   result=extract(archive,root/'out',100)
+   self.assertEqual((root/'out/jdk/legal/other/LICENSE').read_bytes(),b'original notice');self.assertEqual(result['symlinks'],1)
+ def test_escape_and_cycle_fail_before_output(self):
+  for members in [[('../escape','file',b'x')],[('jdk/link','link','../../escape')],[('jdk/a','link','b'),('jdk/b','link','a')],[('jdk/a','link','missing')],[('root/d/alias','link','..'),('root/link','link','d/alias/../../outside'),('root/outside','file',b'x')]]:
+   with self.subTest(members=members),tempfile.TemporaryDirectory() as temporary:
+    root=pathlib.Path(temporary);archive=self.tar(root,members)
+    with self.assertRaises(ValueError):extract(archive,root/'out',100)
+    self.assertFalse((root/'out').exists())
+ def test_zip_size_and_existing_destination(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   root=pathlib.Path(temporary);archive=root/'fixture.zip'
+   with zipfile.ZipFile(archive,'w') as out:out.writestr('tool/data',b'12345')
+   with self.assertRaises(ValueError):extract(archive,root/'too-small',4)
+   self.assertFalse((root/'too-small').exists())
+   (root/'existing').mkdir()
+   with self.assertRaises(ValueError):extract(archive,root/'existing')
+ def test_link_parent_rejected(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   root=pathlib.Path(temporary);archive=self.tar(root,[('tool/target/file','file',b'x'),('tool/link','link','target'),('tool/link/extra','file',b'x')])
+   with self.assertRaises(ValueError):extract(archive,root/'out')
+
+class Relay(unittest.TestCase):
+ def test_two_direction_budget_is_atomic(self):
+  meter=Meter(6)
+  a,b=socket.socketpair();c,d=socket.socketpair()
+  try:
+   a.sendall(b'1234');self.assertTrue(meter.forward(b,c));self.assertEqual(d.recv(4),b'1234')
+   d.sendall(b'5678');self.assertTrue(meter.forward(c,b));self.assertEqual(a.recv(2),b'56')
+   self.assertFalse(meter.forward(c,b));self.assertEqual(meter.snapshot()['tls_bytes_read_both_directions'],6);self.assertTrue(meter.exhausted)
+  finally:
+   for sock in [a,b,c,d]:sock.close()
+ def test_official_allowlist_denies_other_hosts_without_connect(self):
+  transport=Transport(32);port=transport.start()
+  try:
+   with socket.create_connection(('127.0.0.1',port),timeout=2) as client:
+    client.sendall(b'CONNECT example.com:443 HTTP/1.1\r\n\r\n');self.assertIn(b'403',client.recv(256))
+  finally:result=transport.close()
+  self.assertEqual(result['connections'],0);self.assertEqual(result['active_connections'],0);self.assertEqual(result['tls_bytes_read_both_directions'],0)
+
+if __name__=='__main__':unittest.main()

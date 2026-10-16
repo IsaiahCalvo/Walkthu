@@ -1,0 +1,72 @@
+{
+  "state": "passed",
+  "stage": "B1-download-only",
+  "started_utc": "2026-10-16T11:31:16.558058+00:00",
+  "execution_cap_s": 240,
+  "network_cap_bytes": 536870912,
+  "compressed_disk_cap_bytes": 1073741824,
+  "downloaded_body_bytes": 457359786,
+  "artifacts": [
+    {
+      "name": "gradle-9.0.0-bin.zip",
+      "canonical_url": "https://github.com/gradle/gradle-distributions/releases/download/v9.0.0/gradle-9.0.0-bin.zip",
+      "declared_bytes": 134491514,
+      "state": "verified",
+      "path": "/workspace/scratch/walkthu-android-stage-b/archives/gradle-9.0.0-bin.zip",
+      "bytes": 134491514,
+      "observed_sha256": "8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b",
+      "publisher_sha256": "8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b",
+      "publisher_sha1": null,
+      "elapsed_s": 4.8739306409988785,
+      "reused": false
+    },
+    {
+      "name": "OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+      "canonical_url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+      "declared_bytes": 193252603,
+      "state": "verified",
+      "path": "/workspace/scratch/walkthu-android-stage-b/archives/OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+      "bytes": 193252603,
+      "observed_sha256": "3808d1d15e3ec6bd5b84057fb5d84c33d8a1536a258146bcea2e603fc726e08e",
+      "publisher_sha256": "3808d1d15e3ec6bd5b84057fb5d84c33d8a1536a258146bcea2e603fc726e08e",
+      "publisher_sha1": null,
+      "elapsed_s": 5.207002911003656,
+      "reused": false
+    },
+    {
+      "name": "platform-36_r02.zip",
+      "canonical_url": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "declared_bytes": 65878410,
+      "state": "verified",
+      "path": "/workspace/scratch/walkthu-android-stage-b/archives/platform-36_r02.zip",
+      "bytes": 65878410,
+      "observed_sha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "publisher_sha256": null,
+      "publisher_sha1": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "elapsed_s": 1.9839812639984302,
+      "reused": false
+    },
+    {
+      "name": "build-tools_r36_linux.zip",
+      "canonical_url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip",
+      "declared_bytes": 63737259,
+      "state": "verified",
+      "path": "/workspace/scratch/walkthu-android-stage-b/archives/build-tools_r36_linux.zip",
+      "bytes": 63737259,
+      "observed_sha256": "5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b",
+      "publisher_sha256": null,
+      "publisher_sha1": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+      "elapsed_s": 1.493467986001633,
+      "reused": false
+    }
+  ],
+  "subprocesses_spawned": 0,
+  "extraction": false,
+  "compiler_executed": false,
+  "metadata_sha256": "f010bee2676ce6c432867b8825ce201099cd38a8a97d021a32009c21778a0fc6",
+  "redirect_count": 2,
+  "exit_code": 0,
+  "elapsed_s": 13.644361560000107,
+  "finished_utc": "2026-10-16T11:31:30.202402+00:00",
+  "external_disk_bytes": 457362755
+}

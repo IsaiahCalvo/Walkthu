@@ -4,7 +4,9 @@ import hashlib,json,pathlib,shutil,sys
 HERE=pathlib.Path(__file__).resolve().parent
 SOURCE=HERE.parent/'android'
 INSTALLED=pathlib.Path('/workspace/scratch/indoor-runtime/node_modules')
-DEST=pathlib.Path('/workspace/scratch/walkthu-android-api-compile')
+DEST=pathlib.Path(sys.argv[1]) if len(sys.argv)==2 else pathlib.Path('/workspace/scratch/walkthu-android-api-compile')
+if len(sys.argv)>2:raise SystemExit('One external destination only')
+if not (DEST.resolve().is_relative_to(pathlib.Path('/workspace/scratch/walkthu-android-stage-b/runs')) or DEST==pathlib.Path('/workspace/scratch/walkthu-android-api-compile')):raise SystemExit('External destination ownership')
 if DEST.exists():raise SystemExit('Refuse existing harness; preserve earlier attempt')
 DEST.mkdir(parents=True)
 receipt={'state':'preparing','scope':'actual Java/Kotlin source API compile; C++/APK/runtime excluded','copied':[]}
