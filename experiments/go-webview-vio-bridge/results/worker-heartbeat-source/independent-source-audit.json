@@ -1,0 +1,98 @@
+{
+  "schema": "walkthu-go-worker-heartbeat-independent-source-review-v1",
+  "status": "source-ack-only",
+  "source_commit": "78a748553ecd60efbfb1a93fb9f9b516f59d0f25",
+  "source_freeze_sha256": "408b0e988f883434ab1415b10460901380031f02299c6b968c36e6fd70b60641",
+  "source_leaf_count": 123,
+  "source_bytes_hashed": 1690444,
+  "runtime_artifact_declarations": [
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+      "bytes": 4388298,
+      "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+      "role": "module"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/bundle-initial/host.js",
+      "bytes": 74600,
+      "sha256": "116d8405e5ff12190f1e58bc7fdf178e2eeae2dc8e35a14eb763308b111d193a",
+      "role": "host"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/calibration.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "role": "calibrationShape"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "config"
+    }
+  ],
+  "runtime_artifacts_rehashed": false,
+  "findings_remaining": [],
+  "resolved_findings": [
+    {
+      "finding": "Heartbeat initial clock preceded awaited telemetry but interval was armed only afterward",
+      "resolution": "Trace closure is defined first; real start sampling and setInterval are adjacent before the first await, inside case-owned cleanup; no reset or setup exclusion"
+    },
+    {
+      "finding": "Initial violating gap could not be attributed to a particular task from the old evidence",
+      "resolution": "Separate fixture phase and begin/end metadata bracket unchanged authored pixel/Base64/packet construction; processing phase begins before sender send. Old actual violating gap and cause remain unknown"
+    },
+    {
+      "finding": "Final timer sample after the first heartbeat gate could leave an observed violation with passed case",
+      "resolution": "Same samples>=2 and maximumGapMs>250 predicate gates final authoritative snapshot after timer stopped and final telemetry; cannot leave a passed case with an observed final violation"
+    }
+  ],
+  "checks": [
+    {
+      "scope": "source identity",
+      "result": "All frozen source/metadata leaves and byte sizes verified in exact clean commit; no project import or JS execution. Four runtime declarations unchanged from historical56ef and not rehashed"
+    },
+    {
+      "scope": "unchanged computation/input",
+      "result": "Actual iframe endpoint,worker kernel,bridge,bridge controls and6 trace controls source hashes equal prior56ef. Entire authored texture/Base64/packet body mechanically identical; no algorithm/calibration/source-clock/consumption change"
+    },
+    {
+      "scope": "heartbeat",
+      "result": "Real page performance.now/timeOrigin;100ms timer,initial/previous/current/gap/runningmax/sample/from-to-phase retained; no fake clock,warmup/reset/wait;0/1 samples remain insufficient responsiveness evidence and250ms boundary is unchanged"
+    },
+    {
+      "scope": "telemetry ownership",
+      "result": "Strict bounded512 metadata events; Node receipt retains latest heartbeat and all accepted events remain external. Trace errors,page/network errors and post-browser-close guards fail final result"
+    },
+    {
+      "scope": "case lifecycle",
+      "result": "Fixed nominal3/empty1/frozen2,all6 denominators initialized. Fresh context/page/iframe/Worker/session per case; failed criterion may continue only after endpoint retirement/disposal,forwarded-count footer,owned trace drain,listener/iframe removal,context closure and exact source/runtime guards"
+    },
+    {
+      "scope": "failure semantics",
+      "result": "A failed case keeps overall failed; unknown realm/cleanup,trace error or changed source blocks later cases. Scoped subreaper/group cleanup remains independently required; no global-process or old PID1-zombie claim"
+    },
+    {
+      "scope": "bounds/admission",
+      "result": "Separate proposed20s amendment-controls action has6 unchanged trace+5 new pure controls,all unrun. Browser remains one60s whole/four-reserve stage;1000 sender/1001 watchdog/900 RPC/5000 init and250 UI bounds unchanged; no browser execution admitted by this proof"
+    },
+    {
+      "scope": "authority/history",
+      "result": "Earlier10s controls and original/diagnostic/56ef browser failures retained. This source change grants no phone/calibration/timing/heading/metric position authority; current capture remains unknown and native qualification0"
+    }
+  ],
+  "proposed_controls": {
+    "unchanged_trace": 6,
+    "new_pure_case_heartbeat": 5,
+    "executed": false
+  },
+  "browser_executed": false,
+  "native_qualified_positions": 0,
+  "physical_WKWebView_proven": false,
+  "limits": [
+    "Source-only; no controls,browser,native/WASM invocation,project imports,current module/runtime hash or numerical/data processing",
+    "A potential passed authored browser harness with0/1 heartbeat samples would still provide insufficient UI responsiveness evidence; report actual sample count",
+    "New independent cases and instrumentation need actual terminal receipts and strict scoped cleanup before any runtime success claim",
+    "Root must issue the next CPU lease separately"
+  ]
+}

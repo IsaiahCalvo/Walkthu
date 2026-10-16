@@ -1,0 +1,31 @@
+{
+  "source_commit": "78a748553ecd60efbfb1a93fb9f9b516f59d0f25",
+  "freeze_sha256": "408b0e988f883434ab1415b10460901380031f02299c6b968c36e6fd70b60641",
+  "scope": "SOURCE-only independent clearance; no runtime artifact rehash or execution; prior actual failure immutable",
+  "independent_source_audit": {
+    "file": "independent-source-audit.json",
+    "bytes": 5507,
+    "sha256": "9107a01df613e4d4200b7b98bca0cce895782e92e3f5430eb4143d95c00ac40e"
+  },
+  "pending_stages": [
+    {
+      "action": "amendment-controls",
+      "expected_controls": 11,
+      "whole_cap_s": 20,
+      "status": "not-executed"
+    },
+    {
+      "action": "browser",
+      "expected_cases": {
+        "nominal": 3,
+        "empty": 1,
+        "frozen": 2
+      },
+      "expected_frames": 6,
+      "whole_cap_s": 60,
+      "status": "not-executed",
+      "condition": "whole amendment-control stage passes and explicit root-relayed Android CPU release received"
+    }
+  ],
+  "native_qualified_positions": 0
+}
