@@ -1,0 +1,59 @@
+{
+  "schema": "walkthu-basalt-frontend-native-build-publication-v1",
+  "status": "passed-amended-build",
+  "original_failed_status_preserved": true,
+  "plan_sha256": "58dffe5286b1eca885b9be85bae9288fe3b22559cd0ebf2d0e23002b5462f63e",
+  "native_qualified_positions": 0,
+  "leaves": [
+    {
+      "path": "job-1.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "job-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "job-3.txt",
+      "bytes": 78,
+      "sha256": "bf17a49bf2aff5e187814413c6f3ad88a95268afd5a0cc59be091951d81daac7"
+    },
+    {
+      "path": "job-4.txt",
+      "bytes": 270,
+      "sha256": "9fc9d96f7e967edfd52fcdea41375b5b2590e7d2f86e5fc3854d3525768d509d"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1412,
+      "sha256": "7fe891ee81bc500010b48196d4dc996c5d1d48ece29ecee9c19ae402b31eb660"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 270,
+      "sha256": "4c6710eea115f3a46f9d59c29ab1229bafdd80afc811fdcf079824dbd794fca0"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 1272637,
+      "sha256": "58dffe5286b1eca885b9be85bae9288fe3b22559cd0ebf2d0e23002b5462f63e"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 158397,
+      "sha256": "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1453,
+      "sha256": "3a8c95b053fc58f08531214273e7be7e7b35509d8166bde415a46cac65359e06"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 5474,
+      "sha256": "6f41f9e6864e3cf27f526942f8161b8ed29ec14b669b36d62faeef2d268a18ec"
+    }
+  ]
+}

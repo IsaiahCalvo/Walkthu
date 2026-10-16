@@ -1,0 +1,1 @@
+{"status": "completed-native-build", "wall_s": 237.20526715097367, "receipt": "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/receipt.json", "receipt_sha256": "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"}

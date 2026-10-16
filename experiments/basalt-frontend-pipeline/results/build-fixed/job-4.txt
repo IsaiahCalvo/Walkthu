@@ -1,0 +1,1 @@
+{"status":"passed","successful_authored_packets":50,"full_ordered_affine_parity_packets":48,"expected_terminal_rejections":2,"zeroIdPreserved":true,"fullAffineRowsRetainedExternal":true,"public_sensor_rows":false,"backend_executed":false,"native_qualified_positions":0}
