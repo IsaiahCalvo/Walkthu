@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "path": "build-source-freeze.json",
+      "bytes": 38432,
+      "sha256": "8ba4599da8274afc44b8600d8f7257683200647a4d47cc49d378d5c486aaf806"
+    },
+    {
+      "path": "bundle-inputs.json",
+      "bytes": 13972,
+      "sha256": "87a4c4f90064e6955a6f36ff0ba0c30143e5630c758c53767d567de0ca53c32a"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 1295,
+      "sha256": "985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 4337,
+      "sha256": "53133e3c96cb5d8bccc507ae91ca3bd76713b71137426eeccffcf4cd429aaa01"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1368,
+      "sha256": "60c4d2bb3deb04a1351cb888d28c2beea5667b6cb13e5d5ab698da4fcf048c18"
+    },
+    {
+      "path": "static-checks.json",
+      "bytes": 464,
+      "sha256": "95e34213a3b25e41f59563ec1e69055383ae3aa0da7a042b2e0f25a4abe91164"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 9288,
+      "sha256": "3ffe9290d8c4fab23e59c4c816fd528cc94ccb2b86db573385633980760aec7c"
+    }
+  ],
+  "nativeQualifiedPositions": 0
+}

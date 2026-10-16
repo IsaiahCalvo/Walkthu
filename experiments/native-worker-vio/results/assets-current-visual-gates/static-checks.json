@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checks": 11,
+  "scope": "Gradle source manifest-constant/mismatch/absent-assets structure and all7 actual asset body identities; no Gradle/native/target execution",
+  "manifestSha256": "985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e",
+  "gradleSha256": "aea5e08bff07542338005caf256466ac78dc394cc32a71f1741943406ace6e55",
+  "finalSourceFreezeSha256": "506a81d8c14151d8452c958893e7500fc27ab0983ca612baea895e79070b0439"
+}

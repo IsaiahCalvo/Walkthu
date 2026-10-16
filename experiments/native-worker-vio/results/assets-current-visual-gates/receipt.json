@@ -1,0 +1,124 @@
+{
+  "uuid": "e274b5d4-0ea2-4fc4-afc5-c0eace6b9426",
+  "status": "passed",
+  "whole_cap_s": 60,
+  "target_execution": false,
+  "native_compilation": false,
+  "public_input": false,
+  "native_qualified_positions": 0,
+  "freeze_sha256": "8ba4599da8274afc44b8600d8f7257683200647a4d47cc49d378d5c486aaf806",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 249047,
+    "historical_pid1_zombies_claimed": false
+  },
+  "bundle_execution": "started",
+  "pid": 249065,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 1,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "apkAssetsDir": "/workspace/scratch/native-worker-vio-external/assets/e274b5d4-0ea2-4fc4-afc5-c0eace6b9426/build/apk-assets",
+  "manifestSha256": "985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e",
+  "files": {
+    "native-host.js": {
+      "bytes": 10572,
+      "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e",
+      "mime": "application/javascript"
+    },
+    "native-worker.js": {
+      "bytes": 259965,
+      "sha256": "04f88d3a301e1e31f0fc590eceed7f980ba4d593af1f623deabb1fc7aba757e6",
+      "mime": "application/javascript"
+    },
+    "reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+      "mime": "application/wasm"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "native-worker.html": {
+      "bytes": 418,
+      "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b",
+      "mime": "text/html; charset=utf-8"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2958,
+      "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 160558,
+      "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "totalAssetBytes": 5094358,
+  "group_absent": true,
+  "final_source_and_disk_guards": "passed",
+  "retained_files": [
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/LICENSES.txt",
+      "bytes": 160558,
+      "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/THIRD-PARTY-NOTICES.txt",
+      "bytes": 2958,
+      "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/manifest.json",
+      "bytes": 1295,
+      "sha256": "985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/native-host.js",
+      "bytes": 10572,
+      "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/native-worker.html",
+      "bytes": 418,
+      "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/native-worker.js",
+      "bytes": 259965,
+      "sha256": "04f88d3a301e1e31f0fc590eceed7f980ba4d593af1f623deabb1fc7aba757e6"
+    },
+    {
+      "path": "build/apk-assets/walkthu-vio-assets/reactor.wasm",
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    {
+      "path": "build/build.json",
+      "bytes": 13972,
+      "sha256": "87a4c4f90064e6955a6f36ff0ba0c30143e5630c758c53767d567de0ca53c32a"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 9288,
+      "sha256": "3ffe9290d8c4fab23e59c4c816fd528cc94ccb2b86db573385633980760aec7c"
+    }
+  ],
+  "wall_s": 6.393403306021355,
+  "scope": "through cleanup/guards/artifact hashes; post-publication duration observed separately"
+}

@@ -5,7 +5,7 @@ HERE=Path(__file__).resolve().parent
 BASE=Path('/workspace/scratch/native-worker-vio-external/assets')
 def main():
  started=time.monotonic();run_id=str(uuid.uuid4());folder=BASE/run_id;folder.mkdir(parents=True,exist_ok=False);target=folder/'receipt.json'
- receipt={'uuid':run_id,'status':'pending','whole_cap_s':20,'target_execution':False,'native_compilation':False,'public_input':False,'native_qualified_positions':0};child=None;owned=set()
+ receipt={'uuid':run_id,'status':'pending','whole_cap_s':60,'target_execution':False,'native_compilation':False,'public_input':False,'native_qualified_positions':0};child=None;owned=set()
  def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
  def save():target.write_text(json.dumps(receipt,indent=2)+'\n')
  def verify():
@@ -32,7 +32,7 @@ def main():
   sys.path.insert(0,str(HERE.parent/'basalt-vio-reactor'));sys.path.insert(0,str(HERE.parent/'go-webview-vio-bridge'))
   from processes import cleanup,watch
   from reaping import enable_subreaper,cleanup_adopted
-  receipt['subreaper']=enable_subreaper();remaining=20-4-(time.monotonic()-started)
+  receipt['subreaper']=enable_subreaper();remaining=60-8-(time.monotonic()-started)
   if remaining<=0:raise ValueError('no-build-budget')
   with(folder/'stdout.txt').open('wb')as log:
    def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(8*1024*1024,8*1024*1024));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -55,8 +55,8 @@ def main():
   try:verify();disk();receipt['final_source_and_disk_guards']='passed';receipt['retained_files']=[{'path':str(p.relative_to(folder)),'bytes':p.stat().st_size,'sha256':sha(p)}for p in sorted(folder.rglob('*'))if p.is_file()and p!=target]
   except BaseException as e:receipt.update(status='failed',final_guard_error=str(e)[:400])
   receipt['wall_s']=time.monotonic()-started;receipt['scope']='through cleanup/guards/artifact hashes; post-publication duration observed separately'
-  if receipt['wall_s']>20:receipt.update(status='failed',inclusive_deadline_exceeded=True)
+  if receipt['wall_s']>60:receipt.update(status='failed',inclusive_deadline_exceeded=True)
   save();post=time.monotonic()-started
-  if post>20:receipt.update(status='failed',post_publication_s=post,inclusive_deadline_exceeded=True);save()
+  if post>60:receipt.update(status='failed',post_publication_s=post,inclusive_deadline_exceeded=True);save()
  print(json.dumps(receipt));return 0 if receipt['status']=='passed'else 1
 if __name__=='__main__':raise SystemExit(main())

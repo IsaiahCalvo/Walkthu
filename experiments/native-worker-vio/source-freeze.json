@@ -1,5 +1,5 @@
 {
-  "status": "Actualfirstsmokeprelaunchfailure preserved; explicitbodyfield/focused2serializationcontrols/newsmoke pending; productassetsunchanged",
+  "status": "Current55ccbe0 assets materialized e274b5d4; native Gradle source pins manifest985d2843. Previous runtime failures retained; no new target execution.",
   "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio",
   "control_files": [
     "profile.test.mjs",
@@ -65,7 +65,7 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/assets.py",
       "bytes": 4416,
-      "sha256": "a6508ef0c5ea54f44133cf0ce952c36fa11ccef5bb2d0142472d2edfbbca0940",
+      "sha256": "40220c53290e9fd9c6f254593c6e834340defc9c11e5f746ea37fd34ba8f6dac",
       "role": "owned-source-or-control"
     },
     {
@@ -322,8 +322,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
-      "bytes": 1043,
-      "sha256": "8de79cfe07323506c614a2948de3fb31ab462ce2035f8b08f2ca25dcbaa24fa2",
+      "bytes": 1365,
+      "sha256": "aea5e08bff07542338005caf256466ac78dc394cc32a71f1741943406ace6e55",
       "role": "owned-source-or-control"
     },
     {
@@ -621,9 +621,9 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-      "bytes": 16780,
-      "sha256": "285a8444e3a3d502c3e715b329c5f939672fb789406a7dd09d197779d13df6bc",
-      "role": "actual-bundled-shared-provider-source-3ac95c8"
+      "bytes": 17455,
+      "sha256": "bdb5f4d2ead1c04cdceb4dc1d5e5bdeabdb49a28d411f7e66bb39d8fdd453f54",
+      "role": "actual-bundled-shared-provider-source-55ccbe0-current-visual-gates"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/LICENSE",
@@ -837,8 +837,8 @@
     }
   ],
   "provider_source_binding": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
-  "provider_source_commit": "3ac95c8",
-  "provider_source_controls": "40/40+sharedtypes/publicES2017actualPASS perMono, not a newruntimeclaim",
+  "provider_source_commit": "55ccbe05482dfae325c23317adfe2841350139ce",
+  "provider_source_controls": "50/50+sharedtypes/publicES2017 PASS48.82s perMono; no new runtime claim",
   "control_groups": {
     "smoke-assets": {
       "files": [

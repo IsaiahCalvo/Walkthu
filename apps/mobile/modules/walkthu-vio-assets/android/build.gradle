@@ -7,11 +7,14 @@ version = '0.0.1'
 def externalAssets = providers.gradleProperty('walkthuVioAssetsDir')
   .orElse(providers.gradleProperty('WALKTHU_VIO_ASSETS_DIR'))
   .orElse(providers.environmentVariable('WALKTHU_VIO_ASSETS_DIR')).orNull
+// This source constant is an Expo native-fingerprint input; an external path alone is not.
+def expectedManifestSha256 = '985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e'
 def manifestHash = ''
 if (externalAssets) {
   def manifest = new File(externalAssets, 'walkthu-vio-assets/manifest.json')
   if (!manifest.isFile() || manifest.length() > 65536) throw new GradleException('VIO external asset manifest missing or oversized')
   manifestHash = java.security.MessageDigest.getInstance('SHA-256').digest(manifest.bytes).encodeHex().toString()
+  if (manifestHash != expectedManifestSha256) throw new GradleException('VIO external assets differ from the source-pinned manifest')
 }
 android {
   namespace 'expo.modules.walkthuvioassets'
