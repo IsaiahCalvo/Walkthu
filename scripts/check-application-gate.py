@@ -56,7 +56,8 @@ source_paths = ['apps', 'packages', 'scripts', 'package.json', 'package-lock.jso
                 'experiments/original-flow-native-runtime', 'experiments/basalt-frontend-pipeline',
                 'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge',
                 'experiments/native-auxiliary-adapter',
-                'experiments/basalt-generic-context', 'experiments/basalt-generic-native-worker']
+                'experiments/basalt-generic-context', 'experiments/basalt-generic-native-worker',
+                'experiments/basalt-native-quality']
 metadata_deadline = start + 30
 interrupt_signals = []
 cleaning = False

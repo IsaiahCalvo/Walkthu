@@ -40,13 +40,11 @@ changed/missing tools and actual harmless detached-Python-child reaping. Source
 pins matched and both test groups were absent. No npm/app/database/browser/build
 or estimator was executed.
 
-A current native-quality import is only authored in Mono's isolated generic
-branch; it is not integrated/frozen in the root. Do not pin an absent tree.
-`native-quality-protection.pending.patch` is deliberately unapplied: after the
-actual runtime import and experiments/basalt-native-quality tree integrate, add
-that protected path and regenerate the plan before releasing the full gate.
-Root also waits for final assets/128-browser/selftest/app source. This is a source
-preparation dependency, not permission to launch now.
+Root a01b7efa now integrates the actual native-quality runtime import and its
+source/proof namespace. The retained `native-quality-protection.pending.patch`
+was applied in a subsequent explicit root commit, extending protected trees to
+`experiments/basalt-native-quality`. Regenerate the exact plan after final
+assets/128-browser/selftest/app source settles. No full gate has started yet.
 
 After final root source settles (commands shown for the future, NOT run here):
 
