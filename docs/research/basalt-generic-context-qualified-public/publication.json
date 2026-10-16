@@ -1,0 +1,99 @@
+{
+  "schema": "basalt-generic-public-qualification-publication-v1",
+  "status": "actual-completed-public-software-qualification",
+  "source_commit": "51d4e5ce11b0319b279f9522681d03be18d51cde",
+  "files": [
+    {
+      "path": "plan.json",
+      "bytes": 865786,
+      "sha256": "428bfed0ae944e97e1e2162040c7fb8f953603359b67bcfa2ab0c1def3edd27f",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-plan-77c5c104.json"
+    },
+    {
+      "path": "command.json",
+      "bytes": 1144,
+      "sha256": "52c2657fc9ca35a34fd7c6d7ab3a4d06e97dd888816289e359a7a2cabbfbf350",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-command-77c5c104.json"
+    },
+    {
+      "path": "resource-admission.json",
+      "bytes": 976,
+      "sha256": "354d167dbdcfe72d0ae6983d6c4ffacfce790696c5178af183ddd2bfc95d56ba",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-resource-admission-d5d49b37.json"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 675839,
+      "sha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/receipt.json"
+    },
+    {
+      "path": "actual-controls.json",
+      "bytes": 1557,
+      "sha256": "7623d82aceca18252266787434ee812c8d72cc14ad398523b3e5563c463b0b36",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/actual-controls.json"
+    },
+    {
+      "path": "external-inventory.json",
+      "bytes": 4677,
+      "sha256": "c938cb24b06b2142895b538343321f64cd80270d5a808cbd27365767e1295c6b",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/sealed-inventory.json"
+    },
+    {
+      "path": "metadata-controls.txt",
+      "bytes": 101,
+      "sha256": "33060fd73862c5e1af97335504d5b45211fce6d229657f556d8deceeadc52ce4",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/metadata-controls.txt"
+    },
+    {
+      "path": "actual-controls.txt",
+      "bytes": 1877,
+      "sha256": "b670d2ddc3f49c200190f3a116c223ce37dd3855be5b704eeb0b466a870b9f1a",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/actual-controls.txt"
+    },
+    {
+      "path": "tracking240.txt",
+      "bytes": 188,
+      "sha256": "bb217667610beb27026f68149b0a14b998d50ba320515599d90e878f001fd902",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/tracking240.txt"
+    },
+    {
+      "path": "exploratory480.txt",
+      "bytes": 188,
+      "sha256": "bb217667610beb27026f68149b0a14b998d50ba320515599d90e878f001fd902",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/exploratory480.txt"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 23913,
+      "sha256": "da74485a1bc5537c700574df11b1f2c12574813993b2e205e4d3214a8c109049",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/resource-samples.jsonl"
+    },
+    {
+      "path": "tracking240-report.json",
+      "bytes": 2123,
+      "sha256": "67be1120da14cabf8b9346c51d44a8f77f105198ae4c671daa22bb2ad8441bdb",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/tracking240/report.json"
+    },
+    {
+      "path": "exploratory480-report.json",
+      "bytes": 2129,
+      "sha256": "c34093ff6d420c3784084e73b943aabdc4984d399e30c091d37bc6ee936fd4f5",
+      "external_source": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35/exploratory480/report.json"
+    }
+  ],
+  "public_emissions": 1202,
+  "authored_emissions": 6,
+  "source_pins": 1683,
+  "compiled_source_inputs_retained": 1663,
+  "compiled_source_exclusions": [],
+  "elapsed_s": 50.24424748599995,
+  "post_publication_checkpoint_s": 50.25651028598077,
+  "maximum_observed_sampling_gap_s": 0.8124559499847237,
+  "no_estimator_or_frontend_source_change": true,
+  "no_GT": true,
+  "production_registry_admitted": false,
+  "physical_accuracy": null,
+  "native_qualified": false,
+  "raw_and_ABI_tapes_external_only": true
+}

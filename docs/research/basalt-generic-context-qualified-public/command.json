@@ -1,0 +1,27 @@
+{
+  "schema": "basalt-generic-context-qualification-command-v1",
+  "status": "prepared-runtime-held",
+  "plan_sha256": "428bfed0ae944e97e1e2162040c7fb8f953603359b67bcfa2ab0c1def3edd27f",
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/qualification/run.py",
+    "--plan",
+    "/tmp/walkthu-basalt-generic-context-external/qualification-plan-77c5c104.json",
+    "--sha256",
+    "428bfed0ae944e97e1e2162040c7fb8f953603359b67bcfa2ab0c1def3edd27f",
+    "--output",
+    "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-original-native-profile",
+  "output": "/tmp/walkthu-basalt-generic-context-external/qualification-d5d49b37-c383-41cc-8a1b-62ef38065f35",
+  "module_execution_performed": false,
+  "production_registry_admitted": false,
+  "expected_public_emissions": 1202,
+  "expected_authored_emissions": 6,
+  "whole_s": 600,
+  "actual_output_hashes": null
+}

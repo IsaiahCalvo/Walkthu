@@ -1,0 +1,59 @@
+{
+  "status": "completed-matched-generic-context-qualification",
+  "qualificationOnly": true,
+  "productionRegistryAdmitted": false,
+  "expected": 601,
+  "completed": 601,
+  "numericalParity": 601,
+  "completeCertificates": 601,
+  "contextMatches": 601,
+  "physicalAccuracy": null,
+  "nativeQualified": false,
+  "providerRevival": false,
+  "GTRead": false,
+  "disposed": true,
+  "retirement": {
+    "complete": true,
+    "contract": "basalt-trial-continuity-retirement-v1",
+    "engine_generation": "1",
+    "eof_finished": true,
+    "initialization_count": 1,
+    "last_frame_sequence": "601",
+    "last_target_ns": "1520530338200470451",
+    "pending_camera_discarded": false,
+    "physical_same_world": null,
+    "provider_recovery_authorized": false,
+    "registration": {
+      "clock_epoch": "room1-author-export-1",
+      "complete": true,
+      "context": {
+        "calibration_sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+        "config_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+        "image_processing_identity": "tumvi-native-floor-nearest-center-full512square-div256-240x240-gray8-reexpand256-v1"
+      },
+      "contract": "basalt-trial-continuity-registration-v1",
+      "diagnostic_owner_epoch": "1",
+      "engine_generation": "1",
+      "frame_epoch": "basalt-frontend-comparison-world-tracking240",
+      "frame_sequence_at_registration": 0,
+      "handle": 1,
+      "initialization_count": 1,
+      "observer_local_instance_epoch": "1",
+      "physical_same_world": null,
+      "restart_key": "basalt-frontend-comparison-world-tracking240:1",
+      "source_clock": "TUMVI-author-common-nanoseconds",
+      "source_owned_engine_generation": "1",
+      "world_establishment_count": 0,
+      "world_generation": "1"
+    },
+    "retired": true,
+    "source_owned_engine_generation": "1",
+    "world_establishment_count": 1
+  },
+  "tape": {
+    "bytes": 3230955,
+    "sha256": "b927d9baa7f0d834185dd6b9459ed6727442c3d8c3d6ba7daa178c15609f0e49",
+    "callCount": 7190,
+    "status": "completed-matched-generic-context-qualification"
+  }
+}

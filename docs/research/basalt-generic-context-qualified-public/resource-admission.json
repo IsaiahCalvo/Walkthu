@@ -1,0 +1,32 @@
+{
+  "schema": "basalt-generic-qualification-resource-admission-v1",
+  "utc": "2026-10-16T22:20:48Z",
+  "actual_cgroup": {
+    "anon": 3688325120,
+    "shmem": 8274284544,
+    "kernel": 1953763328
+  },
+  "conservative_bytes": 13916372992,
+  "memory_current_bytes": 16829501440,
+  "guest_pid": 344932,
+  "guest_RSS_bytes": 3446431744,
+  "guest_forecast_cap_bytes": 3758096384,
+  "guest_remaining_estimate_bytes": 311664640,
+  "node_estimate_bytes": 1342177280,
+  "node_estimate_basis": "512MiB-old-space+512MiB-WASM-maximum+256MiB-native/compile-overhead; estimate-not-RSS-quota",
+  "root_estimate_bytes": 134217728,
+  "supervisor_estimate_bytes": 33554432,
+  "forecast_bytes": 15737987072,
+  "limit_bytes": 16106127360,
+  "headroom_bytes": 368140288,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "disk_free_bytes": 1713303552,
+  "disk_reserve_bytes": 536870912,
+  "module_execution": false,
+  "audit_terminal_received": true,
+  "admitted": true
+}

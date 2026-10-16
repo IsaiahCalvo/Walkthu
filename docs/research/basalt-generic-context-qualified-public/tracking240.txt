@@ -1,0 +1,4 @@
+wasi: generic-context.json
+wasi: calibration.json
+wasi: config.json
+{"status":"completed-matched-generic-context-qualification","completed":601,"numericalParity":601,"contextMatches":601}
