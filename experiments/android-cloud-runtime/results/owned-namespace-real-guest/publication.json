@@ -1,0 +1,13 @@
+{
+  "files_sha256": {
+    "docs/research/android-cloud-selftest-owned-namespace-actual.md": "de34dfbc0b9192af40c60044ecd07c10b3d3d9903990af79ba89d91f534f3849",
+    "experiments/android-cloud-runtime/results/owned-namespace-real-guest/summary.json": "c34fb0cd49aa38c9004471ad5fc771507a7c961ce12dff27c15876123c29dc69",
+    "experiments/android-cloud-runtime/results/owned-namespace-real-guest/terminal-observation.json": "f10a841237a1d0f4824c7d01d317e7ab0ecb7ffe59aeb44b29a9763de35526d1"
+  },
+  "manifest_excludes_itself": true,
+  "native_qualified": false,
+  "protocol": "walkthu-cloud-runtime-actual-publication/v1",
+  "raw_artifacts_included": false,
+  "source_commit_at_launch": "d7960b4216b80fca02dba551861363bbfb4fb4d0",
+  "status": "failed-run-evidence"
+}

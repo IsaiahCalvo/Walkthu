@@ -1,0 +1,222 @@
+{
+  "admission": {
+    "elapsed_seconds_lower_bound": 17.500061411003117,
+    "full_receipt_sha256": "e3f3902e6e7a00be812f0897e2ace43cc150938f55e3b447b4de92120c91ec53",
+    "no_child_launched_scope": "The admission verifier itself launched no child before exec; the actual guest subsequently ran.",
+    "status": "passed-before-exec",
+    "verified_files": 457
+  },
+  "apk": {
+    "abi_scope": "ZIP inventory, actual install still required",
+    "arm64_library_count": 0,
+    "sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+    "x86_64_library_count": 26
+  },
+  "app_lanes": [
+    {
+      "lane": "capture-diagnostics",
+      "reason": "APK-install-pending-at-smoke-phase-deadline",
+      "status": "not-executed"
+    },
+    {
+      "lane": "old-acquired-basalt-worker",
+      "reason": "APK-install-pending-at-smoke-phase-deadline",
+      "status": "not-executed"
+    },
+    {
+      "lane": "old-authored-worker",
+      "reason": "APK-install-pending-at-smoke-phase-deadline",
+      "status": "not-executed"
+    },
+    {
+      "lane": "acquired-original-flow",
+      "reason": "APK-install-pending-at-smoke-phase-deadline",
+      "status": "not-executed"
+    },
+    {
+      "lane": "authored-original-flow",
+      "reason": "APK-install-pending-at-smoke-phase-deadline",
+      "status": "not-executed"
+    }
+  ],
+  "boot": {
+    "limit_seconds": 1800,
+    "status": "passed",
+    "wall_seconds": 1376.736703795992
+  },
+  "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+  "execution": {
+    "cleanup_scope": "All recorded leaders terminal and five recorded original runtime PIDs absent at terminal; no global-host-process absence claim.",
+    "command_count": 364,
+    "command_states": {
+      "aborted-during-phase": 1,
+      "complete": 358,
+      "timed-out": 5
+    },
+    "inner_cleanup_error": null,
+    "inner_elapsed_seconds_lower_bound": 1978.0206634789938,
+    "leader_count": 366,
+    "namespace_close_observation": {
+      "attempted": 3,
+      "closed": [
+        {
+          "fd": 4,
+          "kind": "user"
+        },
+        {
+          "fd": 5,
+          "kind": "mnt"
+        },
+        {
+          "fd": 6,
+          "kind": "net"
+        }
+      ],
+      "errors": []
+    },
+    "nonterminal_leaders": 0,
+    "observed_tool_exit": 1,
+    "outer_adopted_cleanup_error": null,
+    "outer_inner_group_cleanup": {
+      "cleanup_failed_or_unknown": false,
+      "errors": [],
+      "leader_exit": 1,
+      "leader_terminal_observed": true,
+      "remaining_group_state": "unknown-use-separate-adopted-child-observation"
+    },
+    "outer_wall_seconds_lower_bound": 2004.7104354920157,
+    "quarantine_adopted_cleanup_error": null,
+    "quarantine_group_cleanup": {
+      "cleanup_failed_or_unknown": false,
+      "errors": [],
+      "leader_exit": 0,
+      "leader_terminal_observed": true,
+      "remaining_group_state": "unknown-use-separate-adopted-child-observation"
+    }
+  },
+  "kernel_observation": {
+    "boot_completion": "unknown-use-adb-property",
+    "bytes": 439934,
+    "hardware_qualification": "unknown",
+    "init_started": true,
+    "kernel_panic": false,
+    "linux_version_line": true,
+    "sha256": "5815cd249e9c5e8d062180cf3dbf049affca0c2cb3c14108a2171997d09211b6",
+    "state": "observed"
+  },
+  "launch_source_commit": "d7960b4216b80fca02dba551861363bbfb4fb4d0",
+  "memory": {
+    "after": {
+      "current": 12631502848,
+      "events": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "max": "17179869184",
+      "stat": {
+        "anon": 63270912,
+        "file": 10722471936,
+        "inactive_file": 449052672,
+        "kernel": 1845301248,
+        "shmem": 8552370176,
+        "slab_reclaimable": 1766013192
+      }
+    },
+    "before": {
+      "current": 12773941248,
+      "events": "low 0\nhigh 0\nmax 97758\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "max": "17179869184",
+      "stat": {
+        "anon": 311902208,
+        "file": 10546327552,
+        "inactive_file": 343334912,
+        "kernel": 1914449920,
+        "shmem": 7689056256,
+        "slab_reclaimable": 1833751544
+      }
+    },
+    "final_guard": {
+      "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+      "cgroup_limit": "17179869184",
+      "estimate_stop_bytes": 16106127360,
+      "latest_current_bytes": 16715354112,
+      "latest_estimate_bytes": 14539386880,
+      "oom_increase": false
+    },
+    "scope": "Shared cgroup counters/estimates; not guest-exclusive RSS or a reservation."
+  },
+  "metric_pose": null,
+  "mobile_data": {
+    "basis": "actual-phone-service-absent",
+    "network_scope": "actual-owned-loopback-only-namespace",
+    "status": "not-applicable"
+  },
+  "native_qualified": false,
+  "network": "owned network namespace; loopback only; no external interface",
+  "physical_accuracy": "unknown",
+  "protocol": "walkthu-cloud-owned-namespace-actual-result/v1",
+  "quarantine": {
+    "allocated_bytes": 662433792,
+    "allocated_cap_bytes": 1073741824,
+    "copied_logical_bytes": 761495303,
+    "copied_regular_files": 22,
+    "copy_status": {
+      "elapsed_seconds_lower_bound": 25.95969549799338,
+      "exit": 0,
+      "restoration_ready": false,
+      "status": "complete"
+    },
+    "global_writer_absence": "unknown",
+    "inventory_complete": true,
+    "inventory_members": 27,
+    "note": "Raw disk images, encryption material, nested file paths and per-file content hashes stay external. Forensic copy success does not qualify restart or filesystem consistency after forced QEMU termination.",
+    "ram_snapshot": false,
+    "restoration_ready": false,
+    "same_mount_other_processes_observed": 0,
+    "source_and_copy_hash_manifest_sha256": "86fd3e572b74a4269ebb3549882fa201461f5100f60c232452a2d6149139f821",
+    "status": "files-quarantined-unqualified",
+    "untrusted_members": 0
+  },
+  "raw_evidence_sha256": {
+    "emulator.log": "5815cd249e9c5e8d062180cf3dbf049affca0c2cb3c14108a2171997d09211b6",
+    "install-apk.log": "0ad1c53d23a08032aae786a4b4cf08515824c1d8575c351d01dec0c09839f136",
+    "outer.json": "58d62576aeadea703f0af9e97bf1388a604a6e6fd35e74f86f9f71f04b0d8f6f",
+    "quarantine-source-identity.json": "6e14a85dfa932c3c2a0cddc253cb394d85e29dba891847fdd6a05bf47c2dab7d",
+    "quarantine.log": "24b039e22efa921d9642662eb641c6fcf9050cea23bc72244b972152dfca5b0d",
+    "receipt.json": "8de8afc0f1613fd78131c3658d9490e017363343720da13aa204ae21bf059fbe"
+  },
+  "reviewed_plan_sha256": "3dd6d133e6e49ba77c42c9a1bd3eeb430d40241526283a27e963ca96d79f2ff0",
+  "run_id": "cloud35-original-flow-owned-quarantine-v1",
+  "slow_guest_timeout": {
+    "boot_or_Worker_qualification": "unknown",
+    "native_qualified": false,
+    "new_Java_Build_value": "source-predicted-only-not-measured",
+    "original_property": "",
+    "readback_property": "20",
+    "reason": "guest-property-readback-before-new-zygote",
+    "requested_multiplier": 20,
+    "status": "conditional-override-observed",
+    "zygote_restart_observed": true,
+    "zygote_stop_attempted": true
+  },
+  "smoke": {
+    "failure": "TimeoutError: Current phase deadline reached",
+    "install_push_observed": true,
+    "install_terminal_success_or_failure_observed": false,
+    "last_command_cleanup_exit": -15,
+    "last_command_label": "install-apk",
+    "last_command_state": "aborted-during-phase",
+    "limit_seconds": 600,
+    "push_bytes": 56395198,
+    "push_seconds_from_adb": 31.35,
+    "status": "failed"
+  },
+  "source_sha256": {
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "quarantine_avd.py": "5682d7e63259b02bc1eaf4b1cd483827c3f777fba22502d439cf994554515ec6",
+    "run.py": "83374606f71b425b46cec5dce5d4ffcccc485eb5b7da9552a6a64edaba5c72b6",
+    "selftest.py": "32b4db60cd6b2e825ca3958719f15b63b1900e29673994fe4f65e6ee7ab5a40b",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+  },
+  "sources_unchanged": true,
+  "status": "failed"
+}

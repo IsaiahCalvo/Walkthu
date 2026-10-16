@@ -1,0 +1,15 @@
+# Actual API 35 guest with owned namespace quarantine
+
+The changed guest booted in **1,376.736704 seconds**, but its 600-second app phase expired while Android was installing the immutable x86_64 APK. The whole run failed; all five acquired/authored self-test lanes remain **not executed**. This is neither a Worker result nor a demonstrated application crash.
+
+The one-shot execution used source `d7960b42`, reviewed plan SHA256 `3dd6d133e6e49ba77c42c9a1bd3eeb430d40241526283a27e963ca96d79f2ff0`, and APK SHA256 `5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b`. Full admission verified the actual source, selected tools, complete 434-file SDK and APK before execution. Prior failed boots and the earlier lost warm state remain unchanged.
+
+Actual guest API, ABI, Wi-Fi-disable, WebView and renderer queries exited zero. The phone service was explicitly absent; the new handling recorded that absence as not applicable only after checking the actual loopback-only network namespace. The APK transfer completed: 56,395,198 bytes in 31.350 seconds according to adb. Installation subsequently produced neither a terminal success nor failure before the phase deadline. No app launch or self-test was reached.
+
+The outer lower-bound duration was **2,004.710435 seconds**, with observed exit 1. Recorded inner leaders were all terminal, the five original runtime PIDs were absent after exit, and cleanup recorded no errors. These observations do not assert that every unrelated host process was inspectable. No cgroup OOM increase was observed; shared memory pressure was substantial, and QEMU RSS exceeded the initial 3.5 GiB growth estimate. That estimate was never a resource reservation.
+
+The new FD lease kept the private user, mount and network namespaces alive after guest cleanup. Quarantine then **completed**, copying 22 regular files from a complete 27-member lstat inventory, with no untrusted members. The copy has 761,495,303 logical bytes and 662,433,792 allocated bytes; source/copy hashes were retained externally. All three namespace FDs were subsequently closed without reported errors. This fixes the previous loss mechanism for this run, but `restoration_ready` remains false: there is no RAM snapshot, validated restart, or filesystem-consistency qualification following forced QEMU termination.
+
+The next executable step requires a bounded source-backed restart of this preserved state, with integrity and current disk/resource admission, followed by an independently sized install/app phase. It must preserve this failed result and must not repeat another unchanged cold boot. No continuation is launched by this report. Raw guest disk images, encryption material, UI/kernel/logcat output and nested quarantine paths stay outside Git.
+
+Sanitized evidence: `experiments/android-cloud-runtime/results/owned-namespace-real-guest/summary.json` and `terminal-observation.json`. Native camera timing, camera calibration, acquired tracking and physical accuracy remain unknown; authored execution cannot substitute for any of them.

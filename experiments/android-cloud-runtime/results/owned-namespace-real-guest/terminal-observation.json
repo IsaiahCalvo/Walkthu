@@ -1,0 +1,18 @@
+{
+  "observed_tool_exit": 1,
+  "observed_utc": "2026-10-16T22:39:05.312389+00:00",
+  "original_pid_presence": {
+    "344899": false,
+    "344902": false,
+    "344929": false,
+    "344931": false,
+    "344932": false
+  },
+  "outer_sha256": "58d62576aeadea703f0af9e97bf1388a604a6e6fd35e74f86f9f71f04b0d8f6f",
+  "protocol": "walkthu-cloud-runtime-terminal-observation/v1",
+  "receipt_sha256": "8de8afc0f1613fd78131c3658d9490e017363343720da13aa204ae21bf059fbe",
+  "scope": "Post-exit targeted PID observation, not a broad process or resource-peak claim.",
+  "tmp_free_bytes": 950857728,
+  "tool_exec_session": 5671,
+  "workspace_free_bytes": 188268544
+}
