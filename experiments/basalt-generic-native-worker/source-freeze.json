@@ -14,8 +14,8 @@
     },
     {
       "path": "experiments/basalt-generic-native-worker/README.md",
-      "bytes": 6846,
-      "sha256": "1e18279e0994b8b8a8aec72e0564fcae4fb2b6b90fc30fa341bff1efb389683f"
+      "bytes": 7408,
+      "sha256": "2f201006e83f6c040e213a53b569afe97bbda45ccb9b02ff745506cbaeae1868"
     },
     {
       "path": "experiments/basalt-generic-native-worker/THIRD-PARTY-NOTICES.txt",
@@ -29,8 +29,8 @@
     },
     {
       "path": "experiments/basalt-generic-native-worker/backend.test.mjs",
-      "bytes": 8216,
-      "sha256": "757c010d72eb0811481a5a3975873fde1107a28a71d95c7caee31b8ed719faf1"
+      "bytes": 8878,
+      "sha256": "485a6fd2ca75ae7f277c0ff42faac5c9579dffdb76b27421252131c5a8671a6b"
     },
     {
       "path": "experiments/basalt-generic-native-worker/candidate.mjs",
@@ -150,5 +150,7 @@
   ],
   "existing_apps_or_assets_modified": false,
   "physical_accuracy": null,
-  "native_qualified": false
+  "native_qualified": false,
+  "historical_corrected_functional_source_commit": "82bf467a",
+  "failure_semantics": "generic-invalid-throws-and-retires; exact-poison-reason-only-in-actual-host-snapshot"
 }
