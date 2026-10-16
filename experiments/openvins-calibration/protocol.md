@@ -27,7 +27,8 @@ Reuse signed cached Debian trixie InRelease/Packages.xz only after independently
 verifying signature with the system archive keyring and index SHA256 from signed
 Release; no apt update/install or system mutation. Packages are pinned by signed
 index filename/version/size/SHA256 and fetched anonymously from deb.debian.org.
-New .deb transfer<=128MiB combined; metadata<=16MiB compressed/100MiB expanded if
+New .deb transfer<=128MiB combined and acquisition<=900s across all attempts;
+metadata<=16MiB compressed/100MiB expanded if
 existing authenticated metadata cannot be reused. Fresh native prefix, safe member
 paths/relative links only, no device/FIFO/escaping link, global regular extraction
 <=512MiB checked BEFORE each member write. No silent overwrite of differing files.
