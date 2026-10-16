@@ -1,3 +1,4 @@
+import { originalFlowViewerEvidence } from "./native-provider-original-flow";
 import { basaltViewerEvidence } from "./native-provider-basalt";
 import type { IndoorPose } from "@walkthrough/shared";
 import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA, nativeAddressMatches, nativeId, nativeJson, nativeRecord,
@@ -112,16 +113,21 @@ export function createNativeViewerProvider(options: {
       return;
     }
     let pose: IndoorPose;
-    if (source.pose.providerId === "basalt-observer-conditional") {
-      const evidence = basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
-      if (!evidence) { if (current.basalt) stop("native-viewer-basalt-evidence-unavailable", source, diagnostic);
-        else loss("native-viewer-basalt-evidence-unavailable", source, diagnostic); return; }
+    if (source.pose.providerId === "basalt-observer-conditional" || source.pose.providerId === "original-flow-observer-conditional") {
+      const originalFlow = source.pose.providerId === "original-flow-observer-conditional";
+      const evidence = originalFlow ? originalFlowViewerEvidence(source, diagnostic, current.nativeSessionEpoch) : basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
+      const sourceName = originalFlow ? "original-flow" : "basalt";
+      if (!evidence) { if (current.basalt) stop(`native-viewer-${sourceName}-evidence-unavailable`, source, diagnostic);
+        else loss(`native-viewer-${sourceName}-evidence-unavailable`, source, diagnostic); return; }
       const previous = current.basalt;
       if (previous && previous.context !== evidence.context || current.lastPose && current.lastPose.providerId !== source.pose.providerId) {
-        stop("native-viewer-basalt-world-changed", source, diagnostic); return;
+        stop(`native-viewer-${sourceName}-world-changed`, source, diagnostic); return;
+      }
+      if (originalFlow && previous && evidence.target-previous.target > BigInt(250_000_000)) {
+        stop("native-viewer-original-flow-source-gap", source, diagnostic); return;
       }
       if (previous && (evidence.target <= previous.target || evidence.consumed <= previous.consumed || evidence.emission < previous.emission || evidence.captureId === previous.captureId)) {
-        stop("native-viewer-basalt-source-replayed", source, diagnostic); return;
+        stop(`native-viewer-${sourceName}-source-replayed`, source, diagnostic); return;
       }
       current.basalt = evidence;
       // The backend world is part of the source coordinate identity. A routing
