@@ -139,12 +139,12 @@ cleanup_errors = []
 env = os.environ.copy()
 env['VITEST_MAX_WORKERS'] = str(args.workers)
 try:
+    base['supervisor_sha256'] = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
     node = pathlib.Path(shutil.which('node') or '')
     node_version = subprocess.check_output([str(node), '--version'], text=True, timeout=5).strip()
+    base['node_tool'] = {'path': str(node), 'version': node_version, 'sha256': hashlib.sha256(node.read_bytes()).hexdigest()}
     if not node_version.startswith('v22.'):
         raise RuntimeError('Final check must use repository CI Node22 major')
-    base['node_tool'] = {'path': str(node), 'version': node_version, 'sha256': hashlib.sha256(node.read_bytes()).hexdigest()}
-    base['supervisor_sha256'] = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
     subreaper = ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
     if not subreaper:
         raise RuntimeError('Linux child subreaper unavailable before gate launch')
@@ -246,22 +246,23 @@ except Exception as error:
 postcheck_elapsed = time.monotonic() - postcheck_started
 phase_within_caps = {
     'preflight': preflight_elapsed <= 30,
-    'execution': execution_elapsed is not None and execution_elapsed <= 3600,
+    'execution': execution_elapsed <= 3600 if execution_elapsed is not None else None,
     'cleanup': cleanup_elapsed <= 20,
     'postcheck': postcheck_elapsed <= 30,
 }
-phase_cap_failures = [name for name, within in phase_within_caps.items() if not within]
+phase_cap_failures = [name for name, within in phase_within_caps.items() if within is False]
 if phase_cap_failures and failure is None:
     failure = 'phase-duration-cap-failed: ' + ', '.join(phase_cap_failures)
-unchanged = bool(source) and source == post_trees and post_clean
+unchanged = source == post_trees and post_clean if source and post_trees else None
 cleanup_complete = final_members == [] and not cleanup_errors and cleanup_elapsed <= 20
-passed = code == 0 and not timed and not failure and not interrupt_signals and unchanged and cleanup_complete and not phase_cap_failures
+passed = code == 0 and not timed and not failure and not interrupt_signals and unchanged is True and cleanup_complete and not phase_cap_failures
 result = {**base, 'state': 'finished', 'passed': passed, 'failure': failure,
           'source_commit': head, 'source_trees': source, 'post_source_trees': post_trees,
           'source_trees_unchanged': unchanged, 'execution_cap_s': 3600,
           'total_planned_phase_cap_s': 3680,
           'preflight_cap_s': 30, 'postcheck_cap_s': 30, 'cleanup_cap_s': 20,
           'process_group_id': child.pid if child is not None else None,
+          'command_started': child is not None,
           'elapsed_s': time.monotonic() - start, 'execution_elapsed_s': execution_elapsed,
           'preflight_elapsed_s': preflight_elapsed, 'postcheck_elapsed_s': postcheck_elapsed,
           'phase_within_caps': phase_within_caps, 'phase_cap_failures': phase_cap_failures,
