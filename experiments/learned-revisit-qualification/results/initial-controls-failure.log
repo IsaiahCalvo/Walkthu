@@ -1,0 +1,59 @@
+test_actual_source_counterexample_remains_false_on_both_independent_negative_episodes (test_qualification.QualificationChecks.test_actual_source_counterexample_remains_false_on_both_independent_negative_episodes) ... ok
+test_boolean_and_nonfinite_cutoffs_are_not_admitted (test_qualification.QualificationChecks.test_boolean_and_nonfinite_cutoffs_are_not_admitted) ... ok
+test_conflicting_partial_interval_cannot_hide_behind_a_full_interval (test_qualification.QualificationChecks.test_conflicting_partial_interval_cannot_hide_behind_a_full_interval) ... ok
+test_coverage_cap_fails_instead_of_evicting_a_negative_query (test_qualification.QualificationChecks.test_coverage_cap_fails_instead_of_evicting_a_negative_query) ... ok
+test_frozen_index_never_learns_heldout_and_baseline_continual_behavior_differs (test_qualification.QualificationChecks.test_frozen_index_never_learns_heldout_and_baseline_continual_behavior_differs) ... ok
+test_invalid_and_rewound_source_time_is_not_a_new_training_episode (test_qualification.QualificationChecks.test_invalid_and_rewound_source_time_is_not_a_new_training_episode) ... ok
+test_label_source_clock_scope_mismatch_is_unknown (test_qualification.QualificationChecks.test_label_source_clock_scope_mismatch_is_unknown) ... ERROR
+test_missing_labels_keep_all_candidate_queries_unknown (test_qualification.QualificationChecks.test_missing_labels_keep_all_candidate_queries_unknown) ... ERROR
+test_no_generation_can_resume_after_label_scoring (test_qualification.QualificationChecks.test_no_generation_can_resume_after_label_scoring) ... ok
+test_no_match_and_low_information_queries_remain_in_negative_denominator (test_qualification.QualificationChecks.test_no_match_and_low_information_queries_remain_in_negative_denominator) ... ok
+test_prefix_causality_and_training_snapshot_are_exact (test_qualification.QualificationChecks.test_prefix_causality_and_training_snapshot_are_exact) ... ok
+test_revisit_and_wrong_place_negative_are_separate (test_qualification.QualificationChecks.test_revisit_and_wrong_place_negative_are_separate) ... ok
+test_scoring_is_impossible_before_generation_close (test_qualification.QualificationChecks.test_scoring_is_impossible_before_generation_close) ... ok
+test_source_correlated_proxy_cannot_be_relabelled_independent_truth (test_qualification.QualificationChecks.test_source_correlated_proxy_cannot_be_relabelled_independent_truth) ... ERROR
+test_sparse_endpoint_labels_do_not_fill_a_complete_window (test_qualification.QualificationChecks.test_sparse_endpoint_labels_do_not_fill_a_complete_window) ... ERROR
+test_split_crossing_window_is_excluded_not_added_to_training_or_scored (test_qualification.QualificationChecks.test_split_crossing_window_is_excluded_not_added_to_training_or_scored) ... ok
+test_training_decisions_are_not_returned_as_validation_candidates (test_qualification.QualificationChecks.test_training_decisions_are_not_returned_as_validation_candidates) ... ok
+test_unknown_training_label_prevents_a_negative_query_claim (test_qualification.QualificationChecks.test_unknown_training_label_prevents_a_negative_query_claim) ... ok
+
+======================================================================
+ERROR: test_label_source_clock_scope_mismatch_is_unknown (test_qualification.QualificationChecks.test_label_source_clock_scope_mismatch_is_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/test_qualification.py", line 103, in test_label_source_clock_scope_mismatch_is_unknown
+    a=labels(wrong); self.assertEqual(score_closed_holdout(replay(rows),a)['counts']['fully_labeled_negative_queries'],0)
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fully_labeled_negative_queries'
+
+======================================================================
+ERROR: test_missing_labels_keep_all_candidate_queries_unknown (test_qualification.QualificationChecks.test_missing_labels_keep_all_candidate_queries_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/test_qualification.py", line 60, in test_missing_labels_keep_all_candidate_queries_unknown
+    self.assertEqual(result['counts']['fully_labeled_negative_queries'], 0)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fully_labeled_negative_queries'
+
+======================================================================
+ERROR: test_source_correlated_proxy_cannot_be_relabelled_independent_truth (test_qualification.QualificationChecks.test_source_correlated_proxy_cannot_be_relabelled_independent_truth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/test_qualification.py", line 65, in test_source_correlated_proxy_cannot_be_relabelled_independent_truth
+    self.assertEqual(result['counts']['fully_labeled_negative_queries'], 0)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fully_labeled_negative_queries'
+
+======================================================================
+ERROR: test_sparse_endpoint_labels_do_not_fill_a_complete_window (test_qualification.QualificationChecks.test_sparse_endpoint_labels_do_not_fill_a_complete_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/test_qualification.py", line 70, in test_sparse_endpoint_labels_do_not_fill_a_complete_window
+    self.assertEqual(score_closed_holdout(replay(samples), sparse)['counts']['fully_labeled_negative_queries'], 0)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fully_labeled_negative_queries'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.328s
+
+FAILED (errors=4)

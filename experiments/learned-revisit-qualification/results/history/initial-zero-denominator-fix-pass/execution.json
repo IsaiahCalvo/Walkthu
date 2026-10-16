@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "cap_s": 20,
+  "commands": [
+    {
+      "name": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.8291694190120324,
+      "log_sha256": "defe873a3b3eee59cf0037d21fc0f11c6cff76fd55c081eee484a4ad517393dd"
+    },
+    {
+      "name": "cached-evidence",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/check_cached_evidence.py",
+        "--output",
+        "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-qualification/results/cached-evidence.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.33222119900165126,
+      "log_sha256": "711ff4c399b11341be3e987f14ae5b28c762c31bb8189e390c370fd6985a51a7"
+    }
+  ],
+  "source_before": {
+    "experiments/learned-revisit-qualification/check_cached_evidence.py": "4e4ba767f62690277f6caee73d8c3b4a80bfef1aae424012402d8344fdf7a5b2",
+    "experiments/learned-revisit-qualification/run_checks.py": "590b183bf63cdf14b80f7ce9908233832e8434f349fe99407302fe2a9d94c895",
+    "experiments/learned-revisit-qualification/test_qualification.py": "dfa03066fd44bf740b695a2ef78ad79e6cdb5cc7dcb9a37d24b2c8d8374ee262",
+    "experiments/learned-revisit-qualification/qualification.py": "866c76d8e391c387435683fffdc36029cd15ee079f7e7762b07f51e43a99eeac",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+  },
+  "source_after": {
+    "experiments/learned-revisit-qualification/check_cached_evidence.py": "4e4ba767f62690277f6caee73d8c3b4a80bfef1aae424012402d8344fdf7a5b2",
+    "experiments/learned-revisit-qualification/run_checks.py": "590b183bf63cdf14b80f7ce9908233832e8434f349fe99407302fe2a9d94c895",
+    "experiments/learned-revisit-qualification/test_qualification.py": "dfa03066fd44bf740b695a2ef78ad79e6cdb5cc7dcb9a37d24b2c8d8374ee262",
+    "experiments/learned-revisit-qualification/qualification.py": "866c76d8e391c387435683fffdc36029cd15ee079f7e7762b07f51e43a99eeac",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+  },
+  "source_unchanged": true,
+  "remaining_group_members": [],
+  "wall_before_receipt_s": 2.9043110710044857
+}

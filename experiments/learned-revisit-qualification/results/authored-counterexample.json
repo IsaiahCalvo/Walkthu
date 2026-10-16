@@ -1,0 +1,46 @@
+{
+  "fixture": "authored-identical-signatures-different-place-counterexample",
+  "generator": {
+    "training_cutoff_s": 8,
+    "training_windows": 1,
+    "heldout_query_windows": 2,
+    "counts": {
+      "observations": 48,
+      "status:warming_up": 45,
+      "training_observations": 16,
+      "status:no_match": 1,
+      "verification_observations": 32,
+      "status:candidate": 2
+    },
+    "verification_enrollment": false,
+    "labels_accepted_by_generator": false,
+    "baseline_sha256": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "auto_fix_authorized": false
+  },
+  "qualification": {
+    "evidence_basis": "authored-counterexample",
+    "counts": {
+      "all_heldout_queries": 2,
+      "candidate_queries": 2,
+      "unknown_label_or_no_training_opportunity": 0,
+      "unknown_training_window_labels": 0,
+      "fully_labeled_negative_queries": 2,
+      "false_candidate_on_negative_query": 2,
+      "negative_query_abstentions": 0,
+      "known_revisit_queries": 0,
+      "correct_candidate_on_revisit": 0,
+      "wrong_place_candidate_on_revisit": 0
+    },
+    "conditional_false_candidate_fraction_negative_queries": 1.0,
+    "population_false_positive_rate": null,
+    "hardware_or_phone_qualification": false,
+    "auto_fix_authorized": false,
+    "limits": [
+      "Actual fixed baseline window learning, not a learned embedding",
+      "Only complete independently labeled query/training windows permit negative classification",
+      "All query windows counted, including no_match/low_information/ambiguous abstentions",
+      "Overlapping windows and repeated observations are not independent trials",
+      "Authored counterexamples do not establish public-data accuracy"
+    ]
+  }
+}

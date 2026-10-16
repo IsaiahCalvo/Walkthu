@@ -1,0 +1,23 @@
+{
+  "status": "implemented-and-actual-small-checks-passed",
+  "actual_controls": 18,
+  "checks_exit_codes": [
+    0,
+    0
+  ],
+  "final_post_receipt_wall_s": 0.8897207230038475,
+  "execution_receipt_sha256": "36b9f72ed44f26026a9933653b1fd9c216e652113c4c9a02f670a5c80097f8c2",
+  "original_baseline_unchanged": true,
+  "public_replay_performed": false,
+  "new_downloads": 0,
+  "initial_control_failure": {
+    "framework_errors": 4,
+    "tests_run": 18,
+    "reason": "unknown-label cases omitted explicit zero denominator keys",
+    "unittest_exit_code_not_recorded_by_initial_shell_scaffold": true
+  },
+  "prior_corrected_pass_post_receipt_wall_s": 2.9081447609933093,
+  "final_repeat_reason": "make hash-only byte reads distinct from row parsing in evidence field names",
+  "population_false_positive_rate": null,
+  "auto_fix_authorized": false
+}

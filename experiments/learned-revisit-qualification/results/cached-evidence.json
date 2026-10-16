@@ -1,0 +1,62 @@
+{
+  "status": "abstain-independent-public-false-positive-estimate",
+  "generation_or_threshold_tuning_performed": false,
+  "public_signal_or_coordinate_rows_parsed": false,
+  "small_cached_label_files_read_for_hash_only": true,
+  "saved_reports_sha256": {
+    "ipin_native": "b4055280df86aab9d2d30efdb79eec4b0b5ff55a150dc739377fd3ac3f796ce4",
+    "ipin_entrance_native": "a0b35d782933e72af0a52aee38747fa14c4e24e6ec96aaede898341b7a77d745",
+    "nclt_results": "2969cd9638b908a7a5a80308701922b22ebea467d2999b818810b82ba2216f87",
+    "nclt_acquisition": "cf68a63e43c60b2b009f95fd1bae78b49ca507df81607d37c2e8c6a4cd96612f"
+  },
+  "current_small_cached_label_artifacts": {
+    "IPIN_trial03_sparse_labels": {
+      "available": true,
+      "bytes": 2448,
+      "sha256": "aec42c4c27c2047cad8fa4b486b994212ffd66c08b897bc8e8974ce8ba2a5a8c",
+      "current_identity_verified": true,
+      "rows_or_coordinates_parsed": false
+    },
+    "NCLT_covariance": {
+      "available": true,
+      "bytes": 457841,
+      "sha256": "61151fc3ee48067a7711b8555afa5c1a89899fb2d0068e32b6c7acf98bb2ba5f",
+      "current_identity_verified": true,
+      "rows_or_coordinates_parsed": false
+    }
+  },
+  "IPIN_native": {
+    "03": {
+      "emitted_candidate_pairs": 106,
+      "both_endpoints_independently_scored": 0,
+      "missing_endpoint_reference": 106,
+      "full_window_independent_negative_universe_available": false
+    },
+    "04": {
+      "emitted_candidate_pairs": 85,
+      "both_endpoints_independently_scored": 0,
+      "missing_endpoint_reference": 85,
+      "full_window_independent_negative_universe_available": false
+    }
+  },
+  "NCLT_frozen": {
+    "verification_candidates": 40,
+    "dense_conflicting_proxies": 40,
+    "exact_graph_timestamp_joins": 0,
+    "covariance_timestamps_without_exact_pose_join": 1297,
+    "independent_reference": false,
+    "dense_reference": "source-correlated odometry interpolation",
+    "provided_pose_error_bound_m": null
+  },
+  "missing_evidence": [
+    "Independent full-window place/revisit labels for both enrolled and queried windows",
+    "A feature-independent predeclared negative-query universe including no-match and abstention queries",
+    "NCLT exact graph timestamp joins and independently bounded reference/origin error",
+    "Independent trial/episode sampling; overlapping windows are not independent observations"
+  ],
+  "qualified_revisit": false,
+  "population_false_positive_rate": null,
+  "auto_fix_authorized": false,
+  "large_cached_artifact_rehash_performed": false,
+  "dataset_notice": "IPIN CC-BY-4.0 and NCLT ODbL-1.0/DbCL-1.0; see DATA-NOTICE.md"
+}
