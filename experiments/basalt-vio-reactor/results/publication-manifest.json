@@ -1,0 +1,220 @@
+{
+  "scope": "actual persistent C ABI/source/aggregate/failure publication; excludes self; no raw rows or binary",
+  "audited_runtime_source_commit": "54efbcc",
+  "module_sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+  "comparison_sha256": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
+  "files": {
+    "docs/research/basalt-vio-reactor-results.md": {
+      "sha256": "7c162991a7ca4cca483df18e5a1a1078015cb88d8557b8303c63231ffa365f37",
+      "bytes": 5523
+    },
+    "experiments/basalt-vio-reactor/.gitignore": {
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+      "bytes": 19
+    },
+    "experiments/basalt-vio-reactor/LICENSE": {
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+      "bytes": 1398
+    },
+    "experiments/basalt-vio-reactor/README.md": {
+      "sha256": "10710833285e9167c9e0a8ee6cf2773e08c63387528dde972266c8e4c43e420d",
+      "bytes": 2644
+    },
+    "experiments/basalt-vio-reactor/build.py": {
+      "sha256": "c9a17f229e2ebeb2ef4ef5d94e3e5bb21cc293a900c77af0d7ec5a44b3b04f20",
+      "bytes": 11174
+    },
+    "experiments/basalt-vio-reactor/client-contract.test.mjs": {
+      "sha256": "1b6cebb66a04e9226d79cd3777e9d16855c41cfd924c6ec700d7fc767db512cf",
+      "bytes": 6801
+    },
+    "experiments/basalt-vio-reactor/client.mjs": {
+      "sha256": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+      "bytes": 9062
+    },
+    "experiments/basalt-vio-reactor/empty-fixture-amendment.md": {
+      "sha256": "1a130684c18a7b8393a862cdc4ce5080f85a428fb574836cd580bfdddb3e3042",
+      "bytes": 1437
+    },
+    "experiments/basalt-vio-reactor/history/inputs.cjs.before-empty-fixture.source": {
+      "sha256": "446c71b7bcf85e1dc402509f6d726331668f56214efb093aedec12c335f305ba",
+      "bytes": 2419
+    },
+    "experiments/basalt-vio-reactor/history/run.cjs.before-empty-fixture.source": {
+      "sha256": "26c67df30ed68f820c5a9c322c8cb61998abded62a7d0ffea1140ddcc8b52361",
+      "bytes": 14850
+    },
+    "experiments/basalt-vio-reactor/history/run.cjs.before-page-controller.source": {
+      "sha256": "6edac12207dd5241e58e3fe841816fdd993ccfad85b461fd032aaa061fb3a1bc",
+      "bytes": 15497
+    },
+    "experiments/basalt-vio-reactor/history/sequence.cjs.before-empty-fixture.source": {
+      "sha256": "c830affbbf68d020a863450cf553682bc99def22e2234f85e797b13824fec062",
+      "bytes": 2894
+    },
+    "experiments/basalt-vio-reactor/history/sequence.test.cjs.before-empty-fixture.source": {
+      "sha256": "49a3682a6dc694df7fbddefa41e91a6b79e42edc2b7a00f176115436f6c9859c",
+      "bytes": 2198
+    },
+    "experiments/basalt-vio-reactor/host.test.cjs": {
+      "sha256": "bb320026d4c68ef3c21708a55c080ef462ff7406568cc554354452820d464187",
+      "bytes": 11887
+    },
+    "experiments/basalt-vio-reactor/host.ts": {
+      "sha256": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+      "bytes": 7867
+    },
+    "experiments/basalt-vio-reactor/inputs.cjs": {
+      "sha256": "851476271a8510df8d671aac62e1011fa629c48edc4689153be554dc413b0860",
+      "bytes": 2428
+    },
+    "experiments/basalt-vio-reactor/inputs.test.cjs": {
+      "sha256": "26a48628f1b7d6c4890f18a258cfe049ccca619fb98b66d5121cdccaec70945c",
+      "bytes": 1265
+    },
+    "experiments/basalt-vio-reactor/page-controller-amendment.md": {
+      "sha256": "db7fde69aaa11695fc813a04aa61d92fde85aae6dbc2771f7166f2c14a6c95c9",
+      "bytes": 1534
+    },
+    "experiments/basalt-vio-reactor/prepare.cjs": {
+      "sha256": "aa77bb3e555b3ffd2e1c3aefd899fa73e354b5c3499be6eb3ff1c0490ad42793",
+      "bytes": 3958
+    },
+    "experiments/basalt-vio-reactor/processes.py": {
+      "sha256": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+      "bytes": 2700
+    },
+    "experiments/basalt-vio-reactor/protocol.md": {
+      "sha256": "2534ae9f0a37a717f7f76b473a566b56d0de42cde6142f73782b5b6620c57786",
+      "bytes": 4602
+    },
+    "experiments/basalt-vio-reactor/reactor.cpp": {
+      "sha256": "6bb294bbac073965753ce8ff2220fe7c13d63045a9547d81f3b807e662b6f2f9",
+      "bytes": 18291
+    },
+    "experiments/basalt-vio-reactor/results/actual-independent-audit.json": {
+      "sha256": "f897bc9b211cef5d2c079fc9d1a12f31b36706ec4bdcd53b647662a57b0cd38b",
+      "bytes": 5825
+    },
+    "experiments/basalt-vio-reactor/results/browser-execution.json": {
+      "sha256": "469e9640e9c651b31ea3fe84a77bf63d84aab1f93e982ce9c56ddeeb6c16f059",
+      "bytes": 5797
+    },
+    "experiments/basalt-vio-reactor/results/build.json": {
+      "sha256": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+      "bytes": 31474
+    },
+    "experiments/basalt-vio-reactor/results/comparison.json": {
+      "sha256": "fde32bf4a0458e1e1f2a989d692a1686be7f8b09f2e24ceb8935b63f9c8d93b1",
+      "bytes": 17293
+    },
+    "experiments/basalt-vio-reactor/results/empty-fixture-independent-audit.json": {
+      "sha256": "53c63fad5e0189f847541c9112cb08a7d96f94d2e184f3264f0a51b0e264db8b",
+      "bytes": 1780
+    },
+    "experiments/basalt-vio-reactor/results/full-preflight-independent-audit.json": {
+      "sha256": "f6777e93eb0a6b85240b0a30788442904cb97d98263d6171eef92a6da71e2fe9",
+      "bytes": 6215
+    },
+    "experiments/basalt-vio-reactor/results/history-browser-cdp-timeout.json": {
+      "sha256": "851aed80714b1ad7bd48085d41ad90992ec93532d733dd981dbf7113d7b4abd6",
+      "bytes": 6076
+    },
+    "experiments/basalt-vio-reactor/results/history-node-preflight-failure.json": {
+      "sha256": "e56e2e6d89e9463310cb78eafc69f4cbb77a2890ef7328d91f82428b24bae423",
+      "bytes": 2000
+    },
+    "experiments/basalt-vio-reactor/results/history-original-node-pass.json": {
+      "sha256": "6d9602525f2b0b3950f6564623a31ac1da997fe272612ae3c885af3374133758",
+      "bytes": 5780
+    },
+    "experiments/basalt-vio-reactor/results/node-execution.json": {
+      "sha256": "ac97215c5e5f3dbfd63b68763f37474d5345e176006b533b4a20a8dbb1783e85",
+      "bytes": 5780
+    },
+    "experiments/basalt-vio-reactor/results/page-controller-independent-audit.json": {
+      "sha256": "6d24a418154ed49742db2a64f5d0cb4f655d46279a668ed63458eb141d435dfb",
+      "bytes": 1662
+    },
+    "experiments/basalt-vio-reactor/results/preparation.json": {
+      "sha256": "8515a8e179e4c99979a51e801eedd4d016e11b286f2a4dce3ed43ef8d7e81796",
+      "bytes": 1191
+    },
+    "experiments/basalt-vio-reactor/results/readme-source-amendment-independent-audit.json": {
+      "sha256": "d0b6d6a0d9d4050a09bc6103bc5295b8aacdb44202d4755ec00285c9b6cb5a59",
+      "bytes": 644
+    },
+    "experiments/basalt-vio-reactor/results/summary.json": {
+      "sha256": "08aba59a4e94bfd07e6caf54a6922047e19843d817189e916f11e07a669d1ad8",
+      "bytes": 1435
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/26ae04b5-422c-46be-be8e-ca65b6ec5dd3/result.json": {
+      "sha256": "413828fc8fab055d2bb6931cdba231f0d6ed2b06de32d9181b0363e046f64f57",
+      "bytes": 531
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/26ae04b5-422c-46be-be8e-ca65b6ec5dd3/runner.log": {
+      "sha256": "c01f30787d58715830fb98fcb2cbb7086f5a578534109afa8c937dccdbcfd064",
+      "bytes": 559
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/2b43cff5-b010-472b-8e34-d644d8dbda66/result.json": {
+      "sha256": "5481bdbe423df0c4bbc59d1ed106dfd18d0c9553775b38fae53333839c1105ef",
+      "bytes": 531
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/2b43cff5-b010-472b-8e34-d644d8dbda66/runner.log": {
+      "sha256": "f4380666dc6587a7041543805a4e974bafb8a76f8fe9cb24a803cfbd654c325c",
+      "bytes": 231
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/43371b9a-8580-46f7-a998-dba1186f53fc/result.json": {
+      "sha256": "9ef28419af25cc47d61bb72bbc18902d6f4aac63aa9ee5340e272450870fada1",
+      "bytes": 529
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/43371b9a-8580-46f7-a998-dba1186f53fc/runner.log": {
+      "sha256": "4ed60d5fe2c69c298edc6607d6103bbafa13fe7cc2f2a70a4959c3243df1bfaa",
+      "bytes": 776
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/d61a47f8-5bb2-4c48-aac3-0b4fd7d76925/result.json": {
+      "sha256": "c36f268cee963bca1a19b41a0f845cad7948c5ed3c7857ee59f38469e77e89f9",
+      "bytes": 532
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/d61a47f8-5bb2-4c48-aac3-0b4fd7d76925/runner.log": {
+      "sha256": "827521b43da0b336adccdb0bfe2fa71ced09487851f1e6372613954a89e53e42",
+      "bytes": 541
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/ef21bb16-9f77-410c-8333-cedc828277d8/result.json": {
+      "sha256": "e268a07279bfbd1ef1033464e8eb286492ac43eed8741add81ed5d8516aa1d0d",
+      "bytes": 529
+    },
+    "experiments/basalt-vio-reactor/results/supervisors/ef21bb16-9f77-410c-8333-cedc828277d8/runner.log": {
+      "sha256": "af97dd8729a2b7ac9ca663b9bc87579c5a7d8e0c58b61a7b494ecf705744c110",
+      "bytes": 826
+    },
+    "experiments/basalt-vio-reactor/run.cjs": {
+      "sha256": "5ff70056c7c673ce4799f5dc24fc7666419d5d1d7aba6547aa97689fdace0962",
+      "bytes": 17244
+    },
+    "experiments/basalt-vio-reactor/score.py": {
+      "sha256": "3ed3d79d05b5a186a1caac1747921a5ed73afe714afe819cf94a61181d9b0492",
+      "bytes": 8902
+    },
+    "experiments/basalt-vio-reactor/sequence.cjs": {
+      "sha256": "b672d0351d35a59ff6ae3d33f1c3f761bb9409392333ffe24bb76d5820d87372",
+      "bytes": 2933
+    },
+    "experiments/basalt-vio-reactor/sequence.test.cjs": {
+      "sha256": "9aa924e83298411912ec13501a5e4e86078bee1e56d0c5cddf6cdf9ff48c093f",
+      "bytes": 2239
+    },
+    "experiments/basalt-vio-reactor/supervise.py": {
+      "sha256": "82018faeceb9286cad1eeb8325c752147ff6a8a5f0d750d1bdd792faadb3a7b6",
+      "bytes": 3427
+    },
+    "experiments/basalt-vio-reactor/test_processes.py": {
+      "sha256": "a53d07531b7761e08bcc7f256575e3ff8c4074e53de8c1ff5ec3aa40a8932623",
+      "bytes": 1886
+    },
+    "experiments/basalt-vio-reactor/test_score.py": {
+      "sha256": "436e8dd27dcb0e4e8609467df1c8c3dd795e2916122b3ded1c5e8df7168c68ea",
+      "bytes": 1635
+    }
+  }
+}
