@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-openvins-innovation-release-v1",
+  "execute": false,
+  "released_phase": "hook-post-only",
+  "freeze_sha256": "EXACT_POST_METHOD_FREEZE_SHA256",
+  "source_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-only-source-review.json",
+    "sha256": "EXACT_POST_SOURCE_REVIEW_SHA256"
+  },
+  "controls_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-root-accepted-controls-review.json",
+    "sha256": "5aa5c942a0a2eb480bc71833ccd6a06899fd672a4c776de9665da50765348533"
+  }
+}

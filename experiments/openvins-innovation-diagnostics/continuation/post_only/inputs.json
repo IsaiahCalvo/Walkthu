@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-openvins-hook-post-only-inputs-v1",
+  "parent_freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "failed_build_receipt": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/receipt.json",
+    "sha256": "b1eeb75c3c973a42453b642bb4fd67a85395657a701d1c4842923d658532dc57"
+  },
+  "failed_outer_final": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-build-supervision/edcc3950-654d-45fa-812f-f4e3f38c6a38/supervisor-final.stdout.json",
+    "sha256": "84ea2c8be9c715c2fa807cc20b3fdb34aafb52f2163895ad5721e47655b82d10"
+  },
+  "original_before_ledger": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/inputs-before.json",
+    "sha256": "004c975d26b4745382c5c48a0cb7cd1bab80b68a4cba9dcdb1df2ad7de29f580"
+  },
+  "compiled_outputs": [
+    {
+      "action": "compile-updater",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/UpdaterMSCKF.o",
+      "bytes": 481008,
+      "sha256": "878b454c6539a6bee448e35e0d6111df10efc9b0cdaec8baa6e7f178ea4ac759",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/UpdaterMSCKF.o.d",
+      "dependency_sha256": "6d5570ec14d32a3e8bc982132c77226826679bdba377b77e29149ce9ddedc1f3"
+    },
+    {
+      "action": "compile-observer",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/innovation_observer.o",
+      "bytes": 75296,
+      "sha256": "1ed0feaeb3b0008a90a4a74486e93c1c36c6d01ecc6b47ba379b74c778e83714",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/innovation_observer.o.d",
+      "dependency_sha256": "bb98f596cc1a68d63391054ec8a15a8d9444c90f12e90ade319e0a1eda8c1b00"
+    },
+    {
+      "action": "compile-driver",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/driver.o",
+      "bytes": 604328,
+      "sha256": "e92b2a0de5b985ae44e8f8f8c99d795322a32aa708dfd4e01844b3669839d7f0",
+      "ELF64_little_endian": true,
+      "elf_type": 1,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/driver.o.d",
+      "dependency_sha256": "72f63556580238f6449b929adb0fdc5292618c5578c3785471520db56b645954"
+    },
+    {
+      "action": "link-library",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/libov_msckf_lib.so",
+      "bytes": 2836824,
+      "sha256": "93379f560a3c331fcbb86c2ed49a07adf3bc2a3a107fa2f002d6203a7f759c66",
+      "ELF64_little_endian": true,
+      "elf_type": 3,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/libov_msckf_lib.so.d",
+      "dependency_sha256": "59c5239bc22f694e6db67ce736752e8bf6b34f7308188412a3c26b581c07e465"
+    },
+    {
+      "action": "link-driver",
+      "path": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver",
+      "bytes": 419432,
+      "sha256": "e3ed0da1142ebf43667bd7d27b400fbded61ae319ad4ae381cc6a6a8743bb398",
+      "ELF64_little_endian": true,
+      "elf_type": 3,
+      "dependency_file": "/workspace/scratch/openvins-innovation-external/hook-build-attempts/bd79c097-172e-428a-b8f4-601ba7f02c7d/build/walkthu_calibration_driver.d",
+      "dependency_sha256": "357861bdf85dcbf3abe45102ef27a0b58edc61ef6b20e65d0686cab02b1641f6"
+    }
+  ],
+  "overlay_pins": {
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/overlay-receipt.json": "5261c9d1df779a98c5512e91bc20fd07231d702b70cf6527fc9e1eca5fa29a2d",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/walkthu_calibration_driver.cpp": "589e51fb6827fe8f1376e0cd64e2611970ec737ab3f170954d1fa8133ee95be9",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/cmake/ROS1.cmake": "c93e2a08cf08bff3d8b4fdfb732791d5d93e3032936d5583071c7664e4631550",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/UpdaterMSCKF.cpp": "a394f955a6aaf02e0e8df4261675bc90d38960978c974357890b1e641a0f86c3",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/walkthu_innovation_observer.cpp": "6797aa4a7e75345baf9ca3ecaeb637e4469bed2a0b24db09885504122ef16dad",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/walkthu_innovation_observer.h": "f237589a70b6ecb5a9adfcb378fdbf39656232068911a671495c9349178f0ebe",
+    "/workspace/scratch/openvins-innovation-external/overlay-bd79c097-172e-428a-b8f4-601ba7f02c7d/ov_msckf/src/update/capture_ownership.h": "1d5f29201f7776ad47d7c45effe3e29d86d4bc1c9615503d328d265916422b87"
+  },
+  "runtime_manifest": {
+    "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-calibration/results/dependency-audit.json",
+    "sha256": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021"
+  },
+  "preparation": {
+    "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-calibration/results/native-preparation.json",
+    "sha256": "c363c36e76d92003d4c854f38427275ee2b74f7bf578cf03c49fcab1be429290"
+  },
+  "prior_this_method_outer_wall_s": 144.30742973499582,
+  "remaining_original300s": 155.69257026500418,
+  "alias_history_scope": "Extra raw alias chains only have prospective post-only observations; original canonical/selected bytes have actual original3999 before ledger",
+  "no_compiler_or_public_data": true
+}
