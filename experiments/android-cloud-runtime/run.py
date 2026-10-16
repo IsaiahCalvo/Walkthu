@@ -256,7 +256,7 @@ def main():
                    LD_LIBRARY_PATH=':'.join(str(SDK / ('emulator/' + x)) for x in
                        ('lib64', 'lib64/qt/lib', 'lib64/gles_swiftshader')))
         adb = [str(SDK / 'platform-tools/adb'), '-P', '5039']
-        start(adb + ['-L', 'tcp:127.0.0.1:5039', 'nodaemon', 'server'], 'adb-server')
+        start([str(SDK / 'platform-tools/adb'), '-L', 'tcp:127.0.0.1:5039', 'nodaemon', 'server'], 'adb-server')
         emu = [str(SDK / 'emulator/emulator'), '-avd', 'WalkthuCloud35',
                '-accel', 'off', '-gpu', 'software', '-no-window', '-no-audio',
                '-no-snapshot', '-no-boot-anim', '-no-metrics', '-cores', '1', '-memory', '2048',

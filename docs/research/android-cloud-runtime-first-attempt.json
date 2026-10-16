@@ -1,0 +1,155 @@
+{
+  "schema": "walkthu-cloud35-first-failure-v1",
+  "source_commit_at_execution": "bc4f062",
+  "actual_outer_exit": 1,
+  "original_inner": {
+    "schema": "walkthu-android-cloud-runtime-boot-v1",
+    "status": "failed",
+    "source_sha256": "adcc8bcff294510cab97b971e0dc5d7ad4b57d5570de4cbff844b297a989bb8b",
+    "run_id": "cloud35-first",
+    "host_monotonic_start_ns": 139224157668866,
+    "commands": [
+      {
+        "label": "connect-1",
+        "argv": [
+          "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+          "-P",
+          "5039",
+          "connect",
+          "127.0.0.1:5555"
+        ],
+        "state": "started",
+        "host_start_ns": 139224315243653
+      }
+    ],
+    "boot": "started",
+    "smoke": "not-executed",
+    "guest_pose_or_hardware_qualification": "unknown",
+    "budgets_seconds": {
+      "boot": 600,
+      "smoke": 120,
+      "cleanup": 15
+    },
+    "network": "owned network namespace; loopback only; no external interface",
+    "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+    "memory_before": {
+      "current": 15144153088,
+      "max": "17179869184",
+      "stat": {
+        "anon": 2765983744,
+        "file": 10324967424,
+        "kernel": 2051698688,
+        "shmem": 3305570304,
+        "inactive_file": 2321543168,
+        "slab_reclaimable": 2007850008
+      },
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+    },
+    "emulator_argv": [
+      "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+      "-avd",
+      "WalkthuCloud35",
+      "-accel",
+      "off",
+      "-gpu",
+      "software",
+      "-no-window",
+      "-no-audio",
+      "-no-snapshot",
+      "-no-boot-anim",
+      "-no-metrics",
+      "-cores",
+      "1",
+      "-memory",
+      "2048",
+      "-camera-back",
+      "emulated",
+      "-camera-front",
+      "none",
+      "-partition-size",
+      "512",
+      "-port",
+      "5554"
+    ],
+    "observed_elapsed_seconds_lower_bound": 1.6544298960070591,
+    "error": "RuntimeError: adb-server exited: 1",
+    "cleanup": {
+      "error": null,
+      "leaders": [
+        {
+          "pid": 262933,
+          "role": "adb-server",
+          "exit": 1
+        },
+        {
+          "pid": 262934,
+          "role": "emulator",
+          "exit": -15
+        },
+        {
+          "pid": 262935,
+          "role": "connect-1",
+          "exit": -15
+        }
+      ]
+    },
+    "memory_after": {
+      "current": 15144873984,
+      "max": "17179869184",
+      "stat": {
+        "anon": 2766307328,
+        "file": 10324983808,
+        "kernel": 2051760128,
+        "shmem": 3305586688,
+        "inactive_file": 2321543168,
+        "slab_reclaimable": 2007870824
+      },
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+    },
+    "owned_allocated_bytes": 20480,
+    "log_hashes": {
+      "connect-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "emulator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "adb-server.log": "ecdf1d50a3888d088db4961f9c2e3278baf2da228b74eb4f39c450efa0f9e133",
+      "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "original_outer": {
+    "status": "failed",
+    "namespace": "started",
+    "source_sha256": "adcc8bcff294510cab97b971e0dc5d7ad4b57d5570de4cbff844b297a989bb8b",
+    "exit": 1,
+    "adopted_cleanup_error": null,
+    "wall_seconds_lower_bound": 4.286325735010905
+  },
+  "terminal_logs": {
+    "connect-1.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    },
+    "emulator.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    },
+    "adb-server.log": {
+      "sha256": "ecdf1d50a3888d088db4961f9c2e3278baf2da228b74eb4f39c450efa0f9e133",
+      "text": "adb: -L is incompatible with -H or -P\n"
+    },
+    "namespace.log": {
+      "sha256": "8812203d04cc822e759ef237c923f74b588e432b471d940a6b35022ce07557fb",
+      "text": "{\"receipt\": \"/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-first/receipt.json\", \"status\": \"failed\", \"post_write_elapsed_lower_bound_seconds\": 1.655242045992054}\n"
+    }
+  },
+  "reported_inner_post_write_lower_bound_seconds": 1.655242045992054,
+  "status": "failed",
+  "specific_error": "adb: -L is incompatible with -H or -P",
+  "boot_completed": false,
+  "emulator_process_was_invoked": true,
+  "guest_kernel_entry": "unknown; no emulator log before cleanup",
+  "smoke": "not-executed",
+  "no_adopted_children_at_terminal": true,
+  "source_only_repair": "Dedicated adb server no longer inherits clients -P flag; only server -L remains. Namespace/TCG/image/budgets unchanged. No second boot automatically launched.",
+  "repaired_runner_sha256": "8b40eb918b129c21281578b844fffc9f6ca88efefb2802c67bf688ef4773a005",
+  "next_exact_command": "PYTHONDONTWRITEBYTECODE=1 taskset -c 2 python experiments/android-cloud-runtime/run.py --run-id cloud35-adb-fixed",
+  "remaining_boot_allowance_if_parent_authorizes_continuation_seconds": 595.7136742649891
+}
