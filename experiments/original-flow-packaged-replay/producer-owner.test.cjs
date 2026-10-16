@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: MIT
+const test=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{ownProducer}=require('./producer-owner.cjs');
+async function create(ignore=false){const child=spawn(process.execPath,['-e',`${ignore?"process.on('SIGTERM',()=>{});":''}process.stdout.write('ready');setInterval(()=>{},1000);`],{stdio:['ignore','pipe','pipe']});const owner=ownProducer(child);await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);});return{child,owner};}
+test('already signaled terminal producer uses captured close event and never becomes stop-unknown',async()=>{const{child,owner}=await create();child.kill('SIGTERM');const actual=await owner.closed;assert.equal(actual.exitCode,null);assert.equal(actual.signalCode,'SIGTERM');assert.deepEqual(await owner.stop(),actual);});
+test('active producer stops once with truthful signal receipt and repeated stop is idempotent',async()=>{const{owner}=await create();const first=owner.stop();assert.equal(owner.stop(),first);assert.deepEqual(await first,{exitCode:null,signalCode:'SIGTERM'});});
+test('TERM-ignoring producer receives bounded KILL and actual close is retained',async()=>{const{owner}=await create(true);assert.deepEqual(await owner.stop(),{exitCode:null,signalCode:'SIGKILL'});});
