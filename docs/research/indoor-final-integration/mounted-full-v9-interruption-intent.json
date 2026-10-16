@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-application-gate-interruption-v1",
+  "at_utc": "2026-10-16T20:40:20.661166+00:00",
+  "supervisor_pid": 317471,
+  "process_group_id": 317584,
+  "source_commit": "fcb718a4d38d4d3cbb187cc1a921d2467bba4b28",
+  "reason": "Real native-provider/page-link regression reproduced; integrate checked c3567767 panel fix before spending remaining full gate on obsolete app source. No protected source changed before terminal cleanup.",
+  "completed_stages": [
+    "lint",
+    "shared-624-tests"
+  ],
+  "web_suite": "partial; no pass or failure conclusion",
+  "whole_verification": "not passed"
+}
