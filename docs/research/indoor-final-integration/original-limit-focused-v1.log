@@ -1,0 +1,51 @@
+
+> walkthrough@0.1.0 test:web
+> npm run test -w @walkthrough/web src/components/viewer/walkthrough-viewer.smoke.test.tsx src/lib/annotation-mutation-postgres.test.ts src/lib/audio-rollout-postgres.test.ts src/lib/auth-account-delete-cascade-postgres.test.ts src/lib/imported-pdf-annotation-edits-postgres.test.ts --maxWorkers=1 --no-file-parallelism
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run src/components/viewer/walkthrough-viewer.smoke.test.tsx src/lib/annotation-mutation-postgres.test.ts src/lib/audio-rollout-postgres.test.ts src/lib/auth-account-delete-cascade-postgres.test.ts src/lib/imported-pdf-annotation-edits-postgres.test.ts
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+
+ ❯ |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx (4 tests | 1 failed) 10190ms
+     × renders a walkthrough-like viewer and opens a pin notes workflow 5259ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/walkthrough-viewer.smoke.test.tsx:379:3
+    377|   });
+    378|
+    379|   it("renders a walkthrough-like viewer and opens a pin notes workflow…
+       |   ^
+    380|     const noteEvents: CustomEvent[] = [];
+    381|     const removeNotesChanged = addWalkthroughEventListener(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 105 passed (106)
+   Start at  17:18:23
+   Duration  496.11s (transform 3.88s, setup 369ms, import 6.34s, tests 484.86s, environment 1.52s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run src/components/viewer/walkthrough-viewer.smoke.test.tsx src/lib/annotation-mutation-postgres.test.ts src/lib/audio-rollout-postgres.test.ts src/lib/auth-account-delete-cascade-postgres.test.ts src/lib/imported-pdf-annotation-edits-postgres.test.ts

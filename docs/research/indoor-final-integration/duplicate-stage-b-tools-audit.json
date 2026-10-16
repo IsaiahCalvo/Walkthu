@@ -1,0 +1,30 @@
+{
+  "old": "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools",
+  "retained": "/workspace/scratch/walkthu-android-stage-b/tools",
+  "files": 12274,
+  "bytes": 740608590,
+  "identical": false,
+  "differences": [
+    "sdk/.knownPackages"
+  ],
+  "references": [
+    {
+      "pid": "271256",
+      "kind": "cmdline"
+    }
+  ],
+  "removed": true,
+  "input_inventory_sha256": "398f230a8930c10ce7a6f5f110f090cd0c8dc7311335f823d12e919868cf8b65",
+  "elapsed_s": 69.66507568999077,
+  "unique_cache_preserved": {
+    "path": "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools-known-packages-preserved.xml",
+    "sha256": "de961b0f33c48876cad7236c3b2a6568307831adfff327014ab82dc6026c12f3",
+    "bytes": 16
+  },
+  "reference_correction": "Original substring cmdline match was the audit shell literal, not a tool argument; exact prefix/cwd/exe recheck none. Prior full fd scan had no match.",
+  "exact_prefix_references": [],
+  "decision": "Delete only inactive agent-created duplicate extracted tool directory; retain active equivalent tools, unique cache and all run receipts/logs/archives.",
+  "removed_utc": "2026-10-16T17:26:35Z",
+  "old_absent": true,
+  "active_exists": true
+}
