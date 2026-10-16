@@ -11,6 +11,6 @@ function compareRows(full,prefix){
  }
  result.passed=full.length===40&&prefix.length===20&&result.compared===20&&!result.mismatches.length;return result;
 }
-function compareInputs(full,prefix){const fields=['index','source_ns','available_source_ns','source_image_sha256','transformed_pixels_sha256','records'];return{expected:20,passed:full.length===40&&prefix.length===20&&prefix.every((v,i)=>fields.every(k=>Object.hasOwn(v,k)&&v[k]===full[i]?.[k]))}}
+function compareInputs(full,prefix){const fields=['index','source_ns','available_source_ns','source_image_sha256','transformed_pixels_sha256','records','source_imu_records_sha256'];return{expected:20,passed:full.length===40&&prefix.length===20&&prefix.every((v,i)=>fields.every(k=>Object.hasOwn(v,k)&&v[k]===full[i]?.[k]))}}
 function compare(folder){const read=name=>{const file=path.join(folder,name+(name.endsWith('-input-identities')?'.jsonl':'-raw.jsonl'));if(!fs.existsSync(file))return[];const b=fs.readFileSync(file);if(b.length>4*1024*1024)throw Error('raw-comparison-file-cap');return b.toString().split('\n').filter(Boolean).map(JSON.parse)};const value=compareRows(read('nominal'),read('prefix'));value.inputs=compareInputs(read('nominal-input-identities'),read('prefix-input-identities'));value.passed=value.passed&&value.inputs.passed;return value}
 module.exports={compare,compareRows,compareInputs,logical,INPUT,OUTPUT};

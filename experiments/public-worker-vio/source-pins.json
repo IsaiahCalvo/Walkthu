@@ -136,20 +136,20 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/compare.cjs",
-      "bytes": 2714,
-      "sha256": "50388ad518bb5031e679244d7652c624e959d3420c8cb387dc96856fd01951d1",
+      "bytes": 2742,
+      "sha256": "ee5396f01d1515ac4ee14561f3d0e52c4f57139eef8f1b82cac591418e096a48",
       "role": "selected-current-source-input"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/compare.test.cjs",
-      "bytes": 990,
-      "sha256": "d30692b9c7cdbb4460d86b8ced4d8460d9716937948c971ca48301a5584b2148",
+      "bytes": 2368,
+      "sha256": "c6e06b8fff2e01e676df864b3e3f76a3d971432b978b1ea8ec76c45782515bc1",
       "role": "selected-current-source-input"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/controls.py",
       "bytes": 498,
-      "sha256": "2a738040db60a582f6fc6739ee629a5c10f3b4108e839a51d5c70e18237b737f",
+      "sha256": "c7088a4ac876d1a31781eb7a1ace173c77eb0872b8a812c43a4a76645aacecee",
       "role": "selected-current-source-input"
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/protocol.md",
-      "bytes": 9164,
-      "sha256": "844258f7e3e15f82003f52d1fcf4ddde45eb9b1f320a6f2b7dc7ca6f7c4935aa",
+      "bytes": 10185,
+      "sha256": "afd1fd9506edf3afbb70dd2de4a3ff536948757459ce336cc135bdf260e9b005",
       "role": "selected-current-source-input"
     },
     {
@@ -202,14 +202,14 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/stream.cjs",
-      "bytes": 4248,
-      "sha256": "a307ad4430598dfee1d3661733b3eb35049be0ef2980e6e19abf9b82d019673a",
+      "bytes": 4564,
+      "sha256": "fa530970c6972dff7ab0a815ac30a98ba1452579c3afb3667c11735737c5e7e1",
       "role": "selected-current-source-input"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/supervise.py",
       "bytes": 7994,
-      "sha256": "d2bfc1a019fcb7d4a4f2c037543c90fabdd413805126d54cfa2410e386ad6656",
+      "sha256": "9c842560a693b4c472a93f0145dbd930f096326d05336ccb69ad6f1cfec4f340",
       "role": "selected-current-source-input"
     },
     {
@@ -289,6 +289,12 @@
       "bytes": 10510625,
       "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
       "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/cec3b129/source-pins.json",
+      "role": "selected-current-source-input",
+      "bytes": 15359,
+      "sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda"
     }
   ],
   "runtimeArtifacts": [
@@ -336,5 +342,7 @@
   "native_qualified_positions": 0,
   "v1_semantics": "16records/32KiB preserved; distinct explicit v2 <=64/128KiB under512KiB; archived exact old implementation",
   "source_previous_worker_result": "a126de6/902b02ff3525efd0085b94e172fa4df8786b1d0f6bcc2eb461128501d42d9d7c",
-  "tool_limit": "Selected tool fingerprint inherited; no complete OS/Chromium/OpenCV ABI or library closure attestation. All declared hashes checked only at leased execution."
+  "tool_limit": "Selected tool fingerprint inherited; no complete OS/Chromium/OpenCV ABI or library closure attestation. All declared hashes checked only at leased execution.",
+  "previous_unexecuted_source_freeze_sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda",
+  "controls_expected": 41
 }
