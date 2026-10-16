@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-openvins-public-runtime-binding-v1",
+  "released_for_fixed_six_cases": false,
+  "original_native_stage_status": "failed",
+  "historical_raw_alias_chain_attestation": false,
+  "native_qualified_positions": 0,
+  "public_source_files": {
+    "public_runtime_contract.py": "59188889ee352d3fa501a461c60726e5cb4c041e7135f5a2216e1195ced05f87",
+    "public_replay.py": "38222e1783a950c09cecbbd16d193644fbba0528072fb05f9e525d9c969296f9",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "test_public_runtime.py": "04f026b828b21ca08044161de00ddb74a770c34d6d51321c6f542b50d75d40f9",
+    "public-runtime-protocol.md": "f442d83eb96e84e36f6b304571d6b750e1cfe0f231d79efc8bd14d5281fda5b0"
+  },
+  "metadata_receipt": {
+    "path": "/workspace/scratch/openvins-calibration-external/driver-metadata-attestations/df7f9f1c-cbbd-42de-baa1-48185d5d4398/receipt.json",
+    "sha256": "50c6c3dceef94f3bcbf9fd23c16e007e77ca5dda5628add6099df011e80abe30"
+  },
+  "metadata_terminal": {
+    "path": "/workspace/scratch/openvins-calibration-external/posthoc-execution-supervision/d74cc808-83e9-46bc-922c-c3aa927118df/terminal.stdout.json",
+    "sha256": "c0471270a0ae387fa9fe92851aa1a2eaa2b4471abb8dd80eaf0736c03c27e2f8"
+  },
+  "metadata_result_review": {
+    "path": "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/results/independent-posthoc-actual.json",
+    "sha256": "ea529acb9ec7134815005da8c0eaa638cfd331c31e953217674d3d7833d76b55"
+  },
+  "public_source_review": {
+    "path": "/tmp/walkthu-openvins-public-runtime-source-independent-audit.json",
+    "sha256": null
+  },
+  "notice": "UNRELEASED example only. Exact independent source ACK and a fresh parent CPU lease are required before filling the review hash, setting release true and publishing a new external binding. Never execute this example."
+}

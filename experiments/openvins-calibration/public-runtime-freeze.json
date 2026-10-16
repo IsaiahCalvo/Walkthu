@@ -1,0 +1,100 @@
+{
+  "schema": "walkthu-openvins-public-runtime-source-freeze-v1",
+  "scope": "SOURCE ONLY concrete executable fixed six-case method; no entry controls/public rows/native jobs executed",
+  "parent_evidence_commit": "6aff115b094c1191049a00b7fef88f995fcd1ce5",
+  "owned_files": {
+    "public_runtime_contract.py": "59188889ee352d3fa501a461c60726e5cb4c041e7135f5a2216e1195ced05f87",
+    "public_replay.py": "38222e1783a950c09cecbbd16d193644fbba0528072fb05f9e525d9c969296f9",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "test_public_runtime.py": "04f026b828b21ca08044161de00ddb74a770c34d6d51321c6f542b50d75d40f9",
+    "public-runtime-protocol.md": "f442d83eb96e84e36f6b304571d6b750e1cfe0f231d79efc8bd14d5281fda5b0"
+  },
+  "unreleased_binding_example_sha256": "796775f908622e4f95cbb2732e4b560caf532d8e750329fbb2f5a5f6f99aa7ea",
+  "command": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "experiments/openvins-calibration/public_replay.py",
+    "--external",
+    "/workspace/scratch/openvins-calibration-external",
+    "--binding",
+    "/workspace/scratch/openvins-calibration-external/public-runtime-release.json",
+    "--binding-sha256",
+    "EXACT_RELEASED_BINDING_SHA256",
+    "--execute"
+  ],
+  "controls_command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "18s",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/openvins-calibration",
+    "-p",
+    "test_public_runtime.py",
+    "-v"
+  ],
+  "controls_outer_cap_s": 20,
+  "authored_controls": 12,
+  "controls_executed": false,
+  "caps_seconds": {
+    "inclusive_whole_stage": 1080,
+    "preflight": 90,
+    "stage": 180,
+    "candidate_batch": 600,
+    "each_candidate_including_cleanup_hash": 100,
+    "each_candidate_cleanup_reserve_inside_cap": 4,
+    "scorer": 120,
+    "final_reserve": 90,
+    "outer_supervisor_term": 1085,
+    "outer_supervisor_kill_grace": 2
+  },
+  "fixed_cases": [
+    [
+      0.25,
+      false
+    ],
+    [
+      0.25,
+      true
+    ],
+    [
+      0.5,
+      false
+    ],
+    [
+      0.5,
+      true
+    ],
+    [
+      1.0,
+      false
+    ],
+    [
+      1.0,
+      true
+    ]
+  ],
+  "queries": 601,
+  "warmup_queries": 401,
+  "suffix_queries": 200,
+  "old_replay_freeze_sha256": "7633673d6d4f61ce844fd06b4532f8b65508bb0f10004da3f049957d095beef0",
+  "original_driver_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "metadata_method_freeze_sha256": "2af9e0cbcc6dac47d4480966e88323f1955b8dfc3b945f8e5369099af092fdfb",
+  "metadata_receipt_sha256": "50c6c3dceef94f3bcbf9fd23c16e007e77ca5dda5628add6099df011e80abe30",
+  "metadata_terminal_sha256": "c0471270a0ae387fa9fe92851aa1a2eaa2b4471abb8dd80eaf0736c03c27e2f8",
+  "actual_metadata_review_sha256": "ea529acb9ec7134815005da8c0eaa638cfd331c31e953217674d3d7833d76b55",
+  "original_native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "original_native_stage_status": "failed",
+  "native_cumulative_wall_s": 1508.8604496509797,
+  "public_stage_released": false,
+  "public_entry_executed": false,
+  "public_data_opened": false,
+  "native_qualified_positions": 0,
+  "historical_raw_alias_chain_attestation": false,
+  "source_to_session_clock_mapping": null,
+  "publication_availability": "first raw IMU strictly after each camera target; camera target is not causal publication time",
+  "math": "unchanged original stage/run_candidate/metrics.audit; post-candidate-only reference/K; no fit/scale/GT input"
+}
