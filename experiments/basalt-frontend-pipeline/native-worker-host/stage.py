@@ -49,7 +49,7 @@ def main():
    if manifest['numericalParity']!='failed'or manifest['protocol']!='walkthu-original-flow-native-worker-assets/research-v1':raise ValueError('separate-experimental-artifact-authority')
   verify();disk();r['pre_guard_passed']=True;save()
   command=[plan['runtime']['node']['path'],str(HERE/('materialize.cjs'if args.action=='assets'else'browser.cjs'))]
-  if args.action=='controls':command=[plan['runtime']['node']['path'],'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/name)for name in ['client.test.mjs','runtime.test.mjs']]]
+  if args.action=='controls':command=[plan['runtime']['node']['path'],'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/name)for name in ['client.test.mjs','runtime.test.mjs','authored-pixels.test.mjs']]]
   if args.action=='assets':command +=[str(folder/'assets')]
   elif args.action=='browser':command +=[str(Path(args.assets_manifest).parent),str(folder/'browser'),str(planFile)]
   r['command']=command;r['child_status']='started';save();before=time.monotonic()
@@ -60,8 +60,8 @@ def main():
    finally:r['child_wall_s']=time.monotonic()-before
   r['child_status']='exited';r['status']='passed'if r['exit_code']==0 else'failed'
   if args.action=='controls':
-   report=(folder/'stdout.txt').read_text();r['expected_controls']=10;r['all10_controls_passed']=('# tests 10\n'in report and '# pass 10\n'in report and '# fail 0\n'in report)
-   if not r['all10_controls_passed']:raise ValueError('all-control-denominators-required')
+   report=(folder/'stdout.txt').read_text();r['expected_controls']=11;r['all11_controls_passed']=('# tests 11\n'in report and '# pass 11\n'in report and '# fail 0\n'in report)
+   if not r['all11_controls_passed']:raise ValueError('all-control-denominators-required')
  except BaseException as error:r.update(status='failed',error_type=type(error).__name__,reason=str(error)[:300])
  finally:
   signal.alarm(0)

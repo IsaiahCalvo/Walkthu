@@ -610,8 +610,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/protocol.md",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/protocol.md",
-      "bytes": 3369,
-      "sha256": "59e92ea34d1fb77873ff097c6bb2392a6aedbe0f7d1f3a564cfb4861aed6828b"
+      "bytes": 3380,
+      "sha256": "833ac50dcf145191480d35cc0b140b13b510c56690a936b8e459a517219d4ed7"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/browser.cjs",
@@ -632,10 +632,22 @@
       "sha256": "e89d275169e2777ee848649a09a6f9c0929ebcedceb85ea483509deb1eb13447"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.mjs",
+      "bytes": 445,
+      "sha256": "27b582a14ceff6c262af2363853bb2547b2e286f5caf7ff871a5b1ff68308e66"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.test.mjs",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.test.mjs",
+      "bytes": 515,
+      "sha256": "20680ec9f4fd7c34c7346ea8739e1a26da04f10e890ef592a311c8f43dc44788"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-fixture.mjs",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/authored-fixture.mjs",
-      "bytes": 3358,
-      "sha256": "d5740c533a4e988b76f5c35c9bafa885085e62b845f5dd6daa2f460e3e5ea1bb"
+      "bytes": 3250,
+      "sha256": "90769589a1c642e8997ba0246d04a5ff778bf734140155b510dc49a43fbb90c3"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs",
@@ -664,8 +676,8 @@
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/stage.py",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/stage.py",
-      "bytes": 6568,
-      "sha256": "ff9710dc0b94defa00ba9bb07f6210dcf29e453a53afb400156418f4efdf7083"
+      "bytes": 6595,
+      "sha256": "db957303812484563ff3aaa41912423993ffef25299301d528bef3637e3d0ae5"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/page.mjs",

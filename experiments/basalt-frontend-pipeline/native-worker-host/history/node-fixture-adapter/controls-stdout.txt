@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: factory descriptor preserves exact native factory authority and failed numerical parity
+ok 1 - factory descriptor preserves exact native factory authority and failed numerical parity
+  ---
+  duration_ms: 4.855674
+  type: 'test'
+  ...
+# Subtest: one outstanding process packet rejects second with no queue
+ok 2 - one outstanding process packet rejects second with no queue
+  ---
+  duration_ms: 4.909194
+  type: 'test'
+  ...
+# Subtest: 900ms delayed result rejected even before timer callback
+ok 3 - 900ms delayed result rejected even before timer callback
+  ---
+  duration_ms: 0.722615
+  type: 'test'
+  ...
+# Subtest: rollback result retires endpoint and detaches handlers before termination
+ok 4 - rollback result retires endpoint and detaches handlers before termination
+  ---
+  duration_ms: 0.782478
+  type: 'test'
+  ...
+# Subtest: timeout cannot publish disposal success and factory never silently restarts
+ok 5 - timeout cannot publish disposal success and factory never silently restarts
+  ---
+  duration_ms: 2.152993
+  type: 'test'
+  ...
+# Subtest: encoded caps reject getters/prototypes/nonfinite while preserving raw ns text
+ok 6 - encoded caps reject getters/prototypes/nonfinite while preserving raw ns text
+  ---
+  duration_ms: 2.318326
+  type: 'test'
+  ...
+# Subtest: only actual native profile is passed to factory and raw ns/input are unchanged
+ok 7 - only actual native profile is passed to factory and raw ns/input are unchanged
+  ---
+  duration_ms: 11.370813
+  type: 'test'
+  ...
+# Subtest: oversize native input retires with actual owner disposal and no processing
+ok 8 - oversize native input retires with actual owner disposal and no processing
+  ---
+  duration_ms: 0.553616
+  type: 'test'
+  ...
+# Subtest: native runtime failure never becomes successful process or fake disposal
+ok 9 - native runtime failure never becomes successful process or fake disposal
+  ---
+  duration_ms: 0.641137
+  type: 'test'
+  ...
+# Subtest: concurrent packet retires current work rather than queuing or publishing success
+ok 10 - concurrent packet retires current work rather than queuing or publishing success
+  ---
+  duration_ms: 20.001252
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 502.985893

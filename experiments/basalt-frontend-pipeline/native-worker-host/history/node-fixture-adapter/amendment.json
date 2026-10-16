@@ -1,0 +1,5 @@
+{
+  "reason": "source inspection found copied Node Buffer pixel storage/encoding in proposed browser fixture before any materialization/browser; use Uint8Array/btoa with exact four-raster equation/bytes test",
+  "oldTenControlsPassed": true,
+  "oldAssetsOrBrowserExecuted": false
+}
