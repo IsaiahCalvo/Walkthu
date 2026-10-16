@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 17:53 UTC
+## Current execution checkpoint — 2026-10-16 18:13 UTC
 
 Goal active; reliable sustained tracking is NOT complete. Continue actual code,
 replay and native delivery, not another report-only handoff or owner walk.
@@ -78,6 +78,27 @@ Completed implementation/evidence:
   No asset/default promotion, no negative paired cases/live qualification.
   experiments/basalt-wasm-optimization preserves all three builds and original
   0-call host-singleton failure. Candidate binary stays external.
+- Original Basalt normalized-patch/SE2 frontend now actually compiles and matches
+  all48 ordered full-ID/float32-affine reference packets, plus2actual scope/clock
+  rejection cases; complete amended238.735s plus preserved first111.856s failure.
+  Public comparison whole179.106s/600 FAILED:609/610queries,2x101exactprefixes,
+  JSfeat125nominal+68prefix candidates, originalfrontend0. Nativeempty timedout
+  host.create BEFORE any backend call/nativeprocess/publicdecode; exact subphase
+  unknown, not an empty-image algorithm failure. First native sticky loss at8:
+  current32/shared29/area.648, graph0, converged1step. Reactor rawfeature latch
+  arms before strict graph/solver eligibility. AgentJS is implementing a NEW
+  lifecycle artifact: unchanged positive gates, startup insufficientsupport waits,
+  after-firstcandidate loss remains sticky in the existing strict leaf. No
+  adapter flag rewriting or current9224/assets/default mutation. Full failed
+  proof in basalt-frontend-pipeline/results/public-first, publicationbece8a044f0ba6befe84a12784fb0cf3fe92783771b7fb5e21c8f134fbf33f23.
+- APK inspector now checks actual packaged Constants app.config entry booleans/
+  isolatedpackage/updateURL and verbatim fingerprint, with12authoredZIP controls
+  PASS. No APK/native runtime-resource binding or actual entry run yet. Cloud
+  UI collector code has actual owned-child controls and source-backed kernel/
+  isolatedADB flags; next amendment requires per-channel native frame+IMU ACK
+  evidence, not just all-channel totals. Activityagent implements those actual
+  promise counters and Worker-ready/completed-frame marker in isolated mobile
+  source; integrate only after current frozen checks/build end.
 - Actual ARM64 build9f8875d7 FAILED originaldeadline3587.840s/3600 at mergeExtDex,
   after all custom modules and940module JS bundle compiled. NO APK. All source/
   assets unchanged/owned0; exact2.72MBlog/resource changes sealed, publication
@@ -92,7 +113,8 @@ Actual work NOW running / ownership:
   original3600s, session90047. Includes checkedselftest/ACK/lifecycle and optional
   capture-profile source. StartedCPU0, now0,3 afterO3terminal; exact identity/
   thread allocation is externalexpanded-resource-split.json. AGP allmoduleABI
-  headersx86_64; real WorkletsC++ compile active. DO NOT mutate this tree/assets.
+  headersx86_64; Worklets/Reanimated advanced to appmodules/RNSVG C++ stage.
+  DO NOT mutate this tree/assets.
   No APK/install/embedded config or native execution result yet.
 - Full verify:lint v4 NOW RUNNING on ef02939, Node22,1worker/CPU1,3600execution
   +30preflight20cleanup30post. Current app/package/oldruntime trees FROZEN until
@@ -102,17 +124,23 @@ Actual work NOW running / ownership:
   Unchanged focused102DBtests later ALLPASS, initial pin5s timeout retained.
   No final combined app pass yet. Newgeneric scripts/check-application-gate.py
   fixes stale totalcap metadata and records worker/affinity; executedv3 untouched.
-- AgentJS owns NEWbasalt-frontend-pipeline: persistent actualBasaltSE2/normalized
-  patch frontend→existing9224 backend, not another JSfeat tweak. Cached native
-  scheduler/scalarFAST parity already passes7jobs/288frames. Newboundeddriver
-  reuses exact originalfullaffinestate/ID0/detector, providedDS and same320x240
-  pixels; fixed201/101/empty/frozen comparison planned, noGT. Source/controls then
-  ordinary600nativebuild/600public onCPU2, no existing backend rebuild.
-- AgentDense owns NEWbasalt-geometric-residual-observer source C++collector/
-  optionaldecoder. Calibrated current-observation pixelerror/validity separate
-  from mixed objective; camera-model-aware projection, no z<0 generalization,
-  statisticalinlier/covariance/observability claim or gate change. No new artifact
-  yet; current9224 has none. Source only until next ordinary CPU lease.
+- AgentJS owns NEWbasalt-frontend-pipeline initialization lifecycle correction and
+  phase-instrumented host.create, following the completed failed comparison above.
+  Exact nativefrontend driver is available; current9224 backend remains unchanged.
+- AgentDense owns NEWbasalt-geometric-residual-observer. Actual21Python controls,
+  46real Basalt projection/hook checks and bridge/serializer/C++packet decode PASS
+  113.656s/300, source2ff7aef; original55/100s compiler timeouts and first cleanup
+  failure retained. No heavy estimator build yet; fresh900s native/WASM build is
+  preparing, awaiting released CPU. Current9224 has none of these diagnostics.
+- AgentPhysical owns only3testfiles in isolated indoor-app-query-checks. Two loaded
+  focused runs failed; latest36/37+scopedlintPASS, with original3targets passing
+  but different5s unlink fixture timeout. Final duplicatequery cleanup5e37d1b is
+  UNRUN and held until quieter verification. No test/product deadlines changed.
+- AgentActivity owns isolated native selftest Worker primitive diagnostics plus
+  actual per-channel ACK counters; AgentTracking owns cloudcollector parsing/UI
+  driving/kernelboot. No oldAPK/rootapp changes during active frozen runs.
+- AgentMono investigates free primary AOSP emulated-camera metadata requirements;
+  source cannot establish actual guest camera K/extrinsics or successful init.
 
 Next executable tasks: finish real nativebuild and inspect actual APK ABI/assets/
 signature/embeddedselftest+fingerprint; finish fullv4 without app/source mutation;
