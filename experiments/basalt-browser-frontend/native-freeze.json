@@ -12,7 +12,7 @@
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/bounded_cv.hpp": "199de3cc39feba5f8e764002fcda39155ebe17ee970993005d4df04b3726d598",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_prepare.py": "cef738df3b3101265e930fae209522c29d9b146ed2432b17e2199894cc5597a0",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/prepare.py": "289e36cdeeda72b0bb85ebf91568ad5a4c618da217cbefc5f751002990785ca0",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native_parity.py": "08b2a5cc220a2cf1552e7882b0a84f58b165380d02ab6c1a9b3a760f75d85256",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native_parity.py": "7bb8d8760b69842465c8eb5d89873df706b80c618cfba25284cdda326aa645f0",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/README.md": "24d27da19c2b3b4d15ca668d4f79370e8642008f05e0d95ad99e230eb288acf9",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/scheduling.patch": "b4b250cde1e62161bef2be15650387e73cbc4f06de7a57eef15d300def4a71ca",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/detector_probe.cpp": "e2634143370cedc31b8120a8c4fe70179d2a72c052c9387f69eb0bbedffdfd99",
@@ -20,8 +20,10 @@
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_extraction.py": "32623a6956986a5d57b39986787ccd7fa4218814c55da42a19e30aba81464cd8",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
     "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/FAST-NOTICE.txt": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_native_runner.py": "ab503f13fb4d5171382c39c7a05c8cf8fe9084efe455f8be52e9ff98688a1f1c",
-    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native-method.md": "2258d86b5b6c11d7c3b6cc37530b643029cfeddfa6a537e5c019ea4fa11b1c6f",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_native_runner.py": "f61fd1aee110597392eab528c5bc5c28a077974e8e9b1a1c843d08158bafc45c",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native-method.md": "2c332a4e4c2dcc76ed52fdbfe5b52e71ae138cc2112fe83a7d06c573cee6d86c",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+    "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
     "/workspace/scratch/basalt-browser-frontend-external/source-acquisition-receipt.json": "4f8a4ce609e76977ec631eb8d14035e5ec73e8e9f92bdb7020216aaf128fa2a1",
     "/workspace/scratch/basalt-public-replay-external/build/CMakeFiles/basalt_public.dir/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp.o": "a7e3ac039e2137aec2dd0b4d40c6a4e61666863c164749436d23bbea33b575ac",
     "/workspace/scratch/basalt-public-replay-external/build/compile_commands.json": "1de12d0f2d112ab8efbe3a7ce9576596d5aaa11f0ce704d36daa6c5e96365317",
@@ -4836,6 +4838,11 @@
     "/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/python/tbb/__init__.py": "2e94c3135a41c09a5be73095a5ff61a2561007e803ed5e531e36d5f6c5c0f146",
     "/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/python/tbb/pool.py": "8da3282e0b0049921c55683e3338ac99ae24dc59fd9133fb6e26c11aa6383934",
     "/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/python/tbb/__main__.py": "ab2e08e2e5d8e19460b38c714fe202e04f932b851f8ef78f0931180cc37ad684"
+  },
+  "compiled_common_header": {
+    "actual_path": "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-runtime/authored/common.h",
+    "reference_path": "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-runtime/authored/common.h",
+    "sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
   },
   "compiler": "/usr/bin/x86_64-linux-gnu-g++-14",
   "native_jobs": [

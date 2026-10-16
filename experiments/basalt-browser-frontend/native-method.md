@@ -57,3 +57,19 @@ Pre-compile mechanical amendment: retain initial-native-freeze.json before addin
 explicit inclusive compile-wall failure and per-run exception receipt updates.
 Source fingerprinting/report IO is recorded outside native subprocess sums;
 no compiler or detector has run during these source-only controls.
+
+Precompile independent-audit amendment: preserve pre-audit-native-freeze.json.
+Pin the actual compiled local ../basalt-runtime/authored/common.h and verify its
+bytes equal the declared original copy; another worktree's pin cannot substitute.
+After EACH child (including a failed/final child), measure aggregate external
+files and fail above128MiB before continuing/publishing passed. Recheck before
+success; preaccount external result-receipt growth and check after publication.
+Failures retain files and record per-file byte accounting; failure metadata may
+add a small amount after the sampled guard measurement. Reservations are
+admission checks, not proof of a filesystem quota: aggregate usage can transiently
+exceed128MiB while a child writes multiple files before its exit. No hard quota
+is available here.32MiB per-child regular-file caps remain hard, while aggregate
+exceedance is detected after child exit and can never become a passed receipt.
+No artifacts are deleted to manufacture compliance. Authored sparse-file controls
+exercise final compile/runtime-child aggregate exceedance without a compiler,
+detector or image execution. Algorithm/config/test-image policy stays unchanged.

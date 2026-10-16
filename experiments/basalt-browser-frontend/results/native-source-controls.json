@@ -1,12 +1,18 @@
 {
   "status": "passed",
-  "python_controls": 9,
-  "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'",
-  "latest_wall_s": 0.074,
-  "frozen_inputs": 4835,
-  "freeze_sha256": "73ed8f3d7ad3256809897240fb382f0813856601be7b1d13e4a93fd5266336df",
+  "python_controls": 12,
+  "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'",
+  "latest_wall_s": 0.143,
+  "frozen_inputs": 4837,
+  "freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
   "source_only": true,
   "compiler_invoked": false,
   "detector_or_authored_images_executed": false,
-  "public_sensor_data_read": false
+  "public_sensor_data_read": false,
+  "precompile_review_regressions": [
+    "actual local include path cannot be replaced by other worktree pin",
+    "final child aggregate disk overflow fails compile receipt",
+    "final runtime child overflow preserves all executed jobs and failure receipt"
+  ],
+  "during_child_aggregate_hard_quota": false
 }

@@ -125,3 +125,14 @@ Next executable task is independent pre-data source review and parent-assigned
 native parity CPU slot. WASM remains a separate uncompiled target: memory ABI,
 compiler exception/trap behavior, serial-TBB parity and cross-stdlib tie behavior
 still need actual proofs. No public320×240 sensor diagnostic is authorized yet.
+
+Precompile review found and corrected two source/method gaps before any native
+attempt: the actual local relative common.h include is now pinned and checked
+against the declared original, and aggregate disk usage is checked after every
+child and before passed publication.12 cheap source/resource controls pass,
+including wrong-worktree header identity and final-child aggregate overflow.
+Prior source freeze is retained. No compiler or detector has run.128MiB is an
+admission/post-child/publication guard, not a hard filesystem quota while a
+child writes multiple files; transient exceedance can occur and must fail with
+artifacts retained.32MiB per-child regular-file limits remain hard. Failure
+receipts preserve byte accounting rather than deleting evidence for compliance.
