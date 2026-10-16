@@ -52,7 +52,9 @@ commands = {
 }
 command = commands[args.stage]
 source_paths = ['apps', 'packages', 'package.json', 'package-lock.json',
-                'experiments/native-worker-vio', 'experiments/visual-features']
+                'experiments/native-worker-vio', 'experiments/visual-features',
+                'experiments/original-flow-native-runtime', 'experiments/basalt-frontend-pipeline',
+                'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge']
 metadata_deadline = start + 30
 interrupt_signals = []
 cleaning = False
