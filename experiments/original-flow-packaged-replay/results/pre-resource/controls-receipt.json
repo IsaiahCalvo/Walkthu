@@ -1,0 +1,79 @@
+{
+  "schema": "walkthu-provided-public-stage/v1",
+  "id": "controls-391373d6-bf7f-47f5-9233-3e408d6ec8fc",
+  "status": "passed",
+  "action": "controls",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/controls-391373d6-bf7f-47f5-9233-3e408d6ec8fc",
+  "cap_s": 120,
+  "plan_sha256": "e82b894fca41bb26b5810cbd24fb8078d2d43fc9a46bd93d90e51ffd658dd79b",
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "samplingMonitor": "none; no inherited100ms /proc+disk polling",
+  "runtimeAuthority": "new provided-public profile only; original4fbd unchanged",
+  "initialDisk": {
+    "bytes": 979,
+    "available_bytes": 2128736256,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "preGuard": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 3.6897273880022112,
+  "afterChildDisk": {
+    "bytes": 6016,
+    "available_bytes": 2128723968,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "expected_controls": 18,
+  "all_controls_passed": true,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "postGuard": true,
+  "finalDisk": {
+    "bytes": 6016,
+    "available_bytes": 2128461824,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/controls-391373d6-bf7f-47f5-9233-3e408d6ec8fc/stdout.txt",
+      "bytes": 4118,
+      "sha256": "1377d71ccd1778dee06e284d9e7593fdc2eeff4b0961f07d66a6e6f33cf0b080"
+    }
+  ],
+  "wall_s": 13.649471793993143
+}

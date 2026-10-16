@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+ok 1 - 130 real string requests survive more than512 lifetime metadata records and retain every durable tail
+  ---
+  duration_ms: 233.672448
+  type: 'test'
+  ...
+# Subtest: per-request progress overflow still fails the active operation rather than increasing cap
+ok 2 - per-request progress overflow still fails the active operation rather than increasing cap
+  ---
+  duration_ms: 11.67309
+  type: 'test'
+  ...
+# Subtest: explicit retirement preserves the injected disposal and never reopens a closed context
+ok 3 - explicit retirement preserves the injected disposal and never reopens a closed context
+  ---
+  duration_ms: 2.700165
+  type: 'test'
+  ...
+# Subtest: actual API shape keeps product completion and durable footer separate
+ok 4 - actual API shape keeps product completion and durable footer separate
+  ---
+  duration_ms: 13.233192
+  type: 'test'
+  ...
+# Subtest: one outstanding RPC never queues a second packet
+ok 5 - one outstanding RPC never queues a second packet
+  ---
+  duration_ms: 2.74867
+  type: 'test'
+  ...
+# Subtest: 900ms reply loses even when timer callback has not run
+ok 6 - 900ms reply loses even when timer callback has not run
+  ---
+  duration_ms: 1.576881
+  type: 'test'
+  ...
+# Subtest: research footer reception also checks real deadline before delayed timer
+ok 7 - research footer reception also checks real deadline before delayed timer
+  ---
+  duration_ms: 0.864516
+  type: 'test'
+  ...
+# Subtest: malformed/nonfinite footer cannot admit another packet
+ok 8 - malformed/nonfinite footer cannot admit another packet
+  ---
+  duration_ms: 0.7273
+  type: 'test'
+  ...
+# Subtest: missing research tail has finite cancellation and never reports ABI disposal
+ok 9 - missing research tail has finite cancellation and never reports ABI disposal
+  ---
+  duration_ms: 4.494065
+  type: 'test'
+  ...
+# Subtest: fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+ok 10 - fresh subreaper cleans owned detached TERM-ignoring descendant after leader exit
+  ---
+  duration_ms: 891.413835
+  type: 'test'
+  ...
+# Subtest: actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+ok 11 - actual producer sampler matches native integer centre-floor on authored uint16 coordinate ramp
+  ---
+  duration_ms: 590.896774
+  type: 'test'
+  ...
+# Subtest: provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+ok 12 - provided DS remains DS/extrinsics exact while K rescales for240 native sampling
+  ---
+  duration_ms: 6.490368
+  type: 'test'
+  ...
+# Subtest: native centre-floor indices have no more than.5 source-pixel affine residual
+ok 13 - native centre-floor indices have no more than.5 source-pixel affine residual
+  ---
+  duration_ms: 0.839997
+  type: 'test'
+  ...
+# Subtest: pinhole substitute/invalid geometry cannot masquerade as provided DS
+ok 14 - pinhole substitute/invalid geometry cannot masquerade as provided DS
+  ---
+  duration_ms: 4.27677
+  type: 'test'
+  ...
+# Subtest: causal comparison preserves raw source/consumed/solver/pose values
+ok 15 - causal comparison preserves raw source/consumed/solver/pose values
+  ---
+  duration_ms: 2.507487
+  type: 'test'
+  ...
+# Subtest: Android/native profile rejected before module fetch instead of clock/model relabel
+ok 16 - Android/native profile rejected before module fetch instead of clock/model relabel
+  ---
+  duration_ms: 68.72312
+  type: 'test'
+  ...
+# Subtest: provided role cannot use pinhole fallback even with matching declared240 size
+ok 17 - provided role cannot use pinhole fallback even with matching declared240 size
+  ---
+  duration_ms: 0.955123
+  type: 'test'
+  ...
+# Subtest: product result precedes durable record and next packet remains blocked until tail
+ok 18 - product result precedes durable record and next packet remains blocked until tail
+  ---
+  duration_ms: 40.075797
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3491.600586

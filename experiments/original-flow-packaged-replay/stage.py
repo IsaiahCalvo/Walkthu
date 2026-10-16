@@ -1,6 +1,7 @@
 """MIT. Bounded, fresh-subreaper public software experiment; no app/phone authority."""
 from pathlib import Path
-import argparse,ctypes,hashlib,json,math,os,resource,signal,subprocess,sys,time,uuid
+import argparse,ctypes,hashlib,json,math,os,resource,signal,subprocess,sys,time,uuid,threading
+from resources import snapshot,admit,no_new_oom,watch_guard
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent.parent
 
@@ -53,9 +54,9 @@ def main():
  cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','assets','browser']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--assets-manifest');cli.add_argument('--assets-sha256');a=cli.parse_args()
  cap={'controls':120,'assets':60,'browser':600}[a.action];deadline=started+cap
  folder=Path('/tmp/walkthu-original-flow-packaged-replay-external')/(a.action+'-'+str(uuid.uuid4()));folder.mkdir(parents=True)
- r={'schema':'walkthu-provided-public-stage/v1','id':folder.name,'status':'pending','action':a.action,'output':str(folder),'cap_s':cap,'plan_sha256':a.plan_sha256,'expectedTransactions':305 if a.action=='browser'else 0,'cases':{k:{'status':'not-executed','expected':n}for k,n in {'nominal':201,'prefix':101,'empty':1,'frozen':2}.items()},'nativeQualified':False,'numericalParity':'failed','geometricVerification':None,'GTRead':False,'samplingMonitor':'none; no inherited100ms /proc+disk polling','runtimeAuthority':'new provided-public profile only; original4fbd unchanged'}
+ r={'schema':'walkthu-provided-public-stage/v1','id':folder.name,'status':'pending','action':a.action,'output':str(folder),'cap_s':cap,'plan_sha256':a.plan_sha256,'expectedTransactions':305 if a.action=='browser'else 0,'cases':{k:{'status':'not-executed','expected':n}for k,n in {'nominal':201,'prefix':101,'empty':1,'frozen':2}.items()},'nativeQualified':False,'numericalParity':'failed','geometricVerification':None,'GTRead':False,'samplingMonitor':'none; no inherited100ms /proc+disk polling','runtimeAuthority':'new provided-public profile only; original4fbd unchanged','concurrentLoad':{'rootVerificationCpus':[1,4],'nativeMetadataCpus':[0],'cheapWrapperCpus':[3],'effectiveCpuQuota':4,'isolatedLatency':False}}
  def save():(folder/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
- save();plan=None;child=None;manifest=None
+ save();plan=None;child=None;manifest=None;baselineMemory=None;watchStop=threading.Event();watchThread=None;watchResult={'samples':0,'maximumAccountedBytes':0,'failure':None,'threadCpu_s':0}
  def remaining(reserve=0):
   n=deadline-time.monotonic()-reserve
   if n<=0:raise TimeoutError('inclusive-whole-stage-deadline')
@@ -92,10 +93,13 @@ def main():
    if not a.assets_manifest or not a.assets_sha256 or sha(a.assets_manifest)!=a.assets_sha256:raise ValueError('actual-assets-required')
    manifest=json.loads(Path(a.assets_manifest).read_text())
    if manifest.get('planSha256')!=a.plan_sha256 or manifest['protocol']!='walkthu-provided-public-flow-worker-assets/v1':raise ValueError('public-profile-manifest')
-  verify();r['initialDisk']=disk();r['preGuard']=True;save()
+  verify();r['initialDisk']=disk();r['preGuard']=True
+  if a.action=='browser':
+   baselineMemory=snapshot();r['initialCgroup']=baselineMemory;r['resourceAdmission']=admit(baselineMemory)
+  save()
   node=plan['runtime']['node']['path']
-  command=[node,str(HERE/('materialize.cjs'if a.action=='assets'else'browser.cjs'))]
-  if a.action=='controls':command=[node,'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/n)for n in ['client.test.mjs','profile.test.mjs','runtime.test.mjs','bridge.test.mjs','lifecycle.test.mjs']]]
+  command=[node,'--max-old-space-size=256',str(HERE/('materialize.cjs'if a.action=='assets'else'browser.cjs'))]
+  if a.action=='controls':command=[node,'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/n)for n in ['client.test.mjs','profile.test.mjs','runtime.test.mjs','bridge.test.mjs','lifecycle.test.mjs','resources.test.mjs']]]
   elif a.action=='assets':command +=[str(folder/'assets'),str(planFile)]
   else:command +=[str(Path(a.assets_manifest).parent),str(folder/'browser'),str(planFile)]
   def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -103,22 +107,39 @@ def main():
   try:
    with(folder/'stdout.txt').open('xb')as out:
     child=subprocess.Popen(command,cwd=HERE,stdout=out,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
+    if a.action=='browser':
+     def watch():
+      cpu=time.thread_time()
+      try:
+       while not watchStop.wait(.5):
+        value=snapshot();watchResult['samples']+=1;watchResult['maximumAccountedBytes']=max(watchResult['maximumAccountedBytes'],sum(value['memory.stat'][k]for k in ['anon','shmem','kernel']));watch_guard(baselineMemory,value)
+      except BaseException as e:
+       watchResult['failure']=type(e).__name__+':'+str(e)[:160]
+       try:os.killpg(child.pid,signal.SIGTERM)
+       except ProcessLookupError:pass
+      finally:watchResult['threadCpu_s']=time.thread_time()-cpu
+     watchThread=threading.Thread(target=watch,daemon=True);watchThread.start()
     r['exit_code']=child.wait(timeout=min(remaining(10),570 if a.action=='browser'else remaining(10)))
    r['child_status']='exited';r['status']='passed'if r['exit_code']==0 else'failed'
   finally:r['child_wall_s']=time.monotonic()-before
   r['afterChildDisk']=disk()
   if a.action=='controls':
-   text=(folder/'stdout.txt').read_text();r['expected_controls']=18;r['all_controls_passed']=all(x in text for x in ['# tests 18\n','# pass 18\n','# fail 0\n'])
-   if not r['all_controls_passed']:raise ValueError('all18-control-denominators')
+   text=(folder/'stdout.txt').read_text();r['expected_controls']=19;r['all_controls_passed']=all(x in text for x in ['# tests 19\n','# pass 19\n','# fail 0\n'])
+   if not r['all_controls_passed']:raise ValueError('all19-control-denominators')
  except BaseException as e:r.update(status='failed',reason=type(e).__name__+':'+str(e)[:250])
  finally:
   signal.alarm(0)
   try:
+   watchStop.set()
+   if watchThread:watchThread.join(timeout=2);r['resourceWatch']=watchResult
    r['cleanup']=cleanup(child)
+   if watchThread and(watchThread.is_alive()or watchResult['failure']):raise ValueError('resource-watch-failed')
    if r['cleanup']['remaining_owned']or child is not None and r['cleanup']['group_absent']is not True:raise ValueError('strict-owned-cleanup')
    signal.alarm(max(1,math.ceil(remaining())))
    if plan is None:raise ValueError('no-verified-plan')
    verify();r['postGuard']=True
+   if baselineMemory:
+    r['finalCgroup']=snapshot();r['noNewSharedOOM']=no_new_oom(baselineMemory,r['finalCgroup'])
    if a.action=='assets'and r['status']=='passed':
     p=folder/'assets/manifest.json';r['assetManifest']={'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)}
    if(folder/'browser/browser.json').is_file():r['browser']=json.loads((folder/'browser/browser.json').read_text())

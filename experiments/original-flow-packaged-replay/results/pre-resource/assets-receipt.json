@@ -1,0 +1,132 @@
+{
+  "schema": "walkthu-provided-public-stage/v1",
+  "id": "assets-63badf19-451c-4904-a426-baf521830ff4",
+  "status": "passed",
+  "action": "assets",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4",
+  "cap_s": 60,
+  "plan_sha256": "e82b894fca41bb26b5810cbd24fb8078d2d43fc9a46bd93d90e51ffd658dd79b",
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "samplingMonitor": "none; no inherited100ms /proc+disk polling",
+  "runtimeAuthority": "new provided-public profile only; original4fbd unchanged",
+  "initialDisk": {
+    "bytes": 972,
+    "available_bytes": 2128453632,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "preGuard": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/materialize.cjs",
+    "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/plan.json"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 3.5837417770235334,
+  "afterChildDisk": {
+    "bytes": 8364170,
+    "available_bytes": 2120056832,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "postGuard": true,
+  "assetManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/manifest.json",
+    "bytes": 7693,
+    "sha256": "606228ec9f3956b5d18c3780e275940e6e7c86a5a9d1c2ad137d2f895bb63b24"
+  },
+  "finalDisk": {
+    "bytes": 8364170,
+    "available_bytes": 2120056832,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/stdout.txt",
+      "bytes": 237,
+      "sha256": "67d712f124b51974cd420d6a01838a933a030ee7eeec8ef904eb1a6d2fc44cb8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/build-receipt.json",
+      "bytes": 5774,
+      "sha256": "8dd1313eb4064593141355b27f4cb8ad014c5b1905c302bd24e639fb7989f983"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/manifest.json",
+      "bytes": 7693,
+      "sha256": "606228ec9f3956b5d18c3780e275940e6e7c86a5a9d1c2ad137d2f895bb63b24"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/THIRD-PARTY-NOTICES.txt",
+      "bytes": 826,
+      "sha256": "4dd95e008098f5968304d3c88c630d454b72af7a6d27b3fa48f5c68e9f7a84e8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/native-worker.html",
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/backend.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/native-host.js",
+      "bytes": 17983,
+      "sha256": "7baffecd7487b62e6ad7a0abc06182d061043a574fc8364c004a40e10c61092c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/assets-63badf19-451c-4904-a426-baf521830ff4/assets/native-worker.js",
+      "bytes": 218932,
+      "sha256": "35e8ac12f2ccde84cb02ff0a6fabf5c94429d23d7768b1f1f00f88925b811fb2"
+    }
+  ],
+  "wall_s": 16.979505650990177
+}

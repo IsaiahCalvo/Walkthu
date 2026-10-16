@@ -8,7 +8,12 @@
     "frozen": 2
   },
   "expectedTransactions": 305,
-  "expectedControls": 18,
+  "expectedControls": 19,
+  "projectedRuntimeMemoryBytes": 2415919104,
+  "memoryAnonShmemKernelLimitBytes": 16106127360,
+  "memoryWatchSeconds": 0.5,
+  "chromeJsHeapMiB": 256,
+  "sharedCgroupOOMBaselineAndFinal": true,
   "whole_s": 600,
   "execution_s": 570,
   "control_s": 120,
@@ -107,6 +112,18 @@
   },
   "inputs": [
     {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs",
+      "bytes": 1647,
+      "sha256": "b07fa0fa5474cc7276b8f5a828a9a8f781d0be073d730e6aca7107b544aae6d4",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py"
+    },
+    {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
       "bytes": 2049,
       "sha256": "4f78cdf5168f37a79ab16082f28ea9306081fdb2966a9696aea8e3951dae0917",
@@ -114,8 +131,8 @@
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
-      "bytes": 7922,
-      "sha256": "901b365409508e723dbba8a3a342fb1c89907a53278ac0dfb65bf47e7aba48f4",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py"
     },
     {
@@ -144,8 +161,8 @@
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py",
-      "bytes": 4536,
-      "sha256": "228cbe077730cf49d6b069d5bdfe630b23db61efcb53465b54f4aa4c6af94700",
+      "bytes": 4709,
+      "sha256": "2176ed90c519d2c84e6ef6aef0d4140cec352ffaa382926e93ddb1b1366dd43f",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py"
     },
     {
@@ -156,8 +173,8 @@
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
-      "bytes": 11013,
-      "sha256": "14d8100300ff7100bd7ce002680098866d0ba8f822ff7828c454f006b03d8588",
+      "bytes": 11051,
+      "sha256": "53db079ed83004aaaf4198bc8fce6ff1f0eaf56074986db14afaf7c5262ae7dc",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs"
     },
     {
@@ -228,8 +245,8 @@
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md",
-      "bytes": 4981,
-      "sha256": "c2db4a768e966b81203cc200d1e6c200af3e0d7980d4a989596abaaf4e345adb",
+      "bytes": 5959,
+      "sha256": "0545adbb0388bcab315958fa6b62930041805555872e1174bc80979f27f6540b",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md"
     },
     {
