@@ -1,0 +1,11 @@
+# Frozen saved consumer execution
+
+Prepared source only. No edits to the existing certified-continuity consumer. The exact independent reviewff1fe621… binds build05cd/b538 and replay698c/d597; existing consumer source-planf06fddc… and every consumer/helper source are pinned.
+
+The new outer wrapper invokes the unchanged `seal_binding.py` on CPU4 with120s metadata cap and512MiB Python address space, then the unchanged `run_saved.py` on its actual hardcodedCPU2, preserving300s whole/240s analysis/20s bundle and Node1024MiB old space. Analysis Python does not impose an inherited address-space limit that would contradict Node's V8 reservation. The estimate adds256MiB for helper processes; that is not a quota or memory reservation.
+
+Outer phases are preflight20, metadata120, savedconsumer300, cleanup20 and post20, total480s. Metadata and saved-stage source/input pin checks are repeated by those unchanged programs and the outer. Raw/tape bodies remain hash-only until the actual saved consumer reads them. The consumer requires all1202 certificates/unchanged strict results and202 fresh causal-prefix decisions, retaining every no-pose/unknown/fatal/reentry result. No estimator, GT, WASM, frontend, browser or native execution occurs.
+
+Admission uses a fresh conservative anon+shmem+kernel+dirty/writeback sum, plus max(0,3.5GiB guest-target minus the actual current owned-Qemu RSS), plus1.25GiB analysis estimate, strictly below15GiB. GuestPID344932/start15888597 is checked. RSS is only a proxy: the target is not a guaranteed upper bound and other guest/shared tmpfs growth is unmeasured. Mandatory0.5s cgroup/OOM/tmp512MiB and aggregate sanitized64MiB output monitoring continues during both phases. A changed guest owner or insufficient fresh forecast refuses launch. Explicit root UI/other Node terminal release is required; it is not inferred from elapsed time.
+
+The wrapper uses subreaper ownership and controlled signal/cleanup, preserves actual child exits/failures/partials, and requires final owned absence. Any failed/incomplete first consumer output is retained without selecting/filtering rows, imputing unknowns or promoting the old strict provider. Outcomes are software conditional-policy verdicts, not physical continuity or accuracy qualification. Actual evidence will be added separately after terminal.
