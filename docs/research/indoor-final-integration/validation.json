@@ -353,7 +353,60 @@
     "source": "40d0e7b",
     "freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
     "parent_verified_leaves": 35,
-    "state": "exclusive native build running; actual results pending",
-    "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification"
+    "state": "original180s build timed out; two targets linked; all seven runtime jobs not executed",
+    "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification",
+    "actual_child_wall_s": 176.67261951600085,
+    "separate_continuation": "source-cleared4568b997...,180s with20s final reserve; compiler not started, no runtime admission"
+  },
+  "webxr_cancelled_start": {
+    "implementation_commit": "b2f5d9f10253b144208bd81622eb9eccc7b9c623",
+    "focused_tests_passed": 57,
+    "scoped_lint": "passed",
+    "independent_source_checks": 26,
+    "independent_source_audit_sha256": "799812ff91439c896bfaf5c39850a07f0d193e170fc450770168f3e6a4db5e82",
+    "actual_browser": "four actual-viewer Chromium scenarios passed; includes pending-start Pause/Resume/restart before late native grant, no old-session pose, both sessions ended once",
+    "limits": [
+      "Native permission dialogs and native end completion remain platform-owned.",
+      "No phone/hardware/accuracy qualification."
+    ]
+  },
+  "registration_progress": {
+    "implementation_commit": "d1d7800cf6cf1f43a01fb697ebd627beb73d3052",
+    "engine_tests_passed": 41,
+    "actual_panel_tests_passed": 11,
+    "shared_types": "passed",
+    "scoped_lint": "passed",
+    "full_web_types": "focused allowance expired73.629s/exit124; no pass claimed",
+    "independent_source_checks": 29,
+    "independent_source_audit_sha256": "a9bcaed526b43832cc96194a55d7e3148dbf0883d79c9fb961febfc644f6aa9a",
+    "gate_changes": "none; source-backed progress diagnostics/UI only",
+    "initial_authored_failure": "Resume clears old source; fixture repaired to deliver fresh post-resume source, original failure retained"
+  },
+  "full_gate_v2": {
+    "receipt": "motion-integrated-gate-v2.json",
+    "source_commit": "504746fd061a0f27fadb37f53abc7e4668280f0c",
+    "state": "operator-interrupted for two concrete new viewer source fixes",
+    "elapsed_s": 80.73057651999989,
+    "exit_code": -15,
+    "all_tests_types_build_passed": false,
+    "original_group_remaining": true,
+    "post_scan_live_members": 0,
+    "orphan_zombie_count": 3
+  },
+  "full_gate_v3": {
+    "state": "prepared not started; follows actual-browser prelude",
+    "command": "python3 docs/research/indoor-final-integration/motion-integrated-gate-v3-supervisor.py /workspace/scratch/indoor-runtime",
+    "workers": 2,
+    "cap_s": 2400
+  },
+  "viewer_ux_browser_current": {
+    "attempt": "0ff933ae-062a-4437-aa48-2287314c421a",
+    "source_commit": "e6a34dac9c1854370eca20ecd33a8b6fa34a048b",
+    "apps_tree": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+    "scenarios_passed": 4,
+    "elapsed_s": 125.33871888800059,
+    "exit_code": 0,
+    "independent_audit": "pending; no source/device accuracy claim",
+    "summary": "viewer-ux-browser-results.json"
   }
 }

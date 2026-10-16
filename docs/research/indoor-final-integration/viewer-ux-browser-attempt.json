@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-integrated-viewer-browser-attempt-v1",
+  "attempt": "0ff933ae-062a-4437-aa48-2287314c421a",
+  "source_commit": "e6a34dac9c1854370eca20ecd33a8b6fa34a048b",
+  "app_tree": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+  "post_app_tree": "a76936a3361a5a09dd710256e332b5c624fe97cd",
+  "script_sha256": "68e18f85ad087691d031941555b576bc6b9d41ddcfdf2cc25fc6f7c8e88e87bd",
+  "elapsed_s": 125.33871888800059,
+  "browser_exit": 0,
+  "failure": null,
+  "server_readiness_cap_s": 120,
+  "browser_cap_s_per_command": 180,
+  "browser_commands": [
+    "check-indoor-runtime-browser.cjs"
+  ],
+  "external_artifact_directory": "/workspace/scratch/viewer-xr-browser-external/0ff933ae-062a-4437-aa48-2287314c421a",
+  "evidence_limits": [
+    "Authored WebXR hardware and movement inputs; no sensor hardware, acquisition/calibration or phone accuracy qualification.",
+    "Actual viewer route, PDF rendering, WebXR provider, shared engine and local journal."
+  ]
+}
