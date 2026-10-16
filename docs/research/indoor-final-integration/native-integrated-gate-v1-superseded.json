@@ -1,0 +1,8 @@
+{
+  "status": "cancel-requested-with-known-test-failures",
+  "signal": "SIGINT to owned Vitest leader",
+  "pid": 246380,
+  "start_ticks": "13374040",
+  "reason": "Confirmed product gate correction awaits integration and final verification must match CI Node22. Preserve old Node24 failures and partial checks; do not treat cancellation or focused37 pass as a full gate pass.",
+  "utc": "2026-10-16T15:21:36Z"
+}
