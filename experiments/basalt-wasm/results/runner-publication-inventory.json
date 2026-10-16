@@ -1,0 +1,34 @@
+{
+  "scope": "Noncircular runner-stage publication inventory; snapshot before future dynamic stage",
+  "content_snapshot_commit": "ac6406c5cfa5b67117e9834d75a29958106e5247",
+  "files": {
+    "experiments/basalt-wasm/checked-runner.cjs": {
+      "bytes": 6401,
+      "sha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8"
+    },
+    "experiments/basalt-wasm/checked-runner.test.cjs": {
+      "bytes": 5998,
+      "sha256": "ab812cd58129d0b6160e59507597eff1b7b1081e844a00d21fefc8ce834d6fc3"
+    },
+    "experiments/basalt-wasm/README.md": {
+      "bytes": 3200,
+      "sha256": "55ef3860eac6960c9e68c5f057eb66b98fd4ccf44bc9ee25c4e6d2d005814594"
+    },
+    "experiments/basalt-wasm/results/runner-validation.json": {
+      "bytes": 1883,
+      "sha256": "ff48db7399be89aa70f02ded8f570285a6a9a26d4c8cf5c18e06ae84f9d327fe"
+    },
+    "experiments/basalt-wasm/results/independent-component-audit.json": {
+      "bytes": 6097,
+      "sha256": "e50f51c7b554593a5a7deb7637e8a44c3839db06188c23c592a82db6ac16710a"
+    },
+    "experiments/basalt-wasm/results/independent-runner-audit.json": {
+      "bytes": 3878,
+      "sha256": "92aed496ceeacfb339fc8ce6352b529187f7b5cb0347f8414717b4baff718701"
+    },
+    "docs/research/basalt-wasm-results.md": {
+      "bytes": 11517,
+      "sha256": "6087fccbb8c5d52713066f2e84a543f7d3da0483eb0a01e15db65d030bcafd53"
+    }
+  }
+}
