@@ -1,5 +1,7 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+
+const postgresIntegration = ["src/**/*-postgres.test.ts"];
 
 export default defineConfig({
   resolve: {
@@ -21,6 +23,14 @@ export default defineConfig({
       },
     },
     setupFiles: ["./src/test/web-storage.ts"],
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    projects: [
+      // Child-only includes avoid Vite concatenating a broad parent include into DB.
+      { extends: true, test: { name: "unit", include: ["src/**/*.test.ts", "src/**/*.test.tsx"], exclude: [...configDefaults.exclude, ...postgresIntegration],
+        testTimeout: 5_000, hookTimeout: 10_000, sequence: { groupOrder: 1 } } },
+      { extends: true, test: { name: "postgres-integration", include: postgresIntegration,
+        // Functional DB contracts include fresh WASM startup/migrations; their
+        // bounded fixture allowance does not change SQL or explicit case limits.
+        testTimeout: 30_000, hookTimeout: 30_000, fileParallelism: false, sequence: { groupOrder: 2 } } },
+    ],
   },
 });

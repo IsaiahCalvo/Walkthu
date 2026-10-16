@@ -533,6 +533,11 @@
       "path": "/workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js",
       "sha256": "c10a7a80fca65fb42e27eabf7655c5ce5ecf36e8aaeb1811499efd063df62556",
       "bytes": 119048
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js",
+      "sha256": "522efe497adb9963873cc72c786a4e7349dc1685962e22c850837b22de8ffcc0",
+      "bytes": 1305868
     }
   ],
   "observed_failed_case_cold_database_counts": [

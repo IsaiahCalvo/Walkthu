@@ -1,107 +1,74 @@
 --- a/apps/web/vitest.config.ts
 +++ b/apps/web/vitest.config.ts
-@@ -1,5 +1,7 @@
+@@ -1 +1 @@
 -import { defineConfig } from "vitest/config";
 +import { configDefaults, defineConfig } from "vitest/config";
- import { fileURLToPath } from "node:url";
+@@ -2,0 +3,2 @@
 +
 +const postgresIntegration = ["src/**/*-postgres.test.ts"];
- 
- export default defineConfig({
-   resolve: {
-@@ -22,5 +24,13 @@
-     },
-     setupFiles: ["./src/test/web-storage.ts"],
-     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+@@ -24 +26,9 @@
+-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
 +    projects: [
-+      { extends: true, test: { name: "unit", exclude: [...configDefaults.exclude, ...postgresIntegration],
-+        testTimeout: 5_000, hookTimeout: 10_000, sequence: { groupOrder: 0 } } },
++      // Child-only includes avoid Vite concatenating a broad parent include into DB.
++      { extends: true, test: { name: "unit", include: ["src/**/*.test.ts", "src/**/*.test.tsx"], exclude: [...configDefaults.exclude, ...postgresIntegration],
++        testTimeout: 5_000, hookTimeout: 10_000, sequence: { groupOrder: 1 } } },
 +      { extends: true, test: { name: "postgres-integration", include: postgresIntegration,
 +        // Functional DB contracts include fresh WASM startup/migrations; their
 +        // bounded fixture allowance does not change SQL or explicit case limits.
-+        testTimeout: 30_000, hookTimeout: 30_000, fileParallelism: false, sequence: { groupOrder: 1 } } },
++        testTimeout: 30_000, hookTimeout: 30_000, fileParallelism: false, sequence: { groupOrder: 2 } } },
 +    ],
-   },
- });
 --- a/apps/web/src/lib/audio-rollout-postgres.test.ts
 +++ b/apps/web/src/lib/audio-rollout-postgres.test.ts
-@@ -1,4 +1,4 @@
+@@ -1 +1 @@
 -import { afterEach, describe, expect, it, vi } from "vitest";
 +import { afterEach, describe, expect, it } from "vitest";
- import { PGlite } from "@electric-sql/pglite";
- import { readFileSync } from "node:fs";
- import { dirname, join } from "node:path";
-@@ -38,9 +38,6 @@
- const ORG_RECORDING = "88888888-8888-4888-8888-888888888888";
- const ORG = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
- 
+@@ -41,4 +41,2 @@
 -// Fresh WASM PostgreSQL instances and full migrations can exceed Vitest's 5s
 -// default in cloud workers; retain the SQL assertions with a bounded DB budget.
 -vi.setConfig({ testTimeout: 15_000 });
- 
- const databases: PGlite[] = [];
- 
+-
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
 --- a/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts
 +++ b/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts
-@@ -1,4 +1,4 @@
+@@ -1 +1 @@
 -import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 +import { afterEach, beforeEach, describe, expect, it } from "vitest";
- import { PGlite } from "@electric-sql/pglite";
- import { readFileSync } from "node:fs";
- import { dirname, join } from "node:path";
-@@ -109,7 +109,6 @@
- }, 30_000);
- 
- 
+@@ -99,0 +100,2 @@
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
+@@ -112 +113,0 @@
 -vi.setConfig({ testTimeout: 15_000 });
- 
- afterEach(async () => {
-   preparedDatabase = undefined;
 --- a/apps/web/src/lib/composite-database-rollback-postgres.test.ts
 +++ b/apps/web/src/lib/composite-database-rollback-postgres.test.ts
-@@ -1,4 +1,4 @@
+@@ -1 +1 @@
 -import { afterEach, describe, expect, it, vi } from "vitest";
 +import { afterEach, describe, expect, it } from "vitest";
- import { PGlite } from "@electric-sql/pglite";
- import { readFileSync } from "node:fs";
- import { dirname, join } from "node:path";
-@@ -63,7 +63,6 @@
- const PENDING_ASSET = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
- const databases: PGlite[] = [];
- 
+@@ -63,0 +64,2 @@
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
+@@ -65,2 +66,0 @@
+-
 -vi.setConfig({ testTimeout: 15_000 });
- 
- afterEach(async () => {
-   await Promise.all(databases.splice(0).map((database) => database.close()));
 --- a/apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts
 +++ b/apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts
-@@ -1,4 +1,4 @@
+@@ -1 +1 @@
 -import { afterEach, describe, expect, it, vi } from "vitest";
 +import { afterEach, describe, expect, it } from "vitest";
- import { PGlite } from "@electric-sql/pglite";
- import { existsSync, readFileSync } from "node:fs";
- import { dirname, join } from "node:path";
-@@ -74,7 +74,6 @@
- 
- const databases: PGlite[] = [];
- 
+@@ -74,0 +75,2 @@
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
+@@ -76,2 +77,0 @@
+-
 -vi.setConfig({ testTimeout: 15_000 });
- 
- afterEach(async () => {
-   await Promise.all(databases.splice(0).map((database) => database.close()));
 --- a/apps/web/src/lib/pdf-first-page-preview-postgres.test.ts
 +++ b/apps/web/src/lib/pdf-first-page-preview-postgres.test.ts
-@@ -1,4 +1,4 @@
+@@ -1 +1 @@
 -import { afterEach, describe, expect, it, vi } from "vitest";
 +import { afterEach, describe, expect, it } from "vitest";
- import { PGlite } from "@electric-sql/pglite";
- import { readFileSync } from "node:fs";
- import { dirname, join } from "node:path";
-@@ -43,7 +43,6 @@
- 
- const databases: PGlite[] = [];
- 
+@@ -43,0 +44,2 @@
++// DB fixture/cleanup budgets are centralized in the postgres-integration
++// project in vitest.config.ts; explicit per-case limits stay local.
+@@ -45,2 +46,0 @@
+-
 -vi.setConfig({ testTimeout: 20_000 });
- 
- afterEach(async () => {
-   await Promise.all(databases.splice(0).map((database) => database.close()));

@@ -1,6 +1,6 @@
 # PostgreSQL integration gate: source-only diagnosis and unapplied proposal
 
-Status: **CAUSE UNKNOWN; NO FIX APPLIED OR EXECUTED.** Root V4 remains running. This isolated worktree is based on `b83bd12284b81c4f8eff6dc240794d93af7fdf6a`; the protected V4 receipt identifies execution commit `084a98d554b4641c35f51d455f5cc6fe6c584016` and app tree `122f822e9be49eeb340c9fb94e23a83ec61ddaa2`. No root file, app source/configuration, SQL, dependency or lockfile was edited by this audit. The candidate patch below is a text artifact only. It must not be applied or integrated until actual complete V4 errors establish an applicable cause.
+Status: **CAUSE UNKNOWN; ISOLATED CANDIDATE PREPARED, NOT INTEGRATED OR EXECUTED.** Root V4 remains running. This isolated worktree is based on `b83bd12284b81c4f8eff6dc240794d93af7fdf6a`; the protected V4 receipt identifies execution commit `084a98d554b4641c35f51d455f5cc6fe6c584016` and app tree `122f822e9be49eeb340c9fb94e23a83ec61ddaa2`. Root protected app/configuration/SQL/dependency/lock files remain untouched. The initial docs-only proposal is immutable at `6fa154904091ab280341c2e16e5ad81a2a796bfd`; a later parent-authorized six-file candidate is prepared only in this isolated checkout, with diagnosis pending. The root-unapplied patch artifact describes that candidate. It must not be integrated until actual complete V4 errors establish an applicable cause.
 
 ## Observed failures and exact fixture scope
 
@@ -14,7 +14,7 @@ The live V4 log currently reports the following. Wall duration exceeding a confi
 
 Imported drift creates four independent `deployedDatabase({applyKal359:false})` instances, each with baseline SQL, seed SQL, KAL-353 migration and the KAL-358 boundary fixture, then separately changes the function/ACL catalog and verifies each expected migration rejection. Audio creates two independent baseline+seed databases, applies expand SQL twice, and tests distinct walkthrough/recording orphan branches. Transcript creates a baseline+migration+seed database before querying and comparing the exact built-in rule manifest. All three instantiate inside the timed test callback, not a separate startup hook. Their `afterEach` concurrently closes that case's registered databases under the current default10000ms hook budget.
 
-## Complete current direct-PGlite suite inventory
+## Complete protected-V4 direct-PGlite suite inventory
 
 The eight direct PGlite imports match exactly the eight `src/**/*-postgres.test.ts` files today. Counts below are source declarations, **not imported/collected runtime case counts**; parameterized declarations can expand to more cases.
 
@@ -33,7 +33,7 @@ All eight use default10000ms `afterEach` cleanup. Three suites already move one 
 
 ## Baseline and installed-primary-source evidence
 
-`indoor-db-integration-source-inventory.json` pins all eight fixtures,31 referenced SQL files, web Vitest configuration/setup and five installed Vitest/runner primary-source files. Every referenced SQL/config/setup input is byte-identical at both `4a4d72e0f16940b7f9acc778131f97b7079477a6` and `39ce76a`. Imported PDF and transcript fixtures themselves are byte-identical at both baselines; audio differs from4a4d only by its `vi` import and file-level15000ms budget/comment, and is unchanged from39ce. The other five fixture comparisons are recorded individually, including earlier startup-budget edits; they are not claimed unchanged.
+`indoor-db-integration-source-inventory.json` pins all eight fixtures,31 referenced SQL files, web Vitest configuration/setup and six installed Vitest/runner/Vite primary-source files. Every referenced SQL/config/setup input is byte-identical at both `4a4d72e0f16940b7f9acc778131f97b7079477a6` and `39ce76a`. Imported PDF and transcript fixtures themselves are byte-identical at both baselines; audio differs from4a4d only by its `vi` import and file-level15000ms budget/comment, and is unchanged from39ce. The other five fixture comparisons are recorded individually, including earlier startup-budget edits; they are not claimed unchanged.
 
 Installed Vitest is4.1.10 (MIT). Its generated JSDoc/config types and runner source are primary documentation for this exact installation:
 
@@ -65,4 +65,16 @@ Static path partition is294existing web test files =286unit +8PostgreSQL, with n
 3. Before another whole15-minute gate, perform one source-bound serial DB project run covering all eight files with verbose +JSON reporters, retaining test case counts, complete errors and cleanup. A proposed external process ceiling is1200s with per-case/project limits above, no retry/deadline reset; parent must grant the actual execution slot. If finer readiness/migration/close phase instrumentation is necessary, freeze an explicitly observation-only wrapper before running and never count its changed observation budget as a release-gate pass.
 4. Verify actual collected path union/no duplicate/no missing files, normal unit5000ms defaults, explicit20000/30000/60000ms preservation, scoped types/lint and the final complete `verify:lint` matrix. Record every failure; no skip, `.only`, assertion weakening or production SQL/RLS mutation is authorized by this proposal.
 
-Current checks: source reads, SHA256 comparisons, text-only candidate diff and static path enumeration only. **No tests, test collection, configuration imports, SQL/PGlite execution, typecheck, lint, package operation, build or browser ran.** The patch was not applied to this isolated app/config source, and no file under root's protected checkout was changed.
+Current checks: source reads, SHA256 comparisons, text-only candidate diff and static path enumeration only. **No tests, test collection, configuration imports, SQL/PGlite execution, typecheck, lint, package operation, build or browser ran.** The candidate is now applied only to six files in this isolated checkout, under the parent's later source-preparation authorization. No file under root's protected checkout changed; integration and execution remain held.
+
+
+## Isolated concrete candidate and independent source corrections
+
+Parent subsequently authorized preparing the six-file candidate in isolation before V4 completes. This is reversible source preparation, not diagnosis confirmation or a runtime pass. The five formerly file-scoped overrides now have comments pointing to the centralized PostgreSQL project policy; no assertion or SQL was edited. `indoor-db-integration-candidate-source.json` pins original/candidate source hashes and32unchanged SQL/setup inputs. The config is the only changed input among the33original SQL/config/setup inputs. `indoor-db-integration-unapplied.patch` remains **unapplied to root** and uses zero context for a whitespace-clean review artifact; a manual application would require `git apply --unidiff-zero`, while the normal isolated source commit can be reviewed/cherry-picked after actual-cause confirmation.
+
+Independent installed-source review found two defects in the first proposal before any execution. Both were corrected in the concrete candidate:
+
+- Vitest4.1.10 `groupSpecs` sends isolated worker1/order0 files to a special group appended after ordinary groups. Orders are now nonzero `unit:1` and `postgres-integration:2`, preserving intended order under the actual V4 worker1 environment.
+- Installed Vite `mergeConfigRecursively` concatenates arrays, and `extends:true` reloads/merges the root configuration. A broad parent `test.include` would therefore contaminate the DB child's include and duplicate286unit files. The parent include is removed; only the unit child contains the two original broad globs, and only the DB child contains the PostgreSQL glob. Root aliases/setup/environment remain inherited. The partition artifact records the raw parent/child merged patterns plus the full286unit/8DB expected filename sets. It is still not actual Vitest collection.
+
+The added Vite primary-source pin is `vite/dist/node/chunks/node.js` (`mergeConfigRecursively`2557–2605 and loaded-config merge35172). These corrections demonstrate why the first executable step must validate actual discovery before any DB rerun. No config import, test, typecheck, lint or source-module execution was performed to obtain them.

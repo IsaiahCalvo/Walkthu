@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -38,10 +38,8 @@ const PERSONAL_RECORDING = "77777777-7777-4777-8777-777777777777";
 const ORG_RECORDING = "88888888-8888-4888-8888-888888888888";
 const ORG = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
-// Fresh WASM PostgreSQL instances and full migrations can exceed Vitest's 5s
-// default in cloud workers; retain the SQL assertions with a bounded DB budget.
-vi.setConfig({ testTimeout: 15_000 });
-
+// DB fixture/cleanup budgets are centralized in the postgres-integration
+// project in vitest.config.ts; explicit per-case limits stay local.
 const databases: PGlite[] = [];
 
 afterEach(async () => {

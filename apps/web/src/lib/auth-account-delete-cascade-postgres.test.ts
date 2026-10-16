@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -97,6 +97,8 @@ const ORGANIZATION_OBJECT = `${SURVIVING_USER}/walkthroughs/${ORGANIZATION_WALKT
 const COLLABORATOR_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/recordings/${COLLABORATOR_RECORDING}.m4a`;
 const SURVIVOR_OWNED_OBJECT = `${DELETING_USER}/walkthroughs/${ORGANIZATION_WALKTHROUGH}/survivor-owned.pdf`;
 
+// DB fixture/cleanup budgets are centralized in the postgres-integration
+// project in vitest.config.ts; explicit per-case limits stay local.
 const databases: PGlite[] = [];
 let preparedDatabase: PGlite | undefined;
 
@@ -109,7 +111,6 @@ beforeEach(async () => {
 }, 30_000);
 
 
-vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
   preparedDatabase = undefined;

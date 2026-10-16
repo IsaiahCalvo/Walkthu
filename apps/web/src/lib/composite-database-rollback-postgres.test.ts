@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -61,9 +61,9 @@ const PERSONAL_RECORDING = "88888888-8888-4888-8888-888888888888";
 const PENDING_WALKTHROUGH = "99999999-9999-4999-8999-999999999999";
 const PENDING_FLOOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const PENDING_ASSET = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+// DB fixture/cleanup budgets are centralized in the postgres-integration
+// project in vitest.config.ts; explicit per-case limits stay local.
 const databases: PGlite[] = [];
-
-vi.setConfig({ testTimeout: 15_000 });
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map((database) => database.close()));
