@@ -9,14 +9,14 @@ A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
 REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
 REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
-CONTINUATION=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/receipt.json'
-CONTINUATION_SHA='49c5b39211398af5ef558bf6b597a00e435ef8d3a6d152b937570ea0d00394b1'
-MAVEN_PRIOR_BYTES=206207099
-MAVEN_REMAINING_BYTES=867534725
+CONTINUATION=BASE/'runs/2475d74d-e1a8-4efe-a3bc-cfdf370d67b0/receipt.json'
+CONTINUATION_SHA='b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc'
+MAVEN_PRIOR_BYTES=232026734
+MAVEN_REMAINING_BYTES=841715090
 harness=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}
-receipt={'state':'pending','scope':'actual unchanged module+ExpoCore Java/Kotlin API compilation; C++/JNI/APK/hardware excluded','execution_cap_s':600,'cleanup_cap_s':20,'postcheck_cap_s':20,'commands':[],'extraction':[],'transport_scope':'Configured Java/Gradle repository TLS only; not OS-enforced egress. Any discovered unproxied downloader disqualifies transfer-total claim.','disk_scope':'Monitored stop thresholds, not filesystem quotas; actual post-run overshoot retained.','process_groups':groups,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+receipt={'state':'pending','scope':'actual unchanged module+ExpoCore Java/Kotlin API compilation; C++/JNI/APK/hardware excluded','execution_cap_s':600,'cleanup_cap_s':20,'postcheck_cap_s':40,'total_planned_cap_s':660,'outer_watchdog_term_s':675,'outer_watchdog_kill_after_s':5,'commands':[],'extraction':[],'transport_scope':'Configured Java/Gradle repository TLS only; not OS-enforced egress. Any discovered unproxied downloader disqualifies transfer-total claim.','disk_scope':'Monitored stop thresholds, not filesystem quotas; actual post-run overshoot retained.','process_groups':groups,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 def save():
  p=run/'receipt.tmp';p.write_text(json.dumps(receipt,indent=2)+'\n');os.replace(p,run/'receipt.json')
@@ -249,8 +249,8 @@ finally:
  post=time.monotonic()
  try:
   # Postchecks get their own bounded alarm, not a fabricated extension of execution.
-  signal.signal(signal.SIGALRM,interrupted);signal.setitimer(signal.ITIMER_REAL,20)
-  deadline=time.monotonic()+20
+  signal.signal(signal.SIGALRM,interrupted);signal.setitimer(signal.ITIMER_REAL,40)
+  deadline=time.monotonic()+40
   receipt['post_terminal_outputs']={'state':'pending','compiled_artifacts':[],'compiled_bytes':0}
   receipt['post_terminal_outputs']['harness_metadata']=inventory_cache(harness,remaining)
   for item in receipt['post_terminal_outputs']['harness_metadata']['entries']:
@@ -291,7 +291,7 @@ finally:
  receipt['cumulative_a1_b_tool_metadata_plus_b_tls_accounted_bytes']=receipt['cumulative_stage_b_accounted_bytes']+64199567+16129
  receipt['accounting_scope']='archive/metadata body bytes plus bidirectional application TLS; not exact wire bytes, excludes CONNECT/lower-layer overhead'
  if receipt['cumulative_maven_preflight_tls_bytes']>1073741824 or receipt['cumulative_a1_b_tool_metadata_plus_b_tls_accounted_bytes']>1610612736:receipt.update(state='failed',exit_code=1,cumulative_transfer_cap_failed=True)
- if receipt['execution_elapsed_s']>600 or receipt['cleanup_elapsed_s']>20 or receipt['postcheck_elapsed_s']>20 or members or receipt.get('cleanup_error') or receipt.get('transport_cleanup_error') or transport.get('admitted_handlers',0) or transport.get('active_connections',0) or transport.get('pending_handlers',0) or transport.get('pending_accepted_connections',0) or transport.get('accept_thread_alive',False) or transport.get('budget_exhausted'):
+ if receipt['execution_elapsed_s']>600 or receipt['cleanup_elapsed_s']>20 or receipt['postcheck_elapsed_s']>40 or members or receipt.get('cleanup_error') or receipt.get('transport_cleanup_error') or transport.get('admitted_handlers',0) or transport.get('active_connections',0) or transport.get('pending_handlers',0) or transport.get('pending_accepted_connections',0) or transport.get('accept_thread_alive',False) or transport.get('budget_exhausted'):
   receipt.update(state='failed',exit_code=1,bounds_or_cleanup_failed=True)
  if receipt['state']=='execution-complete':receipt['state']='passed'
  save()

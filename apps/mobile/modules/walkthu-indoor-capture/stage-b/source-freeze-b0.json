@@ -28,8 +28,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
-      "bytes": 430,
-      "sha256": "5be0420d308c5c09fc4b04c38515f25e0bf21b50c22789de4a7c64c8fe662a8c"
+      "bytes": 515,
+      "sha256": "0adcd7830375b5fcffe69d85a14adde465c0792b9a1519b12e1bac684d8144c8"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
@@ -148,8 +148,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 14154,
-      "sha256": "f6486738e29868546af714ab9a90fe555e46e307a1988be7c360f154e477aab3"
+      "bytes": 15544,
+      "sha256": "c8ed6b90654ff50a4363f283a9a3c150c27fea07bf698a6c55abb08608931bbb"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -163,8 +163,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
-      "bytes": 2273135,
-      "sha256": "9f7f6e4cc212cff91d50c7628567738171e9ddce060a61bbc52ca7767d847b94"
+      "bytes": 2802400,
+      "sha256": "a50d1b4978a7fd6278e8153dc38df940d70b3dd467dada468d7ae2e8e187fcbc"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
@@ -202,19 +202,29 @@
       "sha256": "d1c02f6fe1a473bacc77760eb59b525975f94fa88c6dad2e7944ce44eea005ed"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-continuation-inputs.json",
+      "bytes": 2273135,
+      "sha256": "9f7f6e4cc212cff91d50c7628567738171e9ddce060a61bbc52ca7767d847b94"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-source-freeze-b0.json",
+      "bytes": 117515,
+      "sha256": "e50361b223360a935cedceea2f737aff6ccb6a52b08c0e922a9d8ff5857c3f03"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
       "bytes": 3239,
       "sha256": "278a84fb1ef0ae414da845a1944c9879e57a9f18d81897ab1ac6de1d10dc200c"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 11850,
-      "sha256": "66ba86725c531bee879119a3d27ddf2118905cab439fe97793c8bbaee8986d3a"
+      "bytes": 13240,
+      "sha256": "81b8106e2302b3b53da491ef45b45236ec4ff8d2f46e7b514628126261769b1a"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 22013,
-      "sha256": "4c73e24c9f6f2d02cc6f57b44df5ba9651435dc33e3007313d3efb3b08a055c1"
+      "bytes": 22099,
+      "sha256": "ab05885983278a8d47f77667fc3f6b1da18369eb62d111fc02b22332c6517633"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -2142,6 +2152,11 @@
       "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
     },
     {
+      "path": "/workspace/scratch/walkthu-android-stage-b/preserved-fourth-partial/manifest.json",
+      "bytes": 85416,
+      "sha256": "45e176fcb1dfd31a74ad200a0f7907a631518b53ffc3a1c1ea6d8901b65bb01d"
+    },
+    {
       "path": "/workspace/scratch/walkthu-android-stage-b/preserved-third-partial/manifest.json",
       "bytes": 8021,
       "sha256": "06e3bed884399befaa00cf3d995fef8e133819639e1c92f35f26e62e31c8800c"
@@ -2152,13 +2167,18 @@
       "sha256": "81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8"
     },
     {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/2475d74d-e1a8-4efe-a3bc-cfdf370d67b0/receipt.json",
+      "bytes": 7781342,
+      "sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc"
+    },
+    {
       "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/receipt.json",
       "bytes": 4977519,
       "sha256": "49c5b39211398af5ef558bf6b597a00e435ef8d3a6d152b937570ea0d00394b1"
     }
   ],
-  "input_count": 431,
-  "total_source_bytes": 14659155,
+  "input_count": 435,
+  "total_source_bytes": 25448779,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2170,5 +2190,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Same third harness and fullpre-inputcacheidentity; originalpartialbytespreserved; reducedcumulativeTLSbudget; failed/successfulpostoutputmetadata; source-only before17controls/continuation"
+  "amendment": "Actual Expo requirement versionName repair only; exact same cachedharness admission after4thfailure; cumulative841715090B remaining; predeclaredpost40s, unchangedexecution600/cleanup20"
 }
