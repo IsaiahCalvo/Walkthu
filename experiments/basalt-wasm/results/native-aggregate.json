@@ -1,0 +1,24 @@
+{
+  "evidence": "authored-component-only-not-VIO",
+  "motion_case_count": 2,
+  "assertions": 488,
+  "guard_cases": 13,
+  "guard_codes": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    4,
+    4,
+    3,
+    3
+  ],
+  "maximum_analytic_error": 8.881784197001252e-15,
+  "metric_phone_qualification": false,
+  "external_native_result_sha256": "1f6dad333a88aa84d97bae1375b661d06205993b26e970836f04f72cf8aecb0e"
+}

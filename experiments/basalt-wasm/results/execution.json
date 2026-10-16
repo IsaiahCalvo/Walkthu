@@ -1,0 +1,106 @@
+{
+  "evidence": "actual compiled unchanged Basalt preintegration; authored input only; Node WASI and offline cloud Chromium, no Go/camera/full VIO",
+  "node": {
+    "assertions": 506,
+    "guardCases": 13,
+    "motions": [
+      {
+        "xAcceleration": 0,
+        "passed": true,
+        "exactWatermarkRoundtrip": true
+      },
+      {
+        "xAcceleration": 2,
+        "passed": true,
+        "exactWatermarkRoundtrip": true
+      }
+    ],
+    "maxAnalyticError": 8.881784197001252e-15,
+    "maxNativeDifference": 0,
+    "fullVio": false,
+    "physicalPhoneMetricQualification": false
+  },
+  "browser": {
+    "result": {
+      "assertions": 506,
+      "guardCases": 13,
+      "motions": [
+        {
+          "xAcceleration": 0,
+          "passed": true,
+          "exactWatermarkRoundtrip": true
+        },
+        {
+          "xAcceleration": 2,
+          "passed": true,
+          "exactWatermarkRoundtrip": true
+        }
+      ],
+      "maxAnalyticError": 8.881784197001252e-15,
+      "maxNativeDifference": 0,
+      "fullVio": false,
+      "physicalPhoneMetricQualification": false
+    },
+    "hostCalls": {},
+    "unsupportedHostCalls": [],
+    "wasmMemoryBytes": 16777216,
+    "hardware": "cloud-browser-only",
+    "crossOriginIsolated": false,
+    "sharedArrayBuffer": "undefined"
+  },
+  "browserDurationMs": 43448.828864999996,
+  "imports": [
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_sizes_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_close",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_fdstat_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_dir_name",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_read",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_seek",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_write",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "proc_exit",
+      "kind": "function"
+    }
+  ],
+  "wasmBytes": 2771440,
+  "wasmSha256": "3a692acc6a722969f10feba73bf4792507abe011d5067ea8c49579b93e7cd391"
+}

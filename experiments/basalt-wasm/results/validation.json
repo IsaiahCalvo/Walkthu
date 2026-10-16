@@ -1,0 +1,118 @@
+{
+  "kind": "actual-upstream-preintegration-WASM-component-not-VIO-or-phone-qualification",
+  "initial_protocol_commit": "689f88af52d4bbd6bfc88ab2d69da1dd3d20325b",
+  "fixed_ABI_and_cases_commit": "a87c250a0fa4580fc2905fb9dae900806d46e979",
+  "files": {
+    "protocol.md": {
+      "bytes": 3850,
+      "sha256": "9ff734ab0a50abdcf74cbedc7ae6526e1f988bda5dd16f0874e40b000c50cd8e"
+    },
+    "component.cpp": {
+      "bytes": 5674,
+      "sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974"
+    },
+    "acquire_tool.py": {
+      "bytes": 3266,
+      "sha256": "f5c94373b0a40c70cfe8c7047bf9b2576935648383fc8e86003bd6a7a4616eca"
+    },
+    "build.py": {
+      "bytes": 4119,
+      "sha256": "d792d379c40b9b5bf38b1eb1fa81aa0c9cbd33b1b2f96c555136afeea0a93960"
+    },
+    "check.cjs": {
+      "bytes": 6305,
+      "sha256": "dd30b384a744c8f5d5dcbb08a31d8fd030dd8d465d13905cff53140c34b9bfc1"
+    },
+    "source-pins.json": {
+      "bytes": 1077,
+      "sha256": "f7f0b7f19ec4e3cdd635a91fcd2960c8dd88737355488b88f19e7177d974e1e8"
+    },
+    "LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "README.md": {
+      "bytes": 2002,
+      "sha256": "1d814c3f4908df4a1d1f492d20f9f212351e718d772ed9836c429329ee7bd5de"
+    },
+    "results/acquisition.json": {
+      "bytes": 659,
+      "sha256": "afe1c7b1c8468a831404092db98d011bb533e659f6af9be777bdc52989bd0a6c"
+    },
+    "results/build.json": {
+      "bytes": 2859,
+      "sha256": "484a86d917fad24735b681cf747312433b3c00b0b188410024a5f6590718f204"
+    },
+    "results/execution.json": {
+      "bytes": 2566,
+      "sha256": "d0d3d39dafb0ddec51d3bdf006a66b9a6e18c0bd37d9444bedd16ce77e5e6234"
+    },
+    "results/native-aggregate.json": {
+      "bytes": 427,
+      "sha256": "87cae5e6968bb0ac4b8265cdf7883b40ec19c2d6d8de40082d0bd3dba3593f0e"
+    }
+  },
+  "compiler_versions": {
+    "native": "g++ (Debian 14.2.0-19) 14.2.0",
+    "WASM": "clang version 20.1.8-wasi-sdk (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)"
+  },
+  "native_reference_runtime": "cloud Linux x86_64 executable, 488 authored assertions",
+  "WASM_runtimes": [
+    "Node v24.19.0 WASI preview1 experimental API",
+    "offline cloud Chromium via installed Playwright, 506 authored assertions"
+  ],
+  "actual_passes": {
+    "native": true,
+    "Node_WASI": true,
+    "browser_WASM": true,
+    "exact_ns_string_int64_string": true,
+    "13_exact_negative_guard_categories": true,
+    "poison_blocks_further_prediction": true,
+    "stale_prediction_hidden_after_reset_or_new_input": true,
+    "maximum_native_WASM_difference": 0,
+    "maximum_analytic_error": 8.881784197001252e-15
+  },
+  "budgets": {
+    "tool_compressed_bytes": 124790235,
+    "tool_extracted_regular_bytes": 411302285,
+    "tool_entries": 12819,
+    "serial_compilers": 1,
+    "combined_compile_duration_s": 47.43495893799991,
+    "browser_orchestration_ms": 43448.828864999996,
+    "browser_cap_s": 60,
+    "artifact_bytes": 2771440,
+    "observed_linear_memory_bytes": 16777216,
+    "memory_limit_qualification": "16MiB initial/observed, no enforced maximum memory",
+    "browser_timeout_enforcement": "caller timeout60 shell command, no internal checker deadline"
+  },
+  "checks": {
+    "upstream_git_commits_and_clean_trees_verified": true,
+    "Eigen_and_Sophus_archives_and2020_regular_files_verified": true,
+    "no_WASI_host_imports_called": true,
+    "no_numeric_JS_stub": true,
+    "no_GT_or_sensor_dataset": true,
+    "no_binaries_images_or_trajectories_in_Git": true,
+    "no_app_QR_deployment_native_phone_build": true
+  },
+  "unknown": [
+    "physical Go/WKWebView execution/capability and phone frame freshness",
+    "real IMU calibration/bias/extrinsics/time mapping",
+    "full VIO scale/position/floor/walking heading",
+    "threaded TBB/estimator Emscripten/WASI support",
+    "camera frontend synchronization",
+    "phone CPU memory throughput battery",
+    "nonzero angular dynamics/rotation/carry",
+    "interrupted-rerun freshness in frozen checker; separate checked runner follow-up required"
+  ],
+  "review": {
+    "state": "two-independent-read-only-reviews-passed-with-orchestration-limitation",
+    "agents": [
+      "carry_heading_checks",
+      "dense_magnetic_audit"
+    ],
+    "scope": "No duplicate full compile/browser; source/actual artifact checks and optional<=15s Node guards",
+    "extra_actual_WASM_guard_assertions": 97,
+    "extra_probe_sha256": "1628606fe92a43f25fb7b707757a4cf2048f7770541e5fa2983655d277909cf6",
+    "limits": "Zero-gyro fixtures only; frozen checker can retain stale prior output after external termination; current successful invocation remains valid."
+  }
+}

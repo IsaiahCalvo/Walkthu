@@ -1,0 +1,80 @@
+{
+  "scope": "actual unchanged Basalt preintegration component, original CABI/guards only; authored input; no VIO/device qualification",
+  "dependencies": [
+    {
+      "name": "eigen",
+      "archive_sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "regular_files_verified": 1913
+    },
+    {
+      "name": "sophus",
+      "archive_sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c",
+      "regular_files_verified": 107
+    }
+  ],
+  "serial_compilers": 1,
+  "budget_s": 600,
+  "builds": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O1",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "/workspace/scratch/indoor-basalt-wasm/experiments/basalt-wasm/component.cpp",
+        "-DNATIVE_MAIN",
+        "-o",
+        "/workspace/scratch/basalt-wasm-external/component-native"
+      ],
+      "exit_code": 0,
+      "duration_s": 15.796021446003579,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-std=c++17",
+        "-O1",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "/workspace/scratch/indoor-basalt-wasm/experiments/basalt-wasm/component.cpp",
+        "-fno-exceptions",
+        "-mexec-model=reactor",
+        "-Wl,--export-memory",
+        "-Wl,--initial-memory=16777216",
+        "-Wl,--export=bp_scratch",
+        "-Wl,--export=bp_reset",
+        "-Wl,--export=bp_accept",
+        "-Wl,--export=bp_predict",
+        "-Wl,--export=bp_value",
+        "-Wl,--export=bp_watermark_decimal",
+        "-o",
+        "/workspace/scratch/basalt-wasm-external/component.wasm"
+      ],
+      "exit_code": 0,
+      "duration_s": 31.63609157499741,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "duration_s": 47.43495893799991,
+  "source_sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974",
+  "component-native": {
+    "bytes": 73320,
+    "sha256": "93685041a5bfdc1078ab7c043be1cb99f527eb0e9c7b1a08213de00adc4d0cd3"
+  },
+  "component.wasm": {
+    "bytes": 2771440,
+    "sha256": "3a692acc6a722969f10feba73bf4792507abe011d5067ea8c49579b93e7cd391"
+  }
+}

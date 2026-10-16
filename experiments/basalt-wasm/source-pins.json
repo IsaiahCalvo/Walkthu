@@ -13,5 +13,14 @@
   },
   "basalt_source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
   "basalt_headers_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
-  "source_unchanged": true
+  "source_unchanged": true,
+  "wasi_sdk_release": {
+    "tag": "wasi-sdk-27",
+    "metadata_url": "https://api.github.com/repos/WebAssembly/wasi-sdk/releases/tags/wasi-sdk-27",
+    "metadata_bytes": 18973,
+    "metadata_sha256": "4efeba71ab023e452352b92e82ae68df5324d11700c97223036df1f7e8fa1880",
+    "asset_bytes": 124790235,
+    "asset_digest": "sha256:b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+    "asset_url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-27/wasi-sdk-27.0-x86_64-linux.tar.gz"
+  }
 }
