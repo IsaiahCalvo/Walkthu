@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2120,
+      "sha256": "b766d842bcfad4d8405e7c05e1f17253c0ac26c5ab5fef9e10dc356c9e63cec5"
+    },
+    {
+      "path": "progress-lifetime.json",
+      "bytes": 1093,
+      "sha256": "b6e06c285ebf5ce5c0e18cc6607e2a1ca3093366d5fe1eaefa73057895334d9a"
+    },
+    {
+      "path": "progress-lifetime.mjs",
+      "bytes": 2784,
+      "sha256": "2b3fe6645ead88f0de9911e64ebbf71c8355716144c9200d6f3c0e3e7cc6eb21"
+    },
+    {
+      "path": "review.json",
+      "bytes": 3739,
+      "sha256": "48f58a28f023cab7e56652a0196ca5b0e19e9a9388f445f534e4f1e5063df077"
+    }
+  ]
+}

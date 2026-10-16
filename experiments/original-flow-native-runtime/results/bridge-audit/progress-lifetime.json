@@ -1,0 +1,29 @@
+{
+  "control": "valid-sequential-progress-lifetime",
+  "intendedFrames": 130,
+  "completed": 101,
+  "actualInjectedProcessCalls": 102,
+  "observedProgress": 512,
+  "failure": "original-flow-progress-context-or-cap",
+  "lastState": {
+    "phase": "closed",
+    "reason": "original-flow-progress-context-or-cap",
+    "context": "authored-progress-lifetime",
+    "nativeQualified": false,
+    "metricPose": null
+  },
+  "disposals": 1,
+  "retirement": {
+    "protocol": "walkthu-original-flow-retirement/v1",
+    "workerTerminationRequested": true,
+    "abiDisposalConfirmed": true,
+    "nativeQualified": false
+  },
+  "sourceSha256": {
+    "bridge-factory.mjs": "2978a43f490c35cfa99ac20f78a85e0e89455dbb6659f0ebb44fbf040b45c38f",
+    "webview-host.mjs": "97ebf86cacca57b2b2c021b82887d6846d5fea982c5a779d524efc833d2d86b9",
+    "telemetry.mjs": "877398aa557e70f6b522208bb3b12715516c1da7dcf389a3ca2ab18ac681a205"
+  },
+  "inputsUnchanged": true,
+  "scope": "Actual exported string bridge and WebView receive/retirement; explicitly injected session; no estimator/Worker/native camera/runtime proof"
+}

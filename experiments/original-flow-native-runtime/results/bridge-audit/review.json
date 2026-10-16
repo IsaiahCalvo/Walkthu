@@ -1,0 +1,54 @@
+{
+  "reviewed_commit": "d28a332d8bddf13d0cf91f56344a3587c6226f4c",
+  "source_sha256": {
+    "experiments/basalt-frontend-pipeline/native-worker-host/telemetry.mjs": "877398aa557e70f6b522208bb3b12715516c1da7dcf389a3ca2ab18ac681a205",
+    "experiments/basalt-frontend-pipeline/native-worker-host/client.mjs": "956f8a1f9c3718e146e9bd009dc1d0bdca375089498da90d42ab1a8009b8dc1f",
+    "experiments/basalt-frontend-pipeline/native-worker-host/runtime.mjs": "5560554b36e37a04da6aa088b365f88f93a83aac3059720437b2bb8dba14a92b",
+    "experiments/basalt-frontend-pipeline/native-worker-host/webview-host.mjs": "97ebf86cacca57b2b2c021b82887d6846d5fea982c5a779d524efc833d2d86b9",
+    "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs": "2978a43f490c35cfa99ac20f78a85e0e89455dbb6659f0ebb44fbf040b45c38f",
+    "experiments/basalt-frontend-pipeline/native-worker-host/owner.mjs": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84",
+    "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+    "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.test.mjs": "67633983cb4446074e31131b442fe977b06c9b4069e0228d6623d938c543f05b",
+    "experiments/basalt-frontend-pipeline/native-worker-host/webview-host.test.mjs": "e50236e299306b547bc05670809e49728d5809e5fc3e4794d07431e2abf63193",
+    "experiments/basalt-frontend-pipeline/native-worker-host/client.test.mjs": "52f5acf07c8b9c1918e951639cc52e6be1fa54076a125b7a4c5a3acb7632d0e3",
+    "experiments/native-worker-vio/bridge-client.mjs": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136",
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e"
+  },
+  "action": "read-only source review plus one authored actual exported bridge/page transport counterexample",
+  "product_edits": false,
+  "execution": {
+    "argv": [
+      "timeout",
+      "--kill-after=2s",
+      "30s",
+      "taskset",
+      "-c",
+      "1",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "experiments/original-flow-native-runtime/results/bridge-audit/progress-lifetime.mjs"
+    ],
+    "cwd": "/workspace/scratch/indoor-original-flow-mount",
+    "exit_code": 0,
+    "execution_tool_reported_wall_s": 0.227776187,
+    "internal_wall_s": null,
+    "source_unchanged": true,
+    "input_session": "explicit async injected authored transport-port, no numerical estimator",
+    "stdout": "progress-lifetime.json"
+  },
+  "findings": [
+    {
+      "state": "open-reported-to-owner-and-parent",
+      "severity": "high",
+      "file": "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs",
+      "cause": "progressCount belongs to binding lifetime and is never reset when currentRequestId advances",
+      "observed": "130 intended valid sequential process calls:101 completed,102 injected process calls,512 progress records, then original-flow-progress-context-or-cap closes binding",
+      "minimal_fix": "Reset bounded progress accounting on each new active RPC before delivering its request; retain current request/context and closed-channel validation."
+    }
+  ],
+  "limits": [
+    "No numerical estimator, actual standard Worker, WebView, native module, guest, capture, customer input, source imports through app, replay or SDK operation.",
+    "Injected transport-port result is intentionally not a numerical/hardware proof.",
+    "No timing/performance qualification; one tiny authored control on shared host.",
+    "Existing RPC deadlines remain unchanged; additional progress is metadata and never extends deadline."
+  ]
+}
