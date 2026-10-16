@@ -20,6 +20,14 @@ HERE = Path(__file__).resolve().parent
 
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+def tool_failures(tools):
+    failures=[]
+    for name,value in tools.items():
+        try:
+            if digest(value['path'])!=value['sha256']: failures.append('changed: '+name)
+        except (OSError,KeyError,TypeError) as error: failures.append('unreadable: '+name+': '+repr(error))
+    return failures
+
 def owned(group=None):
     result = []
     for p in Path('/proc').glob('[0-9]*'):
@@ -59,7 +67,7 @@ def cleanup(child, limit=30):
 def validate_plan(p):
     if p.get('schema') != 'walkthu-final-gate-resource-plan-v12' or p.get('release') is not True:
         raise RuntimeError('No released exact plan; template cannot launch an application gate')
-    if p.get('command') != ['npm','run','verify:lint'] or p.get('workers') != 1 or p.get('node_options') != '--max-old-space-size=2048':
+    if p.get('command') != ['npm','run','verify:lint'] or type(p.get('workers')) is not int or p.get('workers') != 1 or p.get('node_options') != '--max-old-space-size=2048':
         raise RuntimeError('Unchanged full command, one worker and2GiB heap are required')
     if p.get('phase_caps_s') != {'preflight':30,'execution':3600,'cleanup':20,'postcheck':30} or p.get('outer_cap_s') != 3740:
         raise RuntimeError('Original supervisor phases and declared outer cap must remain exact')
@@ -166,8 +174,8 @@ def main():
                 core_data=core_path.read_bytes();core_receipt=json.loads(core_data)
                 result['core_receipt_sha256']=hashlib.sha256(core_data).hexdigest()
             except Exception as error:failure=failure or 'missing/invalid core receipt: '+repr(error)
-        for name,value in tools.items():
-            if digest(value['path'])!=value['sha256']:failure=failure or 'tool changed: '+name
+        result['tool_postcheck_failures']=tool_failures(tools)
+        if result['tool_postcheck_failures']:failure=failure or 'tool postcheck: '+repr(result['tool_postcheck_failures'])
         result.update(failure=failure,supervisor_exit_code=code,cleanup=cleanup_result,interruptions=interruptions,elapsed_s_before_publication=time.monotonic()-START,core_receipt=core_receipt)
         # Monitor remains live through core cleanup/postcheck and this outer durable publication.
         publish();stop.set()

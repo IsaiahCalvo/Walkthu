@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-v12-authored-controls-result-v1",
+  "argv": [
+    "taskset",
+    "-c",
+    "4",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/controls.py"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "wall_s": 1.2834377149993088,
+  "cap_s": 20,
+  "group_absent": true,
+  "source_before": {
+    "/workspace/scratch/indoor-final-gate-v12/scripts/check-application-gate.py": "68e8bde5e714c786fd1083a1dd89699cd1a193ad4e1a5f288dfeb1f19052e5a3",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/controls.py": "f2a56aa1bd44153b9482a24f62a478008256d40b197b38eb157bac52e21c4238",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/prepare_plan.py": "e4b5e985ab52c3b3de6bcbeb2e736e13c1821acde73030926733f44561df53fe",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/run.py": "3ce842c19ec4328eed12337acff71bb83c07779918651d53f9be299f9f6a95bf",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/plan-template.json": "f46d49a707bcee961942259babe26ad7c34f0f5cb58450885ea5c2189494b8e5"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-final-gate-v12/scripts/check-application-gate.py": "68e8bde5e714c786fd1083a1dd89699cd1a193ad4e1a5f288dfeb1f19052e5a3",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/controls.py": "f2a56aa1bd44153b9482a24f62a478008256d40b197b38eb157bac52e21c4238",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/prepare_plan.py": "e4b5e985ab52c3b3de6bcbeb2e736e13c1821acde73030926733f44561df53fe",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/run.py": "3ce842c19ec4328eed12337acff71bb83c07779918651d53f9be299f9f6a95bf",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/indoor-final-gate-v12/plan-template.json": "f46d49a707bcee961942259babe26ad7c34f0f5cb58450885ea5c2189494b8e5"
+  },
+  "source_unchanged": true,
+  "log_sha256": "800c02b94cffd59ac6bde5ba312a6586592e30ad89171c38222ead93808263c3",
+  "scope": "Pure resource/plan controls and owned harmless Python detached-child cleanup, no app/full gate/data/compiler/browser/guest."
+}

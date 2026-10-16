@@ -86,9 +86,24 @@ class Controls(unittest.TestCase):
         p=json.loads((HERE/'plan-template.json').read_text())
         with self.assertRaisesRegex(RuntimeError,'No released'):runner.validate_plan(p)
         p['release']=True;runner.validate_plan(p)
-        for change in [{'command':['npm','run','test:web']},{'workers':2},{'node_options':'--max-old-space-size=3072'},{'outer_cap_s':4000},{'resource_samples_capacity':1900}]:
+        for change in [{'command':['npm','run','test:web']},{'workers':2},{'workers':True},{'node_options':'--max-old-space-size=3072'},{'outer_cap_s':4000},{'resource_samples_capacity':1900}]:
             bad={**p,**change}
             with self.assertRaises(RuntimeError):runner.validate_plan(bad)
+    def test_changed_and_missing_tool_are_terminal_failures_without_throwing_away_receipt(self):
+        path=self.folder/'tool.py';path.write_text('original')
+        tools={'owned':{'path':str(path),'sha256':runner.digest(path)}}
+        self.assertEqual(runner.tool_failures(tools),[])
+        path.write_text('changed');self.assertEqual(runner.tool_failures(tools),['changed: owned'])
+        path.unlink();self.assertTrue(runner.tool_failures(tools)[0].startswith('unreadable: owned:'))
+    def test_protected_tree_additions_do_not_change_original_supervisor_caps_or_command(self):
+        import ast
+        source=(HERE.parents[2]/'scripts/check-application-gate.py').read_text()
+        tree=ast.parse(source)
+        paths=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='source_paths' for t in n.targets))
+        for path in ['scripts','experiments/basalt-generic-context','experiments/basalt-generic-native-worker']:self.assertIn(path,paths)
+        commands=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='commands' for t in n.targets))
+        self.assertEqual(commands['full'],['npm','run','verify:lint'])
+        for literal in ["'execution_cap_s': 3600","'preflight_cap_s': 30", "'postcheck_cap_s': 30", "'cleanup_cap_s': 20"]:self.assertIn(literal,source)
     def test_actual_detached_child_is_reaped_by_owned_cleanup(self):
         self.assertEqual(ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0),0)
         code="import subprocess,sys; p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(10)'],start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);print(p.pid,flush=True)"
