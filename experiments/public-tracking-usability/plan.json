@@ -1,0 +1,126 @@
+{
+  "protocol": "walkthu-public-tracking-usability-plan/v1",
+  "selection": "sealed packaged public grid40 provided DS240square/config7; original whole stage failed; no native authority",
+  "sourcePublication": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-packaged-replay/results/publication.json",
+    "bytes": 4730,
+    "sha256": "52be3dd3b55021b111473686bf484750a5c69156c4a76933bb9224a99ea144b4"
+  },
+  "sourceManifest": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-packaged-replay/results/preflight-final/manifest.json",
+    "bytes": 7693,
+    "sha256": "199e06f1d9e6ae7755d64099732a97a478f95c0ca211cc35d32f8fb3185b81dc"
+  },
+  "artifacts": {
+    "frontend.wasm": {
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+      "mime": "application/wasm"
+    },
+    "calibration.json": {
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+      "mime": "application/json"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    }
+  },
+  "context": {
+    "authority": "provided-TUMVI-room1-calibration-no-phone-authority",
+    "owner": {
+      "sourceClock": "TUMVI-author-common-nanoseconds",
+      "clockEpoch": "room1-author-export-1",
+      "frameEpoch": "original-flow-worker-first-origin-v1",
+      "worldEpoch": "public-original-flow-worker-world-v1",
+      "reactorHandle": 1,
+      "artifactSha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "declaration": {
+      "profileId": "provided-room1-DS240square-native-floor-nearest",
+      "profileRestartKey": "provided-calib:95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf:config:3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "allowUnmeasuredExperimentalModel": true,
+      "allowConfiguredGravityZUpAssumption": true,
+      "lineagePolicy": "rolling-four-mature-sets-v1"
+    }
+  },
+  "fixSchedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "syntheticPageTapsPx": [
+    [
+      450,
+      500
+    ],
+    [
+      500,
+      500
+    ]
+  ],
+  "syntheticPageSizePx": [
+    1000,
+    1000
+  ],
+  "thresholdsUnchanged": {
+    "providerDistanceM": 0.5,
+    "pageDistancePx": 10
+  },
+  "inputs": {
+    "receipt": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/receipt.json",
+      "bytes": 16584,
+      "sha256": "338b107a645fda39df280cc67d3924df5b0162016514079eaa8bf4e3081f519b"
+    },
+    "browser": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/browser.json",
+      "bytes": 5999,
+      "sha256": "af361b74257c41fb590b619ccd211e5fa2626e94614f3f11ec6fab76144a22cd"
+    }
+  },
+  "cases": {
+    "nominal": {
+      "queries": 201,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/nominal/raw.jsonl",
+        "bytes": 2798591,
+        "sha256": "3d64d00253e6261df3c0195b727d460960bc750359fd97ff4acec74c4692300a"
+      }
+    },
+    "prefix": {
+      "queries": 101,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/browser-d82d44a0-471d-4e88-86f5-95b85d6a0d33/browser/prefix/raw.jsonl",
+        "bytes": 1271629,
+        "sha256": "edd273ed6e1b592a4b690bd00c4e76f0b15307d0c32079fdd46804cd1765ee22"
+      }
+    }
+  },
+  "GTRead": false,
+  "estimatorRerun": false,
+  "fixScheduleChosenWithoutOutputRows": true,
+  "savedRowsOpenedByThisPreparation": false,
+  "negativeCasesExcluded": "empty unfinished caller row; frozen unexecuted; unchanged original failure, neither is a successful pipeline case",
+  "futureVariantPolicy": "new immutable declared plan required; no directory discovery or silent artifact/profile replacement"
+}

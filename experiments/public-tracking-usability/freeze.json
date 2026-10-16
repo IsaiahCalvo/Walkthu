@@ -1,0 +1,96 @@
+{
+  "protocol": "walkthu-public-tracking-usability-freeze/v1",
+  "baseCommit": "5c1944b1220b10c7f1cf53b0a3aec6df379e0551",
+  "sources": {
+    "experiments/public-tracking-usability/evaluator.ts": {
+      "bytes": 12172,
+      "sha256": "2dbbf05d885d5ca4af05c1007cfe4afa5a2381aa8f5ae102fadcbf743828d68c"
+    },
+    "experiments/public-tracking-usability/LICENSE": {
+      "bytes": 1075,
+      "sha256": "46a17444892465d56af7db7386058997728f6e7541bea03864195148601899e5"
+    },
+    "experiments/public-tracking-usability/fixtures.ts": {
+      "bytes": 5361,
+      "sha256": "219b55d4b985136fba5347a86edaa73727ce13e9a17dfdaa4a3a85c1a3861435"
+    },
+    "experiments/public-tracking-usability/evaluator.test.ts": {
+      "bytes": 9138,
+      "sha256": "9fb913d3f66a98b5c061f2fe732b396284a1031f019d4dc37165ea18ca3393de"
+    },
+    "experiments/public-tracking-usability/README.md": {
+      "bytes": 3135,
+      "sha256": "ec827eb355de0b0cab90ac4937383718ddaa904c4b41980a579ae7ab384401f9"
+    },
+    "experiments/public-tracking-usability/plan.json": {
+      "bytes": 4271,
+      "sha256": "b8b86d8c42091c252e47010c0bb0580227d8b50c371b348c8e8472a93addcbd4"
+    },
+    "experiments/public-tracking-usability/run.py": {
+      "bytes": 6830,
+      "sha256": "ebe33462c6e7a8230bf5396b2c60cf02874491d9089222654a27d7df0aededd5"
+    },
+    "experiments/public-tracking-usability/cli.ts": {
+      "bytes": 5260,
+      "sha256": "7c6e3411065cb8e4f4748fa3a911d881f54df6597785ae2ee35f690f04fcdc61"
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    "packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    "packages/shared/src/indoor/types.ts": {
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    "experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    }
+  },
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+  "tools": {
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "st_size": 124827920,
+      "st_mtime_ns": 1790150208000000000,
+      "st_ino": 1844065
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild": {
+      "st_size": 11407472,
+      "st_mtime_ns": 1791930140256614803,
+      "st_ino": 701003
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild": {
+      "st_size": 11407472,
+      "st_mtime_ns": 1791930140256614803,
+      "st_ino": 701003
+    }
+  },
+  "compilerIdentity": {
+    "cli": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    },
+    "native": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    }
+  },
+  "nodeReusedPreviouslyVerifiedIdentity": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "prior_verified_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "digest_recomputed_this_stage": false,
+    "bytes": 124827920,
+    "mtime_ns": 1790150208000000000,
+    "inode": 1844065
+  },
+  "preparedOnly": true,
+  "noSavedRowsOrGTRead": true
+}
