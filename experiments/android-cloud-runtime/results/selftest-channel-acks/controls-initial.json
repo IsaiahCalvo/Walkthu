@@ -1,0 +1,32 @@
+{
+  "kind": "per-channel-ACK-and-task-bound-fixtures-not-Android",
+  "cap_seconds": 60,
+  "before": {
+    "experiments/android-cloud-runtime/run.py": "a33b5a67bf76568fbc7263d0d9a0797e00283db1d36c1b887f9c71a7d85b9187",
+    "experiments/android-cloud-runtime/selftest.py": "2e4713dc4472eaff81cc180ec69e5313f8a6f73d22d9c61c6d5f40daa74080f8",
+    "experiments/android-cloud-runtime/test_run.py": "e64c1765548f9f0d3b61fabd29822cdafbd6480d7c79355fc901cfccac7eac85",
+    "experiments/android-cloud-runtime/test_selftest.py": "3b3c311fbc08d1ed559c817075b0e7e7b9ec68ecbe0806afe78bcd410b54ffea"
+  },
+  "contention": "Root native/fullgate/frontend concurrent; no latency qualification",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-cloud-runtime",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "wall_seconds_lower_bound": 1.1449259890068788,
+  "after": {
+    "experiments/android-cloud-runtime/run.py": "a33b5a67bf76568fbc7263d0d9a0797e00283db1d36c1b887f9c71a7d85b9187",
+    "experiments/android-cloud-runtime/selftest.py": "2e4713dc4472eaff81cc180ec69e5313f8a6f73d22d9c61c6d5f40daa74080f8",
+    "experiments/android-cloud-runtime/test_run.py": "e64c1765548f9f0d3b61fabd29822cdafbd6480d7c79355fc901cfccac7eac85",
+    "experiments/android-cloud-runtime/test_selftest.py": "3b3c311fbc08d1ed559c817075b0e7e7b9ec68ecbe0806afe78bcd410b54ffea"
+  },
+  "source_unchanged": true,
+  "log_sha256": "1967d4f8685421167c3e9c76206f86c8b2ae27cca4401f93bf2c050600a485bd"
+}

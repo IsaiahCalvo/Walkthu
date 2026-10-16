@@ -11,8 +11,10 @@ import xml.etree.ElementTree as ET
 MAX_XML = 1024 * 1024
 MAX_COUNT = 9007199254740991
 WORKER_PREFIX = 'WALKTHU_WORKER_STATUS '
-PROTOCOL = 'walkthu-cloud-worker-status/v1'
+PROTOCOL = 'walkthu-cloud-worker-status/v2'
+LEGACY_PROTOCOL = 'walkthu-cloud-worker-status/v1'
 CAPTURE = re.compile(r'^Frames accepted (0|[1-9][0-9]*) · ACK successes \(all channels\) (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
+CHANNELS = re.compile(r'^Frame ACK successes (0|[1-9][0-9]*) · IMU ACK successes (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
 SOURCE_PHASE = re.compile(r'^(idle|permission|starting|capturing|unsupported|denied|failed) · [0-9]+ features · [0-9]+ IMU samples received$')
 BOUNDS = re.compile(r'^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$')
 
@@ -40,7 +42,9 @@ def worker_status(text):
                 'startupFramesNotAdmitted', 'startupImuRecordsUnknown', 'nativeQualified', 'metricPose',
                 'kernelReadyObserved', 'lastConsumedDerivedGridRecords', 'imuAbiCommandCount',
                 'captureGeneration', 'transportAckSuccesses', 'transportAckFailures', 'transportAckScope'}
-    if type(value) is not dict or set(value) != required or value['protocol'] != PROTOCOL:
+    if type(value) is dict and value.get('protocol') == PROTOCOL:
+        required |= {'frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'}
+    if type(value) is not dict or set(value) != required or value['protocol'] not in (PROTOCOL, LEGACY_PROTOCOL):
         raise ValueError('Unexpected Worker marker schema')
     if value['phase'] not in ('idle', 'waiting-host', 'waiting-model', 'initializing', 'ready',
                               'failed', 'retired', 'unavailable', 'unknown'):
@@ -51,6 +55,13 @@ def worker_status(text):
                 'lastConsumedDerivedGridRecords', 'captureGeneration', 'transportAckSuccesses', 'transportAckFailures'):
         if value[key] is not None:
             count(value[key])
+    if value['protocol'] == PROTOCOL:
+        for key in ('frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'):
+            if value[key] is not None:
+                count(value[key])
+        channels = [value[key] for key in ('frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses')]
+        if value['transportAckSuccesses'] is not None and sum(v for v in channels if v is not None) > value['transportAckSuccesses']:
+            raise ValueError('Channel ACK successes exceed reported total')
     if value['lastConsumedDerivedGridRecords'] is not None and value['lastConsumedDerivedGridRecords'] > 64:
         raise ValueError('Derived-grid diagnostic exceeds source bound')
     if type(value['kernelReadyObserved']) is not bool or value['imuAbiCommandCount'] is not None or value['transportAckScope'] != 'controller-instance-lifetime-all-channels':
@@ -76,16 +87,23 @@ class Snapshot:
         # Android sometimes exposes the same label in text and content-desc.
         self.texts = set(v for node in self.nodes for v in (node.get('text'), node.get('content-desc')) if v)
         captures = set()
+        channels = set()
         workers = []
         for label in self.texts:
             match = CAPTURE.fullmatch(label)
             if match:
                 captures.add(tuple(count(int(v)) for v in match.groups()))
+            channel_match = CHANNELS.fullmatch(label)
+            if channel_match:
+                channels.add(tuple(count(int(v)) for v in channel_match.groups()))
             if label.startswith(WORKER_PREFIX):
                 workers.append(worker_status(label))
-        if len(captures) > 1 or len(workers) > 1:
+        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1:
             raise ValueError('Ambiguous self-test diagnostics')
         self.capture = next(iter(captures), None)
+        self.channels = next(iter(channels), None)
+        if self.capture and self.channels and (self.capture[2] != self.channels[2] or sum(self.channels[:2]) > self.capture[1]):
+            raise ValueError('Capture channel/total ACK diagnostics inconsistent')
         self.worker = workers[0] if workers else None
         self.is_selftest = 'Indoor cloud self-test' in self.texts
         self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
@@ -117,6 +135,7 @@ class Evidence:
     """One app-start scope. Rewinds cannot silently become a new successful run."""
     def __init__(self):
         self.capture_previous = None
+        self.channels_previous = None
         self.worker_previous = None
         self.worker_retired = False
 
@@ -132,15 +151,21 @@ class Evidence:
             if self.capture_previous and any(a < b for a, b in zip(c, self.capture_previous)):
                 raise ValueError('Capture counter rewind in same source run')
             self.capture_previous = c
+        if snapshot.channels is not None:
+            if self.channels_previous and any(a < b for a, b in zip(snapshot.channels, self.channels_previous)):
+                raise ValueError('Capture channel ACK counter rewind')
+            self.channels_previous = snapshot.channels
         if w is not None:
             if self.worker_previous:
                 old = self.worker_previous
+                if old['protocol'] != w['protocol']:
+                    raise ValueError('Worker protocol changed in same source run')
                 for scope in ('generation', 'captureGeneration'):
                     if old[scope] is not None and w[scope] != old[scope]:
                         raise ValueError('Worker/capture generation changed in same source run')
                 for key in ('completedFrames', 'startupFramesNotAdmitted', 'startupImuRecordsUnknown',
-                            'transportAckSuccesses', 'transportAckFailures'):
-                    if old[key] is not None and w[key] is not None and w[key] < old[key]:
+                            'transportAckSuccesses', 'transportAckFailures', 'frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'):
+                    if old.get(key) is not None and w.get(key) is not None and w[key] < old[key]:
                         raise ValueError('Worker counter rewind in same source run')
             if w['captureGeneration'] is not None and w['captureGeneration'] > 0:
                 self.worker_previous = w
@@ -148,12 +173,12 @@ class Evidence:
         if w is not None:
             if w['phase'] in ('failed', 'retired') or (w['transportAckFailures'] or 0) > 0:
                 worker = 'failed'
-            elif w['phase'] == 'ready' and w['kernelReadyObserved'] is True and w['generation'] is not None and w['captureGeneration'] is not None and w['captureGeneration'] > 0 and all(
+            elif w['protocol'] == PROTOCOL and w['phase'] == 'ready' and w['kernelReadyObserved'] is True and w['generation'] is not None and w['captureGeneration'] is not None and w['captureGeneration'] > 0 and all(
                     w[key] is not None and w[key] > 0 for key in
-                    ('completedFrames', 'lastConsumedDerivedGridRecords', 'transportAckSuccesses')) and w['transportAckFailures'] == 0:
+                    ('completedFrames', 'lastConsumedDerivedGridRecords', 'transportAckSuccesses', 'frameAckSuccesses', 'imuAckSuccesses')) and w['transportAckFailures'] == 0:
                 worker = 'passed'
         return {
-            'capture': 'failed' if snapshot.source_failed else ('failed' if c[2] else 'passed' if c[0] > 0 and c[1] > 0 else 'unknown') if c else 'unknown',
+            'capture': 'failed' if snapshot.source_failed else ('failed' if c[2] else 'passed' if c[0] > 0 and snapshot.channels is not None and snapshot.channels[0] > 0 and snapshot.channels[1] > 0 else 'unknown') if c else 'unknown',
             'worker': worker,
         }
 
@@ -165,7 +190,7 @@ def collect(command, device, package, publish):
     No APK fixture or adb process exit can manufacture a completed result. Partial states
     are published before each risky operation and retained when the smoke budget ends.
     """
-    result = {'protocol': 'walkthu-cloud-selftest-collection/v1', 'status': 'pending',
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v2', 'status': 'pending',
               'capture_ack': 'unknown', 'worker': 'unknown', 'capture_stopped': 'unknown',
               'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
               'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
@@ -187,6 +212,7 @@ def collect(command, device, package, publish):
         result['source_failure_observed'] = snapshot.source_failed
         if snapshot.capture is not None:
             result['capture_counters'] = list(snapshot.capture)
+            result['capture_channel_counters'] = list(snapshot.channels) if snapshot.channels is not None else None
             result['capture_ack'] = actual['capture']
         if snapshot.worker is not None and not evidence.worker_retired:
             result['worker_diagnostic'] = snapshot.worker

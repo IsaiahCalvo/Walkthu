@@ -136,11 +136,22 @@ def reap_owned(deadline):
     return 'Owned/adopted children not reaped before cleanup deadline'
 
 
+def boot_remaining(allowance, prior):
+    # A finite declared task allowance, not a global ceiling across old failed tasks.
+    if type(allowance) is not int or not 1 <= allowance <= 1800:
+        raise ValueError('Declared boot allowance must be an integer in [1,1800] seconds')
+    if not math.isfinite(prior) or not 0 <= prior < allowance:
+        raise ValueError('Retained cost must be finite and less than this task allowance')
+    return allowance - prior
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--run-id', default=str(uuid.uuid4()))
+    p.add_argument('--boot-seconds', type=int, default=600,
+                   help='Finite declared boot task allowance, max1800; longer work requires actual kernel progress review')
     p.add_argument('--prior-boot-seconds', type=float, default=0,
-                   help='Retained actual failed-attempt cost charged against cumulative 600 seconds')
+                   help='Retained failed-attempt cost within this declared task; old task receipts remain immutable')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     p.add_argument('--apk', type=Path)
     p.add_argument('--apk-sha256')
@@ -150,8 +161,7 @@ def parser():
 
 def main():
     args = parser().parse_args()
-    if not math.isfinite(args.prior_boot_seconds) or not 0 <= args.prior_boot_seconds < 600:
-        raise ValueError('Prior boot cost must be finite and in [0,600)')
+    remaining_boot = boot_remaining(args.boot_seconds, args.prior_boot_seconds)
     root = ROOT / args.run_id
     if root.parent != ROOT or not args.run_id or '/' in args.run_id or args.run_id in ('.', '..'):
         raise ValueError('Invalid run ID')
@@ -179,7 +189,7 @@ def main():
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 outer['namespace'] = 'started'
                 outer_path.write_text(json.dumps(outer, indent=2) + '\n')
-                child.wait(timeout=740 - args.prior_boot_seconds)  # 600 boot +120 smoke +15 cleanup +5 publication.
+                child.wait(timeout=remaining_boot + 140)  # Declared boot +120 smoke +15 cleanup +5 publication.
             outer.update(status='passed' if child.returncode == 0 else 'failed', exit=child.returncode)
         except BaseException as exc:
             outer.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
@@ -204,14 +214,14 @@ def main():
                'boot': 'not-started', 'smoke': 'not-executed',
                'app_selftest': {'status': 'not-executed'},
                'guest_pose_or_hardware_qualification': 'unknown',
-               'budgets_seconds': {'boot_cumulative': 600, 'boot_prior_actual': args.prior_boot_seconds,
-                                   'boot_remaining': 600 - args.prior_boot_seconds, 'smoke': 120, 'cleanup': 15},
+               'budgets_seconds': {'boot_cumulative': args.boot_seconds, 'boot_prior_actual': args.prior_boot_seconds,
+                                   'boot_remaining': remaining_boot, 'smoke': 120, 'cleanup': 15},
                'network': 'owned network namespace; loopback only; no external interface',
                'clock_note': 'Host monotonic observations and raw guest outputs are distinct; no mapping asserted.'}
     path = root / 'receipt.json'
     children = []
     boot_start = time.monotonic()
-    phase_deadline = boot_start + 600 - args.prior_boot_seconds
+    phase_deadline = boot_start + remaining_boot
     cleanup_error = None
     old_handler = {}
 

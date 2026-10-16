@@ -1,0 +1,37 @@
+test_ack_failure_never_completed_success (test_selftest.ParserControls.test_ack_failure_never_completed_success) ... ok
+test_actual_failure_is_not_hidden_by_completed_count (test_selftest.ParserControls.test_actual_failure_is_not_hidden_by_completed_count) ... ok
+test_actual_source_failure_with_no_ack_counter_is_failed (test_selftest.ParserControls.test_actual_source_failure_with_no_ack_counter_is_failed) ... ok
+test_ambiguous_target_rejected (test_selftest.ParserControls.test_ambiguous_target_rejected) ... ok
+test_bad_json_shape_types_authority_and_bounds_rejected (test_selftest.ParserControls.test_bad_json_shape_types_authority_and_bounds_rejected) ... ok
+test_capture_all_channel_counts_alone_do_not_prove_frame_ack (test_selftest.ParserControls.test_capture_all_channel_counts_alone_do_not_prove_frame_ack) ... ok
+test_capture_counter_rewind (test_selftest.ParserControls.test_capture_counter_rewind) ... ok
+test_capture_requires_frame_and_imu_ack_separately (test_selftest.ParserControls.test_capture_requires_frame_and_imu_ack_separately) ... ok
+test_channel_ack_rewind_rejected (test_selftest.ParserControls.test_channel_ack_rewind_rejected) ... ok
+test_channel_totals_must_be_consistent (test_selftest.ParserControls.test_channel_totals_must_be_consistent) ... ok
+test_command_failure_saved_failed_not_android_result (test_selftest.ParserControls.test_command_failure_saved_failed_not_android_result) ... ok
+test_disabled_foreign_or_missing_target_never_tapped (test_selftest.ParserControls.test_disabled_foreign_or_missing_target_never_tapped) ... ok
+test_duplicate_conflicting_diagnostics_rejected (test_selftest.ParserControls.test_duplicate_conflicting_diagnostics_rejected) ... ok
+test_duplicate_json_fields_rejected (test_selftest.ParserControls.test_duplicate_json_fields_rejected) ... ok
+test_foreign_package_ignored (test_selftest.ParserControls.test_foreign_package_ignored) ... ok
+test_imu_or_aux_ack_alone_not_worker_frame_ack (test_selftest.ParserControls.test_imu_or_aux_ack_alone_not_worker_frame_ack) ... ok
+test_initialization_not_completed_result (test_selftest.ParserControls.test_initialization_not_completed_result) ... ok
+test_legacy_worker_marker_cannot_prove_channel_ack (test_selftest.ParserControls.test_legacy_worker_marker_cannot_prove_channel_ack) ... ok
+test_missing_handshake_grid_or_ack_remains_unknown (test_selftest.ParserControls.test_missing_handshake_grid_or_ack_remains_unknown) ... ok
+test_missing_marker_and_process_only_are_unknown (test_selftest.ParserControls.test_missing_marker_and_process_only_are_unknown) ... ok
+test_nearest_actual_clickable_ancestor (test_selftest.ParserControls.test_nearest_actual_clickable_ancestor) ... ok
+test_no_title_never_yields_evidence (test_selftest.ParserControls.test_no_title_never_yields_evidence) ... ok
+test_observation_bound_not_process_success (test_selftest.ParserControls.test_observation_bound_not_process_success) ... ok
+test_optional_auxiliary_ack_not_a_frame_imu_gate (test_selftest.ParserControls.test_optional_auxiliary_ack_not_a_frame_imu_gate) ... ok
+test_prestart_capture_generation_does_not_seal_active_scope (test_selftest.ParserControls.test_prestart_capture_generation_does_not_seal_active_scope) ... ok
+test_primitive_marker_predicate_only_not_android_execution (test_selftest.ParserControls.test_primitive_marker_predicate_only_not_android_execution) ... ok
+test_retirement_does_not_readmit_changed_generation (test_selftest.ParserControls.test_retirement_does_not_readmit_changed_generation) ... ok
+test_same_owner_text_and_label_not_two_targets (test_selftest.ParserControls.test_same_owner_text_and_label_not_two_targets) ... ok
+test_timeout_partial_collection_saved_unknown (test_selftest.ParserControls.test_timeout_partial_collection_saved_unknown) ... ok
+test_unavailable_native_source_is_unknown (test_selftest.ParserControls.test_unavailable_native_source_is_unknown) ... ok
+test_untrusted_xml_and_bounds (test_selftest.ParserControls.test_untrusted_xml_and_bounds) ... ok
+test_worker_counter_or_generation_rewind_not_new_run (test_selftest.ParserControls.test_worker_counter_or_generation_rewind_not_new_run) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.114s
+
+OK

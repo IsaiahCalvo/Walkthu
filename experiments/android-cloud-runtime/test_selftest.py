@@ -20,10 +20,10 @@ def xml(*nodes):
 
 
 def diagnostic(**changes):
-    value = dict(protocol='walkthu-cloud-worker-status/v1', phase='ready', reason='actual-frame-completed-unqualified',
+    value = dict(protocol='walkthu-cloud-worker-status/v2', phase='ready', reason='actual-frame-completed-unqualified',
                  generation=0, completedFrames=1, startupFramesNotAdmitted=2, startupImuRecordsUnknown=3,
                  nativeQualified=False, metricPose=None, kernelReadyObserved=True, lastConsumedDerivedGridRecords=3,
-                 imuAbiCommandCount=None, captureGeneration=1, transportAckSuccesses=1, transportAckFailures=0,
+                 imuAbiCommandCount=None, captureGeneration=1, transportAckSuccesses=2, transportAckFailures=0, frameAckSuccesses=1, imuAckSuccesses=1, auxiliaryAckSuccesses=0,
                  transportAckScope='controller-instance-lifetime-all-channels')
     value.update(changes)
     return WORKER_PREFIX + json.dumps(value)
@@ -51,14 +51,15 @@ class ParserControls(unittest.TestCase):
     def test_missing_handshake_grid_or_ack_remains_unknown(self):
         for changes in ({'kernelReadyObserved': False}, {'lastConsumedDerivedGridRecords': None},
                         {'lastConsumedDerivedGridRecords': 0}, {'transportAckSuccesses': None},
-                        {'transportAckSuccesses': 0}, {'transportAckFailures': None},
+                        {'transportAckFailures': None}, {'frameAckSuccesses': None}, {'imuAckSuccesses': None},
+                        {'frameAckSuccesses': 0}, {'imuAckSuccesses': 0},
                         {'captureGeneration': None}, {'generation': None}, {'phase': 'unavailable'}):
             with self.subTest(changes=changes):
                 self.assertEqual(Evidence().accept(snapshot(node(diagnostic(**changes))))['worker'], 'unknown')
 
     def test_prestart_capture_generation_does_not_seal_active_scope(self):
         e = Evidence()
-        self.assertEqual(e.accept(snapshot(node(diagnostic(captureGeneration=0, completedFrames=0, transportAckSuccesses=0))))['worker'], 'unknown')
+        self.assertEqual(e.accept(snapshot(node(diagnostic(captureGeneration=0, completedFrames=0, transportAckSuccesses=0, frameAckSuccesses=0, imuAckSuccesses=0))))['worker'], 'unknown')
         self.assertEqual(e.accept(snapshot(node(diagnostic())))['worker'], 'passed')
         with self.assertRaises(ValueError):
             e.accept(snapshot(node(diagnostic(captureGeneration=2))))
@@ -80,12 +81,50 @@ class ParserControls(unittest.TestCase):
         # This validates the authored predicate, never a real app/ABI execution claim.
         self.assertEqual(Evidence().accept(snapshot(node(diagnostic())))['worker'], 'passed')
 
-    def test_capture_needs_frame_and_successful_native_ack(self):
+    def test_capture_all_channel_counts_alone_do_not_prove_frame_ack(self):
         for frame, ack, failure, expected in ((0, 0, 0, 'unknown'), (1, 0, 0, 'unknown'),
-                                             (0, 1, 0, 'unknown'), (1, 1, 0, 'passed'), (1, 1, 1, 'failed')):
+                                             (0, 1, 0, 'unknown'), (1, 1, 0, 'unknown'), (1, 1, 1, 'failed')):
             with self.subTest(frame=frame, ack=ack, failure=failure):
                 label = f'Frames accepted {frame} · ACK successes (all channels) {ack} · failures {failure}'
                 self.assertEqual(Evidence().accept(snapshot(node(label)))['capture'], expected)
+
+    def test_capture_requires_frame_and_imu_ack_separately(self):
+        total = node('Frames accepted 3 · ACK successes (all channels) 3 · failures 0')
+        for frame, imu, expected in ((0, 3, 'unknown'), (3, 0, 'unknown'), (1, 2, 'passed')):
+            channel = node(f'Frame ACK successes {frame} · IMU ACK successes {imu} · failures 0')
+            self.assertEqual(Evidence().accept(snapshot(total, channel))['capture'], expected)
+
+    def test_optional_auxiliary_ack_not_a_frame_imu_gate(self):
+        self.assertEqual(Evidence().accept(snapshot(node(diagnostic(auxiliaryAckSuccesses=None))))['worker'], 'passed')
+        with self.assertRaises(ValueError):
+            worker_status(diagnostic(auxiliaryAckSuccesses=None, transportAckSuccesses=1))
+
+    def test_channel_totals_must_be_consistent(self):
+        for changes in ({'transportAckSuccesses': 1}, {'frameAckSuccesses': True}, {'imuAckSuccesses': -1}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                worker_status(diagnostic(**changes))
+        with self.assertRaises(ValueError):
+            snapshot(node('Frames accepted 1 · ACK successes (all channels) 1 · failures 0'),
+                     node('Frame ACK successes 1 · IMU ACK successes 1 · failures 0'))
+
+    def test_legacy_worker_marker_cannot_prove_channel_ack(self):
+        value = json.loads(diagnostic()[len(WORKER_PREFIX):])
+        value['protocol'] = 'walkthu-cloud-worker-status/v1'
+        for key in ('frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'):
+            del value[key]
+        legacy = WORKER_PREFIX + json.dumps(value)
+        self.assertEqual(Evidence().accept(snapshot(node(legacy)))['worker'], 'unknown')
+
+    def test_imu_or_aux_ack_alone_not_worker_frame_ack(self):
+        for changes in ({'frameAckSuccesses': 0, 'imuAckSuccesses': 2},
+                        {'frameAckSuccesses': 0, 'imuAckSuccesses': 0, 'auxiliaryAckSuccesses': 2}):
+            self.assertEqual(Evidence().accept(snapshot(node(diagnostic(**changes))))['worker'], 'unknown')
+
+    def test_channel_ack_rewind_rejected(self):
+        e = Evidence()
+        e.accept(snapshot(node(diagnostic())))
+        with self.assertRaises(ValueError):
+            e.accept(snapshot(node(diagnostic(frameAckSuccesses=0))))
 
     def test_actual_source_failure_with_no_ack_counter_is_failed(self):
         for text in ('failed · 0 features · 0 IMU samples received', 'denied · 0 features · 0 IMU samples received'):

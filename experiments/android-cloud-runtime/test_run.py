@@ -24,6 +24,14 @@ class PureControls(unittest.TestCase):
         self.assertIn('hw.sdCard=no', c)
         self.assertNotIn('snapshot.present=yes', c)
 
+    def test_finite_declared_boot_allowance_preserves_charged_cost(self):
+        self.assertEqual(r.boot_remaining(600, 11.5), 588.5)
+        self.assertEqual(r.boot_remaining(1800, 600.5), 1199.5)
+        for allowance, prior in ((0, 0), (1801, 0), (True, 0), (600, -1),
+                                 (600, 600), (600, float('nan')), (600, float('inf'))):
+            with self.subTest(allowance=allowance, prior=prior), self.assertRaises(ValueError):
+                r.boot_remaining(allowance, prior)
+
     def test_auth_bypass_requires_verified_namespace(self):
         for value in (False, None, 'true', 1):
             with self.subTest(value=value), self.assertRaises(ValueError):
