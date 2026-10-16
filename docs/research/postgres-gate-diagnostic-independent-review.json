@@ -1,0 +1,112 @@
+{
+  "scope": "Read-only TypeScript AST equivalence review; no costly PostgreSQL rerun",
+  "base_commit": "491843c",
+  "file": "apps/web/src/lib/annotation-mutation-postgres.test.ts",
+  "source_sha256": "3d3b0cdc616ca018cf38ceb2d7a93168c196a2d68ea2e97571a6d3386e807093",
+  "vector_initializer_AST_identical": true,
+  "negative_case_body_AST_identical": true,
+  "pending_outsider_tail_AST_identical": true,
+  "negative_rows": [
+    {
+      "index": 0,
+      "code": "22023",
+      "operationTypes": [
+        "create"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000050-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 1,
+      "code": "P0002",
+      "operationTypes": [
+        "restore"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000051-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 2,
+      "code": "40001",
+      "operationTypes": [
+        "restore"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000052-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 3,
+      "code": "P0002",
+      "operationTypes": [
+        "restore"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000053-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 4,
+      "code": "P0002",
+      "operationTypes": [
+        "restore"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000054-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 5,
+      "code": "22023",
+      "operationTypes": [
+        "create",
+        "restore"
+      ],
+      "operationCount": 2,
+      "mutationId": "00000055-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 6,
+      "code": "22023",
+      "operationTypes": [
+        "create"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000056-3333-4333-8333-333333333333"
+    },
+    {
+      "index": 7,
+      "code": "P0002",
+      "operationTypes": [
+        "create"
+      ],
+      "operationCount": 1,
+      "mutationId": "00000057-3333-4333-8333-333333333333"
+    }
+  ],
+  "pending_outsider": {
+    "mutationIds": [
+      90,
+      91
+    ],
+    "expectedCodes": [
+      "42501",
+      "42501"
+    ],
+    "same_fresh_database": true
+  },
+  "prior_case_timeout_ms": 20000,
+  "new_each_body_timeout": "unchanged Vitest default5000ms, no per-case override",
+  "new_pending_body_timeout": "unchanged Vitest default5000ms, no per-case override",
+  "fixture_hook_timeout_ms": 30000,
+  "created_sentinel_count_zero_assertion_in_all8_rows": true,
+  "collection_initialization_order_safe": true,
+  "create_is_hoisted_function_declaration": true,
+  "canonical_stroke_initialized_before_describe_collection": true,
+  "mutate_serializes_operations_without_mutating_input": true,
+  "only_array_mutation_sites_are_database_lifecycle": true,
+  "concurrent_tests": false,
+  "findings": [],
+  "limits": [
+    "Actual SQL/security outcomes and runtime deadlines depend on owning agent focused/full suite runs, not repeated here.",
+    "Hoisted vectors share canonicalStroke references as before; static source has no mutation of those inputs and mutate only JSON serializes them."
+  ],
+  "original_audit_sha256": "9a040bc8247802f99b2f3ae0d314d94ce24cb3d63388a662652e7a7cc0561fbd"
+}

@@ -1,0 +1,67 @@
+{
+  "comparison_base": "491843c",
+  "file": "apps/web/src/lib/annotation-mutation-postgres.test.ts",
+  "new_source_sha256": "3d3b0cdc616ca018cf38ceb2d7a93168c196a2d68ea2e97571a6d3386e807093",
+  "equivalence": "Whitespace-independent exact original vector (renamed binding only), per-negative callback body and pending/outsider callback body",
+  "vector_token_sha256": "accf76458e0420f73ee98e2e932480bba8e6c228853e19a996a34b4bb1f0cb2d",
+  "negative_body_token_sha256": "97e6456c99514d6660d5f6497ef220021eac32a7053fe9405aa79f3780930eb3",
+  "pending_outsider_body_token_sha256": "693a7e87dffdad43c827cdb80bb41cb2366bf2985845098340d2ae45fe62cec6",
+  "all_three_content_equal": true,
+  "old_registered_tests_in_region": 1,
+  "new_registered_tests_in_region": 9,
+  "negative_vector_entries_before_after": [
+    8,
+    8
+  ],
+  "expected_rejection_assertions_before_after": [
+    10,
+    10
+  ],
+  "created_row_count_zero_assertions_before_after": [
+    8,
+    8
+  ],
+  "direct_expect_calls_at_runtime_before_after": [
+    18,
+    18
+  ],
+  "fresh_database_instances_before_after": [
+    9,
+    9
+  ],
+  "negative_mutation_ordinals": [
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
+  ],
+  "pending_outsider_mutation_ordinals": [
+    90,
+    91
+  ],
+  "expected_codes_in_order": [
+    "22023",
+    "P0002",
+    "40001",
+    "P0002",
+    "P0002",
+    "22023",
+    "22023",
+    "P0002",
+    "42501",
+    "42501"
+  ],
+  "annotation_registered_count_before_after": [
+    23,
+    31
+  ],
+  "combined_three_suite_count_before_after": [
+    59,
+    67
+  ],
+  "assertion_budget_change": "Original combined20000ms body replaced by9 independent default5000ms bodies; no global deadline increase. Fixture startup30000ms each."
+}

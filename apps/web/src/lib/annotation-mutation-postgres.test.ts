@@ -753,65 +753,67 @@ describe("KAL-352 annotation create and restore migration", () => {
     });
   });
 
-  it("rejects invalid create/restore targets, shape markers, duplicates, and pending/outsider writes atomically", async () => {
-    const cases: Array<{ operations: unknown[]; code: string }> = [
-      { operations: [create(FIRST, null, canonicalStroke)], code: "22023" },
-      {
-        operations: [
-          { type: "restore", annotationId: FIRST, expectedRevision: 1 },
-        ],
-        code: "P0002",
-      },
-      {
-        operations: [
-          { type: "restore", annotationId: DELETED, expectedRevision: 9 },
-        ],
-        code: "40001",
-      },
-      {
-        operations: [
-          { type: "restore", annotationId: FOREIGN, expectedRevision: 1 },
-        ],
-        code: "P0002",
-      },
-      {
-        operations: [
-          {
-            type: "restore",
-            annotationId: "29292929-2929-4929-8929-292929292929",
-            expectedRevision: 1,
-          },
-        ],
-        code: "P0002",
-      },
-      {
-        operations: [
-          create(CREATED, null, canonicalStroke),
-          { type: "restore", annotationId: CREATED, expectedRevision: 1 },
-        ],
-        code: "22023",
-      },
-      {
-        operations: [
-          create(CREATED, null, {
-            ...canonicalStroke,
-            shape: { kind: "line" },
-          }),
-        ],
-        code: "22023",
-      },
-      {
-        operations: [
-          create(
-            CREATED,
-            "29292929-2929-4929-8929-292929292929",
-            canonicalStroke,
-          ),
-        ],
-        code: "P0002",
-      },
-    ];
-    for (const [index, testCase] of cases.entries()) {
+  const invalidCreateRestoreCases: Array<{ operations: unknown[]; code: string }> = [
+    { operations: [create(FIRST, null, canonicalStroke)], code: "22023" },
+    {
+      operations: [
+        { type: "restore", annotationId: FIRST, expectedRevision: 1 },
+      ],
+      code: "P0002",
+    },
+    {
+      operations: [
+        { type: "restore", annotationId: DELETED, expectedRevision: 9 },
+      ],
+      code: "40001",
+    },
+    {
+      operations: [
+        { type: "restore", annotationId: FOREIGN, expectedRevision: 1 },
+      ],
+      code: "P0002",
+    },
+    {
+      operations: [
+        {
+          type: "restore",
+          annotationId: "29292929-2929-4929-8929-292929292929",
+          expectedRevision: 1,
+        },
+      ],
+      code: "P0002",
+    },
+    {
+      operations: [
+        create(CREATED, null, canonicalStroke),
+        { type: "restore", annotationId: CREATED, expectedRevision: 1 },
+      ],
+      code: "22023",
+    },
+    {
+      operations: [
+        create(CREATED, null, {
+          ...canonicalStroke,
+          shape: { kind: "line" },
+        }),
+      ],
+      code: "22023",
+    },
+    {
+      operations: [
+        create(
+          CREATED,
+          "29292929-2929-4929-8929-292929292929",
+          canonicalStroke,
+        ),
+      ],
+      code: "P0002",
+    },
+  ];
+
+  it.each(invalidCreateRestoreCases.map((testCase, index) => ({ testCase, index })))(
+    "rejects invalid create/restore targets atomically (case $index)",
+    async ({ testCase, index }) => {
       const database = await deployedDatabase();
       await becomeAuthenticated(database, OWNER);
       await expect(
@@ -827,8 +829,10 @@ describe("KAL-352 annotation create and restore migration", () => {
         `select count(*)::integer count from public.annotations where id = '${CREATED}'`,
       );
       expect(unchanged.rows).toEqual([{ count: 0 }]);
-    }
+    },
+  );
 
+  it("rejects pending and outsider annotation creation atomically", async () => {
     const pending = await deployedDatabase();
     await becomeAuthenticated(pending, OWNER);
     await expect(
@@ -842,7 +846,7 @@ describe("KAL-352 annotation create and restore migration", () => {
         create(CREATED, null, canonicalStroke),
       ]),
     ).rejects.toMatchObject({ code: "42501" });
-  }, 20_000);
+  });
 
   it("allows an active organization collaborator to create and restore", async () => {
     const database = await deployedDatabase();
