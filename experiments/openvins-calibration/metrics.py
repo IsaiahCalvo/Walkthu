@@ -157,6 +157,7 @@ def audit(rows, targets, truth, reference_k, source_epoch_ns):
     previous_scored = None
     finite_count = supported = supported_suffix = scored_suffix = 0
     clock_failed = source_failed = 0
+    duplicate_rows = out_of_order_rows = 0
     parameter = []
     errors = []
     rotations = []
@@ -165,6 +166,9 @@ def audit(rows, targets, truth, reference_k, source_epoch_ns):
     for row in rows:
         target = clock_ns(row['camera_source_ns'])
         ordered = last_target is None or target > last_target
+        duplicate = target in seen
+        duplicate_rows += duplicate
+        out_of_order_rows += not ordered
         last_target = target
         seen.add(target)
         current_pose = pose(row)
@@ -214,7 +218,7 @@ def audit(rows, targets, truth, reference_k, source_epoch_ns):
             continue
         supported_suffix += eligible
         k_metrics = calibration_metrics(row.get('K'), reference_k) if finite else None
-        if k_metrics:
+        if k_metrics and not duplicate:
             parameter.append(k_metrics)
         reference = nearest_past(target) if eligible and alignment else None
         if reference is None:
@@ -231,12 +235,16 @@ def audit(rows, targets, truth, reference_k, source_epoch_ns):
     names = ('fx_relative_error', 'fy_relative_error', 'cx_absolute_error_px', 'cy_absolute_error_px', 'distortion_l2')
     cal = {name: summary([row[name] for row in parameter]) for name in names}
     cal['per_query_fixed49_ray_median_px'] = summary([row['fixed_ray_reprojection_px']['median'] for row in parameter])
-    recovered = (len(parameter) == 200 and supported_suffix >= 160
+    complete_unique_coverage = (len(rows) == 601 and seen == expected and duplicate_rows == 0 and out_of_order_rows == 0)
+    recovered = (complete_unique_coverage and not lost and len(parameter) == 200 and supported_suffix >= 160
                  and cal['fx_relative_error']['median'] <= .05 and cal['fy_relative_error']['median'] <= .05
                  and cal['cx_absolute_error_px']['median'] <= 5 and cal['cy_absolute_error_px']['median'] <= 5
                  and cal['per_query_fixed49_ray_median_px']['median'] <= 2)
     return {'selected_queries': 601, 'suffix_queries': 200, 'emitted_query_rows': len(rows),
             'missing_queries': len(expected - seen), 'unexpected_queries': len(seen - expected),
+            'duplicate_query_rows': duplicate_rows, 'out_of_order_query_rows': out_of_order_rows,
+            'complete_unique_query_coverage': complete_unique_coverage,
+            'finite_projectable_unique_suffix_models': len(parameter),
             'finite_pose_rows': finite_count, 'mechanically_supported_rows': supported,
             'supported_suffix_queries': supported_suffix, 'scored_suffix_queries': scored_suffix,
             'first_finite_pose_query': origin_query, 'first_origin_anchor_available': alignment is not None,

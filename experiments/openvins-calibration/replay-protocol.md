@@ -119,3 +119,31 @@ position/rotation/consecutive-step errors use the first origin only and no scale
 fit. Raw mechanically plausible outputs and these conditional public diagnostics
 remain separate from **0 native-qualified positions**, null physical carry,
 heading, calibration, unknown acquisition bounds and no real ExpoGo validation.
+
+## Pre-data independent review amendments
+
+An authored counterexample omitted suffix query500 and duplicated600:601 rows
+could previously supply200 model records and falsely satisfy recovery. Recovery
+now requires unique complete601-query coverage, exactly200 unique finite and
+projectable suffix models, no order/duplicate violations and no latched contract
+loss. Explicit counters retain these failures; a duplicate cannot replace a
+missing denominator. Focal/parameter/support thresholds remain unchanged. This
+is an integrity fix before real data, not a fitted result or accuracy improvement.
+
+All6 cases with601/200 denominators and explicit not-executed states are durably
+created before preflight. Fsync/atomic replacement preserves a complete receipt.
+Each actual candidate has durable launch intent BEFORE Popen and immediately
+records its actual started/PID state. A prior unknown interrupted launch intent
+or actually started candidate prevents a fresh batch, even if only a global
+pending flag is later cleared. No additional/restarted seventh candidate.
+
+The original audited pipe/process-group wrapper enforces control logs<=1MiB
+BEFORE writes, without bulk capture. Controls apply stricter serial harness limits
+and restore them afterward; no estimator setting changes. Their inclusive
+per-command/batch times include cleanup/hashing, with explicit overruns failing.
+
+Candidate execution reserves4s cleanup/hashing INSIDE each inclusive100s/global
+600s allowance. Record actual inclusive child and batch wall plus within-budget
+flags. An overrun is an explicit failure and cannot yield execution_integritytrue
+even when the child exits0. Partial failed publications can remain post-exit
+diagnostics, without being a completed candidate or native-qualified position.

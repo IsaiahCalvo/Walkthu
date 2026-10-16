@@ -312,3 +312,37 @@ Its local log/hash and pre-data limits are saved in the aggregate runtime source
 check receipt. All Python test camera/IMU/pose bodies are authored controls, not
 public/private traces, and report no measured accuracy. No app/full-build checks
 or native/public replay are implied by64 passing controls.
+
+## Pre-data runtime review corrections
+
+Independent review supplied an authored missing-query/duplicate-query
+counterexample: dropping query500 and duplicating600 could retain601 rows and200
+model records while satisfying the earlier recovery check. Recovery now requires
+the exact unique complete601-query set and200 unique finite/projectable suffix
+models, with no duplicate/order violation or latched contract loss. The original
+parameter/support thresholds are unchanged. This is a pre-data integrity repair,
+not evidence that calibration recovers.
+
+The complete six-case not-executed manifest is now durable before preflight.
+Each launch writes durable intent before Popen and its actual PID/started state
+immediately after; interrupted unknown launch intent blocks a fresh batch. The
+actual audited process wrapper enforces the authored-control1MiB pipe cap before
+writing rather than bulk-capturing first. Controls reserve cleanup within their
+inclusive2s/10s allowances; candidates reserve4s within their100s/600s allowances.
+Actual inclusive wall/overrun fields prevent an exit0 overrun from being called
+execution integrity. Partial failed output remains diagnostic only.
+
+These changes are separately re-frozen and require independent runtime-source
+review before sensors. No TUM-VI sensor/image/reference rows or original estimator
+have been executed in this lane. The native glog source correction separately
+passed independent46-pin/nine-guard verification; the next native retry is still
+subject to the shared compiler queue and the original remaining832.843s budget.
+
+Final authored validation passed **69 tests in10.218s**, using the same command
+above. An intermediate69-test repeat failed one100ms test-only timing race: the
+host terminated the authored Python child before its expected exit0. That test
+now injects a deterministic elapsed cleanup cost after real child/group cleanup,
+so it checks exit0-overrun rejection without racing startup scheduling. Both
+logs/hashes and actual outcomes are retained in
+`results/runtime-authored-review-fixes.json`. Candidate implementation, numerical
+thresholds and real execution allowances did not change for that test correction.

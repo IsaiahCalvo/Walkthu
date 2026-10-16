@@ -1,0 +1,19 @@
+{
+  "scope": "Pre-data authored source/stage/scorer/lifecycle tests only; no OpenVINS binary/benchmark/phone execution",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+  "exit_code": 0,
+  "tests": 69,
+  "failures": 0,
+  "reported_wall_s": 10.218,
+  "log_path": "/tmp/walkthu-openvins-runtime-review-final-fixed.log",
+  "log_sha256": "097f565d14a40eae1b36574241db1b433c4726757415661b7dd29ceb9b152e1a",
+  "prior_failed_repeat": {
+    "tests": 69,
+    "failures": 1,
+    "reported_wall_s": 28.736,
+    "log_path": "/tmp/walkthu-openvins-runtime-review-final.log",
+    "log_sha256": "ba629b628671e3e590d75e13d082b90c9ce8c2dbbe271fb7c1e16caf6f2b6a70",
+    "failure": "Authored100ms host-timing test raced Python startup under load; actual exit-15 rather than expected0. Replaced with deterministic injected cleanup elapsed time after real child exit/cleanup; implementation unchanged."
+  },
+  "public_sensor_rows_or_images_or_references_opened_in_lane": false
+}

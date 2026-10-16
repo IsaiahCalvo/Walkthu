@@ -30,21 +30,44 @@ FILE_LIMIT = 128 * 1024**2
 METADATA_RESERVE = 1024**2
 
 
+def durable_json(path, value):
+    temporary = path.with_name(path.name + '.pending-' + str(uuid.uuid4()))
+    with temporary.open('x') as stream:
+        stream.write(json.dumps(value, indent=2, allow_nan=False) + '\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+    descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def case_manifest():
+    return [{'index': index, 'focal_fraction': fraction, 'refine': refine, 'status': 'not-executed',
+             'query_denominator': 601, 'suffix_denominator': 200}
+            for index, (fraction, refine) in enumerate((f, r) for f in (.25, .5, 1.) for r in (False, True))]
+
+
 def limited_file_size():
     _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
     limit = FILE_LIMIT if hard == resource.RLIM_INFINITY else min(FILE_LIMIT, hard)
     resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
 
 
-def run_candidate(command, log, output, run_root, deadline, env):
+def run_candidate(command, log, output, run_root, deadline, env, on_start=None, cleanup_reserve_s=4):
     started = time.monotonic()
     record = {'command': command, 'started': False, 'exit_code': None, 'timed_out': False,
-              'status': 'pending', 'termination': None, 'wall_s': 0}
+              'status': 'pending', 'termination': None, 'wall_s': 0,
+              'budget_exhausted_before_spawn': False, 'cleanup_reserve_s': cleanup_reserve_s}
     process = None
     selector = selectors.DefaultSelector()
     count = 0
     try:
-        if time.monotonic() >= deadline:
+        execution_deadline = deadline - cleanup_reserve_s
+        if time.monotonic() >= execution_deadline:
+            record['budget_exhausted_before_spawn'] = True
             raise ValueError('Candidate deadline exhausted before spawn')
         if output.exists():
             raise ValueError('Candidate output already exists; no overwrite/replay')
@@ -58,9 +81,11 @@ def run_candidate(command, log, output, run_root, deadline, env):
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                        start_new_session=True, preexec_fn=limited_file_size, env=env)
             record.update(started=True, pid=process.pid)
+            if on_start is not None:
+                on_start(dict(record))
             selector.register(process.stdout, selectors.EVENT_READ)
             while selector.get_map():
-                if time.monotonic() >= deadline:
+                if time.monotonic() >= execution_deadline:
                     record['timed_out'] = True
                     raise ValueError('Candidate deadline exceeded')
                 for key, _ in selector.select(.1):
@@ -73,7 +98,7 @@ def run_candidate(command, log, output, run_root, deadline, env):
                         stream.write(block)
                         count += len(block)
             try:
-                code = process.wait(timeout=max(.01, deadline - time.monotonic()))
+                code = process.wait(timeout=max(.01, execution_deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
                 record['timed_out'] = True
                 raise ValueError('Candidate deadline exceeded')
@@ -90,13 +115,16 @@ def run_candidate(command, log, output, run_root, deadline, env):
             record['termination'] = terminate_group(process)
             record['exit_code'] = process.poll()
             process.stdout.close()
-        record.update(wall_s=time.monotonic() - started, log_bytes=count,
-                      log_sha256=sha(log) if log.is_file() else None,
+        record.update(log_bytes=count, log_sha256=sha(log) if log.is_file() else None,
                       output_sha256=sha(output) if output.is_file() else None,
                       output_bytes=output.stat().st_size if output.is_file() else None)
+        ended = time.monotonic()
+        record.update(wall_s=ended - started, within_budget=ended <= deadline)
         record['no_children_remaining'] = not record['termination'] or not record['termination']['original_process_group_still_present']
         if not record['no_children_remaining']:
             record.update(status='failed', failure='Original candidate process group still present')
+        if not record['within_budget']:
+            record.update(status='failed', failure='Inclusive candidate allowance exceeded')
     return record
 
 
@@ -139,11 +167,11 @@ def main():
     parent.mkdir(exist_ok=True)
     root = parent / str(uuid.uuid4())
     root.mkdir()
-    result = {'attempt': root.name, 'status': 'pending', 'cases': [], 'sensors_opened': False,
+    result = {'attempt': root.name, 'status': 'pending', 'cases': case_manifest(), 'sensors_opened': False,
               'ground_truth_opened_after_all_candidates': False, 'native_qualified_positions': 0,
               'no_children_remaining': True}
     result_path = root / 'result.json'
-    result_path.write_text(json.dumps(result, indent=2) + '\n')
+    durable_json(result_path, result)
     try:
         if not args.execute:
             raise ValueError('Separately reviewed replay execution switch absent')
@@ -161,12 +189,17 @@ def main():
         previous = [json.loads(path.read_text()) for path in parent.glob('*/result.json') if path != result_path]
         if any(row['status'] == 'pending' for row in previous):
             raise ValueError('Prior replay still pending')
-        if any(case.get('execution', {}).get('started') is True for row in previous for case in row.get('cases', [])):
+        if any(case.get('execution', {}).get('started') is True or
+               (case.get('execution', {}).get('launch_intent') is True and case.get('execution', {}).get('started') is not False)
+               for row in previous for case in row.get('cases', [])):
             raise ValueError('A prior six-case batch already started; no seventh/restarted candidate')
         spent = sum(case['execution']['wall_s'] for row in previous for case in row.get('cases', []) if 'execution' in case)
         if spent >= 600:
             raise ValueError('All-attempt six-case execution budget exhausted')
         preparation = json.loads((HERE / 'results/native-preparation.json').read_text())
+        if len(preparation['seed_configs']) != 6 or any(case['focal_fraction'] != expected['focal_fraction'] or case['refine'] != expected['refine']
+                                                       for case, expected in zip(preparation['seed_configs'], result['cases'])):
+            raise ValueError('Frozen six-case order differs from native preparation')
         for case in preparation['seed_configs']:
             verify_files(Path(case['directory']), case['files'])
         env = os.environ.copy()
@@ -197,22 +230,29 @@ def main():
             name = f'case-{index}'
             output = root / (name + '-driver-publications.jsonl')
             log = root / (name + '-native.log')
-            record = {'index': index, 'focal_fraction': case['focal_fraction'], 'refine': case['refine'],
-                      'status': 'pending', 'query_denominator': 601, 'suffix_denominator': 200}
-            result['cases'].append(record)
-            result_path.write_text(json.dumps(result, indent=2) + '\n')
+            record = result['cases'][index]
+            record.update(status='pending', execution={'launch_intent': True, 'started': None, 'status': 'pending'})
+            # Durable intent precedes Popen. Even a crash in the tiny interval
+            # before the started callback cannot authorize a fresh six-case run.
+            durable_json(result_path, result)
             command = [str(binary), str(directory / 'estimator_config.yaml'), str(stage_root / 'imu.tsv'),
                        str(stage_root / 'camera.tsv'), str(output), staged['source_epoch_ns'],
                        str(case['focal_fraction']), 'refine' if case['refine'] else 'frozen', 'source-clock-relative-seconds-only']
-            execution = run_candidate(command, log, output, root, min(deadline, time.monotonic() + 100), env)
+            def started_callback(evidence):
+                record['execution'] = dict(evidence, launch_intent=True)
+                durable_json(result_path, result)
+            execution = run_candidate(command, log, output, root, min(deadline, time.monotonic() + 100), env,
+                                      on_start=started_callback)
+            execution['launch_intent'] = True
             record.update(status=execution['status'], execution=execution)
             result['no_children_remaining'] = execution['no_children_remaining']
             if not execution['no_children_remaining']:
                 raise ValueError('Candidate child still present; reference stage blocked')
-            result_path.write_text(json.dumps(result, indent=2) + '\n')
+            durable_json(result_path, result)
         # A completed failed candidate may have partial publications. Retain
         # them and all fixed denominators; never run/restart a seventh case.
         result['candidate_execution_wall_s'] = time.monotonic() - execution_started
+        result['candidate_batch_within_budget'] = result['candidate_execution_wall_s'] <= 600 - spent
         if len(result['cases']) != 6 or any(c['status'] not in ('exited', 'failed') for c in result['cases']):
             raise ValueError('Reference stage before all six candidates final')
         truth_path = next((DATASET / 'mav0' / name / 'data.csv' for name in ('state_groundtruth_estimate0', 'gt', 'mocap0')
@@ -246,12 +286,14 @@ def main():
             validate_body(row, (external / 'source' / row['path']).read_bytes())
         verify_files(HERE, freeze['owned_files'])
         validate_frozen_inputs(external, json.loads((HERE / 'preflight-freeze.json').read_text()))
-        result.update(status='completed', no_children_remaining=True, execution_integrity=True,
+        result.update(status='completed', no_children_remaining=True,
+                      execution_integrity=result['candidate_batch_within_budget'] and all(c['execution']['within_budget'] for c in result['cases'])
+                                          and all(c['aggregate'].get('status') != 'unavailable' for c in result['cases']),
                       derivative_bytes=tree_bytes(root), reference_sha256=sha(truth_path))
     except Exception as error:
         result.update(status='failed', failure_type=type(error).__name__, failure=str(error), execution_integrity=False)
     finally:
-        result_path.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
+        durable_json(result_path, result)
         print(json.dumps({'result': str(result_path), 'status': result['status'], 'sha256': sha(result_path)}))
     return 0 if result['status'] == 'completed' else 1
 

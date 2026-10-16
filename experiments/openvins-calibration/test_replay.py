@@ -9,15 +9,16 @@ import time
 import unittest
 from unittest.mock import patch
 
-from controls import negative_cases
-from replay import load_rows, run_candidate
+from controls import hard_control_limits, negative_cases
+from replay import case_manifest, durable_json, load_rows, run_candidate
+import build_native
 
 
 class ReplayGuards(unittest.TestCase):
     def invoke(self, root, body, seconds=2):
         output = root / 'driver-publication.jsonl'
         command = [sys.executable, '-c', body.replace('OUTPUT_PATH', repr(str(output)))]
-        record = run_candidate(command, root / 'native.log', output, root, time.monotonic() + seconds, os.environ.copy())
+        record = run_candidate(command, root / 'native.log', output, root, time.monotonic() + seconds, os.environ.copy(), cleanup_reserve_s=.01)
         return record, output
 
     def test_actual_authored_process_ledger_not_numeric_estimator_stub(self):
@@ -104,10 +105,66 @@ class ReplayGuards(unittest.TestCase):
             receipts = [json.loads(p.read_text()) for p in root.glob('replay-attempts/*/result.json')]
             self.assertEqual(len({row['attempt'] for row in receipts}), 2)
             for row in receipts:
-                self.assertEqual(row['cases'], [])
+                self.assertEqual(len(row['cases']), 6)
+                self.assertTrue(all(case['status'] == 'not-executed' and case['query_denominator'] == 601
+                                    and case['suffix_denominator'] == 200 for case in row['cases']))
                 self.assertFalse(row['sensors_opened'])
                 self.assertFalse(row['ground_truth_opened_after_all_candidates'])
                 self.assertTrue(row['no_children_remaining'])
+
+    def test_started_child_is_durably_published_before_it_finishes(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            result = {'cases': case_manifest()}
+            result['cases'][0]['execution'] = {'launch_intent': True, 'started': None}
+            receipt = root / 'receipt.json'
+            durable_json(receipt, result)
+            snapshots = []
+            def on_start(evidence):
+                result['cases'][0]['execution'] = evidence
+                durable_json(receipt, result)
+                snapshots.append(json.loads(receipt.read_text()))
+            output = root / 'out'
+            record = run_candidate([sys.executable, '-c', 'import time;time.sleep(.05);raise SystemExit(7)'],
+                                   root / 'log', output, root, time.monotonic() + 2, os.environ.copy(),
+                                   on_start=on_start, cleanup_reserve_s=.01)
+            self.assertEqual(record['exit_code'], 7)
+            self.assertEqual(len(snapshots), 1)
+            self.assertTrue(snapshots[0]['cases'][0]['execution']['started'])
+            self.assertIsNotNone(snapshots[0]['cases'][0]['execution']['pid'])
+            self.assertEqual(len(snapshots[0]['cases']), 6)
+
+    def test_control_log_cap_is_checked_before_write_not_after_bulk_capture(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            prior = build_native.MAX_LOG_BYTES, build_native.MAX_BUILD_BYTES
+            with hard_control_limits():
+                with self.assertRaises(build_native.ProcessFailure) as caught:
+                    build_native.bounded_process([sys.executable, '-c', 'print("x"*(2*1024**2))'], root / 'control.log',
+                                                  time.monotonic() + 2, root, os.environ.copy())
+                self.assertLessEqual((root / 'control.log').stat().st_size, 1024**2)
+                self.assertLessEqual(caught.exception.evidence['log_bytes'], 1024**2)
+            self.assertEqual((build_native.MAX_LOG_BYTES, build_native.MAX_BUILD_BYTES), prior)
+
+    def test_exit_zero_cannot_hide_cleanup_overrun(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            original_cleanup = __import__('replay').terminate_group
+            actual_monotonic = time.monotonic
+            cleanup_finished = []
+            def clock_with_cleanup_cost():
+                return actual_monotonic() + (10 if cleanup_finished else 0)
+            def costly_cleanup(process):
+                result = original_cleanup(process)
+                # Keep the real child/cleanup boundary, but inject a deterministic
+                # elapsed cleanup cost instead of racing a100ms host deadline.
+                cleanup_finished.append(True)
+                return result
+            with patch('replay.terminate_group', costly_cleanup), patch('replay.time.monotonic', clock_with_cleanup_cost):
+                record, _ = self.invoke(root, 'from pathlib import Path;Path(OUTPUT_PATH).write_text("authored")', seconds=2)
+            self.assertEqual(record['exit_code'], 0)
+            self.assertFalse(record['within_budget'])
+            self.assertEqual(record['status'], 'failed')
 
 
 if __name__ == '__main__':

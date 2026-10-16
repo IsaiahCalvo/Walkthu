@@ -5,12 +5,25 @@ all inertial/camera-index bodies below are authored and intentionally rejected
 before VioManager construction or opening an indexed image.
 """
 import json
-import hashlib
 from pathlib import Path
-import subprocess
 import time
+import contextlib
+import build_native
 
 from build_native import sha
+
+
+@contextlib.contextmanager
+def hard_control_limits():
+    # Same audited pipe/group wrapper with stricter harness-only limits. This
+    # process is serial; restore globals before returning to the replay runner.
+    previous = build_native.MAX_LOG_BYTES, build_native.MAX_BUILD_BYTES
+    build_native.MAX_LOG_BYTES = 1024**2
+    build_native.MAX_BUILD_BYTES = 1024**3
+    try:
+        yield
+    finally:
+        build_native.MAX_LOG_BYTES, build_native.MAX_BUILD_BYTES = previous
 
 
 def negative_cases(root, config, binary):
@@ -55,22 +68,23 @@ def run_controls(binary, config, root, env):
             remaining = 10 - (time.monotonic() - started)
             if remaining <= 0:
                 raise ValueError('Whole authored native-control deadline exceeded')
-            try:
-                # These guards execute only bounded parser paths, not the
-                # estimator; subprocess.run kills/waits on timeout. The fixed
-                # source starts no descendants before these rejections.
-                process = subprocess.run(command, env=env, capture_output=True, timeout=min(2, remaining))
-            except subprocess.TimeoutExpired as error:
-                record.update(status='failed', timed_out=True,
-                              stdout_sha256=hashlib.sha256(error.stdout or b'').hexdigest(),
-                              stderr_sha256=hashlib.sha256(error.stderr or b'').hexdigest())
-                raise ValueError('Actual native authored-input control timed out') from error
-            record.update(exit_code=process.returncode, expected_rejection=process.returncode == 2,
-                          stdout_sha256=hashlib.sha256(process.stdout).hexdigest(),
-                          stderr_sha256=hashlib.sha256(process.stderr).hexdigest(),
-                          no_direct_child_remaining=True)
-            if len(process.stdout) + len(process.stderr) > 1024**2:
-                raise ValueError('Authored native-control log unexpectedly large')
+            evidence = None
+            expected_exit = False
+            case_started = time.monotonic()
+            inclusive_deadline = min(started + 10, case_started + 2)
+            with hard_control_limits():
+                try:
+                    evidence = build_native.bounded_process(command, root / (name + '.log'),
+                                                           inclusive_deadline - .5, root, env)
+                except build_native.ProcessFailure as error:
+                    evidence = error.evidence
+                    expected_exit = str(error) == 'Native process returned nonzero: 2'
+            record.update(evidence)
+            record.update(wall_s=time.monotonic() - case_started, within_budget=time.monotonic() <= inclusive_deadline)
+            record['expected_rejection'] = (expected_exit and evidence['started'] and evidence['exit_code'] == 2
+                                            and not evidence['timed_out'] and evidence['termination'] is not None
+                                            and not evidence['termination']['original_process_group_still_present']
+                                            and record['within_budget'])
             if not record['expected_rejection']:
                 raise ValueError('Actual native authored-input guard failed: ' + name)
             record['status'] = 'passed'
@@ -85,5 +99,8 @@ def run_controls(binary, config, root, env):
                 record.update(status='failed', failure=str(error))
     finally:
         result['wall_s'] = time.monotonic() - started
+        result['within_budget'] = result['wall_s'] <= 10
+        if not result['within_budget']:
+            result.update(status='failed', failure='Inclusive authored-control batch allowance exceeded')
         receipt.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
     return result

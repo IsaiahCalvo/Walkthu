@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "scope": "Source-only relocatedglog module discovery repair before queuednativebuild",
+  "freeze_sha256": "a9fdce37943c061ae56763a58fce7649819d917385bb4c5a3cc314fe0b79bd79",
+  "owned_pins_checked": 46,
+  "failures": [],
+  "reviewed": [
+    "OnlyCMAKE_MODULE_PATH adds exactexistingoriginalprefix usr/share/glog/cmake so originalFindUnwind canbe located",
+    "No forcedGLOG_FOUND, handmadealiases, stubs, skippedversionchecks, newpackages, source/math/prior/driver changes",
+    "Actual205loaderclosure/source/header/tool postchecks and900s aggregate failedattempt budget retained",
+    "Third nativeconfigure/generatefailure and cumulative67.157s cost remain saved; no sensor dataaccess yet"
+  ],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_build_guards.py' -v",
+    "tests": 9,
+    "result": "PASS inspected separately",
+    "log_sha256": "2f3d7e48a4ae1f10cadffa8c5ebc1b840fba2a90394d320f24e44ce638ed89fc"
+  },
+  "limits": [
+    "No configure/compiler/native/ldd/sensor execution by auditor",
+    "Conditional actualparentCPUrelease retry; source repair maystill failactualbuild",
+    "Separate predata scorer currentlyblocked on reviewfindings; this is notdatarelease or calibrationqualification"
+  ]
+}

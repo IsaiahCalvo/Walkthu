@@ -117,6 +117,27 @@ class PostCandidateMetrics(unittest.TestCase):
         self.assertFalse(result['diagnostic_seed_recovery'])
         self.assertEqual(result['consecutive_step_error_m']['count'], 196)
 
+    def test_duplicate_cannot_replace_missing_suffix_query_or_recover(self):
+        rows, truth = fixtures()
+        rows = rows[:500] + rows[501:] + [copy.deepcopy(rows[-1])]
+        result = audit(rows, TARGETS, truth, K)
+        self.assertEqual(result['emitted_query_rows'], 601)
+        self.assertEqual(result['missing_queries'], 1)
+        self.assertEqual(result['duplicate_query_rows'], 1)
+        self.assertEqual(result['out_of_order_query_rows'], 1)
+        self.assertEqual(result['finite_projectable_unique_suffix_models'], 199)
+        self.assertFalse(result['complete_unique_query_coverage'])
+        self.assertFalse(result['diagnostic_seed_recovery'])
+
+    def test_unique_but_reordered_tail_cannot_recover_from_earlier_support(self):
+        rows, truth = fixtures()
+        rows[-2], rows[-1] = rows[-1], rows[-2]
+        result = audit(rows, TARGETS, truth, K)
+        self.assertEqual(result['missing_queries'], 0)
+        self.assertEqual(result['duplicate_query_rows'], 0)
+        self.assertEqual(result['out_of_order_query_rows'], 1)
+        self.assertFalse(result['diagnostic_seed_recovery'])
+
     def test_warming_statuses_do_not_become_pose_origin_or_latch_loss(self):
         rows, truth = fixtures()
         for row in rows[:80]:
