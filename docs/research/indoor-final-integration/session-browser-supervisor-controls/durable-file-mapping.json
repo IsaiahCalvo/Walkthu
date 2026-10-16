@@ -1,0 +1,10 @@
+{
+  "/tmp/walkthu-session-browser-supervisor-independent-source-audit.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/walkthu-session-browser-supervisor-independent-source-audit.json",
+  "/tmp/walkthu-session-browser-supervisor-final-independent-source-audit.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/walkthu-session-browser-supervisor-final-independent-source-audit.json",
+  "/tmp/walkthu-session-browser-supervisor-controls/control.py": "docs/research/indoor-final-integration/session-browser-supervisor-controls/authored-process-controls.py",
+  "/tmp/walkthu-session-browser-supervisor-control-runs/2e5873ab-492b-4035-9033-81a24d5eaca5/receipt.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/actual-control-receipt.json",
+  "/tmp/walkthu-session-browser-supervisor-actual-control-proof.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/walkthu-session-browser-supervisor-actual-control-proof.json",
+  "/tmp/walkthu-session-browser-supervisor-control-runs/2e5873ab-492b-4035-9033-81a24d5eaca5/sigint-blocked-headers/viewer-session-browser-external/194a6376-38ea-4974-ab12-a09da38ae7c7/attempt.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/sigint-blocked-headers-attempt.json",
+  "/tmp/walkthu-session-browser-supervisor-control-runs/2e5873ab-492b-4035-9033-81a24d5eaca5/sigterm-blocked-headers/viewer-session-browser-external/2e678ace-eace-4b87-af09-9686117ca361/attempt.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/sigterm-blocked-headers-attempt.json",
+  "/tmp/walkthu-session-browser-supervisor-control-runs/2e5873ab-492b-4035-9033-81a24d5eaca5/dirty-source/viewer-session-browser-external/619619e1-4c2c-45c4-b2c3-ddeffa604f02/attempt.json": "docs/research/indoor-final-integration/session-browser-supervisor-controls/dirty-source-attempt.json"
+}

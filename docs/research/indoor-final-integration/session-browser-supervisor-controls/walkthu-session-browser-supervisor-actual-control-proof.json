@@ -1,0 +1,101 @@
+{
+  "schema": "walkthu-supervisor-authored-control-execution-proof-v1",
+  "state": "passed",
+  "source_commit": "436018a",
+  "source_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+  "harness_sha256": "2caa4a3d1c438160c3ac188cb0807c9d727d47c73f22b7a47fa7ae8191cfcc8e",
+  "receipt_sha256": "703d90fb9537abb7b06f7a7031d5495eff4e9157dd1b7dbf22001f10f160de36",
+  "actual_outer_exit": 0,
+  "actual_internal_elapsed_s": 5.203687218003324,
+  "cases": [
+    {
+      "case": "dirty-source",
+      "attempt": "619619e1-4c2c-45c4-b2c3-ddeffa604f02",
+      "elapsed_s": 0.5873461399896769,
+      "cleanup_elapsed_s": 0.4415319800027646,
+      "failure": "AssertionError('Commit app, package and browser inputs before the attempt')",
+      "source_unchanged": false,
+      "remaining_after_cleanup": [],
+      "commands_executed": 0,
+      "interrupt_signals": [],
+      "actual_receipt_sha256": "aaf96d4dbab566a71e0f1d6e5250e7a2c814f99146193bbfb43c02c236c62f71"
+    },
+    {
+      "case": "sigterm-blocked-headers",
+      "attempt": "2e678ace-eace-4b87-af09-9686117ca361",
+      "elapsed_s": 1.2365897379931994,
+      "cleanup_elapsed_s": 0.30458775600709487,
+      "failure": "AttemptInterrupted('signal15')",
+      "source_unchanged": true,
+      "remaining_after_cleanup": [],
+      "commands_executed": 0,
+      "interrupt_signals": [
+        15
+      ],
+      "actual_receipt_sha256": "e84a1ad3c5dd4ec71f1b2fc358274e3931ae2bf1452cc0f7ec0b13490243eb8f"
+    },
+    {
+      "case": "sigint-blocked-headers",
+      "attempt": "194a6376-38ea-4974-ab12-a09da38ae7c7",
+      "elapsed_s": 1.3166139539971482,
+      "cleanup_elapsed_s": 0.3409412470064126,
+      "failure": "AttemptInterrupted('signal2')",
+      "source_unchanged": true,
+      "remaining_after_cleanup": [],
+      "commands_executed": 0,
+      "interrupt_signals": [
+        2
+      ],
+      "actual_receipt_sha256": "9562ec48eb12276e588c39658af7cbd7c27af8e9a7a36e8c17855891dbf33b15"
+    }
+  ],
+  "live_owned_processes": [],
+  "fixture_file_sha256": {
+    "receipt.json": "703d90fb9537abb7b06f7a7031d5495eff4e9157dd1b7dbf22001f10f160de36",
+    "sigint-blocked-headers/request-entered": "e9a8a0cf911a6d631350c44c0c2dc37f45da259b1cbcfa7fe43e210810fe4cc2",
+    "sigint-blocked-headers/server.json": "c26e8d5cbd603a51d16eb90674ce0a85fabf55356ffa1d1137cc75ab1453876a",
+    "sigint-blocked-headers/supervisor.log": "86aef0bf10d3aec1b4bea178b09f3a9e8751548963290617eb3482ee03180180",
+    "sigterm-blocked-headers/request-entered": "e9a8a0cf911a6d631350c44c0c2dc37f45da259b1cbcfa7fe43e210810fe4cc2",
+    "sigterm-blocked-headers/server.json": "40f84e19b8783ca50ffacba49d308b67828ccda443d9af7da1d9bee53fd5e04d",
+    "sigterm-blocked-headers/supervisor.log": "ed934396ee6e270d7c2f0bcdcabc73f654429f3618801b598b52c8e39bcb3b0f",
+    "dirty-source/supervisor.log": "7e1c9073058c36b63129ca0c927cb1a6347f8f1ee47c18a81e682ea909ab3945",
+    "sigint-blocked-headers/tools/node": "d64161db9d5c8fc73b7b2bb20716c26f4d1311c925f769447c115234104d2680",
+    "sigint-blocked-headers/repo/package-lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "sigint-blocked-headers/repo/package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "sigint-blocked-headers/viewer-session-browser-external/194a6376-38ea-4974-ab12-a09da38ae7c7/attempt.json": "9562ec48eb12276e588c39658af7cbd7c27af8e9a7a36e8c17855891dbf33b15",
+    "sigint-blocked-headers/viewer-session-browser-external/194a6376-38ea-4974-ab12-a09da38ae7c7/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sigint-blocked-headers/repo/scripts/check-indoor-session-viewer-browser.py": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+    "sigint-blocked-headers/repo/scripts/session-archive-browser-reader.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigint-blocked-headers/repo/scripts/check-camera-observations-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigint-blocked-headers/repo/scripts/check-indoor-runtime-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigint-blocked-headers/repo/packages/fixture.txt": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigint-blocked-headers/repo/apps/web/fixture.txt": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigterm-blocked-headers/tools/node": "d64161db9d5c8fc73b7b2bb20716c26f4d1311c925f769447c115234104d2680",
+    "sigterm-blocked-headers/repo/package-lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "sigterm-blocked-headers/repo/package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "sigterm-blocked-headers/viewer-session-browser-external/2e678ace-eace-4b87-af09-9686117ca361/attempt.json": "e84a1ad3c5dd4ec71f1b2fc358274e3931ae2bf1452cc0f7ec0b13490243eb8f",
+    "sigterm-blocked-headers/viewer-session-browser-external/2e678ace-eace-4b87-af09-9686117ca361/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sigterm-blocked-headers/repo/scripts/check-indoor-session-viewer-browser.py": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+    "sigterm-blocked-headers/repo/scripts/session-archive-browser-reader.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigterm-blocked-headers/repo/scripts/check-camera-observations-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigterm-blocked-headers/repo/scripts/check-indoor-runtime-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigterm-blocked-headers/repo/packages/fixture.txt": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "sigterm-blocked-headers/repo/apps/web/fixture.txt": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "dirty-source/tools/node": "d64161db9d5c8fc73b7b2bb20716c26f4d1311c925f769447c115234104d2680",
+    "dirty-source/repo/package-lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "dirty-source/repo/package.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "dirty-source/viewer-session-browser-external/619619e1-4c2c-45c4-b2c3-ddeffa604f02/attempt.json": "aaf96d4dbab566a71e0f1d6e5250e7a2c814f99146193bbfb43c02c236c62f71",
+    "dirty-source/repo/scripts/check-indoor-session-viewer-browser.py": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+    "dirty-source/repo/scripts/session-archive-browser-reader.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "dirty-source/repo/scripts/check-camera-observations-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "dirty-source/repo/scripts/check-indoor-runtime-browser.cjs": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "dirty-source/repo/packages/fixture.txt": "8c3a4d3f2e16538cba730fb7b957a645958dde65b7e51efe9f3ec298a738921e",
+    "dirty-source/repo/apps/web/fixture.txt": "70deb3609daf5bbbfbaede6f2ea5a490b8934d3e363729525c0ca4162500cf0a"
+  },
+  "limits": [
+    "Actual OS subprocess/signal/HTTP headers-blocking control; node is an authored Python server fixture.",
+    "No actual app/Next/browser/native estimator/hardware execution.",
+    "No source import; exact reviewed supervisor bytes copied into bounded temporary Git fixtures.",
+    "No SIGKILL/host-loss/production data or positioning qualification."
+  ]
+}

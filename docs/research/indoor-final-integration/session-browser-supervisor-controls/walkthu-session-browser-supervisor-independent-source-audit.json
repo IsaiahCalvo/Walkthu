@@ -1,0 +1,79 @@
+{
+  "schema": "walkthu-session-browser-supervisor-source-review-v1",
+  "state": "changes-requested-source-only",
+  "source_path": "/workspace/scratch/indoor-runtime/scripts/check-indoor-session-viewer-browser.py",
+  "source_sha256": "342e195f1e0a7364c9355c70ee2903f17d03ecd15bdce30183f2d09e1ec66d3b",
+  "reviewed_original_commit": "077369c",
+  "observed_root_head": "f0112da13d663acb9ea444c184d9bbbbd5b1513b",
+  "source_matches_original": true,
+  "findings": [
+    {
+      "id": "signal-cancellation-bypasses-cleanup",
+      "priority": "blocking",
+      "lines": [
+        81,
+        121,
+        122,
+        156
+      ],
+      "detail": "Default SIGTERM exits Python without finally while all children use start_new_session. SIGINT propagates KeyboardInterrupt after finally but before publication. No controlled signal handler/pending receipt exists. Cancellation can leave children and no fresh attempt receipt.",
+      "requested": "Install controlled signal failure handling and publish pending before probes; ensure bounded cleanup and terminal failure publication."
+    },
+    {
+      "id": "failure-publication-outside-protected-scope",
+      "priority": "blocking",
+      "lines": [
+        20,
+        31,
+        32,
+        145,
+        148,
+        156
+      ],
+      "detail": "Subreaper/clean/source setup and final source/clean postchecks are outside caught execution scope; assertion, Git timeout or postcheck error can exit without attempt.json. No fresh pending receipt is written before long work.",
+      "requested": "Persist fresh pending identity before fallible probes and catch/finalize setup/postcheck failures conservatively."
+    },
+    {
+      "id": "cleanup-error-aborts-other-cleanups",
+      "priority": "blocking",
+      "lines": [
+        67,
+        79,
+        124,
+        125
+      ],
+      "detail": "The second wait(timeout=5) after SIGKILL may raise; unguarded stop inside finally aborts subsequent child-group cleanup and terminal publication.",
+      "requested": "Catch and record each cleanup error, continue all groups and sweep; preserve failure status."
+    },
+    {
+      "id": "cleanup-budget-reporting",
+      "priority": "clarification",
+      "lines": [
+        73,
+        79,
+        130,
+        149
+      ],
+      "detail": "cleanup_grace_s=5 describes only sweep; stop may additionally spend up to10s per leader before the5s sweep. No totalcleanup hard cap is declared.",
+      "requested": "Report/cap total leader-stop+sweep cleanup explicitly, separate from execution540/postcheck caps."
+    }
+  ],
+  "source_observations": [
+    "Execution deadline begins before Git source preparation; readiness min(deadline,start+120), worker waits min240/180 and remaining540 use same monotonic origin.",
+    "Fresh UUID external output directories avoid reusing old success artifacts; no raw inputs are committed by supervisor.",
+    "Selected source captures apps/packages, package+lock and both harnesses/helper/supervisor; later unrelated doc commits need not alter selected-input identities.",
+    "No broad hardware/VIO accuracy qualification is implied by authored Chromium fixtures; actual evidence is pending."
+  ],
+  "execution": {
+    "target_imported": false,
+    "tests": false,
+    "browser": false,
+    "native": false,
+    "product_edits": false
+  },
+  "limits": [
+    "Read-only source/line/hash review; no fault injection or actual supervisor execution.",
+    "Installed dependency binaries are not attested merely by captured package-lock; script claims selected repo inputs only.",
+    "Final postkill rescan is absent but retained nonempty remaining conservatively makes exit nonzero, so no observed false-success claim."
+  ]
+}

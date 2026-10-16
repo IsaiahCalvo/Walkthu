@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-supervisor-control-publication-inventory-v1",
+  "source_commit": "436018a",
+  "source_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+  "actual_command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "30s",
+    "python3",
+    "/tmp/walkthu-session-browser-supervisor-controls/control.py",
+    "/workspace/scratch/indoor-runtime/scripts/check-indoor-session-viewer-browser.py",
+    "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381"
+  ],
+  "cwd": "/workspace/scratch/indoor-runtime",
+  "outer_exit": 0,
+  "actual_control_elapsed_s": 5.203687218003324,
+  "actual_controls_passed": 3,
+  "live_owned_processes_after": 0,
+  "files_sha256": {
+    "/tmp/walkthu-session-browser-supervisor-independent-source-audit.json": "89f1442a9744e17952139b30d007162acb9f669979aa26cc83989c01b021df8b",
+    "/tmp/walkthu-session-browser-supervisor-final-independent-source-audit.json": "367a416ed595e84e47b7fec53a5c37b8ab53fba1a89e7911f21f1038b9b4143d",
+    "/tmp/walkthu-session-browser-supervisor-controls/control.py": "2caa4a3d1c438160c3ac188cb0807c9d727d47c73f22b7a47fa7ae8191cfcc8e",
+    "/tmp/walkthu-session-browser-supervisor-control-runs/2e5873ab-492b-4035-9033-81a24d5eaca5/receipt.json": "703d90fb9537abb7b06f7a7031d5495eff4e9157dd1b7dbf22001f10f160de36",
+    "/tmp/walkthu-session-browser-supervisor-actual-control-proof.json": "17deb0acde0da1834b56633fb397ac85f371703b2614638662b3843a2f7bef41"
+  },
+  "limits": [
+    "Three authored fixture process controls only; no actual Next/browser/native execution.",
+    "Old source findings, amended source ACK and actual process evidence remain separate immutable snapshots.",
+    "No numerical, hardware, IndexedDB or full browser suite qualification."
+  ]
+}

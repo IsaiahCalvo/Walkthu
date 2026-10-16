@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-session-browser-supervisor-authored-process-controls-v1",
+  "state": "passed",
+  "source_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+  "cases": [
+    {
+      "case": "dirty-source",
+      "passed": true,
+      "exit_code": 1,
+      "attempt_state": "finished",
+      "interrupt_signals": [],
+      "receipt_sha256": "aaf96d4dbab566a71e0f1d6e5250e7a2c814f99146193bbfb43c02c236c62f71",
+      "child_live": false,
+      "child_live_after_harness_cleanup": false
+    },
+    {
+      "case": "sigterm-blocked-headers",
+      "passed": true,
+      "exit_code": 1,
+      "attempt_state": "finished",
+      "interrupt_signals": [
+        15
+      ],
+      "receipt_sha256": "e84a1ad3c5dd4ec71f1b2fc358274e3931ae2bf1452cc0f7ec0b13490243eb8f",
+      "child_live": false,
+      "child_live_after_harness_cleanup": false
+    },
+    {
+      "case": "sigint-blocked-headers",
+      "passed": true,
+      "exit_code": 1,
+      "attempt_state": "finished",
+      "interrupt_signals": [
+        2
+      ],
+      "receipt_sha256": "9562ec48eb12276e588c39658af7cbd7c27af8e9a7a36e8c17855891dbf33b15",
+      "child_live": false,
+      "child_live_after_harness_cleanup": false
+    }
+  ],
+  "execution_limit_s": 24,
+  "limits": [
+    "Fake node executable runs authored Python HTTP server only.",
+    "No source import, actual Next/browser/native/sensor/customer data or numerical execution."
+  ],
+  "elapsed_s": 5.203687218003324
+}

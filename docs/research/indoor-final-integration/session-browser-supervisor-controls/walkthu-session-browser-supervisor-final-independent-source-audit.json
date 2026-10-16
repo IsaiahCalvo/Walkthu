@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-session-browser-supervisor-final-source-review-v1",
+  "state": "source-ack-runtime-controls-pending",
+  "source_commit": "436018a2da30cf94f8ea3fb2e5db07653aa65767",
+  "source_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+  "historical_review_sha256": "89f1442a9744e17952139b30d007162acb9f669979aa26cc83989c01b021df8b",
+  "fixed_findings": [
+    "Atomic UUID pending receipt published before fallible probes.",
+    "Preflight subreaper/source cleanliness/source IDs occur in caught scope; postcheck exceptions preserve failure result.",
+    "SIGTERM/SIGINT use controlled AttemptInterrupted and cleanup ignores/reports later repeated signals.",
+    "HTTP readiness rethrows AttemptInterrupted before retrying generic network exceptions.",
+    "Each leader cleanup exception is retained and does not skip other leaders; group+adopted child sweep remains.",
+    "Separate final postkill reap/scan retains original prekill remaining; success requires no residue/cleanup errors/interruption/source difference.",
+    "Separate execution540/readiness120/worker240+180/cleanup40/postcheck30 metadata and cleanup elapsed preserved."
+  ],
+  "remaining_source_blockers": [],
+  "authored_control_harness": {
+    "path": "/tmp/walkthu-session-browser-supervisor-controls/control.py",
+    "sha256": "2caa4a3d1c438160c3ac188cb0807c9d727d47c73f22b7a47fa7ae8191cfcc8e",
+    "prepared_only": true,
+    "target_expected_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+    "cases": [
+      "Dirty tracked source: fresh finished failed receipt before server spawn.",
+      "SIGTERM while authored fake HTTP server blocks response headers: interrupted failed receipt and no live owned fake child.",
+      "SIGINT at same blocked-header boundary: identical controlled failure/cleanup."
+    ],
+    "whole_internal_deadline_s": 24,
+    "outer_authorized_lease_s": 30,
+    "fake_process": "PATH node override is authored Python HTTP server only; no app/browser/native execution",
+    "fixture_scope": "new temporary local Git repos and UUID external receipts; exact reviewed supervisor bytes copied without importing source"
+  },
+  "execution": {
+    "target_imported": false,
+    "controls": false,
+    "tests": false,
+    "browser": false,
+    "native": false,
+    "source_edits": false
+  },
+  "limits": [
+    "Source-only ACK; actual fault controls and actual7browsercases remain pending explicit CPU release.",
+    "SIGKILL/host loss cannot execute Python cleanup; fresh pending receipt may remain and external host cleanup is required.",
+    "No installed dependency attestation follows merely from repo lock blob capture.",
+    "40s cleanup is statically bounded by<=3leader stops+5s sweep+1s reap and observed postcheck, not OS scheduling hard real-time guarantee."
+  ]
+}
