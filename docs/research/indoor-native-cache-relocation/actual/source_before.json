@@ -1,0 +1,857 @@
+{
+  "files": {
+    "arm64-v8a/libarcore_sdk_c.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482159070431,
+      "size": 68072,
+      "inode": 129171,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "5cf45198b9a9eb2bd5e481ed137ad160dd573127b67d3e50edee00036a20af7a",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libarcore_sdk_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482159370691,
+      "size": 100800,
+      "inode": 129178,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "754d76fd2770ae70132aa3746cef0706f771e91395f5ebaa0c39ce3223386efa",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libbarhopper_v3.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481919381049,
+      "size": 4946720,
+      "inode": 129179,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libc++_shared.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481095416607,
+      "size": 1292904,
+      "inode": 129174,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "3e852764502d06e0cf1080d532ae7c608b7649d946a3a9d7e84e3d4b7d683214",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libexpo-sqlite.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481403403318,
+      "size": 1828688,
+      "inode": 129166,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "5bd6d31b12eccad99b463bb625707e07398b15bedfc551726677e424f4715de9",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libfbjni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481098301552,
+      "size": 177000,
+      "inode": 129172,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "a9e35ba55d3f956920281f519385f8a72475ee24819799cb08375fdd4cce2b22",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libgifimage.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481795386401,
+      "size": 318992,
+      "inode": 129176,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "9f605249728da7091569772a38a4dde298ed48e1e73fed3da0e4b662ef38715c",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libhermestooling.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481107416089,
+      "size": 138824,
+      "inode": 129170,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "fd2e39f4e3a968a868445e01ae3294e779f1e7c3838103b5e667b06ab865b387",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libhermesvm.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482063374834,
+      "size": 2141744,
+      "inode": 129167,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "eb5a852e438dd9efcf85076abd89c7c38372e9b3b7ee85cd40915dabf6593d85",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libimage_processing_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481871383121,
+      "size": 32544,
+      "inode": 129181,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "f0e4611db0d6b68942d8ba6977519f3dd1cdbffa87b7fc16d8006696ba954af4",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libimagepipeline.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481823428868,
+      "size": 8760,
+      "inode": 129164,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "1b377992e4256fa9398ec057722f84a359c7d588e570c8a41f51d930c19ece7d",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libjsi.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481115415744,
+      "size": 395912,
+      "inode": 129180,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "8122d5fe2ecfd84772c7b9abedb40cb79175608c7deaf68c25c5d398bc3fda2b",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libnative-filters.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481814721028,
+      "size": 23712,
+      "inode": 129173,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "4294b57460e70a6351ce7ae2733a79c088c907dfa54673a657227ec5bb669594",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libnative-imagetranscoder.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481839384502,
+      "size": 585376,
+      "inode": 129165,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "2aed28298a25afd52ac670cf9682398c6c7ba42a57195c01efd565e7ddfe17ca",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libpdfium.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481527397967,
+      "size": 4771352,
+      "inode": 129163,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "e3ad7644b9dd203f27e0650d5a1af0a2a73548fad9fe608c209fbd55888d3643",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libpdfiumandroid.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481547397104,
+      "size": 432200,
+      "inode": 129168,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "be53f7f812f9ab94b09c694db79b30170c9af9937387be945733424e654b776c",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libreactnative.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481163413673,
+      "size": 6237848,
+      "inode": 129169,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "05557741cba674ff3f7fb85c3030e4d02a71ae1e23325ecccc1b4d52be68f695",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libstatic-webp.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481763387782,
+      "size": 501856,
+      "inode": 129175,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "f3e5f9ab4f93f2a0a057285a2de9c93ba0ab59c76c22874d0356493ce283c4c7",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "arm64-v8a/libsurface_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481875382948,
+      "size": 4896,
+      "inode": 129177,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "6cb2eac3c68e6a82ce2a5ea5aba86749eb8c609914392e125f6cdfbc208992f8",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "armeabi-v7a/libarcore_sdk_c.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482163017408,
+      "size": 46772,
+      "inode": 129211,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "5397758c4d09905a02e5e231ea9efbf1b9e2a538d5b1490bad07f0ac6ea133a6",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libarcore_sdk_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482163370518,
+      "size": 67212,
+      "inode": 129218,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "0da8977a7ac6dd5421422c53c5102a7e31af49786213632f7e28f34f8d82fab3",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libbarhopper_v3.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481951379668,
+      "size": 3244440,
+      "inode": 129219,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "b3c162c69e4906b816227ae116bfd8b9ff19cfdd58a3de0c9a9b110e030063e9",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libc++_shared.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481191412465,
+      "size": 872872,
+      "inode": 129214,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "84e7d99b7b6df960b37c28e43808cc5c2c62d1bb9449e27683fc53309dea5b6c",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libexpo-sqlite.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481419402627,
+      "size": 1266756,
+      "inode": 129206,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "38f40cba0ad9773aec815373fd1cc37740048e043053467830b787b8ff02973c",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libfbjni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481207791667,
+      "size": 119456,
+      "inode": 129212,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "6739b4db111283fe0a86a3a5fdd80efe5d963355dd161b95ec179f01cc9685d5",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libgifimage.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481799386228,
+      "size": 184380,
+      "inode": 129216,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "0a10e184300cfbc64a770f872ddbd9c5185fa10f26d960ddc809f2fdb39dedc3",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libhermestooling.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481211411602,
+      "size": 74620,
+      "inode": 129210,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "812c7b4586e68c0053162241dc72d322c1a5e23493857b08656e2b7c552cab07",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libhermesvm.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482083373971,
+      "size": 1482404,
+      "inode": 129207,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "d08005fddaf6447508cad753a9f26fda935b8923fb0492b4fbc5f7d171c3b7d1",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libimage_processing_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481878222025,
+      "size": 24448,
+      "inode": 129221,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "7467e79ba28f412ce46f24dfae5a0479e0bd20b94d834963d1ac4fdb19e406c1",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libimagepipeline.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481825974135,
+      "size": 5876,
+      "inode": 129204,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "0fb5021bcf1cbb6c10630732560bb80bad7187c8b8391e6c001b3f892fa613d5",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libjsi.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481219411257,
+      "size": 278860,
+      "inode": 129220,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "30b9a6e014fcffa099207abc06886108d621c2dfc1ecb5a6ed189690cc530d2e",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libnative-filters.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481815385538,
+      "size": 12588,
+      "inode": 129213,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "fb3d55facc8dfdc856441015c2a8d803b10b6c3cf09524c4f04562cec186a62e",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libnative-imagetranscoder.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481847384156,
+      "size": 341072,
+      "inode": 129205,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "40905f1c50315f66362a8e10e2ac19d1df62c3f1800bc2ee639047d09c9f1bd9",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libpdfium.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481599394860,
+      "size": 3194528,
+      "inode": 129203,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "d5cd7760f7c3873039a5e82c5121d82559b4eee0aa5afa2315e8246a00ed0203",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libpdfiumandroid.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481643392961,
+      "size": 269808,
+      "inode": 129208,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "c8c104dfc6c1fc7bd04d5cb280c3414443a8259602590f21279937752be6e470",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libreactnative.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481263409358,
+      "size": 4338512,
+      "inode": 129209,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "3654f0011eea9c0e20016d519d4121b74722660744315e63d939efec2fa4e54b",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libstatic-webp.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481771387437,
+      "size": 367592,
+      "inode": 129215,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "2f2293b5ff51c39de312cd44ded89a116b3908c9fa0f3cb405727957c6a5992f",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "armeabi-v7a/libsurface_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481879405865,
+      "size": 3460,
+      "inode": 129217,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "ee762c748052666a20c3cffbffb8acef9a405b873d13fb1479cef63fff7aaea0",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libarcore_sdk_c.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482166849233,
+      "size": 71224,
+      "inode": 129191,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "8872fc281b1acea34d2bd86bc7f2997d7910f1eaf268442f127ee2af009e527e",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libarcore_sdk_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482167370346,
+      "size": 112148,
+      "inode": 129198,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "c845369236389726f3d10a2157d20227a9e18a191ba39757923de9740c352692",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libbarhopper_v3.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481991377942,
+      "size": 6122368,
+      "inode": 129199,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "212dad60137637d3cbaf1ba5fd9d2c0e163c67731ed3a86ecb5d9f8bb9a60c3b",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libc++_shared.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481279408668,
+      "size": 1254988,
+      "inode": 129194,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "3bd6a3c5d1baa1fac3bdd8452ccc403fd1b464b3f80eb9fa207df5ec2d565129",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libexpo-sqlite.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481443401592,
+      "size": 1981816,
+      "inode": 129186,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "2ddc0e637f260b1e535aed4fa9a5e1e9695d3e46c4670ad2a5884c474857527c",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libfbjni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481285703301,
+      "size": 166480,
+      "inode": 129192,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "735533ea082fe331b293a947f5ac32556ea433c7db1d2fe76e4ac9a440917c65",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libgifimage.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481803386055,
+      "size": 281448,
+      "inode": 129196,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "a3b5f8f2266597e0d5e3c39edad357cbd0d45ce52c60e41eaaa915b290549ce4",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libhermestooling.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481287408323,
+      "size": 133284,
+      "inode": 129190,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "79f195800c3fda80a61f3da23b5f79a5cd2c90f5c726468c4853a532d7043e69",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libhermesvm.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482123372245,
+      "size": 2622012,
+      "inode": 129187,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "48cfb7529a15b20db8e8cf8a8d009f926ce471ba287268befc0b47798d0175f6",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libimage_processing_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481882011989,
+      "size": 41276,
+      "inode": 129201,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "c7164d82c027179a1c7448b9805a555769a2c6789709bb8fbc29311e4d0437e3",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libimagepipeline.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481827911579,
+      "size": 7040,
+      "inode": 129184,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "afd22bf7e62e5d08c0ec17ff6c0a273bfc580052c89363c0cb5d72e98d3b4cf4",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libjsi.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481291567910,
+      "size": 419860,
+      "inode": 129200,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "a11cd581791b811103ee0e05f60280ecfe2d4cec151b36ad220c068c7243e517",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libnative-filters.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481818637362,
+      "size": 22040,
+      "inode": 129193,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "6947adfed7f745e52408b11d83a3cf25072749c3336aa35c634928c6dcfa5da0",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libnative-imagetranscoder.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481855383811,
+      "size": 664736,
+      "inode": 129185,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "943c8757e57f59556027d460c0e86738d5969794db905febbe4926fd1d3fa663",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libpdfium.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481695390717,
+      "size": 4526852,
+      "inode": 129183,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "a58aaf06105c7228bef104a9b9cc9ae766bfd6965d987f08e9e7760c776af26c",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libpdfiumandroid.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481703390371,
+      "size": 374444,
+      "inode": 129188,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "89d4aa7cfb96f93416ce29cdd4bb458b9c936643d22370a80daf418ce93146ed",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libreactnative.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481371404698,
+      "size": 6586556,
+      "inode": 129189,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "04f614e83f1bc90ce889ce673e6edebe41754a229ccdb6d91d789bbbecf6ed9e",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libstatic-webp.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481779387091,
+      "size": 550092,
+      "inode": 129195,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "13d57c0c1992ed870e4830bf932ae472f61adf23ff44540d60e68a5c458abfe1",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86/libsurface_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481883645903,
+      "size": 3812,
+      "inode": 129197,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "516fc48059f0b1064057eaaf0c9916e28610dec07b73839ab345bc9feee9a598",
+      "prefix_hex": "7f454c46010101000000000000000000"
+    },
+    "x86_64/libappmodules.so": {
+      "mode": 384,
+      "mtime_ns": 1792174479155500336,
+      "size": 15175464,
+      "inode": 129224,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "f9e0a1ff25d8b7090fde9653469f673f663f2fb81be2b7c93b18ecbd6ca3afb4",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libarcore_sdk_c.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482170462858,
+      "size": 68072,
+      "inode": 129236,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "b3aa41e788a611efd81a7636fbbefe2f882ec0100fb27b01a1c4ef6c15b74450",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libarcore_sdk_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482171370173,
+      "size": 100760,
+      "inode": 129245,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "3c51fdc39596802078c7dd5c8aa47d2eceec4a0ca579ab3074d1f0d7a84acb29",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libbarhopper_v3.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482031376215,
+      "size": 5909280,
+      "inode": 129246,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libc++_shared.so": {
+      "mode": 384,
+      "mtime_ns": 1792174479203498266,
+      "size": 1617608,
+      "inode": 129239,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libexpo-modules-core.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481067417815,
+      "size": 20648824,
+      "inode": 129243,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "fcf1c7f57716062a0858e8205201239cba6bb16b373a425b8f9aaf5dec8a2861",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libexpo-sqlite.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481463400729,
+      "size": 1879376,
+      "inode": 129230,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "529bb8a3a21a2bc366aacd79f296f4e2d4ad5667f754326a5efc99b6162a22b8",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libexpo-updates.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481071417643,
+      "size": 511392,
+      "inode": 129223,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "a061e8f024b7de60b5befd7978103340b22f1264015763e5e43044c23e661129",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libfbjni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174479251496196,
+      "size": 2101664,
+      "inode": 129237,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "5d7708c4ea96786309e79aba7916e7eaf3ac6f8bfd3151cf4189028606e57b75",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libgesturehandler.so": {
+      "mode": 384,
+      "mtime_ns": 1792174480611437491,
+      "size": 211800,
+      "inode": 129231,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "2e094f58b848a7804d56b845a11abeb7f3b7ddae2c9dab8cd4a96c1d6d6016be",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libgifimage.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481811385710,
+      "size": 302952,
+      "inode": 129241,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "20768d822119deee9beeccfd4340987976381587b519b630f5393fee4d731c1f",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libhermestooling.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481375404526,
+      "size": 135344,
+      "inode": 129235,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "ca834ac984a34cbcd14381f4fc63287af58495ec0bf3f3466976e1c0fc96e5ec",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libhermesvm.so": {
+      "mode": 384,
+      "mtime_ns": 1792174482155370864,
+      "size": 2227600,
+      "inode": 129232,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "002bec5ba8cee35b4799f6ab4881efe19962088d53fc9e0dcedb552a86a4b524",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libimage_processing_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481884762365,
+      "size": 49496,
+      "inode": 129248,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "f5d02c9c50c33a45c2125f63f4d6c954aec0e9b1a6ade25074f146ed92264efe",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libimagepipeline.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481830957901,
+      "size": 8464,
+      "inode": 129226,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "2e596f4955f65abaa93c891b49eb58b5416581806a04bde0097cc369ae4dbfb3",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libjsi.so": {
+      "mode": 384,
+      "mtime_ns": 1792174479359491537,
+      "size": 4113360,
+      "inode": 129247,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "0bb5e250fc5c97bac62fa4ae657e017108791785bbdd6bce6d66642568a326b9",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libnative-filters.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481819385365,
+      "size": 30528,
+      "inode": 129238,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "1a5270f007dd4b2f0fc52ceac82e05143648ba9be59c2213a21cf61c84f1f5e5",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libnative-imagetranscoder.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481867383293,
+      "size": 720432,
+      "inode": 129229,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "f6b92ad7f1c30973f40704c46987504757c3d079c7f4ace6efc8b318dd9c22f3",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libpdfium.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481747388473,
+      "size": 4966672,
+      "inode": 129225,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "4f48d1c92fd74a2e5758c98034036393d5b5f12f5eab39175979894976725869",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libpdfiumandroid.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481755388127,
+      "size": 418720,
+      "inode": 129233,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "ab5666f50f7fab63a0981fc977fc11e1738399540a950a69482261b4c1f80a49",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libreact_codegen_rnsvg.so": {
+      "mode": 384,
+      "mtime_ns": 1792174479515484804,
+      "size": 7587712,
+      "inode": 129244,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "3af81e51625e46aecae1a278f13356795ff0ab92e80ab8d9b8fa674cd229fd3e",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libreactnative.so": {
+      "mode": 384,
+      "mtime_ns": 1792174480603437836,
+      "size": 111428400,
+      "inode": 129234,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "5b0d56135dece591836f75c4dc1f6aae7778679f821c54b9fc56ae48a5be305f",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libreanimated.so": {
+      "mode": 384,
+      "mtime_ns": 1792174480827428171,
+      "size": 35756448,
+      "inode": 129228,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "0a2ffad5ac486818042a357e03c2dad53ce9bad562fef657f577d3fb98bcc0c8",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libstatic-webp.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481791386574,
+      "size": 560968,
+      "inode": 129240,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "e7884cd18761b5ee54de98b9a3f4b9e4b0dea364c186e24ff9b740b29742562b",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libsurface_util_jni.so": {
+      "mode": 384,
+      "mtime_ns": 1792174481887016535,
+      "size": 4912,
+      "inode": 129242,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "84d8ca201f2160b2ca3a5bd2886994f7287ee7cd09fe73b081f5b236dda8496d",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    },
+    "x86_64/libworklets.so": {
+      "mode": 384,
+      "mtime_ns": 1792174480951422820,
+      "size": 12846392,
+      "inode": 129227,
+      "device": 34,
+      "nlink": 1,
+      "sha256": "4029fdea28dabec23d577d0620db82b2a20254b22fd41beb9617eb43a4889a85",
+      "prefix_hex": "7f454c46020101000000000000000000"
+    }
+  },
+  "directories": {
+    ".": {
+      "mode": 448,
+      "mtime_ns": 1792174481267409186
+    },
+    "arm64-v8a": {
+      "mode": 448,
+      "mtime_ns": 1792174482159370691
+    },
+    "armeabi-v7a": {
+      "mode": 448,
+      "mtime_ns": 1792174482163017408
+    },
+    "x86": {
+      "mode": 448,
+      "mtime_ns": 1792174482167370346
+    },
+    "x86_64": {
+      "mode": 448,
+      "mtime_ns": 1792174482170462858
+    }
+  },
+  "bytes": 295528972
+}

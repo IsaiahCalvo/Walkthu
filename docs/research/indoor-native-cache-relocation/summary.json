@@ -1,0 +1,101 @@
+{
+  "schema": "walkthu-native-cache-relocation-summary-v1",
+  "status": "passed",
+  "files": 83,
+  "bytes": 295528972,
+  "source": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib",
+  "destination": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+  "post_receipt_wall_s": 16.334688007977093,
+  "cap_s": 180,
+  "actual_post_receipt_within_cap": true,
+  "receipt_sha256": "767f3ffd723d0821aff1e672be24b6a9e01426c8e02f45938c2a44c8676cc148",
+  "original200mib_hold_retained": true,
+  "amended_cap_bytes": 335544320,
+  "method": "Independent1MiB read/write, no hardlink/dedup; full source/destination/logical alias inventories and mode/mtime equality; atomic rename-exchange and pre-unlink rollback path.",
+  "source_unlinks_after_all_verifications": 83,
+  "original_parent_alias_unchanged": true,
+  "old_path_now_symlink": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+  "original_backup_absent": true,
+  "before": {
+    "overlay_free": 562049024,
+    "tmp_free": 910704640,
+    "memory_current": 13084852224,
+    "conservative_anon_shmem_kernel": 10779942912,
+    "components": {
+      "anon": 347557888,
+      "shmem": 8555421696,
+      "kernel": 1876963328,
+      "file": 10810503168
+    },
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "after": {
+    "overlay_free": 266330112,
+    "tmp_free": 1206218752,
+    "memory_current": 13426724864,
+    "conservative_anon_shmem_kernel": 10872754176,
+    "components": {
+      "anon": 719077376,
+      "shmem": 8259907584,
+      "kernel": 1893769216,
+      "file": 10813374464
+    },
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "observed_deltas": {
+    "tmp_free": 295514112,
+    "overlay_free": -295718912,
+    "memory_current": 341872640,
+    "conservative_anon_shmem_kernel": 92811264
+  },
+  "observed_shmem_delta": -295514112,
+  "attribution_limit": "Concurrent root/Dense/JS/Mono jobs changed anon/kernel. Tmp free and shmem observations are reported; no net conservative-memory decrease claimed.",
+  "scope_unknowns": [
+    {
+      "pid": 221,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "maps",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "maps",
+      "uid": 0
+    }
+  ],
+  "checks": "No matching readable CWD/exe/FD/maps refs before copy and cutover; all owned native build holders explicitly inactive; same UID0 infrastructure checks remain UNKNOWN.",
+  "other_resources": "No SDK/WASM/AVD/raw data/cxx or other cache trees modified; no compiler/loader/Gradle/device action; no default/profile/source change.",
+  "terminal_limit": "Foreground tool exited0. Python created only the synchronously awaited git worktree-list subprocess; separate kernel process-group absence measurement was not recorded.",
+  "future_admission": "Mono notified exactold/newalias; newAPK plans must bind freshresolvedpaths and current hashes. Onlyroot may releaseGradle. Actual bytes may change afterfutureGradle writes; this receipt attests relocationtime."
+}

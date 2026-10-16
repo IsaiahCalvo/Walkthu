@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-native-cache-relocation-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "3b4ad7ddf1162356e21d31c3bb640687d4d9f9e5146a400ded4c10d8bdbb57db",
+      "bytes": 3074
+    },
+    "actual/alias_after_cutover.json": {
+      "sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+      "bytes": 27294
+    },
+    "actual/destination_before_cutover.json": {
+      "sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+      "bytes": 27294
+    },
+    "actual/destination_final.json": {
+      "sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+      "bytes": 27294
+    },
+    "actual/original_before_unlink.json": {
+      "sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+      "bytes": 27294
+    },
+    "actual/receipt.json": {
+      "sha256": "767f3ffd723d0821aff1e672be24b6a9e01426c8e02f45938c2a44c8676cc148",
+      "bytes": 7008
+    },
+    "actual/source_after_copy.json": {
+      "sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+      "bytes": 27294
+    },
+    "actual/source_before.json": {
+      "sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+      "bytes": 27294
+    },
+    "actual/terminal.json": {
+      "sha256": "f30951f0598d151d38282d2a4b2055c2be7dd7894148c776aff01efdac22a5e8",
+      "bytes": 256
+    },
+    "historical-ledger-binding.json": {
+      "sha256": "8f8faf141b68826b084761a798b7cde564600ffc19ae861cccdad0ab680f604e",
+      "bytes": 536
+    },
+    "initial-metadata.json": {
+      "sha256": "2e90557c9656950bdf66ebafffbbad55aeb14335ecfd77d0d831946cd074fb6b",
+      "bytes": 26173
+    },
+    "original-200mib-hold.json": {
+      "sha256": "008a46fd129e6bd75a303d13a243a26a57220fb2ef5c1c2c8efbd9017752a939",
+      "bytes": 425
+    },
+    "plan.json": {
+      "sha256": "64e1f628042e53e288cab2e18d18aee34286bc0bc2132c685a419b622848484a",
+      "bytes": 929
+    },
+    "relocate.py": {
+      "sha256": "7f933761c3717e78bcdb0564b7bc728eefb51117accf363d5f4fc53d37e3d7b3",
+      "bytes": 13588
+    },
+    "summary.json": {
+      "sha256": "7bfa6d52eb931b5a68ca07677dcc752fc4f1389a8063686c28a3bb2c47741f11",
+      "bytes": 3385
+    }
+  }
+}

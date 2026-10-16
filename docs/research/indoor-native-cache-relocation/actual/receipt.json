@@ -1,0 +1,263 @@
+{
+  "schema": "walkthu-independent-native-lib-relocation-v1",
+  "source": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib",
+  "destination": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+  "original_backup": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/.lib-relocation-original-a4c23bbb-0177-44e1-b887-9c1829015cf7",
+  "cap_bytes": 335544320,
+  "reserve_bytes": 134217728,
+  "wall_cap_s": 180,
+  "cpu": 0,
+  "status": "passed",
+  "phases": [
+    {
+      "name": "source-prehash",
+      "wall_s": 0.007823297986760736,
+      "resources": {
+        "overlay_free": 562049024,
+        "tmp_free": 910704640,
+        "memory_current": 13087473664,
+        "conservative_anon_shmem_kernel": 10779942912,
+        "components": {
+          "anon": 347557888,
+          "shmem": 8555421696,
+          "kernel": 1876963328,
+          "file": 10810503168
+        },
+        "oom": 0,
+        "oom_kill": 0
+      }
+    },
+    {
+      "name": "independent-copy",
+      "wall_s": 4.763915278977947,
+      "resources": {
+        "overlay_free": 562049024,
+        "tmp_free": 910671872,
+        "memory_current": 13275467776,
+        "conservative_anon_shmem_kernel": 11018178560,
+        "components": {
+          "anon": 580390912,
+          "shmem": 8555454464,
+          "kernel": 1882333184,
+          "file": 10811715584
+        },
+        "oom": 0,
+        "oom_kill": 0
+      }
+    },
+    {
+      "name": "source-rehash-destination-verify",
+      "wall_s": 8.36327096700552,
+      "resources": {
+        "overlay_free": 266330112,
+        "tmp_free": 910671872,
+        "memory_current": 13666336768,
+        "conservative_anon_shmem_kernel": 11113054208,
+        "components": {
+          "anon": 664469504,
+          "shmem": 8555454464,
+          "kernel": 1893130240,
+          "file": 11107835904
+        },
+        "oom": 0,
+        "oom_kill": 0
+      }
+    },
+    {
+      "name": "atomic-alias-exchange",
+      "wall_s": 12.498454337997828,
+      "resources": {
+        "overlay_free": 266330112,
+        "tmp_free": 910614528,
+        "memory_current": 13697605632,
+        "conservative_anon_shmem_kernel": 11144187904,
+        "components": {
+          "anon": 694673408,
+          "shmem": 8555511808,
+          "kernel": 1894002688,
+          "file": 11108315136
+        },
+        "oom": 0,
+        "oom_kill": 0
+      }
+    },
+    {
+      "name": "remove-verified-original-copy",
+      "wall_s": 14.394814708997728,
+      "resources": {
+        "overlay_free": 266330112,
+        "tmp_free": 910553088,
+        "memory_current": 13715070976,
+        "conservative_anon_shmem_kernel": 11161587712,
+        "components": {
+          "anon": 711614464,
+          "shmem": 8555573248,
+          "kernel": 1894400000,
+          "file": 11108429824
+        },
+        "oom": 0,
+        "oom_kill": 0
+      }
+    }
+  ],
+  "source_unlinks": 83,
+  "before": {
+    "overlay_free": 562049024,
+    "tmp_free": 910704640,
+    "memory_current": 13084852224,
+    "conservative_anon_shmem_kernel": 10779942912,
+    "components": {
+      "anon": 347557888,
+      "shmem": 8555421696,
+      "kernel": 1876963328,
+      "file": 10810503168
+    },
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "parent_alias_before": {
+    "target": "/tmp/walkthu-preserved-native-intermediates-2000",
+    "mode": 511,
+    "mtime_ns": 1792180812077531179,
+    "size": 48,
+    "inode": 1876243,
+    "device": 27,
+    "nlink": 1
+  },
+  "historical_ledger_sha256": "4a7276d4e1c90ea395b0a2eb8bf46d0f1119713c9546dc4ca8c7680548117aa6",
+  "source_before_sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+  "native_parent_aliases": [
+    {
+      "path": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates",
+      "link": "/tmp/walkthu-preserved-native-intermediates-2000",
+      "resolved": "/tmp/walkthu-preserved-native-intermediates-2000"
+    }
+  ],
+  "scope_before_copy": {
+    "scanned_processes": 1624,
+    "references": [],
+    "unreadable_live_checks": [
+      {
+        "pid": 221,
+        "kind": "cwd",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "exe",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "fd-directory",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "maps",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "cwd",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "exe",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "fd-directory",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "maps",
+        "uid": 0
+      }
+    ],
+    "limit": "UID0 infrastructure remains UNKNOWN; no global FD absence claim."
+  },
+  "source_after_copy_sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+  "destination_before_cutover_sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+  "scope_before_cutover": {
+    "scanned_processes": 1624,
+    "references": [],
+    "unreadable_live_checks": [
+      {
+        "pid": 221,
+        "kind": "cwd",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "exe",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "fd-directory",
+        "uid": 0
+      },
+      {
+        "pid": 221,
+        "kind": "maps",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "cwd",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "exe",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "fd-directory",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "kind": "maps",
+        "uid": 0
+      }
+    ],
+    "limit": "UID0 infrastructure remains UNKNOWN; no global FD absence claim."
+  },
+  "alias_after_cutover_sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+  "original_before_unlink_sha256": "6d7539c5c242958dc7ba1bc8ccc6b5f9160dcf02d58b293c47f10ef5d94c2eb7",
+  "verified_all_before_source_unlink": true,
+  "destination_final_sha256": "4738935b4e204345106833fefafdfecd4019eb389ba821b9ca5143114ef7b908",
+  "parent_alias_after": {
+    "target": "/tmp/walkthu-preserved-native-intermediates-2000",
+    "mode": 511,
+    "mtime_ns": 1792180812077531179,
+    "size": 48,
+    "inode": 1876243,
+    "device": 27,
+    "nlink": 1
+  },
+  "old_path_symlink_target": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+  "original_backup_absent": true,
+  "after": {
+    "overlay_free": 266330112,
+    "tmp_free": 1206218752,
+    "memory_current": 13426724864,
+    "conservative_anon_shmem_kernel": 10872754176,
+    "components": {
+      "anon": 719077376,
+      "shmem": 8259907584,
+      "kernel": 1893769216,
+      "file": 10813374464
+    },
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "elapsed_s_before_final_receipt": 16.33367177998298,
+  "within_cap_lower_bound": true
+}

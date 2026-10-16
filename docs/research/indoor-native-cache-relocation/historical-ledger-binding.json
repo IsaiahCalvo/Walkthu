@@ -1,0 +1,6 @@
+{
+  "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-intermediates-preservation.json",
+  "sha256": "4a7276d4e1c90ea395b0a2eb8bf46d0f1119713c9546dc4ca8c7680548117aa6",
+  "status": "Historical original whole-intermediates preservation only; later Gradle writes occurred. This is not a current leaf-content identity claim.",
+  "owner_confirmation": "Tracking identified and retained ledger; no activewriter/pin. Mono confirmed noGradle/nativewriter/pin and future build must re-freeze new alias."
+}
