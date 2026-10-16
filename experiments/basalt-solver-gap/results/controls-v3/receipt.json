@@ -1,0 +1,143 @@
+{
+  "schema": "walkthu-basalt-solver-gap-checks-v1",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "authored-template",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/fixtures.py",
+        "/tmp/walkthu-basalt-solver-gap-checks-v3/fixture.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 10,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 306995,
+      "process_group": 306995,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 22968,
+        "files": 3
+      },
+      "wall_s": 1.1060408640187234
+    },
+    {
+      "name": "bundle",
+      "command": [
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/.bin/esbuild",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=esm",
+        "--target=es2017",
+        "--outfile=/tmp/walkthu-basalt-solver-gap-checks-v3/policy.mjs"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 15,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 306996,
+      "process_group": 306996,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "89fc889b340914d490f5e2692c496d87f0a411ec3dd64df055746f8d1a12039f",
+      "artifacts_after": {
+        "bytes": 85283,
+        "files": 5
+      },
+      "wall_s": 0.5530494959966745
+    },
+    {
+      "name": "authored-controls",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 307000,
+      "process_group": 307000,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "5b2e5c94ae68edf26272d93322331cda53b978b2b05fbb36c4d23bb6c93dcc11",
+      "artifacts_after": {
+        "bytes": 89554,
+        "files": 6
+      },
+      "wall_s": 6.138641527009895
+    },
+    {
+      "name": "types",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--target",
+        "ES2017",
+        "--lib",
+        "ES2022,DOM",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/@types",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 307053,
+      "process_group": 307053,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 90784,
+        "files": 7
+      },
+      "wall_s": 11.979331579990685
+    }
+  ],
+  "budget_s": 300,
+  "cpu_affinity": [
+    1
+  ],
+  "shared_host_contention": true,
+  "no_speed_qualification": true,
+  "backend_frontend_image_or_GT_execution": false,
+  "native_qualified_positions": 0,
+  "source_pins": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs": "7dcba9c4fe25072ac774d7c30175320d305df69988234d167a73e970ed38ded1",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/fixtures.py": "1950a8144a733357e0e7d10adc2357c2cf5b280a21e613a8acc739ebe243bec2",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prepare.py": "51365b964751df918c3b9008a32a4884ba3d2039c5e42185f882054e91117d80",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts": "78d99269d4e5cda436f0fcb2e60eade528b39a580f478ad0c69f94c764e1d0e2",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/derivation.json": "4736c896505bd27f52950da23d3dfcfe326dd77a05c65327a921329ceedb2d00",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/PROTOCOL.md": "abf40db2c1214833d9bca75a87a06232df1fa11a817ac6eb3afa926433d6cd55",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run.py": "6c6231491154975b092da206fecd445e04bf433ba385a52e49093093c20c6ecb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prospective-provider.ts": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+  },
+  "wall_s_lower_bound": 19.93532078899443,
+  "source_unchanged": true,
+  "no_child_running": true,
+  "within_budget": true
+}

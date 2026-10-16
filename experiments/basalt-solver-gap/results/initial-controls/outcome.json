@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "actual_exit": 1,
+  "tests": 16,
+  "passed": 4,
+  "failed": 12,
+  "reason": "authored fixture hardcoded wrong reason_bytes; source rejected solver-reason-shape",
+  "test_process_duration_ms": 5991.937422,
+  "raw_test_stdout_retained": true
+}

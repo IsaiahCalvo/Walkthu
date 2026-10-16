@@ -1,0 +1,11 @@
+{
+  "strict_source_path": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+  "strict_source_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+  "derived_sha256": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f",
+  "changes": [
+    "artifact binding to actual observed eb74",
+    "only nonconverged branch returns waiting/no pose and clears prospective mature window"
+  ],
+  "all_other_positive_checks_byte_identical": true,
+  "old_provider_modified": false
+}
