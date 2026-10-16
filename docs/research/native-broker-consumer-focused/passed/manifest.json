@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-small-publication-v1",
+  "artifacts": [
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/aggregate.json",
+      "sha256": "1b611c312116aab03ee1e4561d61c45b0c79b2242ddf3f207218b2ebb9045290",
+      "bytes": 2364
+    },
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/full-mobile-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/metadata-controller-component-composition-tests.log",
+      "sha256": "b6d9e82134079d51b5f63170ccf1f87443a63b6d16fe60db3f14d20eb76ba33b",
+      "bytes": 12245
+    },
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/receipt.json",
+      "sha256": "081373e84c68490fa12a4fd5ad909d7355de0d2f461591ffec905c7a635be247",
+      "bytes": 97954
+    },
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/run.py",
+      "sha256": "9d9632600b99ea4df37a2711f23c9d76e215f8a1583dcc4af0e228499f0ea2f6",
+      "bytes": 6035
+    },
+    {
+      "path": "docs/research/native-broker-consumer-focused/passed/source-freeze.json",
+      "sha256": "57c6da1859d04d262992e30bbee0051b96adafe4aaa3c9c51c705aa67003cc85",
+      "bytes": 61054
+    },
+    {
+      "path": "docs/research/native-broker-consumer-integration.md",
+      "sha256": "1420581580d306f2879eab9b4ba21b08c251c5c9e04c479c2736180534a03c4a",
+      "bytes": 7091
+    }
+  ]
+}

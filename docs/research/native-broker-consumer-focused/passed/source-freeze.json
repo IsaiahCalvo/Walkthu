@@ -1,0 +1,1198 @@
+{
+  "schema": "native-broker-consumer-actual-inputs-v1",
+  "testTreeCommit": "337a90e45dafab236ff9f20d8fb4bda05bfd8504",
+  "typesTreeCommit": "c208f48e094377ee1b4abb98746dc4ce97f9d025",
+  "declaredTests": 57,
+  "declaredCounts": {
+    "controller": 43,
+    "metadataComponent": 5,
+    "arcoreComponent": 9
+  },
+  "concurrentWork": "Root Gradle configuration one-worker and Physical five host tests allowed; elapsed not isolated mobile performance",
+  "files": {
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/App.tsx": {
+      "sha256": "cee17efcc9a25b72b1ca86551b8ac3e48ad0934249f64d8296b2ff71421f9be0",
+      "bytes": 2493
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/localDatabase.ts": {
+      "sha256": "e87d5d0d7166a01944c98ad2c6040255913b196038de25e5c0a4cf482a0e6ec5",
+      "bytes": 48282
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/outboxOperations.test.ts": {
+      "sha256": "5c36497a25818c232bc142c19b6d0c94c3caa43e5159834b5a6bd0fc74dd3e0e",
+      "bytes": 10330
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/outboxOperations.ts": {
+      "sha256": "4eb35bf4ac5cc831b91cb23d9d2f32fcaf43927c5717b4fce256a9078278ac97",
+      "bytes": 14789
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/walkthroughFiles.ts": {
+      "sha256": "42a5f2ed29f74998ed43c81f1cdcb205451b3ec83c8ab0d36a86ca5051673504",
+      "bytes": 3409
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/walkthroughFiles.test.ts": {
+      "sha256": "d4414a44a1b593cf64f74b3a18946fe6cba7a2fcf1e9299cacb3ef17fe4ecb51",
+      "bytes": 4809
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/storage/localDatabase.test.ts": {
+      "sha256": "3878da3ae43fde2af7ab3f6121a08aed02139e01fdb7049b64a40dcabd0e532a",
+      "bytes": 35720
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/syncQueue.test.ts": {
+      "sha256": "60fe79991664d32590a27cd4c3ab169c4f0e6d1985bc149a4bf9bffecf25b11b",
+      "bytes": 68894
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioUploadAuthorization.ts": {
+      "sha256": "d1f5e9d0796d85fb368ff523f72060208538e799ccba4f2611ca64181da936f5",
+      "bytes": 4469
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioSyncObservability.ts": {
+      "sha256": "40235df59bc0c9ad55544306ab755fa7f6096b9bc3677806223b659c0a5956d3",
+      "bytes": 400
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioFinalization.ts": {
+      "sha256": "495be88904c1f32449be2650f4749bdd1a663a18ad2963183ec2f1839b876353",
+      "bytes": 3890
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioFinalization.test.ts": {
+      "sha256": "3a00f750add3d6e4e07f0e67883d5de2c5fb13112ea21378b8ac4d2b4676ac84",
+      "bytes": 5423
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/syncQueue.ts": {
+      "sha256": "2fe0fb0d94c0c0a46cd2d5fec7262fa805cee0dbd4732ca7b768db76139b301d",
+      "bytes": 39922
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioDeletion.test.ts": {
+      "sha256": "372005b7a2231247afed64c5916a45e74946081238da79c7c50b52dbd273be89",
+      "bytes": 2540
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioDeletion.ts": {
+      "sha256": "5b6a7f4cb2fc05e63aa0514cfea039062dd324249d94be4d56f815d52ed48756",
+      "bytes": 2369
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/resumableUpload.ts": {
+      "sha256": "96c9b70ca37234afe2f8afc67f0f37306dcaf01d2c59b4b8584787aba7cd173f",
+      "bytes": 8820
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/syncCoordinator.ts": {
+      "sha256": "91ebb2a406ec4303e2de7432b71f0b761ef480bceba64ff02ca1737491ad5468",
+      "bytes": 3793
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/syncCoordinator.test.ts": {
+      "sha256": "8d18f5e12d7567dba22b782103251e3c5e0a1cdca8d82f0b65ed1b2dc9598d24",
+      "bytes": 5207
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/audioUploadAuthorization.test.ts": {
+      "sha256": "97d0a3f181cda4d1b3c5beb63606949e6636b2c5308095dcfa43b878528e5e6a",
+      "bytes": 4850
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/resumableUpload.test.ts": {
+      "sha256": "a791d45eae11daa7ddb4d54f6f25ecd4e7799d674c8a51e72e0dbb720785af78",
+      "bytes": 11042
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/sync/mobileAuthenticationError.ts": {
+      "sha256": "d335d3e1d8030ada0f6ede124f435f0ab477b0e154aa649ae5b84314206de6b9",
+      "bytes": 714
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/components/WalkthroughLogo.tsx": {
+      "sha256": "b6c633ce781b5745313baeb8eb9c63cb11934a40496ebb2ee32d3aa55a643102",
+      "bytes": 2782
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/env.ts": {
+      "sha256": "105a39ed9b63b9b102e75daa980fba8a27f19524bbbedcc2bbb9b216ce5e2584",
+      "bytes": 2826
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/sessionPrincipal.ts": {
+      "sha256": "80bbbe21957e97a9f2c0f0ff6efd5ea332a9ec6ba887f3428fd99410fdcd8e69",
+      "bytes": 373
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/ids.test.ts": {
+      "sha256": "03e0619e95a7e5cbdfb93138bddc7ff7f7df7c5c25950246e894ed1c12f9fb94",
+      "bytes": 582
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/sessionPrincipal.test.ts": {
+      "sha256": "0b5cf78a6c1214c880a36b5f11630a8c41428458813c80c0330b0ee3ed34ca37",
+      "bytes": 623
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/supabase.ts": {
+      "sha256": "ec75916402cd19ee2215c594aa7d83022169141a4bef7fde060c8bc3906f5422",
+      "bytes": 648
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/ids.ts": {
+      "sha256": "3442b9afce70706204ab764dac0e63bf978dc7b94a84e23b4dfc10f244077e22",
+      "bytes": 710
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/lib/env.test.ts": {
+      "sha256": "320d33c48fbfae4f3a69774611fcc4bc870f962f6150f44fbe53a34235d522ad",
+      "bytes": 2990
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/dashboard/dashboardRefresh.ts": {
+      "sha256": "4c1fbbdb9056f4e491e1f28390d7d5ab084c38aebf490b30b1ec59b902543aed",
+      "bytes": 3326
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/dashboard/DashboardScreen.tsx": {
+      "sha256": "923eac5bc3924f81e465662fb3dc705498756bd9484e84bcb5117977d12ac589",
+      "bytes": 4727
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/dashboard/dashboardRefresh.test.ts": {
+      "sha256": "00e6adc1fc62faf7ee3191e0ac0477f6525e8b83ae97c7a0f40bd42ece08752f",
+      "bytes": 11422
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/dashboard/DashboardSyncStatus.test.ts": {
+      "sha256": "84834f2e3e8295c1c7495b647c83f7ab22f57d1daaef0c8a0df2b9b8918c5676",
+      "bytes": 664
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/dashboard/DashboardSyncStatus.tsx": {
+      "sha256": "f735d0f9a37148db1af8152a64562dab93da0a3ccb3e2c0714c716a9092a86e3",
+      "bytes": 396
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/arcore-camera-handoff.test.ts": {
+      "sha256": "3158ff02fa6fce7f7919d99d25bb33c3214cd06c025f3bb0a579de7b06e31735",
+      "bytes": 6254
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/masterAudioCapture.ts": {
+      "sha256": "dbda90b426a07c5f985745bacd2692e98c953d32072880d1ffbb730d9dae1609",
+      "bytes": 3474
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "sha256": "6acefda111f43b0644bbd293e1ade09738d5f0368afb49143c0d48c9f1a99eca",
+      "bytes": 16352
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/audioSyncMessage.test.ts": {
+      "sha256": "9a5db74806844fc8fd6af18096c89fffbed1ea935a3e7fce463491488b956ab3",
+      "bytes": 639
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/audioRecordingStartup.ts": {
+      "sha256": "126fa63070c8792ff1dbfed8a7585c2d89ea501df471196424e9af06c99e18d2",
+      "bytes": 3926
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/arcore-pose-consumer.test.ts": {
+      "sha256": "aa8f67e9c7dbc0919e0ce274a0edd879712c09f4f35ed8da90f3f67e21b576cf",
+      "bytes": 11928
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts": {
+      "sha256": "ab80aeedfeb60612b1b6b0da961b94add3093b0dbba7c87bb0c66b3bc9845ac5",
+      "bytes": 7694
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/arcore-pose-consumer.ts": {
+      "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2",
+      "bytes": 17138
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/ArcoreIndoorSession.tsx": {
+      "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1",
+      "bytes": 15015
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/CaptureScreen.tsx": {
+      "sha256": "19f969da39011cedae79e997ec0a54b5444e35f1461864d799719782955b3270",
+      "bytes": 23248
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/CameraCapture.tsx": {
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+      "bytes": 3026
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/masterAudioCapture.test.ts": {
+      "sha256": "1d9c2641cb32ef14620d133ebb16ebae0a24ad80b5449477c26b363ed8014dc0",
+      "bytes": 9691
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "sha256": "c3ae2586c7bc60888ab0e9fdbfba6ca5d3dd8b7d2d2aed270ad5cc371ccbf184",
+      "bytes": 45008
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/arcore-camera-handoff.ts": {
+      "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088",
+      "bytes": 8584
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/audioSyncMessage.ts": {
+      "sha256": "9833af2e5d18c3edfd03adef6752c6973304b7f625614d2ed6a2354dd722d3d4",
+      "bytes": 547
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts": {
+      "sha256": "ccc9b81a3b1a70400f2bf1cf1874cd9c8c719f31178782981e423f6568d0c272",
+      "bytes": 13785
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/CaptureScreen.test.ts": {
+      "sha256": "16b6a976cf11f0baf9e7f04bbd34a8cd8337f561801b27f6e6f88c430426a6fe",
+      "bytes": 13583
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "sha256": "418a06e9112cd0ce273eaed07b664c3798935bbc42baf820e395b19da127672b",
+      "bytes": 6006
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011",
+      "bytes": 52179
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/capture/capture-camera-owner.ts": {
+      "sha256": "4351f5b55cb56562fe59be0dc5d233cd021c7658c5a4205e17703d0a5ea844db",
+      "bytes": 1174
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/src/features/auth/AuthScreen.tsx": {
+      "sha256": "aa01794d5ccd6315fd1ea38ce9959f36ba2f8c6e3cf2e99871dadf66c31eda6d",
+      "bytes": 3318
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/modules/walkthu-indoor-capture/index.ts": {
+      "sha256": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729",
+      "bytes": 3207
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/modules/walkthu-arcore-pose/index.ts": {
+      "sha256": "c7431b0ee2ba6aa1f3d15722db2257335d7a2c91a04059f27de66763939ab6e0",
+      "bytes": 3619
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/modules/walkthu-camera-handoff/index.ts": {
+      "sha256": "69be31fbba050d603e6a3cae22e8ba58e6ea779c6d90eb21e336e3982d1f0f12",
+      "bytes": 1541
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/naming.test.ts": {
+      "sha256": "eb3f862ee9582e2023fe6df181ae3134540ac6ff2d0eec1946741ff20768761b",
+      "bytes": 496
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/audio.ts": {
+      "sha256": "ec405603ecfc6e624725466e96611facaa50d9fad79560be552704e12cc397bb",
+      "bytes": 1827
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/recording-lifecycle.ts": {
+      "sha256": "4c75a944c22f77b2d33a4835540b16bdcac48376f7531fb1fc3df1944077278d",
+      "bytes": 1154
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/anchors.ts": {
+      "sha256": "59ee6eef45356417c7d06a29bbb9567fc6c8b9cb3987349fa591599d87130075",
+      "bytes": 14750
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/outbox.test.ts": {
+      "sha256": "4ca3f2b001e138b237d7f8f4e728bb38932048919d4a3fa60988d6137fdbffcc",
+      "bytes": 14007
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/notes.test.ts": {
+      "sha256": "b3ac4262daab997ac086f866bc435ae5e395e6066f58372fedd26aef3f311372",
+      "bytes": 561
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/anchor-adapters.test.ts": {
+      "sha256": "2bec351b89759585c5b6e1e6d3fcb90b42981f036e46a56d08d9e49cac78ea0d",
+      "bytes": 6261
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/sync.ts": {
+      "sha256": "3763f51ea9b8f9e4dda3eeb514e21e53ab501ac016acd23846a98b1b9c45beed",
+      "bytes": 2245
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/meeting-intelligence.ts": {
+      "sha256": "89854c72744b48f8823524fa411911163cf5fd926f378769ffa08e85aa27c5aa",
+      "bytes": 9449
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/ai-jobs.ts": {
+      "sha256": "bca02205aba6ef8a735101ba6a33b3ed03b8f92710d00574f7fcd5a28eb4da2f",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/transcription.test.ts": {
+      "sha256": "124987cf248e3c78a771d0765c82fddce5757de2eb97f20340c7f1297e1c308a",
+      "bytes": 1323
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/transcript-cues.ts": {
+      "sha256": "f08c3d349cde42665da34cd981f0eb9f07794f1742fed1b29b95a03ee2e243c0",
+      "bytes": 2264
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/sync.test.ts": {
+      "sha256": "449539c7a12b671db0c579a9860e8f0c50e8b91f20de2380fa8e9c8e23941897",
+      "bytes": 1209
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/naming.ts": {
+      "sha256": "65cbd9fca462e34b136df9ee06730c9187caaebfd1e1bb3dfc354dc84711580b",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/anchors.test.ts": {
+      "sha256": "fd277f3ad9da9b53e3df17c39eea74077c0a21a242fb840e887ea1ad101175d0",
+      "bytes": 4320
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/ai-jobs.test.ts": {
+      "sha256": "ce969a65782ea4791fea21b787ef9957d463f1a94321b7becb42762098f630dd",
+      "bytes": 528
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/storage.ts": {
+      "sha256": "52b7048ea6de42e84bcc426ebe3b70e8f1f81be6334e98faafba5f78e9100e95",
+      "bytes": 1472
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/types.ts": {
+      "sha256": "67f6547d223bc7985891851405667721121b661b959f882a265aae8efd1acdb4",
+      "bytes": 5000
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/transcript-cues.test.ts": {
+      "sha256": "3ff3e19c10f03cc1586b09649729c24983c78d573bf70735b24bbca20f9f8125",
+      "bytes": 1281
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/anchor-adapters.ts": {
+      "sha256": "8340ea675f02507c7a91335a36fb885b951616f6a580aa2c3cffd3b83fc7a50b",
+      "bytes": 10259
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/storage.test.ts": {
+      "sha256": "75858bf06b3caf0402404faeb4392b663043052a7b7b8c63cb0b534a1ffce562",
+      "bytes": 2192
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/transcription.ts": {
+      "sha256": "3bd2cb78bc075ed5f93c3bf60aca2f730d05a2b863dad64561abecbf183c5b74",
+      "bytes": 2182
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/outbox.ts": {
+      "sha256": "06c63a717354037f73ddf288df3c4aeba3cebe0688f05b2c33eef86840b9de26",
+      "bytes": 13441
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/index.ts": {
+      "sha256": "513cd87481e9ca795fdb71be89b67953e1ffda967cc8ff903e596cc8d8622db3",
+      "bytes": 1891
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/coords.ts": {
+      "sha256": "4cb3b71991f68d9240a6c5148fa61737f720ea8b5484aa1646d61fd596562d46",
+      "bytes": 3398
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/recording-lifecycle.test.ts": {
+      "sha256": "e5b33ba1c0dd6389dc2342ffe122418afbabac800f63e94fd7d305d419c0d447",
+      "bytes": 1035
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/notes.ts": {
+      "sha256": "e30a0f88a321a2d2e41e505d790be639b7228d3d376e679a9ef15a97bf2ee2e8",
+      "bytes": 1411
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/coords.test.ts": {
+      "sha256": "f962edb0d25bffe8e45af89f086c3cabb234f869f335f9f3ac0725fa34d90933",
+      "bytes": 3102
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/meeting-intelligence.test.ts": {
+      "sha256": "904ec3f21d78157c3fa9743a031459c2282f18b35cc1c12b73e9debba388683e",
+      "bytes": 4479
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/audio.test.ts": {
+      "sha256": "bdd479215ce507eb81bf2ee4c48c1f6329ad5cb036b50515d2770aa672f74240",
+      "bytes": 972
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/journal.ts": {
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+      "bytes": 11555
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "bytes": 23531
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-video-calibration.ts": {
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "bytes": 17493
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/registration.ts": {
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "bytes": 5347
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/clock-bracket.test.ts": {
+      "sha256": "b5384df0e08e0c75169c7729d04f54ac34305c6f4d6078d35f99632a000e0f22",
+      "bytes": 5073
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/phone-lab.ts": {
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+      "bytes": 16260
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/activity.test.ts": {
+      "sha256": "0b4ab0e9a18b39be2d8da494d5cb799c934b866bd739181affdadd38c0e92b1f",
+      "bytes": 9258
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/clock-bracket.ts": {
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95",
+      "bytes": 6089
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-capture-qualification.test.ts": {
+      "sha256": "47bed592ea0236fd887476cd374263f22bb5add48f7fefa856e3cd1c0a27a149",
+      "bytes": 19179
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-camera-imu-binding.test.ts": {
+      "sha256": "983d19200479539d97bcd3c62888d12e135103e5bed57fcb115e48156ce5aeb0",
+      "bytes": 17243
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/engine.test.ts": {
+      "sha256": "1499f9a2d0a9162c2190af17befaecb25cf0613f25bbcbdc521d1b43439780dd",
+      "bytes": 28832
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/types.ts": {
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "bytes": 4352
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/phone-lab-camera.ts": {
+      "sha256": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+      "bytes": 15077
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/activity.ts": {
+      "sha256": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e",
+      "bytes": 8728
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-video-calibration.test.ts": {
+      "sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+      "bytes": 12024
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-camera-calibration-prior.test.ts": {
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+      "bytes": 14536
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/phone-lab-camera.test.ts": {
+      "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225",
+      "bytes": 15548
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-capture-qualification.ts": {
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+      "bytes": 21916
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/phone-lab.test.ts": {
+      "sha256": "766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874",
+      "bytes": 16845
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/journal.test.ts": {
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+      "bytes": 12056
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/activity-time-bin.test.ts": {
+      "sha256": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+      "bytes": 12660
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "bytes": 14408
+    },
+    "/workspace/scratch/indoor-arcore-consumer/packages/shared/src/indoor/engine.ts": {
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/tsconfig.json": {
+      "sha256": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+      "bytes": 196
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/vitest.config.ts": {
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+      "bytes": 321
+    },
+    "/workspace/scratch/indoor-arcore-consumer/apps/mobile/package.json": {
+      "sha256": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364",
+      "bytes": 1508
+    },
+    "/workspace/scratch/indoor-arcore-consumer/package-lock.json": {
+      "sha256": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099",
+      "bytes": 687530
+    },
+    "/workspace/scratch/indoor-arcore-consumer/experiments/visual-features/tracker.js": {
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "bytes": 9683
+    },
+    "/workspace/scratch/indoor-arcore-consumer/experiments/visual-features/feature-observations.js": {
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "bytes": 13617
+    },
+    "/workspace/scratch/indoor-arcore-consumer/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/App.tsx": {
+      "sha256": "cee17efcc9a25b72b1ca86551b8ac3e48ad0934249f64d8296b2ff71421f9be0",
+      "bytes": 2493
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/localDatabase.ts": {
+      "sha256": "e87d5d0d7166a01944c98ad2c6040255913b196038de25e5c0a4cf482a0e6ec5",
+      "bytes": 48282
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/outboxOperations.test.ts": {
+      "sha256": "5c36497a25818c232bc142c19b6d0c94c3caa43e5159834b5a6bd0fc74dd3e0e",
+      "bytes": 10330
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/outboxOperations.ts": {
+      "sha256": "4eb35bf4ac5cc831b91cb23d9d2f32fcaf43927c5717b4fce256a9078278ac97",
+      "bytes": 14789
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/walkthroughFiles.ts": {
+      "sha256": "42a5f2ed29f74998ed43c81f1cdcb205451b3ec83c8ab0d36a86ca5051673504",
+      "bytes": 3409
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/walkthroughFiles.test.ts": {
+      "sha256": "d4414a44a1b593cf64f74b3a18946fe6cba7a2fcf1e9299cacb3ef17fe4ecb51",
+      "bytes": 4809
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/storage/localDatabase.test.ts": {
+      "sha256": "3878da3ae43fde2af7ab3f6121a08aed02139e01fdb7049b64a40dcabd0e532a",
+      "bytes": 35720
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/syncQueue.test.ts": {
+      "sha256": "60fe79991664d32590a27cd4c3ab169c4f0e6d1985bc149a4bf9bffecf25b11b",
+      "bytes": 68894
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioUploadAuthorization.ts": {
+      "sha256": "d1f5e9d0796d85fb368ff523f72060208538e799ccba4f2611ca64181da936f5",
+      "bytes": 4469
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioSyncObservability.ts": {
+      "sha256": "40235df59bc0c9ad55544306ab755fa7f6096b9bc3677806223b659c0a5956d3",
+      "bytes": 400
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioFinalization.ts": {
+      "sha256": "495be88904c1f32449be2650f4749bdd1a663a18ad2963183ec2f1839b876353",
+      "bytes": 3890
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioFinalization.test.ts": {
+      "sha256": "3a00f750add3d6e4e07f0e67883d5de2c5fb13112ea21378b8ac4d2b4676ac84",
+      "bytes": 5423
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/syncQueue.ts": {
+      "sha256": "2fe0fb0d94c0c0a46cd2d5fec7262fa805cee0dbd4732ca7b768db76139b301d",
+      "bytes": 39922
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioDeletion.test.ts": {
+      "sha256": "372005b7a2231247afed64c5916a45e74946081238da79c7c50b52dbd273be89",
+      "bytes": 2540
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioDeletion.ts": {
+      "sha256": "5b6a7f4cb2fc05e63aa0514cfea039062dd324249d94be4d56f815d52ed48756",
+      "bytes": 2369
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/resumableUpload.ts": {
+      "sha256": "96c9b70ca37234afe2f8afc67f0f37306dcaf01d2c59b4b8584787aba7cd173f",
+      "bytes": 8820
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/syncCoordinator.ts": {
+      "sha256": "91ebb2a406ec4303e2de7432b71f0b761ef480bceba64ff02ca1737491ad5468",
+      "bytes": 3793
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/syncCoordinator.test.ts": {
+      "sha256": "8d18f5e12d7567dba22b782103251e3c5e0a1cdca8d82f0b65ed1b2dc9598d24",
+      "bytes": 5207
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/audioUploadAuthorization.test.ts": {
+      "sha256": "97d0a3f181cda4d1b3c5beb63606949e6636b2c5308095dcfa43b878528e5e6a",
+      "bytes": 4850
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/resumableUpload.test.ts": {
+      "sha256": "a791d45eae11daa7ddb4d54f6f25ecd4e7799d674c8a51e72e0dbb720785af78",
+      "bytes": 11042
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/sync/mobileAuthenticationError.ts": {
+      "sha256": "d335d3e1d8030ada0f6ede124f435f0ab477b0e154aa649ae5b84314206de6b9",
+      "bytes": 714
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/components/WalkthroughLogo.tsx": {
+      "sha256": "b6c633ce781b5745313baeb8eb9c63cb11934a40496ebb2ee32d3aa55a643102",
+      "bytes": 2782
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/env.ts": {
+      "sha256": "105a39ed9b63b9b102e75daa980fba8a27f19524bbbedcc2bbb9b216ce5e2584",
+      "bytes": 2826
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/sessionPrincipal.ts": {
+      "sha256": "80bbbe21957e97a9f2c0f0ff6efd5ea332a9ec6ba887f3428fd99410fdcd8e69",
+      "bytes": 373
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/ids.test.ts": {
+      "sha256": "03e0619e95a7e5cbdfb93138bddc7ff7f7df7c5c25950246e894ed1c12f9fb94",
+      "bytes": 582
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/sessionPrincipal.test.ts": {
+      "sha256": "0b5cf78a6c1214c880a36b5f11630a8c41428458813c80c0330b0ee3ed34ca37",
+      "bytes": 623
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/supabase.ts": {
+      "sha256": "ec75916402cd19ee2215c594aa7d83022169141a4bef7fde060c8bc3906f5422",
+      "bytes": 648
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/ids.ts": {
+      "sha256": "3442b9afce70706204ab764dac0e63bf978dc7b94a84e23b4dfc10f244077e22",
+      "bytes": 710
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/lib/env.test.ts": {
+      "sha256": "320d33c48fbfae4f3a69774611fcc4bc870f962f6150f44fbe53a34235d522ad",
+      "bytes": 2990
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/dashboard/dashboardRefresh.ts": {
+      "sha256": "4c1fbbdb9056f4e491e1f28390d7d5ab084c38aebf490b30b1ec59b902543aed",
+      "bytes": 3326
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/dashboard/DashboardScreen.tsx": {
+      "sha256": "923eac5bc3924f81e465662fb3dc705498756bd9484e84bcb5117977d12ac589",
+      "bytes": 4727
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/dashboard/dashboardRefresh.test.ts": {
+      "sha256": "00e6adc1fc62faf7ee3191e0ac0477f6525e8b83ae97c7a0f40bd42ece08752f",
+      "bytes": 11422
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/dashboard/DashboardSyncStatus.test.ts": {
+      "sha256": "84834f2e3e8295c1c7495b647c83f7ab22f57d1daaef0c8a0df2b9b8918c5676",
+      "bytes": 664
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/dashboard/DashboardSyncStatus.tsx": {
+      "sha256": "f735d0f9a37148db1af8152a64562dab93da0a3ccb3e2c0714c716a9092a86e3",
+      "bytes": 396
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/arcore-camera-handoff.test.ts": {
+      "sha256": "3158ff02fa6fce7f7919d99d25bb33c3214cd06c025f3bb0a579de7b06e31735",
+      "bytes": 6254
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/masterAudioCapture.ts": {
+      "sha256": "dbda90b426a07c5f985745bacd2692e98c953d32072880d1ffbb730d9dae1609",
+      "bytes": 3474
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "sha256": "6acefda111f43b0644bbd293e1ade09738d5f0368afb49143c0d48c9f1a99eca",
+      "bytes": 16352
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/NativeViewerHost.test.ts": {
+      "sha256": "4b208c3a5d5bd36b847084b6ae97b9b0e25d8dab5a6edbc343be29e7fe7e68df",
+      "bytes": 7075
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/audioSyncMessage.test.ts": {
+      "sha256": "9a5db74806844fc8fd6af18096c89fffbed1ea935a3e7fce463491488b956ab3",
+      "bytes": 639
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts": {
+      "sha256": "f959d7d3a58d0986a3bfaf491c774eef30db4bef2cad4c43b8db368d8691c06f",
+      "bytes": 7394
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+      "sha256": "de5e6e631851f8a5c6e27057ad81e70e9dd12f95fa4ec22078fed114fa342c07",
+      "bytes": 9622
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/NativeViewerHost.tsx": {
+      "sha256": "ff0d98d3a4599efa94ef5d36b25b32192ef616bfb383f510b1e9ccafbd275647",
+      "bytes": 6268
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/audioRecordingStartup.ts": {
+      "sha256": "126fa63070c8792ff1dbfed8a7585c2d89ea501df471196424e9af06c99e18d2",
+      "bytes": 3926
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/arcore-pose-consumer.test.ts": {
+      "sha256": "aa8f67e9c7dbc0919e0ce274a0edd879712c09f4f35ed8da90f3f67e21b576cf",
+      "bytes": 11928
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts": {
+      "sha256": "ab80aeedfeb60612b1b6b0da961b94add3093b0dbba7c87bb0c66b3bc9845ac5",
+      "bytes": 7694
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/arcore-pose-consumer.ts": {
+      "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2",
+      "bytes": 17138
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/ArcoreIndoorSession.tsx": {
+      "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1",
+      "bytes": 15015
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/CaptureScreen.tsx": {
+      "sha256": "19f969da39011cedae79e997ec0a54b5444e35f1461864d799719782955b3270",
+      "bytes": 23248
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/CameraCapture.tsx": {
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+      "bytes": 3026
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/masterAudioCapture.test.ts": {
+      "sha256": "1d9c2641cb32ef14620d133ebb16ebae0a24ad80b5449477c26b363ed8014dc0",
+      "bytes": 9691
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "sha256": "c3ae2586c7bc60888ab0e9fdbfba6ca5d3dd8b7d2d2aed270ad5cc371ccbf184",
+      "bytes": 45008
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/arcore-camera-handoff.ts": {
+      "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088",
+      "bytes": 8584
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/audioSyncMessage.ts": {
+      "sha256": "9833af2e5d18c3edfd03adef6752c6973304b7f625614d2ed6a2354dd722d3d4",
+      "bytes": 547
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts": {
+      "sha256": "ccc9b81a3b1a70400f2bf1cf1874cd9c8c719f31178782981e423f6568d0c272",
+      "bytes": 13785
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/CaptureScreen.test.ts": {
+      "sha256": "16b6a976cf11f0baf9e7f04bbd34a8cd8337f561801b27f6e6f88c430426a6fe",
+      "bytes": 13583
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "sha256": "418a06e9112cd0ce273eaed07b664c3798935bbc42baf820e395b19da127672b",
+      "bytes": 6006
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011",
+      "bytes": 52179
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/capture/capture-camera-owner.ts": {
+      "sha256": "4351f5b55cb56562fe59be0dc5d233cd021c7658c5a4205e17703d0a5ea844db",
+      "bytes": 1174
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/src/features/auth/AuthScreen.tsx": {
+      "sha256": "aa01794d5ccd6315fd1ea38ce9959f36ba2f8c6e3cf2e99871dadf66c31eda6d",
+      "bytes": 3318
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/modules/walkthu-indoor-capture/index.ts": {
+      "sha256": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729",
+      "bytes": 3207
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/modules/walkthu-arcore-pose/index.ts": {
+      "sha256": "c7431b0ee2ba6aa1f3d15722db2257335d7a2c91a04059f27de66763939ab6e0",
+      "bytes": 3619
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/modules/walkthu-camera-handoff/index.ts": {
+      "sha256": "69be31fbba050d603e6a3cae22e8ba58e6ea779c6d90eb21e336e3982d1f0f12",
+      "bytes": 1541
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/naming.test.ts": {
+      "sha256": "eb3f862ee9582e2023fe6df181ae3134540ac6ff2d0eec1946741ff20768761b",
+      "bytes": 496
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/audio.ts": {
+      "sha256": "ec405603ecfc6e624725466e96611facaa50d9fad79560be552704e12cc397bb",
+      "bytes": 1827
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/recording-lifecycle.ts": {
+      "sha256": "4c75a944c22f77b2d33a4835540b16bdcac48376f7531fb1fc3df1944077278d",
+      "bytes": 1154
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/anchors.ts": {
+      "sha256": "59ee6eef45356417c7d06a29bbb9567fc6c8b9cb3987349fa591599d87130075",
+      "bytes": 14750
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/outbox.test.ts": {
+      "sha256": "4ca3f2b001e138b237d7f8f4e728bb38932048919d4a3fa60988d6137fdbffcc",
+      "bytes": 14007
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/notes.test.ts": {
+      "sha256": "b3ac4262daab997ac086f866bc435ae5e395e6066f58372fedd26aef3f311372",
+      "bytes": 561
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/anchor-adapters.test.ts": {
+      "sha256": "2bec351b89759585c5b6e1e6d3fcb90b42981f036e46a56d08d9e49cac78ea0d",
+      "bytes": 6261
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/sync.ts": {
+      "sha256": "3763f51ea9b8f9e4dda3eeb514e21e53ab501ac016acd23846a98b1b9c45beed",
+      "bytes": 2245
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/meeting-intelligence.ts": {
+      "sha256": "89854c72744b48f8823524fa411911163cf5fd926f378769ffa08e85aa27c5aa",
+      "bytes": 9449
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/ai-jobs.ts": {
+      "sha256": "bca02205aba6ef8a735101ba6a33b3ed03b8f92710d00574f7fcd5a28eb4da2f",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/transcription.test.ts": {
+      "sha256": "124987cf248e3c78a771d0765c82fddce5757de2eb97f20340c7f1297e1c308a",
+      "bytes": 1323
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/transcript-cues.ts": {
+      "sha256": "f08c3d349cde42665da34cd981f0eb9f07794f1742fed1b29b95a03ee2e243c0",
+      "bytes": 2264
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/sync.test.ts": {
+      "sha256": "449539c7a12b671db0c579a9860e8f0c50e8b91f20de2380fa8e9c8e23941897",
+      "bytes": 1209
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/naming.ts": {
+      "sha256": "65cbd9fca462e34b136df9ee06730c9187caaebfd1e1bb3dfc354dc84711580b",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/anchors.test.ts": {
+      "sha256": "fd277f3ad9da9b53e3df17c39eea74077c0a21a242fb840e887ea1ad101175d0",
+      "bytes": 4320
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/ai-jobs.test.ts": {
+      "sha256": "ce969a65782ea4791fea21b787ef9957d463f1a94321b7becb42762098f630dd",
+      "bytes": 528
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/storage.ts": {
+      "sha256": "52b7048ea6de42e84bcc426ebe3b70e8f1f81be6334e98faafba5f78e9100e95",
+      "bytes": 1472
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/types.ts": {
+      "sha256": "67f6547d223bc7985891851405667721121b661b959f882a265aae8efd1acdb4",
+      "bytes": 5000
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/transcript-cues.test.ts": {
+      "sha256": "3ff3e19c10f03cc1586b09649729c24983c78d573bf70735b24bbca20f9f8125",
+      "bytes": 1281
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/anchor-adapters.ts": {
+      "sha256": "8340ea675f02507c7a91335a36fb885b951616f6a580aa2c3cffd3b83fc7a50b",
+      "bytes": 10259
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/storage.test.ts": {
+      "sha256": "75858bf06b3caf0402404faeb4392b663043052a7b7b8c63cb0b534a1ffce562",
+      "bytes": 2192
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/transcription.ts": {
+      "sha256": "3bd2cb78bc075ed5f93c3bf60aca2f730d05a2b863dad64561abecbf183c5b74",
+      "bytes": 2182
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/outbox.ts": {
+      "sha256": "06c63a717354037f73ddf288df3c4aeba3cebe0688f05b2c33eef86840b9de26",
+      "bytes": 13441
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/index.ts": {
+      "sha256": "513cd87481e9ca795fdb71be89b67953e1ffda967cc8ff903e596cc8d8622db3",
+      "bytes": 1891
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/coords.ts": {
+      "sha256": "4cb3b71991f68d9240a6c5148fa61737f720ea8b5484aa1646d61fd596562d46",
+      "bytes": 3398
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/recording-lifecycle.test.ts": {
+      "sha256": "e5b33ba1c0dd6389dc2342ffe122418afbabac800f63e94fd7d305d419c0d447",
+      "bytes": 1035
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/notes.ts": {
+      "sha256": "e30a0f88a321a2d2e41e505d790be639b7228d3d376e679a9ef15a97bf2ee2e8",
+      "bytes": 1411
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/coords.test.ts": {
+      "sha256": "f962edb0d25bffe8e45af89f086c3cabb234f869f335f9f3ac0725fa34d90933",
+      "bytes": 3102
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/meeting-intelligence.test.ts": {
+      "sha256": "904ec3f21d78157c3fa9743a031459c2282f18b35cc1c12b73e9debba388683e",
+      "bytes": 4479
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/audio.test.ts": {
+      "sha256": "bdd479215ce507eb81bf2ee4c48c1f6329ad5cb036b50515d2770aa672f74240",
+      "bytes": 972
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/journal.ts": {
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+      "bytes": 11555
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "bytes": 23531
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-video-calibration.ts": {
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "bytes": 17493
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/registration.ts": {
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "bytes": 5347
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/clock-bracket.test.ts": {
+      "sha256": "b5384df0e08e0c75169c7729d04f54ac34305c6f4d6078d35f99632a000e0f22",
+      "bytes": 5073
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/phone-lab.ts": {
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+      "bytes": 16260
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/activity.test.ts": {
+      "sha256": "0b4ab0e9a18b39be2d8da494d5cb799c934b866bd739181affdadd38c0e92b1f",
+      "bytes": 9258
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/clock-bracket.ts": {
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95",
+      "bytes": 6089
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-capture-qualification.test.ts": {
+      "sha256": "47bed592ea0236fd887476cd374263f22bb5add48f7fefa856e3cd1c0a27a149",
+      "bytes": 19179
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-camera-imu-binding.test.ts": {
+      "sha256": "983d19200479539d97bcd3c62888d12e135103e5bed57fcb115e48156ce5aeb0",
+      "bytes": 17243
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/engine.test.ts": {
+      "sha256": "1499f9a2d0a9162c2190af17befaecb25cf0613f25bbcbdc521d1b43439780dd",
+      "bytes": 28832
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/types.ts": {
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "bytes": 4352
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/phone-lab-camera.ts": {
+      "sha256": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+      "bytes": 15077
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/activity.ts": {
+      "sha256": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e",
+      "bytes": 8728
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-video-calibration.test.ts": {
+      "sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+      "bytes": 12024
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-camera-calibration-prior.test.ts": {
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+      "bytes": 14536
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/phone-lab-camera.test.ts": {
+      "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225",
+      "bytes": 15548
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-capture-qualification.ts": {
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+      "bytes": 21916
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/phone-lab.test.ts": {
+      "sha256": "766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874",
+      "bytes": 16845
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/journal.test.ts": {
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+      "bytes": 12056
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/activity-time-bin.test.ts": {
+      "sha256": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+      "bytes": 12660
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "bytes": 14408
+    },
+    "/workspace/scratch/indoor-native-viewer/packages/shared/src/indoor/engine.ts": {
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/tsconfig.json": {
+      "sha256": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+      "bytes": 196
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/vitest.config.ts": {
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+      "bytes": 321
+    },
+    "/workspace/scratch/indoor-native-viewer/apps/mobile/package.json": {
+      "sha256": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364",
+      "bytes": 1508
+    },
+    "/workspace/scratch/indoor-native-viewer/package-lock.json": {
+      "sha256": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099",
+      "bytes": 687530
+    },
+    "/workspace/scratch/indoor-native-viewer/experiments/visual-features/tracker.js": {
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "bytes": 9683
+    },
+    "/workspace/scratch/indoor-native-viewer/experiments/visual-features/feature-observations.js": {
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "bytes": 13617
+    },
+    "/workspace/scratch/indoor-native-viewer/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/naming.test.ts": {
+      "sha256": "eb3f862ee9582e2023fe6df181ae3134540ac6ff2d0eec1946741ff20768761b",
+      "bytes": 496
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/audio.ts": {
+      "sha256": "ec405603ecfc6e624725466e96611facaa50d9fad79560be552704e12cc397bb",
+      "bytes": 1827
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/recording-lifecycle.ts": {
+      "sha256": "4c75a944c22f77b2d33a4835540b16bdcac48376f7531fb1fc3df1944077278d",
+      "bytes": 1154
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/anchors.ts": {
+      "sha256": "59ee6eef45356417c7d06a29bbb9567fc6c8b9cb3987349fa591599d87130075",
+      "bytes": 14750
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/outbox.test.ts": {
+      "sha256": "4ca3f2b001e138b237d7f8f4e728bb38932048919d4a3fa60988d6137fdbffcc",
+      "bytes": 14007
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/notes.test.ts": {
+      "sha256": "b3ac4262daab997ac086f866bc435ae5e395e6066f58372fedd26aef3f311372",
+      "bytes": 561
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/anchor-adapters.test.ts": {
+      "sha256": "2bec351b89759585c5b6e1e6d3fcb90b42981f036e46a56d08d9e49cac78ea0d",
+      "bytes": 6261
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/sync.ts": {
+      "sha256": "3763f51ea9b8f9e4dda3eeb514e21e53ab501ac016acd23846a98b1b9c45beed",
+      "bytes": 2245
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/meeting-intelligence.ts": {
+      "sha256": "89854c72744b48f8823524fa411911163cf5fd926f378769ffa08e85aa27c5aa",
+      "bytes": 9449
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/ai-jobs.ts": {
+      "sha256": "bca02205aba6ef8a735101ba6a33b3ed03b8f92710d00574f7fcd5a28eb4da2f",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/transcription.test.ts": {
+      "sha256": "124987cf248e3c78a771d0765c82fddce5757de2eb97f20340c7f1297e1c308a",
+      "bytes": 1323
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/transcript-cues.ts": {
+      "sha256": "f08c3d349cde42665da34cd981f0eb9f07794f1742fed1b29b95a03ee2e243c0",
+      "bytes": 2264
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/sync.test.ts": {
+      "sha256": "449539c7a12b671db0c579a9860e8f0c50e8b91f20de2380fa8e9c8e23941897",
+      "bytes": 1209
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/naming.ts": {
+      "sha256": "65cbd9fca462e34b136df9ee06730c9187caaebfd1e1bb3dfc354dc84711580b",
+      "bytes": 382
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/anchors.test.ts": {
+      "sha256": "fd277f3ad9da9b53e3df17c39eea74077c0a21a242fb840e887ea1ad101175d0",
+      "bytes": 4320
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/ai-jobs.test.ts": {
+      "sha256": "ce969a65782ea4791fea21b787ef9957d463f1a94321b7becb42762098f630dd",
+      "bytes": 528
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/storage.ts": {
+      "sha256": "52b7048ea6de42e84bcc426ebe3b70e8f1f81be6334e98faafba5f78e9100e95",
+      "bytes": 1472
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/types.ts": {
+      "sha256": "67f6547d223bc7985891851405667721121b661b959f882a265aae8efd1acdb4",
+      "bytes": 5000
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/transcript-cues.test.ts": {
+      "sha256": "3ff3e19c10f03cc1586b09649729c24983c78d573bf70735b24bbca20f9f8125",
+      "bytes": 1281
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/anchor-adapters.ts": {
+      "sha256": "8340ea675f02507c7a91335a36fb885b951616f6a580aa2c3cffd3b83fc7a50b",
+      "bytes": 10259
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/storage.test.ts": {
+      "sha256": "75858bf06b3caf0402404faeb4392b663043052a7b7b8c63cb0b534a1ffce562",
+      "bytes": 2192
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/transcription.ts": {
+      "sha256": "3bd2cb78bc075ed5f93c3bf60aca2f730d05a2b863dad64561abecbf183c5b74",
+      "bytes": 2182
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/outbox.ts": {
+      "sha256": "06c63a717354037f73ddf288df3c4aeba3cebe0688f05b2c33eef86840b9de26",
+      "bytes": 13441
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/index.ts": {
+      "sha256": "513cd87481e9ca795fdb71be89b67953e1ffda967cc8ff903e596cc8d8622db3",
+      "bytes": 1891
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/coords.ts": {
+      "sha256": "4cb3b71991f68d9240a6c5148fa61737f720ea8b5484aa1646d61fd596562d46",
+      "bytes": 3398
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/recording-lifecycle.test.ts": {
+      "sha256": "e5b33ba1c0dd6389dc2342ffe122418afbabac800f63e94fd7d305d419c0d447",
+      "bytes": 1035
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/notes.ts": {
+      "sha256": "e30a0f88a321a2d2e41e505d790be639b7228d3d376e679a9ef15a97bf2ee2e8",
+      "bytes": 1411
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/coords.test.ts": {
+      "sha256": "f962edb0d25bffe8e45af89f086c3cabb234f869f335f9f3ac0725fa34d90933",
+      "bytes": 3102
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/meeting-intelligence.test.ts": {
+      "sha256": "904ec3f21d78157c3fa9743a031459c2282f18b35cc1c12b73e9debba388683e",
+      "bytes": 4479
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/audio.test.ts": {
+      "sha256": "bdd479215ce507eb81bf2ee4c48c1f6329ad5cb036b50515d2770aa672f74240",
+      "bytes": 972
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/journal.ts": {
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+      "bytes": 11555
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "bytes": 23531
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-video-calibration.ts": {
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "bytes": 17493
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts": {
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "bytes": 5347
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/clock-bracket.test.ts": {
+      "sha256": "b5384df0e08e0c75169c7729d04f54ac34305c6f4d6078d35f99632a000e0f22",
+      "bytes": 5073
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/phone-lab.ts": {
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+      "bytes": 16260
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity.test.ts": {
+      "sha256": "0b4ab0e9a18b39be2d8da494d5cb799c934b866bd739181affdadd38c0e92b1f",
+      "bytes": 9258
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/clock-bracket.ts": {
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95",
+      "bytes": 6089
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-capture-qualification.test.ts": {
+      "sha256": "47bed592ea0236fd887476cd374263f22bb5add48f7fefa856e3cd1c0a27a149",
+      "bytes": 19179
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-imu-binding.test.ts": {
+      "sha256": "983d19200479539d97bcd3c62888d12e135103e5bed57fcb115e48156ce5aeb0",
+      "bytes": 17243
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.test.ts": {
+      "sha256": "1499f9a2d0a9162c2190af17befaecb25cf0613f25bbcbdc521d1b43439780dd",
+      "bytes": 28832
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts": {
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "bytes": 4352
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/phone-lab-camera.ts": {
+      "sha256": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+      "bytes": 15077
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity.ts": {
+      "sha256": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e",
+      "bytes": 8728
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-video-calibration.test.ts": {
+      "sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+      "bytes": 12024
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-calibration-prior.test.ts": {
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+      "bytes": 14536
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/phone-lab-camera.test.ts": {
+      "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225",
+      "bytes": 15548
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-capture-qualification.ts": {
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+      "bytes": 21916
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "bytes": 20413
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/phone-lab.test.ts": {
+      "sha256": "766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874",
+      "bytes": 16845
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/journal.test.ts": {
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+      "bytes": 12056
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/activity-time-bin.test.ts": {
+      "sha256": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+      "bytes": 12660
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "bytes": 14408
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts": {
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154
+    }
+  }
+}

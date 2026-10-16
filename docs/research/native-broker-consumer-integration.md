@@ -66,3 +66,41 @@ normalizer/8handoff/12CaptureScreen cases are unchanged. Only meaningful affecte
 checks should run after the producer export is integrated under a new bounded CPU
 lease. No native/hardware camera-release, ARCore runtime or physical accuracy
 qualification follows from software hosts.
+
+## Actual integrated focused check
+
+The source-only checkpoint above remains historical. Root337a90e integrates the
+real Activity prepare delegate e809eb9/e69ef20 and this consumer delta e5383f7.
+The actual changed check passed **57/57 tests across 3 files** (43 controller,
+5 metadata component,9 ARCore component), followed by one full mobile typecheck
+in Physical's frozen native-viewer tree. That typecheck covers these consumers
+and the real default external-viewer host, including its actual WebView types.
+The output's suite count includes describe blocks; the actual test file count is 3.
+
+The exact receipt is `native-broker-consumer-focused/passed/receipt.json`, SHA256
+`081373e84c68490fa12a4fd5ad909d7355de0d2f461591ffec905c7a635be247`.
+Its source freeze is SHA256
+`57c6da1859d04d262992e30bbee0051b96adafe4aaa3c9c51c705aa67003cc85`.
+All 296 source/config inputs and 4 actual tool inputs match before/after. Tests
+took 23.127913s, mobile types 22.887613s, execution 46.069848s, cleanup 0.287314s,
+and whole 46.556773s within the 90s cap. Original and final owned process sets
+were empty. The runner used the ordinary existing Vitest/TypeScript tools, one
+Vitest worker, no install/network/native/browser/data acquisition. Root Gradle
+configuration and Physical's five host controls were allowed concurrently; these
+are elapsed checks under contention, not isolated mobile performance measurements.
+
+The actual factory tests preserve unavailable capability, opaque reservation IDs
+and queued-close unknown state. Component controls distinguish native source
+presentation from the external web engine's location/fixes, and capture controls
+verify synchronous history admission before actual view mounting, failure refusal
+and canceled-owner retirement. Expo/RN mocks supply software host behavior only.
+No native camera CLOSED, ARCore runtime, APK/device, acquisition-clock mapping,
+metric accuracy or physical-floor qualification is claimed. The unchanged 12
+CaptureScreen cases were intentionally not rerun on this delta; their module mock
+needs the newly integrated prepare delegate, and root owns that fixture/entry
+check. Existing 15 normalizer/8 handoff controls likewise remain historical snapshots.
+
+Small exact inputs/receipts/logs/aggregate are committed. The full JSON test report
+remains external, pinned by aggregate hash. The publication manifest is noncircular
+and does not include its own bytes. No images, private traces or customer data enter
+these artifacts.

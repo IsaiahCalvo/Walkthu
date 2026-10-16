@@ -1,0 +1,67 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-arcore-consumer/apps/mobile
+
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > is inert on mount and cannot bypass missing native camera proof with plain start(string) 518ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > uses explicit consent/permission and actual native prepare plus the checked broker, never legacy start 84ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > ACKs unknown/invalid pose and status packets but never makes a pose from ACK receipt 66ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > browsing a real page emits no fix; only explicit matching host map tap records its level/location 136ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > scope change retires unresolved permission before a stale callback can prepare/start later owner 254ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > background/Android back retire source ownership without auto-resume and ACK late packets 314ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > uses the real typed optional broker factory by default and never upgrades queued close to released 365ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > keeps failed native broker capability unknown without requesting camera permission 275ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > external viewer owns all location presentation/fixes while the actual native adapter emits conditional source evidence 244ms
+ ✓ src/features/capture/IndoorCaptureSession.metadata.test.ts > actual IndoorCaptureSession native metadata ports with authored hosts > has no native clock/auxiliary request on mount and brackets getter only after explicit start/native epoch 697ms
+ ✓ src/features/capture/IndoorCaptureSession.metadata.test.ts > actual IndoorCaptureSession native metadata ports with authored hosts > routes actual onAuxiliary to the separate bounded processor/ACK, preserving hPa without becoming an IMU/pose 73ms
+ ✓ src/features/capture/IndoorCaptureSession.metadata.test.ts > actual IndoorCaptureSession native metadata ports with authored hosts > older native binaries without the optional clock getter remain usable with an unknown clock 49ms
+ ✓ src/features/capture/IndoorCaptureSession.metadata.test.ts > actual IndoorCaptureSession native metadata ports with authored hosts > admits native participant/history before the actual native view mounts and refuses a failed gate 109ms
+ ✓ src/features/capture/IndoorCaptureSession.metadata.test.ts > actual IndoorCaptureSession native metadata ports with authored hosts > background retirement ignores late native clock/auxiliary callbacks and never restarts on foreground 77ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > is inert until mounted and explicitly started; unsupported builds never request permission 7ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > requests directly in the user call, cancels promptly and allows restart before old permission resolves 19ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > old permission completion first cannot clear a newer pending start 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > keeps pixels off without a real processor and explicitly discards metadata with transport ACK 16ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > preserves exact ns, raw accel/gyro units and owned samples without implying processing 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > rejects overflow, numeric ns, malformed batches and guessed token identities before processing 7ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > retires unknown native status even before an epoch is assigned 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > stops on AppState loss and unmount, and never automatically resumes or accepts old callbacks 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > one retired pending processor cannot publish late or create unbounded work on restart 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > throttles actual processor work using exact receipt ns, and rollback invalidates source 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > transport ACK rejection retires source rather than pretending backend consumption 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > strictly decodes bounded canonical gray8 and rejects whitespace/padding/size 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > feeds actual JSfeat translated authored images into current-only feature IDs with raw camera ns unmapped 289ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > fresh reset scopes retire old tracks; texture loss honestly emits unknown 197ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > copies exactly matched raw camera fields without turning them into output-image calibration 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > malformed status and duplicate IMU source time retire previous observations 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > late ACK completion cannot mutate a later owner 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > bounded receipt-relative range is explicit and raw camera time is never rounded into acquisition 16ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > preserves whitelisted raw clocks and geometry including timestamp-source property and pixel transform 36ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > a mismatched native epoch on the current JS ticket immediately retires prior software features 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > keeps absent counters unknown and exact reported zero/Long values distinct 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > marks malformed/overflow diagnostic counters failed without coercing them to zero 11ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > retains exact raw native status and last explicit sensor report without inventing cadence 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > preserves unavailable and invalid sensor states and absence of a requested period 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > clears retired diagnostics on restart and ignores stale status/frame/IMU callbacks 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > retains failed/rejected status provenance without restoring it to a new epoch 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > hands immutable raw drop metadata to the real frontend and does not reset source reports for image geometry 34ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > brackets the actual exact-ns native call and leaves relative rate/mapping/physical acquisition UNKNOWN 5ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > keeps one actual read in flight across stop/restart and ignores the late old reply 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > retires a current-generation old view handle while preserving one actual native read flight 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > fails and retires a same-scope decreasing native clock across two real reads without inferring an offset 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > retains equal native reads as unknown resolution and resets the read watermark only on a new transport scope 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > reports optional-method absence separately from unavailable/failed/malformed/foreign native responses 5ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > records native call failure/host rollback honestly without replacing either by a zero-precision clock 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > preserves requested IMU availability when the separate auxiliary status arrives 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > preserves raw magnetic uT/pressure hPa with distinct transport ACK and no IMU/heading/floor interpretation 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > rejects auxiliary clock/unit/scope/ordinal contradictions and missing actual ACK instead of pretending consumption 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > keeps bounded auxiliary processing independent and rejects same-owner backpressure 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > adds checked metadata to real frame processing without inventing ownership, K, native frame or acquisition mapping 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > actual native getter, auxiliary and checked metadata ingress > keeps missing old-runtime metadata unknown and current raw metadata scope conflicts non-admitting 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > camera mount history admission > records declared participant/unbrokered history synchronously before making the native view active 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > camera mount history admission > refuses native mounting when actual history registration fails and never reports closure 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > camera mount history admission > cannot register a canceled permission owner or resurrect a synchronously retired mount 1ms
+
+ Test Files  3 passed (3)
+      Tests  57 passed (57)
+   Start at  14:22:20
+   Duration  21.93s (transform 4.03s, setup 0ms, import 6.33s, tests 4.03s, environment 8.19s)
+
+JSON report written to /workspace/scratch/native-broker-consumer-focused/b8e5e845-10da-47d5-a255-0b06af9df54e/tests.json

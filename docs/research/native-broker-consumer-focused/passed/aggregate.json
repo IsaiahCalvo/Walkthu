@@ -1,0 +1,59 @@
+{
+  "schema": "walkthu-native-broker-consumer-focused-v1",
+  "evidenceTier": "Authored RN/Expo software hosts with actual component/controller/normalizer and real optional broker factory source; full mobile static types, no phone/native bridge/camera hardware/accuracy proof",
+  "sourceCommit": "337a90e45dafab236ff9f20d8fb4bda05bfd8504",
+  "typesTreeCommit": "c208f48e094377ee1b4abb98746dc4ce97f9d025",
+  "sourceFreezeSha256": "57c6da1859d04d262992e30bbee0051b96adafe4aaa3c9c51c705aa67003cc85",
+  "receiptSha256": "081373e84c68490fa12a4fd5ad909d7355de0d2f461591ffec905c7a635be247",
+  "externalAttempt": "/workspace/scratch/native-broker-consumer-focused/b8e5e845-10da-47d5-a255-0b06af9df54e",
+  "testReportSha256": "0695444fc652a088fb6611f369721161deffeaac049f016f5a8e6e5aeecba4a8",
+  "tests": {
+    "files": 3,
+    "total": 57,
+    "passed": 57,
+    "failed": 0,
+    "suitesIncludingDescribeBlocks": 12,
+    "byFile": [
+      {
+        "file": "src/features/capture/ArcoreIndoorSession.test.ts",
+        "total": 9,
+        "passed": 9,
+        "status": "passed"
+      },
+      {
+        "file": "src/features/capture/IndoorCaptureSession.metadata.test.ts",
+        "total": 5,
+        "passed": 5,
+        "status": "passed"
+      },
+      {
+        "file": "src/features/capture/indoor-capture-controller.test.ts",
+        "total": 43,
+        "passed": 43,
+        "status": "passed"
+      }
+    ]
+  },
+  "fullMobileTypes": {
+    "exitCode": 0,
+    "cwd": "/workspace/scratch/indoor-native-viewer/apps/mobile",
+    "covers": "Consumer source from root337a90e plus Physical native viewer host source811be98/786c5a3/c208f48 and frozen new Host.test.ts"
+  },
+  "sourcePinCount": 296,
+  "toolPinCount": 4,
+  "sourceUnchanged": true,
+  "toolsUnchanged": true,
+  "executionElapsedS": 46.06984763601213,
+  "cleanupElapsedS": 0.28731404899735935,
+  "wholeElapsedS": 46.556772620009724,
+  "wholeCapS": 90,
+  "originalCleanupMembers": [],
+  "remainingOwnedMembers": [],
+  "passed": true,
+  "concurrentWork": "Root Gradle configuration one-worker and Physical five host tests allowed; elapsed not isolated mobile performance",
+  "notExecuted": [
+    "unchanged CaptureScreen12 composition cases on new source (root owns fixture update)",
+    "unchanged ARCore15 normalizer/8 handoff cases",
+    "Metro/bytecode/native API/browser/device/physical accuracy checks"
+  ]
+}
