@@ -1,0 +1,108 @@
+{
+  "status": "passed-prebuild-autolink-not-APK",
+  "source_commit": "cafe480e611084357f1fdc5a8b57b9c63b7ecac1",
+  "whole_cap_s": 180,
+  "pre_fix_8967_application_snapshot": true,
+  "APK_or_device_execution": false,
+  "wall_s_lower_bound": 14.741305912990356,
+  "within_cap": true,
+  "app_source_unchanged_except_expected_generated_android": true,
+  "generated_android_changed_paths": [],
+  "assets_unchanged": true,
+  "original_flow_unchanged": true,
+  "runner_sha256": "791da790725b08d921164a85d1f914f978ad7f5f3179a7feb1370841f741d279",
+  "log_sha256": {
+    "public-config.log": "8eafb13fceb583d497bee4275f08b0c94498a717e685e9192b23fc68c7030361",
+    "prebuild.log": "fd70cee3f2bdbc0f63437ce793db690d86d3f6f2604073b1f0fd14cf04bc5d9c",
+    "autolinking.log": "789fee8f9b10a96ad5408b7156102e215d9ebe99982fdf41c36d73dc1e014ba6"
+  },
+  "commands": [
+    {
+      "label": "prebuild",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+        "prebuild",
+        "--platform",
+        "android",
+        "--no-install"
+      ],
+      "state": "passed",
+      "exit": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "history_limit": 8192,
+        "active_owned_processes_after_cleanup": 0
+      },
+      "adopted_cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "wall_s": 4.628520091006067
+    },
+    {
+      "label": "public-config",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+        "config",
+        "--type",
+        "public",
+        "--json"
+      ],
+      "state": "passed",
+      "exit": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "history_limit": 8192,
+        "active_owned_processes_after_cleanup": 0
+      },
+      "adopted_cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "wall_s": 1.8348918450064957
+    },
+    {
+      "label": "autolinking",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js",
+        "resolve",
+        "--platform",
+        "android",
+        "--json"
+      ],
+      "state": "passed",
+      "exit": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "history_limit": 8192,
+        "active_owned_processes_after_cleanup": 0
+      },
+      "adopted_cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "wall_s": 3.66968621200067
+    }
+  ],
+  "receipt_sha256": "27d5b75e115373d2758bbc1d2d10e54b60ad2c116f56dc7e7d97788fd921acdc",
+  "next_action": "Apply independently checked StrictMode lifetime fix and separately authored OriginalFlow route to isolated Native checkout before new source freeze and one3600s assembly; prebuild does not include those changes.",
+  "assets": {
+    "assets_before": {
+      "manifest_sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+      "total_asset_bytes": 5094541
+    },
+    "original_flow_before": {
+      "manifest_sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+      "total_asset_bytes": 8387272
+    }
+  }
+}
