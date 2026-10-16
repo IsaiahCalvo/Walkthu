@@ -1,0 +1,32 @@
+{
+  "kind": "source-failure-amendment-fixtures-not-Android",
+  "cap_seconds": 60,
+  "before": {
+    "experiments/android-cloud-runtime/run.py": "53a9a59ed6b927f309e8775d704cd09ec0c42338e3c5f02e097d02f3bc579465",
+    "experiments/android-cloud-runtime/selftest.py": "adfb2784a68d937572d01fcfc68ba1488328c997d9644f48f83354dc6d5fd4d2",
+    "experiments/android-cloud-runtime/test_run.py": "be8a82f941f2bc3ad7f42a494c25929819e44f318c84483b1a2809f02ac0b0bb",
+    "experiments/android-cloud-runtime/test_selftest.py": "b28b6a88166f84a4543c3a352654c87e83d8e5108b0aa7f2fcbfdea926f82cec"
+  },
+  "contention": "Concurrent root jobs; no responsiveness qualification",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-cloud-runtime",
+    "-p",
+    "test_selftest.py",
+    "-v"
+  ],
+  "exit": 0,
+  "wall_seconds_lower_bound": 3.0643457359983586,
+  "after": {
+    "experiments/android-cloud-runtime/run.py": "53a9a59ed6b927f309e8775d704cd09ec0c42338e3c5f02e097d02f3bc579465",
+    "experiments/android-cloud-runtime/selftest.py": "adfb2784a68d937572d01fcfc68ba1488328c997d9644f48f83354dc6d5fd4d2",
+    "experiments/android-cloud-runtime/test_run.py": "be8a82f941f2bc3ad7f42a494c25929819e44f318c84483b1a2809f02ac0b0bb",
+    "experiments/android-cloud-runtime/test_selftest.py": "b28b6a88166f84a4543c3a352654c87e83d8e5108b0aa7f2fcbfdea926f82cec"
+  },
+  "source_unchanged": true,
+  "log_sha256": "667f6cc2f4e27fb6f4377d2e9a27221bd4c93a0c89c7341aa6433f1a7bf38c74"
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "authored-parsing-and-actual-owned-child-cleanup-not-Android-execution",
+  "cap_seconds": 60,
+  "before": {
+    "experiments/android-cloud-runtime/run.py": "8d4dc5bafdc4b65520eaaed2d7930ab82652c5834244759f200428c45e6de445",
+    "experiments/android-cloud-runtime/selftest.py": "55292bcf3a9ec5b5f211ead5bcd28c9b0f626ec4055031db18b00f7bcdfd7df4",
+    "experiments/android-cloud-runtime/test_run.py": "be8a82f941f2bc3ad7f42a494c25929819e44f318c84483b1a2809f02ac0b0bb",
+    "experiments/android-cloud-runtime/test_selftest.py": "aaa702fcb313df1e0387fcb270e4b477f3fc0dc19f2bed4f44543c7a81ed2879"
+  },
+  "contention": "Root native/fullgate/frontend active; small controls share resources, no latency qualification",
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/android-cloud-runtime",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "wall_seconds_lower_bound": 0.772789902985096,
+  "after": {
+    "experiments/android-cloud-runtime/run.py": "8d4dc5bafdc4b65520eaaed2d7930ab82652c5834244759f200428c45e6de445",
+    "experiments/android-cloud-runtime/selftest.py": "55292bcf3a9ec5b5f211ead5bcd28c9b0f626ec4055031db18b00f7bcdfd7df4",
+    "experiments/android-cloud-runtime/test_run.py": "be8a82f941f2bc3ad7f42a494c25929819e44f318c84483b1a2809f02ac0b0bb",
+    "experiments/android-cloud-runtime/test_selftest.py": "aaa702fcb313df1e0387fcb270e4b477f3fc0dc19f2bed4f44543c7a81ed2879"
+  },
+  "source_unchanged": true,
+  "log_sha256": "7b621b842ac4fe5e0e08ed0bfe927c184ca4b4e2664ae46e05e2ec27fbd944ed"
+}

@@ -19,6 +19,8 @@ import time
 import uuid
 import zipfile
 
+from selftest import collect as collect_selftest
+
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
 MIB = 1024 ** 2
@@ -31,6 +33,10 @@ def digest(path):
         for chunk in iter(lambda: source.read(MIB), b''):
             h.update(chunk)
     return h.hexdigest()
+
+
+def source_hashes():
+    return {name: digest(Path(__file__).with_name(name)) for name in ('run.py', 'selftest.py')}
 
 
 def memory():
@@ -58,6 +64,35 @@ def apk_check(path, expected):
         raise ValueError('APK does not contain complete corresponding x86_64 JNI set')
     return {'sha256': expected, 'x86_64_library_count': len(x86),
             'arm64_library_count': len(arm), 'abi_scope': 'ZIP inventory, actual install still required'}
+
+
+def emulator_argv(isolated):
+    # skip-adb-auth is appropriate only inside the verified loopback-only namespace.
+    # Primary QEMU glue forwards this option; exact binary acceptance stays observed.
+    if isolated is not True:
+        raise ValueError('Auth bypass requires verified isolated namespace')
+    return [str(SDK / 'emulator/emulator'), '-avd', 'WalkthuCloud35',
+            '-accel', 'off', '-gpu', 'software', '-no-window', '-no-audio',
+            '-no-snapshot', '-no-boot-anim', '-no-metrics', '-show-kernel', '-skip-adb-auth',
+            '-cores', '1', '-memory', '2560', '-camera-back', 'emulated',
+            '-camera-front', 'none', '-partition-size', '6144', '-port', '5554']
+
+
+def kernel_summary(path):
+    if not path.exists():
+        return {'state': 'unavailable', 'hardware_qualification': 'unknown'}
+    # Diagnostics only. Kernel progress is not Android boot/API/Worker completion.
+    with path.open('rb') as stream:
+        data = stream.read(8 * MIB + 1)
+    if len(data) > 8 * MIB:
+        return {'state': 'bounded-prefix-only', 'bytes_read': 8 * MIB,
+                'hardware_qualification': 'unknown'}
+    text = data.decode(errors='replace')
+    return {'state': 'observed', 'linux_version_line': 'Linux version ' in text,
+            'init_started': 'init: ' in text or 'init first stage started' in text,
+            'kernel_panic': 'Kernel panic' in text,
+            'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+            'boot_completion': 'unknown-use-adb-property', 'hardware_qualification': 'unknown'}
 
 
 def avd_config(avd, image):
@@ -164,9 +199,10 @@ def main():
             print(json.dumps({'outer_receipt': str(outer_path), 'status': outer['status']}), flush=True)
         return 0 if outer['status'] == 'passed' else 1
     receipt = {'schema': 'walkthu-android-cloud-runtime-boot-v1', 'status': 'pending',
-               'source_sha256': digest(__file__), 'run_id': args.run_id,
+               'source_sha256': digest(__file__), 'sources_sha256': source_hashes(), 'run_id': args.run_id,
                'host_monotonic_start_ns': time.monotonic_ns(), 'commands': [],
                'boot': 'not-started', 'smoke': 'not-executed',
+               'app_selftest': {'status': 'not-executed'},
                'guest_pose_or_hardware_qualification': 'unknown',
                'budgets_seconds': {'boot_cumulative': 600, 'boot_prior_actual': args.prior_boot_seconds,
                                    'boot_remaining': 600 - args.prior_boot_seconds, 'smoke': 120, 'cleanup': 15},
@@ -219,20 +255,30 @@ def main():
         children.append((p, label, log))
         return p
 
-    def command(argv, label, allow_failure=False):
+    def command(argv, label, allow_failure=False, timeout_seconds=None):
         guard()
         r = {'label': label, 'argv': argv, 'state': 'started', 'host_start_ns': time.monotonic_ns()}
         receipt['commands'].append(r)
         save()
         p = start(argv, label)
+        deadline = min(phase_deadline, time.monotonic() + timeout_seconds) if timeout_seconds else phase_deadline
+        timed_out = False
         while p.poll() is None:
             guard()
+            if time.monotonic() >= deadline:
+                timed_out = True
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait(timeout=2)
+                break
             time.sleep(.2)
-        r.update(exit=p.returncode, state='complete', host_end_ns=time.monotonic_ns())
+        r.update(exit=p.returncode, state='timed-out' if timed_out else 'complete',
+                 timed_out=timed_out, host_end_ns=time.monotonic_ns())
         save()
         data = (root / (label + '.log')).read_bytes()
         if len(data) > 8 * MIB:
             raise RuntimeError('Command output exceeds 8 MiB')
+        if timed_out and not allow_failure:
+            raise TimeoutError(label + ' command deadline reached')
         if p.returncode and not allow_failure:
             raise RuntimeError(label + ' failed with ' + str(p.returncode))
         return data.decode(errors='replace').strip()
@@ -283,10 +329,9 @@ def main():
                        ('lib64', 'lib64/qt/lib', 'lib64/gles_swiftshader')))
         adb = [str(SDK / 'platform-tools/adb'), '-P', '5039']
         start([str(SDK / 'platform-tools/adb'), '-L', 'tcp:5039', 'nodaemon', 'server'], 'adb-server')
-        emu = [str(SDK / 'emulator/emulator'), '-avd', 'WalkthuCloud35',
-               '-accel', 'off', '-gpu', 'software', '-no-window', '-no-audio',
-               '-no-snapshot', '-no-boot-anim', '-no-metrics', '-cores', '1', '-memory', '2560',
-               '-camera-back', 'emulated', '-camera-front', 'none', '-partition-size', '6144', '-port', '5554']
+        emu = emulator_argv(isolated=True)
+        receipt['adb_auth'] = 'disabled only inside verified loopback-only network namespace; no customer data'
+        receipt['kernel_log'] = 'emulator.log includes -show-kernel stdout; raw guest clocks not mapped to host'
         receipt['emulator_argv'] = emu
         receipt['boot'] = 'started'
         save()
@@ -295,9 +340,9 @@ def main():
         while True:
             guard()
             n += 1
-            command(adb + ['connect', '127.0.0.1:5555'], 'connect-%d' % n, True)
+            command(adb + ['connect', '127.0.0.1:5555'], 'connect-%d' % n, True, timeout_seconds=30)
             ready = command(adb + ['-s', '127.0.0.1:5555', 'shell', 'getprop', 'sys.boot_completed'],
-                            'boot-property-%d' % n, True)
+                            'boot-property-%d' % n, True, timeout_seconds=30)
             if ready == '1':
                 break
             time.sleep(min(2, max(0, phase_deadline - time.monotonic())))
@@ -317,10 +362,18 @@ def main():
             command(device + ['shell'] + cmd, label)
         if args.apk:
             command(device + ['install', '--no-streaming', str(args.apk.resolve())], 'install-apk')
-            command(device + ['shell', 'am', 'start', '-W', '-n', args.activity], 'start-app')
+            package = args.activity.split('/')[0]
+            if not package or not all(c.isalnum() or c in '._' for c in package):
+                raise ValueError('Invalid exact APK package')
+            command(device + ['shell', 'pm', 'grant', package, 'android.permission.CAMERA'], 'grant-camera')
+            command(device + ['shell', 'am', 'start', '-S', '-W', '-n', args.activity], 'start-app')
             command(device + ['shell', 'pidof', args.activity.split('/')[0]], 'app-pid')
+            def publish_selftest(value):
+                receipt['app_selftest'] = value
+                save()
+            collect_selftest(command, device, package, publish_selftest)
             command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
-            receipt['app_smoke'] = 'process-start-only; offline Worker/camera pipeline not asserted'
+            receipt['app_smoke'] = 'actual UI-observed native ACK and fulfilled Worker frame result; physical accuracy unknown'
         else:
             receipt['app_smoke'] = 'not-executed; no x86_64 APK supplied'
         receipt['smoke'] = 'passed'
@@ -348,6 +401,14 @@ def main():
                 cleanup_error = 'Owned group leader did not exit before cleanup deadline'
             log.close()
         cleanup_error = reap_owned(end) or cleanup_error
+        receipt['kernel_observation'] = kernel_summary(root / 'emulator.log')
+        receipt['sources_unchanged'] = source_hashes() == receipt['sources_sha256']
+        if not receipt['sources_unchanged']:
+            receipt['status'] = 'failed'
+        for record in receipt['commands']:
+            if record['state'] == 'started':
+                owned = next((p for p, role, _ in children if role == record['label']), None)
+                record.update(state='aborted-during-phase', cleanup_exit=owned.poll() if owned else None)
         receipt['cleanup'] = {'error': cleanup_error,
                               'leaders': [{'pid': p.pid, 'role': role, 'exit': p.poll()}
                                           for p, role, _ in children]}

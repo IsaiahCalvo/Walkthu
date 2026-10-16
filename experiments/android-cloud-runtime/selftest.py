@@ -1,0 +1,251 @@
+"""Actual UIAutomator self-test collector. Fixtures exercise parsing, never Android success.
+
+Host observations only: app-native ACK != Worker completion != physical tracking.
+No screen coordinates are guessed; taps are scoped to one unambiguous app-owned node.
+"""
+import json
+import re
+import time
+import xml.etree.ElementTree as ET
+
+MAX_XML = 1024 * 1024
+MAX_COUNT = 9007199254740991
+WORKER_PREFIX = 'WALKTHU_WORKER_STATUS '
+PROTOCOL = 'walkthu-cloud-worker-status/v1'
+CAPTURE = re.compile(r'^Frames accepted (0|[1-9][0-9]*) · ACK successes \(all channels\) (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
+SOURCE_PHASE = re.compile(r'^(idle|permission|starting|capturing|unsupported|denied|failed) · [0-9]+ features · [0-9]+ IMU samples received$')
+BOUNDS = re.compile(r'^\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]$')
+
+
+def count(value):
+    if type(value) is not int or not 0 <= value < MAX_COUNT:
+        raise ValueError('Malformed or saturated primitive counter')
+    return value
+
+
+def worker_status(text):
+    if not text.startswith(WORKER_PREFIX):
+        return None
+    if len(text) > 8192:
+        raise ValueError('Worker marker exceeds primitive bound')
+    def unique(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('Duplicate Worker field')
+            result[key] = value
+        return result
+    value = json.loads(text[len(WORKER_PREFIX):], object_pairs_hook=unique)
+    required = {'protocol', 'phase', 'reason', 'generation', 'completedFrames',
+                'startupFramesNotAdmitted', 'startupImuRecordsUnknown', 'nativeQualified', 'metricPose',
+                'kernelReadyObserved', 'lastConsumedDerivedGridRecords', 'imuAbiCommandCount',
+                'captureGeneration', 'transportAckSuccesses', 'transportAckFailures', 'transportAckScope'}
+    if type(value) is not dict or set(value) != required or value['protocol'] != PROTOCOL:
+        raise ValueError('Unexpected Worker marker schema')
+    if value['phase'] not in ('idle', 'waiting-host', 'waiting-model', 'initializing', 'ready',
+                              'failed', 'retired', 'unavailable', 'unknown'):
+        raise ValueError('Unexpected Worker phase')
+    if type(value['reason']) is not str or len(value['reason']) > 256:
+        raise ValueError('Unexpected Worker reason')
+    for key in ('generation', 'completedFrames', 'startupFramesNotAdmitted', 'startupImuRecordsUnknown',
+                'lastConsumedDerivedGridRecords', 'captureGeneration', 'transportAckSuccesses', 'transportAckFailures'):
+        if value[key] is not None:
+            count(value[key])
+    if value['lastConsumedDerivedGridRecords'] is not None and value['lastConsumedDerivedGridRecords'] > 64:
+        raise ValueError('Derived-grid diagnostic exceeds source bound')
+    if type(value['kernelReadyObserved']) is not bool or value['imuAbiCommandCount'] is not None or value['transportAckScope'] != 'controller-instance-lifetime-all-channels':
+        raise ValueError('Worker readiness/ACK/IMU scope mismatch')
+    if value['nativeQualified'] is not False or value['metricPose'] is not None:
+        raise ValueError('Self-test must not claim physical pose authority')
+    return value
+
+
+class Snapshot:
+    def __init__(self, text, package):
+        if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_XML or '<!' in text:
+            raise ValueError('Untrusted or oversized UI dump')
+        tree = ET.fromstring(text)
+        if tree.tag != 'hierarchy':
+            raise ValueError('Not a UI hierarchy')
+        self.package = package
+        self.nodes = list(tree.iter('node'))
+        if len(self.nodes) > 4096:
+            raise ValueError('UI node count bound exceeded')
+        self.parents = {child: parent for parent in tree.iter() for child in parent}
+        self.nodes = [n for n in self.nodes if n.get('package') == package]
+        # Android sometimes exposes the same label in text and content-desc.
+        self.texts = set(v for node in self.nodes for v in (node.get('text'), node.get('content-desc')) if v)
+        captures = set()
+        workers = []
+        for label in self.texts:
+            match = CAPTURE.fullmatch(label)
+            if match:
+                captures.add(tuple(count(int(v)) for v in match.groups()))
+            if label.startswith(WORKER_PREFIX):
+                workers.append(worker_status(label))
+        if len(captures) > 1 or len(workers) > 1:
+            raise ValueError('Ambiguous self-test diagnostics')
+        self.capture = next(iter(captures), None)
+        self.worker = workers[0] if workers else None
+        self.is_selftest = 'Indoor cloud self-test' in self.texts
+        self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
+            'Camera source' in self.texts and bool(self.texts & {'failed', 'denied'}))
+
+    def target(self, label):
+        owners = {}
+        for node in self.nodes:
+            if label not in (node.get('text'), node.get('content-desc'), node.get('resource-id')):
+                continue
+            owner = node
+            while owner is not None and owner.get('clickable') != 'true':
+                owner = self.parents.get(owner)
+            if owner is None or owner.get('package') != self.package or owner.get('enabled') != 'true':
+                continue
+            match = BOUNDS.fullmatch(owner.get('bounds', ''))
+            if not match:
+                raise ValueError('Malformed tap bounds')
+            left, top, right, bottom = map(int, match.groups())
+            if not 0 <= left < right <= 16384 or not 0 <= top < bottom <= 16384:
+                raise ValueError('Invalid tap bounds')
+            owners[id(owner)] = ((left + right) // 2, (top + bottom) // 2)
+        if len(owners) > 1:
+            raise ValueError('Ambiguous app tap target')
+        return next(iter(owners.values()), None)
+
+
+class Evidence:
+    """One app-start scope. Rewinds cannot silently become a new successful run."""
+    def __init__(self):
+        self.capture_previous = None
+        self.worker_previous = None
+        self.worker_retired = False
+
+    def retire_worker(self):
+        # Retiring after an observed result is not permission to admit a reset run.
+        self.worker_retired = True
+
+    def accept(self, snapshot):
+        if not snapshot.is_selftest:
+            return {'capture': 'unknown', 'worker': 'unknown'}
+        c, w = snapshot.capture, None if self.worker_retired else snapshot.worker
+        if c is not None:
+            if self.capture_previous and any(a < b for a, b in zip(c, self.capture_previous)):
+                raise ValueError('Capture counter rewind in same source run')
+            self.capture_previous = c
+        if w is not None:
+            if self.worker_previous:
+                old = self.worker_previous
+                for scope in ('generation', 'captureGeneration'):
+                    if old[scope] is not None and w[scope] != old[scope]:
+                        raise ValueError('Worker/capture generation changed in same source run')
+                for key in ('completedFrames', 'startupFramesNotAdmitted', 'startupImuRecordsUnknown',
+                            'transportAckSuccesses', 'transportAckFailures'):
+                    if old[key] is not None and w[key] is not None and w[key] < old[key]:
+                        raise ValueError('Worker counter rewind in same source run')
+            if w['captureGeneration'] is not None and w['captureGeneration'] > 0:
+                self.worker_previous = w
+        worker = 'unknown'
+        if w is not None:
+            if w['phase'] in ('failed', 'retired') or (w['transportAckFailures'] or 0) > 0:
+                worker = 'failed'
+            elif w['phase'] == 'ready' and w['kernelReadyObserved'] is True and w['generation'] is not None and w['captureGeneration'] is not None and w['captureGeneration'] > 0 and all(
+                    w[key] is not None and w[key] > 0 for key in
+                    ('completedFrames', 'lastConsumedDerivedGridRecords', 'transportAckSuccesses')) and w['transportAckFailures'] == 0:
+                worker = 'passed'
+        return {
+            'capture': 'failed' if snapshot.source_failed else ('failed' if c[2] else 'passed' if c[0] > 0 and c[1] > 0 else 'unknown') if c else 'unknown',
+            'worker': worker,
+        }
+
+
+
+def collect(command, device, package, publish):
+    """Runs under caller's smoke deadline and command/group cleanup, with fresh UI dumps.
+
+    No APK fixture or adb process exit can manufacture a completed result. Partial states
+    are published before each risky operation and retained when the smoke budget ends.
+    """
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v1', 'status': 'pending',
+              'capture_ack': 'unknown', 'worker': 'unknown', 'capture_stopped': 'unknown',
+              'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
+              'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
+    evidence = Evidence()
+    publish(dict(result))
+
+    def observe():
+        if result['snapshots'] >= 64:
+            raise TimeoutError('Self-test UI observation count reached; result remains unknown')
+        index = result['snapshots'] + 1
+        result['snapshots'] = index
+        # Fresh dump file on every request. A failed dump must never reuse a prior XML.
+        remote = '/data/local/tmp/walkthu-selftest-%d.xml' % index
+        command(device + ['shell', 'uiautomator', 'dump', '--compressed', remote], 'ui-dump-%d' % index)
+        raw = command(device + ['exec-out', 'cat', remote], 'ui-xml-%d' % index)
+        snapshot = Snapshot(raw, package)
+        actual = evidence.accept(snapshot)
+        snapshot.evaluation = actual
+        result['source_failure_observed'] = snapshot.source_failed
+        if snapshot.capture is not None:
+            result['capture_counters'] = list(snapshot.capture)
+            result['capture_ack'] = actual['capture']
+        if snapshot.worker is not None and not evidence.worker_retired:
+            result['worker_diagnostic'] = snapshot.worker
+            result['worker'] = actual['worker']
+        publish(dict(result))
+        if actual['capture'] == 'failed' or actual['worker'] == 'failed':
+            raise RuntimeError('App reported self-test ACK or Worker failure')
+        return snapshot
+
+    def wait(predicate, step):
+        result['step'] = step
+        publish(dict(result))
+        while True:
+            snapshot = observe()
+            if snapshot.is_selftest and predicate(snapshot):
+                return snapshot
+            time.sleep(.5)
+
+    def tap(snapshot, label):
+        target = snapshot.target(label)
+        if target is None:
+            raise ValueError('App target unavailable: ' + label)
+        command(device + ['shell', 'input', 'tap', str(target[0]), str(target[1])], 'ui-tap-%d' % result['snapshots'])
+
+    try:
+        menu = wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'selftest-menu')
+        tap(menu, 'Open capture diagnostics')
+        ready = wait(lambda s: s.target('Start sources') is not None, 'capture-start-control')
+        tap(ready, 'Start sources')
+        running = wait(lambda s: s.evaluation['capture'] == 'passed' and s.target('Stop sources') is not None, 'native-frame-and-ack')
+        tap(running, 'Stop sources')
+        stopped = wait(lambda s: s.target('Start sources') is not None, 'capture-stopped')
+        result['capture_stopped'] = 'observed-ui-stopped-not-native-closed-proof'
+        tap(stopped, 'Close')
+        menu = wait(lambda s: s.target('Open offline Basalt') is not None, 'capture-closed-menu')
+        tap(menu, 'Open offline Basalt')
+        optin = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'worker-explicit-opt-in')
+        tap(optin, '☐ Use experimental camera tracking')
+        ready = wait(lambda s: s.target('Start camera') is not None, 'worker-camera-start-control')
+        tap(ready, 'Start camera')
+        running = wait(lambda s: s.evaluation['worker'] == 'passed' and s.target('Stop camera') is not None, 'actual-worker-frame-result')
+        evidence.retire_worker()
+        tap(running, 'Stop camera')
+        # Stop retires this entire Basalt run and withdraws its opt-in; it must not restart.
+        stopped = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'worker-stopped-opt-in-withdrawn')
+        result['worker_stopped'] = 'observed-opt-in-withdrawn-not-native-closed-proof'
+        tap(stopped, 'Close')
+        wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'returned-to-menu')
+        result['returned_to_menu'] = 'observed'
+        result['status'] = 'passed'
+        result['step'] = 'complete'
+    except TimeoutError:
+        result['status'] = 'unknown'
+        result['reason'] = 'bounded-observation-ended-without-complete-evidence'
+        raise
+    except BaseException:
+        result['status'] = 'failed'
+        result['reason'] = 'execution-or-selftest-contract-failure'
+        raise
+    finally:
+        publish(dict(result))
+    return result

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+    "-help-all"
+  ],
+  "exit": 0,
+  "wall_seconds": 0.14622182000312023,
+  "show_kernel_advertised": true,
+  "skip_adb_auth_advertised": true,
+  "help_sha256": "325a047ed7832a47dce45111309a6ea92f05c9ba750155bb29f5490da65c0994",
+  "help_bytes": 102791,
+  "scope": "tool help only, no guest",
+  "primary_source": {
+    "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp?format=TEXT",
+    "decoded_sha256": "9469dc908eb4d1b1866b94bdc87f7816a65dc18070986af4728cc3beb5131cb9",
+    "license": "GPL-2.0 upstream source; not vendored or relicensed",
+    "source_lines": [
+      1944,
+      2110,
+      2896
+    ]
+  },
+  "help_excerpt": [
+    "-show-kernel display kernel messages",
+    "-skip-adb-auth Skip adb authentication dialogue"
+  ],
+  "emulator_launcher_sha256": "27e9a8cbd545529ba2c1aca973e5bc060f50b36a68d2c03296b0162291a16b83"
+}

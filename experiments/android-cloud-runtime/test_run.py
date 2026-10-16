@@ -1,4 +1,4 @@
-"""Pure controls only; importing the runner never launches tools or Android."""
+"""Parser/configuration controls plus an actual bounded owned-child cleanup; no Android launch."""
 import importlib.util
 import ctypes
 import os
@@ -23,6 +23,34 @@ class PureControls(unittest.TestCase):
         self.assertIn('disk.dataPartition.size=6G', c)
         self.assertIn('hw.sdCard=no', c)
         self.assertNotIn('snapshot.present=yes', c)
+
+    def test_auth_bypass_requires_verified_namespace(self):
+        for value in (False, None, 'true', 1):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                r.emulator_argv(value)
+        command = r.emulator_argv(True)
+        self.assertIn('-show-kernel', command)
+        self.assertIn('-skip-adb-auth', command)
+        self.assertEqual(command[command.index('-accel') + 1], 'off')
+
+    def test_kernel_progress_does_not_assert_android_boot(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'kernel.log'
+            self.assertEqual(r.kernel_summary(p)['state'], 'unavailable')
+            p.write_text('Linux version authored-fixture\ninit: authored fixture\n')
+            result = r.kernel_summary(p)
+            self.assertTrue(result['linux_version_line'])
+            self.assertTrue(result['init_started'])
+            self.assertEqual(result['boot_completion'], 'unknown-use-adb-property')
+            self.assertEqual(result['hardware_qualification'], 'unknown')
+            p.write_text('Kernel panic authored fixture')
+            self.assertTrue(r.kernel_summary(p)['kernel_panic'])
+
+    def test_kernel_output_read_is_bounded(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'kernel.log'
+            p.write_bytes(b'x' * (8 * r.MIB + 1))
+            self.assertEqual(r.kernel_summary(p)['state'], 'bounded-prefix-only')
 
     def test_arm_only_apk_rejected(self):
         with tempfile.TemporaryDirectory() as d:
