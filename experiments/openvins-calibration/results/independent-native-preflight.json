@@ -1,0 +1,39 @@
+{
+  "scope": "Independent read-only precompiler/source review; clearance only build plus six no-sensor option-parser smokes",
+  "passed": true,
+  "checks": 18010,
+  "failures": [],
+  "commit": "d72ff25ab4156bb40c9d1b6cddcb7afb2d53a50b",
+  "freeze_sha256": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+  "owned_files": 32,
+  "tool_files": 8,
+  "generated_source_files": 130,
+  "prefix_regular_files": 17344,
+  "prefix_links": 133,
+  "prefix_hash_wall_s": 10.122630016005132,
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+    "exit_code": 0,
+    "tests": 29,
+    "wall_reported_s": 0.565,
+    "log_sha256": "cb89756e041eb72cc9914fb6e2bca5368e3239201a08503b162f2dad369b0134"
+  },
+  "reviewed_fixes": [
+    "Structured failed-child exit/deadline/termination evidence",
+    "Whole-attempt including failed-preflight/pre/post checks charged inside900s with60s postcheck reservation",
+    "Pre/post actual source/config/tool/eight-target/runtime/full-prefix inventory hashes",
+    "Configure-only start preserves compiler-start unknown; no-spawn stays false"
+  ],
+  "source_findings": [
+    "Independent literal removal of only observer/build additions restores all four original files exactly",
+    "Actual raw-use observer separate from ingestion; driver post-feed snapshot is not upstream emission callback",
+    "Six real option-parser smokes verify both manager and initializer guessed-K maps before any sensor branch"
+  ],
+  "limits": [
+    "No configure, compiler, estimator, parser-smoke binary or sensor benchmark executed by auditor",
+    "No image/IMU/trajectory/reference rows parsed; only public source/config and bytes hashed",
+    "metrics.py is untracked unreviewed future benchmark source excluded from this clearance",
+    "GPL standalone native source/dependency scope; no app/binary distribution or phone/carry/calibration qualification",
+    "Build may fail or timeout; this is source-only preflight and not an actual build/result pass"
+  ]
+}

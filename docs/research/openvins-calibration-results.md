@@ -184,3 +184,14 @@ runner and post-run-only scorer and validate original consumption hooks with
 authored native inputs. A failed build or no initialization is a result, not
 permission to substitute a toy estimator, tune priors, restart or skip missing
 query denominators. Native physical calibration/carry remains unknown throughout.
+
+Independent precompiler review subsequently passed18,010 checks and reran all29
+frozen authored controls successfully in0.565s. It independently rehashed the
+complete prefix, toolchain,125 original Git blobs, generated source/configs,
+eight real OpenCV targets and runtime closure. Removing only metadata/build
+additions recovered all four original upstream files byte-for-byte. Its compact
+artifact is copied unchanged at `results/independent-native-preflight.json`, SHA256
+`df052afc763545a78ed6a954363bde97d70ff8691ad13e41bc25f707ef380090`.
+This clears only the parent-released native build and six no-sensor option-parser
+smokes. No benchmark execution is authorized by that audit; pending scorer/runner
+source is explicitly outside that frozen native scope.
