@@ -1,0 +1,4 @@
+glog=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libglog.so.0.6.0
+unwind=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libunwind.so
+glog_links=gflags
+ceres=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libceres.so.2.2.0

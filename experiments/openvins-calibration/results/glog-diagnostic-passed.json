@@ -1,0 +1,66 @@
+{
+  "scope": "Original glog/Ceres target discovery only; no source target/estimator/sensors",
+  "attempt": "4cbdd88e-173f-4f75-ad1e-5791f3da2d3e",
+  "status": "passed",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "-S",
+        "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/glog-diagnostic",
+        "-B",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/4cbdd88e-173f-4f75-ad1e-5791f3da2d3e/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DCMAKE_PREFIX_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr",
+        "-DCMAKE_MODULE_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/share/glog/cmake",
+        "-DCMAKE_LIBRARY_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu",
+        "-DEXPECTED_GLOG=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libglog.so.0.6.0",
+        "-DEXPECTED_UNWIND=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libunwind.so",
+        "-DEXPECTED_CERES=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libceres.so.2.2.0"
+      ],
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 2.158954940008698,
+      "log_sha256": "19ae469fc433fc02fff29bb7fff3536c4ca0c6635cc582bfd9ffa0b0d2e22848",
+      "log_bytes": 3410,
+      "pid": 183150
+    }
+  ],
+  "wall_s": 2.3985849669988966,
+  "benchmark_started": false,
+  "native_qualified": false,
+  "compiler_started": null,
+  "command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "-S",
+    "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/glog-diagnostic",
+    "-B",
+    "/workspace/scratch/openvins-calibration-external/build-attempts/4cbdd88e-173f-4f75-ad1e-5791f3da2d3e/build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+    "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+    "-DCMAKE_PREFIX_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr",
+    "-DCMAKE_MODULE_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/share/glog/cmake",
+    "-DCMAKE_LIBRARY_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu",
+    "-DEXPECTED_GLOG=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libglog.so.0.6.0",
+    "-DEXPECTED_UNWIND=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libunwind.so",
+    "-DEXPECTED_CERES=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libceres.so.2.2.0"
+  ],
+  "actual_targets_sha256": "507ace3157ff217f8541739be2f963f220013b2dbaecd79e9ca0c89990f1c9e7",
+  "posthash": "passed",
+  "within_budget": true,
+  "no_children_remaining": true,
+  "aggregate_remaining_wall_s": 811.0569345170225,
+  "source_pins_sha256": "ccd28ec659f46e81c962564ba687fc3fe2f966866fdad5fbdd48c252dce545c6"
+}

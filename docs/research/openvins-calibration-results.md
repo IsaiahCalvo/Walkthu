@@ -355,3 +355,34 @@ so a partial-stage failure cannot claim no source reads. Thirteen focused lifecy
 tests passed in1.139s, including two new authored main-runner interruption seams;
 these simulate receipt boundaries without spawning a native process or reading
 public inputs. The prior freeze is preserved before this metadata-only amendment.
+
+## Original target discovery diagnostic before fifth native attempt
+
+The fourth configure935f4b5b... again failed the missing glog::glog link interface.
+Actual CeresConfig.cmake line137 replaces the caller's module path before its
+QUIET glog lookup. The original caller module-path correction was therefore
+insufficient. Its whole16.295s and successful posthash/no-child receipt remain
+charged, leaving816.547s.
+
+Parent authorized a tiny source-frozen no-sensor CMake target diagnostic. Import
+original glog0.6 first while the real relocated FindUnwind module is visible, then
+find original Ceres2.2 and assert the imported real library paths. No FOUND
+variables, fake targets, aliases, version bypass or package source edits. The
+first diagnostic18e6c9f5... successfully imported genuine glog/Unwind/Ceres but
+failed a guard that incorrectly queried Ceres's RELEASE location. Original signed
+CeresTargets-none.cmake exports IMPORTED_LOCATION_NONE. That source-evidenced
+assertion repair was committed before its one repeated diagnostic; the failure's
+whole3.092s is retained and charged.
+
+The second diagnostic4cbdd88e... passed in2.399s inclusive. Its original target
+paths are recorded in results/glog-actual-targets.txt, SHA256
+507ace3157ff217f8541739be2f963f220013b2dbaecd79e9ca0c89990f1c9e7.
+Receipt0bc8f655ea97a43e9b9b0753f0e93e67ddbd4b7fd9d3b21075b7d39bd67e3ae5
+retains actual exit0, complete posthash check, within20s, and no children. Real
+compiler/ABI discovery probes ran, but no OpenVINS target or sensor/image/reference
+input. The next full configure uses CMAKE_PROJECT_ov_msckf_INCLUDE to import this
+same genuine glog before Ceres; no upstream numerical/source code changes.
+Nine focused process/freeze/budget guards passed in0.497s. The complete native
+budget remaining is811.057s, not a new900s allowance. This amended source requires
+independent review before another full build. Host target discovery alone does
+not qualify estimation, calibration or native-phone operation.

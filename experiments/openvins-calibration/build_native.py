@@ -272,6 +272,10 @@ def main():
                      # /usr/share/glog/cmake. Keep its real relocated
                      # FindUnwind module discoverable in the isolated prefix.
                      '-DCMAKE_MODULE_PATH=' + str(prefix / 'share/glog/cmake'),
+                     # Ceres replaces the module path before discovering glog.
+                     # Load the genuine glog/gflags/Unwind targets at project
+                     # scope first, as verified by the bounded real diagnostic.
+                     '-DCMAKE_PROJECT_ov_msckf_INCLUDE=' + str(HERE / 'glog-preimport.cmake'),
                      '-DCMAKE_BUILD_RPATH=' + ';'.join(map(str, runtime_library_dirs))],
                     [str(CMAKE), '--build', str(build), '--target', 'walkthu_calibration_driver', '--parallel', '1']]
         execution_started = time.monotonic()
