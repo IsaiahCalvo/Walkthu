@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 15:01 UTC
+## Current execution checkpoint — 2026-10-16 15:04 UTC
 
 The Goal remains active. Actual-viewer page linking is implemented; the native
 capture-to-estimator-to-viewer path is now wired, rather than a separate demo.
@@ -47,16 +47,24 @@ No scheduler, new phone walk or production merge is needed for this work.
 - Test-variant prebuild/XML inspection passes: only127.0.0.1 permits cleartext,
   all other cleartext denied. Mobile-cwd autolinking finds all four native modules.
   The current local Gradle help/configuration recognizes the verified NDK27.1,
-  configures Expo and all four modules; no APK/JNI/device pass is claimed. Earlier
+  configures Expo and all four modules, then times out889.183s/900 while waiting
+  for Maven metadata.295,785,962 relay bytes; source unchanged/cleanup0. No
+  APK/JNI/device pass is claimed. The changed final-source assemble is next. Earlier
   cache-layout/timeout/NDK/configuration failures remain under the APK results.
 - The first new exact-asset Chromium smoke failed before Chromium launch because
   its harness confused manifest byte count with HTTP body. Failure is preserved;
-  repaired serialization controls pass, and a changed-harness actual smoke is
-  running with unchanged product deadlines. No public replay or latency pass is
-  inferred from authored seam checks.
+  repaired serialization controls pass. Changed-harness whole smoke also FAILED
+  67.508s/60: actual nonempty2/2 kernel emissions have seeded frontend0observations
+  and max135ms heartbeat, not supported poses. Empty-case completion is unknown.
+  The smoke incorrectly changes coordinateframe identity between images; actual
+  native frameId is stable. No product defect is inferred from that fixture.
+  Separate post-attempt seven-asset rehash passes; terminal finalizer was not
+  completed. No whole latency/public replay/device pass is claimed.
 
-Next: finish that actual smoke; run npm run verify:lint on the frozen integrated
-source; sync the isolated Android app, prebuild the final fingerprint and assemble
+Actual npm run verify:lint is now RUNNING on3d6677139a77be8dec53d88e10aa42ef6e676817,
+source frozen; shared types/lint have passed, web lint is underway. The native
+app has been synced and final test-variant prebuild is running. Next: finish the
+full gate and prebuild, then assemble
 one arm64 APK with the exact offline assets. Preserve failures and evidence limits.
 Private/raw traces and public dataset rows remain external. Stable Go lab/QR,
 Supabase inbox/access/capacity and production are unchanged; no paid service/build,
