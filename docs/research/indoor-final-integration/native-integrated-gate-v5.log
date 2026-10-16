@@ -1,0 +1,297 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  28 passed (28)
+      Tests  572 passed (572)
+   Start at  18:44:17
+   Duration  12.98s (transform 3.28s, setup 0ms, import 5.41s, tests 4.70s, environment 24ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts (20 tests | 1 failed) 48697ms
+     × archives a declared30min100Hz authored stream beyond the tiny ring with exact prefix/counts 45198ms
+ ❯ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx (4 tests | 1 failed) 18664ms
+     × shows already-connected pages and stages a new reciprocal connection 9849ms
+ ❯ |unit| src/lib/pdf-export/imported-edit-bake.test.ts (10 tests | 1 failed) 25962ms
+     × updates a visible native Square in place without duplicating it 23729ms
+ ❯ |unit| src/components/upload/home/home-index.test.tsx (3 tests | 1 failed) 7482ms
+     × renders and triggers the load-more control for paged walkthroughs 5209ms
+ ❯ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx (4 tests | 1 failed) 10319ms
+     × queues category renames as optimistic appearance patches 8698ms
+ ❯ |unit| src/components/tab-shell/deferred-walkthrough-viewer.test.tsx (5 tests | 1 failed) 1839ms
+     × keeps the bootstrap preview until viewer pixels are ready 1658ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/tab-shell/deferred-walkthrough-viewer.test.tsx > DeferredWalkthroughViewer preview handoff > keeps the bootstrap preview until viewer pixels are ready
+AssertionError: expected <img alt …(6)></img> to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative h-full min-h-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-full min-h-0"[39m
+          [33mdata-viewer-content[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mdata-page-index[39m=[32m"0"[39m
+          [36m>[39m
+            [36m<canvas[39m
+              [33mheight[39m=[32m"100"[39m
+              [33mwidth[39m=[32m"100"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"absolute inset-0 z-10 bg-[var(--bg-canvas)]"[39m
+          [33mdata-bootstrap-preview-shell[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33maria-busy[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Loading walkthrough"[39m
+            [33mclass[39m=[32m"viewer-editorial flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"[39m
+            [33mdata-loading[39m=[32m"true"[39m
+            [33mdata-testid[39m=[32m"walkthrough-viewer"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-4 py-3"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"min-w-0 flex-1"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"truncate text-[14px] font-medium text-[var(--text-primary)]"[39m
+                [36m>[39m
+                  [0mWalkthrough[0m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"mt-1 text-[11px] text-[var(--text-muted)]"[39m
+                [36m>[39m
+                  [0mLoading floor plan…[0m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] h-8 w-[88px]"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"relative flex flex-1 min-h-0 overflow-hidden"[39m
+            [36m>[39m
+              [36m<aside[39m
+                [33mclass[39m=[32m"w-[200px] shrink-0 border-r border-[var(--border-1)] bg-[var(--bg-chrome)] p-3"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] h-4 w-[120px]"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"mt-4 space-y-3"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"rounded-[2px] border border-[var(--border-1)] p-2"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] aspect-[4/3] w-full"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-2 h-3 w-[110px]"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-1 h-3 w-[60px]"[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"rounded-[2px] border border-[var(--border-1)] p-2"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] aspect-[4/3] w-full"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-2 h-3 w-[110px]"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-1 h-3 w-[60px]"[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"rounded-[2px] border border-[var(--border-1)] p-2"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] aspect-[4/3] w-full"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-2 h-3 w-[110px]"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] mt-1 h-3 w-[60px]"[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</aside>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"relative flex-1 min-w-0 p-6"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"animate-pulse rounded bg-[var(--bg-elev-1)] h-[60vh] w-full"[39m
+                [36m/>[39m
+                [36m<img[39m
+                  [33malt[39m=[32m""[39m
+                  [33mclass[39m=[32m"absolute inset-6 h-[60vh] w-[calc(100%-3rem)] bg-[var(--bg-canvas)] object-contain"[39m
+                  [33mdata-pdf-first-page-preview[39m=[32m"true"[39m
+                  [33mdata-testid[39m=[32m"pdf-first-page-preview"[39m
+                  [33mdecoding[39m=[32m"async"[39m
+                  [33mfetchpriority[39m=[32m"high"[39m
+                  [33msrc[39m=[32m"blob:walk-1-preview"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+
+- Expected:
+null
+
++ Received:
+<img
+  alt=""
+  class="absolute inset-6 h-[60vh] w-[calc(100%-3rem)] bg-[var(--bg-canvas)] object-contain"
+  data-pdf-first-page-preview="true"
+  data-testid="pdf-first-page-preview"
+  decoding="async"
+  fetchpriority="high"
+  src="blob:walk-1-preview"
+/>
+
+ ❯ src/components/tab-shell/deferred-walkthrough-viewer.test.tsx:52:62
+     50|
+     51|     await waitFor(() =>
+     52|       expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(…
+       |                                                              ^
+     53|     );
+     54|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |unit| src/lib/pdf-export/imported-edit-bake.test.ts > bakeAnnotationsIntoPdf — imported PDF edits > updates a visible native Square in place without duplicating it
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/pdf-export/imported-edit-bake.test.ts:135:3
+    133|   });
+    134|
+    135|   it("updates a visible native Square in place without duplicating it"…
+       |   ^
+    136|     const document = await PDFDocument.create();
+    137|     const page = document.addPage([200, 400]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows already-connected pages and stages a new reciprocal connection
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/dev/indoor-page-links/indoor-page-links.test.tsx:42:3
+     40| }
+     41| describe("page link prototype", () => {
+     42|   it("shows already-connected pages and stages a new reciprocal connec…
+       |   ^
+     43|     const canvas = renderPageCanvas();
+     44|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > renders and triggers the load-more control for paged walkthroughs
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/upload/home/home-index.test.tsx:15:3
+     13|
+     14| describe("HomeIndex", () => {
+     15|   it("renders and triggers the load-more control for paged walkthrough…
+       |   ^
+     16|     const onLoadMoreWalkthroughs = vi.fn();
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > queues category renames as optimistic appearance patches
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/upload/templates/use-template-editor-actions.test.tsx:211:3
+    209|   });
+    210|
+    211|   it("queues category renames as optimistic appearance patches", () =>…
+       |   ^
+    212|     render(<Harness />);
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > archives a declared30min100Hz authored stream beyond the tiny ring with exact prefix/counts
+Error: Test timed out in 45000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/indoor-tracking/session-archive.test.ts:173:3
+    171|   });
+    172|
+    173|   it("archives a declared30min100Hz authored stream beyond the tiny ri…
+       |   ^
+    174|     const db = await openSessionArchive(new IDBFactory()); const w = n…
+    175|     const journal = new IndoorSessionJournal(key.sessionId, { maxEvent…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed | 293 passed (299)
+      Tests  6 failed | 2173 passed (2179)
+   Start at  18:44:33
+   Duration  1278.21s (transform 63.08s, setup 13.17s, import 211.88s, tests 1403.55s, environment 624.37s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run

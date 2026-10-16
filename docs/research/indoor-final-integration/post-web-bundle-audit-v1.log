@@ -1,0 +1,80 @@
+
+> @walkthrough/web@0.1.0 test:bundle-audit
+> node --test ./scripts/audit-client-bundles.test.mjs ./scripts/client-runtime-probe.test.mjs
+
+TAP version 13
+# Subtest: classifies route entries separately from manifest-declared loadable chunks
+ok 1 - classifies route entries separately from manifest-declared loadable chunks
+  ---
+  duration_ms: 46.280555
+  type: 'test'
+  ...
+# Subtest: reports raw/gzip sizes and only blocks heavy markers in route entries
+ok 2 - reports raw/gzip sizes and only blocks heavy markers in route entries
+  ---
+  duration_ms: 75.614082
+  type: 'test'
+  ...
+# Subtest: reports compiler-only loadable entries without sizing them as transferred JS
+ok 3 - reports compiler-only loadable entries without sizing them as transferred JS
+  ---
+  duration_ms: 59.670136
+  type: 'test'
+  ...
+# Subtest: loads the route-specific RSC manifest without treating every client module as initial
+ok 4 - loads the route-specific RSC manifest without treating every client module as initial
+  ---
+  duration_ms: 74.030609
+  type: 'test'
+  ...
+# Subtest: subtracts uncovered nested ranges from executed coverage
+ok 5 - subtracts uncovered nested ranges from executed coverage
+  ---
+  duration_ms: 3.318361
+  type: 'test'
+  ...
+# Subtest: separates navigation scripts from later interaction requests
+ok 6 - separates navigation scripts from later interaction requests
+  ---
+  duration_ms: 5.083602
+  type: 'test'
+  ...
+# Subtest: reports worker transfers missing from the page-target event stream
+ok 7 - reports worker transfers missing from the page-target event stream
+  ---
+  duration_ms: 6.429667
+  type: 'test'
+  ...
+# Subtest: marks audited request failures as incomplete totals
+ok 8 - marks audited request failures as incomplete totals
+  ---
+  duration_ms: 0.783858
+  type: 'test'
+  ...
+# Subtest: drains pre-existing events before capturing a route
+ok 9 - drains pre-existing events before capturing a route
+  ---
+  duration_ms: 1.591108
+  type: 'test'
+  ...
+# Subtest: retains truncation reported by any event page
+ok 10 - retains truncation reported by any event page
+  ---
+  duration_ms: 1.630892
+  type: 'test'
+  ...
+# Subtest: surfaces and rejects missing decoded script sources
+ok 11 - surfaces and rejects missing decoded script sources
+  ---
+  duration_ms: 6.733243
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 966.01194

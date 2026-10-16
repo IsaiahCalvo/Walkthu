@@ -1,0 +1,17 @@
+
+> walkthrough@0.1.0 test:mobile
+> npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+
+ Test Files  32 passed (32)
+      Tests  382 passed (382)
+   Start at  19:14:55
+   Duration  109.36s (transform 11.60s, setup 0ms, import 26.93s, tests 26.02s, environment 31.69s)
+
