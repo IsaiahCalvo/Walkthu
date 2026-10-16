@@ -1,0 +1,119 @@
+{
+  "schema": "walkthu-initial-native-quality-integration-source-review-v1",
+  "status": "no-concrete-source-blocker-found",
+  "reviewedRootHead": "4ca6356ff85ee4e06ddcb4d7b8996ace53ab6e85",
+  "requestedIntegrationCommit": "a01b7efa",
+  "requestedSourceHashEqualityToIntegration": true,
+  "assertions": [
+    "requested-source-byte-identical-to-integrated-a01b7efa",
+    "exact-reviewed-leaf:experiments/basalt-native-quality/native.ts",
+    "exact-reviewed-leaf:experiments/basalt-native-quality/model-quality.ts",
+    "exact-reviewed-leaf:packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+    "quality-all-declared-file-bytes-and-hashes-match",
+    "processing-all-declared-file-bytes-and-hashes-match",
+    "processing-manifest-hash-is-bootstrap-constant",
+    "quality-before-camera-ABI",
+    "actual-returned-frozen-camera-used",
+    "quality-after-worker-actual-commit-and-strict-evidence",
+    "actual-consumed-not-available-watermark-supplied",
+    "factory-still-uses-unchanged-strict-provider",
+    "no-certified-or-prospective-reentry-import",
+    "private-loader-model-owner-and-processing-provided",
+    "session-owner-check-matches-real-host-active-state",
+    "only-quality-candidate-plus-retirement-flag-emitted",
+    "controller-rejects-reset-before-candidate",
+    "RN-mirror-and-input-binding-before-candidate",
+    "withdraw-null-and-owned-close-awaited",
+    "filter-close-and-both-real-owner-retirements",
+    "filter-create-failure-attempts-both-cleanups",
+    "physical-geometric-authority-remains-unknown",
+    "source-head-held-during-review",
+    "source-bytes-held-at-review-end"
+  ],
+  "assertionCount": 24,
+  "sourceIdentities": {
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "bytes": 12202,
+      "sha256": "b55fab7edef80e1f69dc2fb076625d7537c19e15aacb4bd740ca98b9b22046f1"
+    },
+    "experiments/basalt-generic-native-worker/controller.mjs": {
+      "bytes": 11441,
+      "sha256": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354"
+    },
+    "experiments/basalt-generic-native-worker/native-quality-source.json": {
+      "bytes": 866,
+      "sha256": "47b8314b65f226a786f609c8413f7c58cec5f76f6842b6e4ab08e9e84db54108"
+    },
+    "experiments/basalt-generic-native-worker/processing-source.json": {
+      "bytes": 1498,
+      "sha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30"
+    },
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": {
+      "bytes": 866,
+      "sha256": "2cefdecbdf28ccb05bb3362405dfc94b11ff0adab3a3240b1f3ba2ce776ca982"
+    },
+    "experiments/basalt-native-quality/native.ts": {
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    "experiments/basalt-native-quality/model-quality.ts": {
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    "packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    "experiments/basalt-generic-native-worker/factory.mjs": {
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    "experiments/basalt-generic-native-worker/backend.mjs": {
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    "experiments/basalt-generic-native-worker/software-context.mjs": {
+      "bytes": 3076,
+      "sha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec"
+    },
+    "experiments/basalt-generic-native-worker/provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "experiments/basalt-generic-native-worker/host-static.mjs": {
+      "bytes": 83713,
+      "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
+    },
+    "experiments/original-flow-native-runtime/retirement.mjs": {
+      "bytes": 1284,
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef"
+    },
+    "experiments/native-worker-vio/frame.mjs": {
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "bytes": 11348,
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4"
+    },
+    "experiments/basalt-generic-native-worker/imu.mjs": {
+      "bytes": 7543,
+      "sha256": "9f7539afd42e4585dca9b68b2caa0f118d87ddbdafc12070b3d013ce800f90c0"
+    }
+  },
+  "testsOrTypesRunByReviewer": false,
+  "browserWorkerOrNativeRunByReviewer": false,
+  "rawOrDatasetRead": false,
+  "productEdits": false,
+  "reviewHarnessCorrection": "Initial static assertion used sameWorldRecoveryQualification rather than actual physicalSameWorldRecoveryQualification spelling; corrected to exact existing source field. No product source changed.",
+  "limits": [
+    "Static source/identity review, not independent runtime/build/physical qualification.",
+    "Mono-owned browser/loss tests were not run or inferred by this reviewer.",
+    "Private create witness is supplied by trusted loader; structurally similar caller JSON is not proof of an actual create.",
+    "Pipeline capture_sequence is monotonic admitted input sequence and can skip startup inputs; leaf requires strict monotonicity rather than equating it to solver frame_sequence. No fabricated source epoch."
+  ]
+}
