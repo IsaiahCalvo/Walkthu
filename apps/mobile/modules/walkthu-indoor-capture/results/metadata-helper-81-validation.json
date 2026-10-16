@@ -1,0 +1,41 @@
+{
+  "state": "81 actual pure production-helper assertions passed; Android amendment API compile remains pending",
+  "source_commit": "512f8ca",
+  "source_freeze_sha256": "9750cda1c6f286b0091dc7a512de4a427751dc53107e2031c4fe76c8bcd5ce2c",
+  "source_after_unchanged": true,
+  "controls": {
+    "evidence": "authored-platform-independent-JVM-controls",
+    "checks": 81,
+    "failed": 0,
+    "cameraApiExecuted": false
+  },
+  "execution_s": 23.223573576004128,
+  "cleanup_s": 0.061754273003316484,
+  "total_s": 23.28535405099683,
+  "remaining_owned": [],
+  "downloads": 0,
+  "android_api_executed": false,
+  "hardware_accuracy_claim": false,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/metadata-helper-81-pass.json",
+      "bytes": 5689,
+      "sha256": "ae6df29e3f356ea82922a8dc376e83a61d1813c7d652a5c8f388add82a8c15f3"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/metadata-helper-81-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/metadata-helper-81-controls.log",
+      "bytes": 107,
+      "sha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/metadata-independent-source-audit.json",
+      "bytes": 3164,
+      "sha256": "854372f8bbbc09fcf0e2cf0e00dde8e8e04899dc602e9535640476453d0bad45"
+    }
+  ]
+}

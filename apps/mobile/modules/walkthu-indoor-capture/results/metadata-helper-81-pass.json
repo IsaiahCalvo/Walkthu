@@ -1,0 +1,118 @@
+{
+  "state": "passed",
+  "stage": "metadata-JVM-authored-helper-controls-only",
+  "execution_cap_s": 90,
+  "cleanup_cap_s": 5,
+  "download_bytes": 0,
+  "android_api_executed": false,
+  "source_hashes": {
+    "android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881",
+    "android/controls/CaptureContractsControls.kt": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e"
+  },
+  "tools": [
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "sha256": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "sha256": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "sha256": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "sha256": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/workspace/scratch/walkthu-android-kotlin-tools/metadata-jvm-controls/c5157daf-378d-498f-b6fe-a5c32c684ca1/classes",
+        "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt"
+      ],
+      "state": "completed",
+      "log": "/workspace/scratch/walkthu-android-kotlin-tools/metadata-jvm-controls/c5157daf-378d-498f-b6fe-a5c32c684ca1/command-0.log",
+      "pid": 228470,
+      "exit_code": 0,
+      "elapsed_s": 20.592675991996657,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/metadata-jvm-controls/c5157daf-378d-498f-b6fe-a5c32c684ca1/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureContractsControlsKt"
+      ],
+      "state": "completed",
+      "log": "/workspace/scratch/walkthu-android-kotlin-tools/metadata-jvm-controls/c5157daf-378d-498f-b6fe-a5c32c684ca1/command-1.log",
+      "pid": 228506,
+      "exit_code": 0,
+      "elapsed_s": 0.29035091800324153,
+      "log_sha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d"
+    }
+  ],
+  "live_owned_children": [],
+  "acquisition_receipt_sha256": "3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3",
+  "java_runtime_inputs": [
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "sha256": "6698f6f10143ed8463b06062281c727152d2e0ae2a3569b1716fbb2c6cedf0ba"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "sha256": "36b8804939e4f135ac0f7a291fa7b4e8d99fd18dd08d05c9b869463c670cdd37"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+      "sha256": "56a71b907446b53ea9ab0f1599d3c22298f150ac2f9530acc62d5e7fc003e564"
+    }
+  ],
+  "exit_code": 0,
+  "controls": {
+    "evidence": "authored-platform-independent-JVM-controls",
+    "checks": 81,
+    "failed": 0,
+    "cameraApiExecuted": false
+  },
+  "execution_elapsed_s": 23.223573576004128,
+  "sources_after_unchanged": true,
+  "owned_process_groups": [
+    228470,
+    228506
+  ],
+  "remaining_owned_members": [],
+  "cleanup_elapsed_s": 0.061754273003316484,
+  "total_elapsed_s": 23.28535405099683
+}

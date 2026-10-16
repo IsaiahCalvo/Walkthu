@@ -1,0 +1,67 @@
+{
+  "schema": "walkthu-android-capture-stage-c-source-review-v1",
+  "status": "source-ack-only",
+  "source_commit": "512f8ca335a7738f46c0e0a5dd5601bd7e2d213a",
+  "source_freeze_sha256": "9750cda1c6f286b0091dc7a512de4a427751dc53107e2031c4fe76c8bcd5ce2c",
+  "files": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "match": true,
+      "sha256": "8577c30ff391cece299ba50167800d15cc06023debccf2f31ed00d8efec3eade"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "match": true,
+      "sha256": "e33cd91a70d19199367afb3019d28f5c580c68f7ab26517377df11b08daee136"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "match": true,
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "match": true,
+      "sha256": "47b43ba11595e872f344285f5d9b7c6f981a617109711dbbd5d3e554a909eecf"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "match": true,
+      "sha256": "3931617fa810a63c4b4588e457ac604177b2a292aee57d59577df066eea77b39"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "match": true,
+      "sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/metadata-source-evidence.json",
+      "match": true,
+      "sha256": "bf2c0af6910379bed871f09970a946c5154b7730c37a937a9adc69f71bdc7d29"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-c/protocol.md",
+      "match": true,
+      "sha256": "8c1f392a0eaf99fadc800de33489798bf72424f197dcb01dcde5b408347cd833"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-c/run-helper-controls.py",
+      "match": true,
+      "sha256": "2ff890e17e3e7c377ff507607849c8a23c50dcf131b762d1c250a7b62652519c"
+    }
+  ],
+  "reviewed": [
+    "exact result timestamp join, logical characteristics/reference provenance separate from per-result pose",
+    "bounded documented AdditionalInfo owned copies with unknown/vendor payload invalidation",
+    "actual registered Sensor object identity, per-role raw source clocks and separate auxiliary channel",
+    "unknown physical lens/matrix/primary gyro identity and null camera-IMU transform retained",
+    "owned generation/callback/ACK bounds and native read clock before/after ownership check"
+  ],
+  "limits": [
+    "source review only; current 81 controls/API compile not validated by this audit",
+    "source enum clock family is not measured clock error or hardware qualification",
+    "current logical characteristics and matrix population do not qualify camera calibration or full camera-IMU extrinsics"
+  ],
+  "execution_performed": false,
+  "hardware_qualified": false
+}
