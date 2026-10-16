@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-native-auxiliary-adapter-source-status-v1",
+  "status": "implemented-not-executed",
+  "authored_test_cases": 24,
+  "actual_device_measurements": 0,
+  "project_imports_executed": false,
+  "tests_executed": false,
+  "typecheck_executed": false,
+  "native_api_changes": false,
+  "production_wiring_changed": false,
+  "position_authority": false,
+  "heading_authority": false,
+  "floor_authority": false,
+  "physical_acquisition_error_ms": null,
+  "integration_status": "unapplied separate auxiliary journal channel proposal"
+}

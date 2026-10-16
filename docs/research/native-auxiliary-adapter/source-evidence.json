@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-native-auxiliary-adapter-source-evidence-v1",
+  "implementation_base": "7532213192f8b1cd88186a5ab5c858dd285f63dc",
+  "source_observation": "Read-only source evidence, not hardware or runtime qualification.",
+  "files": [
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850",
+      "bytes": 54616
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "sha256": "d14bf87facfbcdf7b56c7c36dbd4b8dec3ceb8d070259c0629ef49bc03bf9279",
+      "bytes": 9491
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "sha256": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f",
+      "bytes": 8647
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+      "sha256": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+      "bytes": 11297
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts",
+      "sha256": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc",
+      "bytes": 4640
+    },
+    {
+      "path": "packages/shared/src/indoor/phone-lab.ts",
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+      "bytes": 16260
+    },
+    {
+      "path": "packages/shared/src/indoor/engine.ts",
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154
+    },
+    {
+      "path": "packages/shared/src/indoor/clock-bracket.ts",
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95",
+      "bytes": 6089
+    },
+    {
+      "path": "packages/shared/src/indoor/types.ts",
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "bytes": 4352
+    }
+  ],
+  "execution": "NOT RUN: source preparation only; no project modules imported, tests or types executed."
+}
