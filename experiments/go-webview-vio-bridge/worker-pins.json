@@ -1,11 +1,11 @@
 {
-  "authority": "UNRUN worker scheduling implementation; numerical frontend and backend source unchanged, historicalfailures retained",
+  "authority": "unchanged worker implementation source ACKc22ef71c; parent-authorized control-only20s orchestration cap, no new whole-method independent ACK claimed",
   "expo_camera_git_head": "ad1efa3fa5802156660198ba5d787f91014d8df3",
   "lab_expo_git_head": "396da4641605bb19c1e6b3efff1cafaab8890a29",
   "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
   "acquisition_requests": 12,
   "acquisition_body_bytes": 283532,
-  "controls": "UNRUN3Python reaping+6worker-trace+4actual-entry fakeWorker lifecycle+12unchangedbridge",
+  "controls": "new20s stage UNRUN;3Python+6trace+4lifecycle+12bridge; previous25assertionspassed but10s whole-stageFAILED",
   "browser": "UNRUN same3cases/6frames with actual frontend+kernel in sameworker; original deadlines unchanged, added true100ms page heartbeat",
   "native_qualified_positions": 0,
   "sources": [
@@ -574,14 +574,14 @@
     {
       "path": "worker-supervise.py",
       "bytes": 7867,
-      "sha256": "3913946087144be10fb7eb8a2466f900fd46ecf148a621b0e81b748213b0d55c",
-      "role": "worker-source-proposal-or-immutable-history"
+      "sha256": "0b5fa61821e0d344d40dc8b231c6f41d932b3edf5cb433833112172a4e9328dc",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
       "path": "worker-lease.py",
       "bytes": 6144,
-      "sha256": "bc79dec12e4153c659f1fc6df94903ac584a87c321e92ef4fce54da631ce1519",
-      "role": "worker-source-proposal-or-immutable-history"
+      "sha256": "4c6c7de0874c6160e7d408171f89110ccbd38fa858a8078d9ca382868cf5482b",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
       "path": "worker-controls.py",
@@ -609,15 +609,15 @@
     },
     {
       "path": "worker-protocol.md",
-      "bytes": 5711,
-      "sha256": "23747456b8002c91ec7731b4b688f98f9f14021d62c6cc133fc97e80fefc5125",
-      "role": "worker-source-proposal-or-immutable-history"
+      "bytes": 6554,
+      "sha256": "ba5a70836b47aeea45972c09fa8093862939cf20096b56f1b50fe1c1f0ba86fc",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
       "path": "worker-source-delta.diff",
-      "bytes": 27524,
-      "sha256": "47b7cf0d3abceae568fd720dc9d8ed10843555b4cc005c64043bfc5f551e7dab",
-      "role": "worker-source-proposal-or-immutable-history"
+      "bytes": 27797,
+      "sha256": "43a2fe95fb66b07ccf099b012a19c1aff95761110e7a45cc5a25aaecc58d2f66",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
       "path": "results/diagnostic-102114ad/publication.json",
@@ -648,6 +648,42 @@
       "bytes": 30091,
       "sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
       "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "control-cap20.diff",
+      "bytes": 945,
+      "sha256": "04f752b35e04f9edbe0525850bdfba1b42e23a967d4138d9cae35af0aabcfe50",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-lease.py",
+      "bytes": 6144,
+      "sha256": "bc79dec12e4153c659f1fc6df94903ac584a87c321e92ef4fce54da631ce1519",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-supervise.py",
+      "bytes": 7867,
+      "sha256": "3913946087144be10fb7eb8a2466f900fd46ecf148a621b0e81b748213b0d55c",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-protocol.md",
+      "bytes": 5711,
+      "sha256": "23747456b8002c91ec7731b4b688f98f9f14021d62c6cc133fc97e80fefc5125",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-pins.json",
+      "bytes": 30412,
+      "sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "results/worker-controls-5b9c5db2/publication.json",
+      "bytes": 1555,
+      "sha256": "2099f76c4c1d5a5969f8c6d73386504987b623b77a47cb842065870d586a46f6",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     }
   ],
   "runtimeArtifacts": [
@@ -686,5 +722,19 @@
   "execution_cli": "python3 experiments/go-webview-vio-bridge/worker-lease.py controls|browser REVIEWED_WORKER_SHA256",
   "prior_diagnostic_freeze_sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
   "history": "originalf2bc failed, diagnostic102114ad failed; onecompleted/onetimedout/fourunexecuted; no retroactivepass",
-  "prior_worker_freeze_sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889"
+  "prior_worker_freeze_sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
+  "control_budget_amendment": {
+    "original_controls_cap_s": 10,
+    "new_controls_cap_s": 20,
+    "browser_cap_s_unchanged": 60,
+    "unchanged_implementation_source_audit_sha256": "c22ef71c48aef9133bdd14221500432077a143b70ed8c3f84091c260d60a80cf",
+    "previous_control_whole_stage_status": "failed",
+    "previous_post_publication_lower_bound_s": 11.805164558987599,
+    "timers_ms_unchanged": {
+      "sender": 1000,
+      "watchdog": 1001,
+      "rpc": 900,
+      "init": 5000
+    }
+  }
 }

@@ -22,7 +22,7 @@ def main():
     action = sys.argv[1]
     if action not in ('controls', 'browser'):
         raise ValueError('fixed-action-required')
-    cap = 10 if action == 'controls' else 60
+    cap = 20 if action == 'controls' else 60
     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
         raise ValueError('no-symlink-output-ancestors')
     run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')

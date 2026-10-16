@@ -20,7 +20,7 @@ def main():
     action, frozen = sys.argv[1:]
     if action not in ('controls', 'browser'):
         raise ValueError('fixed-action')
-    cap = 10 if action == 'controls' else 60
+    cap = 20 if action == 'controls' else 60
     run_id = str(uuid.uuid4())
     folder, inner = ROOT / 'leases' / run_id, ROOT / 'runs' / run_id
     if any(p.is_symlink() for p in [folder, *folder.parents]):

@@ -1,0 +1,22 @@
+--- history/control-cap10/worker-lease.py
++++ worker-lease.py
+@@ -20,7 +20,7 @@
+     action, frozen = sys.argv[1:]
+     if action not in ('controls', 'browser'):
+         raise ValueError('fixed-action')
+-    cap = 10 if action == 'controls' else 60
++    cap = 20 if action == 'controls' else 60
+     run_id = str(uuid.uuid4())
+     folder, inner = ROOT / 'leases' / run_id, ROOT / 'runs' / run_id
+     if any(p.is_symlink() for p in [folder, *folder.parents]):
+--- history/control-cap10/worker-supervise.py
++++ worker-supervise.py
+@@ -22,7 +22,7 @@
+     action = sys.argv[1]
+     if action not in ('controls', 'browser'):
+         raise ValueError('fixed-action-required')
+-    cap = 10 if action == 'controls' else 60
++    cap = 20 if action == 'controls' else 60
+     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
+         raise ValueError('no-symlink-output-ancestors')
+     run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')
