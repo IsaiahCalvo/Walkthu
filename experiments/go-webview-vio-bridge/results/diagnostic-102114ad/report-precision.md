@@ -1,0 +1,3 @@
+# Additive report precision
+
+The immutable reviewed15-leaf publication c114ba3ee5d0e12be5c1290e35f5ac860187b3ed30e9b0ab12f82aa2413d83e9 retains74 accepted/persisted Node ledger events. The failed page barrier's own submitted/pending totals were not retained. The report phrase 'Only74 events were submitted' should read '74 Node events were retained'; that count alone cannot independently identify which branch of trace-after-seal-or-cap rejected. The post-finalization source path supports a late post-seal callback diagnosis, but no missing page counter is reconstructed. All durations,1completed/1timeout/4unexecuted, failures and cleanup results remain unchanged. No rerun or metric recomputation.

@@ -1,0 +1,15 @@
+{
+  "scope": "additive actual review+wording precision; original15leaf c114ba3e publication unchanged",
+  "files": {
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/independent-actual-audit.json": {
+      "bytes": 4568,
+      "sha256": "ff2b3c80bf209f766333da3302a38e912c83a9bc7d60afd4a623b81c75fac48f"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/report-precision.md": {
+      "bytes": 703,
+      "sha256": "a79843c1068e1e31a8f70a70597566a2ca318b5de4ee7ba482c12f64123476fc"
+    }
+  },
+  "experiment_status": "failed",
+  "native_qualified_positions": 0
+}

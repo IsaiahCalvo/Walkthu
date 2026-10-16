@@ -1,0 +1,113 @@
+{
+  "schema": "walkthu-go-webview-diagnostic-actual-independent-review-v1",
+  "status": "actual-failure-faithfully-reconciled",
+  "verification_passed": true,
+  "experiment_passed": false,
+  "reviewed_publication_commit": "27ae192",
+  "publication_sha256": "c114ba3ee5d0e12be5c1290e35f5ac860187b3ed30e9b0ab12f82aa2413d83e9",
+  "source_freeze_sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
+  "verification_groups": 15,
+  "checks": [
+    {
+      "check": "immutable15leaf actual diagnostic publication",
+      "passed": true
+    },
+    {
+      "check": "reviewed102114 source unchanged while runtime artifacts deliberately not rehashed",
+      "passed": true
+    },
+    {
+      "check": "3Python18Node actual controls pass with retained stdout",
+      "passed": true
+    },
+    {
+      "check": "controls exact inner stdout/timing/source/cleanup provenance",
+      "passed": true
+    },
+    {
+      "check": "browser exact inner stdout/timing/source/cleanup provenance",
+      "passed": true
+    },
+    {
+      "check": "browser remainsfailed at every actual layer and preserves3/1/2case denominator",
+      "passed": true
+    },
+    {
+      "check": "74bounded strictmetadata-only records with contiguous ordinals",
+      "passed": true
+    },
+    {
+      "check": "persisted Node ledger agrees with independent event counts",
+      "passed": true
+    },
+    {
+      "check": "frontend and watchdog durations independently recomputed only within matching realms",
+      "passed": true
+    },
+    {
+      "check": "worker init/create/9IMU/camera/pump timing pairs reconcile",
+      "passed": true
+    },
+    {
+      "check": "onecomplete one timeout fourunexecuted without assuming second backend execution",
+      "passed": true
+    },
+    {
+      "check": "primary deadline remains visible despite secondary trace failure and narrowerNodeflag",
+      "passed": true
+    },
+    {
+      "check": "strict newattempt groups absence/adoption cleanup scoped honestly",
+      "passed": true
+    },
+    {
+      "check": "old unknown-partial failed publication unchanged",
+      "passed": true
+    },
+    {
+      "check": "no native/public/network/physical qualification",
+      "passed": true
+    }
+  ],
+  "results": {
+    "controls": {
+      "python": 3,
+      "node_trace": 6,
+      "node_bridge": 12,
+      "all_pass": true,
+      "outer_wall_lower_bound_s": 5.6091538239998044
+    },
+    "browser": {
+      "actual_exit": 1,
+      "outer_wall_lower_bound_s": 21.02987897999992,
+      "cap_s": 60,
+      "planned_frames": 6,
+      "completed_frames": 1,
+      "timed_out_frames": 1,
+      "unexecuted_frames": 4,
+      "retained_metadata_events": 74,
+      "same_realm_recomputed_intervals": {
+        "0": {
+          "decode_jsfeat_identity_ms": 140.79999999701977,
+          "page_transaction_completion_ms": 251.19999998807907
+        },
+        "1": {
+          "decode_jsfeat_identity_ms": 1091.6000000089407,
+          "page_transaction_watchdog_ms": 1150.5
+        }
+      },
+      "second_camera_backend_outcome": "unknown",
+      "secondary_failure": "trace-after-seal-or-cap",
+      "new_cleanup": "strict scoped groups absent;3 adopted descendants reaped",
+      "native_qualified_positions": 0
+    }
+  },
+  "clarification": "74 is the accepted/persisted Node metadata count. The failed page barrier submitted/pending totals were not retained; do not describe74 as independently observed total page submissions. Finalization/source path supports the post-seal diagnosis; narrower Node integrity passed cannot erase the local barrier failure.",
+  "limits": [
+    "Metadata JSON/strict performance-stage trace and small source/publication bytes only; no images, pixels, poses, raw sensor packets, WASM/native execution, browser rerun, numerical methods or runtime-module rehash.",
+    "Frontend interval includes gray decode, actual tracker.accept and identity adapter together; it does not isolate LK, establish phone/WKWebView timing, or prove a future worker placement will finish within deadline.",
+    "Camera RPC2 was dispatched without a retained worker begin/reply. Its actual backend execution/consumption/emission remains unknown, even though no completion was published.",
+    "Outer observations include full inner process return and cleanup/guards, but retain explicit final publication/return tail lower-bound limits.",
+    "Successful new scoped cleanup never changes original PID1-zombie cleanup failure, unknown partial count or old unexecuted controls. No global-zero or physical/native qualification claim."
+  ]
+}
