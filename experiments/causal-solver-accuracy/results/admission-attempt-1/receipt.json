@@ -1,0 +1,88 @@
+{
+  "schema": "walkthu-causal-solver-accuracy-execution-v1",
+  "status": "failed",
+  "plan_sha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+  "uuid": "e5af331e7a844ca4b4c3ae4d7bffb20b",
+  "binding_path": "/tmp/walkthu-causal-solver-accuracy/e5af331e7a844ca4b4c3ae4d7bffb20b/binding.json",
+  "analysis_output": "/tmp/walkthu-causal-solver-accuracy/e5af331e7a844ca4b4c3ae4d7bffb20b/analysis",
+  "stages": [],
+  "memory": [
+    {
+      "at_s": 0.39777799500734545,
+      "conservative_bytes": 11348144128,
+      "memory_current_bytes": 14407860224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 983699456,
+      "overlay_free_bytes": 267083776
+    },
+    {
+      "at_s": 0.39850773601210676,
+      "conservative_bytes": 11348144128,
+      "memory_current_bytes": 14407860224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 983699456,
+      "overlay_free_bytes": 267083776
+    },
+    {
+      "at_s": 0.7692757009936031,
+      "conservative_bytes": 11376467968,
+      "memory_current_bytes": 14436159488,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 983699456,
+      "overlay_free_bytes": 267083776
+    },
+    {
+      "at_s": 0.7699960230092984,
+      "conservative_bytes": 11376467968,
+      "memory_current_bytes": 14436159488,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 983699456,
+      "overlay_free_bytes": 267083776
+    }
+  ],
+  "phase_caps_s": {
+    "shared_work": 100,
+    "authored_controls": 30,
+    "sealed_postscore": 60,
+    "owned_cleanup": 10,
+    "final_pin_postcheck": 10,
+    "whole": 120
+  },
+  "whole_cap_s": 120,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_access_authorized_postseal": true,
+  "scoring_stage_may_read_GT": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    2
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 4294967296,
+    "conservative_plus_forecast_bytes": 16179982336,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 1321,
+  "error": {
+    "type": "RuntimeError",
+    "reason": "fresh-analysis-plus-concurrent-forecast-over15GiB"
+  },
+  "work_elapsed_s": 0.3990578739903867,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.23996899201301858,
+  "outputs": {},
+  "post_elapsed_s": 0.1929119139967952,
+  "whole_elapsed_s": 0.8319843969948124,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

@@ -1,0 +1,67 @@
+{
+  "protocol": "walkthu-causal-solver-accuracy-publication/v1",
+  "status": "failed-resource-admission-no-scoring",
+  "sourceCommit": "2390f25d",
+  "planSha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+  "execution": {
+    "observedToolExitCode": 1,
+    "toolWallSeconds": 0.935353822,
+    "toolWallIsNotCompleteProtocolWall": true,
+    "checkedAfterTerminalWholeSeconds": 0.954078512993874,
+    "argv": [
+      "timeout",
+      "--kill-after=5s",
+      "130s",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "experiments/causal-solver-accuracy/run.py",
+      "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+      "--admit-postseal-GT"
+    ],
+    "cwd": "/workspace/scratch/indoor-basalt-native-quality",
+    "actualAffinity": [
+      2
+    ],
+    "outerPid": 375366,
+    "outerPidAbsentObservedAfterExit": true,
+    "stdoutProvenance": "Exact stdout copied from exec_command result; original receipt/terminal copied byte-for-byte."
+  },
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 4294967296,
+    "conservative_plus_forecast_bytes": 16179982336,
+    "forecast_is_not_quota": true
+  },
+  "overBudgetBytes": 73854976,
+  "stagesStarted": 0,
+  "controlsExecuted": 0,
+  "plannedControlsStillUnrun": 44,
+  "scoringQueriesExecuted": 0,
+  "plannedQueriesStillUnrun": 402,
+  "GTVectorOrPoseRowsParsed": false,
+  "rawAndGTFilesOnlyHashed": true,
+  "estimatorExecuted": false,
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "budgetOrPlanLoosened": false,
+  "cpu2ReleasedToRoot": true,
+  "proofFiles": {
+    "stdout.txt": {
+      "bytes": 1054,
+      "sha256": "7e093edd2db69f3d252b1486817bd3ce4fca6cb0c189d2b62e0d96e3c4e3d691"
+    },
+    "receipt.json": {
+      "bytes": 2994,
+      "sha256": "9cb64a891e2a551746c7417cf05c021aa0d92307e3d32ab9d4f115c5ced28eef"
+    },
+    "terminal.json": {
+      "bytes": 777,
+      "sha256": "a8e9238f40c4eb90be822da64a1bb30283a98fca6a0acfccd1d8746b211a3218"
+    }
+  },
+  "limits": [
+    "Resource forecast includes concurrent4GiB in addition to already observed cgroup; forecast is deliberately conservative, not an allocation quota.",
+    "No candidate, convergence, initialization, accuracy, reference association or trajectory metric was evaluated.",
+    "No retry was attempted. Existing source/plan/source-only independent review remain separate."
+  ]
+}

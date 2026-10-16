@@ -1,0 +1,23 @@
+{
+  "protocol": "walkthu-causal-solver-accuracy-terminal/v1",
+  "status": "failed",
+  "receipt_path": "/tmp/walkthu-causal-solver-accuracy/e5af331e7a844ca4b4c3ae4d7bffb20b/receipt.json",
+  "receipt_sha256": "9cb64a891e2a551746c7417cf05c021aa0d92307e3d32ab9d4f115c5ced28eef",
+  "after_receipt_publication": {
+    "sample": {
+      "at_s": 0.8326436950010248,
+      "conservative_bytes": 11376480256,
+      "memory_current_bytes": 14436159488,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 983699456,
+      "overlay_free_bytes": 267083776
+    },
+    "owned": [],
+    "post_elapsed_s": 0.25358125200727955,
+    "whole_elapsed_s": 0.8926534030179027
+  },
+  "terminal_file_required": true,
+  "exit0_required": true,
+  "stdout_matching_terminal_hash_required": true
+}
