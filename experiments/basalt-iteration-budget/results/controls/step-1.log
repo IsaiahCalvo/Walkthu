@@ -1,0 +1,14 @@
+✔ verbatim file strings and complete ordered call snapshots precede invocation (10.289559ms)
+✔ failed persistence/invalid input cannot invoke estimator and incomplete tape is not complete (3.423602ms)
+✔ untracked disposal is explicitly separate and duplicate tape files fail closed (3.813938ms)
+✔ provided DS resize preserves pixel-center affine map, lens tail and extrinsics (12.664151ms)
+✔ causal equality omits only named host timing, retaining source clocks/zero IDs/pose/graph (2.014474ms)
+✔ source clock, consumed watermark, graph revision and pose differences remain failures (2.046612ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1195.073717
