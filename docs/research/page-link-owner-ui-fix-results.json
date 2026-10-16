@@ -1,0 +1,118 @@
+{
+  "schema": "walkthu-page-link-owner-ui-fix-results/v1",
+  "publication_kind": "additive saved-results publication; no rerun",
+  "source_commit": "6c57e14b7d9fb2e6b40975cb344d2d565fb9c311",
+  "integrated_root_commit": "d6391607e3afbb6870544a1a7add4495c21e3a16",
+  "original_audit_commit": "9845005",
+  "original_audit_preserved_lines": 87,
+  "source_inputs": [
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx",
+      "git_blob": "f79bf1cf7ff9804d1bb7a57c8c35f76627889fd1",
+      "sha256": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc",
+      "integrated_root_git_blob": "f79bf1cf7ff9804d1bb7a57c8c35f76627889fd1",
+      "equal_to_integrated_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/sheet-page-link-focus.tsx",
+      "git_blob": "6e866dfcf77037c6971d9183efc0181cca7ff075",
+      "sha256": "be623bc9be732dec29a6718e34a4d32479d0732dade0a4645bed3f49c66cc19f",
+      "integrated_root_git_blob": "6e866dfcf77037c6971d9183efc0181cca7ff075",
+      "equal_to_integrated_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx",
+      "git_blob": "30a0c9ad34e4ffe542f525885b01680e939b3f85",
+      "sha256": "b880734f425a201c286c75d40f7376cda582bced97d5cc9b3e55e9bbbf8297ea",
+      "integrated_root_git_blob": "30a0c9ad34e4ffe542f525885b01680e939b3f85",
+      "equal_to_integrated_root": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.test.tsx",
+      "git_blob": "c7a495982c897137f4bc7950ccea8c26811c7cc9",
+      "sha256": "2a60106ef5d30bf284d96b5e566a07623b2296bcb58d4a3b40059c9a4ef90826",
+      "integrated_root_git_blob": "c7a495982c897137f4bc7950ccea8c26811c7cc9",
+      "equal_to_integrated_root": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "focused page-link behavior",
+      "cwd": "/workspace/scratch/indoor-native-viewer/apps/web",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "90s",
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/page-links/viewer-page-link-overlay.test.tsx",
+        "src/components/viewer/page-links/page-link-focus-view.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "observed_exit_code": 0,
+      "test_files_passed": 2,
+      "tests_passed": 16,
+      "tests_failed": 0,
+      "runner_version": "Vitest4.1.10",
+      "runner_start_clock": "15:49:21",
+      "runner_reported_duration_s": 17.19,
+      "observed_whole_process_wall_s": null,
+      "wall_note": "No external start/end wall ledger was recorded. Vitest duration is not whole command wall.",
+      "declared_timeout_s": 90,
+      "kill_after_term_s": 2,
+      "log": {
+        "path": "docs/research/page-link-owner-ui-fix-logs/focused.log",
+        "sha256": "6cfcba1fb41c2eea9d800c53212dfce1e38356cad490146e8461fb06cb3e0c3c",
+        "bytes": 240
+      }
+    },
+    {
+      "name": "scoped ESLint",
+      "cwd": "/workspace/scratch/indoor-native-viewer/apps/web",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=2s",
+        "45s",
+        "node",
+        "../../node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/page-links/viewer-page-link-overlay.tsx",
+        "src/components/viewer/page-links/sheet-page-link-focus.tsx",
+        "src/components/viewer/page-links/page-link-focus-view.tsx",
+        "src/components/viewer/page-links/viewer-page-link-overlay.test.tsx"
+      ],
+      "observed_exit_code": 0,
+      "stdout_stderr_bytes": 0,
+      "observed_whole_process_wall_s": null,
+      "wall_note": "No external start/end wall ledger was recorded. Empty diagnostics plus terminal exit0 are the actual result.",
+      "declared_timeout_s": 45,
+      "kill_after_term_s": 2,
+      "log": {
+        "path": "docs/research/page-link-owner-ui-fix-logs/lint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "behavior_verified": [
+    "Existing actual overlay\u2192sheet adapter\u2192focus slot hides positioned level subtree with hidden/inert/inline display:none while a picker is open.",
+    "Unsaved New level input remains connected and the identical node/value returns on close; Escape restores controls.",
+    "Picker open/close does not call level creation, sheet binding, graph change or tracking-engine acceptance.",
+    "Readonly and missing-page early-return states expose no context controls.",
+    "Existing 13 focus/toolbar/link behavior tests remain passing alongside 3 new overlay tests."
+  ],
+  "cleanup_observation": {
+    "scoped_tool_sessions_returned_terminal": true,
+    "post_run_proc_cwd_executable_scan_node_or_timeout_pids": [],
+    "scope": "Processes with cwd inside this isolated worktree and executable node/timeout only.",
+    "limits": "No independent process-group/descendant lineage or whole cleanup wall ledger was recorded; foreign jobs were untouched."
+  },
+  "limits": [
+    "Authored DOM dimensions (600x900) and preview-render seam, with actual overlay, sheet adapter, focus leaf and LevelSelect components.",
+    "No browser paint/hit-testing, screenshot, device, full application typecheck/build/verify or physical tracking qualification is claimed.",
+    "Git blob/SHA256 identities are selected owned inputs, not a full dependency/import closure.",
+    "Source and logs were read only during this publication; no tests, linter, compiler, project imports or new harness were executed."
+  ]
+}
