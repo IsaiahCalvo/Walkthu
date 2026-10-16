@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "scope": "Read-only PRE-DATA runtime/scorer source-only acceptance of be00311; no sensor release until final native identity update/build/controls",
+  "revision": "be00311c3750c3132a39dbc390fff78b39637597",
+  "freeze_sha256": "e46096d15ffdb1c6b4009f4e7de8c9ec843786bb4b2b19f04dc54268cce84487",
+  "historical_freeze_owned_pins_verified": 61,
+  "current_runtime_method_matches_reviewed_revision": true,
+  "source_sha256": {
+    "stage.py": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
+    "controls.py": "44ba22bd9e0bd94c98f000afd4f229e3a352dbf31105a4b72111ad58c567a9fc",
+    "metrics.py": "fbf8f30c0d24553f324a942725e6a3d208755fe6fbe86fcfb20897b6e1ebbcfa",
+    "replay.py": "02f8c8f5ead411efd1bc2f13511a958dcde7dbc2d61df7f2064e9be222bf41d5",
+    "replay-protocol.md": "f7128f8808cb63b6650351849be398c868d775f63cecb4949f9bd6cb094120a9"
+  },
+  "tests": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+      "passed": 69,
+      "exit_code": 0,
+      "unittest_wall_s": 10.063,
+      "log": "/tmp/walkthu-openvins-replay-final-independent-tests.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_replay.py' -v",
+      "passed": 13,
+      "exit_code": 0,
+      "unittest_wall_s": 1.322
+    }
+  ],
+  "independent_counterexample": {
+    "method": "In-memory authored fixture only; omit suffix query500 and append duplicate600, no original data",
+    "unique_complete_baseline_recovers": true,
+    "malformed_rows": 601,
+    "missing_queries": 1,
+    "duplicate_rows": 1,
+    "unique_coverage": false,
+    "latched_loss": true,
+    "recovery": false
+  },
+  "resolved_findings": [
+    "Unique complete601 query coverage and exactly200 unique finite/projectable suffix models required; duplicates/order loss forbid recovery.",
+    "All six601/200 denominators persist before preflight; durable launch intent and actual PID plus unknown/active no_children state precede wait. Interrupted or previously started cases cannot authorize seventh/restart.",
+    "Staging writes sensor_access_started true and sensors_opened null before any staged public input access, preserving partialfailure uncertainty.",
+    "Actual native malformed controls have prewrite1MiB pipe cap and inclusive cleanup time; source Python subprocess fixtures are explicitly not numerical estimator proof.",
+    "Candidate process reservation/caps, inclusive4s cleanup reserve inside100s/600s, actual nonzero/timeout/overrun evidence remain distinct.",
+    "All candidate exits/no original group precede reference search/open; genuine equidistant8 model/49rays, fixed200 suffix, nearestpast20ms and firstfiniteorigin only, no laterorigin or future fit.",
+    "Raw actual consumed source-use metadata and ingestion remain separate; driver post-feed snapshots and firstlaterIMUlookahead do not claim unknown upstream event emission/native acquisition."
+  ],
+  "release_conditions": [
+    "Current native discovery was separately amended after reviewed historical freeze; replay freeze MUST be updated to exact approved native freeze and rechecked before execution.",
+    "Successfully source-hashed genuine native target/library, resolved runtime loader audit, six real no-sensor parser smokes and eight actual native malformed-input rejections before any public input stage.",
+    "Parent CPU queue release; exactly six fixed candidates, no seventh/restart/threshold retune."
+  ],
+  "native_qualified_positions": 0,
+  "limits": [
+    "No compiler/CMake/native parser/estimator/original benchmark images,index,IMU,pose or reference rows opened/executed by auditor.",
+    "No real replay/calibration/pose outcome exists yet; unit fixtures and source review only.",
+    "Current historical61-pin freeze verified from exact Git revision, because native discovery amendments intentionally changed build files afterward; this is not a false current-checkout fullfreeze pass.",
+    "Ownership cleanup concerns original fresh process groups; not exhaustive arbitrary daemon containment.",
+    "No pressure/magnetic/WiFi/BLE/AI dependency introduced or app/QR/backend changed."
+  ]
+}
