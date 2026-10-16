@@ -1,0 +1,75 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  27 passed (27)
+      Tests  533 passed (533)
+   Start at  15:31:47
+   Duration  11.98s (transform 3.13s, setup 0ms, import 4.80s, tests 5.32s, environment 10ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ |unit| src/lib/pdf-export/bake-annotations.test.ts (26 tests | 1 failed) 8128ms
+     × matches pdf.js page.view for CropBox/MediaBox intersections at every rotation 6275ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/pdf-export/bake-annotations.test.ts > bakeAnnotationsIntoPdf — CropBox / box-origin compensation > matches pdf.js page.view for CropBox/MediaBox intersections at every rotation
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/pdf-export/bake-annotations.test.ts:415:3
+    413|
+    414| describe("bakeAnnotationsIntoPdf — CropBox / box-origin compensation",…
+    415|   it("matches pdf.js page.view for CropBox/MediaBox intersections at e…
+       |   ^
+    416|     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    417|     const samples = [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 296 passed (297)
+      Tests  1 failed | 2169 passed (2170)
+   Start at  15:32:04
+   Duration  930.93s (transform 54.23s, setup 11.87s, import 175.96s, tests 999.99s, environment 444.77s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run
