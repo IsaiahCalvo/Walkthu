@@ -134,8 +134,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/compare.test.ts",
-      "bytes": 2800,
-      "sha256": "60b55c1c56e25d84f2f53c04cad7f0cc2ea26a6c1df6f84762f7c912260dcf1e"
+      "bytes": 2955,
+      "sha256": "750d2438dfdda995a7dd3ab213c047b93c96874a114cde7a951b069f5bb8d94a"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/compare.ts",
@@ -149,33 +149,33 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/generate.py",
-      "bytes": 6579,
-      "sha256": "b073219c6388530b7ce7f768801df3bef38d9a11de2d272c6cea3a1e9abf6a1d"
+      "bytes": 6774,
+      "sha256": "f1781860c4c2ebfce0bc344885c7def1b7fd5b8c890b32a8f11f368bf2dcfd6e"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/mechanical.patch",
-      "bytes": 4191,
-      "sha256": "3c9b551c8a20ef2e8ec7131b2fda873fbf494c1d1fd4af82caff59712efaa49c"
+      "bytes": 4386,
+      "sha256": "518cb6c45445e1259392f37ccb3b2a1411b7169fe8ee6f826eb95115276f2985"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/provider.test.ts",
-      "bytes": 12114,
-      "sha256": "98508ad1d86c166f1e143bf1e0669a2760ec0505aa1ab393bcc8471594230f74"
+      "bytes": 12625,
+      "sha256": "a31b30ada822f3f2bbe5a14915a9d51daeddcd1766a7f490adb5eabc4f553eab"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/provider.ts",
-      "bytes": 21203,
-      "sha256": "f3d91f45d6742daec3eb8595d9916ae5f10c4af6fcfba30f3ede16720a5b3421"
+      "bytes": 21397,
+      "sha256": "20c0a5f15b6ef21d7e8c16c1bca64cabb643864ae80259a3c76e3f2d0609f971"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/reverse-proof.json",
       "bytes": 1135,
-      "sha256": "39b82ef39ac66d2c604f15a64fb347735c0d802e16bf97dab1eb180244f8f8a4"
+      "sha256": "4ef3016bce8907b669af2211aff575b8593cace4de99e23180edc2e28838da43"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/run.py",
-      "bytes": 7578,
-      "sha256": "79237871f1d9bfa91f21acf6fa4018e993e415fb1a50b66177f9dd65cc294a66"
+      "bytes": 7915,
+      "sha256": "74d645ffb4d1de8138887e1418147a23ee5011c325c95ec863d415e8626e3d48"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-retained-iterate/test_reverse.py",
@@ -208,6 +208,6 @@
   "configSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
   "originalSourceStageStatus": "failed",
   "scope": "NEW provided DS/public research qualification only; no native/model/accuracy promotion",
-  "preparedNodeControls": 54,
+  "preparedNodeControls": 55,
   "preparedReverseSourceControls": 1
 }

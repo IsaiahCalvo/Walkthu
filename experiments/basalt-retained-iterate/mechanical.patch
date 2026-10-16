@@ -34,19 +34,20 @@
 @@ -115 +132 @@
 -    return Object.freeze({ lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
 +    return Object.freeze({ qualificationPolicy: BASALT_RETAINED_ITERATE_POLICY, lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired: state === "lost", nativeQualified: false, physicalAccuracy: null });
-@@ -193,0 +211,2 @@
+@@ -193,0 +211,3 @@
 +      if (iterations > 8) throw Error("exact-config7-solver-budget-mismatch");
 +      const retainedAcceptedBudget = !converged && !terminated && iterations === 8 && rejected < iterations && sourceReason === "";
-@@ -196 +215 @@
++      if (retainedAcceptedBudget && (linearizations.length < iterations - rejected || linearizations.length > iterations - rejected + 1)) throw Error("retained-solver-callback-count-mismatch");
+@@ -196 +216 @@
 -      if (!converged) return unsupported("optimizer-not-converged");
 +      if (!converged && !retainedAcceptedBudget) return unsupported("optimizer-no-admitted-retained-iterate");
-@@ -213,0 +233,6 @@
+@@ -213,0 +234,6 @@
 +        qualificationPolicy: BASALT_RETAINED_ITERATE_POLICY,
 +        optimizerAdmission: Object.freeze({ policy: BASALT_RETAINED_ITERATE_POLICY,
 +          solverClass: converged ? "source-tolerance-converged" : "fixed-budget-retained-accepted-iterate",
 +          rawConverged: converged, rawTerminated: terminated, configMaxIterations: 7, maximumAttempts: 8,
 +          configSha256: declaration.configSha256, attempts: iterations, rejectedAttempts: rejected, acceptedAttempts: iterations - rejected,
 +          allTrialCostsFinite: null, restorationEqualityVerified: null, finalRetainedCost: null }),
-@@ -216 +241 @@
+@@ -216 +242 @@
 -        qualification: "conditional", qualificationBasis: "explicit-unmeasured-Basalt-model-and-current-graph-lineage",
 +        qualification: "conditional", qualificationBasis: "explicit-unmeasured-Basalt-retained-accepted-iterate-and-current-graph-lineage/v1",

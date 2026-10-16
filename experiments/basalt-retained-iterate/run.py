@@ -7,7 +7,7 @@ START=time.monotonic(); groups=[]; children=[]; interrupted=False
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 freeze=json.loads((HERE/'freeze.json').read_text())
 receipt={'protocol':'walkthu-basalt-retained-iterate-receipt/v1','status':'pending','freeze_sha256':sha(HERE/'freeze.json'),'source_commit':None,'stages':[],
- 'execution_cap_s':160,'cleanup_cap_s':10,'post_cap_s':10,'whole_cap_s':180,'cpu':1,'node_old_space_mib':384,
+ 'execution_cap_s':150,'cleanup_cap_s':10,'post_cap_s':20,'whole_cap_s':180,'cpu':3,'node_old_space_mib':384,
  'node_heap_is_not_os_rss_quota':True,'GTRead':False,'estimatorRerun':False,'actual_rows_read':False,'memory':[],
  'contention':'shared host; concurrent assigned compiler/Node/guest lanes may run; no quiet-host latency or physical qualification'}
 def save():
@@ -35,14 +35,16 @@ def stop(_sig,_frame):
  interrupted=True;raise InterruptedError('controlled-signal-interruption')
 def watch():
  now=memory();receipt['memory'].append(now)
+ output_bytes=sum(p.stat().st_size for p in OUT.iterdir()if p.is_file());receipt['output_peak_bytes']=max(receipt.get('output_peak_bytes',0),output_bytes)
+ if output_bytes>128*1024**2:raise RuntimeError('monitored-aggregate-output128MiB-threshold')
  if now['conservative_anon_shmem_kernel_dirty_writeback']>15*1024**3 or now['tmp_free_bytes']<512*1024**2 or now['overlay_free_bytes']<128*1024**2 or any(now['events'].get(k,0)>baseline['events'].get(k,0)for k in['oom','oom_kill']):raise RuntimeError('resource-stop-threshold')
- if time.monotonic()-START>160:raise TimeoutError('execution-cap160s')
+ if time.monotonic()-START>150:raise TimeoutError('execution-cap150s')
 def command(label,args):
  check_sources();watch();stage={'name':label,'argv':args,'state':'pending'};receipt['stages'].append(stage);save();beg=time.monotonic();log=OUT/(label+'.log');child=None
  def limit():resource.setrlimit(resource.RLIMIT_FSIZE,(16*1024**2,16*1024**2))
  try:
   with log.open('xb')as handle:
-   child=subprocess.Popen(['taskset','-c','1',*args],cwd=ROOT,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384','PYTHONDONTWRITEBYTECODE':'1'},stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limit)
+   child=subprocess.Popen(['taskset','-c','3',*args],cwd=ROOT,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384','PYTHONDONTWRITEBYTECODE':'1'},stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limit)
    groups.append(child.pid);children.append(child);stage['pid']=child.pid;save()
    while child.poll()is None:watch();time.sleep(.5)
   if child.returncode:raise RuntimeError('child-failed:'+label)
@@ -52,7 +54,7 @@ def command(label,args):
   if stage['state']=='pending':stage['state']='failed-or-interrupted'
   save()
 for sig in[signal.SIGTERM,signal.SIGINT]:signal.signal(sig,stop)
-save();baseline=memory();receipt['memory'].append(baseline)
+save();print(json.dumps({'started':str(OUT),'supervisor_pid':os.getpid(),'cpu':3}),flush=True);baseline=memory();receipt['memory'].append(baseline)
 try:
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('subreaper-required')
  check_sources();watch()
@@ -99,6 +101,6 @@ finally:
  except Exception as error:receipt.update(source_unchanged=False,post_error=str(error))
  receipt['memory'].append(memory());receipt['outputs']={p.name:{'bytes':p.stat().st_size,'sha256':sha(p)}for p in OUT.iterdir()if p.is_file()and p.name not in['receipt.json','receipt.tmp']}
  receipt['post_elapsed_s']=time.monotonic()-post;receipt['whole_wall_s']=time.monotonic()-START
- if interrupted or receipt['final_owned'] or not receipt.get('source_unchanged') or receipt['execution_elapsed_s']>160 or receipt['cleanup_elapsed_s']>10 or receipt['post_elapsed_s']>10 or receipt['whole_wall_s']>180:receipt['status']='failed'
+ if interrupted or receipt['final_owned'] or not receipt.get('source_unchanged') or receipt['execution_elapsed_s']>150 or receipt['cleanup_elapsed_s']>10 or receipt['post_elapsed_s']>20 or receipt['whole_wall_s']>180:receipt['status']='failed'
  save();print(json.dumps({'receipt':str(OUT/'receipt.json'),'status':receipt['status'],'wall_s':receipt['whole_wall_s'],'final_owned':receipt['final_owned']}))
 raise SystemExit(0 if receipt['status']=='completed'else 1)

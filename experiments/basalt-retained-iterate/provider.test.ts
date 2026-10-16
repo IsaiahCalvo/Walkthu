@@ -8,7 +8,7 @@ const CONFIG='3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d' 
 const declaration={...context.declaration,optimizerAdmissionPolicy:BASALT_RETAINED_ITERATE_POLICY,configMaxIterations:7 as const,configSha256:CONFIG};
 const create=()=>createBasaltRetainedIterateState(context.owner,declaration);
 const input=(index:number)=>{const d=diagnostic(index);return{diagnosticOutput:d,expectedCaptureId:d.capture_id,expectedTargetNs:d.target_ns};};
-const budget=(index:number,rejected=1)=>{const value=input(index);Object.assign(value.diagnosticOutput.source_support_observer.optimizer_finish,{converged:false,terminated:false,iterations:8,rejected_iterations:rejected});return value;};
+const budget=(index:number,rejected=1)=>{const value=input(index);Object.assign(value.diagnosticOutput.source_support_observer.optimizer_finish,{converged:false,terminated:false,iterations:8,rejected_iterations:rejected});value.diagnosticOutput.source_support_observer.linearizations=Array.from({length:Math.max(1,8-rejected)},(_,i)=>({iteration:i===0?0:i+rejected,numerically_valid:true,linearization_error:-.001-i*.001}));return value;};
 const ready=()=>{const s=create();for(let i=0;i<4;i++)s.accept(input(i));return s;};
 
 test('policy requires its own explicit declaration',()=>assert.throws(()=>createBasaltRetainedIterateState(context.owner,{...declaration,optimizerAdmissionPolicy:undefined as any}),/explicit-exact-config7/));
@@ -35,7 +35,7 @@ test('numerically invalid linearization remains fatal',()=>{const v=budget(0);v.
 test('nonfinite linearization remains fatal',()=>{const v=budget(0);v.diagnosticOutput.source_support_observer.linearizations[0].linearization_error=Infinity;assert.equal(create().accept(v).state,'lost');});
 test('negative finite mixed linearization cost is not invented failure',()=>{const s=create();for(let i=0;i<4;i++){const v=budget(i);v.diagnosticOutput.source_support_observer.linearizations[0].linearization_error=-.001;assert.equal(s.accept(v).state,i<3?'waiting':'conditional');}});
 test('repeated linearization index fails',()=>{const v=budget(0),o=v.diagnosticOutput.source_support_observer;o.linearizations.push({...o.linearizations[0]});assert.equal(create().accept(v).state,'lost');});
-test('sparse ordered linearizations after inner rejection remain valid',()=>{const s=ready(),v=budget(4);v.diagnosticOutput.source_support_observer.linearizations.push({iteration:2,numerically_valid:true,linearization_error:-.002});assert.equal(s.accept(v).state,'conditional');});
+test('sparse ordered linearizations after inner rejection remain valid',()=>{const s=ready(),v=budget(4,6);assert.deepEqual(v.diagnosticOutput.source_support_observer.linearizations.map(x=>x.iteration),[0,7]);assert.equal(s.accept(v).state,'conditional');});
 test('contradictory converged but unterminated finish is malformed',()=>{const v=input(0);v.diagnosticOutput.source_support_observer.optimizer_finish.terminated=false;assert.equal(create().accept(v).state,'lost');});
 test('source clock change cannot reuse previous graph',()=>{const s=ready(),v=budget(4);v.diagnosticOutput.source_clock='foreign';assert.equal(s.accept(v).state,'lost');});
 test('frame epoch change cannot reuse previous graph',()=>{const s=ready(),v=budget(4);v.diagnosticOutput.frame_epoch='new';assert.equal(s.accept(v).state,'lost');});
@@ -57,3 +57,5 @@ test('new instance starts waiting without inheriting old strict eligibility',()=
 
 test('nonfinite final position is never a retained candidate',()=>{const v=budget(0);v.diagnosticOutput.position[0]=Infinity;assert.equal(create().accept(v).state,'lost');});
 test('reported nonfinite output stays fatal',()=>{const v=budget(0);v.diagnosticOutput.finite=false;assert.equal(create().accept(v).state,'lost');});
+
+test('accepted attempt count cannot borrow an incomplete outer-loop callback stream',()=>{const v=budget(0);v.diagnosticOutput.source_support_observer.linearizations.length=1;const r=create().accept(v);assert.equal(r.state,'lost');assert.equal(r.candidate,null);assert.match(r.reason,/retained-solver-callback-count-mismatch/);});

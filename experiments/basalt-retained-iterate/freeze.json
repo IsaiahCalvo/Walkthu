@@ -26,8 +26,8 @@
       "sha256": "762e657582a067b88a2e0087982fbdb4784d2a580ca3064c4ede27d7ea09d13c"
     },
     "experiments/basalt-retained-iterate/compare.test.ts": {
-      "bytes": 2800,
-      "sha256": "60b55c1c56e25d84f2f53c04cad7f0cc2ea26a6c1df6f84762f7c912260dcf1e"
+      "bytes": 2955,
+      "sha256": "750d2438dfdda995a7dd3ab213c047b93c96874a114cde7a951b069f5bb8d94a"
     },
     "experiments/basalt-retained-iterate/compare.ts": {
       "bytes": 7607,
@@ -38,32 +38,32 @@
       "sha256": "cdf4c41b77015ac1ca1abf4fdee3d84fcc417e56f183a55f31755a156a5e45a8"
     },
     "experiments/basalt-retained-iterate/generate.py": {
-      "bytes": 6579,
-      "sha256": "b073219c6388530b7ce7f768801df3bef38d9a11de2d272c6cea3a1e9abf6a1d"
+      "bytes": 6774,
+      "sha256": "f1781860c4c2ebfce0bc344885c7def1b7fd5b8c890b32a8f11f368bf2dcfd6e"
     },
     "experiments/basalt-retained-iterate/mechanical.patch": {
-      "bytes": 4191,
-      "sha256": "3c9b551c8a20ef2e8ec7131b2fda873fbf494c1d1fd4af82caff59712efaa49c"
+      "bytes": 4386,
+      "sha256": "518cb6c45445e1259392f37ccb3b2a1411b7169fe8ee6f826eb95115276f2985"
     },
     "experiments/basalt-retained-iterate/plan.json": {
       "bytes": 8245,
-      "sha256": "026edeafae25d8b31925a7a3380757bd102714c58413fe5d1df61ee475d2ae4c"
+      "sha256": "b862afcd180eaac6a74e276e54d0eabf47aef6af6a69f109aee5a67a1dd71769"
     },
     "experiments/basalt-retained-iterate/provider.test.ts": {
-      "bytes": 12114,
-      "sha256": "98508ad1d86c166f1e143bf1e0669a2760ec0505aa1ab393bcc8471594230f74"
+      "bytes": 12625,
+      "sha256": "a31b30ada822f3f2bbe5a14915a9d51daeddcd1766a7f490adb5eabc4f553eab"
     },
     "experiments/basalt-retained-iterate/provider.ts": {
-      "bytes": 21203,
-      "sha256": "f3d91f45d6742daec3eb8595d9916ae5f10c4af6fcfba30f3ede16720a5b3421"
+      "bytes": 21397,
+      "sha256": "20c0a5f15b6ef21d7e8c16c1bca64cabb643864ae80259a3c76e3f2d0609f971"
     },
     "experiments/basalt-retained-iterate/reverse-proof.json": {
       "bytes": 1135,
-      "sha256": "39b82ef39ac66d2c604f15a64fb347735c0d802e16bf97dab1eb180244f8f8a4"
+      "sha256": "4ef3016bce8907b669af2211aff575b8593cace4de99e23180edc2e28838da43"
     },
     "experiments/basalt-retained-iterate/run.py": {
-      "bytes": 7578,
-      "sha256": "79237871f1d9bfa91f21acf6fa4018e993e415fb1a50b66177f9dd65cc294a66"
+      "bytes": 7915,
+      "sha256": "74d645ffb4d1de8138887e1418147a23ee5011c325c95ec863d415e8626e3d48"
     },
     "experiments/basalt-retained-iterate/test_reverse.py": {
       "bytes": 696,
@@ -82,7 +82,7 @@
       "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
     }
   },
-  "plan_sha256": "026edeafae25d8b31925a7a3380757bd102714c58413fe5d1df61ee475d2ae4c",
+  "plan_sha256": "b862afcd180eaac6a74e276e54d0eabf47aef6af6a69f109aee5a67a1dd71769",
   "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
   "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
   "tsc": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",

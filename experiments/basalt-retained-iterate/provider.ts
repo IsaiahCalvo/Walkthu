@@ -210,6 +210,7 @@ export function createBasaltRetainedIterateState(ownerInput: BasaltProviderOwner
       if (iterations <= iteration || rejected > iterations || (converged && (!terminated || rejected === iterations))) throw Error("solver-finish-invalid");
       if (iterations > 8) throw Error("exact-config7-solver-budget-mismatch");
       const retainedAcceptedBudget = !converged && !terminated && iterations === 8 && rejected < iterations && sourceReason === "";
+      if (retainedAcceptedBudget && (linearizations.length < iterations - rejected || linearizations.length > iterations - rejected + 1)) throw Error("retained-solver-callback-count-mismatch");
       instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;
       if (!originalVisualSupport) return unsupported("original-current-visual-support-insufficient");
       if (!converged && !retainedAcceptedBudget) return unsupported("optimizer-no-admitted-retained-iterate");
