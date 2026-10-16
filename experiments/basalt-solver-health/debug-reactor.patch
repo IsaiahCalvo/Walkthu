@@ -1,0 +1,14 @@
+--- existing659/reactor.cpp
++++ debug-only/reactor.cpp
+@@ -286,7 +286,10 @@
+ #else
+     config.load("/run/config.json");
+ #endif
+-    config.vio_debug = false; config.vio_extended_logging = false; config.vio_enforce_realtime = false;
++#ifndef WALKTHU_SOLVER_DEBUG
++    config.vio_debug = false;
++#endif
++    config.vio_extended_logging = false; config.vio_enforce_realtime = false;
+     session->outputs.set_capacity(16); session->handle = nextHandle++;
+     session->estimator = std::make_unique<Estimator>(Eigen::Vector3d(0, 0, -9.81), session->calibration, config);
+     require(walkthu_observer::callbackFaults() == 0, "observer-fault-requires-fresh-module");

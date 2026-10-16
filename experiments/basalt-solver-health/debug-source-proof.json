@@ -1,0 +1,14 @@
+{
+  "status": "prepared-not-built",
+  "baseline_source_sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d",
+  "debug_source_sha256": "da56774241e36b204819a1b0d8407415ea117d8d55676de346ee2f17b97c5987",
+  "exact_change": "WALKTHU_SOLVER_DEBUG bypasses only forcedfalse debug assignment; existing configfiledebugflag respected",
+  "all_other_source_bytes_unchanged": true,
+  "new_numerical_equations": false,
+  "debug_module_sha256": null,
+  "original659_module_immutable": true,
+  "baseline_original_relink_byte_equality_required": true,
+  "cached_math_objects_unchanged_required": true,
+  "runtime_or_eligibility_changes": false,
+  "physical_accuracy": null
+}

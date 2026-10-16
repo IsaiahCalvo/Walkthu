@@ -1,0 +1,80 @@
+{
+  "status": "failed",
+  "method": "tracking240",
+  "expected_frames": 310,
+  "completed_frames": 4,
+  "numerical_parity_matches": 5,
+  "original_module_unchanged": true,
+  "debug_only": true,
+  "numerical_parity_contract": "exact-recorded-JSON-numbers; signedzero-canonical; no-nonzero-tolerance",
+  "ground_truth_read": false,
+  "physical_accuracy": null,
+  "frames": [
+    {
+      "source_index": 0,
+      "actual_finish": null,
+      "invalid_increment_warnings": 0,
+      "steps": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "invalid": 0,
+      "nonfinite_rounded_metric_steps": 0,
+      "rounded_small_rejected_steps": 0,
+      "rounded_values_not_convergence_or_physical_health": true
+    },
+    {
+      "source_index": 1,
+      "actual_finish": null,
+      "invalid_increment_warnings": 0,
+      "steps": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "invalid": 0,
+      "nonfinite_rounded_metric_steps": 0,
+      "rounded_small_rejected_steps": 0,
+      "rounded_values_not_convergence_or_physical_health": true
+    },
+    {
+      "source_index": 2,
+      "actual_finish": null,
+      "invalid_increment_warnings": 0,
+      "steps": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "invalid": 0,
+      "nonfinite_rounded_metric_steps": 0,
+      "rounded_small_rejected_steps": 0,
+      "rounded_values_not_convergence_or_physical_health": true
+    },
+    {
+      "source_index": 3,
+      "actual_finish": null,
+      "invalid_increment_warnings": 0,
+      "steps": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "invalid": 0,
+      "nonfinite_rounded_metric_steps": 0,
+      "rounded_small_rejected_steps": 0,
+      "rounded_values_not_convergence_or_physical_health": true
+    }
+  ],
+  "source_tape_sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3",
+  "original_config_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "debug_config_sha256": "6ffac4b452268de1319cf976bf59fc0fa1a028e6ea42ea6eb52d508ddc91ee2e",
+  "excluded_parity_fields": [
+    "emission_steady_ns",
+    "receipt_steady_ns",
+    "emissionSteadyNs",
+    "receiptSteadyNs"
+  ],
+  "error_type": "Error",
+  "failure_reason": "actual-debug-observer-step-denominator",
+  "disposed": true,
+  "actual_tape": {
+    "bytes": 28801,
+    "sha256": "35bcb9a2595d062e61119b4940a1e754fc3be0eda53b1291724cbff05b8bc825",
+    "callCount": 56,
+    "status": "failed"
+  }
+}

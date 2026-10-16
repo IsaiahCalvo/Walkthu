@@ -1,0 +1,15 @@
+{
+  "status": "failed-retained",
+  "actual_exec_tool_exit_code": 1,
+  "guarded_elapsed_s": 7.003856980998535,
+  "source_controls_passed": 9,
+  "actual_emitted_numeric_parity_frames": 5,
+  "completed_prefix_frames": 4,
+  "failure_at_index": 4,
+  "failure_reason": "no-EVAL-logs-versus-observer-iteration-count",
+  "source_cause": "existing659 reactor.cpp forcibly overrides config.vio_debug=false",
+  "source_anchor": "experiments/basalt-frontend-pipeline/lifecycle/reactor.cpp:289",
+  "new_native_compile": false,
+  "remaining_owned": [],
+  "no_raw_failure_payload_or_poses_copied_to_git": true
+}

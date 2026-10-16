@@ -76,7 +76,9 @@ def main():
   signal.alarm(0);r['remaining_owned']=cleanup(child)
   try:
    if plan is None or time.monotonic()-start>=600:raise TimeoutError('postguard-cap')
-   signal.alarm(max(1,math.ceil(600-(time.monotonic()-start))));r['source_after']=verify(plan);r['source_unchanged']=r['source_before']==r['source_after']
+   signal.alarm(max(1,math.ceil(600-(time.monotonic()-start))));
+   if sha(args.plan)!=args.sha256:raise ValueError('caller-plan-changed')
+   r['source_after']=verify(plan);r['source_unchanged']=r['source_before']==r['source_after']
    if not r['source_unchanged']:r.update(passed=False,status='failed')
   except BaseException as e:r.update(passed=False,status='failed',postguard_error=type(e).__name__)
   finally:signal.alarm(0)

@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/controls.txt",
+    "bytes": 988,
+    "sha256": "55d45e53fca9dff24dd161552ba15e21fbe00320cbb4f501cd7a59d0acb6abd0"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/receipt.json",
+    "bytes": 8957,
+    "sha256": "d0a86537cc81b9908a1ab5bfe3106525f4d1fe0943d06e2dbd6e49f9b96ece3c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/actual-debug-prefix-abi-tape.jsonl",
+    "bytes": 28801,
+    "sha256": "35bcb9a2595d062e61119b4940a1e754fc3be0eda53b1291724cbff05b8bc825"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/actual-stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/actual-stdout.txt",
+    "bytes": 2072,
+    "sha256": "c9b5b4c31f6c997a7ba40c6bb746f609f985bcf88046465d76b9ba3635c4050c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/actual-step-metrics.jsonl",
+    "bytes": 204,
+    "sha256": "6023923087fd57618c0dd650cb4577229acf2ccb12c2fd8a9b19d9d337a419d4"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/debug-config.json",
+    "bytes": 2403,
+    "sha256": "6ffac4b452268de1319cf976bf59fc0fa1a028e6ea42ea6eb52d508ddc91ee2e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/failure-details-external.txt",
+    "bytes": 299,
+    "sha256": "1f353d03f028da7dfcc119544ddae2e5a3636d7cf1a0f05663b655aa1e2a746f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240/report.json",
+    "bytes": 2404,
+    "sha256": "ad29a4335d894ca6490e2b74e6855ceb80fd1b963b64ef7ec7ef3ccd32f258ab"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-50d08116-a676-445a-9456-c07e0f833c3e/tracking240.txt",
+    "bytes": 134,
+    "sha256": "82aca7c1a74523683da09bf4358f18f6966fc6a6433b473e8e22b3254bbb8d30"
+  }
+]
