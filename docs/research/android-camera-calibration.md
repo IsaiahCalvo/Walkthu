@@ -148,7 +148,7 @@ The next implementation is that additive capture metadata slice and a scoped
 consumer call retaining raw Camera2 enum values/event provenance; corrected K
 alone does not grant camera–IMU, capture timing, metric pose or walking authority.
 
-## Production shared promotion: source only
+## Production shared promotion: source checkpoint before package execution
 
 The tested algorithm is now copied without a byte change into the shared package
 as android-video-calibration.ts. All55 controls are reused in the shared test
@@ -192,3 +192,99 @@ It creates only an ignored worktree node_modules selector to existing installed
 dependencies; no package/lockfile/install changes. Actual JSON/logs remain in
 external android-camera-calibration-shared-checks until sanitized results are
 recorded in this report. It does not touch any frozen experiment source/evidence.
+
+## Actual production shared checks
+
+The production copy now passes the same55 controls in the actual shared Vitest
+framework and full shared noEmit typecheck. This was a separately authorized
+one-worker routine against committedcdb1b21/864caad, not an inference from the
+earlier Node experiment. Both actual children exited0, all55 tests passed with
+zero failures/pending, and the new module/test/barrel guards stayed unchanged.
+No other tests or private/customer/native input ran in this stage.
+
+Ledger-close elapsed16.534279881s and observed post-publication elapsed
+16.537816973s are separately retained lower bounds, both within60s. The actual
+outer process exited0; all owned processes/groups were absent after cleanup.
+The same-process final stdout/return/interpreter tail is unmeasured. The ignored
+worktree dependency selector reused installed packages without package/lockfile
+changes. No experimental source/evidence was changed for production promotion.
+
+Sanitized exact result and commands:
+
+```json
+{
+  "source_commits": [
+    "cdb1b21fee520bb63452a47ac0c9ae79c8067c31",
+    "864caad"
+  ],
+  "outer_actual_exit_code": 0,
+  "actual_tests": 55,
+  "passed_tests": 55,
+  "failed_tests": 0,
+  "pending_tests": 0,
+  "source_unchanged": true,
+  "source_sha256": {
+    "packages/shared/src/indoor/android-video-calibration.ts": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+    "packages/shared/src/indoor/android-video-calibration.test.ts": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+    "packages/shared/src/index.ts": "0b7ebf7d628ebf250585d082f82ab1c53747df41c6343c0524a4f95f4787d632"
+  },
+  "commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/workspace/scratch/indoor-android-camera-calibration/packages/shared/vitest.config.ts",
+        "src/indoor/android-video-calibration.test.ts",
+        "--maxWorkers",
+        "1",
+        "--reporter",
+        "verbose",
+        "--reporter",
+        "json",
+        "--outputFile",
+        "/workspace/scratch/android-camera-calibration-shared-checks/vitest.json"
+      ],
+      "actual_exit_code": 0,
+      "wall_s": 4.490069888997823,
+      "active_group_members_after_cleanup": 0,
+      "active_owned_processes_after_cleanup": 0,
+      "log_sha256": "2a739de14650818873036d8aff5de9c7e8ee97232a141ddb5811207846b59df9"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "/workspace/scratch/indoor-android-camera-calibration/packages/shared/tsconfig.json"
+      ],
+      "actual_exit_code": 0,
+      "wall_s": 11.59718975800206,
+      "active_group_members_after_cleanup": 0,
+      "active_owned_processes_after_cleanup": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "ledger_close_wall_lower_bound_s": 16.534279881001567,
+  "post_publication_wall_lower_bound_s": 16.537816972995643,
+  "cap_s": 60,
+  "within_budget": true,
+  "no_child_running": true,
+  "evidence_sha256": {
+    "execution.json": "d623858596ab2f7a2cf595d16147be125a34090a24dfbffc935562b700738f80",
+    "budget.json": "a5cd13298730b52f234275dc7efdc679a046e1e70fd009239d43986abdaf57d0",
+    "vitest.json": "893bb9571277cef4e842bcbd2c7998f19a87a9bebb184311228823a07a60c697",
+    "tests.log": "2a739de14650818873036d8aff5de9c7e8ee97232a141ddb5811207846b59df9",
+    "types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "physical_qualification": null
+}
+```
+
+This validates package reuse and export typing, not native Camera2 behavior,
+physical lens accuracy, clock alignment, camera–IMU binding or tracking accuracy.
+Current native events still abstain until the additive producer supplies the
+required source-matched metadata. Root owns that integration; this shared leaf
+is now a checked reusable dependency with all movement authority disabled.
