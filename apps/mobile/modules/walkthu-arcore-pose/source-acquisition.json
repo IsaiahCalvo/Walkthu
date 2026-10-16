@@ -1,0 +1,162 @@
+{
+  "stage": "primary-doc-source-only-no-sdk-or-build",
+  "cap_body_bytes": 5000000,
+  "requests": [
+    {
+      "name": "maven-metadata.xml",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/ar/core/maven-metadata.xml",
+      "status": 200,
+      "bytes": 2172,
+      "sha256": "16aa30dedad5c716c388f683996bf7714dc51d22c01cff1db250cc5eb8cae745"
+    },
+    {
+      "name": "sdk-LICENSE",
+      "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/master/LICENSE",
+      "status": "failed",
+      "error_type": "ValueError",
+      "error": "Declared primary-body cap exceeded"
+    },
+    {
+      "name": "enable-arcore.html",
+      "url": "https://developers.google.com/ar/develop/java/enable-arcore",
+      "status": 200,
+      "bytes": 199773,
+      "sha256": "15a865d2e195c5419fc3ca78bb3b6c97b51b7ef42d047c85ce2164aa774e5ae6"
+    },
+    {
+      "name": "licenses.html",
+      "url": "https://developers.google.com/ar/develop/licenses",
+      "status": "failed",
+      "error_type": "HTTPError",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "core-1.57.0.pom",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/ar/core/1.57.0/core-1.57.0.pom",
+      "status": 200,
+      "bytes": 850,
+      "sha256": "da45fc8e8fa2604c1d067ef5c9340951910e85f2f48cf4f16f8164691bdcddab"
+    },
+    {
+      "name": "sdk-1.57-LICENSE",
+      "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/v1.57.0/LICENSE",
+      "status": 200,
+      "bytes": 122925,
+      "sha256": "b67f54fb536b298fee009ff59d26e344e4e720640e9e5666c1f9da5ed7c261cd"
+    },
+    {
+      "name": "HelloArActivity.java",
+      "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/v1.57.0/samples/hello_ar_java/app/src/main/java/com/google/ar/core/examples/java/helloar/HelloArActivity.java",
+      "status": 200,
+      "bytes": 36481,
+      "sha256": "f55f30bc34f285dfcabe84ea4d76033eaadf45918621ad42297f9b1e87cc5b9b"
+    },
+    {
+      "name": "Pose.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Pose",
+      "status": 200,
+      "bytes": 207494,
+      "sha256": "085b60cecc8f212b4c482ac0cae7acc894c507d74779a2c5f2f9a2259a2c35d2"
+    },
+    {
+      "name": "Camera.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Camera",
+      "status": 200,
+      "bytes": 151780,
+      "sha256": "9607dd766cd340f718127abb5deee56011fa68581a8d9202469390b58cc3ef80"
+    },
+    {
+      "name": "Frame.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Frame",
+      "status": 200,
+      "bytes": 277189,
+      "sha256": "496f515738bc1588c6de0d78ee375bca46ba16a72a099a13f1ece4cbbee9ec9e"
+    },
+    {
+      "name": "Session.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Session",
+      "status": 200,
+      "bytes": 308232,
+      "sha256": "341b57b9680968c6df34da325ebba4a4b469088e33380c9bacea3c54f22c5f0b"
+    },
+    {
+      "name": "Anchor.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Anchor",
+      "status": 200,
+      "bytes": 146288,
+      "sha256": "d42217c1df53d8480936ebc528fc2985772cfbe1da3e04e89ca27919b43c1de6"
+    },
+    {
+      "name": "ArCoreApk.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/ArCoreApk",
+      "status": 200,
+      "bytes": 150361,
+      "sha256": "624cbeb7736b5f957f29bc06bce3ca5843f91c2d30cf4605e57d6dda0df74dc2"
+    },
+    {
+      "name": "terms.html",
+      "url": "https://developers.google.com/ar/develop/terms",
+      "status": 200,
+      "bytes": 128035,
+      "sha256": "af8b4e46916651cc3800835a057d00431f7226585cbf4c413adaecd4e3516022"
+    },
+    {
+      "name": "anchors-guide.html",
+      "url": "https://developers.google.com/ar/develop/anchors",
+      "status": 200,
+      "bytes": 138582,
+      "sha256": "5ca62751e59c3cfcb86d56fe1e1a18a9ecc45622d0ef2b8a4991843327b8613a"
+    },
+    {
+      "name": "Config.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Config",
+      "status": 200,
+      "bytes": 216321,
+      "sha256": "9023bb267343fe0863e2b635202c78b497f1736c9f471c4ecdbe3292bb5d5869"
+    },
+    {
+      "name": "TrackingFailureReason.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/TrackingFailureReason",
+      "status": 200,
+      "bytes": 137015,
+      "sha256": "7a9b94e582914f0abfd4da3dea88439fa48ee8137998beabcc7ea922a2abbec3"
+    },
+    {
+      "name": "fundamentals.html",
+      "url": "https://developers.google.com/ar/develop/fundamentals",
+      "status": 200,
+      "bytes": 139086,
+      "sha256": "03184af4e86e0e5e06f73b4cc84b8f5dbd201f5945f34ac0438a32ffcc47cc28"
+    },
+    {
+      "name": "ar-pose-c.html",
+      "url": "https://developers.google.com/ar/reference/c/group/ar-pose",
+      "status": 200,
+      "bytes": 124142,
+      "sha256": "13fdd2946061f41e8d174e15015f7d148c110a75a03ed8fa467f478bb00d9c23"
+    },
+    {
+      "name": "arcore_c_api.h",
+      "url": "https://raw.githubusercontent.com/google-ar/arcore-android-sdk/v1.57.0/libraries/include/arcore_c_api.h",
+      "status": 200,
+      "bytes": 378649,
+      "sha256": "0dfc2ae3f70acaca7b1fa28e9303a2ce8f1212836809f21306e9226a4d383b50"
+    },
+    {
+      "name": "Plane.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Plane",
+      "status": 200,
+      "bytes": 154629,
+      "sha256": "ca9976a828311a118c8edf4e177c97f1219f1e704f5af9f57797e20752f593bb"
+    },
+    {
+      "name": "Plane-Type.html",
+      "url": "https://developers.google.com/ar/reference/java/com/google/ar/core/Plane.Type",
+      "status": 200,
+      "bytes": 131485,
+      "sha256": "e6ee55ad6f22e04902749a61981a9a948df2f4d1d6450f327243eeb6f31fc16f"
+    }
+  ],
+  "response_body_bytes": 3201490,
+  "manual_source_cap_amendment": "Original master LICENSE failed50000B cap retained; exact v1.57.0 license is a separate release-pinned read capped256KiB. No automatic retry."
+}

@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.walkthuarcorepose'
+version = '0.0.1'
+
+android {
+  namespace 'expo.modules.walkthuarcorepose'
+  defaultConfig {
+    versionCode 1
+    versionName '0.0.1'
+  }
+}
+
+// Free local API; Google's AAR/runtime are subject to Additional Terms, not MIT/Apache.
+dependencies {
+  implementation 'com.google.ar:core:1.57.0'
+}
