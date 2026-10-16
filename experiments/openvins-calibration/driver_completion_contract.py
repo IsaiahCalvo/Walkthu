@@ -88,20 +88,28 @@ def audit_dependencies(text, cache, closure, source, source_pins, prefix, prefix
             'historical_cached_header_attestation':False,'historical_link_input_attestation':False}
 
 
-def verify_profile(here,external,profile,phase):
-    native.verify_files(here,profile['owned_files'])
-    if native.sha(here/'resume-freeze.json')!=profile['resume_freeze_sha256']: raise ValueError('Earlier600source freeze changed')
-    old=json.loads((here/'resume-freeze.json').read_text())
-    cache,source,preparation,_,_=verify_source_profile(here,external,old,'failed')
+def validate_prior_history(external,receipts,expected_wall):
+    expected={row['path'] for row in receipts}
+    actual={str(path) for folder in ('build-attempts','resume-attempts')
+            for path in (external/folder).glob('*/receipt.json')}
+    if actual!=expected: raise ValueError('Prior stage receipt set changed')
     charged=0
-    if len({row['path'] for row in profile['prior_receipts']})!=len(profile['prior_receipts']): raise ValueError('Duplicate prior stage receipt')
-    for row in profile['prior_receipts']:
+    if len({row['path'] for row in receipts})!=len(receipts): raise ValueError('Duplicate prior stage receipt')
+    for row in receipts:
         path=Path(row['path'])
         if native.sha(path)!=row['sha256']: raise ValueError('Prior stage receipt changed')
         receipt=json.loads(path.read_text());wall=receipt['wall_s']
         if receipt['status']=='pending' or type(wall) not in (int,float) or not math.isfinite(wall) or wall<0: raise ValueError('Prior stage wall unknown')
         charged+=wall
-    if not math.isfinite(charged) or charged!=profile['prior_charged_wall_s']: raise ValueError('Prior stage aggregate changed')
+    if not math.isfinite(charged) or charged!=expected_wall: raise ValueError('Prior stage aggregate changed')
+
+
+def verify_profile(here,external,profile,phase):
+    native.verify_files(here,profile['owned_files'])
+    if native.sha(here/'resume-freeze.json')!=profile['resume_freeze_sha256']: raise ValueError('Earlier600source freeze changed')
+    old=json.loads((here/'resume-freeze.json').read_text())
+    cache,source,preparation,_,_=verify_source_profile(here,external,old,'failed')
+    validate_prior_history(external,profile['prior_receipts'],profile['prior_charged_wall_s'])
     capture_path=Path(profile['capture_receipt'])
     if native.sha(capture_path)!=profile['capture_receipt_sha256']: raise ValueError('Current capture receipt changed')
     capture=json.loads(capture_path.read_text())

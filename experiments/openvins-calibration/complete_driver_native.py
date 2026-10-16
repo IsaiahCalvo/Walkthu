@@ -103,8 +103,12 @@ def main():
             except Exception as error:result.update(status='failed',frozen_inputs_postcheck={'status':'failed','failure':str(error)})
         else:result['frozen_inputs_postcheck']={'status':'unavailable','reason':'source-profile-not-loaded'}
         cleanup=[row.get('no_children_remaining') for row in result['processes']]
+        if result.get('parser_control_intent') and 'authored_native_controls' not in result:
+            cleanup.append(None)
         if 'authored_native_controls' in result:
-            cleanup.extend(not row.get('termination',{}).get('original_process_group_still_present',True) for row in result['authored_native_controls']['cases'])
+            for row in result['authored_native_controls']['cases']:
+                present=row.get('termination',{}).get('original_process_group_still_present') if isinstance(row.get('termination'),dict) else None
+                cleanup.append(not present if type(present) is bool else None)
         result['no_children_remaining']=False if False in cleanup else None if any(value is not True for value in cleanup) else True
         result['wall_s']=time.monotonic()-started;result['prior_separate_stage_wall_s']=prior
         result['separate_aggregate_wall_s']=prior+result['wall_s'] if prior is not None else None

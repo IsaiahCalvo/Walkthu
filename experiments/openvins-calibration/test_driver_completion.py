@@ -11,7 +11,7 @@ from unittest.mock import patch
 import build_native as native
 from capture_resume_inputs import path_identity
 from driver_completion_contract import (validate_cache,audit_dependencies,driver_compilation_evidence,
-                                        verify_profile,DRIVER_OBJECT,DRIVER,LIBRARY)
+                                        verify_profile,validate_prior_history,DRIVER_OBJECT,DRIVER,LIBRARY)
 import complete_driver_native as runner
 
 
@@ -111,6 +111,20 @@ class DriverOnlyGuards(unittest.TestCase):
             self.assertFalse(result['historical_cached_header_attestation'])
             with self.assertRaises(ValueError):audit_dependencies(text.split(LIBRARY)[0],root,closure,root/'source',{},root/'prefix',{},False)
 
+    def test_extra_prior_attempt_or_unknown_wall_cannot_disappear_from_budget(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);prior=root/'resume-attempts/old/receipt.json';prior.parent.mkdir(parents=True)
+            prior.write_text(json.dumps({'status':'failed','wall_s':2}))
+            rows=[{'path':str(prior),'sha256':native.sha(prior)}]
+            validate_prior_history(root,rows,2)
+            extra=root/'resume-attempts/extra/receipt.json';extra.parent.mkdir(parents=True);extra.write_text('{}')
+            with self.assertRaisesRegex(ValueError,'set changed'):validate_prior_history(root,rows,2)
+            extra.unlink()
+            with self.assertRaisesRegex(ValueError,'Duplicate'):validate_prior_history(root,rows*2,4)
+            for wall in (None,True,-1,float('inf')):
+                prior.write_text(json.dumps({'status':'failed','wall_s':wall}));rows[0]['sha256']=native.sha(prior)
+                with self.assertRaises(ValueError):validate_prior_history(root,rows,2)
+
     def test_current_only_crt_script_pin_detects_changes(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);closure,text,_,crt=self.dependency_fixture(root);crt.write_bytes(elf()+b'changed')
@@ -174,5 +188,34 @@ class DriverLifecycle(unittest.TestCase):
             self.assertTrue(snapshots[0]['build_process_started']);self.assertIsNone(snapshots[0]['compiler_started'])
             receipt=json.loads(next(root.glob('driver-attempts/*/receipt.json')).read_text())
             self.assertFalse(receipt['no_children_remaining']);self.assertIsNone(receipt['compiler_started'])
+
+    def test_parser_call_exception_keeps_cleanup_unknown_after_successful_postdeps(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);here=root/'owned';(here/'results').mkdir(parents=True)
+            (here/'driver-completion-freeze.json').write_text(json.dumps({'native_source_freeze_sha256':'original'}))
+            (here/'results/resume-actual-partial-artifacts.json').write_text('{}')
+            (here/'results/dependency-audit.json').write_text(json.dumps({'resolved_elf_closure':{}}))
+            (here/'results/observer-preparation.json').write_text(json.dumps({'instrumented_source_hashes':{}}))
+            prefix=root/'prefix.json';prefix.write_text(json.dumps({'files':{}}))
+            (here/'results/prefix-files-freeze.json').write_text(json.dumps({'external_inventory':str(prefix)}))
+            (root/DRIVER).write_text('authored placeholder never executed');(root/LIBRARY).write_text('authored library')
+            names=[]
+            def boundary(command,log,deadline,cache,env,on_start):
+                names.append(log.stem);on_start({'started':True,'pid':123,'status':'pending','exit_code':None})
+                log.write_text('{"manager_and_initializer_guessed_K":true,"no_sensors_opened":true}')
+                return {'started':True,'status':'passed','no_children_remaining':True,'exit_code':0}
+            preparation={'seed_configs':[{'directory':str(root),'focal_fraction':.25,'refine':False} for _ in range(6)]}
+            returned=(root,root,preparation,{'pending_commands':{}},{},{})
+            with patch.object(runner,'HERE',here),patch.object(sys,'argv',['driver','--external',str(root),'--execute']),\
+                 patch.object(runner,'verify_profile',return_value=returned),patch.object(runner,'original_group_state',return_value={'live_non_zombie_members':0}),\
+                 patch.object(runner,'compilation_commands',return_value={}),patch.object(runner,'parse_plan',return_value={}),\
+                 patch.object(runner,'run_process',side_effect=boundary),patch.object(runner,'driver_compilation_evidence',return_value={'path':DRIVER_OBJECT}),\
+                 patch.object(runner,'validate_cache',return_value={}),patch.object(runner.native,'actual_loaded_libraries',return_value={}),\
+                 patch.object(runner,'run_controls',side_effect=OSError('authored final receipt failure')),patch.object(runner,'audit_dependencies',return_value={}):
+                self.assertEqual(runner.main(),1)
+            receipt=json.loads(next(root.glob('driver-attempts/*/receipt.json')).read_text())
+            self.assertIn('post-deps',names);self.assertTrue(receipt['parser_control_intent'])
+            self.assertNotIn('authored_native_controls',receipt);self.assertIsNone(receipt['no_children_remaining'])
+            self.assertEqual(receipt['status'],'failed')
 
 if __name__=='__main__':unittest.main()
