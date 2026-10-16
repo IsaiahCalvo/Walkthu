@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: wire retains exact raw API-image timestamp semantics and separate receipt evidence
+ok 1 - wire retains exact raw API-image timestamp semantics and separate receipt evidence
+  ---
+  duration_ms: 58.299859
+  type: 'test'
+  ...
+# Subtest: IMU native receipt remains distinct while one frame is outstanding with finite two-buffer memory
+ok 2 - IMU native receipt remains distinct while one frame is outstanding with finite two-buffer memory
+  ---
+  duration_ms: 14.69581
+  type: 'test'
+  ...
+# Subtest: same-scope calibration change requires a fresh worker, without automatic K fallback
+ok 3 - same-scope calibration change requires a fresh worker, without automatic K fallback
+  ---
+  duration_ms: 1.181769
+  type: 'test'
+  ...
+# Subtest: missing metadata and acquisition relabeling are rejected before a frame crosses transport
+ok 4 - missing metadata and acquisition relabeling are rejected before a frame crosses transport
+  ---
+  duration_ms: 8.065799
+  type: 'test'
+  ...
+# Subtest: unknown result outcome closes the epoch; a transport receipt is not a completion
+ok 5 - unknown result outcome closes the epoch; a transport receipt is not a completion
+  ---
+  duration_ms: 5.586386
+  type: 'test'
+  ...
+# Subtest: caller array mutation cannot change accepted source records
+ok 6 - caller array mutation cannot change accepted source records
+  ---
+  duration_ms: 2.702838
+  type: 'test'
+  ...
+# Subtest: actual endpoint retires late process reply at900ms even before its timer callback
+ok 7 - actual endpoint retires late process reply at900ms even before its timer callback
+  ---
+  duration_ms: 6.914357
+  type: 'test'
+  ...
+# Subtest: actual endpoint refuses a second outstanding transaction without another post
+ok 8 - actual endpoint refuses a second outstanding transaction without another post
+  ---
+  duration_ms: 2.647007
+  type: 'test'
+  ...
+# Subtest: actual endpoint retains Worker script failure and never reports transport as backend completion
+ok 9 - actual endpoint retains Worker script failure and never reports transport as backend completion
+  ---
+  duration_ms: 0.959774
+  type: 'test'
+  ...
+# Subtest: actual endpoint clock rollback retires the worker instead of accepting a result
+ok 10 - actual endpoint clock rollback retires the worker instead of accepting a result
+  ---
+  duration_ms: 0.679261
+  type: 'test'
+  ...
+# Subtest: independent clocks produce linear accel brackets at exact unchanged gyro ns with first-later availability
+ok 11 - independent clocks produce linear accel brackets at exact unchanged gyro ns with first-later availability
+  ---
+  duration_ms: 42.411906
+  type: 'test'
+  ...
+# Subtest: source coverage waits without extrapolation when first strictly later gyro is absent
+ok 12 - source coverage waits without extrapolation when first strictly later gyro is absent
+  ---
+  duration_ms: 14.730663
+  type: 'test'
+  ...
+# Subtest: gyro waits for an actually available upper accel bracket
+ok 13 - gyro waits for an actually available upper accel bracket
+  ---
+  duration_ms: 8.438861
+  type: 'test'
+  ...
+# Subtest: unbracketed bootstrap gyro is explicitly unknown and is never extrapolated or reused
+ok 14 - unbracketed bootstrap gyro is explicitly unknown and is never extrapolated or reused
+  ---
+  duration_ms: 1.302956
+  type: 'test'
+  ...
+# Subtest: native loss counters terminally retire the source buffer
+ok 15 - native loss counters terminally retire the source buffer
+  ---
+  duration_ms: 6.465036
+  type: 'test'
+  ...
+# Subtest: unknown or changed sensor registration is not inferred from vector values
+ok 16 - unknown or changed sensor registration is not inferred from vector values
+  ---
+  duration_ms: 8.951923
+  type: 'test'
+  ...
+# Subtest: duplicate, rollback and excessive raw source gaps fail rather than truncate
+ok 17 - duplicate, rollback and excessive raw source gaps fail rather than truncate
+  ---
+  duration_ms: 24.076203
+  type: 'test'
+  ...
+# Subtest: 64 independent records is a hard source capacity with no implicit drop
+ok 18 - 64 independent records is a hard source capacity with no implicit drop
+  ---
+  duration_ms: 17.576178
+  type: 'test'
+  ...
+# Subtest: upper bracket availability beyond declared20ms is rejected even when individual gaps pass
+ok 19 - upper bracket availability beyond declared20ms is rejected even when individual gaps pass
+  ---
+  duration_ms: 8.83968
+  type: 'test'
+  ...
+# Subtest: ingested future grid stays unconsumed until actual later backend watermark
+ok 20 - ingested future grid stays unconsumed until actual later backend watermark
+  ---
+  duration_ms: 8.521946
+  type: 'test'
+  ...
+# Subtest: a consumed watermark below target fails instead of becoming ingestion success
+ok 21 - a consumed watermark below target fails instead of becoming ingestion success
+  ---
+  duration_ms: 1.535312
+  type: 'test'
+  ...
+# Subtest: actual pipeline orders derived IMU before canonical seed and camera/pump without metric promotion
+ok 22 - actual pipeline orders derived IMU before canonical seed and camera/pump without metric promotion
+  ---
+  duration_ms: 186.544201
+  type: 'test'
+  ...
+# Subtest: actual canonical empty frame terminally rejects source and poisoned retirement never calls finish/destroy
+ok 23 - actual canonical empty frame terminally rejects source and poisoned retirement never calls finish/destroy
+  ---
+  duration_ms: 47.4431
+  type: 'test'
+  ...
+# Subtest: missing first-later source coverage stays unknown and never calls a camera or frontend until later real coverage
+ok 24 - missing first-later source coverage stays unknown and never calls a camera or frontend until later real coverage
+  ---
+  duration_ms: 29.655846
+  type: 'test'
+  ...
+# Subtest: profile requires explicit separate assumptions and never defaults a missing model
+ok 25 - profile requires explicit separate assumptions and never defaults a missing model
+  ---
+  duration_ms: 19.235523
+  type: 'test'
+  ...
+# Subtest: serialization uses declared camera-to-body orientation and bias once with native values unchanged
+ok 26 - serialization uses declared camera-to-body orientation and bias once with native values unchanged
+  ---
+  duration_ms: 8.822089
+  type: 'test'
+  ...
+# Subtest: nonzero clock offset and acquisition relabeling are unsupported rather than silently applied
+ok 27 - nonzero clock offset and acquisition relabeling are unsupported rather than silently applied
+  ---
+  duration_ms: 17.573917
+  type: 'test'
+  ...
+# Subtest: nonunit extrinsic quaternion and zero noise fail before backend serialization
+ok 28 - nonunit extrinsic quaternion and zero noise fail before backend serialization
+  ---
+  duration_ms: 5.201463
+  type: 'test'
+  ...
+# Subtest: camera prior cannot be taken from a different optical epoch or unsupported camera model
+ok 29 - camera prior cannot be taken from a different optical epoch or unsupported camera model
+  ---
+  duration_ms: 8.164893
+  type: 'test'
+  ...
+# Subtest: profile owns immutable source declarations and explicit finite algorithm config
+ok 30 - profile owns immutable source declarations and explicit finite algorithm config
+  ---
+  duration_ms: 2.067608
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1471.916993
