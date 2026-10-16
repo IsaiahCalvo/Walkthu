@@ -121,3 +121,125 @@ At the owner's request, the amended metadata UI includes explicit user-managed d
 No test/lint/typecheck/browser/install/npm verification has run on this amendment. The original source inventory above is the880a7db historical snapshot; a new frozen source inventory follows in the review handoff. Actual panel wiring remains pending the physical-level owner's release and retains one existing **Save local session** action.
 
 The amended stopped-writer path also preserves an earlier sticky quota/denied/conflict/abort failure (`failure ??= interrupted`), rather than overwriting its cause on a late callback. Prepared failure controls now assert that primary reason survives. A prepared actual-hook control also changes to read-only while its picker is pending, grants the old writable late, and expects abort without download, writes or fallback under the new owner. All remain unexecuted at this source stage.
+
+## Corrected source-only independent clearance
+
+The reviewer cleared corrected source7a428a31 and its11-file inventorya4e2e8e5 after checking lifecycle fixes, sticky failure preservation, explicit scoped deletion/ledger release, exact fake-indexeddb package pin, and immutable active-capture export horizon. This is source clearance only; no adapter tests, typecheck, lint, npm verification, browser, native or hardware execution took place. The audit below pins the earlier report snapshot; this append-only publication changes no reviewed source or execution evidence.
+
+Audit `/tmp/walkthu-indoor-session-archive-source-independent-audit.json`, SHA256 `48fc5088c413ea37230092b981a09af23f2b18ab45b43211fa92728c0defb3fc`, preserved verbatim:
+
+```json
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T09:50:20.073765+00:00",
+  "status": "source-only-pass; executable package/type/test/browser/actual-viewer validation is still NOT RUN",
+  "reviewed_commit": "7a428a31bd49c4fc0259fdd549035e5d2f339e1d",
+  "worktree": "/workspace/scratch/indoor-session-archive",
+  "source_inventory": {
+    "path": "/tmp/walkthu-session-archive-corrected-source.json",
+    "sha256": "a4e2e8e5b6324a0b9bd48e5ddfb9b0c513c33708b31143f6b1fab25e1d31296b",
+    "files": 11,
+    "all_hashes_match": true
+  },
+  "report_sha256": "474cb34fed21531b96e2fa98a4da43220ca6f4d6948cea7a555c7bcf217b63f4",
+  "initial_independent_audit": {
+    "path": "/tmp/walkthu-indoor-session-archive-initial-independent-audit.json",
+    "sha256": "42e54b6a727f19ee899d5b7f4cede560cad045b2eaa0e191e53ed385aa66a15b",
+    "all_three_initial_findings_resolved_in_source": true
+  },
+  "additional_sticky_failure_finding_resolved": true,
+  "source_hashes": [
+    {
+      "path": "apps/web/package.json",
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+      "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+      "sha256": "1e6ac20acf92584d92138438b6afbaa920a0f9590c3aea4e3edde268ff7e7824"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+      "sha256": "cd663bbf4f3d74df1cfff2cff9def4cc3b89f7dee0cc895aaadd4093145cf5fc"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+      "sha256": "89a8a508f1525fbfda4346fc9616577cf2979685ea8ded80a8ecace8c4ce8212"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+      "sha256": "19c8c8027b19c8860df7a7b90028cdd5bb9ecb410a01087141f477184da5abf2"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+      "sha256": "05f66f2029ce70c7ebe5d1252b9399e8706c03e4f509382b55e2c16ac70b8437"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+      "sha256": "364cb5d5397599d49e42cea3c4580130285f4aa3dd15685e0d4ea808c022979f"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+    },
+    {
+      "path": "packages/shared/src/indoor/journal.test.ts",
+      "sha256": "e73b8742aee96a558303412ef8a510e4871e758c43b1d8e319bc18f4b32afff4"
+    },
+    {
+      "path": "packages/shared/src/indoor/journal.ts",
+      "sha256": "f302a6e662ce593360b7b40bfd125314c461a41a2aad3d74aa86e01248dd86fe"
+    }
+  ],
+  "reviewed_guards": [
+    "Real IndexedDB adapter opens only in client effect with valid writable owner/walkthrough scope; denied capability getter becomes rejected store promise",
+    "Owner/walkthrough/session key plus writer token, next chunk index/sequence CAS and immutable chunk insert bind one recording prefix",
+    "Shared sessions/chunks/budget readwrite transaction atomically reserves16session/256MiB logical serialized payload capacity across connections; no autoeviction",
+    "Explicit user-confirmed deletion is scoped to selected saved key, forbidden for current/readOnly hook scope and atomically removes only that chunk range/metadata/releases its quota; other active tab is warned",
+    "Bounded300000attempts/256KiBrecordandchunk/64entries/2MiB512entryqueue/onecoalescedgap/oneinflightchunk/fourflushwaiters",
+    "Raw sanitized record strings and exact source clock/frame/unknown/rejected decision fields exported without reinterpretation; no extra raw getters/toJSON or JSON-snapshot invocation added",
+    "Shared append API and old drop semantics retain all original source lines; latestAttempt adds O1 copy of primitive fields/string; ring eviction is not a new archive gap",
+    "Backpressure/missed append/serialization/oversize record become explicit gap entries; failed queue suffix/open interruption cannot receive a whole-session completeness claim",
+    "SHA256/UTF8 length/chunk index/sequence/framing/final aggregate counts checked before footer; malformed/missing/corrupt archive export fails",
+    "AbortSignal is checked through metadata/chunk/digest/reader/compression/sink-write/close/finaldownload paths; hook teardown owns abort, stale UI/fallback callbacks guarded, late picker sink is aborted",
+    "ArchiveClosed describes captured durable prefix only; wholeSessionComplete alwaysfalse/source suffix unknown; late postclose offer marks interrupted without replacing earlier primaryfailure",
+    "Native streaming file sink or optional native gzip32MiB/slabcollector; plain16MiB fallback;64KiBslabs bound tiny-output part metadata; no whole raw archive join",
+    "Strict Effects replay retains inert writer/connection until real teardown; late old connection callbacks cannot load old metadata into new runtime; saved selection never restores engine/live pose",
+    "Exactly fake-indexeddb6.2.5 dev dependency +two lock locations added; copied resolvedURL/integrity match Survey cachedlock; no unrelated package/lock changes",
+    "Panel/viewer/physical level/page-link/provider/Supabase/phone lab/QR files untouched"
+  ],
+  "findings": [],
+  "commands_scope": [
+    "Read-only git status/log/show/diff and rg/sed/cat source inspection",
+    "python3 /tmp/audit_session_archive_source.py: source/inventory hash and JSON/package/diff consistency only"
+  ],
+  "not_executed": [
+    "tests or test runner, including fake-indexeddb/React/shared authored cases",
+    "typecheck/lint/build/compiler/preprocessor",
+    "npm/package install/offline lock verification/registry download",
+    "browser/real IndexedDB adapter/capture/reload/export",
+    "archive/compression/native file sink runtime or30minute retention experiment",
+    "sensor/image/IMU/pose/reference/customer data, Supabase/lab/QR access"
+  ],
+  "limits": [
+    "No executed correctness or performance result is claimed; pending authored tests include a logical180000event100Hz fixture, not measured30minute recording/background delivery/hardware evidence.",
+    "Actual IDB transaction persistence, quota/blocked policies, StrictMode hooks and browser async export cancellation still need independent executable verification after parent CPU release.",
+    "A native operation already started cannot be retroactively undone with certainty; source attempts abort/discards stale results and never claims native cancellation success.",
+    "Payload256MiB excludes IDB/disk/metadata overhead; browser quota and runtime codec/Blob allocations remain platform-dependent.",
+    "Package source hash consistency and copied cached-lock identity are not npm lock/install validation or authenticated tarball acquisition.",
+    "Exact final inventory excludes audit itself/report to avoid cycles; report hash is separately pinned above.",
+    "Actual viewer wiring of BOTH journal append sites and single export action remains parent-owned future work after hotspot release; no saved archive restores physical pose or qualification."
+  ],
+  "active_capture_export_invariant": {
+    "flush": "Captures offered sequence once; waiter resolves durableThrough>=target and never retargets to future offers.",
+    "export_snapshot": "Reads one metadata clone after flush and loops exactly that immutable meta.chunks range; later commits add indices beyond it.",
+    "checks": "Every chunk first/last/framing/hash and final lastSequence/bytes/raw/gaps must match that captured metadata prefix.",
+    "concurrent_mutations": "Live offers remain permitted. Explicit delete during export causes missing segment/error/abort, not a success footer; no automatic eviction.",
+    "claim_limit": "Snapshot is the committed prefix at metadata read, which may include additional already-committed offers beyond flush target; future source suffix always unknown, never whole-session-complete.",
+    "execution": "Static source review only; concurrency not executed."
+  }
+}
+```
