@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "actual_error": "NDK not configured. Preferred27.0.12077973 despite root reported27.1.12297006.",
+  "scope": "36 composite plugin tasks,34 executed; no APK/native application compilation.",
+  "fix": "Expose verified27.1 through standard SDK ndk layout and explicit early Android DSL ndkPath/ndkVersion. Use declared3GiBheap/1.5GiBmetaspace after actual512MiBmetaspace exhaustion warning. No new NDK/archive downloaded."
+}

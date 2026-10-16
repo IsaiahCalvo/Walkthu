@@ -36,10 +36,13 @@ def digest(path):
 def source_inputs():
     paths = ['package.json', 'package-lock.json', 'apps/mobile/app.json',
              'apps/mobile/app.config.ts', 'apps/mobile/package.json']
+    paths += [str(p.relative_to(REPO)) for pattern in ['*.js', '*.cjs', '*.json']
+              for p in (REPO/'apps/mobile').glob(pattern) if p.is_file()]
+    paths += [str(p.relative_to(REPO)) for p in (REPO/'apps/mobile/assets').rglob('*') if p.is_file()]
     for folder in ['apps/mobile/src', 'apps/mobile/modules', 'packages/shared/src', 'apps/mobile/android']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
                   if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
-                  and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml'}
+                  and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs'}
                        or p.name in {'package.json', 'expo-module.config.json'})]
     return {p: digest(REPO/p) for p in sorted(set(paths))}
 
@@ -63,7 +66,6 @@ def main():
     save()
     try:
         receipt['subreaper'] = enable_subreaper()
-        receipt['source_before'] = source_inputs()
         jdk = TOOLS/'unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'
         gradle = TOOLS/'unpack-gradle-9/gradle-9.0.0/bin/gradle'
         ndk = BASE/'tools/android-ndk-r27b'
@@ -88,23 +90,35 @@ def main():
             link = sdk/name
             if not link.exists(): link.symlink_to(target, target_is_directory=True)
             if link.resolve() != target.resolve(): raise ValueError('Unexpected SDK link')
+        (sdk/'ndk').mkdir(exist_ok=True)
+        ndk_link = sdk/'ndk/27.1.12297006'
+        if not ndk_link.exists(): ndk_link.symlink_to(ndk, target_is_directory=True)
+        if ndk_link.resolve() != ndk.resolve(): raise ValueError('Unexpected SDK NDK link')
         gradle_home = BASE/'gradle-home'
         gradle_home.mkdir(exist_ok=True)
         (gradle_home/'gradle.properties').write_text(
             'org.gradle.java.installations.auto-download=false\n'
             'android.builder.sdkDownload=false\n'
             'org.gradle.workers.max=1\norg.gradle.parallel=false\n'
+            'org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8\n'
             'kotlin.compiler.execution.strategy=in-process\n'
             'org.gradle.java.installations.paths='+str(jdk)+'\n')
         android = REPO/'apps/mobile/android'
-        (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\ncmake.dir='+str(cmake)+'\n')
+        (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\nndk.dir='+str(ndk)+'\ncmake.dir='+str(cmake)+'\n')
         # An init script supplies verified tools without changing generated or dependency source.
         init = folder/'tools.gradle'
         init.write_text('gradle.beforeProject { p ->\n'
             '  p.ext.set("ndkPath", '+json.dumps(str(ndk))+')\n'
             '  p.ext.set("ndkVersion", "27.1.12297006")\n'
             '  p.ext.set("compileSdkVersion", 36)\n'
-            '  p.ext.set("buildToolsVersion", "36.0.0")\n}\n')
+            '  p.ext.set("buildToolsVersion", "36.0.0")\n'
+            '  ["com.android.application", "com.android.library"].each { id ->\n'
+            '    p.pluginManager.withPlugin(id) {\n'
+            '      def android = p.extensions.getByName("android")\n'
+            '      android.ndkPath = '+json.dumps(str(ndk))+'\n'
+            '      android.ndkVersion = "27.1.12297006"\n'
+            '    }\n'
+            '  }\n}\n')
         receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
             ndk/'source.properties', cmake/'bin/cmake', ninja, Path('/etc/ssl/certs/java/cacerts')]}
         proxy = Transport(limit=1073741824)
@@ -122,6 +136,7 @@ def main():
                    '--console=plain', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
                    '-Pandroid.builder.sdkDownload=false', action]
         receipt['command'] = command
+        receipt['source_before'] = source_inputs()
         save()
         with (folder/'gradle.log').open('wb') as log:
             child = subprocess.Popen(command, cwd=REPO, env=env, stdout=log,
