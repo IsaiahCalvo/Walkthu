@@ -1,0 +1,1 @@
+{"status": "completed-target-numerical-diagnostic-runtime-remains-failed", "actual_post_write_wall_s": 2.970965171989519, "output": "/workspace/scratch/rolling-target-worker-score-external/c2d825fa-dce8-4acd-8137-cb0a0d2dab4e/score", "owned_children_remaining": []}

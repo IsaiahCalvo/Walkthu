@@ -1,0 +1,48 @@
+{
+  "schema": "actual-target-worker-numerical-diagnostic-publication/v1",
+  "source_commit": "3f753ef",
+  "freeze_sha256": "aa42061f7b89d3972da71e1d0065e1200817ca20fe94c55bb6bf9f807efd45dc",
+  "producer_proof_commit": "6552356",
+  "producer_whole_status": "failed",
+  "native_strict48_affine_parity_status": "failed",
+  "producer_reclassified_as_pass": false,
+  "processing_input_digest_all_three": "fd6751dc0dfe4f8235e659ab6a32bd1b5a216677eb8dd678a1bc2bd114ba0185",
+  "target_pose_source": "actual fd775 WASI frontend +659 persistent ChromiumWorker output, never native fallback",
+  "files": {
+    "aggregate.json": {
+      "bytes": 29400,
+      "sha256": "a32f47644681023f7f3ddc89e2e955612c6f043e7a49d597520f1b7977657cc8"
+    },
+    "controls.log": {
+      "bytes": 5989,
+      "sha256": "a58f52aaebfd0e16bbd1013065b63426fc6206bdff21ff7720b18a5ca6233fc9"
+    },
+    "outer-supervisor.py": {
+      "bytes": 2419,
+      "sha256": "11e251533bccda887ef7c28cf446a254f113d5190243964ece8eced1ac8ff8b7"
+    },
+    "outer.json": {
+      "bytes": 931,
+      "sha256": "afe29cc2a1a15c17d483e9a1947280dc8bc96b5b97312336747b89544c8aca01"
+    },
+    "receipt.json": {
+      "bytes": 15775,
+      "sha256": "187680c1045832e4d69459a8bb3442c1482ee80867aa6e2d1521c2d71c269780"
+    },
+    "stdout.txt": {
+      "bytes": 266,
+      "sha256": "30eab718ede414b061d69c4286deb3701586b7fdda08b324505143ba9ba198b7"
+    },
+    "affine-parity-metadata.json": {
+      "bytes": 665,
+      "sha256": "b567d4f9ec5e469f892e0458e45de59f3460fcba031d3ca594702cd1118223d4"
+    }
+  },
+  "raw_data_published": false,
+  "estimator_or_worker_rerun": false,
+  "GT_already_exposed_development_only": true,
+  "source_inputs_unchanged": true,
+  "hardware_live_walking_heading_or_default_promotion": false,
+  "native_strict_affine_mismatch_frames": 25,
+  "native_strict_affine_comparison_frames": 48
+}

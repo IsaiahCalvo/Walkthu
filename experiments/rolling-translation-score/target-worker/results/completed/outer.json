@@ -1,0 +1,24 @@
+{
+  "schema": "rolling-target-worker-score-outer/v1",
+  "status": "completed",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "experiments/rolling-translation-score/target-worker/run.py",
+    "--output",
+    "/workspace/scratch/rolling-target-worker-score-external/c2d825fa-dce8-4acd-8137-cb0a0d2dab4e/score",
+    "--freeze-sha256",
+    "aa42061f7b89d3972da71e1d0065e1200817ca20fe94c55bb6bf9f807efd45dc"
+  ],
+  "cwd": "/workspace/scratch/indoor-rolling-translation-score",
+  "child_cap_s": 180,
+  "outer_cap_s": 185,
+  "term_grace_s": 2,
+  "kill_grace_s": 2,
+  "concurrency": "root full verify CPU1,4; native/JS/Dense other assigned cores; shared memory, no quiet performance claim",
+  "start_utc": "2026-10-16T19:08:36Z",
+  "pid": 295603,
+  "exit_code": 0,
+  "group_members_after": [],
+  "wall_s": 3.654920326982392,
+  "stdout_sha256": "30eab718ede414b061d69c4286deb3701586b7fdda08b324505143ba9ba198b7"
+}

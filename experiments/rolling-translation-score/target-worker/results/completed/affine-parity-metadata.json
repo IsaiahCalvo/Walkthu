@@ -1,0 +1,16 @@
+{
+  "schema": "postonly-affine-parity-count-clarification/v1",
+  "basis": "unchanged original actual diagnostic receipt pinned by frozen target asset manifest; metadata only after scoring",
+  "receipt_pin": {
+    "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/receipt.json",
+    "bytes": 232134,
+    "sha256": "a9ec08cfb1cbbcba218a00dacd93501cd3c6e1a34c24524fdf594c2c8b91a42e"
+  },
+  "diagnostic_completed": true,
+  "parity_passed": false,
+  "comparison_frames": 48,
+  "mismatch_frames": 25,
+  "affine_mismatch_values": 1781,
+  "criteria_unchanged": true,
+  "no_runtime_or_score_rerun": true
+}
