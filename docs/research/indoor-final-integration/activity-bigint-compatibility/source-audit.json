@@ -1,0 +1,195 @@
+{
+  "schema": "walkthu-activity-bigint-compatibility-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "base_commit": "7d3b0e89311b17f08d8f753274843a6701b4ef37",
+  "file": "packages/shared/src/indoor/activity-time-bin.ts",
+  "before_sha256": "225195d7d055fc4ad57e4a6e6588534f91df2ae60a269ea76f13a86d96e112d8",
+  "after_sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+  "literal_count": 28,
+  "replacements": [
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 77
+    },
+    {
+      "original_literal": "63n",
+      "constructor_argument": "63",
+      "exact_integer_value": "63",
+      "line_before": 77
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 77
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 78
+    },
+    {
+      "original_literal": "10n",
+      "constructor_argument": "10",
+      "exact_integer_value": "10",
+      "line_before": 78
+    },
+    {
+      "original_literal": "0n",
+      "constructor_argument": "0",
+      "exact_integer_value": "0",
+      "line_before": 104
+    },
+    {
+      "original_literal": "0n",
+      "constructor_argument": "0",
+      "exact_integer_value": "0",
+      "line_before": 105
+    },
+    {
+      "original_literal": "0n",
+      "constructor_argument": "0",
+      "exact_integer_value": "0",
+      "line_before": 107
+    },
+    {
+      "original_literal": "0n",
+      "constructor_argument": "0",
+      "exact_integer_value": "0",
+      "line_before": 112
+    },
+    {
+      "original_literal": "0n",
+      "constructor_argument": "0",
+      "exact_integer_value": "0",
+      "line_before": 112
+    },
+    {
+      "original_literal": "10n",
+      "constructor_argument": "10",
+      "exact_integer_value": "10",
+      "line_before": 115
+    },
+    {
+      "original_literal": "10n",
+      "constructor_argument": "10",
+      "exact_integer_value": "10",
+      "line_before": 115
+    },
+    {
+      "original_literal": "1_000_000_000n",
+      "constructor_argument": "1000000000",
+      "exact_integer_value": "1000000000",
+      "line_before": 141
+    },
+    {
+      "original_literal": "52n",
+      "constructor_argument": "52",
+      "exact_integer_value": "52",
+      "line_before": 149
+    },
+    {
+      "original_literal": "0x7ffn",
+      "constructor_argument": "0x7ff",
+      "exact_integer_value": "2047",
+      "line_before": 149
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 150
+    },
+    {
+      "original_literal": "52n",
+      "constructor_argument": "52",
+      "exact_integer_value": "52",
+      "line_before": 150
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 150
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 151
+    },
+    {
+      "original_literal": "52n",
+      "constructor_argument": "52",
+      "exact_integer_value": "52",
+      "line_before": 151
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 152
+    },
+    {
+      "original_literal": "1000n",
+      "constructor_argument": "1000",
+      "exact_integer_value": "1000",
+      "line_before": 156
+    },
+    {
+      "original_literal": "1_000_000_000n",
+      "constructor_argument": "1000000000",
+      "exact_integer_value": "1000000000",
+      "line_before": 158
+    },
+    {
+      "original_literal": "1000n",
+      "constructor_argument": "1000",
+      "exact_integer_value": "1000",
+      "line_before": 352
+    },
+    {
+      "original_literal": "1000n",
+      "constructor_argument": "1000",
+      "exact_integer_value": "1000",
+      "line_before": 353
+    },
+    {
+      "original_literal": "1000n",
+      "constructor_argument": "1000",
+      "exact_integer_value": "1000",
+      "line_before": 353
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 357
+    },
+    {
+      "original_literal": "1n",
+      "constructor_argument": "1",
+      "exact_integer_value": "1",
+      "line_before": 362
+    }
+  ],
+  "only_change": "Exact byte identity after substituting each numeric bigint literal with BigInt of the same underscore-normalized numeric string; no other edits.",
+  "validation": [
+    "All28 original literals independently parsed as exact Python integers with explicit decimal/hex radix; constructor strings retain exactly the same integer value.",
+    "Complete transformed original bytes equal current file bytes; no algorithm, constant value, type annotation, target setting or other source change."
+  ],
+  "execution": {
+    "project_imports": false,
+    "JS_or_TS_execution": false,
+    "tests_or_types_or_build": false,
+    "private_lane_edits_or_data_reads": false
+  },
+  "limits": [
+    "Source equivalence under the existing standard BigInt global only. Runtime still requires BigInt support; this changes literal syntax for the web TypeScript target, not runtime arithmetic availability.",
+    "Actual web typecheck/full CI outcome remains separate; no success inferred from source review."
+  ]
+}

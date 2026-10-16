@@ -74,8 +74,8 @@ export type ActivityTimeBinCue = {
 
 type Rational = { n: bigint; d: bigint };
 type Block = { mean: number; samples: number; first: ActivityTimeBinProvenance; last: ActivityTimeBinProvenance };
-const MAX_NS = (1n << 63n) - 1n;
-const BIN: Rational = { n: 1n, d: 10n };
+const MAX_NS = (BigInt("1") << BigInt("63")) - BigInt("1");
+const BIN: Rational = { n: BigInt("1"), d: BigInt("10") };
 const WINDOW_BINS = 40;
 const MAX_CONTEXTS = 8;
 const PROFILE = {
@@ -101,18 +101,18 @@ function own(value: object, key: string): unknown {
 }
 
 function rational(n: bigint, d: bigint): Rational {
-  if (d <= 0n) return fail("invalid_source_timestamp");
-  let a = n < 0n ? -n : n;
+  if (d <= BigInt("0")) return fail("invalid_source_timestamp");
+  let a = n < BigInt("0") ? -n : n;
   let b = d;
-  while (b !== 0n) [a, b] = [b, a % b];
+  while (b !== BigInt("0")) [a, b] = [b, a % b];
   return { n: n / a, d: d / a };
 }
 const compare = (a: Rational, b: Rational) => {
   const delta = a.n * b.d - b.n * a.d;
-  return delta < 0n ? -1 : delta > 0n ? 1 : 0;
+  return delta < BigInt("0") ? -1 : delta > BigInt("0") ? 1 : 0;
 };
 const subtract = (a: Rational, b: Rational) => rational(a.n * b.d - b.n * a.d, a.d * b.d);
-const addBins = (a: Rational, bins: number) => rational(a.n * 10n + BigInt(bins) * a.d, a.d * 10n);
+const addBins = (a: Rational, bins: number) => rational(a.n * BigInt("10") + BigInt(bins) * a.d, a.d * BigInt("10"));
 const coordinate = (a: Rational): ActivityExactSourceCoordinate =>
   ({ numerator: a.n.toString(), denominator: a.d.toString(), unit: "source-seconds" });
 
@@ -138,7 +138,7 @@ function parseTime(input: unknown): { value: Rational; provenance: ActivityTimeP
     if (typeof time.value !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(time.value)) return fail("invalid_source_timestamp");
     const ns = BigInt(time.value);
     if (ns > MAX_NS) return fail("invalid_source_timestamp");
-    value = rational(ns, 1_000_000_000n);
+    value = rational(ns, BigInt("1000000000"));
     raw = { kind: "integer-ns", unit: "ns", value: time.value };
     encoding = "integer-ns";
   } else if (time.kind === "binary64" && (time.unit === "s" || time.unit === "ms")) {
@@ -146,16 +146,16 @@ function parseTime(input: unknown): { value: Rational; provenance: ActivityTimeP
     if (time.semantics !== "acquisition" || time.qualification !== "conditional-api-profile") return fail("unqualified_source_clock");
     bits = activityDoubleBits(time.value);
     const word = BigInt(`0x${bits}`);
-    const exponent = Number((word >> 52n) & 0x7ffn);
-    const fraction = word & ((1n << 52n) - 1n);
-    let numerator = exponent === 0 ? fraction : fraction + (1n << 52n);
-    let denominator = 1n;
+    const exponent = Number((word >> BigInt("52")) & BigInt("0x7ff"));
+    const fraction = word & ((BigInt("1") << BigInt("52")) - BigInt("1"));
+    let numerator = exponent === 0 ? fraction : fraction + (BigInt("1") << BigInt("52"));
+    let denominator = BigInt("1");
     const power = exponent === 0 ? -1074 : exponent - 1023 - 52;
     if (power >= 0) numerator <<= BigInt(power);
     else denominator <<= BigInt(-power);
-    if (time.unit === "ms") denominator *= 1000n;
+    if (time.unit === "ms") denominator *= BigInt("1000");
     value = rational(numerator, denominator);
-    if (compare(value, { n: MAX_NS, d: 1_000_000_000n }) > 0) return fail("source_coordinate_capacity");
+    if (compare(value, { n: MAX_NS, d: BigInt("1000000000") }) > 0) return fail("source_coordinate_capacity");
     raw = { kind: "binary64", unit: time.unit, value: time.value,
       semantics: "acquisition", qualification: "conditional-api-profile" };
     encoding = `binary64:${time.unit}:conditional-api-profile`;
@@ -349,17 +349,17 @@ export class IndoorActivityTimeBinCandidate {
     }
     const profile = PROFILE[this.rateHz];
     const delta = subtract(stamp, this.lastStamp);
-    const reason = compare(delta, { n: BigInt(profile.gap), d: 1000n }) > 0 ? "source_gap" :
-      compare(delta, { n: BigInt(profile.low), d: 1000n }) < 0 || compare(delta, { n: BigInt(profile.high), d: 1000n }) > 0 ? "source_cadence_mismatch" : null;
+    const reason = compare(delta, { n: BigInt(profile.gap), d: BigInt("1000") }) > 0 ? "source_gap" :
+      compare(delta, { n: BigInt(profile.low), d: BigInt("1000") }) < 0 || compare(delta, { n: BigInt(profile.high), d: BigInt("1000") }) > 0 ? "source_cadence_mismatch" : null;
     if (reason) { this.clear(reason, clean); this.seed(clean, stamp, context, value); return this.estimate(); }
     const relative = subtract(stamp, this.anchor);
     const current = relative.n * BIN.d / (relative.d * BIN.n);
-    if (current > BigInt(this.binIndex) + 1n || current < BigInt(this.binIndex)) {
+    if (current > BigInt(this.binIndex) + BigInt("1") || current < BigInt(this.binIndex)) {
       this.clear("empty_or_skipped_time_bin", clean); this.seed(clean, stamp, context, value); return this.estimate();
     }
     let result: ActivityTimeBinCue | null = null;
     try {
-      if (current === BigInt(this.binIndex) + 1n) {
+      if (current === BigInt(this.binIndex) + BigInt("1")) {
         if (!this.pending.length || !this.first || !this.last) return fail("empty_or_skipped_time_bin");
         const mean = sum(this.pending) / this.pending.length;
         if (!Number.isFinite(mean)) return fail("numeric_overflow");

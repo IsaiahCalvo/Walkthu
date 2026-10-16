@@ -1,0 +1,49 @@
+{
+  "artifacts": [
+    {
+      "path": "ci-annotations.json",
+      "bytes": 3703,
+      "sha256": "20d9c272d35fe42e36e4c6c68ea99df8d09d449db9e1d11d3a3f5151c79c6bba"
+    },
+    {
+      "path": "ci-run.json",
+      "bytes": 1062,
+      "sha256": "ec2f6696c81c67dbc0de0dd83a8bacc608c54223653f1a949a4274fb3184d69a"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 2960,
+      "sha256": "c62b4d23027d9125c36f17b5119e0d91e334bb629c38fdf5f3d5253a0ef6f85a"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1075,
+      "sha256": "704a9f827de2ba4d96155639cd0eefa02e8e15051032748025cba4ced3ecb2ba"
+    },
+    {
+      "path": "runner.py",
+      "bytes": 2428,
+      "sha256": "1ea60d7e8a96a7f85f13383b7fbcde395b02a9397cf6a6320e0bf0f3489566c7"
+    },
+    {
+      "path": "shared-tests.log",
+      "bytes": 321,
+      "sha256": "74603bdf9f1eb4e092e54bbc45a4d5b74aeb7cda976c11f639418f48477d1d53"
+    },
+    {
+      "path": "shared-types.log",
+      "bytes": 72,
+      "sha256": "42fafb95e5b4e119d5a76b2c18326a7621ff58c4351ec9e41c7210e454cefb24"
+    },
+    {
+      "path": "source-audit.json",
+      "bytes": 5500,
+      "sha256": "0a049488a307d7a637d5468edffeeb572941e31a981c5fdaf3c427c55cea55a7"
+    },
+    {
+      "path": "web-types.log",
+      "bytes": 52,
+      "sha256": "bae48a247d1675cd11b5454568e2f1235633ad18a29167a188487dac8fdd2f11"
+    }
+  ]
+}

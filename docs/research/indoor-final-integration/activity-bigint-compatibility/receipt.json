@@ -1,0 +1,74 @@
+{
+  "scope": "BigInt constructor syntax compatibility in actual shared tests and web consumer types; no device or accuracy qualification",
+  "source_before": {
+    "packages/shared/src/indoor/activity-time-bin.ts": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "packages/shared/src/index.ts": "aaea5846d73d55a02705c378a363021bf14cb2f1191fe37a82d4f6e7c3cc592b",
+    "apps/web/tsconfig.json": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c",
+    "packages/shared/tsconfig.json": "e5e7f83c5c9096c9d110804e28ebf74aa53c2dfdaf15e0b93e26542f2f42e2e7",
+    "package.json": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+  },
+  "execution_cap_s": 120,
+  "commands": [
+    {
+      "label": "shared-tests",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "-w",
+        "@walkthrough/shared",
+        "--",
+        "src/indoor/activity-time-bin.test.ts"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 4.021734178997576,
+      "process_group_absent": true,
+      "log_sha256": "74603bdf9f1eb4e092e54bbc45a4d5b74aeb7cda976c11f639418f48477d1d53"
+    },
+    {
+      "label": "shared-types",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck",
+        "-w",
+        "@walkthrough/shared"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 7.26337491000595,
+      "process_group_absent": true,
+      "log_sha256": "42fafb95e5b4e119d5a76b2c18326a7621ff58c4351ec9e41c7210e454cefb24"
+    },
+    {
+      "label": "web-types",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck",
+        "-w",
+        "@walkthrough/web"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 78.7767794859974,
+      "process_group_absent": true,
+      "log_sha256": "bae48a247d1675cd11b5454568e2f1235633ad18a29167a188487dac8fdd2f11"
+    }
+  ],
+  "source_after": {
+    "packages/shared/src/indoor/activity-time-bin.ts": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+    "packages/shared/src/indoor/activity-time-bin.test.ts": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+    "packages/shared/src/index.ts": "aaea5846d73d55a02705c378a363021bf14cb2f1191fe37a82d4f6e7c3cc592b",
+    "apps/web/tsconfig.json": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c",
+    "packages/shared/tsconfig.json": "e5e7f83c5c9096c9d110804e28ebf74aa53c2dfdaf15e0b93e26542f2f42e2e7",
+    "package.json": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+  },
+  "source_unchanged": true,
+  "elapsed_s": 90.0953720260004,
+  "passed": true
+}
