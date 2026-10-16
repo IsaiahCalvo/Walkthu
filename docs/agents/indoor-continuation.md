@@ -13,7 +13,66 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 13:44 UTC
+## Current execution checkpoint — 2026-10-16 14:19 UTC
+
+The Goal remains active: actual-viewer page links are implemented, while live
+tracking/native delivery continues. No new walk or hourly reminder is needed.
+Inspect active owners before editing; their current source work is disjoint.
+
+- Native capture metadata/auxiliary/clock source512f8ca now passes the actual
+  Android/Expo API check (173.894s), in addition to81 helper controls. Mobile
+  metadata wiring passes56 tests and full mobile types (28.942s); it preserves
+  independent magnetic/pressure packets, exact registrations and source-clock
+  read brackets. Cross-read native-clock rollback retires the evidence.
+- Shared capture normalization passes53 controls, shared types and public ES2017
+  compatibility (33.813s including the retained initial fixture failure).
+  The separate explicitly declared Camera2 calibration prior passes33 controls,
+  shared types/public ES2017 (15.681s). Logical-camera correspondence, processing,
+  extrinsics, source-clock errors and physical accuracy remain unqualified.
+- Optional free ARCore source passes63 controls and real Android36/Expo55/API
+  compilation after fixing the actual inherited View setter collision. The
+  conditional consumer passes29 tests/full mobile types (29.730s), including
+  real shared-engine two-fix registration, source loss and vertical excursion.
+  Raw source time and unknown physical-up/floor remain distinct from its explicit
+  SDK-plane projection assumption. ARCore is an optional proprietary platform
+  signal; the OSS estimator work continues separately.
+- Native camera broker passes69 controls and actual five-Kotlin API/narrow types.
+  Its first whole attempt remains failed because a3s command cap included4.672s
+  cleanup; the missing API/type continuation passes, cumulative123.819s/180s.
+  New never-bound cancellation and real CameraX OPEN/requested-CLOSED integration
+  are being checked by their owners. Never infer release from JS unmount or an
+  initial CLOSED state. The actual consumer/default factory/host are being wired.
+- The new public Worker HTTP loader passes all negative cases under unchanged
+  responsiveness/deadline gates. The full63-frame run completes all transactions,
+ 61 kernel states and20/20 exact causal-prefix comparisons; whole run still FAILS
+  solely on a956.3ms nominal FIXTURE heartbeat before first frontend processing.
+  Cause remains unknown; keep the failure, avoid repeated identical retries.
+  New live native input adapter passes30 authored controls (5.422s), preserving
+  independently timed IMU interpolation, explicit priors and actual-consumption
+  provenance. These controls are not a live-camera/backend qualification.
+- Actual GT-free OpenVINS observer capture passes all6 fixed native cases and
+  complete diagnostics (170.457s); separate5 receiver controls plus saved-six
+  summary pass (1.847s). This diagnoses innovation/confounding; it neither chooses
+  a seed nor overturns the earlier six calibration-recovery failures. Exact
+  aggregate evidence is in openvins-innovation-hook-capture-actual.md.
+- The local Android route now has verified NDK extraction (35.865s), a successful
+  isolated mobile/shared dependency install and actual Expo Android prebuild.
+  Test variant adds SDK55 WebView13.16.0, local fingerprint/self-hosted updates
+  and direct JSfeat. See experiments/android-local-apk/. No APK, JNI execution,
+  installed-phone success or native update publication is claimed yet. Existing
+  Go lab/QR remains byte-identical and unchanged.
+
+Next concrete work: finish actual CameraX/native-broker and consumer integration;
+mount the native WebView host in CaptureScreen, forwarding fresh native poses to
+the actual viewer's own fixes/engine; finish the live OSS processor readiness
+adapter; configure/build a single-ABI Android APK locally. Run final full local
+verify:lint for the new integrated source. Earlier full CI on exactc848447 passes
+581s; do not borrow it for later source. The private repository's free Actions
+allowance is unverified, so use local checks and skip automatic CI on intermediate
+pushes rather than initiating potentially billed work. Save exact failures and
+actual results. No paid service, production merge, customer upload or new walk.
+
+## Earlier execution checkpoint — 2026-10-16 13:44 UTC
 
 The Goal remains active. Actual-viewer links are implemented; the automatic
 tracking pipeline is still being built. Continue from live owners rather than
