@@ -1,0 +1,46 @@
+{
+  "schema": "authored-original-flow-final-cancellation/v1",
+  "sourceCommit": "1a3eced5",
+  "status": "passed-focused-checks",
+  "componentControls": {
+    "expected": 7,
+    "passed": 7,
+    "vitestSeconds": 5.84,
+    "callerCapSeconds": 120,
+    "retainedEvidence": "tool-returned stdout, no separate raw CLI logfile"
+  },
+  "changedLeafLint": {
+    "exitCode": 0,
+    "callerCapSeconds": 120,
+    "notice": "Next scoped config reports absent root pages directory; no lint failures"
+  },
+  "bug": "Background/Close before check construction must prevent delayed asset acquisition after prior retirement resolves.",
+  "controlsInclude": [
+    "background-before-start",
+    "StrictMode initial effect replay",
+    "deferred Close ignored after unmount",
+    "Close awaits actual retirement",
+    "optional module absent",
+    "background does not restart on foreground",
+    "explicit authored marker only"
+  ],
+  "schemaUnchanged27Fields": true,
+  "newRuntimeOrAPKExecuted": false,
+  "assetsSha256Unchanged": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+  "nativeQualified": false,
+  "metricPose": null,
+  "allToolSessionsTerminal": true,
+  "productSourceClosed": true,
+  "inputs": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/AuthoredOriginalFlowSelfTest.tsx",
+      "bytes": 4355,
+      "sha256": "bb50c18fbe2c6856cf618a8ef9b8173b560fa905fb0db27d9633b241f6f16b69"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/AuthoredOriginalFlowSelfTest.test.ts",
+      "bytes": 6016,
+      "sha256": "cfbbc0bd9b8e9236af692c51c4545fb23ab0d270927c5bc4c1ad10a33a47631e"
+    }
+  ]
+}
