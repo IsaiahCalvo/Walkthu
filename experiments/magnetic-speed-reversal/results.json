@@ -1,0 +1,266 @@
+{
+  "protocol_sha256": "c848266ce326bfe6cb501668cc5014878100018d337270a1dac685d69b9a3a99",
+  "archive_sha256": "120049c79f0e75bb8de5cb01ce50e299b7b0c29e5b75bad7d88655bd167f2d77",
+  "config": {
+    "cadence_s": 0.5,
+    "window_samples": 16,
+    "stride_samples": 4,
+    "max_gap_s": 1.5,
+    "min_separation_s": 30.0,
+    "max_rmse_ut": 1.5,
+    "min_std_ut": 1.0,
+    "min_span_ut": 3.0,
+    "max_index_windows": 1024
+  },
+  "provenance": {
+    "feature_clock": "IPIN-magnetic-native-seconds",
+    "receipt_clock": "IPIN-app-receipt-seconds",
+    "raw_clock_text": "native and receipt columns kept separately in local context",
+    "frame": "android-device-axes-unregistered",
+    "unit": "uT_source_calibrated",
+    "calibration_epoch": "unreported_not_verified_stable",
+    "native_binary_identity": null,
+    "cross_clock_mapping_error_s": null
+  },
+  "source_sha256": {
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/magnetic-speed-reversal/replay.py": "16742d59e437dc7fd14a7acfcf8c098530ee226f1cb92d180027b009287abebe",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-revisit/run_public.py": "ecd76f0fc73ec90543d5e8936a15a31407af6740057f7cb7ad31e15dd1fcfc3a",
+    "experiments/magnetic-revisit/start_at_fix.py": "c7ff7848dd28441698098996e9887a3cecb07dcb2338b8ae4052dc722cf75153",
+    "experiments/magnetic-revisit/evaluation.py": "bc48885238ba644f9efc8563f06b3efd575575db268f22deb9e248e08ce1983a",
+    "experiments/indoor-replay/loaders.py": "12776f044c2cb4210f7a32b6b6906728fcc209712446299d8707e71e3ccaf446"
+  },
+  "trials": {
+    "03": {
+      "trial": "03",
+      "scope": "full_after_first_fix",
+      "raw_log_sha256": "8dedddc57c07cf8858813cdb77f9407649c60e037a9608c4e05dc19b66a39d4a",
+      "receipt_regressions_in_original_source": 0,
+      "observations_retained": 555893,
+      "magnetic_retained": 83920,
+      "observations_withheld_before_fix": 20143,
+      "removed_preparation_s": 61.5,
+      "baseline": {
+        "diagnostic": {
+          "magnetic_observations": 83920,
+          "ingest_statuses": {
+            "warming_up": 2521,
+            "rate_limited": 80563,
+            "no_match": 473,
+            "low_information": 119,
+            "candidate": 97,
+            "ambiguous": 147
+          },
+          "emitted_window_decisions": {
+            "no_match": 473,
+            "low_information": 119,
+            "candidate": 97,
+            "ambiguous": 147
+          },
+          "radio_gate_counts": {
+            "reject": 88,
+            "pass": 9
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 0,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 717
+        },
+        "all": {
+          "proposed_pairs": 97,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 97
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_pass": {
+          "proposed_pairs": 9,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 9
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        }
+      },
+      "speed_reversal": {
+        "diagnostic": {
+          "statuses": {
+            "warming_up": 2521,
+            "rate_limited": 80563,
+            "no_match": 178,
+            "low_information": 119,
+            "candidate": 70,
+            "ambiguous": 469
+          },
+          "invalid_reasons": {},
+          "emitted_windows": 836,
+          "candidate_directions": {
+            "reverse": 29,
+            "forward": 41
+          },
+          "radio_gates": {
+            "unavailable": 1,
+            "reject": 63,
+            "pass": 6
+          },
+          "missing_anchor_context": 0,
+          "causal_overlap_violations": 0,
+          "sample_context_fifo_evictions": 79824,
+          "window_context_fifo_evictions": 0,
+          "retained_informative_windows": 717,
+          "dtw_comparisons": 490774,
+          "dtw_visited_cells": 20380430,
+          "decision_identity_sha256": "b06b149104f237746c3b7822699b6688876d70189fbdc431c7c8012ac746425b"
+        },
+        "all": {
+          "proposed_pairs": 70,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 70
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_pass": {
+          "proposed_pairs": 6,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 6
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        }
+      },
+      "runtime_s": {
+        "baseline": 2.257135889012716,
+        "candidate": 27.556263873993885,
+        "total_including_load": 45.49142848800693
+      }
+    },
+    "04": {
+      "trial": "04",
+      "scope": "full_after_first_fix",
+      "raw_log_sha256": "d4fbabefad9e693bffe95b88099554206decf7621d73764bf4772fc3049b3e28",
+      "receipt_regressions_in_original_source": 0,
+      "observations_retained": 524234,
+      "magnetic_retained": 84584,
+      "observations_withheld_before_fix": 21978,
+      "removed_preparation_s": 61.5,
+      "baseline": {
+        "diagnostic": {
+          "magnetic_observations": 84584,
+          "ingest_statuses": {
+            "warming_up": 2541,
+            "rate_limited": 81200,
+            "no_match": 635,
+            "low_information": 65,
+            "candidate": 70,
+            "ambiguous": 73
+          },
+          "emitted_window_decisions": {
+            "no_match": 635,
+            "low_information": 65,
+            "candidate": 70,
+            "ambiguous": 73
+          },
+          "radio_gate_counts": {
+            "reject": 68,
+            "pass": 2
+          },
+          "invalid_reasons": {},
+          "magnetic_receipt_ties_with_increasing_native_time": 265,
+          "radio_context_evictions": 0,
+          "candidates_missing_endpoint_metadata": 0,
+          "causal_overlap_violations": 0,
+          "retained_informative_windows": 778
+        },
+        "all": {
+          "proposed_pairs": 70,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 70
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_pass": {
+          "proposed_pairs": 2,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 2
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        }
+      },
+      "speed_reversal": {
+        "diagnostic": {
+          "statuses": {
+            "warming_up": 2541,
+            "rate_limited": 81200,
+            "no_match": 181,
+            "low_information": 65,
+            "candidate": 59,
+            "ambiguous": 538
+          },
+          "invalid_reasons": {},
+          "emitted_windows": 843,
+          "candidate_directions": {
+            "reverse": 32,
+            "forward": 27
+          },
+          "radio_gates": {
+            "unavailable": 1,
+            "reject": 57,
+            "pass": 1
+          },
+          "missing_anchor_context": 0,
+          "causal_overlap_violations": 0,
+          "sample_context_fifo_evictions": 80488,
+          "window_context_fifo_evictions": 0,
+          "retained_informative_windows": 778,
+          "dtw_comparisons": 578630,
+          "dtw_visited_cells": 22869706,
+          "decision_identity_sha256": "54eb68ba60e6b74d4e3f9cfc3921bda246a930abdb1314f3d6ac408a6995dbd7"
+        },
+        "all": {
+          "proposed_pairs": 59,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 59
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        },
+        "radio_pass": {
+          "proposed_pairs": 1,
+          "outcomes": {
+            "unscorable_missing_endpoint_reference": 1
+          },
+          "scored_pairs": 0,
+          "conflicting_fraction_scored": null,
+          "warning": "Sparse endpoint checks only; no recall or continuous-location accuracy score"
+        }
+      },
+      "runtime_s": {
+        "baseline": 2.2633788860111963,
+        "candidate": 26.188749875000212,
+        "total_including_load": 38.93127339000057
+      }
+    }
+  },
+  "failures": [],
+  "limits": [
+    "Provisional candidates only; no pose or automatic correction",
+    "Sparse endpoint labels cannot establish dense revisit truth or recall",
+    "Calibration epoch unreported; receipt/native clocks not aligned",
+    "Reverse anchors old START; optional radio is correlated not independent truth",
+    "No arbitrary speed/carry or cross-building/device qualification"
+  ]
+}

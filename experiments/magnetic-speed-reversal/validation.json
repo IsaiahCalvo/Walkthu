@@ -1,0 +1,83 @@
+{
+  "python": "3.12.14",
+  "base_commit": "cf9e639c3007f4a0c2475beb18af8cb8d8fc92ab",
+  "protocol_sha256": "c848266ce326bfe6cb501668cc5014878100018d337270a1dac685d69b9a3a99",
+  "suites": [
+    {
+      "command": "python -m unittest discover -s experiments/magnetic-speed-reversal -p 'test_*.py' -v",
+      "tests": 22,
+      "exit_code": 0
+    },
+    {
+      "command": "python -m unittest discover -s experiments/magnetic-revisit -p 'test_*.py' -v",
+      "tests": 65,
+      "exit_code": 0
+    },
+    {
+      "command": "python -m py_compile experiments/magnetic-speed-reversal/*.py",
+      "exit_code": 0
+    }
+  ],
+  "application_gate": {
+    "ran": false,
+    "reason": "No JS dependencies installed in this isolated Python-only checkout; no app paths changed"
+  },
+  "development_failures": [
+    {
+      "kind": "OverflowError",
+      "input": "authored extreme finite magnetic values",
+      "cause": "Python exponentiation of huge finite difference raised instead of saturating to infinity",
+      "resolution": "multiply difference by itself; explicit pruned no-match, regression added; no threshold change"
+    },
+    {
+      "kind": "manually_interrupted_test_workload",
+      "input": "initial memory cap fixture reused one provenance for 1030 full visits",
+      "cause": "unnecessary quadratic comparisons to test FIFO capacity",
+      "resolution": "same 1030 visits with distinct explicit frame provenance; capacity and provenance gates tested without unrelated matching workload"
+    }
+  ],
+  "limits": [
+    "Authored false-match control intentionally remains a candidate and passes radio despite independent synthetic conflict",
+    "No dense independent public pair truth",
+    "No physical device or mobile CPU qualification",
+    "No app/provider/phone-lab/backend/QR/production changes"
+  ],
+  "optimization_differential": {
+    "authored_pairs": 1000,
+    "seed": 721912,
+    "distance_path_length_cells_differences": 0,
+    "previous_function_sha256": "363f97db0d526023d08dd9f3e3cd7e2659f06cf898b82d7a84249cb64b409431",
+    "optimized_function_sha256": "67cdde1f2aa7a55ca021b82bf201156e4f62e1a846125b2c598472f44f11a701",
+    "previous_wall_s": 0.0871059290075209,
+    "optimized_wall_s": 0.03816909600573126,
+    "limit": "authored software controls, not public/phone accuracy or benchmark claim"
+  },
+  "completed_at_utc": "2026-10-16T04:51:20.129111+00:00",
+  "checked_replay_command": "python experiments/magnetic-speed-reversal/replay.py --ipin /workspace/scratch/ipin2025-track3/verified-full.zip --output /tmp/walkthu-magnetic-speed-reversal-checked.json",
+  "checked_replay_exit_code": 0,
+  "paired_full_trials_completed": [
+    "03",
+    "04"
+  ],
+  "fallback_used": false,
+  "replay_failures": [],
+  "exact_repeat_comparison": {
+    "prior_full_runs": 2,
+    "trials": 2,
+    "all_candidate_decision_hashes_equal": true,
+    "all_baseline_outputs_equal": true,
+    "all_aggregate_counts_and_sparse_outcomes_equal": true,
+    "timing_excluded": true
+  },
+  "source_and_artifact_sha256": {
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/magnetic-speed-reversal/replay.py": "16742d59e437dc7fd14a7acfcf8c098530ee226f1cb92d180027b009287abebe",
+    "experiments/magnetic-speed-reversal/test_candidate.py": "7adec4e136219b31393f3cdc02cbf5cf360908f35ed137dda0fd83c747ea345d",
+    "experiments/magnetic-speed-reversal/test_replay.py": "4ebbf913858f695cec25291462674ba1c3bfd3c584d606daf7c69b7a92e127f2",
+    "experiments/magnetic-speed-reversal/protocol.md": "c848266ce326bfe6cb501668cc5014878100018d337270a1dac685d69b9a3a99",
+    "experiments/magnetic-speed-reversal/results.json": "99aab91db35c404429f6635e78564c1afb7a8b847a70d511ba6eb3c76965248c",
+    "experiments/magnetic-speed-reversal/tests.txt": "7fc3471f97f7488938006241da36527227067a11191685b1bd44734f0c54e72c",
+    "experiments/magnetic-speed-reversal/baseline-tests.txt": "c9319c4c51a6cd6f9d5a732dfc74e79655d7ccc7743756eb71b2d977a4d9a110",
+    "docs/research/magnetic-speed-reversal-results.md": "805b1c67c520b0ccd0b836e902bd87c60a6261041c31d1def5fc2bfa701b9ae5"
+  }
+}
