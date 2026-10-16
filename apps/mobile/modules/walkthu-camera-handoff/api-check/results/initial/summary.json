@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-camera-handoff-initial-api-actual-v1",
+  "source_commit_at_launch": "2d7534a",
+  "source_freeze_sha256": "4520eae85ab141555e96e6cd73b9421d1d7da5fbcc541e2d75e219805700b4ef",
+  "plan_sha256": "69654e18ce444a718bf421883dcb0c9288ca26cf83f287c0d22e0478d337f0b9",
+  "whole_stage": "FAILED",
+  "actual_outer_exit": 1,
+  "actual_tool_terminal_post_write_lower_bound_s": 49.95389027200872,
+  "exact_exit_tail_unmeasured": true,
+  "whole_cap_s": 180,
+  "pure_compile": {
+    "actual_exit": 0,
+    "inclusive_wall_s": 33.25732834699738,
+    "within_cap": true
+  },
+  "authored_controls": {
+    "actual_exit": 0,
+    "count": 69,
+    "inclusive_wall_s": 4.672304118008469,
+    "declared_cap_s": 3,
+    "within_cap": false,
+    "child_timed_out": false,
+    "scope": "pure JVM actual core; no Android/ARCore runtime loaded"
+  },
+  "real_api_compile": "NOT EXECUTED",
+  "typescript": "NOT EXECUTED",
+  "whole_no_owned_children": true,
+  "full_selected_tool_postverify": "NOT REACHED; failure stops frozen flow",
+  "post_terminal_small_source_match": {
+    "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": true,
+    "apps/mobile/modules/walkthu-arcore-pose/index.ts": true,
+    "apps/mobile/modules/walkthu-camera-handoff/LICENSE": true,
+    "apps/mobile/modules/walkthu-camera-handoff/README.md": true,
+    "apps/mobile/modules/walkthu-camera-handoff/android/build.gradle": true,
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/AndroidManifest.xml": true,
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt": true,
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt": true,
+    "apps/mobile/modules/walkthu-camera-handoff/api-check/README.md": true,
+    "apps/mobile/modules/walkthu-camera-handoff/api-check/run.py": true,
+    "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt": true,
+    "apps/mobile/modules/walkthu-camera-handoff/expo-module.config.json": true,
+    "apps/mobile/modules/walkthu-camera-handoff/index.ts": true,
+    "apps/mobile/modules/walkthu-camera-handoff/package.json": true,
+    "docs/research/android-camera-handoff.md": true
+  },
+  "post_terminal_small_source_all_match": true,
+  "controls_jar": {
+    "bytes": 22802,
+    "sha256": "499221b6518adab83810e40930ba3337a99665662e9968e0bd0c5931fd552faf"
+  },
+  "retained_artifacts_sha256": {
+    "authored-broker-controls.log": "dd87c0ef7c5dad70be62ee383bb3cf5710a79db790f75dc71404a4a4aa803704",
+    "budget.json": "0e9f29af94f39a682bcaa0e89bd7bb331fdebf7ae6ec34166849cb64ab7ef884",
+    "compile-authored-broker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt.json": "d927b493c8484a9f41d6950bb8debf075a0ea150f84c2fb6284f06c890db7c28"
+  },
+  "hardware_qualified": false,
+  "sdk_executed": false,
+  "native_capture_executed": false
+}
