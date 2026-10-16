@@ -1,0 +1,9 @@
+--- b9527db/producer.py
++++ basalt-frontend-pipeline/producer.py
+@@ -1,4 +1,6 @@
+ """MIT. Fixed chronological room1 gray8 + raw first-later IMU, one ACK/frame."""
++import os
++for _key in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","OPENCV_FOR_THREADS_NUM"):os.environ[_key]="1"
+ import csv
+ import hashlib
+ import importlib.util
