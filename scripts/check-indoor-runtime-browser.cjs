@@ -7,11 +7,12 @@ const { chromium } = require(process.env.WALKTHU_PLAYWRIGHT_MODULE || "/workspac
 
 const output = path.resolve(process.argv[2] || "/tmp/walkthu-indoor-runtime-browser");
 const url = process.env.WALKTHU_INDOOR_RUNTIME_URL || "http://localhost:3031/dev/indoor-page-links/host";
+assert(!fs.existsSync(output) || fs.readdirSync(output).length === 0, "Use a fresh output directory");
 fs.mkdirSync(output, { recursive: true });
 
 function installSyntheticXR() {
   const fixture = window.__walkthuSyntheticXR = { pose: { x: 0, y: 1.7, z: 0 }, frames: 0,
-    sessions: [], requests: [], ended: 0, lostContexts: 0, clearedFrames: 0 };
+    emulatedPosition: false, sessions: [], requests: [], ended: 0, lostContexts: 0, clearedFrames: 0 };
   class Session extends EventTarget {
     constructor() {
       super(); this.visibilityState = "visible"; this.domOverlayState = { type: "screen" };
@@ -25,7 +26,7 @@ function installSyntheticXR() {
         fixture.frames++;
         // Deliberately omit predictedDisplayTime: the actual provider must retain unknown source time.
         callback(time, { getViewerPose: () => fixture.pose ? {
-          emulatedPosition: false, transform: { position: { ...fixture.pose } },
+          emulatedPosition: fixture.emulatedPosition, transform: { position: { ...fixture.pose } },
         } : null });
       });
       this.callbacks.add(id); return id;
@@ -66,6 +67,7 @@ async function openFixture(browser, viewport, syntheticXR) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); fs.appendFileSync(path.join(output, "page-errors.log"), error.stack + "\n"); });
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.route("**/api/walkthroughs/synthetic-page-link-host/annotations?**", route => route.fulfill({ json: { annotations: [] } }));
   if (syntheticXR) await page.addInitScript(installSyntheticXR);
   else await page.addInitScript(() => { Object.defineProperty(navigator, "xr", { configurable: true, value: undefined }); });
@@ -207,6 +209,28 @@ async function metricScenario(browser, viewport) {
     assert.equal(before.snapshot.uncertainty, "unknown");
     assert.equal(before.snapshot.state, "estimated");
     await page.screenshot({ path: path.join(output, `synthetic-estimated-${viewport.width}.png`) });
+    for (const fault of ["unknown-emulation", "known-emulation", "unknown-visibility"]) {
+      await page.evaluate(fault => {
+        const fixture = window.__walkthuSyntheticXR;
+        if (fault === "unknown-emulation") fixture.emulatedPosition = undefined;
+        else if (fault === "known-emulation") fixture.emulatedPosition = true;
+        else { const session = fixture.sessions.at(-1); session.visibilityState = undefined;
+          session.dispatchEvent(new Event("visibilitychange")); }
+      }, fault);
+      await marker.waitFor({ state: "detached" });
+      const invalidated = await downloadJournal(page, `synthetic-${fault}-${viewport.width}`);
+      assert.equal(invalidated.snapshot.localPose, null);
+      assert.equal(invalidated.snapshot.pageEstimate, null);
+      assert.deepEqual(invalidated.snapshot.lastConfirmedFix, before.snapshot.lastConfirmedFix);
+      const loss = journalEvents(invalidated).filter(event => event.kind === "provider-pose" && event.pose.tracking === "lost").at(-1);
+      assert(loss, "Unknown or emulated frames must retire the previous tracked location");
+      assert.equal(loss.clock.semantics, "receipt-only"); assert.equal(loss.clock.value, null);
+      assert.equal(loss.clock.mappedSessionMs, null); assert.equal(loss.clock.mappingErrorMs, null);
+      await page.evaluate(() => { const fixture = window.__walkthuSyntheticXR;
+        fixture.emulatedPosition = false; fixture.sessions.at(-1).visibilityState = "visible"; });
+      await feedPose(page, 2);
+      await marker.waitFor({ timeout: 10000 });
+    }
 
     await page.getByRole("button", { name: "Link pages", exact: true }).click();
     const overlay = page.getByTestId("viewer-page-link-overlay");
@@ -241,6 +265,7 @@ async function metricScenario(browser, viewport) {
       physicalAccuracyQualified: false, setup, fix1, fix2, estimate,
       receiptOnlyUnknownTiming: true, pageBrowsingPreservedPhysicalFix: true,
       locationCardContained: true, compactSelectionUncovered: true,
+      unknownAndEmulatedPoseRetired: true, unknownVisibilityRetired: true, freshPoseRequiredForRecovery: true,
       hiddenPoseLost: true, stopCleanedSessionAndGL: true, pageErrors: errors };
   } catch (error) {
     await page.screenshot({ path: path.join(output, `failure-${viewport.width}.png`) }).catch(() => {});
