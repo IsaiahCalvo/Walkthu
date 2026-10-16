@@ -1,0 +1,12 @@
+{
+  "tool_session": 35197,
+  "actual_tool_exit_code": 0,
+  "status": "passed",
+  "post_primary_publication_wall_s_lower_bound": 117.81289594099508,
+  "budget_s": 900,
+  "emitted_queries": 2404,
+  "missing_queries_upper_bound": 0,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured",
+  "source_at_launch": "e5d32c0"
+}

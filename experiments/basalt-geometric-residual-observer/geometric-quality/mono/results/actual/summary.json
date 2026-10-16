@@ -1,0 +1,297 @@
+{
+  "schema": "walkthu-geometric-quality-mono-saved-aggregate-v1",
+  "status": "completed-fixed-software-comparison",
+  "receipt_sha256": "73baed8b54f3ff4934a05c4419e5e9dcf0ee858f1c78d541f265d3a026f1c8f2",
+  "cases": [
+    {
+      "runtime": "native",
+      "method": "basalt-nominal",
+      "queries": 601,
+      "unchanged_provider_states": {
+        "waiting": 33,
+        "conditional": 568
+      },
+      "unchanged_provider_candidates": 568,
+      "quality": {
+        "queries": 601,
+        "policies": [
+          {
+            "version": "older-host-full-huber-pre-post-v1",
+            "states": {
+              "unknown": 29,
+              "compatible": 131,
+              "incompatible": 441
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "all-evaluated-older-host-keys-full-weight-in-both-phases": 131,
+              "prior-model-incompatibility-for-owner": 441
+            },
+            "combined_existing_provider_candidates": 127,
+            "first_combined_index": 33
+          },
+          {
+            "version": "post-full-huber-8-host-3-transitions-v1",
+            "states": {
+              "unknown": 216,
+              "compatible": 385
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "warming-model-support-lineage": 141,
+              "post-compatible8-host-identities-through3-transitions": 385,
+              "stored-older-host-evidence-changed-across-phases": 46
+            },
+            "combined_existing_provider_candidates": 384,
+            "first_combined_index": 33
+          }
+        ],
+        "native_qualified_positions": 0,
+        "physical_accuracy": null,
+        "statistical_inlier_verification": null
+      },
+      "output_sha256": "feafa472d2d6d5ab135f1e4f46363f22f235a6560db84b22af269186bc2632a5",
+      "output_bytes": 29033774
+    },
+    {
+      "runtime": "native",
+      "method": "jsfeat-nominal",
+      "queries": 601,
+      "unchanged_provider_states": {
+        "waiting": 33,
+        "conditional": 125,
+        "lost": 443
+      },
+      "unchanged_provider_candidates": 125,
+      "quality": {
+        "queries": 601,
+        "policies": [
+          {
+            "version": "older-host-full-huber-pre-post-v1",
+            "states": {
+              "unknown": 29,
+              "compatible": 101,
+              "incompatible": 471
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "all-evaluated-older-host-keys-full-weight-in-both-phases": 101,
+              "prior-model-incompatibility-for-owner": 471
+            },
+            "combined_existing_provider_candidates": 97,
+            "first_combined_index": 33
+          },
+          {
+            "version": "post-full-huber-8-host-3-transitions-v1",
+            "states": {
+              "unknown": 150,
+              "compatible": 317,
+              "incompatible": 134
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 122,
+              "warming-model-support-lineage": 28,
+              "post-compatible8-host-identities-through3-transitions": 317,
+              "prior-model-incompatibility-for-owner": 134
+            },
+            "combined_existing_provider_candidates": 125,
+            "first_combined_index": 33
+          }
+        ],
+        "native_qualified_positions": 0,
+        "physical_accuracy": null,
+        "statistical_inlier_verification": null
+      },
+      "output_sha256": "545118b4b82e6fca7a27589acd8f6c430ff899eefc4cd21dad4be31a24cc2c72",
+      "output_bytes": 19636815
+    },
+    {
+      "runtime": "wasm",
+      "method": "basalt-nominal",
+      "queries": 601,
+      "unchanged_provider_states": {
+        "waiting": 33,
+        "conditional": 568
+      },
+      "unchanged_provider_candidates": 568,
+      "quality": {
+        "queries": 601,
+        "policies": [
+          {
+            "version": "older-host-full-huber-pre-post-v1",
+            "states": {
+              "unknown": 29,
+              "compatible": 131,
+              "incompatible": 441
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "all-evaluated-older-host-keys-full-weight-in-both-phases": 131,
+              "prior-model-incompatibility-for-owner": 441
+            },
+            "combined_existing_provider_candidates": 127,
+            "first_combined_index": 33
+          },
+          {
+            "version": "post-full-huber-8-host-3-transitions-v1",
+            "states": {
+              "unknown": 216,
+              "compatible": 385
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "warming-model-support-lineage": 141,
+              "post-compatible8-host-identities-through3-transitions": 385,
+              "stored-older-host-evidence-changed-across-phases": 46
+            },
+            "combined_existing_provider_candidates": 384,
+            "first_combined_index": 33
+          }
+        ],
+        "native_qualified_positions": 0,
+        "physical_accuracy": null,
+        "statistical_inlier_verification": null
+      },
+      "output_sha256": "d934e80c9d4305dc86e40bf850bfebf95afee6b6974f2b3fda6ad60b74059f86",
+      "output_bytes": 29021413
+    },
+    {
+      "runtime": "wasm",
+      "method": "jsfeat-nominal",
+      "queries": 601,
+      "unchanged_provider_states": {
+        "waiting": 33,
+        "conditional": 125,
+        "lost": 443
+      },
+      "unchanged_provider_candidates": 125,
+      "quality": {
+        "queries": 601,
+        "policies": [
+          {
+            "version": "older-host-full-huber-pre-post-v1",
+            "states": {
+              "unknown": 29,
+              "compatible": 101,
+              "incompatible": 471
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 29,
+              "all-evaluated-older-host-keys-full-weight-in-both-phases": 101,
+              "prior-model-incompatibility-for-owner": 471
+            },
+            "combined_existing_provider_candidates": 97,
+            "first_combined_index": 33
+          },
+          {
+            "version": "post-full-huber-8-host-3-transitions-v1",
+            "states": {
+              "unknown": 150,
+              "compatible": 317,
+              "incompatible": 134
+            },
+            "reasons": {
+              "no-older-host-evidence-in-each-active-camera": 122,
+              "warming-model-support-lineage": 28,
+              "post-compatible8-host-identities-through3-transitions": 317,
+              "prior-model-incompatibility-for-owner": 134
+            },
+            "combined_existing_provider_candidates": 125,
+            "first_combined_index": 33
+          }
+        ],
+        "native_qualified_positions": 0,
+        "physical_accuracy": null,
+        "statistical_inlier_verification": null
+      },
+      "output_sha256": "65c74d0d1969e322fec4bdce37df1c4d55074f6d2cd2234f202b56f373c81316",
+      "output_bytes": 19627746
+    }
+  ],
+  "comparisons": {
+    "basalt-nominal": {
+      "native_vs_wasm": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 0,
+        "maximum_position_component_difference_m": 2.620457236618412e-12,
+        "maximum_quaternion_component_difference": 3.3196709270377767e-13,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      },
+      "native_vs_old659": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 0,
+        "maximum_position_component_difference_m": 2.620457236618412e-12,
+        "maximum_quaternion_component_difference": 3.3196709270377767e-13,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      },
+      "wasm_vs_old659": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 601,
+        "maximum_position_component_difference_m": 0.0,
+        "maximum_quaternion_component_difference": 0.0,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      }
+    },
+    "jsfeat-nominal": {
+      "native_vs_wasm": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 0,
+        "maximum_position_component_difference_m": 2.995395603777595e-08,
+        "maximum_quaternion_component_difference": 1.1313540659863008e-09,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      },
+      "native_vs_old659": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 0,
+        "maximum_position_component_difference_m": 2.995395603777595e-08,
+        "maximum_quaternion_component_difference": 1.1313540659863008e-09,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      },
+      "wasm_vs_old659": {
+        "compared": 601,
+        "missing": 0,
+        "source_identity_mismatches": 0,
+        "finite_pose_pairs": 601,
+        "exact_pose_pairs": 601,
+        "maximum_position_component_difference_m": 0.0,
+        "maximum_quaternion_component_difference": 0.0,
+        "provider_state_mismatches": 0,
+        "physical_parity_or_accuracy_qualification": false
+      }
+    }
+  },
+  "queries": 2404,
+  "source_inputs_unchanged": true,
+  "all_candidates_terminal_before_comparison": true,
+  "ground_truth_or_image_rows_read": false,
+  "old659_estimated_output_rows_compared_after_candidates": true,
+  "reference_word_in_original_receipt": "reference means ground-truth/label source; saved old659 software estimates were compared",
+  "new_frontend_execution": false,
+  "threshold_tuning": false,
+  "native_qualified_positions": 0,
+  "physical_accuracy": null,
+  "strict_model_is_diagnostic_comparator": true,
+  "post_support_policy_still_requires_unchanged_provider": true,
+  "runtime_policy_counts_equal": true,
+  "older_failed_statuses_reclassified": false
+}

@@ -1,0 +1,3 @@
+wasi: calibration.json
+wasi: config.json
+{"status":"passed","runtime":"wasm","method":"basalt","expected_queries":601,"emitted":601,"missing":0,"provider_states":{"waiting":33,"conditional":568},"provider_candidates":568,"native_qualified_positions":0,"ground_truth_read":false,"owner":{"owner_token":"1768850133a94df4821f897f6386cb39","source_clock":"TUMVI-author-common-nanoseconds","clock_epoch":"room1-author-export-1","frame_epoch":"basalt-frontend-comparison-world-basalt","local_instance_epoch":"1","diagnostic_owner_epoch":"1","reactor_handle":1,"restart_key":"basalt-frontend-comparison-world-basalt:1"},"error":null,"wall_ms":23852.826553000003,"output_bytes":29021413,"output_sha256":"d934e80c9d4305dc86e40bf850bfebf95afee6b6974f2b3fda6ad60b74059f86"}

@@ -1,0 +1,130 @@
+{
+  "files": {
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/configuration.json": {
+      "bytes": 1371,
+      "sha256": "0cb586236597f526bc963b0a3cb0c1cd354385c79fb5a0d12f1a2634f9fd3272"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/provider.ts": {
+      "bytes": 18786,
+      "sha256": "847a50b496c03cdcb89b5351702cbdd2b0b206486c5a9fb6d978c2f6bca375c2"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl": {
+      "bytes": 29033774,
+      "sha256": "feafa472d2d6d5ab135f1e4f46363f22f235a6560db84b22af269186bc2632a5"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl.case.json": {
+      "bytes": 845,
+      "sha256": "eae8d89ae807f3ba10c4624ac2f7c86e44439b022afa42de34e2fad4218d1ab8"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl.native.log": {
+      "bytes": 2072,
+      "sha256": "c9b5b4c31f6c997a7ba40c6bb746f609f985bcf88046465d76b9ba3635c4050c"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl.progress.json": {
+      "bytes": 717,
+      "sha256": "d692e0425d900c0a4c442c600018dc2eb9635aff58dd06fdfc7e0b821866e4a1"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl.quality.jsonl": {
+      "bytes": 1669682,
+      "sha256": "d2618e3b5c9401ddb5c3d2a7eda19ced98a165b9618425ecc787d7187b29ee07"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal.log": {
+      "bytes": 718,
+      "sha256": "55e8fd4110136d08e3d023dac5cad83c025eeda9ed4b5b6821b0afd6fec77b6a"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/configuration.json": {
+      "bytes": 1371,
+      "sha256": "72d267c469cb27e78207c2d97ad81c1750a4d8e95015bf80e0eb1ad74bce0cd8"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/provider.ts": {
+      "bytes": 18786,
+      "sha256": "847a50b496c03cdcb89b5351702cbdd2b0b206486c5a9fb6d978c2f6bca375c2"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl": {
+      "bytes": 19636815,
+      "sha256": "545118b4b82e6fca7a27589acd8f6c430ff899eefc4cd21dad4be31a24cc2c72"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl.case.json": {
+      "bytes": 868,
+      "sha256": "a13880678b0af27bfbc2b1d3899b028c7c594e8facc9e7c9940d9a14c704f4b8"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl.native.log": {
+      "bytes": 2072,
+      "sha256": "c9b5b4c31f6c997a7ba40c6bb746f609f985bcf88046465d76b9ba3635c4050c"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl.progress.json": {
+      "bytes": 734,
+      "sha256": "f45562ffce887c812d2c8a6d601fdc41bea712389605e7dfb0da3bf9d657ddf3"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl.quality.jsonl": {
+      "bytes": 1625436,
+      "sha256": "76a4b3a0e66459372e4b9fd86f3304e7f7a848029e7aa758af159a908b7641fb"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal.log": {
+      "bytes": 735,
+      "sha256": "0e09e09e86c742474d9077bd4fe7d4c1b528265b2f4d32901261ee81330fb75c"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/receipt.json": {
+      "bytes": 26934,
+      "sha256": "73baed8b54f3ff4934a05c4419e5e9dcf0ee858f1c78d541f265d3a026f1c8f2"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/configuration.json": {
+      "bytes": 1363,
+      "sha256": "5b8229232c063906b086d0b9e8157a801bf05df277bd071e4d0aa100f37d1102"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/provider.ts": {
+      "bytes": 18786,
+      "sha256": "5127701651cdb47a65fe0077e71f3a91701d6d50ec61297d02955404b0afb796"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/raw.jsonl": {
+      "bytes": 29021413,
+      "sha256": "d934e80c9d4305dc86e40bf850bfebf95afee6b6974f2b3fda6ad60b74059f86"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/raw.jsonl.case.json": {
+      "bytes": 849,
+      "sha256": "9ed35d58aa20d742c167a176a8887bc6a113ddbce8e1cd10c1a74d5d744af67d"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/raw.jsonl.progress.json": {
+      "bytes": 721,
+      "sha256": "eb7b87370f0cf201448014a258730cc0784295171860d0772828e0261dfaf448"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/raw.jsonl.quality.jsonl": {
+      "bytes": 1669682,
+      "sha256": "d2618e3b5c9401ddb5c3d2a7eda19ced98a165b9618425ecc787d7187b29ee07"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal.log": {
+      "bytes": 763,
+      "sha256": "ecefa8146dac0b82233e2499a38c84400820fe8d092a552870c5a69dcc241963"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/configuration.json": {
+      "bytes": 1363,
+      "sha256": "aa53d7803465577f3e71a12fe7e412391b7053a6d8caf5c65092d21be99e2239"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/provider.ts": {
+      "bytes": 18786,
+      "sha256": "5127701651cdb47a65fe0077e71f3a91701d6d50ec61297d02955404b0afb796"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/raw.jsonl": {
+      "bytes": 19627746,
+      "sha256": "65c74d0d1969e322fec4bdce37df1c4d55074f6d2cd2234f202b56f373c81316"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/raw.jsonl.case.json": {
+      "bytes": 859,
+      "sha256": "d3d02eb80f974c3847f02ce336d0b81c9f107534a30351fb23cba147f2742e11"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/raw.jsonl.progress.json": {
+      "bytes": 725,
+      "sha256": "780480e59c1621ef046869588c747053ad826d57ce1065b644ffac1a00d8b290"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/raw.jsonl.quality.jsonl": {
+      "bytes": 1625436,
+      "sha256": "76a4b3a0e66459372e4b9fd86f3304e7f7a848029e7aa758af159a908b7641fb"
+    },
+    "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal.log": {
+      "bytes": 767,
+      "sha256": "0d244bc86abcc4f22de1d203f6c501de8118b9446337e7794afa29a735b4ff68"
+    }
+  },
+  "bytes": 104030975,
+  "raw_rows_copied_to_git": false
+}

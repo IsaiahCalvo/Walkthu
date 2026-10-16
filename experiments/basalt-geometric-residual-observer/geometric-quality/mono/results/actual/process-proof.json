@@ -1,0 +1,25 @@
+{
+  "owned_groups": [
+    {
+      "group": 297374,
+      "terminal_step_cleanup_complete": true,
+      "current_members_including_zombies": []
+    },
+    {
+      "group": 297447,
+      "terminal_step_cleanup_complete": true,
+      "current_members_including_zombies": []
+    },
+    {
+      "group": 297622,
+      "terminal_step_cleanup_complete": true,
+      "current_members_including_zombies": []
+    },
+    {
+      "group": 297653,
+      "terminal_step_cleanup_complete": true,
+      "current_members_including_zombies": []
+    }
+  ],
+  "global_process_absence_claimed": false
+}
