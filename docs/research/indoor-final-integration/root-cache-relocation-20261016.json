@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-owned-cache-relocation/v1",
+  "source": "/workspace/scratch/indoor-runtime/apps/web/.next",
+  "destination": "/tmp/walkthu-root-app-next-preserved-20261016",
+  "kind": "inactive generated Next cache; not source/customer/public input",
+  "inventory_sha256": "6d27d9dd73b03c0ace32745dd3658760e82f89cc4a23ffd7aba5bb8415a1c837",
+  "members": 838,
+  "logical_file_bytes": 58830990,
+  "readable_refs_before": [],
+  "unreadable_infra_fd_pids": [
+    221,
+    274
+  ],
+  "global_no_reference_claim": false,
+  "copy_verified_before_retirement": true,
+  "symlink_inventory_exact": true,
+  "free_before": {
+    "overlay": 163246080,
+    "tmp": 1923551232
+  },
+  "free_after": {
+    "overlay": 224907264,
+    "tmp": 1862414336
+  },
+  "elapsed_s": 1.5245629500132054,
+  "active_page_link_server_untouched": true,
+  "local_git_exclude_entry": "/apps/web/.next",
+  "tracked_gitignore_unchanged": true
+}
