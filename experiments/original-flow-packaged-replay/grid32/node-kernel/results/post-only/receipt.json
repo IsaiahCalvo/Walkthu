@@ -1,0 +1,59 @@
+{
+  "status": "post-only-completed",
+  "wholeCapSeconds": 60,
+  "GTRead": false,
+  "estimatorRerun": false,
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2",
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/post/cli.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--outfile=/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2/evaluator.cjs",
+        "--metafile=/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2/meta.json"
+      ],
+      "ownedPG": 348695,
+      "exitCode": 0,
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "wallSeconds": 0.3678863410023041
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2/evaluator.cjs",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/post/plan.json",
+        "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2/aggregate.json"
+      ],
+      "ownedPG": 348698,
+      "exitCode": 0,
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "wallSeconds": 1.2621064849954564
+    }
+  ],
+  "planSha256": "5e1e50a1e6519f393f58d1c2b026282bebadad6a68e58f2e8f3d02eab6546e13",
+  "sourcePreGuard": true,
+  "admission": {
+    "currentConservative": 13900627968,
+    "remainingGuestGrowth": 330063872,
+    "NodeHelperEstimate": 402653184,
+    "root128MiB": 134217728,
+    "projected": 14767562752
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "sourcePostGuard": true,
+  "noNewOOM": true,
+  "wholeSeconds": 2.914635139022721
+}

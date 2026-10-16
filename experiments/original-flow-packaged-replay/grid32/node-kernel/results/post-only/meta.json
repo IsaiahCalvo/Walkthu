@@ -1,0 +1,118 @@
+{
+  "inputs": {
+    "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "imports": [],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "imports": [
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/registration.ts",
+          "kind": "import-statement",
+          "original": "./registration"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "bytes": 18786,
+      "imports": [],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.ts": {
+      "bytes": 12172,
+      "imports": [
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/engine"
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+          "kind": "import-statement",
+          "original": "../basalt-frontend-pipeline/rolling/provider"
+        }
+      ],
+      "format": "esm"
+    },
+    "cli.ts": {
+      "bytes": 6369,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../../../../../walkthu-original-flow-packaged-replay-external/grid32-node-post-7af21f48-5ea2-4117-a3f4-c497ce1bd1b2/evaluator.cjs": {
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "cli.ts",
+      "inputs": {
+        "cli.ts": {
+          "bytesInOutput": 6761
+        },
+        "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.ts": {
+          "bytesInOutput": 10417
+        },
+        "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/registration.ts": {
+          "bytesInOutput": 4357
+        },
+        "../../../../../../../workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/engine.ts": {
+          "bytesInOutput": 26352
+        },
+        "../../../../../../../workspace/scratch/indoor-public-tracking-usability/experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+          "bytesInOutput": 15550
+        }
+      },
+      "bytes": 65240
+    }
+  }
+}

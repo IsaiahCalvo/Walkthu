@@ -1,0 +1,30 @@
+{
+  "allActualBundledInputsPredeclaredAndByteMatched": true,
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.ts",
+      "bytes": 12172,
+      "sha256": "2dbbf05d885d5ca4af05c1007cfe4afa5a2381aa8f5ae102fadcbf743828d68c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/post/cli.ts",
+      "bytes": 6369,
+      "sha256": "2bac51137e9a62e814a0666430ba7fb49c165acad0d164d577d9220705725891"
+    }
+  ]
+}

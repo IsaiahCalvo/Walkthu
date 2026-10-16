@@ -1,0 +1,11 @@
+# Separately sealed Grid32 Node post-analysis
+
+Actual post-only evaluation completed in 2.914635 s before final receipt publication; no independent external wall measurement was retained. Both child commands exited 0, their owned groups are absent, source pre/post guards passed, and OOM counts stayed unchanged. All actual bundled evaluator/engine/provider inputs match the predeclared source closure. No module or dataset/GT replay occurred.
+
+The complete 201 nominal and 101 prefix rows independently reproduce the pinned rolling provider. Both have 22 conditional candidates at indices 42–63; index 64 first loses current landmark lineage. Nominal partitions into 42 waiting, 22 conditional and 137 lost; prefix into 42/22/37. The conditional interval spans 1.050046 s and its maximum provider chord is 0.007201 m. This is neither an accuracy measurement nor physical-motion proof.
+
+Full ordered source/pixel/IMU/affine/backend/provider comparison, removing only the declared control label and backend steady-clock fields, is exact for 101/101 prefix pairs. The existing engine independently reproduces 404/404 causal prefix state records across all four fixed schedules: [0,50], [33,100], [33,150], [33,200]. Every schedule has zero estimated and zero registered queries. All state/reason/progress denominators are retained in aggregate.json; prefix taps 150/200 remain unexecuted. Original 0.5 m/10 px requirements are unchanged.
+
+The original actual 303/305 runtime remains FAILED; its in-stage prefix comparison remains NOT EXECUTED. Empty was rejected but the new Node disposal assertion failed, and frozen 2 was never executed. The separate post-analysis does not repair that history. Chromium/Grid32 305 remains UNEXECUTED; no UI, WebView, Android/native, geometric-inlier or affine-parity qualification is inferred. No GT or surveyed tap coordinates were used.
+
+Observed kernel direct-child wait4 peak RSS was 195880 Linux KiB (about 191.3 MiB). Repeated process-global Node RSS observations cannot be summed across Worker threads. Explicit per-module linear-memory byteLength was not instrumented; external/arrayBuffer process metrics cannot supply that missing measurement. Binary memory minima/maxima remain declarations, not observed residency or a hard aggregate limit.

@@ -1,0 +1,1 @@
+{"status":"completed-causal-availability-evaluation","queries":{"nominal":201,"prefix":101},"prefixExact":404,"GTRead":false,"estimatorRerun":false}
