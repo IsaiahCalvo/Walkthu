@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-arcore-consumer-source-v1",
+  "baseCommit": "236e90361b5b15a296cb31c4b2be812cabefba14",
+  "execution": "NOT RUN: source-only CPU hold",
+  "authoredCaseCounts": {
+    "normalizer": 12,
+    "handoff": 8,
+    "actualComponentWithMockedHosts": 6
+  },
+  "owned": [
+    {
+      "path": "apps/mobile/src/features/capture/arcore-camera-handoff.ts",
+      "sha256": "b68f2988386b16b4e47084e49450ed2d3a97caa259c56a27e8fe4d25d9ef7aaa",
+      "bytes": 7449
+    },
+    {
+      "path": "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts",
+      "sha256": "82815ec722e728ea568223330c74c3b5928a0479618b4df8055c31498fb75c73",
+      "bytes": 5416
+    },
+    {
+      "path": "apps/mobile/src/features/capture/arcore-pose-consumer.ts",
+      "sha256": "3a7580da5255e45283a61adf84a1ed5116ed3b7ef9e0ddaffbd0d30aee59a8ec",
+      "bytes": 15304
+    },
+    {
+      "path": "apps/mobile/src/features/capture/arcore-pose-consumer.test.ts",
+      "sha256": "2c36b0169f9cd01151743dead9641b2454a25dc4e656155b0f71a2fc85b1a9ee",
+      "bytes": 8282
+    },
+    {
+      "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
+      "sha256": "145e85027537af46d5754bd18d987ad8419a720abe12bda3bb1d1c7d749cba0d",
+      "bytes": 12274
+    },
+    {
+      "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts",
+      "sha256": "47848f818130e67485d91e447428946c488ac0110e921444ea1ba5fa68d6b796",
+      "bytes": 8503
+    }
+  ],
+  "readOnlySources": [
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/index.ts",
+      "sha256": "edd3f8ad53d422009ccce7029c566757cb4f5b510986c139ec368fc64f6055ee",
+      "bytes": 2155,
+      "purpose": "optional native view/ACK contract"
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+      "sha256": "350a183242d9dcd48fdfacafd26ac84bd123e62ce03a94b53871b95dcb549486",
+      "bytes": 24810,
+      "purpose": "same-frame poses, conditional plane evidence, native transport"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native-pdf/index.d.ts",
+      "sha256": "e311e94d2bd4ac2bb11d47eb1056167de5544bbf78cba94602dc17af439c9206",
+      "bytes": 2236,
+      "purpose": "installed PDF prop/callback contract"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java",
+      "sha256": "1aa9fba942649ceb38341cade2a2ba67ebd32b65023a1fece889d4e1a38f7c42",
+      "bytes": 19356,
+      "purpose": "tap coordinates are view MotionEvent coordinates; first page size only"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/sync/syncQueue.ts",
+      "sha256": "2fe0fb0d94c0c0a46cd2d5fec7262fa805cee0dbd4732ca7b768db76139b301d",
+      "bytes": 39922,
+      "purpose": "current cached mobile floor queries omit assets"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154,
+      "purpose": "actual engine conditional receipt timing and explicit fix logic"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+# Optional ARCore consumer: source checkpoint, not a running mobile tracking feature
+
+Six new MIT mobile files implement a bounded native camera-handoff coordinator,
+a current-frame ARCore adapter, and an actual React Native consumer of the real
+optional ARCore view and shared IndoorTrackingEngine. No existing CaptureScreen,
+capture controller/session, native producer, shared math, dependency, manifest,
+lab, QR, or production source changed. This is not mounted in the app yet.
+
+**All 26 authored cases, mobile types, lint and device/browser checks are NOT RUN.**
+The current native API build owns CPU. The exact source inputs and six read-only
+primary code references are pinned in `arcore-consumer-source/source-freeze.json`.
+This checkpoint does not borrow earlier controller, module or browser passes.
+
+The coordinator has no implementation of its versioned native broker port yet.
+It cannot turn caller tokens, view unmount, `unbind`, or CameraManager availability
+into a CLOSED acknowledgement. It never calls the present `view.start(string)`.
+The future native broker must seal actual CameraX CLOSED proof with source
+session/binding/camera, reserve a particular camera, and recheck the selected
+ARCore CameraConfig.cameraId before resume. Release must irrevocably retire a
+pending start before confirming actual close. JavaScript validates/copies the
+shape and owner/request match; that is not authentication or a native proof.
+No broker means start is disabled/unknown. Cancellation settles the JS caller
+but blocks a new reservation until old unpreemptible native work settles.
+Native queued close remains closing/unknown. A failed start is not rewritten as
+successful tracking merely because cleanup succeeded. The bounded coordinator
+retains one attempt/reservation; counters fail at the JS safe integer boundary.
+
+The adapter validates/copies all three same-frame transforms, exact signed-Long
+nonnegative timestamp/counter strings, source scope and original admission and
+hardware flags. It independently checks composition within a declared 1e-4
+native-float round-trip engineering tolerance, quaternion norm within 1e-3, and
+the source's <=8m engineering range. These are integrity bounds, not accuracy.
+It retains raw source and Android camera timestamps, raw elapsedRealtime receipt,
+source pose-time meaning/unknown offset, frame/axis units, raw SDK-plane summary,
+current conditional normal, source counter losses, nativeBuildIdentity:null,
+estimatorAdmission:false and physicalUp/accuracy/clockMapping:null. It does not
+copy arbitrary payloads, pixels or device identifiers. Selected raw diagnostics
+remain distinct from derived events and backend consumption stays null.
+
+A default-off consumer policy permits an explicitly named **conditional**
+projection only with this frame's complete SDK upward-plane evidence: <=32
+visited/<=8 planes, tracked upward classification, unit normals and <=1-degree
+agreement. It never substitutes ARCore world Y for gravity. The first admitted
+normal defines an engineering planar basis in the reference anchor axes;
+later normals must agree within 1 degree. Missing evidence, source nonincrease,
+>250ms source gap, changed up basis, reference reset or stop retires continuity;
+a fresh accepted basis has a new logical frame. This frame is not a native world
+revision. The 250ms gap is a predeclared engineering admission limit, not an
+acquisition-latency guarantee. No future frame backfills an earlier estimate.
+
+Derived engine events opt into conditional **receipt-only** timing. The host
+performance clock gives freshness of delivery, not acquisition age. Raw source
+nanoseconds are never rounded/mapped into session time. Physical up/height/floor,
+heading, calibrated error and native build remain unknown. A null-order lifecycle
+loss invalidates the actual shared engine pose even for repeated source time;
+an authored test exercises that real engine path. Host-clock rollback returns
+failed and requires a fresh host engine/clock epoch; it does not fabricate a
+larger receipt timestamp. No physical or runtime qualification is claimed.
+
+The new component has real user consent/camera permission/service preparation,
+separate receipt ACKs for pose/status, scope/app-state/Android-back retirement,
+and no automatic restart. Native status ACK exists from initial mount. A real
+plan host must provide document ID, current asset ID, zero-based page index,
+unrotated source dimensions and an independently selected physical level. Only
+an explicit matching host map tap emits confirm-location. Browsing emits only
+asset revision state; equipment nodes and default_floor_id are never physical
+fixes. Six authored component cases use honest RN/native mocks for software
+composition, not hardware/service/lifecycle proof. The new leaf is not another
+usable screen claim: native broker and a real plan host are still required.
+
+## Concrete next integration
+
+Tracking owns the later pure native broker/ARCore selected-camera guard; Activity
+owns a later actual CameraX CLOSED observer after its current immutable API
+compile. ExpoCamera's public view API exposes no CLOSED acknowledgement. Its
+handoff must remain unknown unless a real native close integration is added;
+a point-in-time availability callback alone cannot prove race-free ownership.
+
+Mobile currently caches walkthroughs plus the lowest storage floor ID, not
+uploaded plan assets or per-page source geometry. The existing floorplans folder
+and manifest writer do not download plans. Shared Floor/FloorAsset types expose
+activeAssetId/storagePath/width/height but those are not a mobile plan catalog.
+An actual minimal host can use the already-installed react-native-pdf and real
+authorized plan download into the scoped local floorplans directory. It needs
+an explicit plan selection/current asset binding and a physical-level selection,
+not an invented page ID or use of a storage floor ID as the present level.
+No customer data was fetched for this investigation.
+
+The installed Android PDF implementation emits `MotionEvent.getX/getY` in view
+coordinates, and loadComplete emits **first page** dimensions. Therefore raw tap
+x/y divided by source PDF width/height is not correct. A defensible first host
+can display a single known page at fixed fit-both/no zoom/no scroll, calculate
+the actual centered page rectangle from source dimensions/layout, reject taps
+outside it, and convert that rectangle into fractional source coordinates.
+First-page-only dimensions cannot authorize arbitrary later heterogeneous pages;
+per-page source geometry is required before extending that path. Implement the
+mapping with authored landscape/portrait/letterbox/rotation controls before
+mounting the consumer; do not use the document's first-page aspect everywhere.
+
+For an actual free Android APK, source API compilation and JS Metro/Hermes proof
+are separate prerequisites. After the native broker/host contract is implemented,
+prepare an isolated external Expo prebuild (no production manifest changes), use
+the already acquired JDK/SDK and exact existing dependency closure to assemble
+an unsigned/debug APK under a separately frozen bounded Gradle plan, and record
+module registration/manifest/RN and original Expo dependencies. No EAS, Expo
+login, subscription, phone install or paid build is required to attempt that.
+APK build would still not establish on-device camera/service/physical accuracy.

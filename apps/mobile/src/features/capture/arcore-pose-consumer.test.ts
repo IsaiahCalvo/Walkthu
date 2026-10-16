@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: MIT
+import { describe, expect, it } from "vitest";
+import { IndoorTrackingEngine } from "@walkthrough/shared";
+import { ArcorePoseConsumer } from "./arcore-pose-consumer";
+
+const transform = (translation: number[]) => ({ translation, quaternionXyzw: [0,0,0,1] });
+function packet(stamp = "1000000000", ordinal = "1", x = 0) {
+  return { schema: "walkthu-arcore-pose-v1", ackToken: `source:${ordinal}`,
+    sessionEpoch: "native-session", referenceEpoch: "reference-one", sameFrameWorldScope: `native-session:update:${ordinal}`,
+    sourceTimestampNs: stamp, sourceClock: "arcore-frame-api-undefined-timebase", androidCameraTimestampNs: "9223372036854775700",
+    receiptElapsedRealtimeNs: "9223372036854775701", validTrackedUpdateOrdinal: ordinal, transportSkippedValidPoseUpdates: "0",
+    trackingState: "TRACKING", anchorTrackingState: "TRACKING", estimatorAdmission: false, hardwareQualified: false,
+    physicalUp: null, clockMapping: null, clockErrorNs: null, geometricAccuracyBoundMetres: null, nativeBuildIdentity: null,
+    units: "api-metres", frameConvention: "right-handed-camera-X-right-Y-up-minus-Z-forward", declaredClientArtifact: "com.google.ar:core:1.57.0",
+    referenceAxes: "ARCore-world-axes-at-reference-creation", poseTimeMeaning: "center-of-exposure-center-image-row", poseVsFrameTimestampOffsetNs: null,
+    worldFromCamera: transform([x,0,0]), worldFromReferenceAnchor: transform([0,0,0]), referenceAnchorFromCamera: transform([x,0,0]),
+    maximumReferenceDistanceMetres: 8, referenceWithin8mGuidance: true,
+    sdkPlaneUpEvidence: { state: "conditional-sdk-upward-plane-normal", scope: "this-frame-updated-trackables-only", incomplete: false,
+      visited: 1, agreementGateDegrees: 1, physicalGravityAccuracy: null, referenceAnchorUpCandidate: [0,1,0],
+      planes: [{ type: "HORIZONTAL_UPWARD_FACING", trackingState: "TRACKING", referenceAnchorNormal: [0,1,0] }] } };
+}
+function consumer(policy = true) { const c = new ArcorePoseConsumer("authored-consumer", policy); c.begin("native-session"); return c; }
+
+describe("current-frame ARCore conditional consumer", () => {
+  it("preserves exact raw clocks/transforms and original unknown qualification independently of projection", () => {
+    const result = consumer().accept(packet(), 20);
+    expect(result.state).toBe("conditional");
+    expect(result.raw).toMatchObject({ estimatorAdmission: false, hardwareQualified: false, physicalUp: null, clockMapping: null,
+      androidCameraTimestampNs: "9223372036854775700", receiptElapsedRealtimeNs: "9223372036854775701" });
+    expect(result.event.clock).toEqual({ id: "arcore-js-receipt", epoch: "authored-consumer", value: 20, unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null });
+    expect(result.event.kind === "provider-pose" && result.event.pose).toMatchObject({ qualification: "conditional", upM: null, reportedErrorM: null, nativeBuildId: null });
+    expect(result.event.kind === "provider-pose" && result.event.pose).not.toHaveProperty("physicalFloorId");
+    expect(result.backendConsumed).toBeNull(); expect(result.physicalAccuracy).toBeNull();
+  });
+  it("has no conditional admission without explicit policy or a live source session", () => {
+    expect(consumer(false).accept(packet(), 20).reason).toBe("conditional-sdk-plane-policy-disabled");
+    expect(new ArcorePoseConsumer("unstarted", true).accept(packet(),20).reason).toBe("native-session-not-active");
+  });
+  it("never uses raw world Y as an implicit physical-up fallback", () => {
+    const p = packet(); p.sdkPlaneUpEvidence.state = "unknown";
+    expect(consumer().accept(p, 20).state).toBe("unknown");
+  });
+  it("clears an actual engine pose on current evidence loss despite repeated source target, then requires a fresh basis", () => {
+    const c = consumer(), engine = new IndoorTrackingEngine("authored-engine", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
+    const a = c.accept(packet(),20); expect(engine.accept(a.event).accepted).toBe(true); expect(engine.snapshot(20).localPose).not.toBeNull();
+    const loss = c.accept(packet(),21); expect(loss.reason).toBe("source-clock-or-ordinal-nonincreasing");
+    expect(loss.event.clock.value).toBeNull(); expect(engine.accept(loss.event).accepted).toBe(true); expect(engine.snapshot(21).localPose).toBeNull();
+    const b = c.accept(packet("1010000000","2",.1),22);
+    expect(b.event.kind === "provider-pose" && a.event.kind === "provider-pose" && b.event.pose.frameId).not.toBe(a.event.kind === "provider-pose" && a.event.pose.frameId);
+  });
+  it("retires a stable basis on missing, incomplete, malformed or disagreeing plane evidence", () => {
+    for (const modify of [(p: ReturnType<typeof packet>) => { p.sdkPlaneUpEvidence.incomplete = true; },
+      (p: ReturnType<typeof packet>) => { p.sdkPlaneUpEvidence.planes[0].referenceAnchorNormal = [1,0,0]; },
+      (p: ReturnType<typeof packet>) => { p.sdkPlaneUpEvidence.referenceAnchorUpCandidate = [0,2,0]; },
+      (p: ReturnType<typeof packet>) => { p.sdkPlaneUpEvidence.planes = []; }]) {
+      const c = consumer(); c.accept(packet(),20); const p = packet("1010000000","2"); modify(p);
+      const r = c.accept(p,21); expect(r.state).toBe("unknown"); expect(r.event.kind === "provider-pose" && r.event.pose.tracking).toBe("lost");
+    }
+  });
+  it("uses a right-handed conditional basis for an explicit non-world-Y normal", () => {
+    const p = packet(); p.sdkPlaneUpEvidence.referenceAnchorUpCandidate = [0,0,1]; p.sdkPlaneUpEvidence.planes[0].referenceAnchorNormal = [0,0,1];
+    p.worldFromCamera = transform([1,2,3]); p.referenceAnchorFromCamera = transform([1,2,3]);
+    const r = consumer().accept(p,20);
+    expect(r.event.kind === "provider-pose" && r.event.pose).toMatchObject({ xM: 1, yM: 2, upM: null });
+  });
+  it("requires exact increasing source ns/ordinal, and retains no false pose on rollback or gaps", () => {
+    for (const p of [packet("999999999","2"), packet("1010000000","1"), packet("1300000000","2")]) {
+      const c = consumer(); c.accept(packet(),20); const r = c.accept(p,21);
+      expect(r.state).toBe("unknown"); expect(r.event.kind === "provider-pose" && r.event.pose.tracking).toBe("lost");
+    }
+  });
+  it("rejects lossy numeric/overflow source clocks and zero source startup", () => {
+    for (const value of [1, "1.5", "9223372036854775808", "-1", "01"]) {
+      expect(consumer().accept({ ...packet(), sourceTimestampNs: value },20).state).toBe("unknown");
+    }
+    expect(consumer().accept(packet("0"),20).reason).toBe("source-not-yet-timed");
+  });
+  it("does not join old/reference transforms or exceed the engineering distance bound", () => {
+    const mismatch = packet(); mismatch.worldFromCamera.translation[0] = .1;
+    expect(consumer().accept(mismatch,20).reason).toBe("invalid-same-frame-transform");
+    expect(consumer().accept(packet("1000000000","1",8.01),20).reason).toBe("reference-engineering-range-exceeded");
+  });
+  it("reference changes produce a distinct logical conditional frame, never an assertion of native world reset", () => {
+    const c = consumer(), a = c.accept(packet(),20), p = packet("1010000000","2"); p.referenceEpoch = "new-reference";
+    const b = c.accept(p,21); expect(a.event.kind === "provider-pose" && a.event.pose.frameId).not.toBe(b.event.kind === "provider-pose" && b.event.pose.frameId);
+  });
+  it("snapshots do not alias input arrays or later accepts", () => {
+    const c = consumer(), p = packet(), a = c.accept(p,20); p.worldFromCamera.translation[0] = 99; p.sdkPlaneUpEvidence.referenceAnchorUpCandidate[0] = 99;
+    c.accept(packet("1010000000","2",1),21);
+    expect(a.raw?.worldFromCamera.translation).toEqual([0,0,0]); expect(a.raw?.currentSdkUpCandidate).toEqual([0,1,0]);
+    expect(Object.isFrozen(a.raw?.worldFromCamera.translation)).toBe(true);
+  });
+  it("requires a new begin after stop and does not reinterpret physical fixes or browsing", () => {
+    const c = consumer(); c.accept(packet(),20); expect(c.stop(21).event.kind).toBe("provider-pose");
+    expect(c.accept(packet("1010000000","2"),22).reason).toBe("native-session-not-active");
+    c.begin("new-native-session"); expect(c.accept(packet("1010000000","2"),23).state).toBe("unknown");
+  });
+});
