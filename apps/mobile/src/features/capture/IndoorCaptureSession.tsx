@@ -48,7 +48,8 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
           ref={attach}
           onCaptureStatus={event => controller.status(ticket, event.nativeEvent)}
           onFrame={event => { void controller.receiveFrame(ticket, event.nativeEvent); }}
-          onImu={event => { void controller.receiveImu(ticket, event.nativeEvent); }} />
+          onImu={event => { void controller.receiveImu(ticket, event.nativeEvent); }}
+          onAuxiliary={event => { void controller.receiveAuxiliary(ticket, event.nativeEvent); }} />
       ) : null}
       <View style={styles.panel}>
         <Text style={styles.title}>Indoor sources · position unavailable</Text>
@@ -58,6 +59,7 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
         {NativeView ? <>
           <Text style={styles.status}>Native: {diagnosticText(diagnostics.status?.details.reason)} · accel {diagnosticText(sensorReport?.sensors.accelerometer)} · gyro {diagnosticText(sensorReport?.sensors.gyroscope)}</Text>
           <Text style={styles.status}>ACK drops F/I: {diagnosticText(diagnostics.frame?.details.droppedForUnacknowledgedFrame)}/{diagnosticText(diagnostics.imu?.details.droppedBatchesForUnacknowledgedImu)} · IMU dropped: {diagnosticText(diagnostics.imu?.details.droppedSamples)} · request: {diagnosticText(imuRequest)}µs</Text>
+          <Text style={styles.status}>Mag/P: {diagnosticText(diagnostics.auxiliarySensorReport?.details.sensors.magnetic)}/{diagnosticText(diagnostics.auxiliarySensorReport?.details.sensors.pressure)} · {snapshot.auxiliarySamplesReceived} auxiliary · clock {snapshot.nativeClockRead?.state ?? "unknown"}</Text>
         </> : null}
         <View style={styles.controls}>
           {snapshot.active || snapshot.phase === "permission" ? (

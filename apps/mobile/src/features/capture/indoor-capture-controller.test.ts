@@ -252,7 +252,7 @@ describe("scoped native diagnostic reports", () => {
   it("clears retired diagnostics on restart and ignores stale status/frame/IMU callbacks", async () => {
     const { controller: c, ticket, acknowledgements: ack } = await running();
     await c.receiveFrame(ticket, { ...event(), droppedForUnacknowledgedFrame: "19" });
-    c.stop(); expect(c.snapshot().nativeDiagnostics).toEqual({ status: null, sensorReport: null, frame: null, imu: null });
+    c.stop(); expect(c.snapshot().nativeDiagnostics).toEqual({ status: null, sensorReport: null, auxiliarySensorReport: null, frame: null, imu: null, auxiliary: null });
     await c.start(); const fresh = c.snapshot().generation; c.setTransport(fresh, ack);
     c.status(fresh, { protocol: "walkthu-android-capture-v1", sessionEpoch: "fresh-native", state: "warming" }); const clean = c.snapshot();
     c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "failed", reason: "stale-failure", sensors: { gyroscope: "failed" } });
@@ -284,5 +284,103 @@ describe("scoped native diagnostic reports", () => {
     expect(Object.isFrozen(before.nativeDiagnostics)).toBe(true); expect(Object.isFrozen(seen[0].rawNativeDiagnostics)).toBe(true);
     expect(Object.isFrozen(seen[0].rawNativeDiagnostics.droppedForUnacknowledgedFrame)).toBe(true);
     expect(c.snapshot()).toMatchObject({ backendConsumedWatermark: null, metricPose: null });
+  });
+});
+
+function auxiliaryEvent(index = 1, session = epoch) {
+  return { protocol: "walkthu-android-capture-v1", kind: "auxiliary-candidates", token: token("auxiliary",index,session), sessionEpoch: session,
+    sourceClockId: "android-elapsed-realtime", sourceClockUnit: "ns", droppedSamples: "9007199254740993", droppedBatchesForUnacknowledgedAuxiliary: "0",
+    metricPose: null, walkingHeadingRad: null, floorChange: null, acquisitionQualification: "unknown", samples: [
+      { kind: "magnetic-field", typeRaw: 2, registrationId: `${session}:registered-magnetic-field`, registrationEpoch: `${session}:sensor-registrations`,
+        observationOrdinal: index * 2, timestampNs: (imageNs+BigInt(index)).toString(), receiptElapsedRealtimeNs: (imageNs+100000n+BigInt(index)).toString(), values: [10,-20,30],
+        unit: "uT", accuracyRaw: 2, coordinateFrame: "android-sensor-device", requestedPeriodUs: 20000, observedCadence: null, axisTransform: null },
+      { kind: "pressure", typeRaw: 6, registrationId: `${session}:registered-pressure`, registrationEpoch: `${session}:sensor-registrations`,
+        observationOrdinal: index * 2+1, timestampNs: (imageNs+BigInt(index)).toString(), receiptElapsedRealtimeNs: (imageNs+100000n+BigInt(index)).toString(), values: [1013.25],
+        unit: "hPa", accuracyRaw: 3, coordinateFrame: "scalar-pressure", requestedPeriodUs: 100000, observedCadence: null, axisTransform: null },
+    ] };
+}
+const microtasks = async () => { for (let i=0;i<12;i++) await Promise.resolve(); };
+const readResponse = (session = epoch) => ({ status:"available", reason:"native-read", sessionEpoch:session,
+  clockId:"android-elapsed-realtime",valueNs:"9007199254740993",unit:"ns",semantics:"native-read" });
+async function clockCapture(read?: ()=>Promise<unknown>, now = ()=>10) {
+  const handle={ acknowledgeFrame:vi.fn(async()=>true), acknowledgeImu:vi.fn(async()=>true), acknowledgeAuxiliary:vi.fn(async()=>true),
+    ...(read ? {readElapsedRealtimeClock:read} : {}) };
+  const controller=new IndoorCaptureController({available:true,requestPermission:async()=>({granted:true}),nowSessionMs:now});
+  controller.setMounted(true);await controller.start();const ticket=controller.snapshot().generation;controller.setTransport(ticket,handle);
+  controller.status(ticket,{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:epoch});
+  return {controller,ticket,handle};
+}
+describe("actual native getter, auxiliary and checked metadata ingress",()=>{
+  it("brackets the actual exact-ns native call and leaves relative rate/mapping/physical acquisition UNKNOWN",async()=>{
+    const wait=deferred<unknown>();let now=10;const read=vi.fn(()=>wait.promise);
+    const {controller:c,ticket}=await clockCapture(read,()=>now);expect(read).toHaveBeenCalledOnce();
+    expect(c.snapshot().nativeClockRead).toMatchObject({state:"pending",hostBeforeMs:10,hostAfterMs:null});
+    now=14;wait.resolve(readResponse());await microtasks();
+    const d=c.snapshot().nativeClockRead;expect(d).toMatchObject({state:"unknown",reason:"relative-clock-rate-unbounded",hostBeforeMs:10,hostAfterMs:14,
+      response:{valueNs:"9007199254740993"},bracket:{rate:null},mapping:{mapping:null,physicalAcquisitionErrorMs:null}});
+    await c.readNativeClock(ticket);expect(read).toHaveBeenCalledOnce();expect(Object.isFrozen(d?.bracket?.scope)).toBe(true);
+  });
+  it("keeps one actual read in flight across stop/restart and ignores the late old reply",async()=>{
+    const wait=deferred<unknown>(),read=vi.fn(()=>wait.promise);const {controller:c,ticket,handle}=await clockCapture(read);
+    c.stop();await c.start();const fresh=c.snapshot().generation;c.setTransport(fresh,handle);c.status(fresh,{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:"fresh-native"});
+    const snapshot=c.snapshot();expect(snapshot.nativeClockRead?.reason).toBe("prior-native-read-still-pending");
+    wait.resolve(readResponse());await microtasks();expect(c.snapshot()).toEqual(snapshot);expect(read).toHaveBeenCalledOnce();
+    await c.readNativeClock(ticket);expect(read).toHaveBeenCalledOnce();
+  });
+  it("reports optional-method absence separately from unavailable/failed/malformed/foreign native responses",async()=>{
+    const absent=await clockCapture();expect(absent.controller.snapshot().nativeClockRead?.reason).toBe("native-clock-method-unavailable");
+    for(const response of [{...readResponse(),status:"unavailable",sessionEpoch:null,valueNs:null},
+      {...readResponse(),status:"failed",sessionEpoch:null,valueNs:null}, {...readResponse(),valueNs:9007199254740992},readResponse("other-native")]) {
+      const {controller:c}=await clockCapture(async()=>response);await microtasks();
+      expect(c.snapshot().nativeClockRead?.state).toBe(response.status==="unavailable"?"unknown":"failed");
+      expect(c.snapshot().nativeClockRead?.mapping).toBeNull();expect(c.snapshot().active).toBe(true);
+    }
+  });
+  it("records native call failure/host rollback honestly without replacing either by a zero-precision clock",async()=>{
+    const rejected=await clockCapture(async()=>{throw new Error("authored native failure");});await microtasks();expect(rejected.controller.snapshot().nativeClockRead?.state).toBe("failed");
+    const wait=deferred<unknown>();let now=10;const {controller:c}=await clockCapture(()=>wait.promise,()=>now);now=9;wait.resolve(readResponse());await microtasks();
+    expect(c.snapshot().nativeClockRead).toMatchObject({state:"failed",reason:"host-clock-invalid-after-read",hostBeforeMs:10,hostAfterMs:9});
+  });
+  it("preserves requested IMU availability when the separate auxiliary status arrives",async()=>{
+    const {controller:c,ticket}=await clockCapture();c.status(ticket,{protocol:"walkthu-android-capture-v1",sessionEpoch:epoch,state:"capturing-candidates",reason:"imu-availability",sensors:{accelerometer:"requested",gyroscope:"failed"},requestedPeriodUs:5000});
+    const original=c.snapshot().nativeDiagnostics.sensorReport;
+    c.status(ticket,{protocol:"walkthu-android-capture-v1",sessionEpoch:epoch,state:"capturing-candidates",reason:"auxiliary-availability",sensors:{"magnetic-field":"requested",pressure:"unavailable"},requestedPeriodUs:{"magnetic-field":20000,pressure:100000}});
+    expect(c.snapshot().nativeDiagnostics.sensorReport).toBe(original);
+    expect(c.snapshot().nativeDiagnostics.auxiliarySensorReport?.details.sensors).toMatchObject({magnetic:{value:"requested"},pressure:{value:"unavailable"}});
+  });
+  it("preserves raw magnetic uT/pressure hPa with distinct transport ACK and no IMU/heading/floor interpretation",async()=>{
+    let seen:unknown;const processor={processFrame:async()=>({state:"unknown" as const,featureCount:0,reason:"not-used"}),processAuxiliary:async(v:unknown)=>{seen=v;},reset(){}};
+    const {controller:c,ticket}=await running(processor);const ack={acknowledgeFrame:vi.fn(async()=>true),acknowledgeImu:vi.fn(async()=>true),acknowledgeAuxiliary:vi.fn(async()=>true)};c.setTransport(ticket,ack);
+    const p=auxiliaryEvent();await c.receiveAuxiliary(ticket,p);p.samples[0].values[0]=999;
+    expect(seen).toMatchObject({samples:[{unit:"uT",values:[10,-20,30]},{unit:"hPa",values:[1013.25]}],droppedSamples:{value:"9007199254740993"},metricPose:null,walkingHeadingRad:null,floorChange:null});
+    expect(ack.acknowledgeAuxiliary).toHaveBeenCalledWith(token("auxiliary"));expect(ack.acknowledgeImu).not.toHaveBeenCalled();
+    expect(c.snapshot()).toMatchObject({auxiliarySamplesReceived:2,auxiliaryBatchesProcessed:1,imuSamplesReceived:0,backendConsumedWatermark:null,metricPose:null});
+  });
+  it("rejects auxiliary clock/unit/scope/ordinal contradictions and missing actual ACK instead of pretending consumption",async()=>{
+    for(const change of [(p:ReturnType<typeof auxiliaryEvent>)=>{p.samples[0].unit="hPa";},(p:ReturnType<typeof auxiliaryEvent>)=>{p.samples[0].registrationId="foreign";},
+      (p:ReturnType<typeof auxiliaryEvent>)=>{p.samples[1].observationOrdinal=p.samples[0].observationOrdinal;},(p:ReturnType<typeof auxiliaryEvent>)=>{p.samples[0].timestampNs="9223372036854775808";}]) {
+      const {controller:c,ticket}=await clockCapture();const p=auxiliaryEvent();change(p);await c.receiveAuxiliary(ticket,p);expect(c.snapshot().phase).toBe("failed");expect(c.snapshot().backendConsumedWatermark).toBeNull();
+    }
+    const {controller:c,ticket}=await running();await c.receiveAuxiliary(ticket,auxiliaryEvent());expect(c.snapshot().reason).toBe("transport-ack-failed");
+  });
+  it("keeps bounded auxiliary processing independent and rejects same-owner backpressure",async()=>{
+    const wait=deferred<void>();const {controller:c,ticket}=await running({processFrame:async()=>({state:"unknown",featureCount:0,reason:"not-used"}),processAuxiliary:()=>wait.promise,reset(){}});
+    c.setTransport(ticket,{acknowledgeFrame:async()=>true,acknowledgeImu:async()=>true,acknowledgeAuxiliary:async()=>true});
+    const pending=c.receiveAuxiliary(ticket,auxiliaryEvent());await c.receiveAuxiliary(ticket,auxiliaryEvent(2));expect(c.snapshot().reason).toBe("auxiliary-backpressure-violation");
+    wait.resolve();await pending;expect(c.snapshot().auxiliaryBatchesProcessed).toBe(0);
+  });
+  it("adds checked metadata to real frame processing without inventing ownership, K, native frame or acquisition mapping",async()=>{
+    let seen:NativeCaptureFrame|null=null;const {controller:c,ticket}=await running({processFrame:async value=>{seen=value;return{state:"unknown",featureCount:0,reason:"authored"};},reset(){}});
+    const p={...event(),cameraBindingEpoch:`${epoch}:camera-binding`,opticalFrameId:`${epoch}:logical-camera-output`,opticalEpoch:"0",observationOrdinal:1,
+      sensorMetadata:{registrationEpoch:`${epoch}:sensor-registrations`,sensors:[]},sensorToBufferTransformMatrix:[1,0,0,0,1,0,0,0,1],matrixPopulationEvidence:null};
+    await c.receiveFrame(ticket,p);const q=(seen as NativeCaptureFrame|null)?.metadataQualification;
+    expect(q?.status).toBe("unknown");expect(q?.raw).toMatchObject({cameraBindingEpoch:`${epoch}:camera-binding`,sensorToBufferTransformMatrix:[1,0,0,0,1,0,0,0,1]});
+    expect(q).toMatchObject({estimatorAdmission:false,sourceQualifiedHardware:false,cameraToImu:null,sourceToSessionMapping:null,metricPose:null});
+    expect(Object.isFrozen(q?.raw)).toBe(true);expect(c.snapshot().frameMetadata).toBe(q);
+  });
+  it("keeps missing old-runtime metadata unknown and current raw metadata scope conflicts non-admitting",async()=>{
+    const {controller:c,ticket}=await running();await c.receiveFrame(ticket,event());expect(c.snapshot().frameMetadata?.status).toBe("unknown");
+    await c.receiveFrame(ticket,{...event(2),cameraBindingEpoch:"foreign-binding",opticalFrameId:`${epoch}:logical-camera-output`,opticalEpoch:"0",observationOrdinal:2,sensorMetadata:{registrationEpoch:`${epoch}:sensor-registrations`,sensors:[]}});
+    expect(c.snapshot().frameMetadata?.status).toBe("unknown");expect(c.snapshot().frameMetadata?.estimatorAdmission).toBe(false);
   });
 });

@@ -128,3 +128,70 @@ Source order identifies a missing fixture barrier: the authored native host retu
 The separate90s corrected phase on3dccab5 actually passed **39/39 tests** (all27 controller and12 actual composition-host cases) plus full mobile TypeScript. Product64dc8b3 was unchanged; the only fixture correction awaited the passive native-host mount after DOM commit, retaining every original expected count/two-start/old-owner assertion. Tests took30.151s and types14.873s; measured execution45.065s, cleanup0.107s and whole45.260s stayed within the90s cap. Sixteen source/config and four tool identities matched before/after, and original/final owned process sets were empty.
 
 Exact external receipt SHA256 is `803e17f1d1aa4e35f4c86ab20c2ee5bf7637a1e0e4adcbbab506fbc44e9781a8`. Commands, freeze, logs, full test results and aggregate are retained under `native-capture-consumer-focused/diagnostics-corrected-passed/`; the initial38/39 result and genuinely unexecuted first-phase typecheck remain preserved separately. No source edits or retries occurred inside this corrected phase, and no further checks followed the pass. This validates scoped immutable diagnostic preservation/unknowns and authored component ownership with static mobile compatibility. It does not execute Android sensor APIs, observe native counter accuracy, derive cadence/position, consume data in VIO or establish hardware qualification. Prior Metro/Hermes results remain tied to their earlier exact product snapshot; this diagnostic delta did not rerun those tools.
+
+## Compiled native metadata/getter/auxiliary consumer: new source-only checkpoint
+
+Based on root a65f6e2, a NEW branch preserves the earlier dc82f51 diagnostics
+checkpoint and uses the real compiled512f8ca additive native API. Four owned
+mobile source/test files now wire the optional elapsedRealtime native getter,
+separate raw auxiliary stream, and shared checked metadata normalizer into the
+existing mounted IndoorCaptureSession and feature processor. Their exact four
+source hashes and four read-only contract/helper inputs are in
+`native-capture-consumer-focused/metadata-source/source-freeze.json`.
+
+**37 controller cases +4 actual-component cases are authored but UNRUN.** Full
+mobile typing/lint and existing12 composition cases have not been rerun on this
+source. Native API10/old39 mobile passes are historical prerequisites, not this
+consumer's execution evidence. No camera source, data, clock, native, package,
+CaptureScreen, manifest, Metro, lab or QR changes occur here.
+
+Clock reads happen only in an explicitly started active native session, after
+its admitted native epoch and actual view handle exist. Exactly one actual
+native call may remain in flight across stop/restart; a new generation does not
+spawn another pending call. At most one completed read starts per host second.
+The actual JS send and promise-receipt performance times enclose the native
+MAIN elapsedRealtime read. Scope, raw exact decimal ns, response status/reason,
+send/receipt, and the returned bracket are immutable. Older missing-method,
+unavailable, failed, malformed/overflow/foreign-epoch and host-clock rollback
+remain distinct. A late old reply cannot publish into a newer owner or clear
+its state. Native calls are not preempted; a permanently unresolved old method
+keeps later clock reads unknown, independently of camera/sensor capture.
+
+The relative-rate bound is ALWAYS null in this production caller. Therefore
+mapIndoorClockBracket returns UNKNOWN rather than a guessed zero bound or
+first-callback offset. Camera/IMU family binding is separately checked; this
+clock-read result never supplies acquisition timing, video calibration, camera
+IMU extrinsics, backend consumption or a metric pose. No 19-digit ns is converted
+to a JS integer. The source packet and derived receipt-relative frontend clock
+remain distinct.
+
+The shared frame normalizer receives raw native metadata plus an independently
+constructed current expectation: admitted native session, separately validated
+copied frame/source timestamp, declared producer namespaces, and primary sensor
+registration IDs only when the actual current IMU status said requested. It
+does not pass raw optical/binding/registration metadata back as its own expected
+identity. The exact native string IDs end in `registered-accelerometer` and
+`registered-gyroscope`. Geometry epochs remain logical candidate provenance,
+not a physical optical ID. Owned bounded raw metadata and checked failure/unknown
+component decisions accompany real JSfeat observations; no arbitrary extras or
+pixels enter snapshots. Older missing metadata stays unknown. Current native
+unknown K origin/matrix population/physical sensor binding cannot be qualified.
+
+Auxiliary batches have a separate <=32-sample parser, per-kind exact monotonic
+source/receipt clocks, increasing auxiliary observation ordinal, one processing
+flight and independent native receipt ACK. Pressure stays hPa/scalar; magnetics
+stay uT/device axes. They are not added to IMU, pressure-floor, orientation,
+heading, fused estimator or pose output. A bounded optional processor can consume
+the actual immutable samples; its software completion and transport ACK still
+leave backendConsumedWatermark null. Counter overflow/missing fields retain
+failed/unknown diagnostic states. Malformed/backpressure/ACK failures retire the
+source rather than silently dropping into a successful zero count. New raw IMU
+registration/observation reports remain metadata, not sensor identity proof.
+
+The compact existing source UI shows auxiliary availability/count and unknown
+clock state. A separate auxiliary status cannot overwrite the prior explicit
+accelerometer/gyroscope availability report. Four authored component cases mock
+only the RN/native host while invoking the actual component and controller:
+explicit start/getter, real onAuxiliary->processor/ACK, old-runtime method absence,
+and app-state retirement/late callbacks. They are software-only tests awaiting a
+bounded lease; no device or bridge execution is claimed.

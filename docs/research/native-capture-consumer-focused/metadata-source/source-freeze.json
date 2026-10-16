@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-native-metadata-consumer-source-v1",
+  "baseCommit": "a65f6e2",
+  "status": "SOURCE ONLY; tests/types/lint UNRUN during another CPU lease",
+  "declaredCases": {
+    "controller": 37,
+    "actualComponentWithAuthoredHost": 4,
+    "unchangedExistingCaptureComposition": 12
+  },
+  "owned": [
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 49198,
+      "sha256": "2fa27eb4f70adc192c47d9345f6c10233b69becf5d7366e2033d2cdf51eff802"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "bytes": 40181,
+      "sha256": "0af5569b7158f86c8930b0b8472fe2b8b9a639c7805e3211f564125d5343d6f0"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 5767,
+      "sha256": "bc882cdcd4c0278aba15887676dc544f3a6652c77c85fdf78e333bae81d4319f"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+      "bytes": 6636,
+      "sha256": "f66c3fe36ed7a743436ed5939c0956f9f3fe4ef90a3714aaaab66ad20aff2c64"
+    }
+  ],
+  "readOnlyInputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "bytes": 1910,
+      "sha256": "8577c30ff391cece299ba50167800d15cc06023debccf2f31ed00d8efec3eade"
+    },
+    {
+      "path": "packages/shared/src/indoor/clock-bracket.ts",
+      "bytes": 6089,
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+    },
+    {
+      "path": "packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 21916,
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "bytes": 1640,
+      "sha256": "72e4b71d748cd023ee53ff5ed943f173f4680ee4980e53e6dd4c5e6d648b182a"
+    }
+  ]
+}
