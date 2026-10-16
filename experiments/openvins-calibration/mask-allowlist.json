@@ -1,0 +1,20 @@
+{
+  "revision": "69488123ed9362dd44b6f28e7f4680abbff1442b",
+  "files": [
+    {
+      "path": "config/tum_vi/mask_tumvi0.png",
+      "git_blob_sha1": "0eaa66d15c9f53dd1bd52b326eb1184ddf49f065",
+      "bytes": 12277
+    },
+    {
+      "path": "config/tum_vi/mask_tumvi1.png",
+      "git_blob_sha1": "9b47e567613a79862595e9cf457b027ef56b2551",
+      "bytes": 11930
+    }
+  ],
+  "declared_bytes": 24207,
+  "separate_mask_cap_bytes": 262144,
+  "combined_source_body_bytes": 1376640,
+  "combined_source_cap_bytes": 2097152,
+  "rights": "Official project configuration assets at the GPL-3.0-or-later source revision; root GPLv3 notice retained, no separate mask-specific grant found in inspected source metadata. No MIT/permissive/data-license claim. Use only as standalone GPL-aware experimental package inputs, not app assets."
+}

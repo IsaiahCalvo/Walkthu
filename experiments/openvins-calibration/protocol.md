@@ -133,3 +133,23 @@ model outputs explicitly, no truth-selected subset. Correct publisher model/K is
 read only by the post-run scorer for parameter comparison, never hidden
 undistortion or initialization. Exact extrinsics/time/IMU priors are disclosed
 candidate inputs and must not be called calibration-free operation.
+
+## Pre-data official-mask amendment
+
+Parent approved retaining upstream `use_mask:true`, rather than disabling it.
+Before mask acquisition, freeze exactly2 official configuration PNG assets from
+sameOpenVINS pin: `config/tum_vi/mask_tumvi0.png` Gitblob
+0eaa66d15c9f53dd1bd52b326eb1184ddf49f065 (12,277B), and
+`config/tum_vi/mask_tumvi1.png` Gitblob
+9b47e567613a79862595e9cf457b027ef56b2551 (11,930B). The24,207B sum is below the
+separate256KiB parent cap and combined with125 native source files below the
+existing2MiB source cap. No archive/customer/benchmark images are acquired.
+Bodies remain external with observed SHA256/Git-blob verification and projectGPL
+notice; no silently permissive asset claim. They are fixed disclosed image-domain
+mask priors, identical for all6 cases, not trueK undistortion or calibration-free
+positioning. The original125-file native allowlist stays byte-identical; this is
+an explicit supplementary asset receipt, not a source/threshold change after data.
+Only camera0 mask is used in monocamera runs; both official bytes are pinned.
+Sanitized per-seed YAML supplies guessed K/distortion before BOTH manager and
+initializer parsers can load camera models. Do not leave an initializer's separate
+camera map at trueK. Other detector/threshold/prior/gate values stay frozen.
