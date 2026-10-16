@@ -6,7 +6,9 @@ export const SCOPE = Object.freeze({ source_clock: 'TUMVI-author-common-nanoseco
 export async function create(payload, trace) {
   if (payload.authority !== 'provided-TUMVI-room1-calibration-no-phone-authority' || !payload.sessionId.startsWith('public-room1-') || payload.epoch !== SCOPE.clock_epoch) throw Error('public-source-authority');
   const {sessionId,epoch,module,files}=payload;
-  const session=await globalThis.WalkthuBasaltReactor.create({module,files});
+  trace('host-create-begin',{action:'init'});
+  const session=await globalThis.WalkthuBasaltReactor.create({module,files},stage=>trace(stage,{action:'init'}));
+  trace('host-create-end',{action:'init'});
   let handle=null,busy=false,closed=false,callId=0,transaction=null,origin=null,previousPixels=null,lastSource=null,previousEmission=null,sourceRejected=false;
   const call=command=>{const rpc=callId++;trace('kernel-call-begin',{transaction,rpc,action:command.action});const v=session.call(command);trace('kernel-call-end',{transaction,rpc,action:command.action,status:v.status});return v};
   const created=call({action:'create',mode:'mono',qualification:'unqualified-source',...SCOPE});

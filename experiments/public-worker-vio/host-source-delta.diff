@@ -1,0 +1,67 @@
+--- pinned-original-host.ts
++++ public-derived-host-binary.ts
+@@ -1,7 +1,7 @@
+ // Original MIT. This host supplies lifecycle/IO only; IncrementalClient calls the actual reactor ABI.
+ import { WASI, PreopenDirectory } from "walkthu-wasi-shim";
+ import { BoundedFile, checkedSize, checkImports } from "../basalt-vio-browser/host";
+-import { IncrementalClient } from "./client.mjs";
++import { IncrementalClient } from "../basalt-vio-reactor/client.mjs";
+ 
+ const MODULE_CAP = 64 * 1024 * 1024;
+ const INITIAL_MEMORY = 64 * 1024 * 1024;
+@@ -44,16 +44,14 @@
+   }
+   return { contents, total };
+ }
+-function decodeModule(text: string) {
+-  if (typeof text !== "string") throw Error("module-must-be-base64-text");
+-  checkedSize(text.length, Math.ceil(MODULE_CAP * 4 / 3) + 4);
+-  if (text.length === 0 || text.length % 4 !== 0 || /[^A-Za-z0-9+/=]/.test(text)) throw Error("invalid-module-base64");
+-  const bytes = Uint8Array.from(atob(text), char => char.charCodeAt(0));
+-  checkedSize(bytes.byteLength, MODULE_CAP); return bytes;
++function decodeModule(input: Uint8Array) {
++  if (!(input instanceof Uint8Array) || input.byteLength === 0) throw Error("module-must-be-owned-binary-bytes");
++  checkedSize(input.byteLength, MODULE_CAP);
++  return input.slice(); // Own the bounded module while compile awaits; this copy occurs only in the worker.
+ }
+ 
+ /** One live session per host/worker, no queued input. Worker startup/per-call deadlines are external. */
+-export async function create(payload: { module: string; files: Record<string, string> }) {
++export async function create(payload: { module: Uint8Array; files: Record<string, string> }, phase: (stage: string) => void = () => {}) {
+   if (activeReservation !== null) throw Error("reactor-session-already-active-or-starting");
+   const token = Symbol("reactor-host-reservation"); activeReservation = token;
+   const release = () => { if (activeReservation === token) activeReservation = null; };
+@@ -65,7 +63,9 @@
+     if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+       Object.keys(payload).some(key => !["module", "files"].includes(key))) throw Error("invalid-reactor-payload");
+     const encoded = encodeFiles(payload.files); contents = encoded.contents;
++    phase("module-bytes-begin");
+     const moduleBytes = decodeModule(payload.module);
++    phase("module-bytes-end");
+     const stdout = new BoundedFile([]), stderr = new BoundedFile([]);
+     wasi = new WASI(["basalt-vio-reactor"], [], [open(new BoundedFile([], { readonly: true })),
+       open(stdout), open(stderr), new ReactorDirectory("/run", contents)]);
+@@ -74,9 +74,13 @@
+       if (id !== 0 && id !== 1) throw Error("unsupported-host-clock");
+       return clock(id, precision, pointer);
+     };
++    phase("wasm-compile-begin");
+     const module = await WebAssembly.compile(moduleBytes);
++    phase("wasm-compile-end");
++    phase("wasm-instantiate-begin");
+     instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport,
+       env: checkImports(module, wasi.wasiImport) });
++    phase("wasm-instantiate-end");
+     let memory: WebAssembly.Memory | null = instance.exports.memory as WebAssembly.Memory;
+     if (!(memory instanceof WebAssembly.Memory) || typeof instance.exports._initialize !== "function" ||
+       typeof instance.exports._start === "function") throw Error("reactor-initialization-exports-required");
+@@ -84,7 +88,9 @@
+     if (initialMemoryBytes !== INITIAL_MEMORY) throw Error("reactor-initial-memory-contract");
+     const started = performance.now();
+     // Bind WASI memory and run constructors exactly once. Never invoke command-style _start.
++    phase("wasi-initialize-begin");
+     wasi.initialize(instance as never);
++    phase("wasi-initialize-end");
+     const initializeDurationMs = performance.now() - started;
+     if (memory.buffer.byteLength > MEMORY_CAP) throw Error("reactor-memory-cap");
+     client = new IncrementalClient(instance.exports);

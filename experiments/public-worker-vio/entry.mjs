@@ -1,45 +1,42 @@
 // Original MIT iframe transport only. NO tracker/identity/decode/kernel imports on this main thread.
-export async function createEndpoint({ hostSource, workerFrontendSource, imuContractSource, bridgeSource, moduleBase64, files, sessionId, epoch, caseName, onDiagnostic }) {
+export async function createEndpoint({ workerUrl, moduleUrl, moduleBytes, moduleSha256, files, sessionId, epoch, caseName, onDiagnostic }) {
   if (!sessionId.startsWith('public-room1-') || epoch !== 'room1-author-export-1' || typeof onDiagnostic !== 'function') throw Error('public-probe-only');
   let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null, retirementWitness = null;
   const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
     event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
       nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
-  const loop = `let pipeline, busy=false;self.onmessage=async e=>{const {id,kind,payload,transaction}=e.data;
-    const trace=(stage,fields={})=>postMessage({trace:{stage,transaction,rpc:null,action:null,status:null,realm:'worker',nowMs:performance.now(),timeOrigin:performance.timeOrigin,...fields}});
-    if(busy){postMessage({id,error:'worker-one-flight-violation'});return}busy=true;
-    trace('worker-rpc-begin',{rpc:id,action:kind});try{let result;
-      if(kind==='init'){pipeline=await PublicWorkerPipeline.create(payload,trace);result={status:'ready'}}
-      else if(kind==='process-frame'){result=pipeline.process(payload.frame,payload.records);result.status='processed'}
-      else if(kind==='dispose'){result=pipeline.dispose();result.status='disposed'}else throw Error('unknown-worker-action');
-      trace('worker-rpc-end',{rpc:id,action:kind,status:result.status});postMessage({id,result})
-    }catch(error){trace('worker-rpc-end',{rpc:id,action:kind,status:'error'});postMessage({id,error:String(error.message||error)})}finally{busy=false}};`;
-  const url = URL.createObjectURL(new Blob([hostSource, '\n', imuContractSource, '\n', bridgeSource, '\n', workerFrontendSource, '\n', loop], { type: 'text/javascript' }));
-  const worker = new Worker(url);
-  function close() {
+  const url = new URL(workerUrl, globalThis.location.href);
+  if (url.origin !== globalThis.location.origin || url.pathname !== '/worker.js') throw Error('same-origin-static-worker-required');
+  const worker = new Worker(url.href);
+  let terminated = false, initializationFailed = false, lastWorkerStage = null, lastStartupPhase = null, lastRpcTiming = null, primaryError = null;
+  const lifecycle = () => ({ retired, terminated, handlersDetached: worker.onmessage === null && worker.onerror === null,
+    initializationFailed, lastWorkerStage, lastStartupPhase, lastRpcTiming, primaryError, realm: 'iframe', nowMs: performance.now(), timeOrigin: performance.timeOrigin,
+    pendingAction: pending?.action ?? lastRpcTiming?.action ?? null, pendingSentMs: pending?.sent ?? lastRpcTiming?.sentMs ?? null, pendingDeadlineMs: pending?.deadline ?? lastRpcTiming?.deadlineMs ?? null });
+  const failure = reason => { const error = Error(String(reason).slice(0, 300)); error.lifecycle = lifecycle(); return error; };
+  function close(reason = null) {
     if (retired) return;
     retired = true;
     // Stop OWNED forwarding before the footer: queued Worker events can otherwise escape a prior terminate().
-    worker.onmessage = null; worker.onerror = null; worker.terminate(); URL.revokeObjectURL(url);
-    if (pending) { clearTimeout(pending.timer); pending.reject(Error('worker-retired')); pending = null; }
+    worker.onmessage = null; worker.onerror = null; worker.terminate(); terminated = true; if (reason !== null) primaryError ??= reason;
+    if (pending) { clearTimeout(pending.timer); pending.reject(failure(reason ?? 'worker-retired')); pending = null; }
     trace('endpoint-retired');
   }
-  worker.onerror = () => { if (!retired) { trace('worker-error', { status: 'error' }); close(); } };
+  worker.onerror = event => { if (!retired) { trace('worker-error', { status: 'error' }); close('worker-script-error:' + String(event.message || 'unknown').slice(0, 180)); } };
   worker.onmessage = ({ data }) => {
     if (retired) return; // Unobserved queued-after-retirement work stays unknown; never a consumption ACK.
     const observed = performance.now();
     if (!Number.isFinite(observed) || observed < 0 || lastRpcClock !== null && observed < lastRpcClock) {
-      trace('rpc-clock-invalid', { status: 'error' }); close(); return;
+      trace('rpc-clock-invalid', { status: 'error' }); close('rpc-clock-invalid'); return;
     }
     lastRpcClock = observed;
     if (pending && observed >= pending.deadline) {
-      trace('rpc-deadline', { rpc: pending.id, action: pending.action, status: 'error' }); close(); return;
+      trace('rpc-deadline', { rpc: pending.id, action: pending.action, status: 'error' }); close('rpc-deadline-on-receipt:' + pending.action); return;
     }
-    if (data.trace) { const t = data.trace; trace(t.stage, t); return; }
+    if (data.trace) { const t = data.trace; lastWorkerStage = t.stage; if (/^(module-|wasm-|wasi-|host-create|worker-script-ready)/.test(t.stage)) lastStartupPhase = t.stage; trace(t.stage, t); return; }
     if (!pending || data.id !== pending.id) { close(); return; }
     const item = pending; pending = null; clearTimeout(item.timer);
     trace('rpc-returned', { rpc: item.id, action: item.action, status: data.error ? 'error' : data.result.status });
-    if (data.error) { item.reject(Error(data.error)); close(); } else item.resolve(data.result);
+    if (data.error) { close('worker-result-error:' + data.error); item.reject(failure('worker-result-error:' + data.error)); } else item.resolve(data.result);
   };
   function rpc(kind, payload) {
     if (retired || pending) return Promise.reject(Error('worker-closed-or-busy'));
@@ -48,15 +45,17 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
       if (!Number.isFinite(sent) || sent < 0 || lastRpcClock !== null && sent < lastRpcClock) {
         trace('rpc-clock-invalid', { rpc: id, action: kind, status: 'error' }); close(); reject(Error('rpc-clock-invalid')); return;
       }
-      lastRpcClock = sent;
-      const timer = setTimeout(() => { if (!retired) trace('rpc-deadline', { rpc: id, action: kind, status: 'error' }); close(); }, allowance);
+      lastRpcClock = sent; lastRpcTiming = Object.freeze({id, action: kind, sentMs: sent, deadlineMs: sent + allowance, allowanceMs: allowance});
+      const timer = setTimeout(() => { if (!retired) trace('rpc-deadline', { rpc: id, action: kind, status: 'error' }); close('rpc-timer-deadline:' + kind + ':' + allowance + 'ms'); }, allowance);
       pending = { id, action: kind, timer, resolve, reject, sent, deadline: sent + allowance }; trace('rpc-dispatched', { rpc: id, action: kind });
-      worker.postMessage({ id, kind, payload, transaction });
+      trace('rpc-post-begin', {rpc: id, action: kind});
+      try { worker.postMessage({ id, kind, payload, transaction }); trace('rpc-post-end', {rpc: id, action: kind}); }
+      catch (error) { close('rpc-post-error:' + String(error.message || error).slice(0, 180)); }
     });
   }
   const totals = { frames: 0, transportReceipts: 0, completions: 0, emitted: 0, frontendStates: [], backendConsumedRecords: 0, backendUnknownRecords: 0, nativeQualifiedPositions: 0 };
   try {
-    await rpc('init', { module: moduleBase64, files, sessionId, epoch, authority: 'provided-TUMVI-room1-calibration-no-phone-authority' });
+    await rpc('init', { moduleUrl, moduleBytes, moduleSha256, files, sessionId, epoch, authority: 'provided-TUMVI-room1-calibration-no-phone-authority' });
     const receiver = globalThis.GoWebViewVioBridge.v2.createReceiver({ sessionId, epoch,
       nowReceiptClock: () => ({ id: 'iframe-receipt', epoch, value: performance.now(), unit: 'ms', semantics: 'receipt-only', mappedSessionMs: null, mappingErrorMs: null }),
       postReceipt: text => { totals.transportReceipts++; trace('transport-ack-posted'); parent.postMessage(text, '*'); },
@@ -86,9 +85,9 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
       }
     };
     addEventListener('message', listener);
-    return { totals,
+    return { totals, lifecycle,
       flushTrace() {
-        if (!retirementWitness || !retired || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
+        if ((!retirementWitness && !initializationFailed) || !retired || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
         parent.postMessage(JSON.stringify({ kind: 'probe-trace-footer-v1', traceCount }), '*');
       },
       retire() { removeEventListener('message', listener); receiver.close(); close(); },
@@ -101,5 +100,13 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
         } } finally { close(); }
       }
     };
-  } catch (error) { close(); throw error; }
+  } catch (error) {
+    initializationFailed = true; close('initialization-failed:' + String(error.message || error).slice(0, 180));
+    error.lifecycle = lifecycle();
+    error.retiredEndpoint = { totals, lifecycle,
+      async dispose() { if (!terminated || !retired) throw Error('failed-init-worker-not-retired'); },
+      flushTrace() { if (!terminated || !retired || worker.onmessage !== null || worker.onerror !== null) throw Error('failed-init-trace-producers-live'); parent.postMessage(JSON.stringify({kind:'probe-trace-footer-v1',traceCount}), '*'); }
+    };
+    throw error;
+  }
 }

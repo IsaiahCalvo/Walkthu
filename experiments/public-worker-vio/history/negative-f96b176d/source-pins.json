@@ -1,0 +1,422 @@
+{
+  "status": "SOURCE-only negative host-retirement amendment UNRUN; prior41controlsPASS/63frameattemptFAILED, separatepost20exactpairsPASS retained",
+  "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio",
+  "sources": [
+    {
+      "path": "/workspace/Survey/node_modules/playwright/index.js",
+      "bytes": 648,
+      "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/package.json",
+      "bytes": 2016,
+      "sha256": "f5c873af32da3a56849a77a73eb4e6acf9629d58564ba420077feea88800225c",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/esbuild/lib/main.js",
+      "bytes": 97214,
+      "sha256": "8331fe1d8b3a07381f33cc425fcfaa94776e263113653f80ec3ba433e9657e73",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/esbuild/package.json",
+      "bytes": 3980,
+      "sha256": "d55d1d19fcc5b6079e4a71dd4111340c79c682bc36835ac7058a0c364c7db58a",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/client.mjs",
+      "bytes": 9062,
+      "sha256": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/host.ts",
+      "bytes": 7867,
+      "sha256": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/processes.py",
+      "bytes": 2700,
+      "sha256": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/reactor.cpp",
+      "bytes": 18291,
+      "sha256": "6bb294bbac073965753ce8ff2220fe7c13d63045a9547d81f3b807e662b6f2f9",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/build.json",
+      "bytes": 31474,
+      "sha256": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/preparation.json",
+      "bytes": 1191,
+      "sha256": "8515a8e179e4c99979a51e801eedd4d016e11b286f2a4dce3ed43ef8d7e81796",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-vio-runtime/contract.cjs",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-vio-runtime/contract.test.cjs",
+      "bytes": 7144,
+      "sha256": "e5182d0017fa000e2ecd01af9b1e2ebdc976c92ef60e18301412e957e0a88256",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge/bridge.cjs",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge/bridge.test.cjs",
+      "bytes": 6577,
+      "sha256": "86ae93f304e4f607f9f51d5c47ac0aeb8ea4d11ecf7a5d6a6ea3666fcc44c2cd",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge/reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/README.md",
+      "bytes": 1766,
+      "sha256": "7646a7e705a0efa5f1595cf4ce506d9d579a06ccfb23b7e8f94308eadce09ac4",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/THIRD-PARTY-NOTICES.md",
+      "bytes": 1194,
+      "sha256": "31e80f64bf564c7a60bdae3b59d79f48d1e1acd4bd4c2de6d9e4e3537fa6ee84",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/browser.cjs",
+      "bytes": 18325,
+      "sha256": "0994b9f66e21f3c5e10dafbc2754a4c9edb16b9d2d1b52eb122d2e7011cde930",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/cases.cjs",
+      "bytes": 2436,
+      "sha256": "909b88f422805f2001f7e54a924c71e6cb12b771c01dbba6487d82f15034d965",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/compare.cjs",
+      "bytes": 2742,
+      "sha256": "ee5396f01d1515ac4ee14561f3d0e52c4f57139eef8f1b82cac591418e096a48",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/compare.test.cjs",
+      "bytes": 2368,
+      "sha256": "c6e06b8fff2e01e676df864b3e3f76a3d971432b978b1ea8ec76c45782515bc1",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/controls.py",
+      "bytes": 498,
+      "sha256": "c7088a4ac876d1a31781eb7a1ace173c77eb0872b8a812c43a4a76645aacecee",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/entry.mjs",
+      "bytes": 8233,
+      "sha256": "1b7e7073da45389d81efa166561b6fc86f1c03327809cab5ef305ae32f4bd5b4",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/v1/bridge.cjs",
+      "bytes": 12690,
+      "sha256": "c37d8f5b792aae4ed8d4bb901002b343e73f63332d126b07c7c8e6a072b7ede6",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/v1/contract.cjs",
+      "bytes": 8938,
+      "sha256": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/lease.py",
+      "bytes": 6285,
+      "sha256": "d7664dbc1c7b489b2b0e2505f745c0fa8b806cc1e3fca9af2d139cc70de010b7",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/pipeline.mjs",
+      "bytes": 6495,
+      "sha256": "4a7ccdb41705ab887bbb9292d282a7e3b97a469afb872e91b7e5b7c370c3bee8",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/prepare.py",
+      "bytes": 4876,
+      "sha256": "e64df1f50b0d47b98e3839a94b9a864b78700485af19931e32d738949127f609",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/protocol.md",
+      "bytes": 10971,
+      "sha256": "d2191c2fb077cbc8bf9e595019e240918cf2cf97dc59e0b4d572029100f29b85",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/source-feasibility.json",
+      "bytes": 1295,
+      "sha256": "b68f71355698fdad6b0f5925491d37d5709b6f2ef35ff4948618796493fce132",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/stream.cjs",
+      "bytes": 4564,
+      "sha256": "fa530970c6972dff7ab0a815ac30a98ba1452579c3afb3667c11735737c5e7e1",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/supervise.py",
+      "bytes": 8480,
+      "sha256": "d47c0124acd7cf41d2ee02eb1046187ac9811684edf9edfd4155a176e506fa4e",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/test_prepare.py",
+      "bytes": 2086,
+      "sha256": "eff5d6eaafbadcb9b517284297272ad9bef81940c415c4c27068fb14b718ad02",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/trace.cjs",
+      "bytes": 5111,
+      "sha256": "e2bd98586ca1c87bcb2ea4292ef85893fc3c7b14558925468ae59cf4fd495bdd",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/transport-v2.test.cjs",
+      "bytes": 3384,
+      "sha256": "d6fbba629fc0a2678dcc461bea839ddbe9a1f52c4852bb9a3a85f7e59916c9b8",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "bytes": 1772,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "role": "selected-current-source-input"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/cec3b129/source-pins.json",
+      "role": "selected-current-source-input",
+      "bytes": 15359,
+      "sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.test.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 2418,
+      "sha256": "403979af93f300eef074c631bc8ce9a4492b8a253be151b9d95e5e247f9ad8ef"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/negative-retirement-plan.md",
+      "role": "selected-current-source-input",
+      "bytes": 3387,
+      "sha256": "5a119ff14a863da2a4c956aa4b2aa24ce4dfac3ecc80ee294cdd0e6d860196b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/post_compare.py",
+      "role": "selected-current-source-input",
+      "bytes": 3714,
+      "sha256": "d91e89df96fb14e89dcc30419866e63ffd5736d90fe971b5384830660c7e6201"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/entry.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 7702,
+      "sha256": "228e9b60fcce4965efbd68d8c7a31a86cddd62924758802d6ea6bafd3e8c76cc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/protocol.md",
+      "role": "selected-current-source-input",
+      "bytes": 10185,
+      "sha256": "afd1fd9506edf3afbb70dd2de4a3ff536948757459ce336cc135bdf260e9b005"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/browser.cjs",
+      "role": "selected-current-source-input",
+      "bytes": 17829,
+      "sha256": "2f08022720d7197b60a147b0d57b8fb4c4faf8ca2912737cb1084c9405dbbeb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/supervise.py",
+      "role": "selected-current-source-input",
+      "bytes": 7994,
+      "sha256": "9c842560a693b4c472a93f0145dbd930f096326d05336ccb69ad6f1cfec4f340"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/lease.py",
+      "role": "selected-current-source-input",
+      "bytes": 6204,
+      "sha256": "1eb1256558468ca81626af0b11165aad7e97609a8871bfbd6181fea3e0f1e20e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/pipeline.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 6366,
+      "sha256": "42f492510d5066e50fa1a85dbc931fa6c47170db854bd59d18b7eaa02baca620"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/source-pins.json",
+      "role": "selected-current-source-input",
+      "bytes": 15796,
+      "sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f"
+    }
+  ],
+  "runtimeArtifacts": [
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+      "bytes": 4388298,
+      "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+      "role": "module"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/bundle-initial/host.js",
+      "bytes": 74600,
+      "sha256": "116d8405e5ff12190f1e58bc7fdf178e2eeae2dc8e35a14eb763308b111d193a",
+      "role": "host"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "role": "calibrationShape"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "config"
+    }
+  ],
+  "fixed_cases": {
+    "nominal": 40,
+    "prefix": 20,
+    "empty": 1,
+    "frozen": 2
+  },
+  "caps": {
+    "controls_whole_s": 20,
+    "all_browser_cases_whole_s": 120,
+    "cleanup_reserve_s": 4,
+    "disk_bytes": 134217728,
+    "per_file_hard_bytes": 16777216,
+    "negative_browser_whole_s": 60
+  },
+  "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+  "source_image_leaf_policy": "per-frame current-artifact hash before/after decode; exact prefix source+transformed hashes; not historically leaf-pre-attested",
+  "no_ground_truth_read": true,
+  "native_qualified_positions": 0,
+  "v1_semantics": "16records/32KiB preserved; distinct explicit v2 <=64/128KiB under512KiB; archived exact old implementation",
+  "source_previous_worker_result": "a126de6/902b02ff3525efd0085b94e172fa4df8786b1d0f6bcc2eb461128501d42d9d7c",
+  "tool_limit": "Selected tool fingerprint inherited; no complete OS/Chromium/OpenCV ABI or library closure attestation. All declared hashes checked only at leased execution.",
+  "previous_unexecuted_source_freeze_sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda",
+  "controls_expected": 41,
+  "negative_controls_expected": 4,
+  "negative_fixed_cases": {
+    "empty": 1,
+    "frozen": 2
+  },
+  "previous_actual_source_freeze_sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f",
+  "original_result_manifest_sha256": "557de80b23eb566f208e304f9180b6313c33601e152609f6d1051853d71f6910"
+}

@@ -21,7 +21,7 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action = sys.argv[1]
-    if action not in ('controls', 'browser', 'negative-controls', 'negative-browser'):
+    if action not in ('controls', 'browser', 'negative-controls', 'negative-browser', 'startup-controls'):
         raise ValueError('fixed-action-required')
     cap = 120 if action == 'browser' else 60 if action == 'negative-browser' else 20
     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
@@ -33,7 +33,7 @@ def main():
     folder.mkdir(parents=True)
     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
-               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': {'retirement': 4} if action == 'negative-controls' else {'prepare': 5, 'v2': 5, 'v1_contract': 16, 'v1_bridge': 12, 'prefix_compare': 3} if action == 'controls' else None,
+               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': {'source_normalization': 1, 'startup_node': 9} if action == 'startup-controls' else {'retirement': 4} if action == 'negative-controls' else {'prepare': 5, 'v2': 5, 'v1_contract': 16, 'v1_bridge': 12, 'prefix_compare': 3} if action == 'controls' else None,
                'expected_cases': {'empty': 1, 'frozen': 2} if action == 'negative-browser' else {'nominal': 40, 'prefix': 20, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
     target = folder / 'supervisor.json'
     def save():
@@ -70,6 +70,8 @@ def main():
         receipt['subreaper'] = enable_subreaper()
         if action == 'controls':
             command = ['/workspace/scratch/rgbd-odometry-venv/bin/python', str(HERE / 'controls.py')]
+        elif action == 'startup-controls':
+            command = [sys.executable, str(HERE / 'startup_controls.py')]
         elif action == 'negative-controls':
             command = ['node', '--test', str(HERE / 'retirement.test.mjs')]
         elif action == 'negative-browser':

@@ -1,0 +1,12 @@
+{
+  "original_sha256": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+  "derived_sha256": "1973ea1111856cf1eba56b65cff10dd8b2ec431d6b79ee7f3f16a8da3c2d44c4",
+  "normalized_original_exact": true,
+  "allowed_differences": [
+    "binary-owned-module ingress in worker",
+    "same original client relative import",
+    "metadata-only phase calls"
+  ],
+  "WASM_and_WASI_and_client_unmodified": true,
+  "execution": "source-text normalization only; no owned imports/build/controls/browser/module execution"
+}

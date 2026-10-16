@@ -4,6 +4,8 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const { createLedger } = require('./trace.cjs');
 const { runIndependentCases } = require('./cases.cjs');
 const { open: openStream, counts } = require('./stream.cjs');
+const {serve} = require('./assets.cjs');
+const {createOwner} = require('./browser-processes.cjs');
 const HERE = __dirname;
 const selectedCounts = process.argv[4] === 'negative-only' ? Object.freeze({ empty: 1, frozen: 2 }) : process.argv[4] === undefined ? counts : (() => { throw Error('fixed-case-selection'); })();
 if (HERE !== '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio') throw Error('reviewed-isolated-execution-tree-required');
@@ -25,9 +27,9 @@ async function main() {
   const receiptPath = path.join(folder, 'browser.json');
   if (fs.existsSync(receiptPath)) throw Error('fresh-browser-receipt-required');
   const result = { status: 'pending', cases: Object.fromEntries(Object.entries(selectedCounts).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
-    expectedFrames: Object.values(selectedCounts).reduce((a, b) => a + b, 0), groundTruthRead: false, sourceRole: 'unqualified-source', prefixComparison: { status: 'not-executed', expected: 20 }, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
+    expectedFrames: Object.values(selectedCounts).reduce((a, b) => a + b, 0), groundTruthRead: false, sourceRole: 'unqualified-source', prefixComparison: selectedCounts.nominal ? { status: 'not-executed', expected: 20 } : { status: 'not-applicable-negative-only', noNewPrefixComparison: true }, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
   const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
-  let browser, context, stream, pins, activeCase = null, requests = 0; const errors = [];
+  let browser, context, stream, server, processOwner, pins, activeCase = null, requests = 0; const errors = [];
   const ledger = createLedger(), tracePath = path.join(folder, 'trace.jsonl');
   let traceFailure = null;
   try {
@@ -41,27 +43,34 @@ async function main() {
       format: 'iife', globalName: 'GoBridgeProbe', target: 'es2022', legalComments: 'inline' }).outputFiles[0].contents;
     if (bundled.length > 1024 * 1024) throw Error('frontend-bundle-cap');
     fs.writeFileSync(path.join(folder, 'frontend.js'), bundled);
-    const workerFrontend = esbuild.buildSync({ entryPoints: [path.join(HERE, 'pipeline.mjs')], bundle: true, write: false,
-      format: 'iife', globalName: 'PublicWorkerPipeline', target: 'es2022', legalComments: 'inline' }).outputFiles[0].contents;
-    if (workerFrontend.length > 1024 * 1024) throw Error('worker-frontend-bundle-cap');
-    fs.writeFileSync(path.join(folder, 'worker-frontend.js'), workerFrontend);
-    result.workerFrontendBundle = { bytes: workerFrontend.length, sha256: digest(workerFrontend) };
-    result.frontendBundle = { bytes: bundled.length, sha256: digest(bundled) };
+    const workerBuild = esbuild.buildSync({ entryPoints: [path.join(HERE, 'worker-runtime.mjs')], bundle: true, write: false,
+      format: 'iife', target: 'es2022', legalComments: 'inline', metafile: true,
+      alias: {'walkthu-wasi-shim': '/workspace/scratch/basalt-vio-browser-external/source/src/index.ts'} });
+    const workerFrontend = workerBuild.outputFiles[0].contents;
+    if (workerFrontend.length > 1024 * 1024) throw Error('worker-runtime-bundle-cap');
+    const declared = new Set(pins.sources.map(p => fs.realpathSync(p.path.startsWith('/') ? p.path : path.resolve(HERE, p.path))));
+    for (const name of Object.keys(workerBuild.metafile.inputs)) if (!declared.has(fs.realpathSync(path.resolve(name)))) throw Error('unfrozen-transitive-worker-input:' + name);
+    fs.writeFileSync(path.join(folder, 'worker-runtime.js'), workerFrontend);
+    result.workerRuntimeBundle = {bytes: workerFrontend.length, sha256: digest(workerFrontend)};
+    result.frontendBundle = {bytes: bundled.length, sha256: digest(bundled)};
     const runtime = Object.fromEntries(pins.runtimeArtifacts.map(p => [p.role, p]));
-    const module = read(runtime.module.path, 64 * 1024 * 1024), host = read(runtime.host.path, 1024 * 1024).toString('utf8');
+    const module = read(runtime.module.path, 64 * 1024 * 1024);
     const { execFileSync } = require('node:child_process');
     const transformedCalibration = execFileSync('/workspace/scratch/rgbd-odometry-venv/bin/python', ['-c', "from pathlib import Path;import json;from prepare import calibration;print(json.dumps(calibration(json.loads(Path(__import__('sys').argv[1]).read_text())),allow_nan=False))", runtime.calibrationShape.path], { cwd: HERE, timeout: 5000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }, maxBuffer: 131072 }).toString();
     const files = { 'calibration.json': transformedCalibration, 'config.json': read(runtime.config.path, 1024 * 1024).toString('utf8') };
     fs.writeFileSync(path.join(folder, 'provided-q2-calibration.json'), transformedCalibration);
     result.calibrationAuthority = 'provided-offline-TUMVI-DS-extrinsics-q2BOX-identity-exported-IMU-affine-no-phone-authority';
-    const scripts = [read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'), 65536).toString(), read(path.resolve(HERE, '../go-webview-vio-bridge/bridge.cjs'), 65536).toString(), Buffer.from(bundled).toString()];
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
-    result.browserVersion = browser.version();
+    server = await serve({module, entry: Buffer.from(bundled), worker: Buffer.from(workerFrontend),
+      contract: read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'),65536), bridge: read(path.resolve(HERE, '../go-webview-vio-bridge/bridge.cjs'),65536),
+      trace: read(path.join(HERE,'trace.cjs'),65536), cases: read(path.join(HERE,'cases.cjs'),65536)},folder);
+    result.assetAuthority = {origin: server.origin, moduleBytes: module.length, moduleSha256: digest(module), delivery: 'real-loopback-HTTP-standard-Worker-fetch-no-interception-fulfillment'};
     const allPassed = await runIndependentCases({
       names: Object.keys(selectedCounts),
       record(name, value) { Object.assign(result.cases[name], value); save(); },
       async run(name) {
-      activeCase = name;
+      activeCase = name; processOwner = createOwner();
+      browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
+      result.browserVersion = browser.version(); processOwner.sample();
       context = await browser.newContext();
         const page = await context.newPage();
       await page.exposeFunction('__bridgeTrace', raw => {
@@ -70,14 +79,11 @@ async function main() {
           const c = result.cases[event.case]; if (event.heartbeat) c.uiHeartbeatLast = event.heartbeat; c.progress = ledger.snapshot(); c.lastTransaction = event.transaction; c.lastStage = event.stage; save();
         } catch (error) { traceFailure = String(error.message || error); throw error; }
       });
-      await page.route('**/*', route => { requests++; return route.abort(); });
+      await context.route('**/*', route => { const u=new URL(route.request().url()); if(u.origin===server.origin&&server.allowedPaths.includes(u.pathname)&&!u.search&&route.request().method()==='GET') return route.continue(); requests++; return route.abort(); });
       page.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
-      await page.setContent('<!doctype html><meta charset="utf-8"><title>Authored local bridge check</title>');
-      await page.addScriptTag({ content: scripts[0] }); await page.addScriptTag({ content: scripts[1] });
-      await page.addScriptTag({ content: read(path.join(HERE, 'trace.cjs'), 65536).toString() });
-      await page.addScriptTag({ content: read(path.join(HERE, 'cases.cjs'), 65536).toString() });
+      await page.goto(server.origin+'/page.html'); processOwner.sample();
 
-      await page.exposeFunction('__nextPublicFrame', async () => { stream ??= openStream(name, folder); return stream.next(); });
+      await page.exposeFunction('__nextPublicFrame', async () => { if(!stream){stream=openStream(name,folder);processOwner.sample();} return stream.next(); });
       await page.exposeFunction('__processingAck', () => stream.acknowledge());
       let rawRecords = 0;
       await page.exposeFunction('__publicDiagnostic', raw => {
@@ -85,8 +91,8 @@ async function main() {
         if (raw.source_camera_index !== rawRecords || typeof raw.source_ns !== 'string' || !Array.isArray(raw.features) || raw.features.length > 80) throw Error('raw-diagnostic-order');
         fs.appendFileSync(path.join(folder, name + '-raw.jsonl'), encoded + '\n'); rawRecords++;
       });
-      const aggregate = await page.evaluate(async ({ name, scripts, host, workerFrontendSource, moduleBase64, files }) => {
-        const iframe = document.createElement('iframe'); iframe.src = 'about:blank';
+      const aggregate = await page.evaluate(async ({ name, origin, moduleBytes, moduleSha256, files }) => {
+        const iframe = document.createElement('iframe'); iframe.src = origin + '/frame.html';
         let endpoint, sender, pending = null, timer, onmessage, footerResolve, footerReject;
         let iframeTraceCount = 0, footerAcknowledged = false;
         const returnedAggregate = { status: 'pending', cleanupWitness: false };
@@ -105,7 +111,6 @@ async function main() {
         await trace('ui-heartbeat-start', { nowMs: heartbeatClock.snapshot().startNowMs });
         await trace('ui-phase-setup');
         await new Promise(resolve => { iframe.onload = resolve; document.body.append(iframe); });
-        for (const source of scripts) { const element = iframe.contentDocument.createElement('script'); element.textContent = source; iframe.contentDocument.head.append(element); }
         const sessionId = 'public-room1-' + name, epoch = 'room1-author-export-1';
         sender = GoWebViewVioBridge.v2.createSender({ sessionId, epoch, nowMs: () => performance.now(),
           postText: text => { void trace('string-post-begin'); iframe.contentWindow.postMessage(text, '*'); void trace('string-post-end'); } });
@@ -126,7 +131,7 @@ async function main() {
         };
         addEventListener('message', onmessage);
         setPhase('init');
-        endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ hostSource: host, workerFrontendSource, imuContractSource: scripts[0], bridgeSource: scripts[1], moduleBase64, files, sessionId, epoch, caseName: name, onDiagnostic: raw => window.__publicDiagnostic(raw) });
+        endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ workerUrl: origin+'/worker.js', moduleUrl: origin+'/reactor.wasm', moduleBytes, moduleSha256, files, sessionId, epoch, caseName: name, onDiagnostic: raw => window.__publicDiagnostic(raw) });
         setPhase('ready');
         const count = name === 'nominal' ? 40 : name === 'prefix' ? 20 : name === 'empty' ? 1 : 2;
           for (let sequence = 0; sequence < count; sequence++) {
@@ -148,12 +153,12 @@ async function main() {
           if (name === 'empty' && (out.frontendStates[0].observations !== 0 || !out.frontendStates[0].sourceRejected)) throw Error('empty-control');
           if (name === 'frozen' && (out.frontendStates[1].reason !== 'repeated-pixels-capture-freshness-unknown' || !out.frontendStates[1].sourceRejected)) throw Error('frozen-control');
           await trace('case-end'); returnedAggregate.status = 'passed';
-        } catch (error) { returnedAggregate.status = 'failed'; returnedAggregate.reason = String(error.message || error).slice(0, 400);
-        } finally { if (endpoint) Object.assign(returnedAggregate, JSON.parse(JSON.stringify(endpoint.totals)));
+        } catch (error) { returnedAggregate.status = 'failed'; returnedAggregate.primaryReason = String(error.message || error).slice(0, 400); returnedAggregate.reason = returnedAggregate.primaryReason; returnedAggregate.initializationLifecycle = error.lifecycle ?? null; endpoint ??= error.retiredEndpoint ?? null;
+        } finally { try { if (endpoint) Object.assign(returnedAggregate, JSON.parse(JSON.stringify(endpoint.totals)));
           setPhase('cleanup'); clearTimeout(timer); if (heartbeat !== null) clearInterval(heartbeat); sender?.close();
           try {
             if (endpoint) {
-              try { await endpoint.dispose(); returnedAggregate.hostRetirement = endpoint.totals.hostRetirement; } finally {
+              try { await endpoint.dispose(); returnedAggregate.hostRetirement = endpoint.totals.hostRetirement; returnedAggregate.workerLifecycle = endpoint.lifecycle(); } finally {
                 await new Promise((resolve, reject) => {
                   const footerTimer = setTimeout(() => reject(Error('trace-footer-timeout')), 900);
                   footerResolve = () => { clearTimeout(footerTimer); resolve(); };
@@ -165,20 +170,20 @@ async function main() {
           } finally {
             try { const flushed = await barrier.sealAndDrain();
               returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged };
-              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && returnedAggregate.hostRetirement?.workerTerminationRequired === true;
+              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && (returnedAggregate.hostRetirement?.workerTerminationRequired === true || returnedAggregate.workerLifecycle?.initializationFailed === true && returnedAggregate.workerLifecycle?.terminated === true && returnedAggregate.workerLifecycle?.handlersDetached === true);
             } finally {
               if (onmessage) removeEventListener('message', onmessage); iframe.remove();
               returnedAggregate.iframeRemoved = !iframe.isConnected;
               returnedAggregate.uiHeartbeat = { intervalMs: 100, ...heartbeatClock.snapshot() };
               returnedAggregate.cleanupWitness = returnedAggregate.cleanupWitness && returnedAggregate.iframeRemoved;
             }
-          } }
+          } } catch (error) { returnedAggregate.status='failed'; returnedAggregate.cleanupReason=String(error.message||error).slice(0,400); returnedAggregate.reason ||= returnedAggregate.cleanupReason; returnedAggregate.cleanupWitness=false; } }
         // Timer is stopped and the final snapshot includes samples during awaited case-end telemetry.
         if (GoWorkerCases.violatesHeartbeat(returnedAggregate.uiHeartbeat)) {
           returnedAggregate.status = 'failed'; returnedAggregate.reason ||= 'ui-heartbeat-delay';
         }
         return returnedAggregate;
-      }, { name, scripts, host, workerFrontendSource: Buffer.from(workerFrontend).toString(), moduleBase64: module.toString('base64'), files });
+      }, { name, origin: server.origin, moduleBytes: module.length, moduleSha256: digest(module), files });
       if (stream && aggregate.frames === counts[name]) aggregate.producer = await stream.finish();
       return aggregate;
       },
@@ -186,7 +191,9 @@ async function main() {
         if (stream) { value.producerCleanup = await stream.close(); stream = null; }
         if (context) { await context.close(); context = null; value.contextClosed = true; }
         else value.contextClosed = false;
-        if (!value.cleanupWitness || !value.iframeRemoved || !value.contextClosed) throw Error('case-cleanup-unproven');
+        if (browser) { processOwner?.sample(); await browser.close(); value.browserDisconnected = !browser.isConnected(); browser = null; }
+        if (processOwner) { value.browserProcesses = await processOwner.close(); processOwner = null; }
+        if (!value.cleanupWitness || !value.iframeRemoved || !value.contextClosed || !value.browserDisconnected || !value.browserProcesses?.liveAbsent) throw Error('case-cleanup-unproven');
         activeCase = null;
       },
       async guard() {
@@ -201,9 +208,9 @@ async function main() {
     result.status = allPassed && result.prefixComparison.passed ? 'passed' : 'failed';
     if (!allPassed || !result.prefixComparison.passed) result.reason = 'one-or-more-fixed-cases-failed';
   } catch (error) { result.status = 'failed'; result.reason = String(error.message || error).slice(0, 400);
-    if (activeCase) Object.assign(result.cases[activeCase], { status: 'failed', reason: result.reason });
+    if (activeCase) { const c=result.cases[activeCase]; c.status='failed'; c.primaryReason??=c.reason??result.reason; c.reason??=result.reason; c.terminalReason=result.reason; }
   } finally {
-    try { if (stream) await stream.close(); if (context) await context.close(); if (browser) await browser.close(); result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
+    try { if (stream) await stream.close(); if (context) await context.close(); if (browser) await browser.close(); if(processOwner) { result.finalBrowserProcesses = await processOwner.close(); processOwner=null; if(!result.finalBrowserProcesses.liveAbsent)throw Error('live-browser-descendants'); } if(server) { result.assetRequests=server.snapshot(); await server.close(); server=null; } result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
     try { if (pins) { if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
     catch (e) { result.status = 'failed'; result.finalGuards = 'failed'; result.guardError = String(e.message).slice(0, 300); }
     result.networkRequests = requests; result.pageErrors = errors;
