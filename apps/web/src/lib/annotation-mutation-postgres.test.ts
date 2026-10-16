@@ -519,71 +519,73 @@ describe("KAL-351 annotation mutation migration", () => {
     ]);
   });
 
-  it("rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes", async () => {
-    const cases: Array<{ operations: unknown[]; code: string }> = [
-      {
-        operations: [
-          update(FIRST, 1, canonicalStroke),
-          update(SECOND, 9, canonicalStroke),
-        ],
-        code: "40001",
-      },
-      { operations: [update(FOREIGN, 1, canonicalStroke)], code: "P0002" },
-      { operations: [update(DELETED, 1, canonicalStroke)], code: "P0002" },
-      {
-        operations: [
-          update("12121212-1212-4212-8212-121212121212", 1, canonicalStroke),
-        ],
-        code: "P0002",
-      },
-      {
-        operations: [
-          update(FIRST, 1, canonicalStroke),
-          { type: "delete", annotationId: FIRST, expectedRevision: 1 },
-        ],
-        code: "22023",
-      },
-      {
-        operations: [update(FIRST, 1, { ...canonicalStroke, color: "#12345" })],
-        code: "22023",
-      },
-      {
-        operations: [
-          update(FIRST, 1, {
-            ...outlineStroke,
-            points: [
-              { xPct: 0.1, yPct: 0.1 },
-              { xPct: 0.1, yPct: 0.1 },
-              { xPct: 0.2, yPct: 0.2 },
-            ],
-            geometry: {
-              type: "outline",
-              polygons: [
+  const invalidMutationCases: Array<{ operations: unknown[]; code: string }> = [
+    {
+      operations: [
+        update(FIRST, 1, canonicalStroke),
+        update(SECOND, 9, canonicalStroke),
+      ],
+      code: "40001",
+    },
+    { operations: [update(FOREIGN, 1, canonicalStroke)], code: "P0002" },
+    { operations: [update(DELETED, 1, canonicalStroke)], code: "P0002" },
+    {
+      operations: [
+        update("12121212-1212-4212-8212-121212121212", 1, canonicalStroke),
+      ],
+      code: "P0002",
+    },
+    {
+      operations: [
+        update(FIRST, 1, canonicalStroke),
+        { type: "delete", annotationId: FIRST, expectedRevision: 1 },
+      ],
+      code: "22023",
+    },
+    {
+      operations: [update(FIRST, 1, { ...canonicalStroke, color: "#12345" })],
+      code: "22023",
+    },
+    {
+      operations: [
+        update(FIRST, 1, {
+          ...outlineStroke,
+          points: [
+            { xPct: 0.1, yPct: 0.1 },
+            { xPct: 0.1, yPct: 0.1 },
+            { xPct: 0.2, yPct: 0.2 },
+          ],
+          geometry: {
+            type: "outline",
+            polygons: [
+              [
                 [
-                  [
-                    { xPct: 0.1, yPct: 0.1 },
-                    { xPct: 0.1, yPct: 0.1 },
-                    { xPct: 0.2, yPct: 0.2 },
-                  ],
+                  { xPct: 0.1, yPct: 0.1 },
+                  { xPct: 0.1, yPct: 0.1 },
+                  { xPct: 0.2, yPct: 0.2 },
                 ],
               ],
-            },
-          }),
-        ],
-        code: "22023",
-      },
-      {
-        operations: [
-          update(FIRST, 1, {
-            ...canonicalStroke,
-            points: [{ xPct: 0.3, yPct: 0.4 }],
-          }),
-        ],
-        code: "22023",
-      },
-    ];
+            ],
+          },
+        }),
+      ],
+      code: "22023",
+    },
+    {
+      operations: [
+        update(FIRST, 1, {
+          ...canonicalStroke,
+          points: [{ xPct: 0.3, yPct: 0.4 }],
+        }),
+      ],
+      code: "22023",
+    },
+  ];
 
-    for (const [index, testCase] of cases.entries()) {
+
+  it.each(invalidMutationCases.map((testCase, index) => ({ testCase, index })))(
+    "rejects stale, foreign, deleted, missing, duplicate, and malformed batches without partial writes (case $index)",
+    async ({ testCase, index }) => {
       const database = await deployedDatabase();
       await becomeAuthenticated(database, OWNER);
       await expect(
@@ -602,8 +604,8 @@ describe("KAL-351 annotation mutation migration", () => {
           [update(FIRST, 1, canonicalStroke)],
         ),
       ).resolves.toMatchObject({ annotations: [{ revision: 2 }] });
-    }
-  }, 20_000);
+    },
+  );
 
   it("keeps queued same-session replays deterministic and rejects key reuse", async () => {
     const database = await deployedDatabase();

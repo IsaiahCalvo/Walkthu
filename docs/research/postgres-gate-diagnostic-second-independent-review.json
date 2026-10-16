@@ -1,0 +1,16 @@
+{
+  "review": "independent parent read-only second annotation loop split",
+  "base": "b71ed82",
+  "sha256": "20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff",
+  "vectorCount": 8,
+  "vectorAstIdentical": true,
+  "callbackAstIdentical": true,
+  "rejectedMutationAndValidRecoveryRevisionTwoRetained": true,
+  "productionSqlOrConfigChanged": false,
+  "actualDatabaseRerun": false,
+  "limits": [
+    "AST/source check only; actual focused/full annotation execution remains owned by agent.",
+    "Per-case5s deadline replaces original combined20s; no global deadline increase."
+  ],
+  "original_artifact_sha256": "c1e9648e7912a2c388a17ab92f829c3341174cd35fac2c1db854f7bc25044e02"
+}

@@ -66,3 +66,19 @@ The focused actual run passed all nine extracted cases in 18.865 seconds wall, e
 The complete real run finished in 230.395 seconds (Vitest 227.18 seconds), within its 240-second process bound. It reported 66 passes/one failure across 67 tests; exit 1. All account-deletion 24 and authorization 12 tests passed again, and all nine extracted annotation cases passed. The sole failure was the still-combined eight-fixture stale/foreign/deleted/malformed annotation batch, which hit its existing 20-second body timeout (reported 25.214 seconds including teardown). That same case passed in 13.879 seconds in the earlier bounded run. It still creates seven additional fresh instances inside the body after consuming the prepared instance.
 
 [Exact full output/hashes](postgres-gate-diagnostic-table-run.json) retain this failure. All source hashes matched before/after. Concurrent Basalt compiler and monocular replay work remained visible. The next narrow correction is the same table extraction for this now-observed second multi-fixture timeout, preserving both the expected rejection and subsequent successful update revision 2 assertion for every row. No full-gate passing claim is made from 66/67.
+
+### Remaining saved-annotation scenarios
+
+The second observed timeout is now eight independent table-driven cases, each preserving its original rejected mutation followed by the successful update returning revision 2. The eight input vectors, rejection codes and both mutation identifier prefixes/indexes are unchanged. Each case uses a fresh prepared database and the default five-second assertion deadline. This removes the seven extra instance-startup waits from one combined 20-second body without raising an assertion deadline.
+
+[Second inventory](postgres-gate-diagnostic-second-split-inventory.json) records eight rejection checks and eight subsequent successful-recovery checks before/after. The annotation case count changes 31 to 38; the combined three-suite count is now 74. [Parent's independent TypeScript AST review](postgres-gate-diagnostic-second-independent-review.json) confirms exact vector and callback-body equivalence, including all SQL and both mutation calls.
+
+The focused actual second extraction passed all eight cases in 25.360 seconds wall, exit 0, with 30 other cases filtered. [Exact command/output](postgres-gate-diagnostic-second-focused.json) includes unchanged before/after source hashes. A full annotation-only run follows; unchanged 36 authorization/account tests are not repeated after this annotation-only edit.
+
+### Completed annotation-only result
+
+The final annotation-only invocation completed in 132.578 seconds (within 150 seconds), exit 1: 37/38 passed. Both extracted tables passed all 17 scenarios. The remaining failure occurred before an assertion body: `PGlite.waitReady` exceeded the bounded 30-second fixture hook for the deleted-floor tombstone case. Another case's hook/body took 19.427 seconds. No SQL error or assertion mismatch appeared. Source SHA stayed `20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff` before/after.
+
+[Exact complete output and limits](postgres-gate-diagnostic-annotation-run.json) retain this failure. The separate prior completed run passed all 36 unchanged authorization/account cases, but these separate results do not constitute a full 74-test passing invocation or a repository verification pass.
+
+A subsequent read-only runtime snapshot showed 5.4 GB cgroup memory usage against 16 GiB, with no memory-limit/OOM events; it is not a sample at the failed hook and cannot diagnose that event. The next bounded investigation is pinned PGlite 0.3.14 startup/module/memory lifecycle. Do not increase the fixture deadline again without evidence, weaken SQL checks, or claim this environment's startup failure is a security assertion failure.

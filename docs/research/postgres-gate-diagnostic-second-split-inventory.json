@@ -1,0 +1,49 @@
+{
+  "comparison_base": "b71ed82",
+  "file": "apps/web/src/lib/annotation-mutation-postgres.test.ts",
+  "new_source_sha256": "20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff",
+  "vector_token_sha256": "b05b6bcde548bf3ce261b27381053544b9a8daa95ebbd1e9216b0618f7c926db",
+  "callback_token_sha256": "ef5d7aeebef4be68f7a88dab967cefd06fc771e99fcf6ee14c3aa4292ad5759c",
+  "vector_and_callback_exact_content_equal": true,
+  "vector_entries_before_after": [
+    8,
+    8
+  ],
+  "registered_tests_in_region_before_after": [
+    1,
+    8
+  ],
+  "expected_rejection_assertions_before_after": [
+    8,
+    8
+  ],
+  "subsequent_valid_update_revision2_assertions_before_after": [
+    8,
+    8
+  ],
+  "fresh_databases_before_after": [
+    8,
+    8
+  ],
+  "negative_expected_codes": [
+    "40001",
+    "P0002",
+    "P0002",
+    "P0002",
+    "22023",
+    "22023",
+    "22023",
+    "22023"
+  ],
+  "mutation_id_policy": "Both13131313...rejection and16161616...valid-update IDs retain same index0..7 padded12digits",
+  "annotation_registered_count_before_after": [
+    31,
+    38
+  ],
+  "combined_three_suite_count_before_after": [
+    67,
+    74
+  ],
+  "assertion_budget": "Combined20s replaced by8 independent default5s bodies,30s fixture-hook unchanged",
+  "limits": "Content equivalence is not actual SQL/runtime validation; see separately captured runs."
+}
