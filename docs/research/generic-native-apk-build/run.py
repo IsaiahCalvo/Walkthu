@@ -62,7 +62,7 @@ def safe_environment(inherited, declared, node, node_options):
     if any(name in values for name in SDK_OVERRIDES for values in (inherited, declared)):
         raise ValueError('SDK fingerprint/workflow overrides are forbidden')
     return {**inherited, **declared, 'PATH':str(Path(node).parent)+os.pathsep+inherited['PATH'],
-            'NODE_OPTIONS':node_options, 'PYTHONDONTWRITEBYTECODE':'1'}
+            'NODE_OPTIONS':node_options, 'PYTHONDONTWRITEBYTECODE':'1', 'EXPO_NO_DOTENV':'1'}
 
 
 def phase_end(deadline):
