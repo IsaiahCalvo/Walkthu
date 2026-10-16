@@ -1,0 +1,17 @@
+{
+  "status": "Actual reversible dependency-layout repair only; no Metro rerun",
+  "external_file_inventory": {
+    "path": "/workspace/scratch/native-capture-metro-repair/505b9ab1-78f3-4054-897e-327dd9661a97/verified-files.json",
+    "sha256": "5d9b151175eb6929035c4733ae8ec823ddf04ed582449081d691c1fd5b474659"
+  },
+  "files": {
+    "receipt-before-package-count-correction.json": {
+      "sha256": "96ca269717a2a7a760e529dc7d68fcafb74c2bab79ce3323a695a3e54968d676",
+      "bytes": 3727
+    },
+    "receipt.json": {
+      "sha256": "12bdcf0662dcf2467f701ce030f90f6abfc7d66f34334b6f19a75ea3490675b7",
+      "bytes": 3929
+    }
+  }
+}

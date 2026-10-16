@@ -1,0 +1,70 @@
+{
+  "state": "completed-environment-repair",
+  "runtime_status": "No Metro/types/tests executed",
+  "source_commit": "658cfdc232acd5e3bd9a9145ce77a39ab7fd77a5",
+  "elapsed_s": 9.254578726991895,
+  "before": {
+    "kind": "symlink",
+    "path": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules",
+    "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+  },
+  "after": {
+    "kind": "real local directory",
+    "path": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules",
+    "file_count": 1908,
+    "bytes": 6997289
+  },
+  "excluded_mutable_cache": ".vite",
+  "source_destination_exact_files_equal": true,
+  "source_tree_unchanged": true,
+  "source_config_package_lock_113_guards_unchanged": true,
+  "installed_package_versions": {
+    "@react-native-async-storage/async-storage": {
+      "version": "2.2.0",
+      "package_json_sha256": "6346a7c16602136ed46fc0aadd02c388ab160540dc32c1c5ad877d7152750d30",
+      "lock_resolved": "https://registry.npmjs.org/@react-native-async-storage/async-storage/-/async-storage-2.2.0.tgz",
+      "lock_integrity": "sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw=="
+    },
+    "@react-native-community/netinfo": {
+      "version": "11.5.2",
+      "package_json_sha256": "dd7b5fac2f82ae62c89fbc01195f46bed84242938b613ce87d5214903e43f158",
+      "lock_resolved": "https://registry.npmjs.org/@react-native-community/netinfo/-/netinfo-11.5.2.tgz",
+      "lock_integrity": "sha512-/g0m65BtX9HU+bPiCH2517bOHpEIUsGrWFXDzi1a5nNKn5KujQgm04WhL7/OSXWKHyrT8VVtUoJA0XKRxueBpQ=="
+    },
+    "css-tree": {
+      "version": "1.1.3",
+      "package_json_sha256": "d7f84be2aa9fce312ba63970ec0ec764000e616ce0ad559cf31fa27d7dc7969c",
+      "lock_resolved": "https://registry.npmjs.org/css-tree/-/css-tree-1.1.3.tgz",
+      "lock_integrity": "sha512-tRpdppF7TRazZrjJ6v3stzv93qxRcSsFmW6cX0Zm2NVKpxE1WV1HblnghVv9TreireHkqI/VDEsfolRF1p6y7Q=="
+    },
+    "mdn-data": {
+      "version": "2.0.14",
+      "package_json_sha256": "4e75065e7ea115a682815799778f2d2cb52252e4b1cd1514c553e0138567584a",
+      "lock_resolved": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.0.14.tgz",
+      "lock_integrity": "sha512-dn6wd0uw5GsdswPFfsgMp5NSB0/aDe6fK94YJV/AJDYXL6HVLWBsxeq7js7Ad+mU2K9LAlwpk6kN2D5mwCPVow=="
+    },
+    "react-native-svg": {
+      "version": "15.15.3",
+      "package_json_sha256": "c2c51bdcda5a9d87b068bbdfd7db5dea310edeb321ecc99210329c974bbaf032",
+      "lock_resolved": "https://registry.npmjs.org/react-native-svg/-/react-native-svg-15.15.3.tgz",
+      "lock_integrity": "sha512-/k4KYwPBLGcx2f5d4FjE+vCScK7QOX14cl2lIASJ28u4slHHtIhL0SZKU7u9qmRBHxTCKPoPBtN6haT1NENJNA=="
+    },
+    "source-map": {
+      "version": "0.6.1",
+      "package_json_sha256": "3fdebd9f5c0107bcf7b73e0d17e0147042bcfb74884106e4428afbf17171ef06",
+      "lock_resolved": "https://registry.npmjs.org/source-map/-/source-map-0.6.1.tgz",
+      "lock_integrity": "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g=="
+    }
+  },
+  "file_inventory_sha256": "5d9b151175eb6929035c4733ae8ec823ddf04ed582449081d691c1fd5b474659",
+  "recipe": [
+    "verify exact installed nested file-set/hash and six locked package versions",
+    "copy each regular file with shutil.copy2 into local app staging; do not follow symlinks; exclude .vite",
+    "compare source/staging inventories and113 source/config guards",
+    "unlink only old local worktree symlink then rename verified local staging directory",
+    "recheck source/destination byte inventories and113 source/config guards"
+  ],
+  "rollback": "Move this local directory outside workspace and recreate the original symlink; leave installed root tree untouched.",
+  "package_count": 6,
+  "metadata_correction": "Initial recipe text said seven; actual inventory always contained six package roots. Initial receipt retained unchanged."
+}
