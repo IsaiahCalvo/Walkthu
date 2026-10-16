@@ -55,3 +55,9 @@ export type { TranslationDirection, TranslationDirectionOptions } from "./indoor
 
 export { createBasaltProviderState, BASALT_OBSERVED_MODULE_SHA256, BASALT_PROVIDER_POLICY } from "./indoor/basalt-provider-state";
 export type { BasaltProviderOwner, BasaltExperimentalDeclaration, BasaltConditionalCandidate, BasaltProviderResult } from "./indoor/basalt-provider-state";
+
+export { createBasaltGeometricQuality, BASALT_GEOMETRIC_QUALITY_POLICIES } from "./indoor/basalt-geometric-quality";
+export type {
+  BasaltGeometricQualityPolicy, BasaltGeometricQualityContext, BasaltGeometricCurrentInput,
+  BasaltGeometricProviderOwner, BasaltGeometricQualityInput, BasaltGeometricQualityResult,
+} from "./indoor/basalt-geometric-quality";
