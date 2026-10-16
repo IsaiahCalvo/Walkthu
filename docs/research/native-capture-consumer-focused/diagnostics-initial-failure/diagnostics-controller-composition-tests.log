@@ -1,0 +1,72 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-capture-consumer/apps/mobile
+
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > is inert until mounted and explicitly started; unsupported builds never request permission 12ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > requests directly in the user call, cancels promptly and allows restart before old permission resolves 6ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > old permission completion first cannot clear a newer pending start 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > keeps pixels off without a real processor and explicitly discards metadata with transport ACK 7ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > preserves exact ns, raw accel/gyro units and owned samples without implying processing 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > rejects overflow, numeric ns, malformed batches and guessed token identities before processing 5ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > retires unknown native status even before an epoch is assigned 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > stops on AppState loss and unmount, and never automatically resumes or accepts old callbacks 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > one retired pending processor cannot publish late or create unbounded work on restart 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > throttles actual processor work using exact receipt ns, and rollback invalidates source 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > transport ACK rejection retires source rather than pretending backend consumption 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > strictly decodes bounded canonical gray8 and rejects whitespace/padding/size 6ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > feeds actual JSfeat translated authored images into current-only feature IDs with raw camera ns unmapped 1223ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > fresh reset scopes retire old tracks; texture loss honestly emits unknown 897ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > copies exactly matched raw camera fields without turning them into output-image calibration 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > malformed status and duplicate IMU source time retire previous observations 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > late ACK completion cannot mutate a later owner 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > bounded receipt-relative range is explicit and raw camera time is never rounded into acquisition 13ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > preserves whitelisted raw clocks and geometry including timestamp-source property and pixel transform 26ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > a mismatched native epoch on the current JS ticket immediately retires prior software features 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > keeps absent counters unknown and exact reported zero/Long values distinct 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > marks malformed/overflow diagnostic counters failed without coercing them to zero 6ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > retains exact raw native status and last explicit sensor report without inventing cadence 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > preserves unavailable and invalid sensor states and absence of a requested period 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > clears retired diagnostics on restart and ignores stale status/frame/IMU callbacks 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > retains failed/rejected status provenance without restoring it to a new epoch 31ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > scoped native diagnostic reports > hands immutable raw drop metadata to the real frontend and does not reset source reports for image geometry 78ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > keeps the Android action absent when the module is missing or platform is unsupported 1056ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > mounts no camera or permission flow before explicit actions 175ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > owns media and indoor views exclusively through close and reopen 623ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > Android Back retires the selected view and leaves master audio running 520ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > background retires camera ownership without automatic resume or stopping master audio 114ms
+ × src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > scope changes unmount old sessions and require a fresh explicit start 443ms
+   → expected 1 to be 2 // Object.is equality
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > a pending old permission cannot mount a source after Back or replace the new source 988ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > preserves actual media callback storage and closes only its own lease 114ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > retires the old owner in layout commit before an enclosing layout observer 83ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > finishes an already-started old copy after Close without closing the later indoor owner 153ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > finishes a copy in its captured old scope after account/walkthrough changes 145ms
+ ✓ src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > a late retired photo cannot save or close a later indoor lease 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/CaptureScreen.camera-integration.test.ts > actual CaptureScreen camera composition with authored native hosts > scope changes unmount old sessions and require a fresh explicit start
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/features/capture/CaptureScreen.camera-integration.test.ts:123:53
+    121|     view.rerender(element({ user: { id: "next-authored-owner" } } as S…
+    122|     expect(screen.queryByRole("dialog")).toBeNull(); expect(native.nat…
+    123|     await openIndoor(); expect(native.nativeMounts).toBe(2); expect(na…
+       |                                                     ^
+    124|   });
+    125|   it("a pending old permission cannot mount a source after Back or rep…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 38 passed (39)
+   Start at  13:03:30
+   Duration  21.19s (transform 3.85s, setup 0ms, import 5.67s, tests 6.91s, environment 5.22s)
+
+JSON report written to /workspace/scratch/native-capture-diagnostics-focused/acf96340-d64f-4d5d-960e-886f2a832928/tests.json

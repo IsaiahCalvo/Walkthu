@@ -1,0 +1,25 @@
+{
+  "kind": "Actual failed diagnostic focused phase; types unexecuted; authored DOM/lifecycle evidence only",
+  "files": {
+    "diagnostics-controller-composition-tests.log": {
+      "sha256": "0ed94ae172d114fddcb86f6d1814bb01eb2e27daece64cc49d2b3204c10dc0ec",
+      "bytes": 9108
+    },
+    "receipt.json": {
+      "sha256": "99534ed23f969ed2c391240584daada852a5d1a0e10401ce14d2690cfb38a2bb",
+      "bytes": 6231
+    },
+    "run.py": {
+      "sha256": "58caeefa0c935ccf89c8299bf8d18e1634efeee18032c7d5ad094e37b4074dc2",
+      "bytes": 6025
+    },
+    "supervisor.log": {
+      "sha256": "99534ed23f969ed2c391240584daada852a5d1a0e10401ce14d2690cfb38a2bb",
+      "bytes": 6231
+    },
+    "tests.json": {
+      "sha256": "1dd73e52c62fffda8144a306d654579fef40e747f15d3a951edce9e18be813b1",
+      "bytes": 16443
+    }
+  }
+}

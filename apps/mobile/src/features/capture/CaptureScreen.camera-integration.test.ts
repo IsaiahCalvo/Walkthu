@@ -74,9 +74,12 @@ const session = { user: { id: "authored-owner" } } as Session;
 const element = (owner = session, plan = walkthrough) => React.createElement(CaptureScreen, { session: owner, walkthrough: plan, onClose: vi.fn() });
 const deferred = <T,>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
 async function openIndoor() {
+  const previousMounts = native.nativeMounts;
   fireEvent.click(await screen.findByRole("button", { name: "Indoor sources" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Start sources" }));
   await screen.findByTestId("indoor-native-camera");
+  // The authored host emits warming in a passive effect; DOM presence is an earlier barrier.
+  await waitFor(() => expect(native.nativeMounts).toBe(previousMounts + 1));
 }
 beforeEach(() => {
   cleanup(); vi.clearAllMocks(); native.available = true; native.platform = "android"; native.appState = "active"; native.listeners.clear(); native.requestClose = null;
