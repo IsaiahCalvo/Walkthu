@@ -14,7 +14,7 @@ def main():
  def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
  def verify():
   p=HERE/'source-freeze.json'
-  if len(sys.argv)!=2 or sha(p)!=sys.argv[1]:raise ValueError('explicit-reviewed-freeze-required')
+  if len(sys.argv)not in[2,3] or sha(p)!=sys.argv[1]:raise ValueError('explicit-reviewed-freeze-required')
   freeze=json.loads(p.read_text())
   if freeze['execution_tree']!=str(HERE):raise ValueError('exact-source-tree')
   for item in freeze['control_inputs']:
@@ -23,14 +23,16 @@ def main():
   return freeze
  child=None;owned=set();save()
  try:
-  frozen=verify();receipt['freeze_sha256']=sys.argv[1]
+  frozen=verify();receipt['freeze_sha256']=sys.argv[1];group=sys.argv[2]if len(sys.argv)==3 else None
+  selected=frozen['control_groups'][group]if group is not None else {'files':frozen['control_files'],'count':frozen['control_count']}
+  expected=selected['count'];receipt['expected_controls']=expected;receipt['control_group']=group or 'full-current'
   sys.path.insert(0,str(HERE.parent/'basalt-vio-reactor'));sys.path.insert(0,str(HERE.parent/'go-webview-vio-bridge'))
   from processes import cleanup,watch
   from reaping import enable_subreaper,cleanup_adopted
   receipt['subreaper']=enable_subreaper()
   remaining=20-4-(time.monotonic()-started)
   if remaining<=0:raise ValueError('no-launch-budget')
-  command=[frozen['node_path'],'--test','--test-reporter=tap',*[str(HERE/f)for f in frozen['control_files']]]
+  command=[frozen['node_path'],'--test','--test-reporter=tap',*[str(HERE/f)for f in selected['files']]]
   with(folder/'stdout.log').open('wb')as log:
    def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(131072,131072))
    child=subprocess.Popen(command,preexec_fn=limits,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env={**os.environ,'NODE_OPTIONS':''})
@@ -41,7 +43,7 @@ def main():
   text=(folder/'stdout.log').read_text()
   counts={k:int(__import__('re').search(r'^# '+k+r' (\d+)$',text,__import__('re').M).group(1))for k in ['tests','pass','fail','skipped','todo']}
   receipt['actual_control_counts']=counts
-  receipt['status']='passed'if receipt['exit_code']==0 and counts=={'tests':54,'pass':54,'fail':0,'skipped':0,'todo':0}else'failed'
+  receipt['status']='passed'if receipt['exit_code']==0 and counts=={'tests':expected,'pass':expected,'fail':0,'skipped':0,'todo':0}else'failed'
  except BaseException as e:
   receipt.update(status='failed',reason=str(e)[:400])
   if child is not None:receipt['cleanup']=cleanup(child,owned);receipt['adopted_cleanup']=cleanup_adopted()

@@ -1,0 +1,26 @@
+{
+  "status": "failed",
+  "scope": "authored Chromium-emulated ReactNativeWebView string channel; actual static host+Worker+observed WASM; not Android/WKWebView/physical proof",
+  "contention": "Parent root Gradle configuration1worker may overlap; no isolated performance or causal attribution claim",
+  "cases": {
+    "nonempty": {
+      "status": "not-executed",
+      "expectedFrames": 2,
+      "completedFrames": 0,
+      "expectedKernelEmissions": 2
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1,
+      "completedFrames": 0,
+      "expectedKernelEmissions": 0
+    }
+  },
+  "expectedFrames": 3,
+  "publicInput": false,
+  "nativeQualifiedPositions": 0,
+  "externalRequests": 0,
+  "reason": "toString() radix argument must be between 2 and 36",
+  "finalAssetGuards": "passed",
+  "requests": []
+}

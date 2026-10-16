@@ -1,0 +1,19 @@
+{
+  "scope": "One authored actual static bundle compatibility attempt, no physical native-WebView or public replay",
+  "whole_cap_s": 60,
+  "cleanup_postguard_reserve_s": 8,
+  "cases": {"nonempty": 2, "empty": 1},
+  "expected_frames": 3,
+  "expected_kernel_emissions": 2,
+  "source_role": "unqualified-source; authored fixture Native API DTOs, explicitly not actual camera/IMU acquisition",
+  "assets": "/workspace/scratch/native-worker-vio-external/assets/3f858382-ae49-42f9-9fab-2d9baa67282b/build/apk-assets/walkthu-vio-assets",
+  "manifestSha256": "97d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da",
+  "asset_source_freeze": "dfb5f7aa59617062b79a700141392b15d5e8d5e9c3714c22d442fedacda0c3bd",
+  "module_sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+  "bounds_ms": {"init": 5000, "worker_process": 900, "host_process": 1000, "UI_heartbeat_maximum": 250},
+  "authored_pixels": "Seed7 LCG160x120 texture, secondframe shifts1pxright/zero-leftedge; emptyallzero. Node fixturepreparation before pagepulse explicitlytimed. No warmup/savedsource frames.",
+  "heartbeat": "Real mainrealm interval100ms armedbeforeanyawait in documentinit; setup/init/process/dispose/retired phases, all gaps andfinaltail retained; at least2intervalsamples/max250ms. Explicit250ms postretirement UIobservation, no backend/warmup input.",
+  "contention": "Parent root Gradle configuration1worker may overlap; no isolated performance or causal attribution claim",
+  "provider": "Actual shared3ac95c8 gate, explicitunmeasuredmodel+configuredgravityassumption. No conditionalcandidate canqualify within twoemissions; no geometric/nativeposition claim.",
+  "no_automatic_identical_retry": true
+}

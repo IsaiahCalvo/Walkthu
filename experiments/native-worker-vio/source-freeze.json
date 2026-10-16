@@ -1,5 +1,5 @@
 {
-  "status": "Observed9224/strictsharedprovider/nativeprovenance source:53 previouscontrols passed;54 currentcontrols/assetbundle/runtime pending",
+  "status": "Actualfirstsmokeprelaunchfailure preserved; explicitbodyfield/focused2serializationcontrols/newsmoke pending; productassetsunchanged",
   "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio",
   "control_files": [
     "profile.test.mjs",
@@ -112,8 +112,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/controls.py",
-      "bytes": 4316,
-      "sha256": "cd262422e5d2595f5c036b05d945df2e53aa4923d582c74d746127e560fc2a56",
+      "bytes": 4627,
+      "sha256": "a78df7ea5964eb35efde27527bf0f334bf9c655e348bec3d1d95a0714c57166e",
       "role": "owned-source-or-control"
     },
     {
@@ -220,8 +220,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/processor.d.mts",
-      "bytes": 2275,
-      "sha256": "bfdcaf9799b1c1f9b6592cd021da1c26d99fe49d38106952f09095351c699fc0",
+      "bytes": 2276,
+      "sha256": "abe4b9d5450f99ecff9f341c95c694279dffaafa25bb5b8ec0a5a709402699d1",
       "role": "owned-source-or-control"
     },
     {
@@ -252,6 +252,36 @@
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/profile.test.mjs",
       "bytes": 2334,
       "sha256": "5261a3f0a17e840e6106eb06c64930c468ca89f040f4e313ef7de0e4632e0f3d",
+      "role": "owned-source-or-control"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/smoke-assets.cjs",
+      "bytes": 927,
+      "sha256": "486b48d37148926724b5ad865788dd20f3b8aa4e6a2a432f52f2821f661861ec",
+      "role": "owned-source-or-control"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/smoke-assets.test.cjs",
+      "bytes": 1498,
+      "sha256": "94c4f485936c90a110fa76a761ea0861bae57ca5a448d2dba939297cd33113b9",
+      "role": "owned-source-or-control"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/smoke-plan.json",
+      "bytes": 1715,
+      "sha256": "f009eebd977086cba0a1d44ccc6388e86935e52c07ce3ecc6aac6f5dfd59233c",
+      "role": "owned-source-or-control"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/smoke.cjs",
+      "bytes": 11317,
+      "sha256": "47574c14170a1c629bf05ad815c84f326768d7c828250341e0e217afbcf6b9d2",
+      "role": "owned-source-or-control"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/smoke.py",
+      "bytes": 4596,
+      "sha256": "d177dc49371dd21878a463f844e45b5183c949989b5acd0e13886c3cd17ddd12",
       "role": "owned-source-or-control"
     },
     {
@@ -491,7 +521,7 @@
   "native_qualified_positions": 0,
   "app_shared_contract_changed": false,
   "old_public_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
-  "previous_source_freeze_sha256": "50f8f75e07a58c36a1f6460517ec0d88465a79b731f996b87be892696eb5dd08",
+  "previous_source_freeze_sha256": "304dc35ecbdb41946a5d958728cec3f8ff43ecfdd38e1cf0dad118ef6b921782",
   "additional_runtime_inputs": [
     {
       "path": "/workspace/Walkthu/node_modules/esbuild/lib/main.js",
@@ -780,9 +810,41 @@
       "bytes": 5093,
       "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
       "role": "selected-license-or-tool"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/browser-processes.cjs",
+      "bytes": 2328,
+      "sha256": "bc25ca565098a2e9794578b1d045178bce1272ad2ad0b6ada1cedd35128ad5bb",
+      "role": "selected-browser-source-not-full-tool-closure"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/index.js",
+      "bytes": 648,
+      "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44",
+      "role": "selected-browser-source-not-full-tool-closure"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/package.json",
+      "bytes": 2016,
+      "sha256": "f5c873af32da3a56849a77a73eb4e6acf9629d58564ba420077feea88800225c",
+      "role": "selected-browser-source-not-full-tool-closure"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/browsers.json",
+      "bytes": 1941,
+      "sha256": "469f17a82348978f79738981bc8af9b4e8516aac5a020018911fff39b755fe60",
+      "role": "selected-browser-source-not-full-tool-closure"
     }
   ],
   "provider_source_binding": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
   "provider_source_commit": "3ac95c8",
-  "provider_source_controls": "40/40+sharedtypes/publicES2017actualPASS perMono, not a newruntimeclaim"
+  "provider_source_controls": "40/40+sharedtypes/publicES2017actualPASS perMono, not a newruntimeclaim",
+  "control_groups": {
+    "smoke-assets": {
+      "files": [
+        "smoke-assets.test.cjs"
+      ],
+      "count": 2
+    }
+  }
 }

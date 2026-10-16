@@ -1,0 +1,10 @@
+{
+  "scope": "Node parser only; no module import/browser/backend/fixture execution",
+  "cap_s": 10,
+  "source_sha256": "47574c14170a1c629bf05ad815c84f326768d7c828250341e0e217afbcf6b9d2",
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "status": "passed",
+  "wall_s": 0.1319891360180918
+}

@@ -1,0 +1,63 @@
+{
+  "uuid": "e217bd14-9f04-4c4b-ab47-ca8c8249da3d",
+  "status": "failed",
+  "whole_cap_s": 60,
+  "expected_cases": {
+    "nonempty": 2,
+    "empty": 1
+  },
+  "expected_frames": 3,
+  "browser_execution": "started",
+  "public_input": false,
+  "native_qualified_positions": 0,
+  "freeze_sha256": "304dc35ecbdb41946a5d958728cec3f8ff43ecfdd38e1cf0dad118ef6b921782",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 243781,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 243812,
+  "exit_code": 1,
+  "cleanup": {
+    "observed_owned_processes": 1,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "case_summary": {
+    "nonempty": {
+      "status": "not-executed",
+      "expectedFrames": 2,
+      "completedFrames": 0,
+      "reason": null,
+      "stage": null
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1,
+      "completedFrames": 0,
+      "reason": null,
+      "stage": null
+    }
+  },
+  "group_absent": true,
+  "final_source_disk_guards": "passed",
+  "retained_files": [
+    {
+      "path": "browser.json",
+      "bytes": 832,
+      "sha256": "eb77eebf9649784dcea4038668c6d25c68ff159b6b90c89d8e781192ccd34cf3"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 207,
+      "sha256": "d292046ba8a7194a329b786a8b901f7f67f9d86218dab53ef59f7a9569640c54"
+    }
+  ],
+  "wall_s": 18.74706428698846,
+  "measurement_scope": "through cleanup/final guards/hashes; finalwrite/returntail separatelyobserved"
+}
