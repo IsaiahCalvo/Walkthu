@@ -1,0 +1,635 @@
+{
+  "revision": "69488123ed9362dd44b6f28e7f4680abbff1442b",
+  "api_tree_sha256": "db68e68daa50ef081e214e3f038d6c961c87bbdd0bfa5dbfcf7e51b2b8e5909e",
+  "url_prefix": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/",
+  "files": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "bytes": 35149
+    },
+    {
+      "path": "ReadMe.md",
+      "git_blob_sha1": "1448a49c1acc3c1c23d6631e8e49be2e49e1a500",
+      "bytes": 13100
+    },
+    {
+      "path": "config/tum_vi/estimator_config.yaml",
+      "git_blob_sha1": "708cb3e53e269372e9625af10de65440549db586",
+      "bytes": 3561
+    },
+    {
+      "path": "config/tum_vi/kalibr_imu_chain.yaml",
+      "git_blob_sha1": "0b9bca85414922d7d299ccaf3089b5193e50c584",
+      "bytes": 1351
+    },
+    {
+      "path": "config/tum_vi/kalibr_imucam_chain.yaml",
+      "git_blob_sha1": "4c47b0a2184f2d3bc42af0384eae6eedd0fe98fa",
+      "bytes": 1530
+    },
+    {
+      "path": "ov_core/CMakeLists.txt",
+      "git_blob_sha1": "ecc1cc82b784769aac3308900faea5f254aa89f5",
+      "bytes": 3000
+    },
+    {
+      "path": "ov_core/cmake/ROS1.cmake",
+      "git_blob_sha1": "93d016424d06a65678afe5b4f93ad0d1e4484ed7",
+      "bytes": 3433
+    },
+    {
+      "path": "ov_core/cmake/ROS2.cmake",
+      "git_blob_sha1": "b4ed9b7e3e9f6e55eb3c0d881af0437f51c7982d",
+      "bytes": 2730
+    },
+    {
+      "path": "ov_core/package.xml",
+      "git_blob_sha1": "f4a0e7d8a2f8602221a3ced30c6632452d0683f3",
+      "bytes": 1978
+    },
+    {
+      "path": "ov_core/src/cam/CamBase.h",
+      "git_blob_sha1": "da1cbcf7354920ce2b0ace1704dc60d6d6c7027f",
+      "bytes": 6203
+    },
+    {
+      "path": "ov_core/src/cam/CamEqui.h",
+      "git_blob_sha1": "df727172dd876756cd814237b41f0ac55b34c30a",
+      "bytes": 10070
+    },
+    {
+      "path": "ov_core/src/cam/CamRadtan.h",
+      "git_blob_sha1": "80e0c5bae3ac9465ec04c40e7dbb3f12b4effc28",
+      "bytes": 8580
+    },
+    {
+      "path": "ov_core/src/cpi/CpiBase.h",
+      "git_blob_sha1": "a05be84f59e78283ceb3e751fcc4e942f908339e",
+      "bytes": 7862
+    },
+    {
+      "path": "ov_core/src/cpi/CpiV1.cpp",
+      "git_blob_sha1": "7b9224d0b6ee15e622c6c1db65ee1e548be192de",
+      "bytes": 12304
+    },
+    {
+      "path": "ov_core/src/cpi/CpiV1.h",
+      "git_blob_sha1": "bb5dbf0bf0dc3213517b9ec147d907e2b0a1aac4",
+      "bytes": 3825
+    },
+    {
+      "path": "ov_core/src/cpi/CpiV2.cpp",
+      "git_blob_sha1": "10e280631e5e1eb157e81179b3e2e12a4bfbafd8",
+      "bytes": 16052
+    },
+    {
+      "path": "ov_core/src/cpi/CpiV2.h",
+      "git_blob_sha1": "44594c12485d401c7a6f3f4562b3aef40e987dc7",
+      "bytes": 4419
+    },
+    {
+      "path": "ov_core/src/dummy.cpp",
+      "git_blob_sha1": "a8d3796360d5f31506b4099ad37d9ff0406a66cf",
+      "bytes": 3655
+    },
+    {
+      "path": "ov_core/src/feat/Feature.cpp",
+      "git_blob_sha1": "05532d102a84246880c193c8ad37933275d1f7e7",
+      "bytes": 3767
+    },
+    {
+      "path": "ov_core/src/feat/Feature.h",
+      "git_blob_sha1": "f0bd8a8c0dab6b8a3774dbf8b96423df4908d8bf",
+      "bytes": 3571
+    },
+    {
+      "path": "ov_core/src/feat/FeatureDatabase.cpp",
+      "git_blob_sha1": "0e18b248e8344b34cff54de60707d9b0ab56a374",
+      "bytes": 11341
+    },
+    {
+      "path": "ov_core/src/feat/FeatureDatabase.h",
+      "git_blob_sha1": "df486227f147586d3cd8b7b3832e1776ea464e21",
+      "bytes": 6501
+    },
+    {
+      "path": "ov_core/src/feat/FeatureHelper.h",
+      "git_blob_sha1": "db35c555f08fd4af1785c5b2fdddce529ab76f49",
+      "bytes": 6813
+    },
+    {
+      "path": "ov_core/src/feat/FeatureInitializer.cpp",
+      "git_blob_sha1": "05b8d9e1b0425b931cb0e5b6ec2ec3d9ffd44c6e",
+      "bytes": 17444
+    },
+    {
+      "path": "ov_core/src/feat/FeatureInitializer.h",
+      "git_blob_sha1": "6477f6b81e55f1691b33afe77826307d6de5dae9",
+      "bytes": 5661
+    },
+    {
+      "path": "ov_core/src/feat/FeatureInitializerOptions.h",
+      "git_blob_sha1": "52a84c442b27630698ab89763a7d6e7747115512",
+      "bytes": 3843
+    },
+    {
+      "path": "ov_core/src/plot/matplotlibcpp.h",
+      "git_blob_sha1": "dd8be4e2d0713250cfcd845e333038632c761bd9",
+      "bytes": 60931
+    },
+    {
+      "path": "ov_core/src/sim/BsplineSE3.cpp",
+      "git_blob_sha1": "48a73c54a5ccbfc6039aefb40f676a790d680f98",
+      "bytes": 13910
+    },
+    {
+      "path": "ov_core/src/sim/BsplineSE3.h",
+      "git_blob_sha1": "205288f91067cf0bad44bfa5b6bc39b5bb3c732b",
+      "bytes": 9838
+    },
+    {
+      "path": "ov_core/src/test_profile.cpp",
+      "git_blob_sha1": "1dd4d91fddb96efa6011b973680c23146b233b81",
+      "bytes": 13995
+    },
+    {
+      "path": "ov_core/src/test_tracking.cpp",
+      "git_blob_sha1": "66e072bd19aefc5795ef3dcaf4b74c5af7863e8a",
+      "bytes": 13880
+    },
+    {
+      "path": "ov_core/src/test_webcam.cpp",
+      "git_blob_sha1": "6728617dc5d7eeefe40d2c0250443520b5c7c747",
+      "bytes": 8474
+    },
+    {
+      "path": "ov_core/src/track/Grider_FAST.h",
+      "git_blob_sha1": "00680caa84de228e82aeef8eeea2d40d15d0a8f8",
+      "bytes": 7447
+    },
+    {
+      "path": "ov_core/src/track/Grider_GRID.h",
+      "git_blob_sha1": "59cede9b8eb0884eebc0fb24d07d12c31574efc9",
+      "bytes": 7670
+    },
+    {
+      "path": "ov_core/src/track/TrackAruco.cpp",
+      "git_blob_sha1": "953eaa321d97deababcf7b98fc1120384eebd61a",
+      "bytes": 9980
+    },
+    {
+      "path": "ov_core/src/track/TrackAruco.h",
+      "git_blob_sha1": "35738aaaeddfcb1c0e13f300e25c0851fc252b47",
+      "bytes": 5424
+    },
+    {
+      "path": "ov_core/src/track/TrackBase.cpp",
+      "git_blob_sha1": "e214c233fef95de2d50991480d5cba464cd644fd",
+      "bytes": 11483
+    },
+    {
+      "path": "ov_core/src/track/TrackBase.h",
+      "git_blob_sha1": "e0afee1d9d79064b053adc4d2c455c3c8d7005ae",
+      "bytes": 8293
+    },
+    {
+      "path": "ov_core/src/track/TrackDescriptor.cpp",
+      "git_blob_sha1": "915873d4edec0e25f3db25371b11e2548910d4aa",
+      "bytes": 25235
+    },
+    {
+      "path": "ov_core/src/track/TrackDescriptor.h",
+      "git_blob_sha1": "30ce9097fd30dba578bc699a2a45dada9183a686",
+      "bytes": 8388
+    },
+    {
+      "path": "ov_core/src/track/TrackKLT.cpp",
+      "git_blob_sha1": "d2fe388f1bb76c0c80ff927cc454daeab1e0ea6a",
+      "bytes": 41333
+    },
+    {
+      "path": "ov_core/src/track/TrackKLT.h",
+      "git_blob_sha1": "f3ed6ea3e5594b88c584f275206509de82ad92af",
+      "bytes": 7387
+    },
+    {
+      "path": "ov_core/src/track/TrackSIM.cpp",
+      "git_blob_sha1": "dc1e6185feb4965b05432a16fdccf27a4bcbd32e",
+      "bytes": 2739
+    },
+    {
+      "path": "ov_core/src/track/TrackSIM.h",
+      "git_blob_sha1": "12ab5c1e9ce987eded62d8e00770562c11c53f8d",
+      "bytes": 2712
+    },
+    {
+      "path": "ov_core/src/types/IMU.h",
+      "git_blob_sha1": "fd8b74d139f2b556eaf908b1e137e1a74c608bea",
+      "bytes": 6979
+    },
+    {
+      "path": "ov_core/src/types/JPLQuat.h",
+      "git_blob_sha1": "48a547b1b8254259518b4885f7feaf2c13202492",
+      "bytes": 6609
+    },
+    {
+      "path": "ov_core/src/types/Landmark.cpp",
+      "git_blob_sha1": "4d20e4e742508dee7e6641de8323eec878bce080",
+      "bytes": 5170
+    },
+    {
+      "path": "ov_core/src/types/Landmark.h",
+      "git_blob_sha1": "e3965435e8a7c2df366a2b490ca14ad678ab75d1",
+      "bytes": 4019
+    },
+    {
+      "path": "ov_core/src/types/LandmarkRepresentation.h",
+      "git_blob_sha1": "43992f10c7ae19bf8abb0cc0e2dc61e2816fa508",
+      "bytes": 4132
+    },
+    {
+      "path": "ov_core/src/types/PoseJPL.h",
+      "git_blob_sha1": "ec11df5ad22bd7f7e8c0ed1241a2bd8b10070e5e",
+      "bytes": 5262
+    },
+    {
+      "path": "ov_core/src/types/Type.h",
+      "git_blob_sha1": "613572505dbce362dd4cf2a50f85e4b784409090",
+      "bytes": 4072
+    },
+    {
+      "path": "ov_core/src/types/Vec.h",
+      "git_blob_sha1": "2725182b07107d67723c3f40074bdab3dbbc2413",
+      "bytes": 1971
+    },
+    {
+      "path": "ov_core/src/utils/colors.h",
+      "git_blob_sha1": "0c34a022a8347445c894d474db3aa3f8d051dd27",
+      "bytes": 1999
+    },
+    {
+      "path": "ov_core/src/utils/dataset_reader.h",
+      "git_blob_sha1": "01589e5474f0cc11bc02c024349955c7ae9a4978",
+      "bytes": 8417
+    },
+    {
+      "path": "ov_core/src/utils/opencv_lambda_body.h",
+      "git_blob_sha1": "1c4cbff8e4de0d0a2f5bf36d4de0bc548e6884e1",
+      "bytes": 1781
+    },
+    {
+      "path": "ov_core/src/utils/opencv_yaml_parse.h",
+      "git_blob_sha1": "3ee98148306edaabb0df884f9ba4cc30747e0dcf",
+      "bytes": 27339
+    },
+    {
+      "path": "ov_core/src/utils/print.cpp",
+      "git_blob_sha1": "36195e92d8a3ef280add7e9ae485f5568f6d1038",
+      "bytes": 5409
+    },
+    {
+      "path": "ov_core/src/utils/print.h",
+      "git_blob_sha1": "94e842df2ea5d2533ce900a38ec1a2631587b5bd",
+      "bytes": 3868
+    },
+    {
+      "path": "ov_core/src/utils/quat_ops.h",
+      "git_blob_sha1": "6b1e7c337fac5bd8810ed033c33dbff1197344d8",
+      "bytes": 21520
+    },
+    {
+      "path": "ov_core/src/utils/sensor_data.h",
+      "git_blob_sha1": "98811f638a883283ede5bcb8711e4fb1be5e85f2",
+      "bytes": 2503
+    },
+    {
+      "path": "ov_init/CMakeLists.txt",
+      "git_blob_sha1": "0e7c58ade6dcaee90032f748ef177dd859320eaa",
+      "bytes": 2719
+    },
+    {
+      "path": "ov_init/cmake/ROS1.cmake",
+      "git_blob_sha1": "c83be64c314ba2b745f6f05cfe3df255bc5e04d5",
+      "bytes": 4479
+    },
+    {
+      "path": "ov_init/cmake/ROS2.cmake",
+      "git_blob_sha1": "0d1634f733e8bfe08c919c75b74fe17f355a2459",
+      "bytes": 2939
+    },
+    {
+      "path": "ov_init/package.xml",
+      "git_blob_sha1": "8a39028cb7e098025f8e93d343a92576b5c5cf3a",
+      "bytes": 2021
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_GenericPrior.cpp",
+      "git_blob_sha1": "96fa034a88e4323e90e038f722a591e465b29565",
+      "bytes": 7757
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_GenericPrior.h",
+      "git_blob_sha1": "1e3a376a55239a46a4f85934498f636722e14029",
+      "bytes": 3515
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_ImageReprojCalib.cpp",
+      "git_blob_sha1": "2feeecc17d888e1fa6e9270e1b6c54c0b40443c1",
+      "bytes": 6109
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_ImageReprojCalib.h",
+      "git_blob_sha1": "c42cffd08ef5c988ef4c15d1276187769e05bbfa",
+      "bytes": 2695
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_ImuCPIv1.cpp",
+      "git_blob_sha1": "aa459f17b2403d052b02d3e11023bf7edab2c716",
+      "bytes": 10440
+    },
+    {
+      "path": "ov_init/src/ceres/Factor_ImuCPIv1.h",
+      "git_blob_sha1": "6b360e4b50dd5ff4ce796a6fc46d44079930cbd8",
+      "bytes": 2698
+    },
+    {
+      "path": "ov_init/src/ceres/State_JPLQuatLocal.cpp",
+      "git_blob_sha1": "eb9b2d3d83219318b8beef8f69552ddd39f3682f",
+      "bytes": 3065
+    },
+    {
+      "path": "ov_init/src/ceres/State_JPLQuatLocal.h",
+      "git_blob_sha1": "2df21467fb8c8457f11f8ca3c32b3d96bda4fdf8",
+      "bytes": 2870
+    },
+    {
+      "path": "ov_init/src/dummy.cpp",
+      "git_blob_sha1": "cf21dbdf47da70fd1f3759f098f4c921924bd140",
+      "bytes": 2059
+    },
+    {
+      "path": "ov_init/src/dynamic/DynamicInitializer.cpp",
+      "git_blob_sha1": "dc48a11c9754533eae65b0e0e779a7007aad6075",
+      "bytes": 53557
+    },
+    {
+      "path": "ov_init/src/dynamic/DynamicInitializer.h",
+      "git_blob_sha1": "f4c1a824a0c7a3c79a5248f1a1fe183ff0758e6f",
+      "bytes": 4174
+    },
+    {
+      "path": "ov_init/src/init/InertialInitializer.cpp",
+      "git_blob_sha1": "5f9efeb535bd2ac58c09a85afc7d3660f39f4db1",
+      "bytes": 6633
+    },
+    {
+      "path": "ov_init/src/init/InertialInitializer.h",
+      "git_blob_sha1": "9269a9d5ef3b07f3ecaa19de3c9935a20cd3ae9d",
+      "bytes": 4943
+    },
+    {
+      "path": "ov_init/src/init/InertialInitializerOptions.h",
+      "git_blob_sha1": "47d1c3bce39f3cf9cb807bbb0d25e6bdae45822a",
+      "bytes": 20195
+    },
+    {
+      "path": "ov_init/src/sim/SimulatorInit.cpp",
+      "git_blob_sha1": "c705eb38029acc4278045785b227c7a9e622a7bb",
+      "bytes": 19828
+    },
+    {
+      "path": "ov_init/src/sim/SimulatorInit.h",
+      "git_blob_sha1": "ea36e9339bcb1e23b30ea2e24a6b5af039c03992",
+      "bytes": 7306
+    },
+    {
+      "path": "ov_init/src/static/StaticInitializer.cpp",
+      "git_blob_sha1": "be2308be165998cf784a18a4a9c88e8e1fca1cd6",
+      "bytes": 7172
+    },
+    {
+      "path": "ov_init/src/static/StaticInitializer.h",
+      "git_blob_sha1": "cb84a5b2e4f48fe025f17edda77e7d7e291a7582",
+      "bytes": 3973
+    },
+    {
+      "path": "ov_init/src/test_dynamic_init.cpp",
+      "git_blob_sha1": "9b20ced935dac66c1c8ed8ccb55feff18a457f77",
+      "bytes": 16801
+    },
+    {
+      "path": "ov_init/src/test_dynamic_mle.cpp",
+      "git_blob_sha1": "4cdea0937d29eb1492c5e29b6275d563cf27f305",
+      "bytes": 30132
+    },
+    {
+      "path": "ov_init/src/test_simulation.cpp",
+      "git_blob_sha1": "b8f4655ce5ca6afef586d4e2f029fdaa9707118b",
+      "bytes": 3204
+    },
+    {
+      "path": "ov_init/src/utils/helper.h",
+      "git_blob_sha1": "d2c3f03c24a745b879cd41069f4d334988655503",
+      "bytes": 20928
+    },
+    {
+      "path": "ov_msckf/CMakeLists.txt",
+      "git_blob_sha1": "5f8a2eb6373d71d59536369b3cae3c6df4ec3ec6",
+      "bytes": 2305
+    },
+    {
+      "path": "ov_msckf/cmake/ROS1.cmake",
+      "git_blob_sha1": "2ea4292cfdd331f50e399ecd9d4724dad27bd857",
+      "bytes": 6480
+    },
+    {
+      "path": "ov_msckf/cmake/ROS2.cmake",
+      "git_blob_sha1": "eacffbb208673f188a2d286b6ad59c9a65abb5e2",
+      "bytes": 3886
+    },
+    {
+      "path": "ov_msckf/package.xml",
+      "git_blob_sha1": "3386aba83c8855dbb622986b35071fba10968783",
+      "bytes": 3452
+    },
+    {
+      "path": "ov_msckf/src/core/VioManager.cpp",
+      "git_blob_sha1": "6a0d7b9144e71cfec8a1e7e3ae59f55da7c89c3c",
+      "bytes": 35880
+    },
+    {
+      "path": "ov_msckf/src/core/VioManager.h",
+      "git_blob_sha1": "3fd7089017920f7f5d94fcb1b86f8759e8d6c65c",
+      "bytes": 8661
+    },
+    {
+      "path": "ov_msckf/src/core/VioManagerHelper.cpp",
+      "git_blob_sha1": "48198bc14e68064d9a0ef81a3386d4f2b6d55926",
+      "bytes": 21324
+    },
+    {
+      "path": "ov_msckf/src/core/VioManagerOptions.h",
+      "git_blob_sha1": "0df7d159cef85d2181ee0709a558b64d0fc2b39b",
+      "bytes": 27326
+    },
+    {
+      "path": "ov_msckf/src/dummy.cpp",
+      "git_blob_sha1": "547983c38a672f09e2be10ce684f48f7df9b52ee",
+      "bytes": 2714
+    },
+    {
+      "path": "ov_msckf/src/ros/ROS1Visualizer.cpp",
+      "git_blob_sha1": "6e1cf127ddf9754c62ce8fafa246fb9381cf162f",
+      "bytes": 44607
+    },
+    {
+      "path": "ov_msckf/src/ros/ROS1Visualizer.h",
+      "git_blob_sha1": "9764a7bcc7e356dac5217eec4233c8fb2bfd3728",
+      "bytes": 6870
+    },
+    {
+      "path": "ov_msckf/src/ros/ROS2Visualizer.cpp",
+      "git_blob_sha1": "e91cd7430e042a8a62cc91ec571ee8be46022b5c",
+      "bytes": 45522
+    },
+    {
+      "path": "ov_msckf/src/ros/ROS2Visualizer.h",
+      "git_blob_sha1": "a737f80aa36941faee7fd71318a298f51a7c9bcb",
+      "bytes": 7712
+    },
+    {
+      "path": "ov_msckf/src/ros/ROSVisualizerHelper.cpp",
+      "git_blob_sha1": "b18474b379b0a145ca348e3b496d443e3c01da43",
+      "bytes": 21150
+    },
+    {
+      "path": "ov_msckf/src/ros/ROSVisualizerHelper.h",
+      "git_blob_sha1": "14c1514c669d958d387ea4bd1e74ba1a7aa363f7",
+      "bytes": 4937
+    },
+    {
+      "path": "ov_msckf/src/ros1_serial_msckf.cpp",
+      "git_blob_sha1": "28a91007968d22e70fb683ee47834fc87a7c8278",
+      "bytes": 11598
+    },
+    {
+      "path": "ov_msckf/src/run_simulation.cpp",
+      "git_blob_sha1": "7b5ee4efc813369519e3233d309d92487b2969ed",
+      "bytes": 6363
+    },
+    {
+      "path": "ov_msckf/src/run_subscribe_msckf.cpp",
+      "git_blob_sha1": "6a5b3413c740d79990c0caecaa1a1e1e7af596d5",
+      "bytes": 3648
+    },
+    {
+      "path": "ov_msckf/src/sim/Simulator.cpp",
+      "git_blob_sha1": "a37d5ed11cbe533e13205ceda9fcf3977089f1ba",
+      "bytes": 21912
+    },
+    {
+      "path": "ov_msckf/src/sim/Simulator.h",
+      "git_blob_sha1": "35b82af4161f16392a822573260b718a8c6c0a11",
+      "bytes": 7591
+    },
+    {
+      "path": "ov_msckf/src/state/Propagator.cpp",
+      "git_blob_sha1": "47879ecca51a0ed4c56b4316f9ae2e2f356d3b87",
+      "bytes": 48587
+    },
+    {
+      "path": "ov_msckf/src/state/Propagator.h",
+      "git_blob_sha1": "26b4af31612b68b0f13d93444ce4b1b5e824e7b5",
+      "bytes": 22125
+    },
+    {
+      "path": "ov_msckf/src/state/State.cpp",
+      "git_blob_sha1": "f8c4612fa0caaa651528d32a654b557e911e008c",
+      "bytes": 6652
+    },
+    {
+      "path": "ov_msckf/src/state/State.h",
+      "git_blob_sha1": "f83dee5ce06f6d8110527c9d941d77cce5bcb628",
+      "bytes": 6575
+    },
+    {
+      "path": "ov_msckf/src/state/StateHelper.cpp",
+      "git_blob_sha1": "0c89c56105ee5804821a8fae3def0ef1041e4a9c",
+      "bytes": 28680
+    },
+    {
+      "path": "ov_msckf/src/state/StateHelper.h",
+      "git_blob_sha1": "6c74013a00af1b6f3637fe328f289ddec8b4cd51",
+      "bytes": 11629
+    },
+    {
+      "path": "ov_msckf/src/state/StateOptions.h",
+      "git_blob_sha1": "95836e9f989e33e32a7485d16d3d28177f3097e9",
+      "bytes": 7950
+    },
+    {
+      "path": "ov_msckf/src/test_sim_meas.cpp",
+      "git_blob_sha1": "be0b11edeb2ee1aa20ad4c6e871d4f55b81f005a",
+      "bytes": 3179
+    },
+    {
+      "path": "ov_msckf/src/test_sim_repeat.cpp",
+      "git_blob_sha1": "aed1df054263fbcf25e431a0e67a978f6ef7a417",
+      "bytes": 5325
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterHelper.cpp",
+      "git_blob_sha1": "b36c004f78093b48d483bccef38726eb4f7c7810",
+      "bytes": 21546
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterHelper.h",
+      "git_blob_sha1": "6329ee61dffec05352281fb8b828bb22a3e074ad",
+      "bytes": 5820
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "git_blob_sha1": "9a00ade6bbe79b2ad5727eeb3737ee901cac5d29",
+      "bytes": 11315
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterMSCKF.h",
+      "git_blob_sha1": "149ea459224db98d2b2ebe575cac2ae00efb1b78",
+      "bytes": 2798
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterOptions.h",
+      "git_blob_sha1": "1cdca501baf2fc2cffa177636ebf8d4bd83457cb",
+      "bytes": 1593
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterSLAM.cpp",
+      "git_blob_sha1": "a769d01a6050f5e8141813fe04b8c621859cf2ba",
+      "bytes": 28243
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterSLAM.h",
+      "git_blob_sha1": "27fc961485c6bd7acdf60e489e5f0e4dbccdcb7b",
+      "bytes": 4118
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterZeroVelocity.cpp",
+      "git_blob_sha1": "3c5584626df52c5c45dfa13a41f4063a2dad9930",
+      "bytes": 14300
+    },
+    {
+      "path": "ov_msckf/src/update/UpdaterZeroVelocity.h",
+      "git_blob_sha1": "4b7f5f67a96fca74fba321e1ce22ebe1cec570d2",
+      "bytes": 5775
+    },
+    {
+      "path": "ov_msckf/src/utils/NoiseManager.h",
+      "git_blob_sha1": "f300506c0f70b7f1cf004123164deb0b92b59ae9",
+      "bytes": 2161
+    }
+  ],
+  "total_bytes": 1352433,
+  "max_total_bytes": 2097152,
+  "no_archive_download": true
+}
