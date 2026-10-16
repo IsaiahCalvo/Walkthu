@@ -180,3 +180,15 @@ shared noEmit typecheck in one<=60s serial supervised stage, using installed
 dependencies only. This is a new package/framework context; old experiment55pass
 does not claim those new checks already ran. Existing calibration, clock, IMU,
 hardware, metric pose and walking-authority limits remain exactly unchanged.
+
+Prepared routine supervisor (unexecuted): /tmp/walkthu-android-shared-checks.py,
+SHA256f229ab006344e6f5753ab7d32fea9aedf70bcadec4d5c9f2b9fdb8e5bd9c3e2b.
+Exact invocation after root lease:
+`PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python /tmp/walkthu-android-shared-checks.py`.
+It reuses the approved hash-bound Linux Budget/cleanup helper, verifies new
+module/test/barrel pins before/after, runs exactly55 one-worker Vitest cases and
+full shared noEmit types under60s inclusive, and refuses stale receipts/retry.
+It creates only an ignored worktree node_modules selector to existing installed
+dependencies; no package/lockfile/install changes. Actual JSON/logs remain in
+external android-camera-calibration-shared-checks until sanitized results are
+recorded in this report. It does not touch any frozen experiment source/evidence.
