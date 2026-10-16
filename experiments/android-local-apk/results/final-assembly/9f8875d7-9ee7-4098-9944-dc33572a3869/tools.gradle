@@ -1,0 +1,21 @@
+gradle.beforeProject { p ->
+  p.ext.set("ndkPath", "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b")
+  p.ext.set("ndkVersion", "27.1.12297006")
+  p.ext.set("compileSdkVersion", 36)
+  p.ext.set("buildToolsVersion", "36.0.0")
+  ["com.android.application", "com.android.library"].each { id ->
+    p.pluginManager.withPlugin(id) {
+      def android = p.extensions.getByName("android")
+      android.ndkPath = "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b"
+      android.ndkVersion = "27.1.12297006"
+      android.buildToolsVersion = "36.0.0"
+      p.extensions.getByName("androidComponents").finalizeDsl { dsl ->
+        dsl.defaultConfig.ndk.abiFilters.clear()
+        dsl.defaultConfig.ndk.abiFilters.add("arm64-v8a")
+        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.clear()
+        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.add("arm64-v8a")
+        println("WALKTHU_BUILD_ABI ${p.path} ndk=${dsl.defaultConfig.ndk.abiFilters} cmake=${dsl.defaultConfig.externalNativeBuild.cmake.abiFilters}")
+      }
+    }
+  }
+}

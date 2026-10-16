@@ -1,0 +1,782 @@
+{
+  "schema": "walkthu-android-apk-final-assembly-v1",
+  "run_id": "9f8875d7-9ee7-4098-9944-dc33572a3869",
+  "status": "failed-original-deadline-no-apk",
+  "receipt_status": "failed",
+  "root_cause_recorded": "TimeoutExpired from the original bounded build watcher",
+  "last_task_header": "> Task :app:mergeExtDexRelease",
+  "last_logged_transform": "Running dexing transform non-incrementally for '/workspace/scratch/android-local-apk-delivery/gradle-home/caches/modules-2/files-2.1/org.bouncycastle/bcprov-jdk15to18/1.81/e5961a1649ee994ed27009ec04778356d0b1292d/bcprov-jdk15to18-1.81.jar'",
+  "wall_s_recorded_before_final_receipt_write": 3587.840495072014,
+  "original_cap_s": 3600,
+  "deadline_extended": false,
+  "gradle_exit_code": null,
+  "gradle_exit_code_recorded": false,
+  "apk_receipt": null,
+  "expected_apk_exists": false,
+  "inspection_executed": false,
+  "embedded_expo_manifest_or_fingerprint_inspected": false,
+  "source_unchanged": true,
+  "assets_unchanged": true,
+  "runner_unchanged": true,
+  "asset_verifier_unchanged": true,
+  "source_inputs_independently_rechecked": 241,
+  "recorded_asset_manifest_sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+  "recorded_asset_files": {
+    "LICENSES.txt": {
+      "bytes": 160558,
+      "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2958,
+      "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "native-host.js": {
+      "bytes": 10572,
+      "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e"
+    },
+    "native-worker.html": {
+      "bytes": 418,
+      "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b"
+    },
+    "native-worker.js": {
+      "bytes": 260148,
+      "sha256": "a84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53"
+    },
+    "reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    }
+  },
+  "actual_native_task_header_abis": [
+    "arm64-v8a"
+  ],
+  "native_task_headers": [
+    "> Task :react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]",
+    "> Task :react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a][reanimated]",
+    "> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :expo-modules-core:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :expo-modules-core:buildCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :expo-updates:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :expo-updates:buildCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :react-native-gesture-handler:configureCMakeRelWithDebInfo[arm64-v8a]",
+    "> Task :react-native-gesture-handler:buildCMakeRelWithDebInfo[arm64-v8a]"
+  ],
+  "metro_log_evidence": [
+    "Android Bundled 116093ms apps/mobile/index.js (940 modules)",
+    "Writing bundle output to: /workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/generated/assets/react/release/index.android.bundle",
+    "Done writing bundle output",
+    "Starting process 'command '/workspace/scratch/indoor-native-apk/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile Command: /workspace/scratch/indoor-native-apk/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -w -emit-binary -max-diagnostic-width=80 -out /workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/generated/assets/react/release/index.android.bundle.hbc /workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/generated/assets/react/release/index.android.bundle -O -output-source-map",
+    "Successfully started process 'command '/workspace/scratch/indoor-native-apk/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc''"
+  ],
+  "last_18_task_headers": [
+    "> Task :walkthu-indoor-capture:compileReleaseLibraryResources",
+    "> Task :walkthu-vio-assets:compileReleaseLibraryResources",
+    "> Task :app:processReleaseResources",
+    "> Task :expo:bundleLibCompileToJarRelease",
+    "> Task :react-native-async-storage_async-storage:bundleLibCompileToJarRelease",
+    "> Task :react-native-blob-util:bundleLibCompileToJarRelease",
+    "> Task :react-native-community_netinfo:bundleLibCompileToJarRelease",
+    "> Task :react-native-gesture-handler:bundleLibCompileToJarRelease",
+    "> Task :react-native-pdf:bundleLibCompileToJarRelease",
+    "> Task :react-native-webview:bundleLibCompileToJarRelease",
+    "> Task :app:compileReleaseKotlin",
+    "> Task :app:javaPreCompileRelease",
+    "> Task :app:compileReleaseJavaWithJavac",
+    "> Task :app:dexBuilderRelease",
+    "> Task :app:desugarReleaseFileDependencies",
+    "> Task :app:mergeReleaseStartupProfile",
+    "> Task :app:mergeExtDexRelease",
+    "> Task :app:mergeExtDexRelease"
+  ],
+  "no_space_left_messages": 0,
+  "build_success_banner_present": false,
+  "build_failed_banner_present": false,
+  "cleanup": {
+    "observed_owned_processes": 23,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "snapshot_disk_available_bytes": {
+    "/workspace": 1784459264,
+    "/tmp": 6066286592
+  },
+  "partial_outputs_metadata_only": [
+    {
+      "path": "apps/mobile/android/app/build/generated/assets/react/release/index.android.bundle",
+      "bytes": 2178504,
+      "mtime_ns": 1792170765376179209,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libexpo-updates.so",
+      "bytes": 511296,
+      "mtime_ns": 1792168291279169926,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libappmodules.so",
+      "bytes": 15852672,
+      "mtime_ns": 1792168288203302838,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libpdfium.so",
+      "bytes": 4771352,
+      "mtime_ns": 1792168292143132573,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libimagepipeline.so",
+      "bytes": 8760,
+      "mtime_ns": 1792168292555114761,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libworklets.so",
+      "bytes": 13286512,
+      "mtime_ns": 1792168290851188429,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libreanimated.so",
+      "bytes": 36895880,
+      "mtime_ns": 1792168290639197593,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libnative-imagetranscoder.so",
+      "bytes": 585376,
+      "mtime_ns": 1792168292579113724,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libexpo-sqlite.so",
+      "bytes": 1828688,
+      "mtime_ns": 1792168291947141046,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libgesturehandler.so",
+      "bytes": 220032,
+      "mtime_ns": 1792168290159218331,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libhermesvm.so",
+      "bytes": 2141744,
+      "mtime_ns": 1792168293167088303,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libpdfiumandroid.so",
+      "bytes": 432200,
+      "mtime_ns": 1792168292151132227,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libreactnative.so",
+      "bytes": 118410296,
+      "mtime_ns": 1792168290147218849,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libhermestooling.so",
+      "bytes": 138824,
+      "mtime_ns": 1792168291295169233,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libarcore_sdk_c.so",
+      "bytes": 68072,
+      "mtime_ns": 1792168293314563126,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libfbjni.so",
+      "bytes": 2179840,
+      "mtime_ns": 1792168288247300936,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libnative-filters.so",
+      "bytes": 23712,
+      "mtime_ns": 1792168292535115626,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libc++_shared.so",
+      "bytes": 1794776,
+      "mtime_ns": 1792168288223301973,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libstatic-webp.so",
+      "bytes": 501856,
+      "mtime_ns": 1792168292435119949,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libgifimage.so",
+      "bytes": 318992,
+      "mtime_ns": 1792168292499117182,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libsurface_util_jni.so",
+      "bytes": 4896,
+      "mtime_ns": 1792168292639111130,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libexpo-modules-core.so",
+      "bytes": 21217112,
+      "mtime_ns": 1792168291255170963,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libreact_codegen_rnsvg.so",
+      "bytes": 7832040,
+      "mtime_ns": 1792168288575286766,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libarcore_sdk_jni.so",
+      "bytes": 100800,
+      "mtime_ns": 1792168293317176544,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libbarhopper_v3.so",
+      "bytes": 4946720,
+      "mtime_ns": 1792168292783104904,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libjsi.so",
+      "bytes": 4176744,
+      "mtime_ns": 1792168288327297480,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/libimage_processing_util_jni.so",
+      "bytes": 32544,
+      "mtime_ns": 1792168292637321864,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libpdfium.so",
+      "bytes": 4526852,
+      "mtime_ns": 1792168292295126001,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libimagepipeline.so",
+      "bytes": 7040,
+      "mtime_ns": 1792168292559114588,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libnative-imagetranscoder.so",
+      "bytes": 664736,
+      "mtime_ns": 1792168292611112340,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libexpo-sqlite.so",
+      "bytes": 1981816,
+      "mtime_ns": 1792168292043136895,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libhermesvm.so",
+      "bytes": 2622012,
+      "mtime_ns": 1792168293255084499,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libpdfiumandroid.so",
+      "bytes": 374444,
+      "mtime_ns": 1792168292303125655,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libreactnative.so",
+      "bytes": 6586556,
+      "mtime_ns": 1792168291739150038,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libhermestooling.so",
+      "bytes": 133284,
+      "mtime_ns": 1792168291623155053,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libarcore_sdk_c.so",
+      "bytes": 71224,
+      "mtime_ns": 1792168293331081213,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libfbjni.so",
+      "bytes": 166480,
+      "mtime_ns": 1792168291619155226,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libnative-filters.so",
+      "bytes": 22040,
+      "mtime_ns": 1792168292547115107,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libc++_shared.so",
+      "bytes": 1254988,
+      "mtime_ns": 1792168291615155398,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libstatic-webp.so",
+      "bytes": 550092,
+      "mtime_ns": 1792168292471118392,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libgifimage.so",
+      "bytes": 281448,
+      "mtime_ns": 1792168292523116144,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libsurface_util_jni.so",
+      "bytes": 3812,
+      "mtime_ns": 1792168292651110611,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libarcore_sdk_jni.so",
+      "bytes": 112148,
+      "mtime_ns": 1792168293335357348,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libbarhopper_v3.so",
+      "bytes": 6122368,
+      "mtime_ns": 1792168293035094010,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libjsi.so",
+      "bytes": 419860,
+      "mtime_ns": 1792168291631154707,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86/libimage_processing_util_jni.so",
+      "bytes": 41276,
+      "mtime_ns": 1792168292647698102,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libpdfium.so",
+      "bytes": 3194528,
+      "mtime_ns": 1792168292195130324,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libimagepipeline.so",
+      "bytes": 5876,
+      "mtime_ns": 1792168292558835004,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libnative-imagetranscoder.so",
+      "bytes": 341072,
+      "mtime_ns": 1792168292591113205,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libexpo-sqlite.so",
+      "bytes": 1266756,
+      "mtime_ns": 1792168291975139835,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libhermesvm.so",
+      "bytes": 1482404,
+      "mtime_ns": 1792168293199086920,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libpdfiumandroid.so",
+      "bytes": 269808,
+      "mtime_ns": 1792168292203129979,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libreactnative.so",
+      "bytes": 4338512,
+      "mtime_ns": 1792168291587156609,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libhermestooling.so",
+      "bytes": 74620,
+      "mtime_ns": 1792168291339167332,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libarcore_sdk_c.so",
+      "bytes": 46772,
+      "mtime_ns": 1792168293319551741,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libfbjni.so",
+      "bytes": 119456,
+      "mtime_ns": 1792168291331167678,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libnative-filters.so",
+      "bytes": 12588,
+      "mtime_ns": 1792168292538627415,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libc++_shared.so",
+      "bytes": 872872,
+      "mtime_ns": 1792168291327167851,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libstatic-webp.so",
+      "bytes": 367592,
+      "mtime_ns": 1792168292447119430,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libgifimage.so",
+      "bytes": 184380,
+      "mtime_ns": 1792168292507116836,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libsurface_util_jni.so",
+      "bytes": 3460,
+      "mtime_ns": 1792168292646375495,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libarcore_sdk_jni.so",
+      "bytes": 67212,
+      "mtime_ns": 1792168293327081387,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libbarhopper_v3.so",
+      "bytes": 3244440,
+      "mtime_ns": 1792168292923098852,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libjsi.so",
+      "bytes": 278860,
+      "mtime_ns": 1792168291347166986,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/armeabi-v7a/libimage_processing_util_jni.so",
+      "bytes": 24448,
+      "mtime_ns": 1792168292644884171,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libpdfium.so",
+      "bytes": 4966672,
+      "mtime_ns": 1792168292407121159,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libimagepipeline.so",
+      "bytes": 8464,
+      "mtime_ns": 1792168292562696185,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libnative-imagetranscoder.so",
+      "bytes": 720432,
+      "mtime_ns": 1792168292631111476,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libexpo-sqlite.so",
+      "bytes": 1879376,
+      "mtime_ns": 1792168292087134994,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libhermesvm.so",
+      "bytes": 2227600,
+      "mtime_ns": 1792168293311082078,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libpdfiumandroid.so",
+      "bytes": 418720,
+      "mtime_ns": 1792168292419120640,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libreactnative.so",
+      "bytes": 6351824,
+      "mtime_ns": 1792168291887143639,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libhermestooling.so",
+      "bytes": 135344,
+      "mtime_ns": 1792168291767148828,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libarcore_sdk_c.so",
+      "bytes": 68072,
+      "mtime_ns": 1792168293339724668,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libfbjni.so",
+      "bytes": 172952,
+      "mtime_ns": 1792168291763149000,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libnative-filters.so",
+      "bytes": 30528,
+      "mtime_ns": 1792168292551114934,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libc++_shared.so",
+      "bytes": 1252080,
+      "mtime_ns": 1792168291759149173,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libstatic-webp.so",
+      "bytes": 560968,
+      "mtime_ns": 1792168292491117528,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libgifimage.so",
+      "bytes": 302952,
+      "mtime_ns": 1792168292531115798,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libsurface_util_jni.so",
+      "bytes": 4912,
+      "mtime_ns": 1792168292657682721,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libarcore_sdk_jni.so",
+      "bytes": 100760,
+      "mtime_ns": 1792168293347080522,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libbarhopper_v3.so",
+      "bytes": 5909280,
+      "mtime_ns": 1792168293123090206,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libjsi.so",
+      "bytes": 402984,
+      "mtime_ns": 1792168291779148309,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libimage_processing_util_jni.so",
+      "bytes": 49496,
+      "mtime_ns": 1792168292654202030,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libappmodules.so",
+      "bytes": 15852672,
+      "mtime_ns": 1792167405821374225,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libreactnative.so",
+      "bytes": 118410296,
+      "mtime_ns": 1792164477356043792,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libfbjni.so",
+      "bytes": 2179840,
+      "mtime_ns": 1792164535801521088,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libc++_shared.so",
+      "bytes": 1794776,
+      "mtime_ns": 1792158649756016267,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libreact_codegen_rnsvg.so",
+      "bytes": 7832040,
+      "mtime_ns": 1792167366827117598,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    },
+    {
+      "path": "apps/mobile/android/app/build/intermediates/cxx/RelWithDebInfo/731t4u1q/obj/arm64-v8a/libjsi.so",
+      "bytes": 4176744,
+      "mtime_ns": 1792164469924364468,
+      "sha256": null,
+      "byte_identity_not_attested": true
+    }
+  ],
+  "partial_outputs_byte_rehash_held_during_quiet_browser": true,
+  "exact_external_evidence": {
+    "receipt.json": {
+      "bytes": 38477,
+      "sha256": "3fe13a84d988f3fef1c3ccbfa85680e174e4bab2f56384224612cd57b2e3f2b4"
+    },
+    "gradle.log": {
+      "bytes": 2721673,
+      "sha256": "ebd0f412d34174b6d1950ad328eb14fa9c425b4afba54f402b9e8c2670ebbeef"
+    },
+    "resource-split.json": {
+      "bytes": 24804,
+      "sha256": "b4183767128e2a14abfd70fad38095fb3c8242a7e3ac6cc8d0d02fa49188997e"
+    },
+    "verification-resource-split.json": {
+      "bytes": 23579,
+      "sha256": "969de9b2e25881449b9756be1feec445a7f5a6d2d444aaa7600780787eb1de2a"
+    },
+    "restored-resource-split-0383fdaa-ab21-4e27-afe8-6fb1a66a1eb5.json": {
+      "bytes": 26562,
+      "sha256": "7b2a1210fdfeaac93838f44ea199fe5f4741ef516bd80d006be9cbfa54285d01"
+    },
+    "tools.gradle": {
+      "bytes": 1084,
+      "sha256": "16888b787f39bc5d08245a9d251370183d412646d53a54d9a71a03a3e9f08fdd"
+    }
+  },
+  "device_execution": false,
+  "hardware_accuracy_claimed": false,
+  "latest_root_lifecycle_selftest_fixes_included": false,
+  "artifact_source_head": "2d879d7f73a0af2202f57e1c990b007dd2756837",
+  "retry_or_build_invoked_by_auditor": false,
+  "source_or_tools_modified_by_auditor": false,
+  "authorized_owned_affinity_restore_only": true,
+  "individual_native_compile_completion_or_byte_identity_attested": false
+}

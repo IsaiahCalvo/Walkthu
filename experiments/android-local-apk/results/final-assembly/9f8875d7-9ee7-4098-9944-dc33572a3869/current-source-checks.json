@@ -1,0 +1,1216 @@
+{
+  "schema": "walkthu-final-apk-current-source-check-v1",
+  "checked_utc": "2026-10-16T17:28:15.428846+00:00",
+  "apk_tree_head": "2d879d7f73a0af2202f57e1c990b007dd2756837",
+  "recorded_source_count": 241,
+  "bytes_hashed": 2429898,
+  "all_recorded_inputs_still_match": true,
+  "files": {
+    "apps/mobile/android/app/build.gradle": {
+      "sha256": "7af23bdffbe84d141b2200e88d6c02408f53265f5f3841f95c7588faeb818fc1",
+      "matches_recorded": true,
+      "bytes": 8711
+    },
+    "apps/mobile/android/app/src/debug/AndroidManifest.xml": {
+      "sha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "matches_recorded": true,
+      "bytes": 374
+    },
+    "apps/mobile/android/app/src/debugOptimized/AndroidManifest.xml": {
+      "sha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "matches_recorded": true,
+      "bytes": 374
+    },
+    "apps/mobile/android/app/src/main/AndroidManifest.xml": {
+      "sha256": "2adda414a3072f4b22b4c64c8dd7270ff7b11fdbeee299439975de4f681168d8",
+      "matches_recorded": true,
+      "bytes": 3970
+    },
+    "apps/mobile/android/app/src/main/java/com/kalvoe/walkthu/indoor/MainActivity.kt": {
+      "sha256": "882a353de6476060b795e7b57c64eae19d363996f79519e06b70cac43be240a8",
+      "matches_recorded": true,
+      "bytes": 2195
+    },
+    "apps/mobile/android/app/src/main/java/com/kalvoe/walkthu/indoor/MainApplication.kt": {
+      "sha256": "d83ce1d4094462d3e15a5a58976f5afa7a85d4a3f8f1fbe93e5947f1e6e3ba15",
+      "matches_recorded": true,
+      "bytes": 1497
+    },
+    "apps/mobile/android/app/src/main/res/drawable/ic_launcher_background.xml": {
+      "sha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "matches_recorded": true,
+      "bytes": 245
+    },
+    "apps/mobile/android/app/src/main/res/drawable/rn_edit_text_material.xml": {
+      "sha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "matches_recorded": true,
+      "bytes": 1917
+    },
+    "apps/mobile/android/app/src/main/res/values-night/colors.xml": {
+      "sha256": "c30a9f37e6b34372e1db8c812d64a18719acf7c52c11ff2f7e5e5ed5e05c2072",
+      "matches_recorded": true,
+      "bytes": 12
+    },
+    "apps/mobile/android/app/src/main/res/values/colors.xml": {
+      "sha256": "dd6af130ce45ccae5c9251013d85014506ecbd233ed30ea8c5d10176c44a3b46",
+      "matches_recorded": true,
+      "bytes": 172
+    },
+    "apps/mobile/android/app/src/main/res/values/strings.xml": {
+      "sha256": "0ad211ef7bb48e83493d4a96429dbe1a093d3d899c8695d893fd75518530e961",
+      "matches_recorded": true,
+      "bytes": 220
+    },
+    "apps/mobile/android/app/src/main/res/values/styles.xml": {
+      "sha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "matches_recorded": true,
+      "bytes": 597
+    },
+    "apps/mobile/android/app/src/main/res/xml/walkthu_indoor_network_security.xml": {
+      "sha256": "1dd10a95bf85fc8ec4ea5ce3f66c13fa7696e6e61e02e9dd07d0cfee174afe5d",
+      "matches_recorded": true,
+      "bytes": 271
+    },
+    "apps/mobile/android/build.gradle": {
+      "sha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "matches_recorded": true,
+      "bytes": 556
+    },
+    "apps/mobile/android/gradle.properties": {
+      "sha256": "3fcf70e0b331ebaa9751630e7ba8db8f2971d74f6ae8005396b97f4314a1c63a",
+      "matches_recorded": true,
+      "bytes": 2526
+    },
+    "apps/mobile/android/gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "3e402c9f5eea1b468cf81ffe552757b0190d0a3ade2ee723e65b643109e9d987",
+      "matches_recorded": true,
+      "bytes": 252
+    },
+    "apps/mobile/android/local.properties": {
+      "sha256": "8188ad670f84334f7c97cb9b377a3b4a68cbf2e6faca323d2edeba82d3163f30",
+      "matches_recorded": true,
+      "bytes": 133
+    },
+    "apps/mobile/android/settings.gradle": {
+      "sha256": "834779a5889583d152b5ad8a47b16b701bb68312fd9f8901621ea56468b34673",
+      "matches_recorded": true,
+      "bytes": 1267
+    },
+    "apps/mobile/app.config.ts": {
+      "sha256": "8ef23c20831ed4712780e71855c9ab76b966a9b93cffba68bd249c75103f4357",
+      "matches_recorded": true,
+      "bytes": 1171
+    },
+    "apps/mobile/app.json": {
+      "sha256": "15d427269c6a8cb9e32731fd7ee56e60548ea03a329f47fed4e5447972462b4a",
+      "matches_recorded": true,
+      "bytes": 2019
+    },
+    "apps/mobile/assets/app-icon-1024.png": {
+      "sha256": "7e59d1c2443afb50fd2f4bb350aa5b33094f375f41959bcf8e493c9f27476acb",
+      "matches_recorded": true,
+      "bytes": 38955
+    },
+    "apps/mobile/eas.json": {
+      "sha256": "fe94283c89b3c683c95a34582443a813cdf6f611da1b22936e49b88c58b59fde",
+      "matches_recorded": true,
+      "bytes": 343
+    },
+    "apps/mobile/index.js": {
+      "sha256": "f2a6df613756ef257ab5cc87a5616586d37b48b92196b12ad0e4a7bcf6d61c3d",
+      "matches_recorded": true,
+      "bytes": 104
+    },
+    "apps/mobile/metro.config.cjs": {
+      "sha256": "96a6255e59ff02baa5c99e3e922e1e214fc6fbf46733656925c642ede460d93f",
+      "matches_recorded": true,
+      "bytes": 488
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle": {
+      "sha256": "8c895c4d6e783860deb122bade578d6f76b778ac152c3c97725468f088f92f22",
+      "matches_recorded": true,
+      "bytes": 604
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml": {
+      "sha256": "4c50609138aa4720718dd01c04377bd4f4c803b19bcea8c8ff3ef0c09f8d4e8f",
+      "matches_recorded": true,
+      "bytes": 485
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": {
+      "sha256": "cc0bde94ad291dbac426f4680f35321367b0a94453551fbc8712350054ce05cf",
+      "matches_recorded": true,
+      "bytes": 27225
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": {
+      "sha256": "20adaee1dcd788670fdc8c7d471aeeedd3c509c533d98357e8f6d7611bb28063",
+      "matches_recorded": true,
+      "bytes": 3965
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": {
+      "sha256": "9b3ed9d15addea99ae0d87cc0fffbf9c8bb6e32099ba5ff0a10f626224816cc4",
+      "matches_recorded": true,
+      "bytes": 1660
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt": {
+      "sha256": "ddbe561a01dcbb8d33d01a5820eac236d004270ba0b559cf7c8b7c871d0a19ce",
+      "matches_recorded": true,
+      "bytes": 6333
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json": {
+      "sha256": "9b31ce4a16690d6fe7297ff9efee4b6c057522b3a611bc8f32c7449bba8b5527",
+      "matches_recorded": true,
+      "bytes": 125
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/index.ts": {
+      "sha256": "c7431b0ee2ba6aa1f3d15722db2257335d7a2c91a04059f27de66763939ab6e0",
+      "matches_recorded": true,
+      "bytes": 3619
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/package.json": {
+      "sha256": "f74ced87d64563e2de4946f9a646108ad78431f28a61e54c830b5259228a9942",
+      "matches_recorded": true,
+      "bytes": 119
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/build.gradle": {
+      "sha256": "0a2170c19b420fe28550bee94634a2e865d6dca42e7541b52bfedca025a6e3c9",
+      "matches_recorded": true,
+      "bytes": 249
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/AndroidManifest.xml": {
+      "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066",
+      "matches_recorded": true,
+      "bytes": 72
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt": {
+      "sha256": "04e433fed835b25376188415c0d6b8f86b5a4fbd5e6d9f6fb3fdc29e9c769cff",
+      "matches_recorded": true,
+      "bytes": 12579
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt": {
+      "sha256": "cc42f4bb40f2b910246673c19da464552b6e7e288ca2512da4925df0a2d640b3",
+      "matches_recorded": true,
+      "bytes": 1202
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt": {
+      "sha256": "1368a53476d88479dd109af5c66fd06ce20c40a2d049ad89dff8bf6be3764d2a",
+      "matches_recorded": true,
+      "bytes": 10248
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffPrebindCheck.kt": {
+      "sha256": "c2b98082711e32a2463206af74db8751f51c7937d786c5bf60916d66dd667368",
+      "matches_recorded": true,
+      "bytes": 3285
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt": {
+      "sha256": "774774efedf94de2e12033d913af24a7bf2ec3018bb4c9fd46625cf59e052e09",
+      "matches_recorded": true,
+      "bytes": 3948
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/expo-module.config.json": {
+      "sha256": "85e3130c7326815f0f2edd717171b363d335d3df30cf5f4cfe23157af939b16a",
+      "matches_recorded": true,
+      "bytes": 125
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/index.ts": {
+      "sha256": "754b2852030e864847736a465625edb9846753f23cea86a361a282c651d82d2c",
+      "matches_recorded": true,
+      "bytes": 2415
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/package.json": {
+      "sha256": "53b6b529f0788ba49ee084fd8b9b0399b0855061d86334e2a1873e3e7b5d401d",
+      "matches_recorded": true,
+      "bytes": 122
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/build.gradle": {
+      "sha256": "0d34527179c0be15a8a9481168dc3160861de5e810b85ed779a6b6c2fb93891f",
+      "matches_recorded": true,
+      "bytes": 714
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CameraCloseControls.kt": {
+      "sha256": "9d48600631c6db69535aa278a87e0a199792d8e96f1941b3086a809ee256823e",
+      "matches_recorded": true,
+      "bytes": 2848
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt": {
+      "sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e",
+      "matches_recorded": true,
+      "bytes": 7777
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml": {
+      "sha256": "a1aadcf70eb6445f7948e7b8460f1b2ae8731835876392ad9c6577f8cf6edcb1",
+      "matches_recorded": true,
+      "bytes": 232
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt": {
+      "sha256": "06115a765e1b6422dfe6dedab7bac6426aa73c944986326bc36ad6ebc938e392",
+      "matches_recorded": true,
+      "bytes": 2035
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "sha256": "a58ef51967aeb4e561346354b4b3dd969a9314a60796970244001e1018dbc881",
+      "matches_recorded": true,
+      "bytes": 9509
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": {
+      "sha256": "8bced2dda56357dfd4293668af3e68b57c404dc4af82e0a73eac3dcde084a7c2",
+      "matches_recorded": true,
+      "bytes": 39553
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt": {
+      "sha256": "07e6a0ea00d7efe45c2e571d502a9fe8f5ab6c84d871d60a64b4660e172b99ec",
+      "matches_recorded": true,
+      "bytes": 1177
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json": {
+      "sha256": "1cb82c612ae058fd61acc9b4f7a2be0113ac300d348db39952c82dd15a3a72cb",
+      "matches_recorded": true,
+      "bytes": 113
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": {
+      "sha256": "fbdd66fa0389ca9d4311b7b9e0e5c6fcf5e5f9692c3d3c60bfc6eaa145c8b729",
+      "matches_recorded": true,
+      "bytes": 3207
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/package.json": {
+      "sha256": "14c17d499545abadd934b6a332c9a4a803bc83d36bf23e5ca3d6b234c080cb67",
+      "matches_recorded": true,
+      "bytes": 101
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/build-tools-36.0.0-package.xml": {
+      "sha256": "bb75816b1a74a840a9c226db0845796f1d2739510152a38aa8b7122e285192de",
+      "matches_recorded": true,
+      "bytes": 1433
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/platforms-android-36-package.xml": {
+      "sha256": "1ff2e2de02a168a24fdb8a8be7147fedce61f9d92cb6857d6dfacf71b1fd36ca",
+      "matches_recorded": true,
+      "bytes": 1657
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle": {
+      "sha256": "ccd34b3748ff10d32e4675db674758f63201ccbee5a6e59e239597fc026734e1",
+      "matches_recorded": true,
+      "bytes": 805
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle": {
+      "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f",
+      "matches_recorded": true,
+      "bytes": 1523
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle": {
+      "sha256": "c6a16eea7cae2f9900eb39cef76e190b9842b2c00db48242af7a418ec130b1c3",
+      "matches_recorded": true,
+      "bytes": 793
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle": {
+      "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af",
+      "matches_recorded": true,
+      "bytes": 557
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs": {
+      "sha256": "93687c29cfda6ddecb78083a21e06808d339abce5f7e296a8f436922d6704d5e",
+      "matches_recorded": true,
+      "bytes": 2883
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": {
+      "sha256": "10b89dc2eb2bbe9262b138eb5858bf980b6eff87e9848d9d4f0ca54d50e79e66",
+      "matches_recorded": true,
+      "bytes": 1365
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/AndroidManifest.xml": {
+      "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066",
+      "matches_recorded": true,
+      "bytes": 72
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/AssetHttp.kt": {
+      "sha256": "02b84d4050e01a629d397237f2b19ff20e92fd8499fb7f6567eeba2c5f7681a5",
+      "matches_recorded": true,
+      "bytes": 2191
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/VioAssetServer.kt": {
+      "sha256": "6085c4671ad15e4fe9b748d2deba0d081e3c6c276c6e48e4a881a1ca79aa987d",
+      "matches_recorded": true,
+      "bytes": 6649
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt": {
+      "sha256": "bfa1abfe01e2ef53de06d0cea26833cbbd0ba3d1decc90406628abfdf6c85b42",
+      "matches_recorded": true,
+      "bytes": 3252
+    },
+    "apps/mobile/modules/walkthu-vio-assets/expo-module.config.json": {
+      "sha256": "6e0ed1c743891332c17dd387a78d4b3b78178c62ba5dae78fe9360f4b1471767",
+      "matches_recorded": true,
+      "bytes": 105
+    },
+    "apps/mobile/modules/walkthu-vio-assets/index.ts": {
+      "sha256": "eb2edde04aef0a5d8eaa2290b585a0bd612bba3bc0f28074afb7c6a09347388b",
+      "matches_recorded": true,
+      "bytes": 753
+    },
+    "apps/mobile/modules/walkthu-vio-assets/package.json": {
+      "sha256": "b52abc5aa7b364cf9b17eac81704d1c67913c4180fa0d513ab9f46d4dcad50f0",
+      "matches_recorded": true,
+      "bytes": 97
+    },
+    "apps/mobile/package.json": {
+      "sha256": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364",
+      "matches_recorded": true,
+      "bytes": 1508
+    },
+    "apps/mobile/plugins/with-indoor-local-assets.cjs": {
+      "sha256": "01eb37c53d30d5937da928a5a27cd03a07adf258224ac11a4bcced29675e1e85",
+      "matches_recorded": true,
+      "bytes": 1280
+    },
+    "apps/mobile/src/App.tsx": {
+      "sha256": "cee17efcc9a25b72b1ca86551b8ac3e48ad0934249f64d8296b2ff71421f9be0",
+      "matches_recorded": true,
+      "bytes": 2493
+    },
+    "apps/mobile/src/components/WalkthroughLogo.tsx": {
+      "sha256": "b6c633ce781b5745313baeb8eb9c63cb11934a40496ebb2ee32d3aa55a643102",
+      "matches_recorded": true,
+      "bytes": 2782
+    },
+    "apps/mobile/src/features/auth/AuthScreen.tsx": {
+      "sha256": "aa01794d5ccd6315fd1ea38ce9959f36ba2f8c6e3cf2e99871dadf66c31eda6d",
+      "matches_recorded": true,
+      "bytes": 3318
+    },
+    "apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts": {
+      "sha256": "ccc9b81a3b1a70400f2bf1cf1874cd9c8c719f31178782981e423f6568d0c272",
+      "matches_recorded": true,
+      "bytes": 13785
+    },
+    "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx": {
+      "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1",
+      "matches_recorded": true,
+      "bytes": 15015
+    },
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": {
+      "sha256": "c970ae395ab4d1c4193f3b550d74eeb7155910fa86ce5c76f9438562d0737e19",
+      "matches_recorded": true,
+      "bytes": 18815
+    },
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": {
+      "sha256": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+      "matches_recorded": true,
+      "bytes": 13583
+    },
+    "apps/mobile/src/features/capture/CameraCapture.tsx": {
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+      "matches_recorded": true,
+      "bytes": 3026
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "sha256": "5314d4fa9048100dc73f932bc889703fa0c514545c730bb5f8b0743f82a9a36c",
+      "matches_recorded": true,
+      "bytes": 20248
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.test.ts": {
+      "sha256": "16b6a976cf11f0baf9e7f04bbd34a8cd8337f561801b27f6e6f88c430426a6fe",
+      "matches_recorded": true,
+      "bytes": 13583
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": {
+      "sha256": "6e557e041d76b841b1d2f9916bb8fc1990ffc222c52b4490fb78d78e86aad8bc",
+      "matches_recorded": true,
+      "bytes": 25008
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts": {
+      "sha256": "ab80aeedfeb60612b1b6b0da961b94add3093b0dbba7c87bb0c66b3bc9845ac5",
+      "matches_recorded": true,
+      "bytes": 7694
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "sha256": "0a68d31f468c574b6ddfca3611baf7dbb9033c61b015c26b4007355b28b90e84",
+      "matches_recorded": true,
+      "bytes": 6333
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": {
+      "sha256": "93e0c5299e0452d298346ad2b1971f71b4388a46f72098cbf67ce9ba5418c777",
+      "matches_recorded": true,
+      "bytes": 4377
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": {
+      "sha256": "c40fb86746bd6853c1424906c6bae9bac3a0d5b6e3df97bf4aeea43e6eda0020",
+      "matches_recorded": true,
+      "bytes": 1745
+    },
+    "apps/mobile/src/features/capture/NativeViewerHost.test.ts": {
+      "sha256": "e0513059115e52dc5cd3d15479a2261466b33e1a3e6d4ef6aae560f9bb037708",
+      "matches_recorded": true,
+      "bytes": 9917
+    },
+    "apps/mobile/src/features/capture/NativeViewerHost.tsx": {
+      "sha256": "5419b34660cd44416f5dfa12f83f47fc65953c1e99fe44fcd840a1e9bb0b243c",
+      "matches_recorded": true,
+      "bytes": 6484
+    },
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts": {
+      "sha256": "a58d9224935b4cb953bcbd33d28bb67b4af5001f93ee50e44e1a7f187d8a076a",
+      "matches_recorded": true,
+      "bytes": 9303
+    },
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+      "sha256": "ab454f1cf9ff30b0c6867a1cfdcaf2816e166486b979476e66f006fcd2ed108b",
+      "matches_recorded": true,
+      "bytes": 11297
+    },
+    "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts": {
+      "sha256": "3158ff02fa6fce7f7919d99d25bb33c3214cd06c025f3bb0a579de7b06e31735",
+      "matches_recorded": true,
+      "bytes": 6254
+    },
+    "apps/mobile/src/features/capture/arcore-camera-handoff.ts": {
+      "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088",
+      "matches_recorded": true,
+      "bytes": 8584
+    },
+    "apps/mobile/src/features/capture/arcore-pose-consumer.test.ts": {
+      "sha256": "aa8f67e9c7dbc0919e0ce274a0edd879712c09f4f35ed8da90f3f67e21b576cf",
+      "matches_recorded": true,
+      "bytes": 11928
+    },
+    "apps/mobile/src/features/capture/arcore-pose-consumer.ts": {
+      "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2",
+      "matches_recorded": true,
+      "bytes": 17138
+    },
+    "apps/mobile/src/features/capture/audioRecordingStartup.ts": {
+      "sha256": "126fa63070c8792ff1dbfed8a7585c2d89ea501df471196424e9af06c99e18d2",
+      "matches_recorded": true,
+      "bytes": 3926
+    },
+    "apps/mobile/src/features/capture/audioSyncMessage.test.ts": {
+      "sha256": "9a5db74806844fc8fd6af18096c89fffbed1ea935a3e7fce463491488b956ab3",
+      "matches_recorded": true,
+      "bytes": 639
+    },
+    "apps/mobile/src/features/capture/audioSyncMessage.ts": {
+      "sha256": "9833af2e5d18c3edfd03adef6752c6973304b7f625614d2ed6a2354dd722d3d4",
+      "matches_recorded": true,
+      "bytes": 547
+    },
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": {
+      "sha256": "6a918caf2e022780ac0bd134f8aea396727ec774e9f0f9daa90b297e1d2019b4",
+      "matches_recorded": true,
+      "bytes": 1185
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "sha256": "c3ae2586c7bc60888ab0e9fdbfba6ca5d3dd8b7d2d2aed270ad5cc371ccbf184",
+      "matches_recorded": true,
+      "bytes": 45008
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "sha256": "5ad94cce7fbfde4de3b9a7c2ce019e77a7f506399f2e0c6431988320e3a83011",
+      "matches_recorded": true,
+      "bytes": 52179
+    },
+    "apps/mobile/src/features/capture/masterAudioCapture.test.ts": {
+      "sha256": "1d9c2641cb32ef14620d133ebb16ebae0a24ad80b5449477c26b363ed8014dc0",
+      "matches_recorded": true,
+      "bytes": 9691
+    },
+    "apps/mobile/src/features/capture/masterAudioCapture.ts": {
+      "sha256": "dbda90b426a07c5f985745bacd2692e98c953d32072880d1ffbb730d9dae1609",
+      "matches_recorded": true,
+      "bytes": 3474
+    },
+    "apps/mobile/src/features/dashboard/DashboardScreen.tsx": {
+      "sha256": "923eac5bc3924f81e465662fb3dc705498756bd9484e84bcb5117977d12ac589",
+      "matches_recorded": true,
+      "bytes": 4727
+    },
+    "apps/mobile/src/features/dashboard/DashboardSyncStatus.test.ts": {
+      "sha256": "84834f2e3e8295c1c7495b647c83f7ab22f57d1daaef0c8a0df2b9b8918c5676",
+      "matches_recorded": true,
+      "bytes": 664
+    },
+    "apps/mobile/src/features/dashboard/DashboardSyncStatus.tsx": {
+      "sha256": "f735d0f9a37148db1af8152a64562dab93da0a3ccb3e2c0714c716a9092a86e3",
+      "matches_recorded": true,
+      "bytes": 396
+    },
+    "apps/mobile/src/features/dashboard/dashboardRefresh.test.ts": {
+      "sha256": "00e6adc1fc62faf7ee3191e0ac0477f6525e8b83ae97c7a0f40bd42ece08752f",
+      "matches_recorded": true,
+      "bytes": 11422
+    },
+    "apps/mobile/src/features/dashboard/dashboardRefresh.ts": {
+      "sha256": "4c1fbbdb9056f4e491e1f28390d7d5ab084c38aebf490b30b1ec59b902543aed",
+      "matches_recorded": true,
+      "bytes": 3326
+    },
+    "apps/mobile/src/lib/env.test.ts": {
+      "sha256": "320d33c48fbfae4f3a69774611fcc4bc870f962f6150f44fbe53a34235d522ad",
+      "matches_recorded": true,
+      "bytes": 2990
+    },
+    "apps/mobile/src/lib/env.ts": {
+      "sha256": "105a39ed9b63b9b102e75daa980fba8a27f19524bbbedcc2bbb9b216ce5e2584",
+      "matches_recorded": true,
+      "bytes": 2826
+    },
+    "apps/mobile/src/lib/ids.test.ts": {
+      "sha256": "03e0619e95a7e5cbdfb93138bddc7ff7f7df7c5c25950246e894ed1c12f9fb94",
+      "matches_recorded": true,
+      "bytes": 582
+    },
+    "apps/mobile/src/lib/ids.ts": {
+      "sha256": "3442b9afce70706204ab764dac0e63bf978dc7b94a84e23b4dfc10f244077e22",
+      "matches_recorded": true,
+      "bytes": 710
+    },
+    "apps/mobile/src/lib/sessionPrincipal.test.ts": {
+      "sha256": "0b5cf78a6c1214c880a36b5f11630a8c41428458813c80c0330b0ee3ed34ca37",
+      "matches_recorded": true,
+      "bytes": 623
+    },
+    "apps/mobile/src/lib/sessionPrincipal.ts": {
+      "sha256": "80bbbe21957e97a9f2c0f0ff6efd5ea332a9ec6ba887f3428fd99410fdcd8e69",
+      "matches_recorded": true,
+      "bytes": 373
+    },
+    "apps/mobile/src/lib/supabase.ts": {
+      "sha256": "ec75916402cd19ee2215c594aa7d83022169141a4bef7fde060c8bc3906f5422",
+      "matches_recorded": true,
+      "bytes": 648
+    },
+    "apps/mobile/src/storage/localDatabase.test.ts": {
+      "sha256": "3878da3ae43fde2af7ab3f6121a08aed02139e01fdb7049b64a40dcabd0e532a",
+      "matches_recorded": true,
+      "bytes": 35720
+    },
+    "apps/mobile/src/storage/localDatabase.ts": {
+      "sha256": "e87d5d0d7166a01944c98ad2c6040255913b196038de25e5c0a4cf482a0e6ec5",
+      "matches_recorded": true,
+      "bytes": 48282
+    },
+    "apps/mobile/src/storage/outboxOperations.test.ts": {
+      "sha256": "5c36497a25818c232bc142c19b6d0c94c3caa43e5159834b5a6bd0fc74dd3e0e",
+      "matches_recorded": true,
+      "bytes": 10330
+    },
+    "apps/mobile/src/storage/outboxOperations.ts": {
+      "sha256": "4eb35bf4ac5cc831b91cb23d9d2f32fcaf43927c5717b4fce256a9078278ac97",
+      "matches_recorded": true,
+      "bytes": 14789
+    },
+    "apps/mobile/src/storage/walkthroughFiles.test.ts": {
+      "sha256": "d4414a44a1b593cf64f74b3a18946fe6cba7a2fcf1e9299cacb3ef17fe4ecb51",
+      "matches_recorded": true,
+      "bytes": 4809
+    },
+    "apps/mobile/src/storage/walkthroughFiles.ts": {
+      "sha256": "42a5f2ed29f74998ed43c81f1cdcb205451b3ec83c8ab0d36a86ca5051673504",
+      "matches_recorded": true,
+      "bytes": 3409
+    },
+    "apps/mobile/src/sync/audioDeletion.test.ts": {
+      "sha256": "372005b7a2231247afed64c5916a45e74946081238da79c7c50b52dbd273be89",
+      "matches_recorded": true,
+      "bytes": 2540
+    },
+    "apps/mobile/src/sync/audioDeletion.ts": {
+      "sha256": "5b6a7f4cb2fc05e63aa0514cfea039062dd324249d94be4d56f815d52ed48756",
+      "matches_recorded": true,
+      "bytes": 2369
+    },
+    "apps/mobile/src/sync/audioFinalization.test.ts": {
+      "sha256": "3a00f750add3d6e4e07f0e67883d5de2c5fb13112ea21378b8ac4d2b4676ac84",
+      "matches_recorded": true,
+      "bytes": 5423
+    },
+    "apps/mobile/src/sync/audioFinalization.ts": {
+      "sha256": "495be88904c1f32449be2650f4749bdd1a663a18ad2963183ec2f1839b876353",
+      "matches_recorded": true,
+      "bytes": 3890
+    },
+    "apps/mobile/src/sync/audioSyncObservability.ts": {
+      "sha256": "40235df59bc0c9ad55544306ab755fa7f6096b9bc3677806223b659c0a5956d3",
+      "matches_recorded": true,
+      "bytes": 400
+    },
+    "apps/mobile/src/sync/audioUploadAuthorization.test.ts": {
+      "sha256": "97d0a3f181cda4d1b3c5beb63606949e6636b2c5308095dcfa43b878528e5e6a",
+      "matches_recorded": true,
+      "bytes": 4850
+    },
+    "apps/mobile/src/sync/audioUploadAuthorization.ts": {
+      "sha256": "d1f5e9d0796d85fb368ff523f72060208538e799ccba4f2611ca64181da936f5",
+      "matches_recorded": true,
+      "bytes": 4469
+    },
+    "apps/mobile/src/sync/mobileAuthenticationError.ts": {
+      "sha256": "d335d3e1d8030ada0f6ede124f435f0ab477b0e154aa649ae5b84314206de6b9",
+      "matches_recorded": true,
+      "bytes": 714
+    },
+    "apps/mobile/src/sync/resumableUpload.test.ts": {
+      "sha256": "a791d45eae11daa7ddb4d54f6f25ecd4e7799d674c8a51e72e0dbb720785af78",
+      "matches_recorded": true,
+      "bytes": 11042
+    },
+    "apps/mobile/src/sync/resumableUpload.ts": {
+      "sha256": "96c9b70ca37234afe2f8afc67f0f37306dcaf01d2c59b4b8584787aba7cd173f",
+      "matches_recorded": true,
+      "bytes": 8820
+    },
+    "apps/mobile/src/sync/syncCoordinator.test.ts": {
+      "sha256": "8d18f5e12d7567dba22b782103251e3c5e0a1cdca8d82f0b65ed1b2dc9598d24",
+      "matches_recorded": true,
+      "bytes": 5207
+    },
+    "apps/mobile/src/sync/syncCoordinator.ts": {
+      "sha256": "91ebb2a406ec4303e2de7432b71f0b761ef480bceba64ff02ca1737491ad5468",
+      "matches_recorded": true,
+      "bytes": 3793
+    },
+    "apps/mobile/src/sync/syncQueue.test.ts": {
+      "sha256": "60fe79991664d32590a27cd4c3ab169c4f0e6d1985bc149a4bf9bffecf25b11b",
+      "matches_recorded": true,
+      "bytes": 68894
+    },
+    "apps/mobile/src/sync/syncQueue.ts": {
+      "sha256": "2fe0fb0d94c0c0a46cd2d5fec7262fa805cee0dbd4732ca7b768db76139b301d",
+      "matches_recorded": true,
+      "bytes": 39922
+    },
+    "apps/mobile/tsconfig.json": {
+      "sha256": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+      "matches_recorded": true,
+      "bytes": 196
+    },
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": {
+      "sha256": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e",
+      "matches_recorded": true,
+      "bytes": 5578
+    },
+    "experiments/native-worker-vio/OfflineNativeWorkerHost.tsx": {
+      "sha256": "78e70406411b92088cfd53a70205e5e8d7f1bf72005281f3191f2fad56c36061",
+      "matches_recorded": true,
+      "bytes": 3122
+    },
+    "experiments/native-worker-vio/adapter.mjs": {
+      "sha256": "70a8992c5f34f10abb7b93688928ad5522341a6f637d9ceec321af48014bedcf",
+      "matches_recorded": true,
+      "bytes": 5205
+    },
+    "experiments/native-worker-vio/adapter.test.mjs": {
+      "sha256": "75fa6a22a0147fd0db31d4f7c80ec03dfe95d9e6ed747660218390f5ae9114d1",
+      "matches_recorded": true,
+      "bytes": 2541
+    },
+    "experiments/native-worker-vio/artifact.mjs": {
+      "sha256": "4e3e13898a9931ddd6adb7a08e4544a82cfbe2b58d41f9474f5e72267e77db51",
+      "matches_recorded": true,
+      "bytes": 790
+    },
+    "experiments/native-worker-vio/bridge-client.mjs": {
+      "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136",
+      "matches_recorded": true,
+      "bytes": 4353
+    },
+    "experiments/native-worker-vio/bridge-client.test.mjs": {
+      "sha256": "81e5194bb7135e76555b56b80dfbc7b02528f509d0e9f9409407caf915e90eae",
+      "matches_recorded": true,
+      "bytes": 2465
+    },
+    "experiments/native-worker-vio/build-assets.cjs": {
+      "sha256": "b067394459225c3135b48bd80f34d3cadf99ec2ffa6dd47c44a4b0536c7ea39e",
+      "matches_recorded": true,
+      "bytes": 4689
+    },
+    "experiments/native-worker-vio/camera-prior-adapter.ts": {
+      "sha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997",
+      "matches_recorded": true,
+      "bytes": 2584
+    },
+    "experiments/native-worker-vio/candidate.mjs": {
+      "sha256": "447db2bd7619280ac50a2cd955f8acaff36ea9ebfc1d09ffe2ca51677d6d4e33",
+      "matches_recorded": true,
+      "bytes": 1974
+    },
+    "experiments/native-worker-vio/candidate.test.mjs": {
+      "sha256": "81c96671a5e3d37573b79142e4d1609f1155bb06599f3e04498c4129b2dcc515",
+      "matches_recorded": true,
+      "bytes": 2977
+    },
+    "experiments/native-worker-vio/data.mjs": {
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33",
+      "matches_recorded": true,
+      "bytes": 2485
+    },
+    "experiments/native-worker-vio/developer-profile.ts": {
+      "sha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba",
+      "matches_recorded": true,
+      "bytes": 3776
+    },
+    "experiments/native-worker-vio/endpoint.mjs": {
+      "sha256": "55377ad00ed888a422223e9cca830a5acf5dd901b8910c1733e6f4a88533015c",
+      "matches_recorded": true,
+      "bytes": 3151
+    },
+    "experiments/native-worker-vio/endpoint.test.mjs": {
+      "sha256": "29aa34c73a65571150df40709747cecefe936260a62e9ea82188922dc6b94c99",
+      "matches_recorded": true,
+      "bytes": 3307
+    },
+    "experiments/native-worker-vio/fixtures.mjs": {
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598",
+      "matches_recorded": true,
+      "bytes": 4076
+    },
+    "experiments/native-worker-vio/frame.mjs": {
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4",
+      "matches_recorded": true,
+      "bytes": 2216
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/artifact.mjs": {
+      "sha256": "9dcf0f36d8c3fd604950a2bf8e3823377040b7508a9db6e6be29f68d8d81ab81",
+      "matches_recorded": true,
+      "bytes": 748
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/pipeline.mjs": {
+      "sha256": "cf15389896cc3cd42ed054898b3c23daef9b6e15e896eca63b31cd74a288152f",
+      "matches_recorded": true,
+      "bytes": 7266
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/worker.mjs": {
+      "sha256": "74e7eed13156f15e3cd8b786d3eafcd109bb7c34f0b1482b05c1193136b4dc04",
+      "matches_recorded": true,
+      "bytes": 2201
+    },
+    "experiments/native-worker-vio/host-entry.mjs": {
+      "sha256": "dbd107d3a738bce2ccf5d3fd6cde39d0767387524655817e6f56f8c637ce5ce0",
+      "matches_recorded": true,
+      "bytes": 98
+    },
+    "experiments/native-worker-vio/host-observed-binary.ts": {
+      "sha256": "6fe6977e0cf688feee399f1e52effb0c8822ebb3538c7b98c01dc72b2f2abd8f",
+      "matches_recorded": true,
+      "bytes": 8076
+    },
+    "experiments/native-worker-vio/imu.mjs": {
+      "sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
+      "matches_recorded": true,
+      "bytes": 7523
+    },
+    "experiments/native-worker-vio/imu.test.mjs": {
+      "sha256": "0ddd765741d189fb8d8c53c620ba0c50e5842a1302e8603904d474030ae56257",
+      "matches_recorded": true,
+      "bytes": 4820
+    },
+    "experiments/native-worker-vio/observer-client.mjs": {
+      "sha256": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434",
+      "matches_recorded": true,
+      "bytes": 8146
+    },
+    "experiments/native-worker-vio/pipeline.mjs": {
+      "sha256": "90c86af25aa19bcd2bf82bac2b8c10774208e2b36edcffc36148c0982b17c0ef",
+      "matches_recorded": true,
+      "bytes": 8336
+    },
+    "experiments/native-worker-vio/pipeline.test.mjs": {
+      "sha256": "a7ac9b5275ed327212af38b9161a6f454bbf5ff2b5edb0bd55054a7126ef2d3a",
+      "matches_recorded": true,
+      "bytes": 4208
+    },
+    "experiments/native-worker-vio/processor.mjs": {
+      "sha256": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6",
+      "matches_recorded": true,
+      "bytes": 8714
+    },
+    "experiments/native-worker-vio/processor.test.mjs": {
+      "sha256": "39f786c9893435ca66803051ea44227a842c7ac9a80fce36a8c9679b22247191",
+      "matches_recorded": true,
+      "bytes": 3979
+    },
+    "experiments/native-worker-vio/profile.mjs": {
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+      "matches_recorded": true,
+      "bytes": 5478
+    },
+    "experiments/native-worker-vio/profile.test.mjs": {
+      "sha256": "5261a3f0a17e840e6106eb06c64930c468ca89f040f4e313ef7de0e4632e0f3d",
+      "matches_recorded": true,
+      "bytes": 2334
+    },
+    "experiments/native-worker-vio/smoke-assets.cjs": {
+      "sha256": "486b48d37148926724b5ad865788dd20f3b8aa4e6a2a432f52f2821f661861ec",
+      "matches_recorded": true,
+      "bytes": 927
+    },
+    "experiments/native-worker-vio/smoke-assets.test.cjs": {
+      "sha256": "94c4f485936c90a110fa76a761ea0861bae57ca5a448d2dba939297cd33113b9",
+      "matches_recorded": true,
+      "bytes": 1498
+    },
+    "experiments/native-worker-vio/smoke.cjs": {
+      "sha256": "47574c14170a1c629bf05ad815c84f326768d7c828250341e0e217afbcf6b9d2",
+      "matches_recorded": true,
+      "bytes": 11317
+    },
+    "experiments/native-worker-vio/webview-host.mjs": {
+      "sha256": "bf6032b2062ae83ebf9531238eff0583c3576352e635d0e4bbfd3addfc7e5a58",
+      "matches_recorded": true,
+      "bytes": 3415
+    },
+    "experiments/native-worker-vio/webview-host.test.mjs": {
+      "sha256": "6d51283ef3c4abbe86517252550fbcae7378d33da6b7a27e7c061bc4c03db096",
+      "matches_recorded": true,
+      "bytes": 3027
+    },
+    "experiments/native-worker-vio/worker.mjs": {
+      "sha256": "5b677c82e7c092c4155e41eecb03ecf9a718b3abdd0b0b4a024de67e3cb4922a",
+      "matches_recorded": true,
+      "bytes": 2292
+    },
+    "experiments/visual-features/feature-observations.d.ts": {
+      "sha256": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297",
+      "matches_recorded": true,
+      "bytes": 2933
+    },
+    "experiments/visual-features/feature-observations.js": {
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "matches_recorded": true,
+      "bytes": 13617
+    },
+    "experiments/visual-features/feature-observations.test.js": {
+      "sha256": "4fafff3feef0db7cbba8d1659c7d8d17ff24bada52fdb9276773aed9a4ecec56",
+      "matches_recorded": true,
+      "bytes": 23980
+    },
+    "experiments/visual-features/package.json": {
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee",
+      "matches_recorded": true,
+      "bytes": 168
+    },
+    "experiments/visual-features/test-tracker.js": {
+      "sha256": "cd6d67e449d1e15c9ea5a2bfacc980398ea4fc28ed80bf30cb0a292ab4801d9c",
+      "matches_recorded": true,
+      "bytes": 15150
+    },
+    "experiments/visual-features/tracker.d.ts": {
+      "sha256": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d",
+      "matches_recorded": true,
+      "bytes": 3406
+    },
+    "experiments/visual-features/tracker.js": {
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "matches_recorded": true,
+      "bytes": 9683
+    },
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "matches_recorded": true,
+      "bytes": 85279
+    },
+    "experiments/visual-features/verify-sources.js": {
+      "sha256": "61d89616d27655fb94797931f2e7542a9e865db30cdd959003419f2f4e4ba176",
+      "matches_recorded": true,
+      "bytes": 1085
+    },
+    "package-lock.json": {
+      "sha256": "2d4def8ec163c74eb73eb7a157f157da82b45d24ea40272e83403967e87ab099",
+      "matches_recorded": true,
+      "bytes": 687530
+    },
+    "package.json": {
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+      "matches_recorded": true,
+      "bytes": 1942
+    },
+    "packages/shared/src/ai-jobs.test.ts": {
+      "sha256": "ce969a65782ea4791fea21b787ef9957d463f1a94321b7becb42762098f630dd",
+      "matches_recorded": true,
+      "bytes": 528
+    },
+    "packages/shared/src/ai-jobs.ts": {
+      "sha256": "bca02205aba6ef8a735101ba6a33b3ed03b8f92710d00574f7fcd5a28eb4da2f",
+      "matches_recorded": true,
+      "bytes": 382
+    },
+    "packages/shared/src/anchor-adapters.test.ts": {
+      "sha256": "2bec351b89759585c5b6e1e6d3fcb90b42981f036e46a56d08d9e49cac78ea0d",
+      "matches_recorded": true,
+      "bytes": 6261
+    },
+    "packages/shared/src/anchor-adapters.ts": {
+      "sha256": "8340ea675f02507c7a91335a36fb885b951616f6a580aa2c3cffd3b83fc7a50b",
+      "matches_recorded": true,
+      "bytes": 10259
+    },
+    "packages/shared/src/anchors.test.ts": {
+      "sha256": "fd277f3ad9da9b53e3df17c39eea74077c0a21a242fb840e887ea1ad101175d0",
+      "matches_recorded": true,
+      "bytes": 4320
+    },
+    "packages/shared/src/anchors.ts": {
+      "sha256": "59ee6eef45356417c7d06a29bbb9567fc6c8b9cb3987349fa591599d87130075",
+      "matches_recorded": true,
+      "bytes": 14750
+    },
+    "packages/shared/src/audio.test.ts": {
+      "sha256": "bdd479215ce507eb81bf2ee4c48c1f6329ad5cb036b50515d2770aa672f74240",
+      "matches_recorded": true,
+      "bytes": 972
+    },
+    "packages/shared/src/audio.ts": {
+      "sha256": "ec405603ecfc6e624725466e96611facaa50d9fad79560be552704e12cc397bb",
+      "matches_recorded": true,
+      "bytes": 1827
+    },
+    "packages/shared/src/coords.test.ts": {
+      "sha256": "f962edb0d25bffe8e45af89f086c3cabb234f869f335f9f3ac0725fa34d90933",
+      "matches_recorded": true,
+      "bytes": 3102
+    },
+    "packages/shared/src/coords.ts": {
+      "sha256": "4cb3b71991f68d9240a6c5148fa61737f720ea8b5484aa1646d61fd596562d46",
+      "matches_recorded": true,
+      "bytes": 3398
+    },
+    "packages/shared/src/index.ts": {
+      "sha256": "c002908a0acc2ea5644d8ac0ab162df35a326b01a8828ea570603a7de40708bb",
+      "matches_recorded": true,
+      "bytes": 2362
+    },
+    "packages/shared/src/indoor/activity-time-bin.test.ts": {
+      "sha256": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3",
+      "matches_recorded": true,
+      "bytes": 12660
+    },
+    "packages/shared/src/indoor/activity-time-bin.ts": {
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902",
+      "matches_recorded": true,
+      "bytes": 20413
+    },
+    "packages/shared/src/indoor/activity.test.ts": {
+      "sha256": "0b4ab0e9a18b39be2d8da494d5cb799c934b866bd739181affdadd38c0e92b1f",
+      "matches_recorded": true,
+      "bytes": 9258
+    },
+    "packages/shared/src/indoor/activity.ts": {
+      "sha256": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e",
+      "matches_recorded": true,
+      "bytes": 8728
+    },
+    "packages/shared/src/indoor/android-camera-calibration-prior.test.ts": {
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+      "matches_recorded": true,
+      "bytes": 14536
+    },
+    "packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "matches_recorded": true,
+      "bytes": 14408
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.test.ts": {
+      "sha256": "983d19200479539d97bcd3c62888d12e135103e5bed57fcb115e48156ce5aeb0",
+      "matches_recorded": true,
+      "bytes": 17243
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "matches_recorded": true,
+      "bytes": 23531
+    },
+    "packages/shared/src/indoor/android-capture-qualification.test.ts": {
+      "sha256": "47bed592ea0236fd887476cd374263f22bb5add48f7fefa856e3cd1c0a27a149",
+      "matches_recorded": true,
+      "bytes": 19179
+    },
+    "packages/shared/src/indoor/android-capture-qualification.ts": {
+      "sha256": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+      "matches_recorded": true,
+      "bytes": 21916
+    },
+    "packages/shared/src/indoor/android-video-calibration.test.ts": {
+      "sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+      "matches_recorded": true,
+      "bytes": 12024
+    },
+    "packages/shared/src/indoor/android-video-calibration.ts": {
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "matches_recorded": true,
+      "bytes": 17493
+    },
+    "packages/shared/src/indoor/basalt-provider-state.test.ts": {
+      "sha256": "c00cbc74d009e2b98de3bc948c9403a808101a52b306f57a64ef25c747d582df",
+      "matches_recorded": true,
+      "bytes": 21118
+    },
+    "packages/shared/src/indoor/basalt-provider-state.ts": {
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
+      "matches_recorded": true,
+      "bytes": 18030
+    },
+    "packages/shared/src/indoor/clock-bracket.test.ts": {
+      "sha256": "b5384df0e08e0c75169c7729d04f54ac34305c6f4d6078d35f99632a000e0f22",
+      "matches_recorded": true,
+      "bytes": 5073
+    },
+    "packages/shared/src/indoor/clock-bracket.ts": {
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95",
+      "matches_recorded": true,
+      "bytes": 6089
+    },
+    "packages/shared/src/indoor/engine.test.ts": {
+      "sha256": "1499f9a2d0a9162c2190af17befaecb25cf0613f25bbcbdc521d1b43439780dd",
+      "matches_recorded": true,
+      "bytes": 28832
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "matches_recorded": true,
+      "bytes": 29154
+    },
+    "packages/shared/src/indoor/journal.test.ts": {
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+      "matches_recorded": true,
+      "bytes": 12056
+    },
+    "packages/shared/src/indoor/journal.ts": {
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+      "matches_recorded": true,
+      "bytes": 11555
+    },
+    "packages/shared/src/indoor/phone-lab-camera.test.ts": {
+      "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225",
+      "matches_recorded": true,
+      "bytes": 15548
+    },
+    "packages/shared/src/indoor/phone-lab-camera.ts": {
+      "sha256": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923",
+      "matches_recorded": true,
+      "bytes": 15077
+    },
+    "packages/shared/src/indoor/phone-lab.test.ts": {
+      "sha256": "766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874",
+      "matches_recorded": true,
+      "bytes": 16845
+    },
+    "packages/shared/src/indoor/phone-lab.ts": {
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2",
+      "matches_recorded": true,
+      "bytes": 16260
+    },
+    "packages/shared/src/indoor/registration.ts": {
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "matches_recorded": true,
+      "bytes": 5347
+    },
+    "packages/shared/src/indoor/translation-direction.test.ts": {
+      "sha256": "8324b7932e3b66d6b202d2e5557d4a5579e362277dba9da0dd7806117d714d6b",
+      "matches_recorded": true,
+      "bytes": 14109
+    },
+    "packages/shared/src/indoor/translation-direction.ts": {
+      "sha256": "5eb2a43c15b5dae3e84b952affd7e7606f76330609d7f64bd3696a6947677195",
+      "matches_recorded": true,
+      "bytes": 11403
+    },
+    "packages/shared/src/indoor/types.ts": {
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "matches_recorded": true,
+      "bytes": 4352
+    },
+    "packages/shared/src/meeting-intelligence.test.ts": {
+      "sha256": "904ec3f21d78157c3fa9743a031459c2282f18b35cc1c12b73e9debba388683e",
+      "matches_recorded": true,
+      "bytes": 4479
+    },
+    "packages/shared/src/meeting-intelligence.ts": {
+      "sha256": "89854c72744b48f8823524fa411911163cf5fd926f378769ffa08e85aa27c5aa",
+      "matches_recorded": true,
+      "bytes": 9449
+    },
+    "packages/shared/src/naming.test.ts": {
+      "sha256": "eb3f862ee9582e2023fe6df181ae3134540ac6ff2d0eec1946741ff20768761b",
+      "matches_recorded": true,
+      "bytes": 496
+    },
+    "packages/shared/src/naming.ts": {
+      "sha256": "65cbd9fca462e34b136df9ee06730c9187caaebfd1e1bb3dfc354dc84711580b",
+      "matches_recorded": true,
+      "bytes": 382
+    },
+    "packages/shared/src/notes.test.ts": {
+      "sha256": "b3ac4262daab997ac086f866bc435ae5e395e6066f58372fedd26aef3f311372",
+      "matches_recorded": true,
+      "bytes": 561
+    },
+    "packages/shared/src/notes.ts": {
+      "sha256": "e30a0f88a321a2d2e41e505d790be639b7228d3d376e679a9ef15a97bf2ee2e8",
+      "matches_recorded": true,
+      "bytes": 1411
+    },
+    "packages/shared/src/outbox.test.ts": {
+      "sha256": "4ca3f2b001e138b237d7f8f4e728bb38932048919d4a3fa60988d6137fdbffcc",
+      "matches_recorded": true,
+      "bytes": 14007
+    },
+    "packages/shared/src/outbox.ts": {
+      "sha256": "06c63a717354037f73ddf288df3c4aeba3cebe0688f05b2c33eef86840b9de26",
+      "matches_recorded": true,
+      "bytes": 13441
+    },
+    "packages/shared/src/recording-lifecycle.test.ts": {
+      "sha256": "e5b33ba1c0dd6389dc2342ffe122418afbabac800f63e94fd7d305d419c0d447",
+      "matches_recorded": true,
+      "bytes": 1035
+    },
+    "packages/shared/src/recording-lifecycle.ts": {
+      "sha256": "4c75a944c22f77b2d33a4835540b16bdcac48376f7531fb1fc3df1944077278d",
+      "matches_recorded": true,
+      "bytes": 1154
+    },
+    "packages/shared/src/storage.test.ts": {
+      "sha256": "75858bf06b3caf0402404faeb4392b663043052a7b7b8c63cb0b534a1ffce562",
+      "matches_recorded": true,
+      "bytes": 2192
+    },
+    "packages/shared/src/storage.ts": {
+      "sha256": "52b7048ea6de42e84bcc426ebe3b70e8f1f81be6334e98faafba5f78e9100e95",
+      "matches_recorded": true,
+      "bytes": 1472
+    },
+    "packages/shared/src/sync.test.ts": {
+      "sha256": "449539c7a12b671db0c579a9860e8f0c50e8b91f20de2380fa8e9c8e23941897",
+      "matches_recorded": true,
+      "bytes": 1209
+    },
+    "packages/shared/src/sync.ts": {
+      "sha256": "3763f51ea9b8f9e4dda3eeb514e21e53ab501ac016acd23846a98b1b9c45beed",
+      "matches_recorded": true,
+      "bytes": 2245
+    },
+    "packages/shared/src/transcript-cues.test.ts": {
+      "sha256": "3ff3e19c10f03cc1586b09649729c24983c78d573bf70735b24bbca20f9f8125",
+      "matches_recorded": true,
+      "bytes": 1281
+    },
+    "packages/shared/src/transcript-cues.ts": {
+      "sha256": "f08c3d349cde42665da34cd981f0eb9f07794f1742fed1b29b95a03ee2e243c0",
+      "matches_recorded": true,
+      "bytes": 2264
+    },
+    "packages/shared/src/transcription.test.ts": {
+      "sha256": "124987cf248e3c78a771d0765c82fddce5757de2eb97f20340c7f1297e1c308a",
+      "matches_recorded": true,
+      "bytes": 1323
+    },
+    "packages/shared/src/transcription.ts": {
+      "sha256": "3bd2cb78bc075ed5f93c3bf60aca2f730d05a2b863dad64561abecbf183c5b74",
+      "matches_recorded": true,
+      "bytes": 2182
+    },
+    "packages/shared/src/types.ts": {
+      "sha256": "67f6547d223bc7985891851405667721121b661b959f882a265aae8efd1acdb4",
+      "matches_recorded": true,
+      "bytes": 5000
+    }
+  },
+  "complete_SDK_or_dependency_closure_attested": false
+}

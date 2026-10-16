@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-apk-final-assembly-failure-publication-v1",
+  "run_id": "9f8875d7-9ee7-4098-9944-dc33572a3869",
+  "artifact_source_head": "2d879d7f73a0af2202f57e1c990b007dd2756837",
+  "status": "failed-original-timeout-no-apk",
+  "files": {
+    "README.md": {
+      "bytes": 5580,
+      "sha256": "5b39b2e9bf2e8990e644963ad95bb392eeb1b8ac04bfd5d9eb7b9955c87f0367"
+    },
+    "current-source-checks.json": {
+      "bytes": 49879,
+      "sha256": "2234532c33caa596c5d56dce1a790799105c25d6c1f1c9eb9b931ff2361b0b2b"
+    },
+    "gradle.log": {
+      "bytes": 2721673,
+      "sha256": "ebd0f412d34174b6d1950ad328eb14fa9c425b4afba54f402b9e8c2670ebbeef"
+    },
+    "receipt.json": {
+      "bytes": 38477,
+      "sha256": "3fe13a84d988f3fef1c3ccbfa85680e174e4bab2f56384224612cd57b2e3f2b4"
+    },
+    "resource-split.json": {
+      "bytes": 24804,
+      "sha256": "b4183767128e2a14abfd70fad38095fb3c8242a7e3ac6cc8d0d02fa49188997e"
+    },
+    "restored-resource-split-0383fdaa-ab21-4e27-afe8-6fb1a66a1eb5.json": {
+      "bytes": 26562,
+      "sha256": "7b2a1210fdfeaac93838f44ea199fe5f4741ef516bd80d006be9cbfa54285d01"
+    },
+    "summary.json": {
+      "bytes": 32596,
+      "sha256": "535e3c90eaa1b63b7569a9cf1863e56c800f2e5f467025211457084f82e99c77"
+    },
+    "terminal-reconciliation.json": {
+      "bytes": 812,
+      "sha256": "e5f860c2f94a4270e31e29a4db4e044c6909fb28da1305aab779a4f2c53949ec"
+    },
+    "tools.gradle": {
+      "bytes": 1084,
+      "sha256": "16888b787f39bc5d08245a9d251370183d412646d53a54d9a71a03a3e9f08fdd"
+    },
+    "verification-resource-split.json": {
+      "bytes": 23579,
+      "sha256": "969de9b2e25881449b9756be1feec445a7f5a6d2d444aaa7600780787eb1de2a"
+    }
+  },
+  "excludes": [
+    "publication.json"
+  ],
+  "apk_or_native_binaries_included": false,
+  "device_execution": false,
+  "hardware_qualification": false
+}

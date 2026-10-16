@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-apk-terminal-receipt-reconciliation-v1",
+  "receipt_terminal_failed": true,
+  "asset_maps_before_after_equal": true,
+  "asset_file_count": 7,
+  "expected_asset_manifest_matches": true,
+  "cleanup_owned_after": 0,
+  "adopted_remaining": [],
+  "known_original_process_root_identities": {
+    "260960": {
+      "original_identity_still_present": false,
+      "path_absent": true
+    },
+    "260964": {
+      "original_identity_still_present": false,
+      "path_absent": true
+    },
+    "261004": {
+      "original_identity_still_present": false,
+      "path_absent": true
+    }
+  },
+  "global_process_absence_claimed": false,
+  "sdk_full_rehash_or_native_execution": false,
+  "apk_inspection_executed": false,
+  "reason": "No APK produced at expected path; source/receipt/log audit only."
+}
