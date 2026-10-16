@@ -20,3 +20,4 @@ describe("new primitive original Flow Worker projection",()=>{
  it("does not copy an arbitrary SDK or device identifier into the marker reason",()=>{const s=createOriginalFlowWorkerStatus();expect(s.worker(worker({reason:"personal-device-model"})).reason).toBe("unrecognized-runtime-state");expect(JSON.stringify(s.snapshot())).not.toContain("personal-device-model");});
 
 });
+it("separates explicit generic and baseline callback protocols",()=>{const generic=createOriginalFlowWorkerStatus("walkthu-generic-original-flow-native-runtime/v1");expect(generic.worker({...worker(),protocol:"walkthu-generic-original-flow-native-runtime/v1"}).phase).toBe("ready");expect(generic.worker(worker()).phase).toBe("failed");expect(createOriginalFlowWorkerStatus().worker({...worker(),protocol:"walkthu-generic-original-flow-native-runtime/v1"}).phase).toBe("failed");});

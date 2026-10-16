@@ -2,6 +2,7 @@
 import bridge from '../go-webview-vio-bridge/bridge.cjs';
 import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';
 import {SOFTWARE_ARTIFACT} from './software-artifact.mjs';
+import {softwareContextFromAdmission} from './software-context.mjs';
 import { createImuSynchronizer } from '../native-worker-vio/imu.mjs';
 import { createNativeProfile } from '../native-worker-vio/profile.mjs';
 import { ns, freeze } from '../native-worker-vio/data.mjs';
@@ -17,6 +18,7 @@ export async function createOriginalFlowNativeRuntime({profile,genericBackendFac
  let backendSession;
  try{backendSession=await genericBackendFactory.create(profile);}catch(error){try{await frontend.dispose();}catch{}throw error;}
 
+ const genericSoftwareContext=softwareContextFromAdmission(backendSession.admission,profile);
  const session=backendSession;let frontendFrames=0,closed=false,busy=false,callId=0,sourceRejected=false,receiptOrigin=null,previousPixels=null,sequence=0,previousEmission=null,lastSource=null;
  const scope=profile.scope;let handle=null,provider=null;
  const call=details=>{trace('kernel-call-begin',{rpc:callId,action:details.action});const r=session.call(details);trace('kernel-call-end',{rpc:callId++,action:details.action,status:r.status});return r;};
@@ -46,7 +48,7 @@ export async function createOriginalFlowNativeRuntime({profile,genericBackendFac
    if(output.status!=='emitted'||output.native_qualified_position!==false||output.metric_pose!==null||!d||d.native_qualified_position!==false||d.synthetic_support_eligible!==false||d.finite!==true||d.revision!==0||d.target_ns!==clock.value||d.capture_id!==f.token||d.consumed_imu_ns!==output.consumed_imu_ns||ns(output.consumed_imu_ns)<target||ns(output.consumed_imu_ns)>target+10000000n||ns(output.consumed_imu_ns)>ns(prepared.availableSourceNs)||['source_clock','clock_epoch','frame_epoch'].some(k=>d[k]!==scope[k])||ns(d.maximum_consumed_imu_gap_ns)>20000000n||ns(d.receipt_steady_ns)<ns(d.emission_steady_ns)||previousEmission!==null&&ns(d.emission_steady_ns)<previousEmission)throw Error('native-kernel-integrity');previousEmission=ns(d.emission_steady_ns);
    const contribution=imu.commit(output.consumed_imu_ns);
    const evidence=provider?.accept({diagnosticOutput:d,expectedCaptureId:f.token,expectedTargetNs:clock.value})??null;
-   return {sequence:input.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:observations.state,reason:observations.reason,observations:features.length,frontendProcessed:true},backend:{actualConsumedNs:output.consumed_imu_ns,...contribution,graphHealth:null,continuityQualified:null,conditionalEligible:evidence?.state==='conditional',providerState:evidence?.state??'waiting',providerReason:evidence?.reason??'provider-state-unavailable',conditionalCandidate:evidence?.candidate??null,resetRequired:evidence?.resetRequired??false},localOnly:{rawSourceClock:clock,rawReceiptClock:f.receiptClock,availableSourceNs:prepared.availableSourceNs,interpolationDependencies:prepared.grid.map(g=>({sourceNs:g.sourceNs,...g.dependencies})),diagnosticOutput:d,features,frontendAffines:flow.affines,numericalParity:'failed',geometricVerification:null}};
+   return {sequence:input.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:observations.state,reason:observations.reason,observations:features.length,frontendProcessed:true},backend:{genericSoftwareContext,actualConsumedNs:output.consumed_imu_ns,...contribution,graphHealth:null,continuityQualified:null,conditionalEligible:evidence?.state==='conditional',providerState:evidence?.state??'waiting',providerReason:evidence?.reason??'provider-state-unavailable',conditionalCandidate:evidence?.candidate??null,resetRequired:evidence?.resetRequired??false},localOnly:{rawSourceClock:clock,rawReceiptClock:f.receiptClock,availableSourceNs:prepared.availableSourceNs,interpolationDependencies:prepared.grid.map(g=>({sourceNs:g.sourceNs,...g.dependencies})),diagnosticOutput:d,features,frontendAffines:flow.affines,numericalParity:'failed',geometricVerification:null}};
   }catch(e){provider?.lose('source-or-runtime-failure');closed=true;throw e;}finally{busy=false;}
  }
  let retirement=null;
@@ -60,5 +62,5 @@ export async function createOriginalFlowNativeRuntime({profile,genericBackendFac
   })();return retirement;
  }
 
- return Object.freeze({process,dispose});
+ return Object.freeze({process,dispose,softwareContext:genericSoftwareContext});
 }

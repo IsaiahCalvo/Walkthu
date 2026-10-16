@@ -9,7 +9,7 @@
     "pipeline.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pipeline.mjs",
       "original_sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
-      "derived_sha256": "6e398b4ac9bb45f5df88f97792f33c3f18bce985701bce3e2deedb359c8fe5a4",
+      "derived_sha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -24,7 +24,7 @@
         },
         {
           "before": "import { retireOriginalFlowOwners } from './retirement.mjs';",
-          "after": "import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';",
+          "after": "import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';\nimport {softwareContextFromAdmission} from './software-context.mjs';",
           "occurrences": 1
         },
         {
@@ -51,15 +51,60 @@
           "before": "const created=call({action:'create',mode:'mono',qualification:'unqualified-source'});",
           "after": "const created=session.creation;if(created.generic_context?.module_sha256!==SOFTWARE_ARTIFACT.moduleSha256)throw Error('generic-current-software-context-required');",
           "occurrences": 1
+        },
+        {
+          "before": " const session=backendSession;",
+          "after": " const genericSoftwareContext=softwareContextFromAdmission(backendSession.admission,profile);\n const session=backendSession;",
+          "occurrences": 1
+        },
+        {
+          "before": "backend:{actualConsumedNs:output.consumed_imu_ns,",
+          "after": "backend:{genericSoftwareContext,actualConsumedNs:output.consumed_imu_ns,",
+          "occurrences": 1
+        },
+        {
+          "before": "return Object.freeze({process,dispose});",
+          "after": "return Object.freeze({process,dispose,softwareContext:genericSoftwareContext});",
+          "occurrences": 1
         }
       ]
     },
     "controller.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "f19eca308b95a32b6100b8d89b935c1e429f7df2f9bdd0aedc5e28cc46a71b13",
+      "derived_sha256": "97dde727aa1e3b1cd8f668ccc351b8e9502d4a99a47b0a90710863a7f7395d63",
       "whole_original_reversal": true,
       "edits": [
+        {
+          "before": "import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';",
+          "after": "import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';\nimport {ownSoftwareContext} from './software-context.mjs';",
+          "occurrences": 1
+        },
+        {
+          "before": " let backendAdmitted=false;",
+          "after": " let backendAdmitted=false,softwareContext=null;",
+          "occurrences": 1
+        },
+        {
+          "before": "port=value;if(!retired)",
+          "after": "port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",
+          "occurrences": 1
+        },
+        {
+          "before": "}},()=>{creationFailed=true;fail();});",
+          "after": "}}).catch(()=>{creationFailed=port===null;fail();});",
+          "occurrences": 1
+        },
+        {
+          "before": "const contribution=mirror.commit(owned.backend.actualConsumedNs);",
+          "after": "ownSoftwareContext(owned.backend.genericSoftwareContext,profile,softwareContext);\n    const contribution=mirror.commit(owned.backend.actualConsumedNs);",
+          "occurrences": 1
+        },
+        {
+          "before": "const source=freeze({protocol:'original-flow-native-source-evidence/v1',",
+          "after": "const source=freeze({genericSoftwareContext:softwareContext,protocol:'original-flow-native-source-evidence/v1',",
+          "occurrences": 1
+        },
         {
           "before": "generation=increment(generation);reason=why;phase='retiring';",
           "after": "generation=increment(generation);reason=why;phase='retiring';try{factory.cancel?.();}catch{failure=true;reason='generic-native-cancellation-failed';}",
@@ -84,7 +129,7 @@
     "pins.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pins.mjs",
       "original_sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682",
-      "derived_sha256": "4deb4231bb2473c9a8575888a372641eafb90f7f141d30ee4c41de6a75f037ae",
+      "derived_sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -101,19 +146,34 @@
           "before": "bytes:4658684",
           "after": "bytes:5295052",
           "occurrences": 1
+        },
+        {
+          "before": "lineagePolicy:'rolling-four-mature-sets-v1'",
+          "after": "backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1'",
+          "occurrences": 1
         }
       ]
     },
     "controller.d.mts": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.d.mts",
       "original_sha256": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
-      "derived_sha256": "3de8947b382247d0e1ebf182db8689b7565e0a34d57f223c086e81b76e5ec553",
+      "derived_sha256": "f712d1f2d14be2c2ff9fda317a9aeacb3041eb30dd900e7036b1550ff3016bd2",
       "whole_original_reversal": true,
       "edits": [
         {
           "before": "walkthu-original-flow-native-runtime/v1",
           "after": "walkthu-generic-original-flow-native-runtime/v1",
           "occurrences": 2
+        },
+        {
+          "before": "protocol:'original-flow-native-source-evidence/v1'",
+          "after": "protocol:'original-flow-native-source-evidence/v1';genericSoftwareContext:Readonly<Record<string,unknown>>",
+          "occurrences": 1
+        },
+        {
+          "before": "Readonly<{process(packet:unknown)",
+          "after": "Readonly<{softwareContext:Readonly<Record<string,unknown>>;process(packet:unknown)",
+          "occurrences": 1
         },
         {
           "before": "'../basalt-frontend-pipeline/rolling/provider'",

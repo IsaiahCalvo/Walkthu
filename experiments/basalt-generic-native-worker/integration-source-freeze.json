@@ -1,0 +1,324 @@
+{
+  "schema": "generic-native-packaged-source-v1",
+  "stage": "source-ready-browser-and-native-qualification-pending",
+  "inputs": {
+    "apps/mobile/modules/walkthu-vio-assets/LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/README.md": {
+      "bytes": 1940,
+      "sha256": "bd8acf7e2214412b2ce274ed9928a571365547143b0bd18463dcbe1ea962a439"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": {
+      "bytes": 3691,
+      "sha256": "7ca06ee816f377c82ef434315758dd26a1340fc55b49b07a91f9bab5f6f5fc21"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/AndroidManifest.xml": {
+      "bytes": 72,
+      "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/AssetHttp.kt": {
+      "bytes": 2191,
+      "sha256": "02b84d4050e01a629d397237f2b19ff20e92fd8499fb7f6567eeba2c5f7681a5"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/GenericFlowAssetHttp.kt": {
+      "bytes": 2298,
+      "sha256": "7aad3f30b2e7c97f09bbeb93647adb9f0ef28339162fff4d93957170a4cfb929"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/GenericFlowAssetServer.kt": {
+      "bytes": 7458,
+      "sha256": "1363c45e9e60b9a3fcda9a76bbfd8059c8c0471f8a5a0e28582475c12fbe668b"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetHttp.kt": {
+      "bytes": 2247,
+      "sha256": "568e952a0ad81a17bbbb989a08fb7f8527a52d2cc8c767bddc0f5f763ca859de"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetServer.kt": {
+      "bytes": 7254,
+      "sha256": "ba0c303aff51890a94c3b6595441d592a14cbc00b2151d89a898d720c19400a1"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/VioAssetServer.kt": {
+      "bytes": 6649,
+      "sha256": "6085c4671ad15e4fe9b748d2deba0d081e3c6c276c6e48e4a881a1ca79aa987d"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuGenericFlowAssetsModule.kt": {
+      "bytes": 4919,
+      "sha256": "c4a522f013b632fdd859b7d57c48691c9c46cee3c4fde9f799ad2a1aaf4f17ad"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.kt": {
+      "bytes": 4646,
+      "sha256": "11f175b986a4fc6b6539c2e43f3c948567cf3bb7a606af96ce9848c5f5820801"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt": {
+      "bytes": 3252,
+      "sha256": "bfa1abfe01e2ef53de06d0cea26833cbbd0ba3d1decc90406628abfdf6c85b42"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/expo-module.config.json": {
+      "bytes": 284,
+      "sha256": "36a91544ef4f5fbda7649ee57d6aded58ae160c0d2c982d26954d55c930d8331"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/generic-flow.ts": {
+      "bytes": 2583,
+      "sha256": "c991dff546b56a4c7a9f100cf1626b0dd465209f56e038c71845f802ec4849ef"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/index.ts": {
+      "bytes": 753,
+      "sha256": "eb2edde04aef0a5d8eaa2290b585a0bd612bba3bc0f28074afb7c6a09347388b"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": {
+      "bytes": 2479,
+      "sha256": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a"
+    },
+    "apps/mobile/modules/walkthu-vio-assets/package.json": {
+      "bytes": 97,
+      "sha256": "b52abc5aa7b364cf9b17eac81704d1c67913c4180fa0d513ab9f46d4dcad50f0"
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": {
+      "bytes": 8499,
+      "sha256": "7be598e92ce46aa249f23e29f1cf05f2c4fc19b18f08107eac47d3d6db7bb842"
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": {
+      "bytes": 3703,
+      "sha256": "a51abbb02f38c3f88b52fb8323bc3c4f257369e84f365a678e576d1abbf31c53"
+    },
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": {
+      "bytes": 17141,
+      "sha256": "1d62cf19a632b8d14eb2f0ea4819cb7ddf6b91d7d1fdb7a3d73ddc54c2004f28"
+    },
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": {
+      "bytes": 11409,
+      "sha256": "05f007f9095cd50d35165044654f651f5c57e415235c5c6ff93383d1ac49bd77"
+    },
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": {
+      "bytes": 8994,
+      "sha256": "ab99309803e18e3c12af2edc0c3ae1707b41f24078ab6878b8b01be36ec2deba"
+    },
+    "apps/mobile/src/features/capture/original-flow-viewer-source.ts": {
+      "bytes": 9156,
+      "sha256": "77cd815a49ee6ccc45cb077b8c095dd789441087cc1ead7d8274c7b1029596fd"
+    },
+    "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": {
+      "bytes": 5767,
+      "sha256": "0b6433fc4828a47f78e1cb2695743f465f2ad97b1677ed28b0692e5a0cc96f4b"
+    },
+    "apps/mobile/src/features/capture/original-flow-worker-status.ts": {
+      "bytes": 6494,
+      "sha256": "1339fc69ef064085a0948a0fd40c4b896aaa0de6d48ffbb453a4ac8ec7d53f50"
+    },
+    "experiments/basalt-generic-native-worker/LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "experiments/basalt-generic-native-worker/README.md": {
+      "bytes": 7957,
+      "sha256": "de6ea5895cead01b773a09e1bd1eaff15d7273d029860a6e4030c1f0e97b0f1d"
+    },
+    "experiments/basalt-generic-native-worker/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 670,
+      "sha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730"
+    },
+    "experiments/basalt-generic-native-worker/backend.mjs": {
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    "experiments/basalt-generic-native-worker/backend.test.mjs": {
+      "bytes": 8878,
+      "sha256": "485a6fd2ca75ae7f277c0ff42faac5c9579dffdb76b27421252131c5a8671a6b"
+    },
+    "experiments/basalt-generic-native-worker/baseline-protocol-red.json": {
+      "bytes": 913,
+      "sha256": "e81e625e814b281df93bd74b12dc81976f8031df2b2451613d34c91d224e7205"
+    },
+    "experiments/basalt-generic-native-worker/candidate.mjs": {
+      "bytes": 2203,
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+    },
+    "experiments/basalt-generic-native-worker/candidate.test.mjs": {
+      "bytes": 3151,
+      "sha256": "e61134caa20de2f6a8b1e92ea9e459e408941299d4f22a777a2db819d241c9c7"
+    },
+    "experiments/basalt-generic-native-worker/check_plan.py": {
+      "bytes": 4435,
+      "sha256": "e598015dda7ab7af436acdd11f7382fc38c89ab6af306ba0cc3d68b7c8f2bb3c"
+    },
+    "experiments/basalt-generic-native-worker/check_run.py": {
+      "bytes": 6301,
+      "sha256": "db529fbde6d6b088bbf4940b43c8e96944000ef548dc2bdec193d04cbc41ff72"
+    },
+    "experiments/basalt-generic-native-worker/context-smoke.mjs": {
+      "bytes": 9987,
+      "sha256": "e6bef44b42fbd6df0850f537ea45ebc8119f93d5b72478b6c8de15b4479d32c1"
+    },
+    "experiments/basalt-generic-native-worker/controller.d.mts": {
+      "bytes": 2254,
+      "sha256": "f712d1f2d14be2c2ff9fda317a9aeacb3041eb30dd900e7036b1550ff3016bd2"
+    },
+    "experiments/basalt-generic-native-worker/controller.mjs": {
+      "bytes": 11460,
+      "sha256": "97dde727aa1e3b1cd8f668ccc351b8e9502d4a99a47b0a90710863a7f7395d63"
+    },
+    "experiments/basalt-generic-native-worker/controller.test.mjs": {
+      "bytes": 14665,
+      "sha256": "6eeb5900316610df4ebf2d250270dc40ef860f6cd4d69c1ac748633fc864ee6b"
+    },
+    "experiments/basalt-generic-native-worker/derive.py": {
+      "bytes": 7369,
+      "sha256": "cc34687372127348901e686fcd08f46e78cf9777e48831e87597b8455a3567cc"
+    },
+    "experiments/basalt-generic-native-worker/factory.d.mts": {
+      "bytes": 561,
+      "sha256": "5e1feef9b55f2a60b3602dbb3719b756b5d781f4f884c67bd4ac242b9f8b7d6c"
+    },
+    "experiments/basalt-generic-native-worker/factory.mjs": {
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    "experiments/basalt-generic-native-worker/host-static-proof.json": {
+      "bytes": 772,
+      "sha256": "1e6ce7c176d23e54dcc4eaf99968cfc10d139103d513a4975789dae3e8e22fe3"
+    },
+    "experiments/basalt-generic-native-worker/host-static.mjs": {
+      "bytes": 83713,
+      "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
+    },
+    "experiments/basalt-generic-native-worker/input.mjs": {
+      "bytes": 7376,
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+    },
+    "experiments/basalt-generic-native-worker/native-source.ts": {
+      "bytes": 2654,
+      "sha256": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/OfflineOriginalFlowNativeHost.tsx": {
+      "bytes": 6274,
+      "sha256": "548094d35b3df940e02c45cec349f200895cd52f066b45ea201778fe563870b1"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/assets.test.mjs": {
+      "bytes": 2345,
+      "sha256": "6aa6d2d81b09139d60af781a7a1ff688c7cb6b460fdc4ab1bc441cc77301bdf9"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.d.mts": {
+      "bytes": 950,
+      "sha256": "94c268d79eaeea47ba605b7cb3a4f5ee8292e21c907cb74f05671d476ce21491"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.mjs": {
+      "bytes": 3901,
+      "sha256": "8f38fef616d7a8203effb9a9fa6b729eaf23a9c9f0ded425877ebe8fd25b6ce1"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/client.mjs": {
+      "bytes": 4724,
+      "sha256": "145bda05a65716f4dcd612e682787f2965327e18aab771cea943d57da3b6f668"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/contract.mjs": {
+      "bytes": 2475,
+      "sha256": "bab890b524c346cd816944baee5876031f3d4893343295e221bb9571728bb1f8"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/entry.mjs": {
+      "bytes": 581,
+      "sha256": "27c7d26546507497a473017fc634d101558e612d84c25a9bc17750d7784a7c44"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/inspect-assets.mjs": {
+      "bytes": 2821,
+      "sha256": "1f5c327b77cbbb3b54155670cc0815c08c372f559a936f061561200cd0152fd5"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/load-asset.mjs": {
+      "bytes": 2839,
+      "sha256": "428f420ea0a1dbd704be2c86333481b72f4ed31a0a1fedf46de7d34383ad231f"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/mobile-browser.cjs": {
+      "bytes": 9063,
+      "sha256": "9474ac7183b3e04b9219c365d68739b0895fbf368663f178e922e61fd3465009"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/mobile-materialize.cjs": {
+      "bytes": 5991,
+      "sha256": "589ec1a71c62f7618c019a047c9ea27507a05372aad5948439297e40f841135d"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/owner.d.mts": {
+      "bytes": 406,
+      "sha256": "f0ec5a60617bba7632a91f639b94cf670bd1ea89bbdc914c422fa35381860f3b"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/owner.mjs": {
+      "bytes": 1116,
+      "sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs": {
+      "bytes": 3756,
+      "sha256": "b3e46099ef7eb51eca88b58efe532b2cd68fe8b9d67338e32666c2b73e3ddc39"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/source-derivation.json": {
+      "bytes": 4003,
+      "sha256": "37f0805669f9f2ac338dd1e39cd773ffbe1632518c5001acb85611da7264d074"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs": {
+      "bytes": 917,
+      "sha256": "f38354a18efb5cb1eb919fba6ee9f68851b42366f9cf029e04ee12ec4ac053bc"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/webview-entry.mjs": {
+      "bytes": 140,
+      "sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f"
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/webview-host.mjs": {
+      "bytes": 4741,
+      "sha256": "b7ce6eca4406df140bbad81431e2cf6e26e03ef40325ccccde542a3d898ce9ec"
+    },
+    "experiments/basalt-generic-native-worker/pins.d.mts": {
+      "bytes": 372,
+      "sha256": "913ddf1337ef16aceee8905e1edf0cc16631af14c433448c211b9d667cbabfa3"
+    },
+    "experiments/basalt-generic-native-worker/pins.mjs": {
+      "bytes": 847,
+      "sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2"
+    },
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "bytes": 10720,
+      "sha256": "8c8d99dac962727ae4985e797be48c7b67687499a8edb9f2cceb59a5e3336ec9"
+    },
+    "experiments/basalt-generic-native-worker/processing-source.json": {
+      "bytes": 889,
+      "sha256": "a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46"
+    },
+    "experiments/basalt-generic-native-worker/provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": {
+      "bytes": 866,
+      "sha256": "856c4d935731b48dae9e8fecfde14da2f9aedb3ff606ce11636e1371cfc94af4"
+    },
+    "experiments/basalt-generic-native-worker/software-context-fixture.mjs": {
+      "bytes": 1152,
+      "sha256": "426d368ad4308050bd6888cede2ce711c3ac676bb9d9bd5ea131d96689b947a3"
+    },
+    "experiments/basalt-generic-native-worker/software-context.d.mts": {
+      "bytes": 1247,
+      "sha256": "aa375e0d9ca5e4728fd1437557945b3d18d32136cffce2f35d55a0580e5c856a"
+    },
+    "experiments/basalt-generic-native-worker/software-context.mjs": {
+      "bytes": 3076,
+      "sha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec"
+    },
+    "experiments/basalt-generic-native-worker/software-context.test.mjs": {
+      "bytes": 1640,
+      "sha256": "1b49e0cff2a5656aec5d8f271ea417e1d18a61debc9e10c4d5557531fd87e222"
+    },
+    "experiments/basalt-generic-native-worker/software-smoke.mjs": {
+      "bytes": 8014,
+      "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
+    },
+    "experiments/basalt-generic-native-worker/source-derivation.json": {
+      "bytes": 10543,
+      "sha256": "e22e4a262b340e4121d801e1da3b1393e1f3c95f3c6dc66a1296573696dd8724"
+    },
+    "experiments/basalt-generic-native-worker/source-freeze.json": {
+      "bytes": 6217,
+      "sha256": "4c9ef9a6ead3b46a31e9c81f6a978b6d043ade0f0527a056a42b565584ed7f9b"
+    },
+    "experiments/basalt-generic-native-worker/test_derivation.py": {
+      "bytes": 1654,
+      "sha256": "31bd797230b424ee4a581549edff60a54f65b819361ec4c4e0a26aab89fd52fa"
+    }
+  },
+  "nativeQualified": false,
+  "physicalAccuracy": null
+}

@@ -79,7 +79,7 @@ internal class OriginalFlowAssetServer private constructor(private val files: Ma
       val manifestBytes=read("manifest.json",65536)
       require(sha(manifestBytes)==expectedManifestSha){"asset-manifest-hash"}
       val manifest=JSONObject(String(manifestBytes,StandardCharsets.UTF_8))
-      require(manifest.length()==2 && manifest.getString("protocol")=="walkthu-original-flow-assets/v1"){"asset-manifest-protocol"}
+      require(manifest.length()==2 && manifest.getString("protocol")=="walkthu-original-flow-native-worker-assets/v1"){"asset-manifest-protocol"}
       val entries=manifest.getJSONObject("files")
       require(entries.length()==caps.size && entries.keys().asSequence().toSet()==caps.keys.map{it.drop(1)}.toSet()){"exact-asset-whitelist"}
       val verified=linkedMapOf<String,ByteArray>();var total=0

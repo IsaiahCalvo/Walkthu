@@ -18,19 +18,34 @@ def derive():
    text=text.replace(before,after);edits.append((before,after,n))
   change('walkthu-original-flow-native-runtime/v1','walkthu-generic-original-flow-native-runtime/v1') if 'walkthu-original-flow-native-runtime/v1'in text else None
   if OLD in text:change(OLD,NEW)
-  if name=='pins.mjs':change('bytes:4658684','bytes:5295052',1)
+  if name=='pins.mjs':
+   change('bytes:4658684','bytes:5295052',1)
+   change("lineagePolicy:'rolling-four-mature-sets-v1'","backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1'",1)
   if name=='pipeline.mjs':
-   change("import { retireOriginalFlowOwners } from './retirement.mjs';","import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';",1)
+   change("import { retireOriginalFlowOwners } from './retirement.mjs';","import { retireOriginalFlowOwners } from '../original-flow-native-runtime/retirement.mjs';\nimport {SOFTWARE_ARTIFACT} from './software-artifact.mjs';\nimport {softwareContextFromAdmission} from './software-context.mjs';",1)
    change('backendHost:host,backendModule:module','genericBackendFactory,backendModule:module',1)
    change('module.byteLength!==4658684','module.byteLength!==5295052',1)
    change("backendSession=await host.create({module,files:profile.files},stage=>trace(stage));","backendSession=await genericBackendFactory.create(profile);",1)
    change("session.call({...details,...scope,...(handle===null?{}:{handle})})","session.call(details)",1)
    change("const created=call({action:'create',mode:'mono',qualification:'unqualified-source'});","const created=session.creation;if(created.generic_context?.module_sha256!==SOFTWARE_ARTIFACT.moduleSha256)throw Error('generic-current-software-context-required');",1)
+  if name=='pipeline.mjs':
+   change(' const session=backendSession;'," const genericSoftwareContext=softwareContextFromAdmission(backendSession.admission,profile);\n const session=backendSession;",1)
+   change('backend:{actualConsumedNs:output.consumed_imu_ns,','backend:{genericSoftwareContext,actualConsumedNs:output.consumed_imu_ns,',1)
+   change('return Object.freeze({process,dispose});','return Object.freeze({process,dispose,softwareContext:genericSoftwareContext});',1)
   if name=='controller.mjs':
+   change("import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';","import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';\nimport {ownSoftwareContext} from './software-context.mjs';",1)
+   change(' let backendAdmitted=false;',' let backendAdmitted=false,softwareContext=null;',1)
+   change("port=value;if(!retired)","port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",1)
+   change("}},()=>{creationFailed=true;fail();});","}}).catch(()=>{creationFailed=port===null;fail();});",1)
+   change('const contribution=mirror.commit(owned.backend.actualConsumedNs);','ownSoftwareContext(owned.backend.genericSoftwareContext,profile,softwareContext);\n    const contribution=mirror.commit(owned.backend.actualConsumedNs);',1)
+   change("const source=freeze({protocol:'original-flow-native-source-evidence/v1',","const source=freeze({genericSoftwareContext:softwareContext,protocol:'original-flow-native-source-evidence/v1',",1)
    # The input/candidate port is also mechanically derived so genuine generic
    # candidates retain their actual artifact identity throughout ownership checks.
    change("generation=increment(generation);reason=why;phase='retiring';","generation=increment(generation);reason=why;phase='retiring';try{factory.cancel?.();}catch{failure=true;reason='generic-native-cancellation-failed';}",1)
-  if name=='controller.d.mts':change("'../basalt-frontend-pipeline/rolling/provider'","'./provider'",1)
+  if name=='controller.d.mts':
+   change("protocol:'original-flow-native-source-evidence/v1'","protocol:'original-flow-native-source-evidence/v1';genericSoftwareContext:Readonly<Record<string,unknown>>",1)
+   change("Readonly<{process(packet:unknown)","Readonly<{softwareContext:Readonly<Record<string,unknown>>;process(packet:unknown)",1)
+   change("'../basalt-frontend-pipeline/rolling/provider'","'./provider'",1)
   recovered=text
   for before,after,n in reversed(edits):
    if recovered.count(after)!=n:raise ValueError('unique-inverse:'+name)

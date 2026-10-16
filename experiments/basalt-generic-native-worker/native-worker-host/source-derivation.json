@@ -1,0 +1,56 @@
+{
+  "schema": "generic-native-host-source-derivation-v1",
+  "status": "source-only-unexecuted",
+  "files": {
+    "contract.mjs": {
+      "original_sha256": "4ea859a5cc0890d6e40619ac000c353d83a79d158c4d5985187b7d19da7e03fd",
+      "derived_sha256": "bab890b524c346cd816944baee5876031f3d4893343295e221bb9571728bb1f8",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "client.mjs": {
+      "original_sha256": "956f8a1f9c3718e146e9bd009dc1d0bdca375089498da90d42ab1a8009b8dc1f",
+      "derived_sha256": "145bda05a65716f4dcd612e682787f2965327e18aab771cea943d57da3b6f668",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "webview-host.mjs": {
+      "original_sha256": "97ebf86cacca57b2b2c021b82887d6846d5fea982c5a779d524efc833d2d86b9",
+      "derived_sha256": "b7ce6eca4406df140bbad81431e2cf6e26e03ef40325ccccde542a3d898ce9ec",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "webview-entry.mjs": {
+      "original_sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f",
+      "derived_sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "telemetry.mjs": {
+      "original_sha256": "877398aa557e70f6b522208bb3b12715516c1da7dcf389a3ca2ab18ac681a205",
+      "derived_sha256": "f38354a18efb5cb1eb919fba6ee9f68851b42366f9cf029e04ee12ec4ac053bc",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "bridge-factory.mjs": {
+      "original_sha256": "36cb6ea7a5e9be82d32cfa083610b445b3e253fcec7e7ad33a23cf3424f842a8",
+      "derived_sha256": "8f38fef616d7a8203effb9a9fa6b729eaf23a9c9f0ded425877ebe8fd25b6ce1",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "bridge-factory.d.mts": {
+      "original_sha256": "6bfb86ee759c29de783056b726e99eaa52def90e300b09b6460b73d27c3b3355",
+      "derived_sha256": "94c268d79eaeea47ba605b7cb3a4f5ee8292e21c907cb74f05671d476ce21491",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "owner.mjs": {
+      "original_sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84",
+      "derived_sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "owner.d.mts": {
+      "original_sha256": "f0ec5a60617bba7632a91f639b94cf670bd1ea89bbdc914c422fa35381860f3b",
+      "derived_sha256": "f0ec5a60617bba7632a91f639b94cf670bd1ea89bbdc914c422fa35381860f3b",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    },
+    "OfflineOriginalFlowNativeHost.tsx": {
+      "original_sha256": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7",
+      "derived_sha256": "548094d35b3df940e02c45cec349f200895cd52f066b45ea201778fe563870b1",
+      "scope": "protocol/pin/current-model/static-host selection; actual immutable init context retained and checked through every response; actual stopped:true required"
+    }
+  }
+}

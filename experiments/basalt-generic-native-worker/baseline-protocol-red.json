@@ -1,0 +1,12 @@
+{
+  "status": "actual-cached-manifest-source-parser-protocol-RED",
+  "actual_manifest_path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/manifest.json",
+  "actual_manifest_sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+  "actual_protocol": "walkthu-original-flow-native-worker-assets/v1",
+  "source_parser_before": "walkthu-original-flow-assets/v1",
+  "equal_before": false,
+  "effect": "native inspect/start rejects exact packaged baseline before socket or Worker; not a Kotlin runtime execution claim",
+  "native_source_before_sha256": "2739b631e0c12c1cde162527235264cd9fe672b05fe43b350f363aaff696f20c",
+  "source_parser_after": "walkthu-original-flow-native-worker-assets/v1",
+  "native_source_after_sha256": "ba0c303aff51890a94c3b6595441d592a14cbc00b2151d89a898d720c19400a1"
+}

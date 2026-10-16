@@ -3,6 +3,8 @@ import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState} fro
 import {AppState,BackHandler,Pressable,StyleSheet,Text,View} from "react-native";
 import type {IndoorTrackingEvent} from "@walkthrough/shared";
 import {useOfflineOriginalFlowNativeSource} from "../../../../../experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost";
+import {useOfflineGenericOriginalFlowNativeSource} from "../../../../../experiments/basalt-generic-native-worker/native-worker-host/OfflineOriginalFlowNativeHost";
+import type {OriginalFlowSourceEvidence as GenericFlowSourceEvidence, OriginalFlowNativeState as GenericFlowNativeState} from "../../../../../experiments/basalt-generic-native-worker/controller.mjs";
 import type {OriginalFlowNativeState,OriginalFlowSourceEvidence} from "../../../../../experiments/original-flow-native-runtime/controller.mjs";
 import type {BasaltConditionalCandidate} from "../../../../../experiments/basalt-frontend-pipeline/rolling/provider";
 import {createOriginalFlowWorkerStatus,type OriginalFlowWorkerStatus} from "./original-flow-worker-status";
@@ -11,10 +13,10 @@ import type {IndoorCaptureProcessor,NativeCaptureFrame} from "./indoor-capture-c
 import {createNativeAuxiliarySource,type NativeAuxiliarySourceScope} from "./native-auxiliary-source";
 import type {NativeAuxiliaryDelivery} from "../../../../../experiments/native-auxiliary-adapter/transport";
 import {createOriginalFlowViewerSource,type OriginalFlowSessionDiagnostic} from "./original-flow-viewer-source";
-export type OriginalFlowIndoorSessionProps={ownerScope:string;onEvent(event:IndoorTrackingEvent,diagnostic:OriginalFlowSessionDiagnostic):void;onClose():void;onAuxiliary?(delivery:NativeAuxiliaryDelivery):void;onWorkerDiagnostics?(status:OriginalFlowWorkerStatus):void};
+export type OriginalFlowIndoorSessionProps={ownerScope:string;variant?:"baseline659"|"generic321a";onEvent(event:IndoorTrackingEvent,diagnostic:OriginalFlowSessionDiagnostic):void;onClose():void;onAuxiliary?(delivery:NativeAuxiliaryDelivery):void;onWorkerDiagnostics?(status:OriginalFlowWorkerStatus):void};
 export function OriginalFlowIndoorSession(props:OriginalFlowIndoorSessionProps){
   if(!props.ownerScope||props.ownerScope.length>256)return <Text>Camera tracking unavailable.</Text>;
-  return <OriginalFlowOwner key={props.ownerScope} {...props}/>;
+  return <OriginalFlowOwner key={props.ownerScope+":"+(props.variant??"baseline659")} {...props}/>;
 }
 function OriginalFlowOwner(props:OriginalFlowIndoorSessionProps){
   const [enabled,setEnabled]=useState(false),[active,setActive]=useState(AppState.currentState==="active"),[blocked,setBlocked]=useState(false);
@@ -31,14 +33,14 @@ function OriginalFlowOwner(props:OriginalFlowIndoorSessionProps){
     </>}
   </View>;
 }
-function createRunOwner(){return{mounted:false,retired:false,frame:null as NativeCaptureFrame|null,emitter:null as ReturnType<typeof createOriginalFlowViewerSource>|null,
-  auxiliary:null as ReturnType<typeof createNativeAuxiliarySource>|null,close:null as Promise<boolean>|null,closeMenu:false,hasCandidate:false,workerStatus:createOriginalFlowWorkerStatus()};}
+function createRunOwner(variant:OriginalFlowIndoorSessionProps["variant"]="baseline659"){return{mounted:false,retired:false,frame:null as NativeCaptureFrame|null,emitter:null as ReturnType<typeof createOriginalFlowViewerSource>|null,
+  auxiliary:null as ReturnType<typeof createNativeAuxiliarySource>|null,close:null as Promise<boolean>|null,closeMenu:false,hasCandidate:false,workerStatus:createOriginalFlowWorkerStatus(variant==="generic321a"?"walkthu-generic-original-flow-native-runtime/v1":"walkthu-original-flow-native-runtime/v1")};}
 type RunOwner=ReturnType<typeof createRunOwner>;
 function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;onRetire(confirmed:boolean):void}){
   const epoch=useId(),latest=useRef(props);useLayoutEffect(()=>{latest.current=props;},[props]);
   const [status,setStatus]=useState("Preparing camera tracking."),[stopping,setStopping]=useState(false);
-  const state=useRef(createRunOwner()),lifetime=useRef(0);
-  const runtimeRef=useRef<ReturnType<typeof useOfflineOriginalFlowNativeSource>|null>(null);
+  const state=useRef(createRunOwner(props.variant)),lifetime=useRef(0);
+  const runtimeRef=useRef<ReturnType<typeof useOfflineOriginalFlowNativeSource>|ReturnType<typeof useOfflineGenericOriginalFlowNativeSource>|null>(null);
   const publishDiagnostics=useCallback((value:OriginalFlowWorkerStatus)=>{try{latest.current.onWorkerDiagnostics?.(value);}catch{/* Diagnostics cannot alter a native ACK or ABI result. */}},[]);
   const retire=useCallback((reason:string,closeMenu=false,owner:RunOwner=state.current)=>{
     owner.closeMenu=owner.closeMenu||closeMenu;
@@ -49,23 +51,25 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
     }
     return owner.close;
   },[publishDiagnostics]);
-  const onCandidate=useCallback((candidate:BasaltConditionalCandidate|null,evidence:OriginalFlowSourceEvidence|null)=>{
+  const onCandidate=useCallback((candidate:BasaltConditionalCandidate|null,evidence:OriginalFlowSourceEvidence|GenericFlowSourceEvidence|null)=>{
     const owner=state.current;if(!owner.mounted||owner.retired)return;
     publishDiagnostics(owner.workerStatus.consumed(evidence,owner.frame));
     if(!owner.emitter?.accept(candidate,evidence,owner.frame)||owner.emitter.isRetired()){void retire("original-flow-current-evidence-lost");return;}
     if(candidate){owner.hasCandidate=true;setStatus("Experimental camera signal active.");}
   },[retire,publishDiagnostics]);
-  const onState=useCallback((value:OriginalFlowNativeState)=>{const owner=state.current;if(!owner.mounted||owner.retired)return;
+  const onState=useCallback((value:OriginalFlowNativeState|GenericFlowNativeState)=>{const owner=state.current;if(!owner.mounted||owner.retired)return;
     publishDiagnostics(owner.workerStatus.worker(value));
     if(value.phase==="failed"||value.phase==="retired"||value.phase==="retiring"){void retire("original-flow-runtime-retired");return;}
     if(!owner.hasCandidate)setStatus(value.phase==="waiting-model"?"Camera model unavailable.":value.completedFrames>0?"Camera frames processed; waiting for a tracking signal.":"Looking for a tracking signal.");
   },[retire,publishDiagnostics]);
-  const runtime=useOfflineOriginalFlowNativeSource({enabled:true,onState,onCandidate});
+  const baseline=useOfflineOriginalFlowNativeSource({enabled:props.variant!=="generic321a",onState,onCandidate});
+  const generic=useOfflineGenericOriginalFlowNativeSource({enabled:props.variant==="generic321a",onState,onCandidate});
+  const runtime=props.variant==="generic321a"?generic:baseline;
   useLayoutEffect(()=>{runtimeRef.current=runtime;},[runtime]);
   useEffect(()=>{const owner=state.current;if(owner.mounted&&!owner.retired&&(runtime.availability?.status==="unavailable"||runtime.availability?.status==="failed"))publishDiagnostics(owner.workerStatus.unavailable());},[runtime.availability?.status,publishDiagnostics]);
-  useLayoutEffect(()=>{const owner=createRunOwner();state.current=owner;owner.mounted=true;const sequence=++lifetime.current;publishDiagnostics(owner.workerStatus.snapshot());owner.auxiliary=createNativeAuxiliarySource(props.ownerScope,()=>performance.now(),delivery=>{if(owner.mounted&&!owner.retired&&state.current===owner)return latest.current.onAuxiliary?.(delivery);});owner.emitter=createOriginalFlowViewerSource({epoch:"original-flow-session-"+epoch+"-lifetime-"+sequence,nowMs:()=>performance.now(),onEvent:(event,diagnostic)=>latest.current.onEvent(event,diagnostic)});
+  useLayoutEffect(()=>{const owner=createRunOwner(props.variant);state.current=owner;owner.mounted=true;const sequence=++lifetime.current;publishDiagnostics(owner.workerStatus.snapshot());owner.auxiliary=createNativeAuxiliarySource(props.ownerScope,()=>performance.now(),delivery=>{if(owner.mounted&&!owner.retired&&state.current===owner)return latest.current.onAuxiliary?.(delivery);});owner.emitter=createOriginalFlowViewerSource({variant:props.variant,epoch:"original-flow-session-"+epoch+"-lifetime-"+sequence,nowMs:()=>performance.now(),onEvent:(event,diagnostic)=>latest.current.onEvent(event,diagnostic)});
     return()=>{owner.mounted=false;void retire("original-flow-session-unmounted",false,owner);};
-  },[epoch,retire,publishDiagnostics,props.ownerScope]);
+  },[epoch,retire,publishDiagnostics,props.ownerScope,props.variant]);
   useEffect(()=>{if(!props.active)void retire("original-flow-app-inactive");},[props.active,retire]);
   useEffect(()=>{const back=BackHandler.addEventListener("hardwareBackPress",()=>{void retire("original-flow-back",true);return true;});return()=>back.remove();},[retire]);
   const capture=useMemo(()=>{

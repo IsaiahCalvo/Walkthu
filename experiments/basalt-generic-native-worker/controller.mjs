@@ -4,13 +4,14 @@ import {createNativeProfile} from '../native-worker-vio/profile.mjs';
 import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
+import {ownSoftwareContext} from './software-context.mjs';
 /** One current source/world. Reset retires permanently; ACK remains owned by the
  * real capture controller, not this local source-buffer/Worker completion port. */
 export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=()=>performance.now(),maxFeatureCount=80,onState=()=>{},onCandidate=()=>{}}){
  if(factory?.protocol!==PROTOCOL||factory?.authority!==AUTHORITY||typeof factory.create!=='function'||JSON.stringify(factory.artifacts)!==JSON.stringify(ARTIFACTS)||typeof deriveProfile!=='function')throw Error('versioned-native-flow-factory-required');
  if(![80,512].includes(maxFeatureCount))throw Error('native-flow-feature-display-cap');
  let phase='waiting-model',reason='current-native-model-required',generation=0,profile=null,input=null,mirror=null,port=null,initialization=null,creationFailed=false;
- let backendAdmitted=false;
+ let backendAdmitted=false,softwareContext=null;
  let retired=false,failure=false,flight=null,backendFlight=null,closing=null,waiter=null,deferred=[],startupFrames=0,startupImu=0,completed=0,observations=null,lastClock=null,lastFrame=null,lastReceipt=null;
  const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
  const notify=()=>{try{onState(snapshot());}catch{}};
@@ -54,7 +55,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
    if(!profile){
     let current;try{current=inspect(frame);}catch{startupFrames=increment(startupFrames);reason=modelReason(frame);notify();return unknown(reason);}
     profile=current;input=createOriginalFlowInputAdapter({profile,deriveProfile});mirror=createImuSynchronizer(profile);phase='initializing';reason='native-flow-startup-source-unadmitted';startupFrames=increment(startupFrames);notify();
-    initialization=Promise.resolve().then(()=>retired?null:factory.create(profile)).then(value=>{if(value===null&&retired)return;if(!value||typeof value.process!=='function'||typeof value.dispose!=='function')throw Error('native-flow-session-port');port=value;if(!retired){phase='ready';reason='native-flow-ready-awaiting-current-source';notify();}},()=>{creationFailed=true;fail();});
+    initialization=Promise.resolve().then(()=>retired?null:factory.create(profile)).then(value=>{if(value===null&&retired)return;if(!value||typeof value.process!=='function'||typeof value.dispose!=='function')throw Error('native-flow-session-port');port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){phase='ready';reason='native-flow-ready-awaiting-current-source';notify();}}).catch(()=>{creationFailed=port===null;fail();});
     void initialization.catch(()=>{creationFailed=true;fail();});return unknown(reason);
    }
    inspect(frame);
@@ -72,12 +73,13 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
     if(retired||generation!==own||clock()>=processDeadline||clock()>=deadline)throw Error('native-flow-late-worker-result');
     const owned=copyData({sequence:result.sequence,nativeQualified:result.nativeQualified,metricPose:result.metricPose,diagnostic:result.diagnostic,backend:result.backend},131072);
     if(owned.diagnostic?.frontendProcessed!==true||owned.backend?.resetRequired===true)throw Error('native-flow-source-not-processed');
+    ownSoftwareContext(owned.backend.genericSoftwareContext,profile,softwareContext);
     const contribution=mirror.commit(owned.backend.actualConsumedNs);
     for(const key of ['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources'])if(JSON.stringify(contribution[key])!==JSON.stringify(owned.backend[key]))throw Error('native-flow-consumption-mismatch');
     input.complete(owned);for(const batch of deferred)mirror.ingest(batch);deferred=[];
     const d=owned.diagnostic;if(!['unknown','seeded','observed'].includes(d.state)||!Number.isSafeInteger(d.observations)||d.observations<0||d.observations>512)throw Error('native-flow-result-count');
     completed=increment(completed);observations=d.observations;
-    const source=freeze({protocol:'original-flow-native-source-evidence/v1',captureId:frame.token,rawCameraFrameId:frame.frameId,rawCameraFrameEpoch:frame.frameEpoch,rawCameraSourceClock:copyData(frame.sourceClock),rawCameraReceiptClock:copyData(frame.receiptClock),metadataScope:profile.cameraScope,profileRestartKey:profile.cameraRestartKey,actualBackendConsumedNs:owned.backend.actualConsumedNs,backendConsumedGridTimes:contribution.backendConsumedGridTimes,contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:'dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop',sourceToHostMapping:null,nativeQualified:false});
+    const source=freeze({genericSoftwareContext:softwareContext,protocol:'original-flow-native-source-evidence/v1',captureId:frame.token,rawCameraFrameId:frame.frameId,rawCameraFrameEpoch:frame.frameEpoch,rawCameraSourceClock:copyData(frame.sourceClock),rawCameraReceiptClock:copyData(frame.receiptClock),metadataScope:profile.cameraScope,profileRestartKey:profile.cameraRestartKey,actualBackendConsumedNs:owned.backend.actualConsumedNs,backendConsumedGridTimes:contribution.backendConsumedGridTimes,contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:'dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop',sourceToHostMapping:null,nativeQualified:false});
     candidate(owned.backend.conditionalCandidate??null,source);reason='actual-original-flow-completed-unqualified';notify();
     // Legacy UI contract caps its display count at80. Never truncate backend data
     // or label its unknown sentinel as an actual zero-feature observation.

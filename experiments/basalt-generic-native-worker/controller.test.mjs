@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Actual source/profile/interpolation code with explicit authored Worker ABI seams;
 // no mocked estimator is supplied by production defaults or counted as numerical proof.
+import {authoredSoftwareContext} from './software-context-fixture.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createOriginalFlowNativeController} from './controller.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
@@ -14,8 +15,8 @@ const flush=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
 function setup({createGate,processGate,disposeGate,count=42,maxFeatureCount=80,mutate}={}){
  let profile=createNativeProfile(prior(),declaration(),'{}'),now=0,calls=0,disposals=0,creates=0;
  const actualImu=createImuSynchronizer(profile),seen=[],candidates=[],states=[];
- const port={async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
-  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
+ const port={softwareContext:authoredSoftwareContext(profile),async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
+  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{genericSoftwareContext:port.softwareContext,actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
   async dispose(){disposals++;if(disposeGate)return disposeGate.promise;return{disposed:true};}};
  const factory={protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,async create(p){creates++;assert.deepEqual(p.files,profile.files);if(createGate)await createGate.promise;return port;}};
  const controller=createOriginalFlowNativeController({factory,deriveProfile:()=>profile,maxFeatureCount,nowMs:()=>now,onState:s=>states.push(s),onCandidate:(c,s)=>candidates.push({c,s})});
@@ -68,3 +69,5 @@ test('a gap while real factory initialization is pending is unadmitted startup r
 test('startup rollback is still fatal before backend admission',async()=>{const gate=deferred(),s=setup({createGate:gate});await s.controller.processFrame(s.at(10));await assert.rejects(s.controller.processFrame(s.at(9)));gate.resolve();await s.controller.close();assert.equal(s.calls,0);});
 test('startup owner or clock epoch changes cannot borrow the pending factory',async()=>{for(const kind of ['owner','clock']){const gate=deferred(),s=setup({createGate:gate});await s.controller.processFrame(s.at(0));const f=s.at(1);if(kind==='owner'){const d=declaration();d.worldEpoch='foreign-world';s.changeProfile(createNativeProfile(prior(),d,'{}'));}else f.sourceClock.epoch='foreign-epoch';await assert.rejects(s.controller.processFrame(f));gate.resolve();await s.controller.close();assert.equal(s.calls,0);}});
 test('after the first actual backend call a251ms camera gap still retires without a second call',async()=>{const s=setup();await s.ready();s.controller.processImu(initial());await s.controller.processFrame(s.at(10));assert.equal(s.calls,1);await assert.rejects(s.controller.processFrame(s.at(261)));await s.controller.close();assert.equal(s.calls,1);});
+test('malformed fulfilled init context retires and disposes the actual returned Worker port',async()=>{const s=setup();s.port.softwareContext.creationContext.clock_epoch='foreign';await s.controller.processFrame(s.at(0));await flush();await s.controller.close();assert.equal(s.controller.snapshot().phase,'failed');assert.equal(s.disposals,1);assert.equal(s.calls,0);});
+test('response context replacement fails before consumption or completed-frame publication',async()=>{const s=setup({mutate:r=>{r.backend.genericSoftwareContext=structuredClone(r.backend.genericSoftwareContext);r.backend.genericSoftwareContext.creationContext.owner_binding='foreign';}});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/owner-changed/);await s.controller.close();assert.equal(s.controller.snapshot().completedFrames,0);});

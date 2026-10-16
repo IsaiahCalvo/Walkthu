@@ -28,3 +28,16 @@ describe("actual Original Flow viewer-source presentation with authored provider
   expect(emitter.accept(f.candidate,f.source,f.frame)).toBe(true);expect(events).toHaveLength(1);expect(events[0]).toMatchObject({kind:"provider-pose",pose:{providerId:"original-flow-observer-conditional",frameEpoch:"backend-world-one"},nativeViewer:{timeBasis:"web-receipt-only-native-clock-unmapped"}});expect(events[0].nativeViewer.diagnostic?.sourceInput).toEqual(f.source);emitter.retire();expect(events.some(event=>event.kind==="provider-pose"&&event.pose.tracking==="lost")).toBe(true);expect(events.at(-1)).toMatchObject({kind:"signal-status",status:"unknown"});web.dispose();bridge.dispose();
  });
 });
+it("emits explicit generic software provenance and rejects a changed actual-init owner",async()=>{
+ const {authoredSoftwareContext}=await import("../../../../../experiments/basalt-generic-native-worker/software-context-fixture.mjs");
+ const {SOFTWARE_ARTIFACT}=await import("../../../../../experiments/basalt-generic-native-worker/software-artifact.mjs");
+ const f=fixture(),send=vi.fn();const context=authoredSoftwareContext({scope:{source_clock:f.candidate.sourceClock,clock_epoch:f.candidate.clockEpoch,frame_epoch:f.candidate.frameEpoch}});
+ const c={...f.candidate,artifactSha256:SOFTWARE_ARTIFACT.moduleSha256},s={...f.source,genericSoftwareContext:context};
+ const emitter=createOriginalFlowViewerSource({variant:"generic321a",epoch:"generic-owner",nowMs:()=>100,onEvent:send});expect(emitter.accept(c,s,f.frame)).toBe(true);
+ expect(send.mock.calls[0][0].pose).toMatchObject({providerId:"generic-original-flow-observer-conditional",providerVersion:"OriginalFlow-generic-observed-reactor:"+SOFTWARE_ARTIFACT.moduleSha256});
+ expect(send.mock.calls[0][1].genericSoftwareContext).toEqual(context);expect(send.mock.calls[0][1].sourceInput.genericSoftwareContext).toEqual(context);
+ const later=fixture(),next={...later.candidate,artifactSha256:SOFTWARE_ARTIFACT.moduleSha256,targetNs:(BigInt(c.targetNs)+BigInt(1)).toString(),consumedImuNs:(BigInt(c.consumedImuNs)+BigInt(1)).toString()};
+ const changed=structuredClone(context);changed.creationContext.owner_binding="new-owner";const source={...later.source,rawCameraSourceClock:{...later.source.rawCameraSourceClock,value:next.targetNs},actualBackendConsumedNs:next.consumedImuNs,genericSoftwareContext:changed};const frame={...later.frame,sourceClock:{...later.frame.sourceClock,value:next.targetNs}};
+ expect(emitter.accept(next,source,frame)).toBe(false);expect(emitter.isRetired()).toBe(true);expect(send.mock.calls.at(-1)?.[0].pose.tracking).toBe("lost");
+ const baseline=setup();expect(baseline.emitter.accept(c,s,f.frame)).toBe(false);
+});

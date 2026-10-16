@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: MIT
+// Exact experimental artifact authority, never physical calibration/acquisition evidence.
+export const PROTOCOL='walkthu-generic-original-flow-native-runtime/v1';
+export const AUTHORITY='native-current-scoped-experimental-profile/v1';
+export const TRANSPORT='walkthu-generic-original-flow-native-worker/v1';
+export const ARTIFACTS=Object.freeze({frontend:Object.freeze({sha256:'fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9',bytes:3271389}),backend:Object.freeze({sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052}),backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null});
+// Structured clone is owned but still bounded; no accessor/prototype or executable data.
+export function boundedData(value,maximum){
+ let nodes=0;
+ function visit(v,depth){if(++nodes>8192||depth>20)throw Error('worker-data-tree-cap');if(v===null||typeof v==='boolean')return v;if(typeof v==='number'){if(!Number.isFinite(v))throw Error('worker-finite-data');return v;}if(typeof v==='string'){if(v.length>maximum)throw Error('worker-string-cap');return v;}if(!v||typeof v!=='object'||![Object.prototype,null,Array.prototype].includes(Object.getPrototypeOf(v)))throw Error('worker-plain-data');if(Array.isArray(v)){if(v.length>2048)throw Error('worker-array-cap');return Array.from({length:v.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(v,String(i));if(!d||!('value'in d))throw Error('worker-array-hole');return visit(d.value,depth+1);});}const keys=Reflect.ownKeys(v);if(keys.length>128||keys.some(k=>typeof k!=='string'))throw Error('worker-object-cap');return Object.fromEntries(keys.map(k=>{const d=Object.getOwnPropertyDescriptor(v,k);if(!d||!('value'in d))throw Error('worker-data-accessor');return[k,visit(d.value,depth+1)];}));}
+ const owned=visit(value,0),text=JSON.stringify(owned);let bytes=0;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);bytes+=c<128?1:c<2048?2:c>=0xd800&&c<=0xdbff&&i+1<text.length&&text.charCodeAt(i+1)>=0xdc00&&text.charCodeAt(i+1)<=0xdfff?(i++,4):3;if(bytes>maximum)throw Error('worker-encoded-cap');}return owned;
+}

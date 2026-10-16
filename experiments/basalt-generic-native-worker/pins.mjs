@@ -4,5 +4,5 @@ export const AUTHORITY='native-current-scoped-experimental-profile/v1';
 export const ARTIFACTS=Object.freeze({
  frontend:Object.freeze({sha256:'fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9',bytes:3271389}),
  backend:Object.freeze({sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052}),
- lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null,
+ backendHost:Object.freeze({sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508}),softwareQualification:Object.freeze({receiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',scope:'compiled-public-two-model-context-parity-and-lifecycle'}),lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null,
 });
