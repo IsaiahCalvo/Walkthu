@@ -1,0 +1,265 @@
+{
+  "manifest_sha256": "37dd8c9c81ebc9ef9cd1475bf3a47fcd1757e48740c81911b536f253e66f443a",
+  "bytes": 24768,
+  "string_count": 162,
+  "element_counts": {
+    "manifest": 1,
+    "uses-sdk": 1,
+    "uses-permission": 6,
+    "uses-feature": 1,
+    "queries": 1,
+    "package": 1,
+    "intent": 1,
+    "action": 8,
+    "data": 6,
+    "permission": 1,
+    "application": 1,
+    "meta-data": 37,
+    "uses-native-library": 2,
+    "service": 10,
+    "intent-filter": 7,
+    "activity": 9,
+    "receiver": 4,
+    "category": 6,
+    "provider": 1,
+    "uses-library": 1
+  },
+  "selected_manifest_metadata": [
+    {
+      "path": "manifest",
+      "attributes": {
+        "android:sharedUserId": "com.google.ar.core",
+        "android:versionCode": 262640093,
+        "android:versionName": "1.57.262640093",
+        "android:compileSdkVersion": 37,
+        "android:compileSdkVersionCodename": "DEV",
+        "android:sharedUserMaxSdkVersion": 32,
+        "package": "com.google.ar.core",
+        "platformBuildVersionCode": 37,
+        "platformBuildVersionName": "DEV"
+      }
+    },
+    {
+      "path": "manifest/uses-sdk",
+      "attributes": {
+        "android:minSdkVersion": 24,
+        "android:targetSdkVersion": 37
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "android.permission.INTERNET"
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "android.permission.ACCESS_NETWORK_STATE"
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "android.permission.GET_PACKAGE_SIZE"
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "com.google.android.providers.gsf.permission.READ_GSERVICES"
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "android.permission.RECEIVE_BOOT_COMPLETED"
+      }
+    },
+    {
+      "path": "manifest/uses-permission",
+      "attributes": {
+        "android:name": "android.permission.SYSTEM_ALERT_WINDOW"
+      }
+    },
+    {
+      "path": "manifest/uses-feature",
+      "attributes": {
+        "android:name": "android.hardware.camera.ar",
+        "android:required": true
+      }
+    },
+    {
+      "path": "manifest/queries/package",
+      "attributes": {
+        "android:name": "com.google.android.googlequicksearchbox"
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.ar.version.major",
+        "android:value": 1
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.ar.version.minor",
+        "android:value": 57
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.ar.version.patch",
+        "android:value": 262640093
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.ar.core.min_sdk_version",
+        "android:value": 0
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "instantapps.clients.allowed",
+        "android:value": true
+      }
+    },
+    {
+      "path": "manifest/application/uses-native-library",
+      "attributes": {
+        "android:name": "libedgetpu_util.so",
+        "android:required": false
+      }
+    },
+    {
+      "path": "manifest/application/uses-native-library",
+      "attributes": {
+        "android:name": "libedgetpu_client.google.so",
+        "android:required": false
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.ar.core.services",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140139"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.geo.ar",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f14026f"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.gms.auth_account_client",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140000"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.gms.clearcut_client",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140001"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.consentverifier",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140002"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.mdi.sync",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140003"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140004"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.performance.primes",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140005"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.google.android.gms.version",
+        "android:value": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f0b0012"
+        }
+      }
+    },
+    {
+      "path": "manifest/application/uses-library",
+      "attributes": {
+        "android:name": "android.ext.adservices",
+        "android:required": false
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.android.dynamic.apk.fused.modules",
+        "android:value": "augmented_face_improved_lip_eye,base,deep_io,face_mesh_ultralite,normal_net,semantic_segmentation"
+      }
+    },
+    {
+      "path": "manifest/application/meta-data",
+      "attributes": {
+        "android:name": "com.android.vending.splits",
+        "android:resource": {
+          "androidValueType": 1,
+          "unresolvedData": "0x7f140270"
+        }
+      }
+    }
+  ],
+  "resource_references_not_resolved": true,
+  "declared_permissions_are_not_proof_of_runtime_need_or_grant": true,
+  "service_not_installed_or_executed": true
+}

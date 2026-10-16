@@ -1,0 +1,486 @@
+Run AR Apps in Android Emulator | ARCore | Google for Developers
+Skip to main content
+ARCore
+ARCore
+Geospatial Creator for Unity
+Documentation
+Reference
+/
+English
+Deutsch
+Español
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어
+Sign in
+Documentation
+ARCore
+ARCore
+Geospatial Creator for Unity
+Documentation
+Reference
+ARCore
+ARCore overview
+What's New in ARCore
+Supported devices
+Downloads
+AR codelabs
+Sample apps
+Android & iOS development
+Augmented Reality essentials
+Video: What's under the hood in ARCore
+Fundamental concepts
+Working with anchors
+UX design guidelines
+Augmented reality design guidelines
+Environment
+Experience size
+Movement
+Safety & comfort
+Realism
+Content placement
+Content manipulation
+Interaction (UX)
+UI elements
+Getting started
+Introduction
+Android (Kotlin/Java)
+Quickstart
+Enable AR
+Configure an ARCore session
+Run AR apps in Android Emulator
+Creating Play Instant apps using ARCore
+Android NDK (C)
+Quickstart
+Enable AR
+Configure an ARCore session
+Run AR apps in Android Emulator
+Creating Play Instant apps using ARCore
+Unity (AR Foundation)
+Get started with AR Foundation
+Get started with ARCore Extensions
+Overview of features
+Enable AR
+Configure an ARCore session
+Build for Android 11
+Build for Android 12
+Upgrade to AR Foundation 5
+Upgrade to AR Foundation 6
+ARCore Extensions analytics
+iOS
+Enable AR
+Configure an ARCore session
+Cloud Anchors quickstart
+Augmented faces quickstart
+Unreal Engine
+ARCore SDK for Unreal Engine
+Official documentation
+Debugging
+Introduction
+Call logging
+Performance overlay
+Camera
+Introduction
+Android (Kotlin/Java)
+Camera configs
+Camera image metadata
+Buffering camera frames
+Sharing camera access with ARCore
+Enable the flash unit
+Android NDK (C)
+Camera configs
+Camera image metadata
+Buffering camera frames
+Enable the flash unit
+iOS
+Enable the flash unit
+Unity (AR Foundation)
+Camera configs
+Unreal Engine
+ARCore SDK for Unreal Engine
+Hit-test
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+Recording and Playback
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Add custom data
+Android NDK (C)
+Developer guide
+Add custom data
+Unity (AR Foundation)
+Developer guide
+Add custom data
+Unreal Engine
+ARCore SDK for Unreal Engine
+Instant Placement
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+Unreal Engine
+ARCore SDK for Unreal Engine
+Depth
+Introduction
+May 2022 (ARCore v1.31) changes
+Android (Kotlin/Java)
+Quickstart
+Developer guide
+Raw depth
+Geospatial depth
+Android NDK (C)
+Quickstart
+Developer guide
+Raw depth
+Geospatial depth
+Unity (AR Foundation)
+Developer guide
+Raw depth
+Geospatial depth
+Unreal Engine
+ARCore SDK for Unreal Engine
+Lighting Estimation
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+Unreal Engine
+ARCore SDK for Unreal Engine
+Augmented Faces
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Custom textures and 3D models
+Android NDK (C)
+Custom textures and 3D models
+Unity (AR Foundation)
+Developer guide
+Custom textures and 3D models
+iOS
+Quickstart
+Developer guide
+Custom textures and 3D models
+Unreal Engine
+ARCore SDK for Unreal Engine
+Augmented Images
+Introduction
+arcoreimg tool
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+Unreal Engine
+ARCore SDK for Unreal Engine
+ARCore API on Google Cloud
+Set up ARCore API authorization
+Troubleshoot ARCore API authorizations
+Cloud Anchors
+Introduction
+ARCore 1.33 cloud endpoint changes
+Management API
+Deprecation policy
+Android (Kotlin/Java)
+Quickstart
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+iOS
+Quickstart
+Developer guide
+Unreal Engine
+ARCore SDK for Unreal Engine
+Geospatial
+Introduction
+Android (Kotlin/Java)
+Quickstart
+Enable the Geospatial API
+Check VPS availability
+Obtain device camera Geospatial pose
+Geospatial anchors
+Streetscape Geometry
+API usage quota
+Geospatial codelab
+Android NDK (C)
+Enable the Geospatial API
+Check VPS availability
+Obtain device camera Geospatial pose
+Geospatial anchors
+Streetscape Geometry
+API usage quota
+Unity (AR Foundation)
+Enable the Geospatial API (Android)
+Enable the Geospatial API (iOS)
+Check VPS availability
+Obtain device camera Geospatial pose
+Geospatial anchors
+Streetscape Geometry
+API usage quota
+iOS
+Quickstart
+Enable the Geospatial API
+Check VPS availability
+Obtain device camera Geospatial transform
+Geospatial anchors
+Streetscape Geometry
+API usage quota
+Unreal Engine
+ARCore SDK for Unreal Engine
+Geospatial Creator for Unity
+Introduction
+Quickstart
+Search for places in Geospatial Creator
+Programatically edit anchors in Geospatial Creator
+Scene Semantics
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+iOS
+Developer guide
+Vulkan Rendering
+Introduction
+Android (Kotlin/Java)
+Developer guide
+Android NDK (C)
+Developer guide
+Unity (AR Foundation)
+Developer guide
+Electronic Image Stabilization
+Introduction
+Android (Kotlin/Java)
+Quickstart
+Developer guide
+Android NDK (C)
+Developer guide
+Machine learning with ARCore
+Introduction
+Android (Kotlin/Java)
+Using machine learning models
+Web development
+WebXR
+Introduction
+ARCore comparison
+Getting started
+WebXR requirements
+Create a WebXR application
+Augmented Reality with <model-viewer>
+WebXR development
+Conduct a hit-test (GitHub)
+Additional WebXR resources
+WebXR API on MDN
+Immersive Web (W3C) samples
+Publishing 3D models with Scene Viewer
+Publishing your app
+Runtime considerations
+Performance considerations
+64-bit requirement
+User privacy requirements
+Publish AR apps in the Google Play Store
+Data safety form in Google Play Console
+Privacy questions in App Store Connect for ARCore iOS apps
+November 2022 breaking changes
+Introduction
+Android (Kotlin/Java)
+Android NDK (C)
+Unity (AR Foundation)
+Additional resources
+Device certification
+Community
+ARCore Additional Terms of Service
+Home
+Products
+ARCore
+Documentation
+Send feedback
+Run AR Apps in Android Emulator
+Stay organized with collections
+Save and categorize content based on your preferences.
+Page Summary
+outlined_flag
+The Android Emulator allows testing of AR scenarios without a physical device in a virtual environment.
+Setting up the environment requires Android Studio 3.1+ and Android Emulator 27.2.9+.
+To run ARCore apps on the emulator, you need to create a virtual device with AR support using an x86 system image running API Level 27 or later.
+The virtual scene in the emulator can be controlled to move the camera and add augmented images for testing.
+You may need to update Google Play Services for AR on the emulator by installing the correct x86 APK.
+Use the Android Emulator
+to test AR scenarios without a physical device. The Android Emulator lets you
+run ARCore apps in a virtual environment with an emulated device that you
+control.
+Set up your development environment
+Software requirements:
+Android Studio 3.1 or later.
+Android Emulator
+27.2.9 or later.
+Get Android Studio and SDK tools for ARCore
+Install Android Studio 3.1 or later.
+In Android Studio, go to Preferences > Appearance and Behavior > System Settings > Android SDK.
+Select the SDK Platforms tab and check Show Package Details.
+Under the appropriate Android version select:
+Google APIs Intel x86 Atom System Image API Level 27 or later.
+Select the SDK Tools tab and add Android Emulator 27.2.9 or later.
+Click OK to install the selected packages and tools.
+Click OK again to confirm changes.
+Accept the license agreement for the Component Installer.
+Click Finish.
+Create a virtual device with AR support
+For more information, see the Android Studio instructions to Create a
+Virtual Device.
+Create a new Android Virtual Device (AVD)
+In Android Studio open the Device Manager by clicking Tools > Device Manager.
+Click Create Device, at the top of the Device Manager panel.
+Select or create your desired Phone hardware profile and select Next.
+Select an x86 or x86_64 system image running API Level 27 or later
+and select Next.
+While physical ARCore devices are supported on API Level 24 or later,
+Android Emulator support requires API Level 27 or later.
+Only x86-based Android Emulator architectures are supported. Other
+architectures such as arm64-v8a, armeabi-v7, are not currently
+supported.
+Verify that your virtual device is configured correctly:
+Click Show Advanced Settings.
+Make sure that Camera Back is set to VirtualScene.
+Click Finish to create your AVD.
+Run your app
+Test an ARCore app on an AR-supported virtual device in the emulator. To do
+this, you can follow the Android Studio instructions to
+Run an app in the Android Emulator.
+Note: To run apps with NDK components in the Android Emulator, your app must be
+built with x86 ABIs.
+For an example, see the ARCore HelloAR C sample app.
+Update Google Play Services for AR
+The version of Google Play Services for AR on the emulator is likely out of
+date. Follow these instructions to update it:
+Download the latest Google_Play_Services_for_AR_1.56.0_x86_for_emulator.apk from the GitHub
+releases page.
+Install the downloaded APK into each AVD you'd like to use:
+Start the desired AVD, then drag the downloaded APK from your system folder
+(i.e., Downloads) onto the running
+emulator, or install it using adb while the virtual device is running:
+adb install -r Google_Play_Services_for_AR_1.56.0_x86_for_emulator.apk
+Repeat these steps process for any additional AVDs you'd like to use.
+Control the virtual scene
+When your app connects to ARCore, you’ll see an overlay describing how to control
+the camera and a status bar below the emulator window.
+Move the virtual camera
+Press and hold Shift to access camera movement controls.
+Use the following controls to move the camera:
+Action
+What to do
+Move left or right
+Hold Shift + press A or D
+Move down or up
+Hold Shift + press Q or E
+Move forward or back
+Hold Shift + press W or S
+Change device orientation
+Hold Shift + move mouse
+Release Shift to return to interactive mode in the emulator.
+Use the Virtual Sensors tab in Extended controls
+for more precise device positioning.
+Add Augmented Images to the scene
+Load images into the emulator’s simulated environment to test Augmented Images.
+Use the Camera tab in Extended controls to add or modify Scene images.
+There are two image locations, one on the wall and one on the table.
+To view these image locations in the scene, launch your emulator, then move the
+camera to the dining room area through the door behind the camera’s starting
+position.
+Troubleshooting tips
+If your ARCore app launches and you see a "This device does not support AR"
+message, check the revision on your system image. Make sure you are using
+API Level 27 Revision 4 or later.
+If your ARCore app fails to open the camera when it launches, make sure that
+Camera Back is set to VirtualScene,
+as described in the configuration steps above.
+If your ARCore app fails to open with the error message "Failed to create AR
+session" check the app log. If you find a java.lang.UnsatisfiedLinkError
+with a message that contains /lib/arm/libarcore_c.so" is for EM_ARM (40)
+instead of EM_386 (3), you may have installed the wrong version of the
+Google Play Services for AR apk. Create a new virtual device and install
+the x86 version.
+Send feedback
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License. For details, see the Google Developers Site Policies. Java is a registered trademark of Oracle and/or its affiliates.
+Last updated 2026-09-04 UTC.
+Need to tell us more?
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-09-04 UTC."],[],["To test AR apps without a physical device, use the Android Emulator. First, install Android Studio and the required SDK tools (Android Emulator 27.2.9+ and Google APIs Intel x86 Atom System Image API Level 27+). Create a new Android Virtual Device (AVD) with an x86 system image, ensuring \"Camera Back\" is set to \"VirtualScene.\" Update Google Play Services for AR by installing the correct APK. Control the virtual camera using Shift and WASDQE keys. Add scene images via Extended Controls.\n"]]
+Connect
+Google Developers Blog
+The Keyword
+Github
+X (Twitter)
+Youtube
+Google AR & VR
+Programs
+Women Techmakers
+Google Developer Groups
+Google Developer Experts
+Accelerators
+Developer consoles
+Google Cloud Platform Console
+Google Play Console
+Firebase Console
+Android
+Chrome
+Firebase
+Google Cloud Platform
+Google AI
+All products
+Terms
+Privacy
+Manage cookies
+English
+Deutsch
+Español
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어

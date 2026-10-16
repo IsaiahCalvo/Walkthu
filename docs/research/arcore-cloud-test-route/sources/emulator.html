@@ -1,0 +1,3134 @@
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html 
+      lang="en"
+      dir="ltr">
+  <head>
+    <meta name="google-signin-client-id" content="721724668570-nbkv1cfusk7kk4eni4pjvepaus73b13t.apps.googleusercontent.com"><meta name="google-signin-scope"
+          content="profile email https://www.googleapis.com/auth/developerprofiles https://www.googleapis.com/auth/developerprofiles.award https://www.googleapis.com/auth/devprofiles.full_control.firstparty"><meta property="og:site_name" content="Google for Developers">
+    <meta property="og:type" content="website"><meta name="theme-color" content="#0288d1"><meta charset="utf-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+
+    <link rel="manifest" href="/_pwa/developers/manifest.json"
+          crossorigin="use-credentials">
+    <link rel="preconnect" href="//www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="//fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="//www.google-analytics.com" crossorigin><link rel="stylesheet" href="//fonts.googleapis.com/css?family=Google+Sans:400,500|Roboto:400,400italic,500,500italic,700,700italic|Roboto+Mono:400,500,700&display=swap">
+      <link rel="stylesheet"
+            href="//fonts.googleapis.com/css2?family=Material+Icons&family=Material+Symbols+Outlined&display=block"><link rel="stylesheet" href="https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/css/app.css">
+      <link rel="shortcut icon" href="https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/images/favicon-new.png">
+    <link rel="apple-touch-icon" href="https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/images/touchicon-180-new.png"><link rel="canonical" href="https://developers.google.com/ar/develop/java/emulator"><link rel="search" type="application/opensearchdescription+xml"
+            title="Google for Developers" href="https://developers.google.com/s/opensearch.xml">
+      <link rel="alternate" hreflang="en"
+          href="https://developers.google.com/ar/develop/java/emulator" /><link rel="alternate" hreflang="x-default" href="https://developers.google.com/ar/develop/java/emulator" /><link rel="alternate" hreflang="ar"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=ar" /><link rel="alternate" hreflang="bn"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=bn" /><link rel="alternate" hreflang="zh-Hans"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=zh-cn" /><link rel="alternate" hreflang="zh-Hant"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=zh-tw" /><link rel="alternate" hreflang="fa"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=fa" /><link rel="alternate" hreflang="fr"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=fr" /><link rel="alternate" hreflang="de"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=de" /><link rel="alternate" hreflang="he"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=he" /><link rel="alternate" hreflang="hi"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=hi" /><link rel="alternate" hreflang="id"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=id" /><link rel="alternate" hreflang="it"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=it" /><link rel="alternate" hreflang="ja"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=ja" /><link rel="alternate" hreflang="ko"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=ko" /><link rel="alternate" hreflang="pl"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=pl" /><link rel="alternate" hreflang="pt-BR"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=pt-br" /><link rel="alternate" hreflang="ru"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=ru" /><link rel="alternate" hreflang="es-419"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=es-419" /><link rel="alternate" hreflang="th"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=th" /><link rel="alternate" hreflang="tr"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=tr" /><link rel="alternate" hreflang="vi"
+          href="https://developers.google.com/ar/develop/java/emulator?hl=vi" /><title>Run AR Apps in Android Emulator &nbsp;|&nbsp; ARCore &nbsp;|&nbsp; Google for Developers</title>
+
+<meta property="og:title" content="Run AR Apps in Android Emulator &nbsp;|&nbsp; ARCore &nbsp;|&nbsp; Google for Developers"><meta name="description" content="Explore how to use the Android Emulator to test AR scenarios without a physical device.">
+  <meta property="og:description" content="Explore how to use the Android Emulator to test AR scenarios without a physical device."><meta property="og:url" content="https://developers.google.com/ar/develop/java/emulator"><meta property="og:image" content="https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/images/opengraph/light-blue.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675"><meta property="og:locale" content="en"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    
+    "headline": "Run AR Apps in Android Emulator"
+  }
+</script><script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [{
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ARCore",
+      "item": "https://developers.google.com/ar"
+    },{
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Run AR Apps in Android Emulator",
+      "item": "https://developers.google.com/ar/develop/java/emulator"
+    }]
+  }
+  </script>
+  
+
+  
+
+  
+
+  
+
+
+    </head>
+  <body class="color-scheme--light"
+        template="page"
+        theme="light-blue"
+        type="article"
+        
+        
+        
+        layout="docs"
+        
+        
+        
+        
+        
+          
+            concierge='closed'
+          
+        
+        display-toc
+        pending>
+  
+    <devsite-progress type="indeterminate" id="app-progress"></devsite-progress>
+  
+  
+    <a href="#main-content" class="skip-link button">
+      
+      Skip to main content
+    </a>
+    <section class="devsite-wrapper">
+      <devsite-cookie-notification-bar></devsite-cookie-notification-bar>
+        <devsite-header role="banner">
+  
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-header--inner" data-nosnippet>
+  <div class="devsite-top-logo-row-wrapper-wrapper">
+    <div class="devsite-top-logo-row-wrapper">
+      <div class="devsite-top-logo-row">
+        <button type="button" id="devsite-hamburger-menu"
+          class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+          data-category="Site-Wide Custom Events"
+          data-label="Navigation menu button"
+          visually-hidden
+          aria-label="Open menu">
+        </button>
+        
+<div class="devsite-product-name-wrapper">
+
+  
+    
+  
+  <a href="https://developers.google.com/ar">
+    
+  <div class="devsite-product-logo-container"
+       
+       
+       
+    size="medium"
+  >
+  
+    <picture>
+      
+      <img class="devsite-product-logo"
+           alt="ARCore"
+           src="https://developers.google.com/static/ar/images/logo.svg"
+           srcset=" /static/ar/images/logo.svg"
+           sizes="64px"
+           loading="lazy"
+           >
+    </picture>
+  
+  </div>
+  
+  </a>
+  
+
+  
+
+
+
+  
+  
+  <span class="devsite-product-name">
+    <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+      
+        
+  <a href="https://developers.google.com/ar"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Upper Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="ARCore"
+      
+    >
+    
+          ARCore
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+  </span>
+
+</div>
+        <div class="devsite-top-logo-row-middle">
+          <div class="devsite-header-upper-tabs">
+            
+              
+              
+  <devsite-tabs class="upper-tabs">
+
+    <nav class="devsite-tabs-wrapper" aria-label="Upper tabs">
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/ar"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/ar"
+    
+       track-type="nav"
+       track-metadata-position="nav - arcore"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: ARCore"
+         
+           track-name="arcore"
+         
+       >
+    ARCore
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/ar/geospatialcreator"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/ar/geospatialcreator"
+    
+       track-type="nav"
+       track-metadata-position="nav - geospatial creator for unity"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Geospatial Creator for Unity"
+         
+           track-name="geospatial creator for unity"
+         
+       >
+    Geospatial Creator for Unity
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  class="devsite-active">
+            
+    <a href="https://developers.google.com/ar/develop"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/ar/develop"
+    
+       track-type="nav"
+       track-metadata-position="nav - documentation"
+       track-metadata-module="primary nav"
+       aria-label="Documentation, selected" 
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Documentation"
+         
+           track-name="documentation"
+         
+       >
+    Documentation
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/ar/reference"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/ar/reference"
+    
+       track-type="nav"
+       track-metadata-position="nav - reference"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Reference"
+         
+           track-name="reference"
+         
+       >
+    Reference
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+    </nav>
+
+  </devsite-tabs>
+
+            
+           </div>
+          
+<devsite-search
+    enable-signin
+    enable-search
+    enable-suggestions
+      enable-query-completion
+    
+    enable-search-summaries
+    project-name="ARCore"
+    tenant-name="Google for Developers"
+    project-scope="/ar"
+    url-scoped="https://developers.google.com/s/results/ar"
+    
+    
+    
+    >
+  <form class="devsite-search-form" action="https://developers.google.com/s/results" method="GET">
+    <div class="devsite-search-container">
+      <button type="button"
+              search-open
+              class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+              
+              aria-label="Open search"></button>
+      <div class="devsite-searchbox">
+        <input
+          aria-activedescendant=""
+          aria-autocomplete="list"
+          
+          aria-label="Search"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          autocomplete="off"
+          class="devsite-search-field devsite-search-query"
+          name="q"
+          
+          placeholder="Search"
+          role="combobox"
+          type="text"
+          value=""
+          >
+          <div class="devsite-search-image material-icons" aria-hidden="true">
+            
+              <svg class="devsite-search-ai-image" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g clip-path="url(#clip0_6641_386)">
+                    <path d="M19.6 21L13.3 14.7C12.8 15.1 12.225 15.4167 11.575 15.65C10.925 15.8833 10.2333 16 9.5 16C7.68333 16 6.14167 15.375 4.875 14.125C3.625 12.8583 3 11.3167 3 9.5C3 7.68333 3.625 6.15 4.875 4.9C6.14167 3.63333 7.68333 3 9.5 3C10.0167 3 10.5167 3.05833 11 3.175C11.4833 3.275 11.9417 3.43333 12.375 3.65L10.825 5.2C10.6083 5.13333 10.3917 5.08333 10.175 5.05C9.95833 5.01667 9.73333 5 9.5 5C8.25 5 7.18333 5.44167 6.3 6.325C5.43333 7.19167 5 8.25 5 9.5C5 10.75 5.43333 11.8167 6.3 12.7C7.18333 13.5667 8.25 14 9.5 14C10.6667 14 11.6667 13.625 12.5 12.875C13.35 12.1083 13.8417 11.15 13.975 10H15.975C15.925 10.6333 15.7833 11.2333 15.55 11.8C15.3333 12.3667 15.05 12.8667 14.7 13.3L21 19.6L19.6 21ZM17.5 12C17.5 10.4667 16.9667 9.16667 15.9 8.1C14.8333 7.03333 13.5333 6.5 12 6.5C13.5333 6.5 14.8333 5.96667 15.9 4.9C16.9667 3.83333 17.5 2.53333 17.5 0.999999C17.5 2.53333 18.0333 3.83333 19.1 4.9C20.1667 5.96667 21.4667 6.5 23 6.5C21.4667 6.5 20.1667 7.03333 19.1 8.1C18.0333 9.16667 17.5 10.4667 17.5 12Z" fill="#5F6368"/>
+                  </g>
+                <defs>
+                <clipPath id="clip0_6641_386">
+                <rect width="24" height="24" fill="white"/>
+                </clipPath>
+                </defs>
+              </svg>
+            
+          </div>
+          <div class="devsite-search-shortcut-icon-container" aria-hidden="true">
+            <kbd class="devsite-search-shortcut-icon">/</kbd>
+          </div>
+      </div>
+    </div>
+  </form>
+  <button type="button"
+          search-close
+          class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+          
+          aria-label="Close search"></button>
+</devsite-search>
+
+        </div>
+
+        
+
+          
+
+          
+
+          
+
+          
+
+          
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es"
+        >Español</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+
+          
+
+        
+
+        
+          <devsite-user 
+                        
+                        
+                          enable-profiles
+                        
+                        
+                          fp-auth
+                        
+                        id="devsite-user">
+            
+              
+              <span class="button devsite-top-button" aria-hidden="true" visually-hidden>Sign in</span>
+            
+          </devsite-user>
+        
+        
+        
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="devsite-collapsible-section
+    
+      devsite-header-no-lower-tabs
+    ">
+    <div class="devsite-header-background">
+      
+        
+          <div class="devsite-product-id-row"
+           >
+            <div class="devsite-product-description-row">
+              
+                
+                <div class="devsite-product-id">
+                  
+                  
+                  
+                    <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/ar/develop"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Lower Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Documentation
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+                </div>
+                
+              
+              
+            </div>
+            
+          </div>
+          
+        
+      
+      
+    </div>
+  </div>
+
+</div>
+
+
+
+  
+
+  
+</devsite-header>
+        <devsite-book-nav scrollbars >
+          
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-book-nav-filter"
+     >
+  <span class="filter-list-icon material-icons" aria-hidden="true"></span>
+  <input type="text"
+         placeholder="Filter"
+         
+         aria-label="Type to filter"
+         role="searchbox">
+  
+  <span class="filter-clear-button hidden"
+        data-title="Clear filter"
+        aria-label="Clear filter"
+        role="button"
+        tabindex="0"></span>
+</div>
+
+<nav class="devsite-book-nav devsite-nav nocontent" data-nosnippet
+     aria-label="Side menu">
+  <div class="devsite-mobile-header">
+    <button type="button"
+            id="devsite-close-nav"
+            class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+            data-category="Site-Wide Custom Events"
+            data-label="Close navigation"
+            aria-label="Close navigation">
+    </button>
+    <div class="devsite-product-name-wrapper">
+
+  
+    
+  
+  <a href="https://developers.google.com/ar">
+    
+  <div class="devsite-product-logo-container"
+       
+       
+       
+    size="medium"
+  >
+  
+    <picture>
+      
+      <img class="devsite-product-logo"
+           alt="ARCore"
+           src="https://developers.google.com/static/ar/images/logo.svg"
+           srcset=" /static/ar/images/logo.svg"
+           sizes="64px"
+           loading="lazy"
+           >
+    </picture>
+  
+  </div>
+  
+  </a>
+  
+
+  
+
+
+  
+      <span class="devsite-product-name">
+        
+        
+        <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+      
+        
+  <a href="https://developers.google.com/ar"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Upper Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="ARCore"
+      
+    >
+    
+          ARCore
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+      </span>
+    
+
+</div>
+  </div>
+
+  <div class="devsite-book-nav-wrapper">
+    <div class="devsite-mobile-nav-top">
+      
+        <ul class="devsite-nav-list">
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/ar"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: ARCore"
+      
+        track-name="arcore"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: ARCore"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      ARCore
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/ar/geospatialcreator"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Geospatial Creator for Unity"
+      
+        track-name="geospatial creator for unity"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Geospatial Creator for Unity"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Geospatial Creator for Unity
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/ar/develop"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              devsite-nav-active"
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Documentation"
+      
+        track-name="documentation"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Documentation"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Documentation
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/ar/reference"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Reference"
+      
+        track-name="reference"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Reference"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Reference
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+          
+          
+        </ul>
+      
+    </div>
+    
+      <div class="devsite-mobile-nav-bottom">
+        
+          
+          <ul class="devsite-nav-list" menu="_book">
+            <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>ARCore</span>
+      </div></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore overview</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/whatsnew-arcore"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>What&#39;s New in ARCore</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/devices"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Supported devices</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/downloads"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Downloads</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-external"><a href="https://codelabs.developers.google.com/?category=ar"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>AR codelabs</span><span class="devsite-nav-icon material-icons"
+        data-icon="external"
+        data-title="External"
+        aria-hidden="true"></span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/samples"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Sample apps</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Android &amp; iOS development</span>
+      </div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Augmented Reality essentials</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/video"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Video: What&#39;s under the hood in ARCore</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/fundamentals"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Fundamental concepts</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Working with anchors</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>UX design guidelines</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/design"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Augmented reality design guidelines</span></a></li><li class="devsite-nav-item"><a href="/ar/design/environment/definition"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Environment</span></a></li><li class="devsite-nav-item"><a href="/ar/design/environment/experience-size"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Experience size</span></a></li><li class="devsite-nav-item"><a href="/ar/design/user/movement"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Movement</span></a></li><li class="devsite-nav-item"><a href="/ar/design/user/safety-comfort"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Safety &amp; comfort</span></a></li><li class="devsite-nav-item"><a href="/ar/design/content/realism"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Realism</span></a></li><li class="devsite-nav-item"><a href="/ar/design/content/content-placement"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Content placement</span></a></li><li class="devsite-nav-item"><a href="/ar/design/content/content-manipulation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Content manipulation</span></a></li><li class="devsite-nav-item"><a href="/ar/design/interaction/ux"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Interaction (UX)</span></a></li><li class="devsite-nav-item"><a href="/ar/design/interaction/ui"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>UI elements</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Getting started</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/getting-started"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/enable-arcore"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable AR</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/session-config"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configure an ARCore session</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/emulator"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Run AR apps in Android Emulator</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/instant-app"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Creating Play Instant apps using ARCore</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/enable-arcore"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable AR</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/session-config"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configure an ARCore session</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/emulator"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Run AR apps in Android Emulator</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/instant-app"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Creating Play Instant apps using ARCore</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/getting-started-ar-foundation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Get started with AR Foundation</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/getting-started-extensions"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Get started with ARCore Extensions</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/features"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview of features</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/enable-arcore"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable AR</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/session-config"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configure an ARCore session</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/android-11-build"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Build for Android 11</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/android-12-build"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Build for Android 12</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/upgrade-to-ar-foundation-5"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Upgrade to AR Foundation 5</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/upgrade-to-ar-foundation-6"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Upgrade to AR Foundation 6</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/arcore-extensions-analytics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore Extensions analytics</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ios/enable-arcore"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable AR</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/session-config"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configure an ARCore session</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/cloud-anchors/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Cloud Anchors quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/augmented-faces/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Augmented faces quickstart</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li><li class="devsite-nav-item
+           devsite-nav-external"><a href="https://docs.unrealengine.com/5.0/en-US/developing-for-arcore-in-unreal-engine/"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Official documentation</span><span class="devsite-nav-icon material-icons"
+        data-icon="external"
+        data-title="External"
+        aria-hidden="true"></span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Debugging</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/debugging"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/debugging/call-logging"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Call logging</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/debugging/performance-overlay"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Performance overlay</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Camera</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/camera"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/camera-configs"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Camera configs</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/camera-metadata"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Camera image metadata</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/buffer-multiple-frames"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Buffering camera frames</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/camera-sharing"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Sharing camera access with ARCore</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/camera/flash/java"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the flash unit</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/camera-configs"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Camera configs</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/camera-metadata"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Camera image metadata</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/buffer-multiple-frames"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Buffering camera frames</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/camera/flash/c"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the flash unit</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/camera/flash/ios"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the flash unit</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/camera-configs"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Camera configs</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Hit-test</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/hit-test"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/hit-test/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/hit-test/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/hit-test/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Recording and Playback</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/recording-and-playback"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/recording-and-playback/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/recording-and-playback/custom-data-track"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Add custom data</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/recording-and-playback/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/recording-and-playback/custom-data-track"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Add custom data</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/recording-and-playback/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/recording-and-playback/custom-data-track"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Add custom data</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Instant Placement</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/instant-placement"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/instant-placement/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/instant-placement/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/instant-placement/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Depth</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/depth/changes"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>May 2022 (ARCore v1.31) changes</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/depth/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/depth/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/depth/raw-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Raw depth</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/depth/geospatial-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial depth</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/depth/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/depth/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/depth/raw-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Raw depth</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/depth/geospatial-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial depth</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/depth/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/depth/raw-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Raw depth</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/depth/geospatial-depth"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial depth</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Lighting Estimation</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/lighting-estimation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/lighting-estimation/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/lighting-estimation/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/lighting-estimation/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Augmented Faces</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/augmented-faces"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/augmented-faces/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/augmented-faces/create-assets"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Custom textures and 3D models</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/augmented-faces/create-assets"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Custom textures and 3D models</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/augmented-faces/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/augmented-faces/create-assets"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Custom textures and 3D models</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ios/augmented-faces/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/augmented-faces/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/augmented-faces/create-assets"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Custom textures and 3D models</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Augmented Images</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/augmented-images"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/augmented-images/arcoreimg"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>arcoreimg tool</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/augmented-images/guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/augmented-images/guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/augmented-images/guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>ARCore API on Google Cloud</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/authorization"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Set up ARCore API authorization</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/authorization/troubleshooting"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Troubleshoot ARCore API authorizations</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Cloud Anchors</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/cloud-anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/cloud-anchors/endpoint-changes"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore 1.33 cloud endpoint changes</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/cloud-anchors/management-api"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Management API</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/cloud-anchors/cloud-anchor-deprecation-policy"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Deprecation policy</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/cloud-anchors/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/cloud-anchors/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/cloud-anchors/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/cloud-anchors/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ios/cloud-anchors/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/cloud-anchors/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Geospatial</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/geospatial"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/enable"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the Geospatial API</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/check-vps-availability"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Check VPS availability</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/obtain-device-pose"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Obtain device camera Geospatial pose</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial anchors</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/streetscape-geometry"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Streetscape Geometry</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/api-usage-quota"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>API usage quota</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/geospatial/codelab"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial codelab</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/enable"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the Geospatial API</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/check-vps-availability"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Check VPS availability</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/obtain-device-pose"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Obtain device camera Geospatial pose</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial anchors</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/streetscape-geometry"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Streetscape Geometry</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/geospatial/api-usage-quota"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>API usage quota</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/enable-android"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the Geospatial API (Android)</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/enable-ios"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the Geospatial API (iOS)</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/check-vps-availability"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Check VPS availability</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/obtain-device-pose"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Obtain device camera Geospatial pose</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial anchors</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/streetscape-geometry"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Streetscape Geometry</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/geospatial/api-usage-quota"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>API usage quota</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/enable"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Enable the Geospatial API</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/check-vps-availability"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Check VPS availability</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/obtain-device-pose"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Obtain device camera Geospatial transform</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/anchors"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Geospatial anchors</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/streetscape-geometry"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Streetscape Geometry</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/ios/geospatial/api-usage-quota"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>API usage quota</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unreal Engine</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unreal-arcore-sdk"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore SDK for Unreal Engine</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Geospatial Creator for Unity</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/geospatialcreator/intro"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/geospatialcreator/unity/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/geospatialcreator/unity/search"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Search for places in Geospatial Creator</span></a></li><li class="devsite-nav-item"><a href="/ar/geospatialcreator/unity/api"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Programatically edit anchors in Geospatial Creator</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Scene Semantics</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/scene-semantics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/scene-semantics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/scene-semantics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/scene-semantics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>iOS</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ios/scene-semantics"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Vulkan Rendering</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/vulkan"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/vulkan"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/vulkan"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/vulkan/developer-guide"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Electronic Image Stabilization</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/electronic-image-stabilization"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/electronic-image-stabilization/quickstart"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Quickstart</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/electronic-image-stabilization"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android NDK (C)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/c/electronic-image-stabilization"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Developer guide</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Machine learning with ARCore</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/machine-learning"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/java/machine-learning"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Using machine learning models</span></a></li></ul></div></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Web development</span>
+      </div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>WebXR</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/webxr"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/webxr/arcore-comparison"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore comparison</span></a></li><li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Getting started</span>
+      </div></li><li class="devsite-nav-item"><a href="/ar/develop/webxr/requirements"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>WebXR requirements</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/webxr/hello-webxr"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Create a WebXR application</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/webxr/model-viewer"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Augmented Reality with &lt;model-viewer&gt;</span></a></li><li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>WebXR development</span>
+      </div></li><li class="devsite-nav-item
+           devsite-nav-external"><a href="https://github.com/immersive-web/hit-test/blob/main/hit-testing-explainer.md"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Conduct a hit-test (GitHub)</span><span class="devsite-nav-icon material-icons"
+        data-icon="external"
+        data-title="External"
+        aria-hidden="true"></span></a></li><li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Additional WebXR resources</span>
+      </div></li><li class="devsite-nav-item
+           devsite-nav-external"><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>WebXR API on MDN</span><span class="devsite-nav-icon material-icons"
+        data-icon="external"
+        data-title="External"
+        aria-hidden="true"></span></a></li><li class="devsite-nav-item
+           devsite-nav-external"><a href="https://immersive-web.github.io/webxr-samples/"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Immersive Web (W3C) samples</span><span class="devsite-nav-icon material-icons"
+        data-icon="external"
+        data-title="External"
+        aria-hidden="true"></span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/scene-viewer"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Publishing 3D models with Scene Viewer</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Publishing your app</span>
+      </div></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/runtime"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Runtime considerations</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/performance"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Performance considerations</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/64bit"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>64-bit requirement</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/privacy-requirements"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>User privacy requirements</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/publish"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Publish AR apps in the Google Play Store</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/play-safety-label"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Data safety form in Google Play Console</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/privacy-nutrition-label"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Privacy questions in App Store Connect for ARCore iOS apps</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>November 2022 breaking changes</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/ar/develop/ndk-camera-deprecation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Introduction</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/java/ndk-camera-deprecation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Android (Kotlin/Java)</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/c/ndk-camera-deprecation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Android NDK (C)</span></a></li><li class="devsite-nav-item"><a href="/ar/develop/unity-arf/ndk-camera-deprecation"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Unity (AR Foundation)</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Additional resources</span>
+      </div></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/device-certification"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Device certification</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/community"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Community</span></a></li>
+
+  <li class="devsite-nav-item"><a href="/ar/develop/terms"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>ARCore Additional Terms of Service</span></a></li>
+          </ul>
+        
+        
+          
+    
+  
+    
+  
+    
+  
+    
+  
+        
+        
+          
+    
+  
+        
+      </div>
+    
+  </div>
+</nav>
+          
+        </devsite-book-nav>
+      
+      <section id="gc-wrapper">
+        <main role="main" id="main-content" class="devsite-main-content"
+            
+              has-book-nav
+              has-sidebar
+            >
+          <div class="devsite-sidebar">
+            <div class="devsite-sidebar-content">
+                
+                <devsite-toc class="devsite-nav"
+                            role="navigation"
+                            aria-label="On this page"
+                            depth="2"
+                            scrollbars
+                            data-nosnippet
+                  ></devsite-toc>
+                <devsite-recommendations-sidebar class="nocontent devsite-nav" data-nosnippet>
+                </devsite-recommendations-sidebar>
+            </div>
+          </div>
+          <devsite-content>
+            
+              
+
+
+
+
+
+
+
+
+
+
+<article class="devsite-article">
+  
+  
+  
+  
+  
+
+  <div class="devsite-article-meta nocontent" role="navigation" data-nosnippet>
+    
+    
+    <ul class="devsite-breadcrumb-list"
+  
+    aria-label="Breadcrumb">
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Home
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/products"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="2"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="2"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Products
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/ar"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="3"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="3"
+      
+        track-metadata-eventdetail="ARCore"
+      
+    >
+    
+          ARCore
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/ar/develop"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="4"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="4"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Documentation
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+    
+      
+    <devsite-thumb-rating position="header">
+    </devsite-thumb-rating>
+  
+    
+  </div>
+  
+    <devsite-feedback
+  position="header"
+  project-name="ARCore"
+  product-id="5028303"
+  bucket=""
+  context=""
+  version="t-devsite-webserver-20261014-r02-rc00.481037794032955999"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="header"
+  class="nocontent"
+  data-nosnippet
+  
+  
+  
+    
+      project-icon="https://developers.google.com/static/ar/images/logo.svg"
+    
+  
+  
+  
+  >
+
+  <button>
+  
+    
+    Send feedback
+  
+  </button>
+</devsite-feedback>
+  
+    <h1 class="devsite-page-title" tabindex="-1">
+      Run AR Apps in Android Emulator<devsite-actions hidden data-nosnippet><devsite-feature-tooltip
+      ack-key="AckCollectionsBookmarkTooltipDismiss"
+      analytics-category="Site-Wide Custom Events"
+      analytics-action-show="Callout Profile displayed"
+      analytics-action-close="Callout Profile dismissed"
+      analytics-label="Create Collection Callout"
+      class="devsite-page-bookmark-tooltip nocontent"
+      data-nosnippet
+      dismiss-button="true"
+      id="devsite-collections-dropdown"
+      
+      dismiss-button-text="Dismiss"
+
+      
+      close-button-text="Got it">
+
+    
+    
+      <devsite-bookmark></devsite-bookmark>
+    
+
+    <span slot="popout-heading">
+      
+      Stay organized with collections
+    </span>
+    <span slot="popout-contents">
+      
+      Save and categorize content based on your preferences.
+    </span>
+  </devsite-feature-tooltip>
+    <devsite-llm-tools></devsite-llm-tools></devsite-actions>
+  
+      
+    </h1>
+  <div class="devsite-page-title-meta"><devsite-view-release-notes></devsite-view-release-notes></div>
+  
+
+  <devsite-toc class="devsite-nav"
+    depth="2"
+    devsite-toc-embedded
+    >
+  </devsite-toc>
+  <div class="devsite-article-body clearfix
+  ">
+
+  
+    
+      <devsite-key-takeaways-panel role="region" aria-labelledby="key-takeaways-panel-title">
+  <div class="devsite-key-takeaways-panel-header" aria-labelledby="key-takeaways-panel-title" aria-expanded="false" role="button" tabindex="0">
+    
+    <img src="/_static/images/icons/spark.svg" alt="Spark icon" />
+    <div class="devsite-key-takeaways-panel-title">
+      
+      <h2 class="no-link hide-from-toc" id="key-takeaways-panel-title" data-tooltip="Generated with AI">Page Summary</h2>
+    </div>
+    <span
+      class="material-icons devsite-key-takeaways-panel-toggle-button" aria-hidden="true"></span>
+  </div>
+  <div class="devsite-key-takeaways-panel-content">
+    <devsite-feedback
+      product-id="5123748"
+      bucket="8963846920012181156"
+      disable-product-feedback>
+      <button
+        class="button-flat button-primary devsite-key-takeaways-report-button"
+        
+        data-title="Report Key Takeaways!"
+        
+        aria-label="Report Key Takeaways!">
+        <span
+          class="material-icons"
+          
+          aria-label="Report Key Takeaways!"
+          >outlined_flag</span
+        >
+      </button>
+    </devsite-feedback>
+    <ul class="devsite-key-takeaways-panel-list">
+      
+        <li>
+          <p>The Android Emulator allows testing of AR scenarios without a physical device in a virtual environment.</p>
+
+        </li>
+      
+        <li>
+          <p>Setting up the environment requires Android Studio 3.1+ and Android Emulator 27.2.9+.</p>
+
+        </li>
+      
+        <li>
+          <p>To run ARCore apps on the emulator, you need to create a virtual device with AR support using an x86 system image running API Level 27 or later.</p>
+
+        </li>
+      
+        <li>
+          <p>The virtual scene in the emulator can be controlled to move the camera and add augmented images for testing.</p>
+
+        </li>
+      
+        <li>
+          <p>You may need to update Google Play Services for AR on the emulator by installing the correct x86 APK.</p>
+
+        </li>
+      
+    </ul>
+  </div>
+</devsite-key-takeaways-panel>
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<p>Use the <a href="https://developer.android.com/studio/run/emulator.html">Android Emulator</a>
+to test AR scenarios without a physical device. The Android Emulator lets you
+run ARCore apps in a virtual environment with an emulated device that you
+control.</p>
+
+<h2 id="set_up_your_development_environment" data-text="Set up your development environment" tabindex="-1">Set up your development environment</h2>
+
+<p>Software requirements:</p>
+
+<ul>
+<li><p><a href="https://developer.android.com/studio/">Android Studio</a> <strong>3.1</strong> or later.</p></li>
+<li><p><a href="https://developer.android.com/studio/run/emulator.html#Requirements">Android Emulator</a>
+<strong>27.2.9</strong> or later.</p></li>
+</ul>
+
+<h2 id="get_android_studio_and_sdk_tools_for_arcore" data-text="Get Android Studio and SDK tools for ARCore" tabindex="-1">Get Android Studio and SDK tools for ARCore</h2>
+
+<ol>
+<li><p>Install <a href="https://developer.android.com/studio/">Android Studio</a> 3.1 or later.</p></li>
+<li><p>In Android Studio, go to <b translate="no">Preferences &gt; Appearance and Behavior &gt; System Settings &gt; Android SDK</b>.</p></li>
+<li><p>Select the <b translate="no">SDK Platforms</b> tab and check <b translate="no">Show Package Details</b>.</p>
+
+<p>Under the appropriate Android version select:<br/>
+<strong>Google APIs Intel x86 Atom System Image</strong> API Level 27 or later.</p></li>
+<li><p>Select the <b translate="no">SDK Tools</b> tab and add <b translate="no">Android Emulator</b> 27.2.9 or later.</p></li>
+<li><p>Click <b translate="no">OK</b> to install the selected packages and tools.</p></li>
+<li><p>Click <b translate="no">OK</b> again to confirm changes.</p></li>
+<li><p><b translate="no">Accept</b> the license agreement for the Component Installer.</p></li>
+<li><p>Click <b translate="no">Finish</b>.</p></li>
+</ol>
+
+<h2 id="create_avd" data-text="Create a virtual device with AR support" tabindex="-1">Create a virtual device with AR support</h2>
+
+<p>For more information, see the Android Studio instructions to <a href="https://developer.android.com/studio/run/managing-avds.html#createavd">Create a
+Virtual Device</a>.</p>
+
+<h3 id="create_a_new_android_virtual_device_avd" data-text="Create a new Android Virtual Device (AVD)" tabindex="-1">Create a new Android Virtual Device (AVD)</h3>
+
+<ol>
+<li><p>In Android Studio open the <em>Device Manager</em> by clicking <b translate="no">Tools &gt; Device Manager</b>.</p></li>
+<li><p>Click <b translate="no">Create Device</b>, at the top of the <em>Device Manager</em> panel.</p></li>
+<li><p>Select or create your desired <em>Phone</em> hardware profile and select <b translate="no">Next</b>.</p></li>
+<li><p>Select an <code translate="no" dir="ltr">x86</code> or <code translate="no" dir="ltr">x86_64</code> system image running <strong>API Level 27 or later</strong>
+and select <b translate="no">Next</b>.<br></p>
+
+<ul>
+<li><p>While physical ARCore devices are supported on API Level 24 or later,
+Android Emulator support requires API Level 27 or later.</p></li>
+<li><p>Only x86-based Android Emulator architectures are supported. Other
+architectures such as <code translate="no" dir="ltr">arm64-v8a</code>, <code translate="no" dir="ltr">armeabi-v7</code>, are not currently
+supported.</p></li>
+</ul></li>
+<li><p>Verify that your virtual device is configured correctly:</p>
+
+<ul>
+<li><p>Click <b translate="no">Show Advanced Settings</b>.</p></li>
+<li><p>Make sure that <b translate="no">Camera Back</b> is set to <b translate="no">VirtualScene</b>.</p></li>
+</ul></li>
+<li><p>Click <b translate="no">Finish</b> to create your AVD.</p></li>
+</ol>
+
+<h2 id="run_your_app" data-text="Run your app" tabindex="-1">Run your app</h2>
+
+<p>Test an ARCore app on an AR-supported virtual device in the emulator. To do
+this, you can follow the Android Studio instructions to
+<a href="https://developer.android.com/studio/run/emulator.html#runningapp">Run an app in the Android Emulator</a>.</p>
+<aside class="note"><strong>Note:</strong><span> To run apps with NDK components in the Android Emulator, your app must be
+built with <a href="https://developer.android.com/ndk/guides/abis.html"><strong>x86 ABIs</strong></a>.
+For an example, see the <a href="https://github.com/google-ar/arcore-android-sdk/tree/master/samples/hello_ar_c"><strong>ARCore HelloAR C sample app</strong></a>.</span></aside>
+<h3 id="update-arcore" data-text="Update Google Play Services for AR" tabindex="-1">Update Google Play Services for AR</h3>
+
+<p>The version of Google Play Services for AR on the emulator is likely out of
+date. Follow these instructions to update it:</p>
+
+<ol>
+<li><p>Download the latest <strong>Google_Play_Services_for_AR_1.56.0_x86_for_emulator.apk</strong> from the GitHub
+<a href="https://github.com/google-ar/arcore-android-sdk/releases">releases</a> page.</p></li>
+<li><p>Install the downloaded APK into each AVD you&#39;d like to use:</p>
+
+<p>Start the desired AVD, then drag the downloaded APK from your system folder
+(i.e., <b translate="no">Downloads</b>) onto the running
+emulator, or install it using <code translate="no" dir="ltr">adb</code> while the virtual device is running:
+<div></div><devsite-code><pre class="devsite-terminal devsite-click-to-copy" translate="no" dir="ltr" is-upgraded>adb install -r Google_Play_Services_for_AR_1.56.0_x86_for_emulator.apk</pre></devsite-code></p></li>
+</ol>
+
+<p>Repeat these steps process for any additional AVDs you&#39;d like to use.</p>
+
+<h3 id="control_the_virtual_scene" data-text="Control the virtual scene" tabindex="-1">Control the virtual scene</h3>
+
+<p>When your app connects to ARCore, you’ll see an overlay describing how to control
+the camera and a status bar below the emulator window.</p>
+
+<p><img srcset="https://developers.google.com/static/ar/images/ar_emulator_overlay.png 2x"></p>
+
+<h4 id="move_the_virtual_camera" data-text="Move the virtual camera" tabindex="-1">Move the virtual camera</h4>
+
+<p>Press and hold <b translate="no">Shift</b> to access camera movement controls.
+Use the following controls to move the camera:</p>
+
+<p><table>
+    <tr>
+      <th scope="col">Action</th>
+      <th scope="col">What to do</th>
+    </tr>
+    <tr>
+      <td>Move left or right</td>
+      <td>Hold <b>Shift</b> + press <b>A</b> or <b>D</b></td>
+    </tr>
+   <tr>
+      <td>Move down or up</td>
+      <td>Hold <b>Shift</b> + press <b>Q</b> or <b>E</b></td>
+    </tr>
+   <tr>
+      <td>Move forward or back</td>
+      <td>Hold <b>Shift</b> + press <b>W</b> or <b>S</b></td>
+    </tr>
+   <tr>
+      <td>Change device orientation</td>
+      <td>Hold <b>Shift</b> + move mouse</td>
+    </tr>
+  </table></p>
+
+<p>Release <b translate="no">Shift</b> to return to interactive mode in the emulator.</p>
+
+<p>Use the <b translate="no">Virtual Sensors</b> tab in <a href="https://developer.android.com/studio/run/emulator.html#extended">Extended controls</a>
+for more precise device positioning.</p>
+
+<h3 id="add_augmented_images_to_the_scene" data-text="Add Augmented Images to the scene" tabindex="-1">Add Augmented Images to the scene</h3>
+
+<p>Load images into the emulator’s simulated environment to test <a href="/ar/develop/augmented-images">Augmented Images</a>.</p>
+
+<p><img srcset="https://developers.google.com/static/ar/images/augmented-images-emulator.png 2x"></p>
+
+<p>Use the <b translate="no">Camera</b> tab in <b translate="no">Extended controls</b> to add or modify <b translate="no">Scene images</b>.
+There are two image locations, one on the wall and one on the table.</p>
+
+<p><img srcset="https://developers.google.com/static/ar/images/augmented-images-emulator-settings.png"></p>
+
+<p>To view these image locations in the scene, launch your emulator, then move the
+camera to the dining room area through the door behind the camera’s starting
+position.</p>
+
+<h3 id="troubleshooting_tips" data-text="Troubleshooting tips" tabindex="-1">Troubleshooting tips</h3>
+
+<ul>
+<li><p>If your ARCore app launches and you see a &quot;This device does not support AR&quot;
+message, check the revision on your system image. Make sure you are using
+<strong>API Level 27 Revision 4 or later</strong>.</p></li>
+<li><p>If your ARCore app fails to open the camera when it launches, make sure that
+<b translate="no">Camera Back</b> is set to <b translate="no">VirtualScene</b>,
+as described in the <a href="#configure_the_virtual_device">configuration steps above</a>.</p></li>
+<li><p>If your ARCore app fails to open with the error message &quot;Failed to create AR
+session&quot; check the app log. If you find a <code translate="no" dir="ltr">java.lang.UnsatisfiedLinkError</code>
+with a message that contains <code translate="no" dir="ltr">/lib/arm/libarcore_c.so&quot; is for EM_ARM (40)
+instead of EM_386 (3)</code>, you may have installed the wrong version of the
+<strong>Google Play Services for AR</strong> apk. Create a new virtual device and install
+the x86 version.</p></li>
+</ul>
+
+  
+
+  
+</div>
+
+  
+    
+      <devsite-recommendations display="in-page" hidden yield>
+      </devsite-recommendations>
+    
+    
+      
+    <devsite-thumb-rating position="footer">
+    </devsite-thumb-rating>
+  
+       
+         <devsite-feedback
+  position="footer"
+  project-name="ARCore"
+  product-id="5028303"
+  bucket=""
+  context=""
+  version="t-devsite-webserver-20261014-r02-rc00.481037794032955999"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="footer"
+  class="nocontent"
+  data-nosnippet
+  
+  
+  
+    
+      project-icon="https://developers.google.com/static/ar/images/logo.svg"
+    
+  
+  
+  
+  >
+
+  <button>
+  
+    
+    Send feedback
+  
+  </button>
+</devsite-feedback>
+       
+    
+    
+      <devsite-recommendations id="recommendations-link" yield></devsite-recommendations>
+    
+  
+
+  <div class="devsite-floating-action-buttons"></div></article>
+
+
+<devsite-content-footer class="nocontent" data-nosnippet>
+  <p>Except as otherwise noted, the content of this page is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 License</a>, and code samples are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>. For details, see the <a href="https://developers.google.com/site-policies">Google Developers Site Policies</a>. Java is a registered trademark of Oracle and/or its affiliates.</p>
+  <p>Last updated 2026-09-04 UTC.</p>
+</devsite-content-footer>
+
+
+<devsite-notification
+>
+</devsite-notification>
+
+
+  
+<div class="devsite-content-data">
+  
+    
+    
+    <template class="devsite-thumb-rating-feedback">
+      <devsite-feedback
+  position="thumb-rating"
+  project-name="ARCore"
+  product-id="5028303"
+  bucket=""
+  context=""
+  version="t-devsite-webserver-20261014-r02-rc00.481037794032955999"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="thumb-rating"
+  class="nocontent"
+  data-nosnippet
+  
+  
+  
+    
+      project-icon="https://developers.google.com/static/ar/images/logo.svg"
+    
+  
+  
+  
+  >
+
+  <button>
+  
+    Need to tell us more?
+  
+  </button>
+</devsite-feedback>
+    </template>
+  
+  
+    <template class="devsite-content-data-template">
+      [[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-09-04 UTC."],[],["To test AR apps without a physical device, use the Android Emulator. First, install Android Studio and the required SDK tools (Android Emulator 27.2.9+ and Google APIs Intel x86 Atom System Image API Level 27+). Create a new Android Virtual Device (AVD) with an x86 system image, ensuring \"Camera Back\" is set to \"VirtualScene.\"  Update Google Play Services for AR by installing the correct APK. Control the virtual camera using Shift and WASDQE keys. Add scene images via Extended Controls.\n"]]
+    </template>
+  
+</div>
+            
+          </devsite-content>
+        </main>
+        <devsite-footer-promos class="devsite-footer">
+          
+            
+          
+        </devsite-footer-promos>
+        <devsite-footer-linkboxes class="devsite-footer">
+          
+            
+<nav class="devsite-footer-linkboxes nocontent"
+     aria-label="Footer links"
+     data-nosnippet>
+  
+  <ul class="devsite-footer-linkboxes-list">
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Connect</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://developers.googleblog.com/search?q=arcore&amp;max-results=12"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            Google Developers Blog
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://www.blog.google/products/google-ar-vr/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            The Keyword
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://github.com/google-ar"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+          
+            Github
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://twitter.com/GoogleARVR"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 4)"
+            >
+            
+          
+            X (Twitter)
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://www.youtube.com/@GoogleARVR"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 5)"
+            >
+            
+          
+            Youtube
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://arvr.google.com/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 6)"
+            >
+            
+              
+              
+            
+          
+            Google AR &amp; VR
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Programs</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//www.womentechmakers.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            Women Techmakers
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/community/gdg"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            Google Developer Groups
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/community/experts"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+          
+            Google Developer Experts
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/community/accelerators"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 4)"
+            >
+            
+              
+              
+            
+          
+            Accelerators
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Developer consoles</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//console.cloud.google.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            Google Cloud Platform Console
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//play.google.com/apps/publish"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            Google Play Console
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//console.firebase.google.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+              
+              
+            
+          
+            Firebase Console
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+  </ul>
+  
+</nav>
+          
+        </devsite-footer-linkboxes>
+        <devsite-footer-utility class="devsite-footer">
+          
+            
+
+<div class="devsite-footer-utility nocontent" data-nosnippet>
+  
+  
+  <nav class="devsite-footer-sites" aria-label="Other Google Developers websites">
+    <a href="https://developers.google.com/"
+       class="devsite-footer-sites-logo-link gc-analytics-event"
+       data-category="Site-Wide Custom Events"
+       data-label="Footer Google Developers Link">
+      <picture>
+        
+        <img class="devsite-footer-sites-logo"
+             src="https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/images/lockup-google-for-developers.svg"
+             loading="lazy"
+             alt="Google Developers">
+      </picture>
+    </a>
+    <ul class="devsite-footer-sites-list">
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//developer.android.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Android Link"
+         
+         >
+          Android
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//developer.chrome.com/home"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Chrome Link"
+         
+         >
+          Chrome
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//firebase.google.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Firebase Link"
+         
+         >
+          Firebase
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//cloud.google.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Google Cloud Platform Link"
+         
+         >
+          Google Cloud Platform
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//ai.google.dev/"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Google AI Link"
+         
+         >
+          Google AI
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="/products"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer All products Link"
+         
+         >
+          All products
+        </a>
+      </li>
+      
+    </ul>
+  </nav>
+  
+
+  
+  <nav class="devsite-footer-utility-links" aria-label="Utility links">
+    
+    <ul class="devsite-footer-utility-list">
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/terms/site-terms"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Terms link"
+         >
+          Terms
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="//policies.google.com/privacy"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Privacy link"
+         >
+          Privacy
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 glue-cookie-notification-bar-control">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="#"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Manage cookies link"
+         
+           aria-hidden="true"
+         >
+          Manage cookies
+        </a>
+        
+      </li>
+      
+    </ul>
+    
+    
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es"
+        >Español</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+  </nav>
+</div>
+          
+        </devsite-footer-utility>
+        <devsite-panel>
+          
+        </devsite-panel>
+        
+          <devsite-concierge
+  
+  
+    data-info-panel
+  
+  
+    data-ai-panel
+  
+  
+  
+  
+    data-api-explorer-panel
+  >
+</devsite-concierge>
+        
+      </section>
+      </section>
+    <devsite-sitemask></devsite-sitemask>
+    <devsite-snackbar></devsite-snackbar>
+    <devsite-tooltip ></devsite-tooltip>
+    <devsite-heading-link></devsite-heading-link>
+    <devsite-analytics>
+      
+        <script type="application/json" analytics>[{&#34;dimensions&#34;: {&#34;dimension4&#34;: &#34;ARCore&#34;, &#34;dimension6&#34;: &#34;en&#34;, &#34;dimension11&#34;: false, &#34;dimension1&#34;: &#34;Signed out&#34;, &#34;dimension3&#34;: false, &#34;dimension5&#34;: &#34;en&#34;}, &#34;gaid&#34;: &#34;UA-24532603-1&#34;, &#34;metrics&#34;: {&#34;ratings_value&#34;: &#34;metric1&#34;, &#34;ratings_count&#34;: &#34;metric2&#34;}, &#34;purpose&#34;: 1}]</script>
+<script type="application/json" tag-management>{&#34;at&#34;: &#34;True&#34;, &#34;ga4&#34;: [{&#34;id&#34;: &#34;G-272J68FCRF&#34;, &#34;purpose&#34;: 1}, {&#34;id&#34;: &#34;G-DGHCP66NPF&#34;, &#34;purpose&#34;: 0}], &#34;ga4p&#34;: [{&#34;id&#34;: &#34;G-272J68FCRF&#34;, &#34;purpose&#34;: 1}], &#34;gtm&#34;: [{&#34;id&#34;: &#34;GTM-T98GCPGN&#34;, &#34;purpose&#34;: 1}], &#34;parameters&#34;: {&#34;internalUser&#34;: &#34;False&#34;, &#34;language&#34;: {&#34;machineTranslated&#34;: &#34;False&#34;, &#34;requested&#34;: &#34;en&#34;, &#34;served&#34;: &#34;en&#34;}, &#34;pageType&#34;: &#34;article&#34;, &#34;projectName&#34;: &#34;ARCore&#34;, &#34;signedIn&#34;: &#34;False&#34;, &#34;tenant&#34;: &#34;developers&#34;, &#34;recommendations&#34;: {&#34;sourcePage&#34;: &#34;&#34;, &#34;sourceType&#34;: 0, &#34;sourceRank&#34;: 0, &#34;sourceIdenticalDescriptions&#34;: 0, &#34;sourceTitleWords&#34;: 0, &#34;sourceDescriptionWords&#34;: 0, &#34;experiment&#34;: &#34;&#34;}, &#34;experiment&#34;: {&#34;ids&#34;: &#34;&#34;}}}</script>
+      
+    </devsite-analytics>
+    
+      <devsite-badger></devsite-badger>
+    
+    
+    
+    
+    
+<script nonce="V6XHgdIEDqnWnbaM66Z+qilxlhp1PU">
+  
+  (function(d,e,v,s,i,t,E){d['GoogleDevelopersObject']=i;
+    t=e.createElement(v);t.async=1;t.src=s;E=e.getElementsByTagName(v)[0];
+    E.parentNode.insertBefore(t,E);})(window, document, 'script',
+    'https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/js/app_loader.js', '[1,"en",null,"/js/devsite_app_module.js","https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420","https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers","https://developers-dot-devsite-v2-prod.appspot.com",null,null,["/_pwa/developers/manifest.json","https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/images/video-placeholder.svg","https://www.gstatic.com/devrel-devsite/prod/v9ce9cb5b22b62a465ff52c45061a0a6a2d86a80b685e9aa8a182b203fdfbf420/developers/images/favicon-new.png","https://fonts.googleapis.com/css?family=Google+Sans:400,500|Roboto:400,400italic,500,500italic,700,700italic|Roboto+Mono:400,500,700&display=swap"],1,null,[1,6,8,12,14,17,21,25,50,52,63,70,75,76,80,87,91,92,93,97,98,100,101,102,103,104,105,107,108,109,110,112,113,116,117,118,120,122,124,125,126,127,129,130,131,132,133,134,135,136,138,140,141,147,148,149,151,152,156,157,158,159,161,163,164,168,169,170,179,180,182,183,186,191,193,196],"AIzaSyAP-jjEJBzmIyKR4F-3XITp8yM9T1gEEI8","AIzaSyB6xiKGDR5O3Ak2okS4rLkauxGUG7XP0hg","developers.google.com","AIzaSyAQk0fBONSGUqCNznf6Krs82Ap1-NV6J4o","AIzaSyCCxcqdrZ_7QMeLCRY20bh_SXdAYqy70KY",null,null,null,["Profiles__enable_developer_profile_pages_as_content","Profiles__enable_release_notes_notifications","SignIn__enable_l1_signup_flow","DevPro__enable_devsite_captcha","BookNav__enable_tenant_cache_key","Cloud__enable_cloudx_experiment_ids","Profiles__enable_stripe_subscription_management","Concierge__enable_concierge","Profiles__enable_targeted_hero","TpcFeatures__proxy_prod_host","DevPro__enable_google_payments","MiscFeatureFlags__gdp_dashboard_reskin_enabled","Concierge__enable_pushui","DevPro__enable_google_one_card","MiscFeatureFlags__enable_project_variables","CloudShell__cloud_shell_button","Search__enable_page_map","Profiles__enable_developer_profile_benefits_ui_redesign","Profiles__enable_callout_notifications","MiscFeatureFlags__developers_footer_dark_image","EngEduTelemetry__enable_engedu_telemetry","MiscFeatureFlags__developers_footer_image","Profiles__require_profile_eligibility_for_signin","Concierge__enable_key_takeaways","DevPro__enable_cloud_innovators_plus","MiscFeatureFlags__enable_explicit_template_dependencies","Cloud__enable_cloud_dlp_service","Concierge__enable_remove_info_panel_tags","Cloud__enable_cloud_shell_fte_user_flow","Significatio__enable_by_tenant","DevPro__enable_enterprise","MiscFeatureFlags__enable_variable_operator","Search__enable_ai_search_summaries","Analytics__enable_clearcut_logging","Search__enable_ai_search_summaries_restricted","Concierge__enable_actions_menu","DevPro__enable_firebase_workspaces_card","Experiments__reqs_query_experiments","DevPro__enable_g1_integration","Concierge__enable_devsite_llm_tools","MiscFeatureFlags__enable_firebase_utm","Profiles__enable_playlist_community_acl","MiscFeatureFlags__enable_framebox_badge_methods","Profiles__enable_dashboard_curated_recommendations","Search__enable_ai_eligibility_checks","DevPro__remove_eu_tax_intake_form","Profiles__enable_public_developer_profiles","MiscFeatureFlags__fix_lower_breadcrumbs","Profiles__enable_page_saving","MiscFeatureFlags__enable_variable_operator_index_yaml","Concierge__enable_key_takeaways_new_ui","MiscFeatureFlags__remove_cross_domain_tracking_params","Profiles__enable_user_type","MiscFeatureFlags__enable_appearance_cookies","Profiles__enable_completecodelab_endpoint","Cloud__enable_legacy_calculator_redirect","MiscFeatureFlags__enable_view_transitions","DevPro__enable_developer_subscriptions","TpcFeatures__enable_unmirrored_page_left_nav","Cloud__fast_free_trial","Profiles__enable_awarding_url","DevPro__enable_credits_banner","Profiles__enable_developer_profiles_callout","Cloud__cache_serialized_dynamic_content","Cloud__enable_free_trial_server_call","Profiles__enable_recognition_badges","MiscFeatureFlags__enable_explain_this_code","Profiles__enable_profile_collections","AIStudioInteractionsToggle__interactions_are_default","Profiles__enable_auto_apply_credits","DevPro__enable_g1_ineligible_redirect","DevPro__enable_free_benefits","DevPro__enable_embed_profile_creation","DevPro__enable_devpro_offers","Profiles__enable_completequiz_endpoint","Concierge__enable_concierge_restricted","Profiles__enable_join_program_group_endpoint","DevPro__enable_code_assist","Cloud__enable_cloud_shell","Profiles__enable_purchase_prompts","CloudShell__cloud_code_overflow_menu","Search__enable_suggestions_from_borg","Analytics__enable_devpro_interaction_logging","DevPro__enable_vertex_credit_card","DevPro__enable_google_payments_buyflow","Profiles__enable_complete_playlist_endpoint","DevPro__enable_nvidia_credits_card","Search__enable_dynamic_content_confidential_banner","Search__enable_ai_search_summaries_for_all"],null,null,"AIzaSyBLEMok-5suZ67qRPzx0qUtbnLmyT_kCVE","https://developerscontentserving-pa.clients6.google.com","AIzaSyCM4QpTRSqP5qI4Dvjt4OAScIN8sOUlO-k","https://developerscontentsearch-pa.clients6.google.com",1,4,null,"https://developerprofiles-pa.clients6.google.com",[1,"developers","Google for Developers","developers.google.com",null,"developers-dot-devsite-v2-prod.appspot.com",null,null,[1,1,[1],null,null,null,null,null,null,null,null,[1],null,null,null,null,null,null,[1],[1,null,null,[1,20],"/recommendations/information"],null,null,null,[1,1,1],[1,1,null,1,1,null,null,["/meridian"]],[1,null,null,null,null,null,null,["/admob","/ad-manager/mobile-ads-sdk","/ml-kit"]],null,[null,["/meridian","/youtube/devices/"]],1,null,[1]],null,[null,null,null,null,null,null,"/images/lockup-new.svg","/images/touchicon-180-new.png",null,null,null,null,1,null,null,null,null,null,null,null,null,1,null,null,null,"/images/lockup-dark-theme-new.svg",[]],[],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[6,1,14,15,20,22,23,29,32,36],null,[[null,null,null,[3,7,10,2,39,17,4,32,24,11,12,13,34,15,25],null,null,[1,[["docType","Choose a content type",[["Tutorial",null,null,null,null,null,null,null,null,"Tutorial"],["Guide",null,null,null,null,null,null,null,null,"Guide"],["Sample",null,null,null,null,null,null,null,null,"Sample"]]],["product","Choose a product",[["Android",null,null,null,null,null,null,null,null,"Android"],["ARCore",null,null,null,null,null,null,null,null,"ARCore"],["ChromeOS",null,null,null,null,null,null,null,null,"ChromeOS"],["Firebase",null,null,null,null,null,null,null,null,"Firebase"],["Flutter",null,null,null,null,null,null,null,null,"Flutter"],["Assistant",null,null,null,null,null,null,null,null,"Google Assistant"],["GoogleCloud",null,null,null,null,null,null,null,null,"Google Cloud"],["GoogleMapsPlatform",null,null,null,null,null,null,null,null,"Google Maps Platform"],["GooglePay",null,null,null,null,null,null,null,null,"Google Pay & Google Wallet"],["GooglePlay",null,null,null,null,null,null,null,null,"Google Play"],["Tensorflow",null,null,null,null,null,null,null,null,"TensorFlow"]]],["category","Choose a topic",[["AiAndMachineLearning",null,null,null,null,null,null,null,null,"AI and Machine Learning"],["Data",null,null,null,null,null,null,null,null,"Data"],["Enterprise",null,null,null,null,null,null,null,null,"Enterprise"],["Gaming",null,null,null,null,null,null,null,null,"Gaming"],["Mobile",null,null,null,null,null,null,null,null,"Mobile"],["Web",null,null,null,null,null,null,null,null,"Web"]]]]]],[1,1],null,1],[[["UA-24532603-1"],["UA-22084204-5"],null,null,["UA-24532603-5"],["GTM-T98GCPGN"],null,[["G-272J68FCRF"],null,null,[["G-272J68FCRF",2]]],[["UA-24532603-1",2]],null,[["UA-24532603-5",2]],[["GTM-T98GCPGN",2]],1],[[13,10],[3,2],[5,4],[12,9],[14,11],[4,3],[6,5],[1,1],[11,8],[16,13],[15,12]],[[1,1],[2,2]]],null,4,null,null,null,null,null,null,null,null,null,null,null,null,null,"developers.devsite.google",null,null,null,null,null,[]],null,"pk_live_5170syrHvgGVmSx9sBrnWtA5luvk9BwnVcvIi7HizpwauFG96WedXsuXh790rtij9AmGllqPtMLfhe2RSwD6Pn38V00uBCydV4m",1,1,"https://developerscontentinsights-pa.clients6.google.com","AIzaSyCg-ZUslalsEbXMfIo9ZP8qufZgo3LSBDU","AIzaSyDxT0vkxnY_KeINtA4LSePJO-4MAZPMRsE","https://developers.clients6.google.com",["https://codeassist.google.com","https://code-assist-free-tier.corp.google.com"],null,"AIzaSyBQom12tzI-rybN7Sf-KfeL4nwm-Rf7PmI\n",null,null,"https://developers.googleapis.com"]')
+  
+</script>
+
+    <devsite-a11y-announce></devsite-a11y-announce>
+  </body>
+</html>

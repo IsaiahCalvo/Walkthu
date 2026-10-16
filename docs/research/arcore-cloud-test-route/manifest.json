@@ -1,0 +1,91 @@
+{
+  "protocol": "walkthu-arcore-cloud-route-source-publication/v1",
+  "scope": "Primary metadata and public APK ZIP/manifest metadata only; no service/image install or guest execution",
+  "leaves": [
+    {
+      "path": "README.md",
+      "bytes": 9070,
+      "sha256": "c42041eb63c62e7b714c886ec46d81c64fb9bdfd2a8b83af0c7165a07d2c4946"
+    },
+    {
+      "path": "acquisition.json",
+      "bytes": 7122,
+      "sha256": "ee21c10801bff1f65c82ed41db6423559235f5a432693d51f39e5fd7a35970a1"
+    },
+    {
+      "path": "google-apis-candidates.json",
+      "bytes": 1564,
+      "sha256": "47905ef105b7c150f044ab9b6e4d44fe487be097b7137d9102ede0e42b061478"
+    },
+    {
+      "path": "inspect_manifest.py",
+      "bytes": 3607,
+      "sha256": "0bd437838a13461dd8443dfba180e99342577e18874515848f9f6819031631e5"
+    },
+    {
+      "path": "reused-source-pins.json",
+      "bytes": 2604,
+      "sha256": "0a3e10538acd7582eef6fa00eb3da9ebb12d219450a67c691f8fb0b6d97dfed1"
+    },
+    {
+      "path": "route-decision.json",
+      "bytes": 2347,
+      "sha256": "4ed72e417b6360d89d519fb6967b69e52113723647ed0041e6acb9a922a43c39"
+    },
+    {
+      "path": "service-manifest.json",
+      "bytes": 7413,
+      "sha256": "1a918476ff69d75cc206036c44c7be0758ce6013fa78c610340361f3a81036e3"
+    },
+    {
+      "path": "service-zip-inventory.json",
+      "bytes": 199990,
+      "sha256": "6c2a34b21f53fef39b2a9bab764b28d682c1124fa3d2270497a0c3088882f7a4"
+    },
+    {
+      "path": "sources/ArCoreApk.html",
+      "bytes": 150357,
+      "sha256": "9bba6f33d46b2fa602d21647b98e9e03d7758e8068e8e7ea6700a7ca1c6fc1bb"
+    },
+    {
+      "path": "sources/ArCoreApk.txt",
+      "bytes": 15478,
+      "sha256": "1362197b0fbefbfb7c306b31142ed4163e74f898dbfcd568c05ab80c7b13000b"
+    },
+    {
+      "path": "sources/LICENSE-1.57.txt",
+      "bytes": 122925,
+      "sha256": "b67f54fb536b298fee009ff59d26e344e4e720640e9e5666c1f9da5ed7c261cd"
+    },
+    {
+      "path": "sources/ResourceTypes.h",
+      "bytes": 86255,
+      "sha256": "56b88bc4a34a9cf41323736a7a3ae935e46002515dc6a3f9109b2e408957c56f"
+    },
+    {
+      "path": "sources/emulator.html",
+      "bytes": 140031,
+      "sha256": "0e28c2798276222480d0af37208c18211366bcfa586d5ee1a24e5e624bccdb9a"
+    },
+    {
+      "path": "sources/emulator.txt",
+      "bytes": 13566,
+      "sha256": "61bb32c4eecee2be9651bef7090902132807083b103a7707222a41e8ce5c7881"
+    },
+    {
+      "path": "sources/google-apis-repository.xml",
+      "bytes": 237880,
+      "sha256": "ad71946ba2d002f86d9ece1121b74aec494b420aa6b8fdac83fa5ce52b51dcb4"
+    },
+    {
+      "path": "sources/release-1.57-correct-tag.json",
+      "bytes": 6602,
+      "sha256": "293fa103cc01716e210cbd628919c2e858faeca0e74332992abc9a73b4990d31"
+    },
+    {
+      "path": "sources/release-latest.json",
+      "bytes": 6602,
+      "sha256": "293fa103cc01716e210cbd628919c2e858faeca0e74332992abc9a73b4990d31"
+    }
+  ]
+}

@@ -1,0 +1,550 @@
+ArCoreApk | ARCore | Google for Developers
+Skip to main content
+ARCore
+ARCore
+Geospatial Creator for Unity
+Documentation
+Reference
+/
+English
+Deutsch
+Español
+Français
+Indonesia
+Português – Brasil
+Русский
+中文 – 简体
+日本語
+한국어
+Sign in
+Reference
+ARCore
+ARCore
+Geospatial Creator for Unity
+Documentation
+Reference
+Platforms
+Android (Kotlin/Java)
+com.google.ar.core
+Package summary
+Anchor
+Anchor.CloudAnchorState
+Anchor.RooftopAnchorState
+Anchor.TerrainAnchorState
+ArCoreApk
+ArCoreApk.Availability
+ArCoreApk.InstallBehavior
+ArCoreApk.InstallStatus
+ArCoreApk.UserMessageType
+AugmentedFace
+AugmentedFace.RegionType
+AugmentedImage
+AugmentedImage.TrackingMethod
+AugmentedImageDatabase
+Camera
+CameraConfig
+CameraConfig.DepthSensorUsage
+CameraConfig.FacingDirection
+CameraConfig.StereoCameraUsage
+CameraConfig.TargetFps
+CameraConfigFilter
+CameraIntrinsics
+Config
+Config.AugmentedFaceMode
+Config.CloudAnchorMode
+Config.DepthMode
+Config.FlashMode
+Config.FocusMode
+Config.GeospatialMode
+Config.ImageStabilizationMode
+Config.InstantPlacementMode
+Config.LightEstimationMode
+Config.PlaneFindingMode
+Config.SemanticMode
+Config.StreetscapeGeometryMode
+Config.TextureUpdateMode
+Config.UpdateMode
+Coordinates2d
+Coordinates3d
+DepthPoint
+Earth
+Earth.EarthState
+Frame
+Future
+FutureState
+GeospatialPose
+HitResult
+HostCloudAnchorFuture
+ImageFormat
+ImageMetadata
+InstantPlacementPoint
+InstantPlacementPoint.TrackingMethod
+LightEstimate
+LightEstimate.State
+Mesh
+Plane
+Plane.Type
+PlaybackStatus
+Point
+Point.OrientationMode
+PointCloud
+Pose
+RecordingConfig
+RecordingStatus
+ResolveAnchorOnRooftopFuture
+ResolveAnchorOnTerrainFuture
+ResolveCloudAnchorFuture
+SemanticLabel
+Session
+Session.Feature
+Session.FeatureMapQuality
+SharedCamera
+StreetscapeGeometry
+StreetscapeGeometry.Quality
+StreetscapeGeometry.Type
+Track
+TrackData
+Trackable
+TrackingFailureReason
+TrackingState
+VpsAvailability
+VpsAvailabilityFuture
+com.google.ar.core.exceptions
+Package summary
+AnchorNotSupportedForHostingException
+CameraNotAvailableException
+CloudAnchorsNotConfiguredException
+DataInvalidFormatException
+DataUnsupportedVersionException
+DeadlineExceededException
+FatalException
+FineLocationPermissionNotGrantedException
+GooglePlayServicesLocationLibraryNotLinkedException
+ImageInsufficientQualityException
+MetadataNotFoundException
+MissingGlContextException
+NotTrackingException
+NotYetAvailableException
+PlaybackFailedException
+RecordingFailedException
+ResourceExhaustedException
+SessionNotPausedException
+SessionPausedException
+SessionUnsupportedException
+TextureNotSetException
+UnavailableApkTooOldException
+UnavailableArcoreNotInstalledException
+UnavailableDeviceNotCompatibleException
+UnavailableException
+UnavailableSdkTooOldException
+UnavailableUserDeclinedInstallationException
+UnsupportedConfigurationException
+Android NDK (C)
+API reference
+Concepts
+Shared types and enums
+Utility functions
+C++ type conversions
+Deprecated List
+ArAnchor
+ArAugmentedFace
+ArAugmentedImage
+ArAugmentedImageDatabase
+ArCamera
+ArCameraConfig
+ArCameraConfigFilter
+ArCameraIntrinsics
+ArConfig
+ArCoreApk
+ArDepthPoint
+ArEarth
+ArFrame
+ArFuture
+ArGeospatialPose
+ArHitResult
+ArHostCloudAnchorFuture
+ArImage
+ArImageMetadata
+ArImageMetadata_const_entry
+ArImageMetadata_rational
+ArInstantPlacementPoint
+ArLightEstimate
+ArMesh
+ArPlane
+ArPoint
+ArPointCloud
+ArPose
+ArRecordingConfig
+ArResolveAnchorOnRooftopFuture
+ArResolveAnchorOnTerrainFuture
+ArResolveCloudAnchorFuture
+ArSemanticLabel
+ArSession
+ArStreetscapeGeometry
+ArTrack
+ArTrackData
+ArTrackable
+ArVpsAvailabilityFuture
+Deleted APIs
+Unity (AR Foundation)
+ARCore Extensions for AR Foundation
+Classes
+ARAnchorManagerExtensions
+ARCloudAnchor
+ARCoreExtensions
+ARCoreExtensionsCameraConfigFilter
+ARCoreExtensionsConfig
+ARCoreRecordingConfig
+AREarthManager
+ARGeospatialAnchor
+ARPlaybackManager
+ARRaycastManagerExtensions
+ARRecordingManager
+ARSemanticManager
+ARStreetscapeGeometry
+ARStreetscapeGeometryManager
+ARGeospatialCreatorAnchor
+ARGeospatialCreatorOrigin
+HostCloudAnchorPromise
+HostCloudAnchorResult
+InterruptiblePromise< T >
+ResolveAnchorOnRooftopPromise
+ResolveAnchorOnRooftopResult
+ResolveAnchorOnTerrainPromise
+ResolveAnchorOnTerrainResult
+ResolveCloudAnchorPromise
+ResolveCloudAnchorResult
+VersionInfo
+VpsAvailabilityPromise
+XRCameraConfigurationExtensions
+XRCameraFrameExtensions
+Structs
+ARStreetscapeGeometriesChangedEventArgs
+GeospatialPose
+Track
+TrackData
+Namespaces
+Google
+Google.XR
+Google.XR.ARCoreExtensions
+Google.XR.ARCoreExtensions.GeospatialCreator
+Google.XR.ARCoreExtensions.Internal
+Related Pages
+Deprecated List
+AR Foundation API reference
+Web
+WebXR Device API
+immersive-web/webxr (GitHub)
+iOS
+API reference
+GARAnchor
+GARAnchor(CloudAnchors)
+GARAnchor(Geospatial)
+GARAugmentedFace
+GARAugmentedFaceFrame
+GARAugmentedFaceMesh
+GARAugmentedFaceRegionType
+GARAugmentedFaceSession
+GARAugmentedFaceSessionDelegate
+GARAugmentedFaceSessionErrorCode
+GARCloudAnchorMode
+GARCloudAnchorState
+GARCreateAnchorOnRooftopFuture
+GARCreateAnchorOnTerrainFuture
+GAREarth
+GAREarthState
+GARFeatureMapQuality
+GARFrame
+GARFrame(Geospatial)
+GARFrame(Semantics)
+GARFramePair
+GARFuture
+GARFutureState
+GARGeospatialMode
+GARGeospatialTransform
+GARHostCloudAnchorFuture
+GARIndexTriangle
+GARMesh
+GARResolveCloudAnchorFuture
+GARRooftopAnchorState
+GARSemanticLabel
+GARSemanticMode
+GARSession
+GARSession(CloudAnchors)
+GARSession(Geospatial)
+GARSession(Semantics)
+GARSessionConfiguration
+GARSessionConfiguration(CloudAnchors)
+GARSessionConfiguration(Geospatial)
+GARSessionConfiguration(Semantics)
+GARSessionDelegate
+GARSessionErrorCode
+GARStreetscapeGeometry
+GARStreetscapeGeometryMode
+GARStreetscapeGeometryQuality
+GARStreetscapeGeometryRaycastResult
+GARStreetscapeGeometryType
+GARTerrainAnchorState
+GARTrackingState
+GARVPSAvailability
+GARVPSAvailabilityFuture
+GARVertex
+Deprecated List
+Unreal
+ARCore SDK for Unreal Engine (official documentation)
+Home
+Products
+ARCore
+Reference
+Send feedback
+ArCoreApk
+Stay organized with collections
+Save and categorize content based on your preferences.
+Page Summary
+outlined_flag
+ArCoreApk provides static methods for managing the status of ARCore on a device.
+Nested classes within ArCoreApk describe ARCore availability, installation behavior, installation status, and user message types.
+The class includes methods to check ARCore availability synchronously and asynchronously.
+A singleton instance of ArCoreApk can be obtained using getInstance().
+Methods are available to initiate the installation of ARCore when required, with options for controlling the installation UI behavior and messages.
+public class
+ArCoreApk
+Static methods for managing the status of ARCore on the device.
+Nested Classes
+enum
+ArCoreApk.Availability
+Describes the current state of ARCore availability on the device.
+enum
+ArCoreApk.InstallBehavior
+Controls the behavior of the installation UI.
+enum
+ArCoreApk.InstallStatus
+Indicates the outcome of a call to requestInstall().
+enum
+ArCoreApk.UserMessageType
+Controls the message displayed by the installation UI.
+Public Methods
+ArCoreApk.Availability
+checkAvailability(Context applicationContext)
+Determines if ARCore is supported on this device.
+void
+checkAvailabilityAsync(Context applicationContext, Consumer<ArCoreApk.Availability> callback)
+Asynchronously determines if ARCore is supported on this device.
+static
+ArCoreApk
+getInstance()
+Returns the singleton instance of ArCoreApk.
+ArCoreApk.InstallStatus
+requestInstall(Activity applicationActivity, boolean userRequestedInstall)
+Initiates installation of ARCore when needed.
+ArCoreApk.InstallStatus
+requestInstall(Activity applicationActivity, boolean userRequestedInstall, ArCoreApk.InstallBehavior installBehavior, ArCoreApk.UserMessageType messageType)
+Initiates installation of ARCore when needed, with configurable behavior.
+Inherited Methods
+From class
+java.lang.Object
+Object
+clone()
+boolean
+equals(Object arg0)
+void
+finalize()
+final
+Class<?>
+getClass()
+int
+hashCode()
+final
+void
+notify()
+final
+void
+notifyAll()
+String
+toString()
+final
+void
+wait(long arg0, int arg1)
+final
+void
+wait(long arg0)
+final
+void
+wait()
+Public Methods
+public
+ArCoreApk.Availability
+checkAvailability
+(Context applicationContext)
+checkAvailability
+public ArCoreApk.Availability checkAvailability(
+Context applicationContext
+)
+Determines if ARCore is supported on this device. This may initiate a query with a remote
+service to determine if the device is compatible, in which case it will immediately return
+ArCoreApk.Availability.UNKNOWN_CHECKING.
+For ARCore-required apps (as indicated by the manifest
+meta-data) this method will assume device compatibility and will always immediately return
+one of ArCoreApk.Availability.SUPPORTED_INSTALLED, ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD, or
+ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED.
+Note: A return value of ArCoreApk.Availability.SUPPORTED_INSTALLED only indicates presence of
+a suitably versioned ARCore APK. Session creation may still fail if the ARCore APK has been
+sideloaded onto an incompatible device.
+May be called prior to Session.Session(Context).
+Details
+Parameters
+applicationContext
+Your application's Android context.
+public
+void
+checkAvailabilityAsync
+(Context applicationContext, Consumer<ArCoreApk.Availability> callback)
+checkAvailabilityAsync
+public void checkAvailabilityAsync(
+Context applicationContext,
+Consumer<ArCoreApk.Availability> callback
+)
+Asynchronously determines if ARCore is supported on this device. This may initiate a query with
+a remote service to determine if the device is compatible.
+The callback will be invoked asynchronously on the Main thread. Unlike the synchronous
+method checkAvailability(Context), the result will never be ArCoreApk.Availability.UNKNOWN_CHECKING.
+For ARCore-required apps (as indicated by the manifest
+meta-data) this method will assume device compatibility and the callback will be
+asynchronously invoked on the Main thread with one of ArCoreApk.Availability.SUPPORTED_INSTALLED,
+ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD, or ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED.
+Note: A result value of ArCoreApk.Availability.SUPPORTED_INSTALLED only indicates presence of
+a suitably versioned ARCore APK. Session creation may still fail if the ARCore APK has been
+sideloaded onto an incompatible device.
+May be called prior to Session.Session(Context).
+Details
+Parameters
+applicationContext
+Your application's Android context.
+callback
+The callback to receive the result on the Main thread.
+public
+static
+ArCoreApk
+getInstance
+()
+getInstance
+public static ArCoreApk getInstance()
+Returns the singleton instance of ArCoreApk.
+public
+ArCoreApk.InstallStatus
+requestInstall
+(Activity applicationActivity, boolean userRequestedInstall)
+requestInstall
+public ArCoreApk.InstallStatus requestInstall(
+Activity applicationActivity,
+boolean userRequestedInstall
+)
+Initiates installation of ARCore when needed. When your apllication launches or enters an AR
+mode, it should call this method with userRequestedInstall = true.
+If ARCore is installed and compatible, this function will return ArCoreApk.InstallStatus.INSTALLED.
+If ARCore is not currently installed or the installed version is not compatible, the
+function will return ArCoreApk.InstallStatus.INSTALL_REQUESTED immediately. Your current activity
+will then pause while the user is offered the opportunity to install it.
+When your activity resumes, you should call this method again, this time with userRequestedInstall = false. This will either return ArCoreApk.InstallStatus.INSTALLED or throw
+an exception indicating the reason that installation could not be completed.
+ARCore-optional applications must ensure that checkAvailability(Context) returns
+one of the SUPPORTED_... values before calling this method.
+See our sample
+code for an example of how an ARCore-required application should use this function.
+May be called prior to Session.Session(Context).
+For more control over the message displayed and ease of exiting the process, see requestInstall(Activity, boolean, InstallBehavior, UserMessageType).
+Details
+Parameters
+applicationActivity
+Your application's current activity. Used for launching an intent to
+display the installation user interface.
+userRequestedInstall
+if set, override the previous installation failure message and
+always show the installation interface.
+Throws
+FatalException
+if an error occurs while checking compatibility or starting installation
+UnavailableDeviceNotCompatibleException
+if ARCore is not supported on this device.
+UnavailableUserDeclinedInstallationException
+if the user previously declined
+installation and userRequestedInstall is false.
+public
+ArCoreApk.InstallStatus
+requestInstall
+(Activity applicationActivity, boolean userRequestedInstall, ArCoreApk.InstallBehavior installBehavior, ArCoreApk.UserMessageType messageType)
+requestInstall
+public ArCoreApk.InstallStatus requestInstall(
+Activity applicationActivity,
+boolean userRequestedInstall,
+ArCoreApk.InstallBehavior installBehavior,
+ArCoreApk.UserMessageType messageType
+)
+Initiates installation of ARCore when needed, with configurable behavior.
+This is a more flexible version of requestInstall(Activity, boolean) allowing the
+application control over the initial informational dialog and ease of exiting or cancelling the
+installation.
+See requestInstall(Activity, boolean) for details of use and behavior.
+Details
+Parameters
+applicationActivity
+Your application's current activity. Used for launching an intent to
+display the installation user interface.
+userRequestedInstall
+if set, override the previous installation failure message and
+always show the installation interface.
+installBehavior
+controls the presence of the cancel button at the user education screen
+and if tapping outside the education screen or install-in-progress screen causes them to
+dismiss.
+messageType
+controls the text of the of message displayed before showing the install
+prompt, or disables display of this message.
+Throws
+FatalException
+if an error occurs while checking compatibility or starting installation
+UnavailableDeviceNotCompatibleException
+if ARCore is not supported on this device.
+UnavailableUserDeclinedInstallationException
+if the user previously declined
+installation and userRequestedInstall is false.
+Send feedback
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License. For details, see the Google Developers Site Policies. Java is a registered trademark of Oracle and/or its affiliates.
+Last updated 2024-10-31 UTC.
+Need to tell us more?
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2024-10-31 UTC."],[],[]]
+Connect
+Google Developers Blog
+The Keyword
+Github
+X (Twitter)
+Youtube
+Google AR & VR
+Programs
+Women Techmakers
+Google Developer Groups
+Google Developer Experts
+Accelerators
+Developer consoles
+Google Cloud Platform Console
+Google Play Console
+Firebase Console
+Android
+Chrome
+Firebase
+Google Cloud Platform
+Google AI
+All products
+Terms
+Privacy
+Manage cookies
+English
+Deutsch
+Español
+Français
+Indonesia
+Português – Brasil
+Русский
+中文 – 简体
+日本語
+한국어

@@ -1,0 +1,68 @@
+{
+  "root_head_at_metadata_finish": "ec87cef1cdf6dcd15a813d703eec3da1df1021bd",
+  "new_doc_worktree_base": "ec87cef1cdf6dcd15a813d703eec3da1df1021bd",
+  "read_only_sources": [
+    {
+      "path": "docs/research/android-cloud-runtime-options.md",
+      "bytes": 4839,
+      "sha256": "277719e9b93886c911245964121823012dc057ba7610d96894082206ce272f1b"
+    },
+    {
+      "path": "docs/research/android-cloud-runtime-acquisition.json",
+      "bytes": 12306,
+      "sha256": "787be5756e1147ab4511d1afef4494975c004b14a8a3d1070d6fad77991474a9"
+    },
+    {
+      "path": "docs/research/android-minimal-cloud-image/README.md",
+      "bytes": 8236,
+      "sha256": "23cf63fca3f0b66b7a6970c2ecf30cd3a8ef1674505f23148ae9c38a885337c6"
+    },
+    {
+      "path": "docs/research/android-minimal-cloud-image/packages.json",
+      "bytes": 10437,
+      "sha256": "b63e2176f107b4b88d909c2cc8e57113dd91bedcfcc08689e8e11d04c002d036"
+    },
+    {
+      "path": "docs/research/android-atd-zip-inventory/README.md",
+      "bytes": 6458,
+      "sha256": "f55eb2e7f2588d24815df17882f60b8eac9468e2a7d5c294de862321be486985"
+    },
+    {
+      "path": "docs/research/android-arcore-pose.md",
+      "bytes": 12087,
+      "sha256": "8aff7c37ae7daed4c9c3e1acbfd326fe42439c42d4e317d905dbba783afcd967"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml",
+      "bytes": 485,
+      "sha256": "4c50609138aa4720718dd01c04377bd4f4c803b19bcea8c8ff3ef0c09f8d4e8f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+      "bytes": 27225,
+      "sha256": "cc0bde94ad291dbac426f4680f35321367b0a94453551fbc8712350054ce05cf"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/summary.json",
+      "bytes": 1612,
+      "sha256": "5678642278ecb6860783347e1c0019e12358f4f6967620cd6f969b943daa9e03"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 8887,
+      "sha256": "f72fc4374807206b5b4fe4b9312cd0af25ba1f4a54b61753bd865ba0587b4463"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "bytes": 2908,
+      "sha256": "c99819fb97a95b84d35bf1213a219b1e13ede5f21acf80ce71e598f35ecf08a3"
+    },
+    {
+      "path": "experiments/android-cloud-runtime/run.py",
+      "bytes": 28935,
+      "sha256": "08f2513f0b31531c16507c7b84c2df6eea0d44d9b82b688b96f715cddcd1d376"
+    }
+  ],
+  "guest_or_package_state_queried": false,
+  "large_image_hash_or_filesystem_scan": false
+}

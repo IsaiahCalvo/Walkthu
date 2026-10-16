@@ -1,0 +1,44 @@
+[
+  {
+    "package": "system-images;android-35;google_apis;x86_64",
+    "revision": "9",
+    "display_name": "Google APIs Intel x86_64 Atom System Image",
+    "license_id": "android-sdk-license",
+    "archive_url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip",
+    "compressed_bytes": 1738815903,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "0103e6dab21290c4b9d16550a3ce99476f884eef"
+    },
+    "uncompressed_or_allocated_bytes": null,
+    "acquired": false
+  },
+  {
+    "package": "system-images;android-27;google_apis;x86",
+    "revision": "11",
+    "display_name": "Google APIs Intel x86 Atom System Image",
+    "license_id": "android-sdk-license",
+    "archive_url": "https://dl.google.com/android/repository/sys-img/google_apis/x86-27_r11.zip",
+    "compressed_bytes": 807298593,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "0a130cad4f6d42c305a61265dc6c738e9e2b45c4"
+    },
+    "uncompressed_or_allocated_bytes": null,
+    "acquired": false
+  },
+  {
+    "package": "system-images;android-28;google_apis;x86_64",
+    "revision": "11",
+    "display_name": "Google APIs Intel x86_64 Atom System Image",
+    "license_id": "android-sdk-license",
+    "archive_url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-28_r11.zip",
+    "compressed_bytes": 1102721597,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "1d93bd994e29c4e9bbe71fd9c278addc5418cbee"
+    },
+    "uncompressed_or_allocated_bytes": null,
+    "acquired": false
+  }
+]

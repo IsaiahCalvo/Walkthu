@@ -1,0 +1,63 @@
+{
+  "protocol": "walkthu-arcore-cloud-source-admission/v1",
+  "current_retained_guest": {
+    "image_package": "system-images;android-35;default;x86_64",
+    "back_camera_requested_by_owned_runner": "emulated",
+    "service_package_observed_in_guest": null,
+    "framework_ready": null,
+    "runtime_was_not_queried": true
+  },
+  "official_documented_setup": {
+    "image_family": "Google APIs",
+    "guest_architectures": [
+      "x86",
+      "x86_64"
+    ],
+    "minimum_api": 27,
+    "camera_back": "VirtualScene",
+    "service_package": "com.google.ar.core",
+    "same_service_version_as_current_client": "1.57.0"
+  },
+  "current_guest_documented_route_admitted": false,
+  "basis": [
+    "Default AOSP is not the documented Google APIs image",
+    "Current emulated camera mode is not VirtualScene",
+    "No actual service availability or Session proof",
+    "Cloud selftest has no ARCore route"
+  ],
+  "not_a_proof_AOSP_sideload_impossible": true,
+  "exact_emulator_service_asset": {
+    "name": "Google_Play_Services_for_AR_1.57.0_x86_for_emulator.apk",
+    "size": 98799255,
+    "digest": "sha256:92741f6f873c232a07173b50adeee6b1c2f5a048bc071c80cf741b0cde0f73c4",
+    "browser_download_url": "https://github.com/google-ar/arcore-android-sdk/releases/download/1.57.0/Google_Play_Services_for_AR_1.57.0_x86_for_emulator.apk"
+  },
+  "apk_full_digest_observed": false,
+  "service_metadata_known": {
+    "manifest_minSdk": 24,
+    "manifest_targetSdk": 37,
+    "required_AR_camera_feature": true,
+    "native_abis": [
+      "x86",
+      "x86_64"
+    ],
+    "uncompressed_zip_entries_bytes": 167025709,
+    "installed_disk_and_rss": null,
+    "manifest_has_required_GMS_uses_library": false,
+    "GMS_runtime_independence_established": false,
+    "remote_compatibility_query_possible": true
+  },
+  "free_manual_sideload_documented": true,
+  "documented_sideload_account_or_billing_step": false,
+  "offline_or_no_account_execution_proven": false,
+  "tcg_startup_performance_proven": false,
+  "ARCore_software_scene_is_not_physical_accuracy": true,
+  "new_route_actions_unexecuted": [
+    "Construct separate VirtualScene AVD",
+    "Acquire or install service APK",
+    "Query actual availability",
+    "Run native Session/resume/update/ACK/close",
+    "Add explicit ARCore cloud-selftest UI entry"
+  ],
+  "full_guest_APK_install_runtime": false
+}
