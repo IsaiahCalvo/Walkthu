@@ -1,0 +1,121 @@
+--- pinned489de3f/long-producer.py
++++ native-capture-envelope/producer.py
+@@ -1,15 +1,20 @@
+-"""MIT. Fixed chronological room1 gray8 + raw first-later IMU, one ACK/frame."""
++"""MIT. Native sampler formula, authored 10Hz source-index envelope; no GT API."""
+ import csv
+ import hashlib
+ import importlib.util
+ import json
++import os
+ from pathlib import Path
+ import struct
+ import sys
+ 
++for _name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS','NUMEXPR_NUM_THREADS','OPENCV_FOR_THREADS_NUM'):
++    os.environ[_name] = '1'
++
+ HERE = Path(__file__).resolve().parent
+ DATA = Path('/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16')
+-COUNTS = {'nominal': 601, 'prefix': 301, 'empty': 1, 'frozen': 2}
++COUNTS = {'nominal': 301, 'prefix': 151, 'empty': 1, 'frozen': 2}
++PIXEL_TRANSFORM = 'native-floor-nearest-center-full512square-to120square'
+ 
+ 
+ def load(name, path):
+@@ -19,25 +24,56 @@
+     return module
+ 
+ 
++def selection(case):
++    if case not in COUNTS:
++        raise ValueError('fixed-envelope-case')
++    return list(range(0, 2 * COUNTS[case], 2))
++
++
++def native_grid(width, height, crop):
++    """Exact positive-Int/Double arithmetic from pinned copyGray, no averaging."""
++    if type(width) is not int or type(height) is not int or not 1 <= width <= 8192 or not 1 <= height <= 8192 or len(crop) != 4 or any(type(x) is not int for x in crop):
++        raise ValueError('source-geometry')
++    left, top, right, bottom = crop
++    if not 0 <= left < right <= width or not 0 <= top < bottom <= height:
++        raise ValueError('source-crop')
++    cw, ch = right-left, bottom-top
++    scale = min(1., 160./cw, 120./ch)
++    ow, oh = max(1, int(cw*scale)), max(1, int(ch*scale))
++    xs = [left + (2*x+1)*cw//(2*ow) for x in range(ow)]
++    ys = [top + (2*y+1)*ch//(2*oh) for y in range(oh)]
++    return ow, oh, xs, ys
++
++
++def transform(image):
++    import numpy as np
++    if image is None or image.dtype != np.uint16 or image.shape != (512, 512):
++        raise ValueError('provided-source-uint16-512square')
++    ow, oh, xs, ys = native_grid(512, 512, [0, 0, 512, 512])
++    if (ow, oh) != (120, 120):
++        raise ValueError('native-fullsquare-output')
++    # Sampling and integer division commute; native input is already Y8,
++    # while this public source needs the separately declared u16→u8 conversion.
++    return (image[np.ix_(ys, xs)]//256).astype(np.uint8)
++
++
+ def produce(case):
+-    if case not in COUNTS:
+-        raise ValueError('fixed-long-prefix-case')
+-    profiles = load('quota_original_profiles', HERE.parent/'jsfeat-device-profiles/producer.py')
+-    observed = load('quota_original_observed', HERE.parent/'native-worker-vio/public-observer-check/producer.py')
++    indices = selection(case)
++    profiles = load('envelope_original_profiles', HERE.parent/'jsfeat-device-profiles/producer.py')
++    observed = load('envelope_original_observed', HERE.parent/'native-worker-vio/public-observer-check/producer.py')
+     import cv2
+     cv2.setNumThreads(1)
+-    rows = profiles.camera_rows(DATA/'mav0/cam0/data.csv', COUNTS[case])
+-    # Reuse exact original int64/parser/first-strictly-later pairing. No clock
+-    # interpolation, GT access, camera lookahead or decoding of later images.
++    all_rows = profiles.camera_rows(DATA/'mav0/cam0/data.csv', indices[-1]+1)
++    rows = [all_rows[index] for index in indices]
+     first = None
+     with (DATA/'mav0/imu0/data.csv').open() as source:
+         raw = csv.reader(line for line in source if line.strip() and not line.startswith('#'))
+-        for camera, records in observed.paired_batches(rows, raw):
++        for ordinal, (camera, records) in enumerate(observed.paired_batches(rows, raw)):
+             path = DATA/'mav0/cam0/data'/camera['filename']
+             image_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+-            pixels = profiles.transform(cv2.imread(str(path), cv2.IMREAD_UNCHANGED), 320, 240)
++            pixels = transform(cv2.imread(str(path), cv2.IMREAD_UNCHANGED))
+             if hashlib.sha256(path.read_bytes()).hexdigest() != image_sha:
+-                raise ValueError('image-identity-changed')
++                raise ValueError('source-image-changed')
+             if case == 'empty':
+                 pixels.fill(0)
+             if case == 'frozen':
+@@ -48,22 +84,22 @@
+             for index in range(0, len(records), 2):
+                 accel, gyro = records[index:index+2]
+                 if accel['signal'] != 'acceleration' or gyro['signal'] != 'gyroscope' or accel['sourceClock'] != gyro['sourceClock']:
+-                    raise ValueError('raw-author-paired-IMU-contract')
++                    raise ValueError('actual-author-paired-IMU')
+                 pairs.append({'source_ns': accel['sourceClock']['value'], 'accel': accel['vector'], 'gyro': gyro['vector'],
+                               'source_csv_ordinal': accel['ordinal']//2, 'accel_unit': 'm/s2', 'gyro_unit': 'rad/s',
+                               'source_vector_frame': 'TUMVI-author-corrected-IMU-coordinate-frame'})
+             body = pixels.tobytes()
+-            header = {k: camera[k] for k in ('source_ns', 'source_camera_index')}
+-            header.update(width=320, height=240, bytes=len(body), control=case, imu=pairs,
++            header = {key: camera[key] for key in ('source_ns', 'source_camera_index')}
++            header.update(selected_ordinal=ordinal, width=120, height=120, bytes=len(body), control=case, imu=pairs,
+                           available_source_ns=pairs[-1]['source_ns'], source_image_sha256=image_sha,
+-                          transformed_pixels_sha256=hashlib.sha256(body).hexdigest())
++                          transformed_pixels_sha256=hashlib.sha256(body).hexdigest(), pixel_transform=PIXEL_TRANSFORM)
+             encoded = json.dumps(header, separators=(',', ':'), allow_nan=False).encode()
+             if len(encoded) > 16384:
+-                raise ValueError('header-cap')
++                raise ValueError('bounded-header')
+             sys.stdout.buffer.write(struct.pack('<I', len(encoded))+encoded+body)
+             sys.stdout.buffer.flush()
+             if sys.stdin.buffer.read(1) != b'A':
+-                raise ValueError('missing-completed-frontend-kernel-persistence-ACK')
++                raise ValueError('missing-completed-frontend-kernel-persist-ACK')
+ 
+ 
+ if __name__ == '__main__':

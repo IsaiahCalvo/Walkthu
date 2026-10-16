@@ -1,0 +1,12 @@
+{
+  "upstream_commit": "489de3f",
+  "source_directory": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota",
+  "files_sha256": {
+    "long-case.mjs": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea",
+    "long-producer.py": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4",
+    "long-run.py": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914",
+    "tracker.mjs": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+  },
+  "quota_tracker_byte_identical": true,
+  "delta_scope": "new namespace only; source_index2x/native120square sampler and declaredK/model/bytecounts, baseline+quota60 counts301/151/1/2, dedicated300s128MiB runner; original math/IDs/pump/solver/retirement remain"
+}

@@ -1,0 +1,189 @@
+--- pinned489de3f/long-run.py
++++ native-capture-envelope/run.py
+@@ -7,21 +7,26 @@
+ from pathlib import Path
+ import signal
+ import resource
++import sys
++import math
+ import subprocess
+ import time
+ import uuid
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent.parent
+-METHODS = ('baseline', 'legacy80', 'quota60')
+-COUNTS = {'nominal': 601, 'prefix': 301, 'empty': 1, 'frozen': 2}
++METHODS = ('baseline', 'quota60')
++COUNTS = {'nominal': 301, 'prefix': 151, 'empty': 1, 'frozen': 2}
++WHOLE_DEADLINE = None
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+ 
+ def sha(path):
++    if WHOLE_DEADLINE is not None and time.monotonic() >= WHOLE_DEADLINE: raise TimeoutError('whole-hash-deadline')
+     digest = hashlib.sha256()
+     with Path(path).open('rb') as source:
+         for chunk in iter(lambda: source.read(65536), b''):
++            if WHOLE_DEADLINE is not None and time.monotonic() >= WHOLE_DEADLINE: raise TimeoutError('whole-hash-deadline')
+             digest.update(chunk)
+     return digest.hexdigest()
+ 
+@@ -53,7 +58,7 @@
+             if len(line.encode()) > 1024*1024 or count >= expected:
+                 raise ValueError('raw-record-cap')
+             value = json.loads(line, parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite-json')))
+-            if value['input']['source_camera_index'] != count:
++            if type(value['input']['source_camera_index']) is not int or value['input']['source_camera_index'] != count*2:
+                 raise ValueError('exact-row-order')
+             count += 1
+             yield value
+@@ -62,12 +67,12 @@
+ 
+ 
+ def compare(nominal, prefix):
+-    prefix_rows = iter(rows(prefix, 301))
++    prefix_rows = iter(rows(prefix, 151))
+     matched = 0
+     first_difference = None
+-    # Consume ALL601/301 rows, so matching a truncated prefix cannot pass.
+-    for index, actual in enumerate(rows(nominal, 601)):
+-        if index < 301:
++    # Consume ALL301/151 rows, so matching a truncated prefix cannot pass.
++    for index, actual in enumerate(rows(nominal, 301)):
++        if index < 151:
+             other = next(prefix_rows)
+             if logical(actual) != logical(other):
+                 if first_difference is None:
+@@ -79,8 +84,8 @@
+         raise ValueError('extra-prefix-row')
+     except StopIteration:
+         pass
+-    return {'expected_prefix': 301, 'matched': matched, 'first_difference_index': first_difference,
+-            'passed': matched == 301, 'excluded_fields': sorted(HOST_FIELDS),
++    return {'expected_prefix': 151, 'matched': matched, 'first_difference_index': first_difference,
++            'passed': matched == 151, 'excluded_fields': sorted(HOST_FIELDS),
+             'input_and_source_clock_pose_graph_solver_candidates_compared': True}
+ 
+ 
+@@ -134,19 +139,22 @@
+ 
+ 
+ def main():
++    started = time.monotonic()
++    global WHOLE_DEADLINE
++    WHOLE_DEADLINE = started+300
+     cli = argparse.ArgumentParser()
+-    cli.add_argument('--plan', default=str(HERE/'long-plan.json'))
++    cli.add_argument('--plan', default=str(HERE/'plan.json'))
+     cli.add_argument('--plan-sha256', required=True)
+     cli.add_argument('--output', required=True)
+     args = cli.parse_args()
+-    started = time.monotonic()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-jsfeat-replenishment-quota-external')
++    allowed = Path('/tmp/walkthu-native-capture-envelope-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+-    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 600,
+-               'execution_cap_s': 590, 'affinity': [2], 'groundTruthRead': False,
++    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 300,
++               'execution_cap_s': 280, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
++               'all_frame_denominators':910, 'source_selection':'0,2,...,600 authored10Hz NOT measuredAndroidreceipt',
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -154,18 +162,19 @@
+     save()
+     current = None
+     child = None
++    plan = None
+     try:
+         def deadline(_signum, _frame):
+             raise TimeoutError('inclusive-execution-deadline')
+         signal.signal(signal.SIGALRM, deadline)
+-        signal.alarm(590)
+-        os.sched_setaffinity(0, {2})
++        signal.alarm(280)
+         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+             raise OSError('fresh-subreaper-required')
+         receipt['actual_affinity'] = sorted(os.sched_getaffinity(0))
+         if sha(args.plan) != args.plan_sha256:
+             raise ValueError('caller-plan-identity')
+         plan = json.loads(Path(args.plan).read_text())
++        if plan['execution_tree'] != str(HERE): raise ValueError('exact-execution-tree')
+         receipt['plan_sha256'] = args.plan_sha256
+         receipt['source_before'] = verify(plan)
+         if children():
+@@ -175,19 +184,19 @@
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+-                remaining = 590-(time.monotonic()-started)
++                remaining = 280-(time.monotonic()-started)
+                 if remaining <= 5:
+                     raise TimeoutError('cumulative-deadline')
+-                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 384*1024*1024:
++                if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 128*1024*1024:
+                     raise ValueError('aggregate-external-byte-cap')
+                 stat = os.statvfs(folder)
+                 receipt['latest_disk_preflight'] = {'case': current, 'available_bytes': stat.f_bavail*stat.f_frsize,
+-                                                    'required_bytes': 2*1024**3}
+-                if stat.f_bavail*stat.f_frsize < 2*1024**3:
++                                                    'required_bytes': 512*1024**2}
++                if stat.f_bavail*stat.f_frsize < 512*1024**2:
+                     raise ValueError('disk-reserve')
+                 case = {'status': 'pending', 'expected': count}
+                 receipt['cases'][current] = case
+-                command = [plan['runtime']['node']['path'], '--max-old-space-size=256', '--experimental-strip-types', str(HERE/'long-case.mjs'), method, name, str(folder/current), str(pin_file)]
++                command = [plan['runtime']['node']['path'], '--max-old-space-size=256', '--experimental-strip-types', str(HERE/'case.mjs'), method, name, str(folder/current), str(pin_file)]
+                 case['command'] = command
+                 save()
+                 before = time.monotonic()
+@@ -210,13 +219,16 @@
+                 else:
+                     case['adopted_after_leader_exit'] = []
+                 case['remaining_owned'] = clean(child)
++                try:
++                    os.killpg(child.pid,0); case['group_absent']=False
++                except ProcessLookupError: case['group_absent']=True
+                 child = None
+                 case['wall_s'] = time.monotonic()-before
+                 summary_path = folder/current/'summary.json'
+                 if summary_path.exists():
+                     case['summary'] = json.loads(summary_path.read_text())
+                     case['summary_sha256'] = sha(summary_path)
+-                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case.get('summary', {}).get('processed') == count
++                completed = case.get('exit_code') == 0 and not case['timed_out'] and not case['remaining_owned'] and not case['adopted_after_leader_exit'] and case['group_absent'] is True and case.get('summary', {}).get('processed') == count
+                 if name in ('empty', 'frozen'):
+                     completed = completed and case['summary']['candidates'] == 0 and case['summary']['sourceRejected'] == 1 and case['summary']['hostRetirement']['poisonedAbiReentry'] is False
+                 case['status'] = 'completed' if completed else 'failed'
+@@ -252,11 +264,26 @@
+         except BaseException as error:
+             receipt['remaining_owned'] = None
+             receipt['cleanup_error_type'] = type(error).__name__
++        try:
++            if plan is None or time.monotonic()>=WHOLE_DEADLINE: raise TimeoutError('no-postguard-budget')
++            signal.alarm(max(1,math.ceil(WHOLE_DEADLINE-time.monotonic())))
++            receipt['final_source_after'] = verify(plan)
++            receipt['final_source_unchanged'] = receipt.get('source_before') == receipt['final_source_after']
++            if not receipt['final_source_unchanged']: receipt['passed']=False;receipt['status']='failed'
++        except BaseException as error:
++            receipt.update(passed=False,status='failed',final_source_unchanged=None,final_guard_error_type=type(error).__name__)
++        finally: signal.alarm(0)
+         receipt['elapsed_s'] = time.monotonic()-started
+-        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 600:
++        receipt['timing_limit'] = 'inclusive lower bound through pre/postguards/cleanup; final write observed separately'
++        if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 128*1024*1024:
++            receipt['passed'] = False; receipt['status'] = 'failed'; receipt['final_disk_cap_exceeded'] = True
++        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 300:
+             receipt['passed'] = False
+             receipt['status'] = 'failed'
+         save()
++        receipt['post_publication_s'] = time.monotonic()-started
++        if receipt['post_publication_s'] > 300:
++            receipt['passed'] = False; receipt['status'] = 'failed'; save()
+     print(json.dumps({'status': receipt['status'], 'elapsed_s': receipt['elapsed_s'], 'output': str(folder)}))
+     return 0 if receipt['passed'] else 1
+ 

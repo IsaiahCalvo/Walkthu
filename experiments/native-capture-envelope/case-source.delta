@@ -1,0 +1,120 @@
+--- pinned489de3f/long-case.mjs
++++ native-capture-envelope/case.mjs
+@@ -7,30 +7,30 @@
+ import { fileURLToPath } from 'node:url';
+ import { VisualFeatureTracker } from '../visual-features/tracker.js';
+ import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+-import { ReplenishingFeatureTracker } from '../jsfeat-replenishment/tracker.mjs';
+ import { QuotaReplenishingFeatureTracker } from './tracker.mjs';
+ import { Reader, frame } from '../jsfeat-device-profiles/frontend.mjs';
+ import { retireReactor } from '../public-worker-vio/retirement.mjs';
+-import { createBasaltProviderState } from '../../packages/shared/src/indoor/basalt-provider-state.ts';
++import { createBasaltProviderState } from 'file:///workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts';
+ 
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+-const METHODS = { baseline: VisualFeatureTracker, legacy80: ReplenishingFeatureTracker, quota60: QuotaReplenishingFeatureTracker };
+-const COUNTS = { nominal: 601, prefix: 301, empty: 1, frozen: 2 };
++const METHODS = { baseline: VisualFeatureTracker, quota60: QuotaReplenishingFeatureTracker };
++const COUNTS = { nominal: 301, prefix: 151, empty: 1, frozen: 2 };
+ const MODULE_SHA = '922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f';
+ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+ const exactNs = text => { if (typeof text !== 'string' || !/^(0|[1-9][0-9]{0,18})$/.test(text) || BigInt(text) > 9223372036854775807n) throw Error('exact-ns'); return BigInt(text); };
+ const finite3 = value => Array.isArray(value) && value.length === 3 && value.every(x => typeof x === 'number' && Number.isFinite(x));
+ 
+-// Exact anisotropic pixel-center map already independently projected in the
+-// original profiles_vio.cpp controls. DS xi/alpha and extrinsics stay unchanged.
++// Declared nominal continuous-grid model for the exact native-nearest raster.
++// 512/120 is noninteger: the actual grid is not affine; rounding residual<=0.5 source pixel.
++// Provided DS xi/alpha/extrinsics stay unchanged; no Android calibration authority.
+ export function calibration(original) {
+   const result = structuredClone(original), value = result.value0;
+   if (value.resolution[0][0] !== 512 || value.resolution[0][1] !== 512 || value.intrinsics[0].camera_type !== 'ds') throw Error('provided-DS-geometry');
+   const k = value.intrinsics[0].intrinsics;
+   if (Object.keys(k).sort().join() !== 'alpha,cx,cy,fx,fy,xi' || !Object.values(k).every(Number.isFinite)) throw Error('provided-DS-intrinsics');
+-  k.fx *= 320 / 512; k.fy *= 240 / 512;
+-  k.cx = (k.cx + .5) * 320 / 512 - .5; k.cy = (k.cy + .5) * 240 / 512 - .5;
+-  value.intrinsics = value.intrinsics.slice(0, 1); value.T_imu_cam = value.T_imu_cam.slice(0, 1); value.resolution = [[320, 240]];
++  k.fx *= 120 / 512; k.fy *= 120 / 512;
++  k.cx = (k.cx + .5) * 120 / 512 - .5; k.cy = (k.cy + .5) * 120 / 512 - .5;
++  value.intrinsics = value.intrinsics.slice(0, 1); value.T_imu_cam = value.T_imu_cam.slice(0, 1); value.resolution = [[120, 120]];
+   if (value.calib_accel_bias.length !== 9 || value.calib_gyro_bias.length !== 12) throw Error('provided-affine-shape');
+   value.calib_accel_bias.fill(0); value.calib_gyro_bias.fill(0);
+   return result;
+@@ -52,7 +52,7 @@
+     lastCandidateIndex: null, sourceRejected: 0, originalSupport: 0, graphBeforeNonempty: 0, graphAfterNonempty: 0,
+     maximumBeforeAssociatedIds: 0, maximumAfterAssociatedIds: 0, optimizerAttempted: 0, optimizerConverged: 0,
+     observedPackets: 0, maximumCurrentObservations: 0, topupEvents: 0, topupDetectionsAdded: 0, firstLostIndex: null,
+-    maximumKernelCallWallMs: 0, nativeQualifiedPositions: 0, groundTruthRead: false, liveLatencyQualified: false };
++    maximumKernelCallWallMs: 0, nativeQualifiedPositions: 0, groundTruthRead: false, liveLatencyQualified: false, selectedSourceIndices: '0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery', resolution: [120,120], sampler: 'native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation' };
+   const save = () => fs.writeFileSync(path.join(directory, 'summary.json'), JSON.stringify(summary, null, 2)+'\n');
+   save(); let session = null, producer = null, closed = null, rawFd = null, finish = null, sourceRejected = false;
+   try {
+@@ -64,7 +64,7 @@
+       'config.json': fs.readFileSync(pins.config.path, 'utf8') };
+     fs.writeFileSync(path.join(directory, 'provided-calibration.json'), files['calibration.json']);
+     session = await globalThis.WalkthuBasaltReactor.create({ module: moduleBytes.toString('base64'), files });
+-    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'quota-comparison-world-'+method };
++    const scope = { source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'native-envelope-public-world-'+method };
+     let handle = null, previousEmission = null, lastImu = -1n, lastImuOrdinal = -1, lastCamera = -1n, origin = null, priorPixels = null, terminal = false;
+     const call = input => {
+       const started = performance.now();
+@@ -76,12 +76,12 @@
+     const created = call({ action: 'create', mode: 'mono', qualification: 'unqualified-source' });
+     if (created.status !== 'created') throw Error('actual-created-handle'); handle = created.handle;
+     const gate = createBasaltProviderState({ sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch,
+-      worldEpoch: 'quota-public-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
+-    { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json']),
++      worldEpoch: 'native-envelope-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
++    { profileId: 'provided-room1-DS120square-native-floor-nearest-declared-continuous-grid', profileRestartKey: 'provided-calib:'+hash(files['calibration.json']),
+       allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
+-    const tracker = new METHODS[method](), adapter = new FeatureObservationAdapter({ streamId: 'quota-public-'+method });
++    const tracker = new METHODS[method](), adapter = new FeatureObservationAdapter({ streamId: 'native-envelope-public-'+method });
+     const log = fs.openSync(path.join(directory, 'producer.log'), 'wx');
+-    producer = spawn(pins.python.path, [path.join(HERE, 'long-producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
++    producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
+     closed = new Promise(resolve => { producer.once('error', error => resolve({ error })); producer.once('close', (code, signal) => resolve({ code, signal })); });
+     let ackFailure = null; producer.stdin.on('error', error => { ackFailure = error; producer.kill('SIGTERM'); });
+     const reader = new Reader(producer.stdout), inputDigest = crypto.createHash('sha256'); let rawBytes = 0;
+@@ -90,11 +90,12 @@
+       const length = (await reader.exact(4)).readUInt32LE(); if (length < 1 || length > 16384) throw Error('bounded-header');
+       const header = JSON.parse((await reader.exact(length)).toString());
+       const target = exactNs(header.source_ns);
+-      if (header.source_camera_index !== index || target <= lastCamera || header.width !== 320 || header.height !== 240 || header.bytes !== 76800 || header.control !== name || !Array.isArray(header.imu) || header.imu.length < 1 || header.imu.length > 32 || exactNs(header.available_source_ns) <= target) throw Error('raw-source-envelope');
++      if (header.source_camera_index !== index*2 || target <= lastCamera || header.width !== 120 || header.height !== 120 || header.bytes !== 14400 || header.control !== name || header.selected_ordinal !== index || header.pixel_transform !== 'native-floor-nearest-center-full512square-to120square' || !Array.isArray(header.imu) || header.imu.length < 1 || header.imu.length > 32 || exactNs(header.available_source_ns) <= target) throw Error('raw-source-envelope');
+       lastCamera = target; origin ??= header.source_ns;
+-      const pixels = await reader.exact(76800); if (hash(pixels) !== header.transformed_pixels_sha256) throw Error('pixels-identity');
++      const pixels = await reader.exact(14400); if (hash(pixels) !== header.transformed_pixels_sha256) throw Error('pixels-identity');
+       const repeat = priorPixels !== null && pixels.every((v, i) => v === priorPixels[i]), empty = pixels.every(v => v === 0); priorPixels = pixels.slice();
+-      const result = tracker.accept(frame(pixels, header.source_ns, origin, index, 320, 240)), observations = adapter.accept(result);
++      const sourceFrame={...frame(pixels, header.source_ns, origin, index, 120, 120), frameId:'public-native-envelope-camera0', imageTransformId:'full512-square-native-floor-nearest120square-gray8-div256-v1', callbackFrameId:'authored-public-source-index-'+header.source_camera_index};
++      const result = tracker.accept(sourceFrame), observations = adapter.accept(result);
+       const features = observations.observations.map(v => [v.featureId, v.x, v.y]);
+       const valid = observations.provenance !== null && !repeat && !empty;
+       summary.frontendStates[result.state] = (summary.frontendStates[result.state] ?? 0)+1;
+@@ -111,7 +112,7 @@
+           if (call({ action: 'imu', source_ns: sample.source_ns, accel: sample.accel, gyro: sample.gyro }).status !== 'accepted-imu') throw Error('actual-IMU-admission');
+         }
+         if (lastImu !== exactNs(header.available_source_ns)) throw Error('actual-ingested-watermark');
+-        const admitted = call({ action: 'camera', source_ns: header.source_ns, capture_id: 'room1-cam0-'+index, observations: [features], source_valid: valid });
++        const admitted = call({ action: 'camera', source_ns: header.source_ns, capture_id: 'room1-cam0-'+header.source_camera_index, observations: [features], source_valid: valid });
+         if (!valid) {
+           if (admitted.status !== 'invalid' || admitted.reason !== 'source-failure-reset-required') throw Error('negative-source-terminal-contract');
+           terminal = true; sourceRejected = true; summary.sourceRejected++; evidence = gate.lose('source-failure-reset-required');
+@@ -123,7 +124,7 @@
+           const consumed = exactNs(pumped.consumed_imu_ns);
+           if (pumped.consumed_imu_ns !== output.consumed_imu_ns || consumed < target || consumed > target+10000000n || consumed > lastImu) throw Error('consumed-vs-ingested-source-watermark');
+           if (['source_clock', 'clock_epoch', 'frame_epoch'].some(k => output[k] !== scope[k])) throw Error('actual-emission-owner');
+-          evidence = gate.accept({ diagnosticOutput: output, expectedCaptureId: 'room1-cam0-'+index, expectedTargetNs: header.source_ns });
++          evidence = gate.accept({ diagnosticOutput: output, expectedCaptureId: 'room1-cam0-'+header.source_camera_index, expectedTargetNs: header.source_ns });
+           summary.emitted++;
+           if (output.support_count >= 30 && output.persistent_ids >= 30 && output.pixel_bbox_area_ratio >= .05) summary.originalSupport++;
+           const packet = output.source_support_observer;
+@@ -141,7 +142,7 @@
+         if (evidence.state === 'lost') summary.firstLostIndex ??= index;
+         if (evidence.candidate) { summary.candidates++; summary.firstCandidateIndex ??= index; summary.lastCandidateIndex = index; }
+       }
+-      const input = { source_ns: header.source_ns, source_camera_index: index, source_image_sha256: header.source_image_sha256,
++      const input = { source_ns: header.source_ns, source_camera_index: header.source_camera_index, selected_ordinal:index, pixel_transform:header.pixel_transform, source_dimensions:[512,512], source_crop:[0,0,512,512], model_grid:'declared-continuous-grid-approximation', source_image_sha256: header.source_image_sha256,
+         transformed_pixels_sha256: header.transformed_pixels_sha256, imu: header.imu, available_source_ns: header.available_source_ns };
+       inputDigest.update(JSON.stringify(input)+'\n');
+       const row = JSON.stringify({ input, frontend_state: result.state, frontend_reason: result.reason, frontend_quality: result.quality,
