@@ -1,0 +1,189 @@
+{
+  "schema": "walkthu-basalt-geometric-health-source-investigation-v1",
+  "status": "source-only findings; no patch/runtime/build/row evaluation",
+  "source_git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "headers_git_revision": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+  "git_revision_scope": "read cached HEAD metadata; no claim of fresh complete-tree or installed-binary attestation",
+  "selected_files": [
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "role": "BSD3 upstream license"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "role": "original estimator association/triangulation/optimization/emission"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "bytes": 20581,
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+      "role": "existing residual/outlier/projection implementation"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h",
+      "bytes": 6215,
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2",
+      "role": "public read-only database/pose/calibration surface and SVD triangulation"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/ba_utils.h",
+      "bytes": 5060,
+      "sha256": "4dd7dd66a37e47d522b851cf650f3130a6569169f16a0b10107bdd87573e7acd",
+      "role": "original projection residual equations"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h",
+      "bytes": 4603,
+      "sha256": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84",
+      "role": "actual landmark-host/current stored observation identity"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/linearization/landmark_block.hpp",
+      "bytes": 4367,
+      "sha256": "491cbd5cb633f13923b8c440364e2b72db1ea8abf5b88c604a348367fa57115e",
+      "role": "valid projection/Huber/noise options"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/linearization/landmark_block_abs_dynamic.hpp",
+      "bytes": 19639,
+      "sha256": "5ed3a2082aa09ad41c22dd7ce36e4e904329b3d9ed446c84b106e57dc88e8927",
+      "role": "actual robust visual residual/Jacobian implementation"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_qr.cpp",
+      "bytes": 22975,
+      "sha256": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e",
+      "role": "mixed vision/IMU/prior linearization total"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+      "bytes": 30135,
+      "sha256": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733",
+      "role": "existing IMU whitened factor cost"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+      "bytes": 9848,
+      "sha256": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4",
+      "role": "marginal-prior gauge/nullspace diagnostics, not covariance"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-support-observer/prepare.py",
+      "bytes": 4996,
+      "sha256": "17f07d6be2c4ceac6c79ce41c983612e95e35f3ca58d66795dbcc22ddeabcf1c",
+      "role": "exact observer-only source insertion/removal"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-support-observer/graph_observer.inc",
+      "bytes": 1985,
+      "sha256": "7f40478213d9909dd2d473d56ebf503a03f81fd898ee119f251a24f3e7fc0494",
+      "role": "current graph keys are association only"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-support-observer/observer_abi.h",
+      "bytes": 2700,
+      "sha256": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748",
+      "role": "current callback surface"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-support-observer/collector.h",
+      "bytes": 12421,
+      "sha256": "4131dd1755d19db9d81d02492a1383289d32078d10ed6e286d26486ae75c840d",
+      "role": "bounded metadata/current unavailable health fields"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/prepare.py",
+      "bytes": 8034,
+      "sha256": "68acb51895868acfa8933f6f2c0fc1d9020cf563d6d85406ef925fb012a76202",
+      "role": "existing incremental integration/unchanged reconstruction"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/diagnostics.h",
+      "bytes": 2445,
+      "sha256": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431",
+      "role": "current JSON representation/no physical qualification"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/results/build-plan.json",
+      "bytes": 67117,
+      "sha256": "08c59dc76409706208ac1612e911abfcf4d2eb1a1b9c9012b6752e8b8aaec404",
+      "role": "existing exact native/WASM affected translation units"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/results/build-summary.json",
+      "bytes": 2253,
+      "sha256": "04acb245dbe2ed6f706f64fc381174e67be3b27caf7dc619d60c0da098a68236",
+      "role": "prior actual artifact identity declaration, no rehash"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "actual fixed robust-noise/triangulation/solver settings"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
+      "role": "65-tested conditional lineage leaf, final53b5e9e source"
+    }
+  ],
+  "selected_bytes": 296999,
+  "current_artifact_prior_receipt_declaration": {
+    "wasm_sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+    "host_sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223",
+    "artifact_bodies_not_rehashed": true
+  },
+  "source_body_or_rows_written": false,
+  "public_or_truth_rows_read": false,
+  "native_or_WASM_execution": false,
+  "canonical_harness_assets_backend_or_leaf_changes": false,
+  "original_gates_unchanged": {
+    "current_ids": 30,
+    "persistent_ids": 30,
+    "pixel_bbox_area_ratio": 0.05,
+    "mature_landmarks": 8,
+    "consecutive_emissions": 3
+  },
+  "current_unavailable_authorities": [
+    "geometric_inlier_verification",
+    "visual_observability",
+    "same_world_recovery_qualification",
+    "physical_pose_covariance",
+    "calibration_accuracy"
+  ],
+  "next_implementation_proposal": {
+    "new_namespace": "separate future basalt-geometric-observer experiment, not created by this investigation",
+    "source_preparation_cap_s": 120,
+    "future_native_plus_WASM_serial_build_proposal_s": 900,
+    "future_authored_parity_and_negative_proposal_s": 60,
+    "authorization": "proposal only; source patch/build/runtime requires parent assignment after current gates",
+    "reprojection_extension": {
+      "phases": [
+        "PRE after actual existing-observation registration, before new triangulation/optimization",
+        "POST after optimize_and_marg, same state emitted immediately afterward"
+      ],
+      "maximum_current_keys": 4096,
+      "zero_denominator": "null ratios, complete counts; never0error=>healthy",
+      "raw_summaries": [
+        "source keys",
+        "associated keys",
+        "stored-current-observation keys",
+        "missing host/target state",
+        "valid projections",
+        "nonfinite residuals",
+        "finite squared pixel error sum/max",
+        "pixel-error<=existing Huber-transition count",
+        "cross-host mature keys retained PRE and POST"
+      ],
+      "qualification": "raw squared pixel/model consistency only; not statistical inliers/observability/covariance",
+      "overflow": "explicit incomplete/dropped counts; no eligibility promotion"
+    }
+  },
+  "target_modules_imported": false,
+  "tests_executed": false
+}
