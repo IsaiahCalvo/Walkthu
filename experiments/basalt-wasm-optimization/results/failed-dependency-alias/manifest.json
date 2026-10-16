@@ -1,0 +1,30 @@
+{
+  "baseline-relink.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-receipt.json": {
+    "bytes": 7289,
+    "sha256": "3b8400225c46f950c8db94d6ea7f17733298cdcc9de511c005430102d9d0cae9"
+  },
+  "executed-plan.json": {
+    "bytes": 473326,
+    "sha256": "f7be7a38696bdff731dffa73000b1e28b639fe8b916b7a8f79554cab33a35f4e"
+  },
+  "optimized.d": {
+    "bytes": 162002,
+    "sha256": "b778394033e8a7c18af1baf78dfc7ee2e419d43a3740a078b14f4f11f14e4277"
+  },
+  "scalar-o3-estimator.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sdk-verification.log": {
+    "bytes": 649,
+    "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+  },
+  "summary.json": {
+    "bytes": 7800,
+    "sha256": "e0cd4a2095c8171d9dd39ba83f8c1723421a79e9f69a46faae1d71f51b772743"
+  }
+}

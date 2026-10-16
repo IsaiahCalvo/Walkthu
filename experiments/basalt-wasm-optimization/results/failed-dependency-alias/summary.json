@@ -1,0 +1,131 @@
+{
+  "state": "failed-after-successful-o3-compile",
+  "build_wall_s": 320.72417997798766,
+  "compile_exit": 0,
+  "compile_wall_s": 301.1228953009995,
+  "dependency_entries": 1147,
+  "canonical_unknown_count": 0,
+  "lexical_aliases": [
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Core/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Core/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/misc/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/misc/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/LU/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/LU/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Jacobi/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Jacobi/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Cholesky/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Cholesky/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Householder/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Householder/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/QR/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/QR/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SVD/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SVD/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Geometry/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Geometry/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./HessenbergDecomposition.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/HessenbergDecomposition.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/././InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./RealSchur.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/RealSchur.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./Tridiagonalization.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/Tridiagonalization.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./ComplexSchur.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/ComplexSchur.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/./RealQZ.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Eigenvalues/RealQZ.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseCore/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseCore/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/OrderingMethods/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/OrderingMethods/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseCholesky/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseCholesky/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseLU/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseLU/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseQR/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/SparseQR/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    },
+    {
+      "raw": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/IterativeLinearSolvers/./InternalHeaderCheck.h",
+      "resolved": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/IterativeLinearSolvers/InternalHeaderCheck.h",
+      "same_frozen_sha256": true
+    }
+  ],
+  "object": {
+    "path": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/scalar-o3-estimator.o",
+    "bytes": 359277,
+    "sha256": "49ca612524044cfeb54e34cb1b1381a1558f8309113011ccbe4f1a34810b752f"
+  },
+  "depfile_sha256": "b778394033e8a7c18af1baf78dfc7ee2e419d43a3740a078b14f4f11f14e4277",
+  "baseline_sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+  "inputs_unchanged": true,
+  "final_owned_group": [],
+  "o3_link_executed": false,
+  "numerical_replay_executed": false
+}
