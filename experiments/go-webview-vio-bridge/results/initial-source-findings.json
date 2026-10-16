@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-go-webview-vio-bridge-initial-source-review-v1",
+  "status": "draft-source-findings-final-freeze-pending",
+  "scope": "read-only source only; no project imports/tests/bundle/WASM/browser/native execution or old native artifact hashes",
+  "observed_source_sha256": {
+    "bridge.cjs": "c37d8f5b792aae4ed8d4bb901002b343e73f63332d126b07c7c8e6a072b7ede6",
+    "bridge.test.cjs": "86ae93f304e4f607f9f51d5c47ac0aeb8ea4d11ecf7a5d6a6ea3666fcc44c2cd",
+    "browser-entry.mjs": "dec57d2db80de2d1e0c475cca0901ddfaa99f4a29f769d148afa8def0b1b9575",
+    "browser-run.cjs": "038b8ec8b41793ae8a3425d04963f25405c60fd2e1e14b7b8ee3ba4ab299496a",
+    "protocol.md": "a7d31bbaa54d0b51062268381a7d2bf42ef17acb927487f6eb1ea8eeb9922b61"
+  },
+  "findings_sent_to_owner": [
+    {
+      "id": "per-case-failure-denominators",
+      "finding": "Browser harness initializes only status for each case; current active case remains started after exception. Preserve expected3/1/2frame denominators and explicit failed/timed-out terminal case state."
+    },
+    {
+      "id": "unsettled-timeout",
+      "finding": "Timeout registered before sender.send can expire before actual sender deadline after serialization; checkTimeout may return without throw, sender then closes while outer promise stays pending. Always reject timeout and retire owned endpoint/worker immediately."
+    },
+    {
+      "id": "authored-conversion-scope",
+      "finding": "Authored conversion groups by raw timestamp and maps fixed ABI authored-ns scope; require exact authored frame and IMU clock IDs/epochs/units/semantics, paired signals and role before conversion so generic raw source scopes cannot be silently collapsed."
+    }
+  ],
+  "noted_already_correcting": "Existing reactor explicitly rejects source_valid=false. Protocol now discloses authored synthetic source_valid=true only; final harness/source pins must match. Unknown physical calibration/capture, native0 and metricnull must remain.",
+  "pending_final_review": [
+    "Complete supervised runner/source/runtime dependency pins and fresh receipts",
+    "Final immutable source snapshot and authored control definitions",
+    "Bounded worker disposal and late callback/source-reset semantics",
+    "Licensing/source-inclusion evidence distinct from installed signed native runtime"
+  ],
+  "execution_admitted": false,
+  "native_qualified_positions": 0
+}

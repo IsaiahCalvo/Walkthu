@@ -1,0 +1,42 @@
+{
+  "status": "source-prepared-independently-reviewed-runtime-unrun",
+  "frozen_source_commit": "3f7837c",
+  "source_freeze_sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "independent_source_audit_sha256": "0ad5283c2ccd3292b65c00f7022e4f33eef107134e1bd0e8f68c1d90c05f6887",
+  "native_qualified_positions": 0,
+  "acquisition_requests": 12,
+  "acquisition_body_bytes": 283532,
+  "controls": {
+    "status": "not-executed",
+    "expected_tests": 12,
+    "proposed_inclusive_cap_s": 10
+  },
+  "browser": {
+    "status": "not-executed",
+    "cases": {
+      "nominal": {
+        "status": "not-executed",
+        "expected_frames": 3
+      },
+      "empty": {
+        "status": "not-executed",
+        "expected_frames": 1
+      },
+      "frozen": {
+        "status": "not-executed",
+        "expected_frames": 2
+      }
+    },
+    "proposed_inclusive_cap_s": 60,
+    "existing_wasm": "declared-from-original-receipt-not-freshly-rehashed-or-executed"
+  },
+  "cpu": "Android B0 exclusive; bridge controls/browser require separate parent release",
+  "evidence_limit": [
+    "native Go source pod and registration inclusion; installed signed phone binary unknown",
+    "Chromium harness only source-prepared; no browser/WASM execution",
+    "no app/lab/package/QR/publish edits or new binaries",
+    "raw camera frame pairing/clock/calibration/quality unknown; no ARKit",
+    "selected tool/source fingerprint only; whole runtime tool closure not attested",
+    "post-publication elapsed observations are lower bounds; outer process duration required"
+  ]
+}

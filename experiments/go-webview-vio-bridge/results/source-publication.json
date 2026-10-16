@@ -1,0 +1,89 @@
+{
+  "scope": "noncircular source-only publication snapshot; frozen source/method unchanged",
+  "files": {
+    "experiments/go-webview-vio-bridge/EXPO-LICENSE": {
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    "experiments/go-webview-vio-bridge/LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "experiments/go-webview-vio-bridge/REACT-NATIVE-WEBVIEW-LICENSE": {
+      "bytes": 1080,
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb"
+    },
+    "experiments/go-webview-vio-bridge/README.md": {
+      "bytes": 3893,
+      "sha256": "bbe169078a2975b46e68e76706c100833ddb720a2e8df735ae8f9e527349ce66"
+    },
+    "experiments/go-webview-vio-bridge/THIRD-PARTY-NOTICES.md": {
+      "bytes": 1825,
+      "sha256": "c3cc02a6b78e2265d119d5115edfb6eaebfbd9b546f8e8c2388b296b6d09382b"
+    },
+    "experiments/go-webview-vio-bridge/acquire.py": {
+      "bytes": 2970,
+      "sha256": "2c836c1dfe4ba2d6f670ab82b56269be6947809df533a5412ee41ca3ef824d7f"
+    },
+    "experiments/go-webview-vio-bridge/acquisition.json": {
+      "bytes": 5133,
+      "sha256": "2272b1548cf2609ba0ec56ccb58f29e687c0dca8fca5e47d975891f57bb80978"
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "bytes": 12690,
+      "sha256": "c37d8f5b792aae4ed8d4bb901002b343e73f63332d126b07c7c8e6a072b7ede6"
+    },
+    "experiments/go-webview-vio-bridge/bridge.test.cjs": {
+      "bytes": 6577,
+      "sha256": "86ae93f304e4f607f9f51d5c47ac0aeb8ea4d11ecf7a5d6a6ea3666fcc44c2cd"
+    },
+    "experiments/go-webview-vio-bridge/browser-entry.mjs": {
+      "bytes": 6969,
+      "sha256": "dec57d2db80de2d1e0c475cca0901ddfaa99f4a29f769d148afa8def0b1b9575"
+    },
+    "experiments/go-webview-vio-bridge/browser-run.cjs": {
+      "bytes": 11603,
+      "sha256": "329088f587a9091963e84dc794ce8d8091a7b07675a05d775ddcfc9b9bd38351"
+    },
+    "experiments/go-webview-vio-bridge/protocol.md": {
+      "bytes": 6296,
+      "sha256": "f63d570ee1102e201cd534985bd82fc905db953c439dda4a79e06e1e4c71757f"
+    },
+    "experiments/go-webview-vio-bridge/results/independent-source-audit.json": {
+      "bytes": 17240,
+      "sha256": "0ad5283c2ccd3292b65c00f7022e4f33eef107134e1bd0e8f68c1d90c05f6887"
+    },
+    "experiments/go-webview-vio-bridge/results/initial-source-findings.json": {
+      "bytes": 2388,
+      "sha256": "3282583eecb677225c0e807e927a6f6b87a7299bd49dcb7042a11171ee6d94b7"
+    },
+    "experiments/go-webview-vio-bridge/results/source-preparation.json": {
+      "bytes": 1582,
+      "sha256": "cab64777525333f5a0ea49a964347e3616377cc58903a7ad2f9629d15d37af4c"
+    },
+    "experiments/go-webview-vio-bridge/source-pins.52af304.json": {
+      "bytes": 21839,
+      "sha256": "ef51441bc61a4db411da2f1093562dbd1bff88f0b2f37fbd0c43b9ffe5df811d"
+    },
+    "experiments/go-webview-vio-bridge/source-pins.before-review.json": {
+      "bytes": 19830,
+      "sha256": "6e7f02249196e7484881f757597d10a52c5b1480c63eae4a2cf4e706baa5819b"
+    },
+    "experiments/go-webview-vio-bridge/source-pins.ebfc002.json": {
+      "bytes": 22144,
+      "sha256": "cbddd7e6c047406defc23f6779f40fa955e60581788957b63d1e862d05fb8a3e"
+    },
+    "experiments/go-webview-vio-bridge/source-pins.json": {
+      "bytes": 22344,
+      "sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270"
+    },
+    "experiments/go-webview-vio-bridge/supervise.py": {
+      "bytes": 7268,
+      "sha256": "c1a4fd58cf3d6cd66bf208750ac6bfb9b7c90830c82ee71752eeca4ad1a7d2f9"
+    },
+    "docs/research/go-webview-vio-bridge.md": {
+      "bytes": 6703,
+      "sha256": "6e6b156aa8e4850888c6e4910d255a7de0ff93ada3291b496240f76fa2c32437"
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "schema": "walkthu-go-webview-vio-bridge-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "source_commit": "3f7837c93889c6f610a52e3942762f17b03e84fb",
+  "source_freeze_sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "source_pins_hashed": 70,
+  "source_bytes_hashed": 1185517,
+  "runtime_artifacts_declarations": [
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+      "bytes": 4388298,
+      "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+      "role": "module"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/bundle-initial/host.js",
+      "bytes": 74600,
+      "sha256": "116d8405e5ff12190f1e58bc7fdf178e2eeae2dc8e35a14eb763308b111d193a",
+      "role": "host"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/calibration.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "role": "calibrationShape"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "config"
+    }
+  ],
+  "actual_runtime_artifacts_rehashed": false,
+  "tests_executed": false,
+  "browser_or_WASM_or_native_executed": false,
+  "native_qualified_positions": 0,
+  "initial_draft_findings_sha256": "3282583eecb677225c0e807e927a6f6b87a7299bd49dcb7042a11171ee6d94b7",
+  "checks": [
+    {
+      "check": "exact final source freeze",
+      "passed": true
+    },
+    {
+      "check": "70small sourcepins/4declared runtimeartifacts",
+      "passed": true
+    },
+    {
+      "check": "small source pin EXPO-LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin REACT-NATIVE-WEBVIEW-LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin README.md",
+      "passed": true
+    },
+    {
+      "check": "small source pin THIRD-PARTY-NOTICES.md",
+      "passed": true
+    },
+    {
+      "check": "small source pin acquire.py",
+      "passed": true
+    },
+    {
+      "check": "small source pin acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin bridge.cjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin bridge.test.cjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin browser-entry.mjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin browser-run.cjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin protocol.md",
+      "passed": true
+    },
+    {
+      "check": "small source pin supervise.py",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/docs/research/go-webview-vio-bridge.md",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go.lock",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-Podfile",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-directory.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-podspec",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-config.js",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-apple-directory.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-manager.mm",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-impl.m",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/go-webview-vio-bridge-external/sources/ad1-expo-package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/expo-exact-go.lock",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/expo-exact-bundled.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/expo-dom-swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/expo-exact-dom-podspec",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/webview-impl.mm",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/webview-ios.tsx",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/webkit-options-list.h",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/webkit-options.cpp",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/webkit-wasm-blog.html",
+      "passed": true
+    },
+    {
+      "check": "small source pin /tmp/walkthu-go-vio-sources/hermes-v1-features.md",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo/bundledNativeModules.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraView.swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/src/GLView.tsx",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/EXGLObjectManager.mm",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/EXGLCameraObject.mm",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/ExpoGLModule.swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/AccelerometerModule.swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/GyroscopeModule.swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/DeviceMotionModule.swift",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-vio-runtime/contract.cjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/client.mjs",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/host.ts",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/processes.py",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/build.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/preparation.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/Survey/node_modules/playwright/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/Walkthu/node_modules/esbuild/package.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin source-pins.before-review.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/reactor.cpp",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/Walkthu/node_modules/esbuild/lib/main.js",
+      "passed": true
+    },
+    {
+      "check": "small source pin /workspace/Survey/node_modules/playwright/index.js",
+      "passed": true
+    },
+    {
+      "check": "small source pin source-pins.52af304.json",
+      "passed": true
+    },
+    {
+      "check": "small source pin source-pins.ebfc002.json",
+      "passed": true
+    },
+    {
+      "check": "exact final source checkpoint",
+      "passed": true
+    },
+    {
+      "check": "clean owned snapshot",
+      "passed": true
+    },
+    {
+      "check": "AST only acquire.py",
+      "passed": true
+    },
+    {
+      "check": "AST only supervise.py",
+      "passed": true
+    },
+    {
+      "check": "12authored JS controls definitions UNRUN",
+      "passed": true
+    },
+    {
+      "check": "bounded12primary requests",
+      "passed": true
+    },
+    {
+      "check": "native Go source inclusion not npm table",
+      "passed": true
+    },
+    {
+      "check": "existing actual reactor declared not freshly hashed",
+      "passed": true
+    }
+  ],
+  "check_count": 80,
+  "reviewed_contracts": [
+    "Default-off pure string adapter; exact bounded512KiB ASCII/512x480gray8/16canonicalIMU records; one pending frame/no queue/pixeljournal. Raw source clocks including exact ns strings or finite doubles remain distinct from receipt clocks, unknown captureK/transform/sourceFrameId and mapping.",
+    "TransportACK never clears pending; frontend completion separately attests actual backend-consumed ordinal subset and unknown partition. Unknown receipt/delivery/time/context fails closed; navigation/process/background reset requires external lifecycle closure/new epoch.",
+    "Actual Chromium parent/iframe string channel only; sender/receiver source/session checks, explicit authored scopes and matched accel/gyro pairs guard the synthetic-only raw-ns ABI conversion. Native unknown/double clocks are not converted.",
+    "Existing actual reactor rejects source_valid=false; harness explicitly marks only synthetic authored data source_valid=true with authored-simulation role. Physical/native flags remainfalse/metricposesnull and fixture pose numbers not retained/scored.",
+    "Unchanged canonical JSfeat+feature identity adapter feed one mono camera entry; no right camera invented. All calibration numeric fields are explicitly authored replacements; only donor serialization shape retained.",
+    "Raw backend consumption comes from actual reactor raw-pop watermark, separate from accepted-IMU ingestion/transport/frontend result. This is conditional callback attestation, not native acquisition provenance.",
+    "Fixed nominal3/empty1/frozen2frame denominators initialized before setup. Setup failure/late completion retires endpoint; timeout always rejects and immediately terminates owned worker; navigation cleanup cannot publish into a new endpoint.",
+    "Per-scenario fresh terminable worker; init5000ms/call900ms inner watchdog and1001ms whole bridge transaction timeout; no synchronous-WASM preemption on page thread. All six planned calls/receipts/completions/emissions must match.",
+    "Fresh supervisorUUID/pending retains failed/interrupted case states. Isolated-tree enforcement closes absolute-pin/import relocation bypass. Pinned sampled-descendant helper is imported after source guards; current group present/unknown now fails completion.",
+    "Controls10s/browser60s with4sreserve, started before setup I/O, cap observed after final source/artifact guards and primary publication. Persistedwall and finalstdout explicitly lower-bound; outer caller duration/process cleanup observation is separately required.",
+    "Per-file16MiB child resource limit and128MiB current attempt/temp monitoring; transient aggregate growth is detected, not a hard quota. Actualbrowserprofile confined to ownedUUID.",
+    "70small source/metadata pins freshchecked;4existing runtime artifact hashes declared from prior receipt and required fresh before/after actualbrowser; no oldmodule/largeSDK/dependency hashes performed in this review.",
+    "PrimaryPodfile.lock/local podspec/manager/Fabric source establish real Go native WebView inclusion; signed installed phone binary, WKWebView support for this exception/memory/worker module and compatible local asset delivery remain untested."
+  ],
+  "resolved_findings": [
+    "Per-case denominators and terminal failure states",
+    "Unconditionally settling timeout plus immediate endpoint retirement",
+    "Explicit authored source scope/pairing gate before synthetic ABI conversion",
+    "Protocolsource-valid fixture role consistent with exact existing ABI rejection path",
+    "Inclusive cap after finalguards/publication and at-start setupcharge",
+    "Present/unknown finalgroup fails",
+    "Absolute/local import mismatch rejects outside reviewed isolatedcheckout"
+  ],
+  "limits": [
+    "All12authoredcontrols and3browser scenarios remain UNRUN; this is not an actual browser/Go integration result. Root separately grants sequential execution after actual controls.",
+    "Scope valid only in exact pinned isolated worktree; arbitrary cherry-picked relocation intentionally refuses.",
+    "SelectedNode/esbuild/Playwrightpackage/JSentry metadata is pinned, not whole Node/Chromium/esbuild binary/toolclosure. Actual version/generatedbundle/hash must be retained at execution.",
+    "Approved sampled ancestry helper has observed-schedule limits; no exhaustive fast-detached-orphan guarantee/subreaper claim. Finalowned-process observation remains required.",
+    "Finalstdout serialization/processreturn are outside internal wall lower-bound; externalcaller duration is mandatory for any whole-attempt acceptance.",
+    "No installedphone/ExpoGo/WKWebView execution, cameraGLreadback correctness/freshness, real source-clock pairing/nativeK/extrinsics/scale/carry/heading/metrictracking qualification.",
+    "Trustednative main-frame URL/navigation/origin/session authorization and lifecycle watchdog are external prerequisites; currentaboutblankiframe is only authored plumbing.",
+    "No app/lab/package/QR/delivery/publication changes in this source slice; licenses/notices remain attached to concrete originaldependencies."
+  ]
+}
