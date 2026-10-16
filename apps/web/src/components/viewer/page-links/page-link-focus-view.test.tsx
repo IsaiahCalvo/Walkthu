@@ -17,8 +17,8 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
-function Harness({ pages = DEMO_PAGES }: { pages?: LinkPage[] }) {
-  const [currentKey, onNavigate] = useState(pages[0].key);
+function Harness({ pages = DEMO_PAGES, initialPage = 0 }: { pages?: LinkPage[]; initialPage?: number }) {
+  const [currentKey, onNavigate] = useState(pages[initialPage].key);
   const [links, onLinksChange] = useState(demoLinks);
   return <PageLinkFocusView pages={pages} links={links} currentKey={currentKey}
     onNavigate={onNavigate} onLinksChange={onLinksChange} onExit={vi.fn()}
@@ -65,6 +65,38 @@ describe("controlled viewer page-link focus", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "Add pending connection" }));
     expect(screen.getByRole("status").textContent).toContain("floor confirmation pending");
+  });
+  it("describes existing connections, occupied edges and pending floors to assistive technology", () => {
+    render(<Harness initialPage={2} />);
+    fireEvent.click(screen.getByRole("button", { name: "Connect page right" }));
+    const occupied = screen.getByRole("button", { name: /^Page 2,/,
+      description: "Bottom → Page 4 · Left → Page 1 Left edge occupied" }) as HTMLButtonElement;
+    expect(occupied.disabled).toBe(false);
+    expect(screen.getByRole("button", { name: /^Page 6,/,
+      description: "No links Left edge free Floor unassigned" })).toBeTruthy();
+    const differentFloor = screen.getByRole("button", { name: /^Page 5,/,
+      description: "No links Different floor" }) as HTMLButtonElement;
+    expect(differentFloor.disabled).toBe(true);
+  });
+  it("keeps description targets unique across pickers and stable through filtering", () => {
+    render(<><Harness initialPage={2} /><Harness initialPage={2} /></>);
+    const roots = screen.getAllByRole("region", { name: "Link pages around Page 3" });
+    for (const root of roots) fireEvent.click(within(root).getByRole("button", { name: "Connect page right" }));
+    const first = within(roots[0]).getByRole("button", { name: /^Page 2,/ });
+    const second = within(roots[1]).getByRole("button", { name: /^Page 2,/ });
+    const targets = (button: HTMLElement) => button.getAttribute("aria-describedby")!.split(/\s+/);
+    const before = targets(first);
+    expect(new Set([...before, ...targets(second)]).size).toBe(before.length + targets(second).length);
+    for (const root of roots) for (const button of within(root).getAllByRole("button", { name: /^Page \d+,/ })) {
+      for (const target of targets(button)) {
+        expect(document.querySelectorAll(`[id="${target}"]`).length).toBe(1);
+        expect(button.contains(document.getElementById(target))).toBe(true);
+      }
+    }
+    const search = within(roots[0]).getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "Annex" } });
+    fireEvent.change(search, { target: { value: "" } });
+    expect(targets(within(roots[0]).getByRole("button", { name: /^Page 2,/ }))).toEqual(before);
   });
   it("invalidates revision-bound links and resets a staged candidate after asset replacement", () => {
     const { rerender } = render(<Harness />);

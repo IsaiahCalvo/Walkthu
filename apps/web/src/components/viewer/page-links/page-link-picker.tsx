@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { neighborAt, OPPOSITE_SIDE, PAGE_SIDES, reviewPageLink,
   type LinkPage, type PageLink, type PageSide } from "@/lib/indoor-page-links";
 import { LinkIcon } from "./link-icon";
@@ -39,6 +39,7 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
   const [choosing, setChoosing] = useState(!occupied);
   const searchRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const descriptionPrefix = useId();
   useEffect(() => {
     if (reviewing || removing) panelRef.current?.querySelector<HTMLButtonElement>("footer .plf-primary")?.focus({ preventScroll: true });
     else if (choosing) searchRef.current?.focus({ preventScroll: true });
@@ -71,14 +72,18 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
         {candidates.map(page => {
           const assessment = reviewPageLink(pages, links, current.key, side, page.key);
           const reciprocal = neighborAt(links, page.key, OPPOSITE_SIDE[side]);
+          // Encode code units so arbitrary page keys cannot collide or introduce ID whitespace.
+          const detailsId = `${descriptionPrefix}-${page.key.split("").map(char => char.charCodeAt(0).toString(16)).join("-")}`;
+          const pendingFloor = assessment.allowed && assessment.status === "pending-floor";
           return <button type="button" key={page.key} className="plf-candidate" aria-pressed={selected === page.key}
             disabled={!assessment.allowed} aria-label={`Page ${page.sheetNumber}, ${page.title}. ${assessment.allowed ? "Available" : assessment.reason}`}
+            aria-describedby={`${detailsId}-connections ${detailsId}-edge${pendingFloor ? ` ${detailsId}-floor` : ""}`}
             onClick={() => { setSelected(page.key); setReviewing(false); }}>
             <span className="plf-thumb">{renderPreview(page, true)}</span><span className="plf-candidate-copy"><strong>Page {page.sheetNumber}</strong>
-              <small>{connectionCaption(pages, links, page.key)}</small>
-              <small className={reciprocal ? "plf-warning" : undefined}>{assessment.allowed ?
+              <small id={`${detailsId}-connections`}>{connectionCaption(pages, links, page.key)}</small>
+              <small id={`${detailsId}-edge`} className={reciprocal ? "plf-warning" : undefined}>{assessment.allowed ?
                 reciprocal ? `${EDGE[OPPOSITE_SIDE[side]]} edge occupied` : `${EDGE[OPPOSITE_SIDE[side]]} edge free` : blockedCaption(assessment.reason)}</small>
-              {assessment.allowed && assessment.status === "pending-floor" && <small>Floor unassigned</small>}
+              {pendingFloor && <small id={`${detailsId}-floor`}>Floor unassigned</small>}
             </span></button>;
         })}
         {!candidates.length && <p className="plf-empty">No pages match “{search}”.</p>}
