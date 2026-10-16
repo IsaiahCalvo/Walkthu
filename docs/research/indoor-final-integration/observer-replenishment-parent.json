@@ -1,0 +1,23 @@
+{
+  "kind": "integrated current-leaf identity verification; no numerical replay",
+  "source": "1a1c31b",
+  "manifests": [
+    {
+      "manifest": "experiments/basalt-support-observer/results/publication-manifest.json",
+      "sha256": "2afd711849135e9271da4cbf0ff5af4129e7ae9af1efc3743dd32ceff758af42",
+      "verified_leaves": 80
+    },
+    {
+      "manifest": "experiments/jsfeat-replenishment/results/manifest.json",
+      "sha256": "dfdc5c0bc9e6b3f1f37c5494ab86e0c8607033dea4b1a48b741fb08ce1acb4fc",
+      "verified_leaves": 21
+    },
+    {
+      "manifest": "experiments/jsfeat-replenishment/results/audit-closure-inventory.json",
+      "sha256": "49e128c01780f540490fb1092d84d0b14e3e15929ed15037731cfba3abc6d43c",
+      "verified_leaves": 3
+    }
+  ],
+  "source_mutation": false,
+  "data_read": false
+}
