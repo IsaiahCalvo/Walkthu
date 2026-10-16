@@ -13,7 +13,42 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 22:55 UTC
+## Current execution checkpoint — 2026-10-16 23:14 UTC
+
+Goal ACTIVE. Root7dc82265 integrates the actual explicit current-model321a mobile
+selector, verified Kotlin asset server and immutable current-profile Workerhost.
+Old659 remains separately selected. Actual packaged Chromium/string-WebView
+bridge → URL Worker passed4 authored frames in7.659s, exact CSP/no page errors;
+additional20-frame current-native context smoke passed4.445s. These are software
+lifecycle/binding results, not acquired-device accuracy. Mobile source checks
+passed, but final proofs/source corrections are still being consolidated by Mono.
+
+Root found and Mono reproduced a real buffering failure: three ordered32-record
+IMU batches during a held frame exceeded64 raw records despite fitting the250ms
+source interval at requested200Hz accel+gyro. New separately scoped128 raw limit
+is GREEN5/5, canonical old synchronizer/grid64 unchanged; it is not yet integrated
+here. Final processing/asset/web pins and actual browser rerun must follow that
+correction plus initial-only surviving-host quality integration. Activity owns the
+new portable quality leaf, Mono the actual pipeline, Tracking the separate321a
+self-test producer/consumer. No old proof qualifies new runtime bytes.
+
+Root1af560aa adds independent localAPK build/inspect support for the separate
+nine-body Generic Flow namespace;38 Python controls pass0.776s. Actual historical
+pre128 a608 manifest verifies9,140,582B in0.082s. Independent source review finds
+no current blocker; final new manifest and actual APK/guest remain pending.
+Docs/research/generic-native-apk-guard/evidence.json records exact scope.
+
+High-detail480 frontend wrapper actually compiles in219.257s, module37d3fec8
+3,277,652B; full compiled closure/initial failed cap evidence retained. Its own
+Worker/profile smoke source is being prepared; no module/public/app high-detail
+execution or default change yet. Public20Hz and actual native10Hz processing
+must remain separately labeled. Full verify:lint is held until app source settles;
+new whole-duration resource wrapper is in preparation. Latest APK5a05 remains
+PRE-AUX. Warm guest waits for final inspected artifact and fresh admission.
+No new owner walk, paid service/build, survey/AI/customer upload, lab/QR/inbox or
+production changes, merge or hourly reminder. Continue implementation.
+
+## Earlier execution checkpoint — 2026-10-16 22:55 UTC
 
 Goal ACTIVE. Actual-viewer links/HEIC, native auxiliary atomic journal and saved-vs-
 current camera readiness UI are implemented. Whole shared/web/mobile typecheck
