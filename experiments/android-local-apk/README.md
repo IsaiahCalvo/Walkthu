@@ -66,6 +66,20 @@ are recorded. Actual configuration attempts and their failures are retained unde
 and no APK has been produced yet.
 A generated APK alone does not verify sensor behavior or supply iPhone installation.
 
+`build.py assembleRelease --abi x86_64 --self-test` explicitly requests the local
+cloud smoke entry. It records the flag and sets both Android-variant/self-test
+configuration gates; the default explicitly disables self-test even if the
+calling environment has that variable. Inspect the embedded manifest before
+claiming the entry is selected. This route never loads normal authentication or
+sync and uses the actual capture/Basalt components with their explicit starts.
+It provides no plans, accounts, raw-event store or synthetic position success.
+
+Build-only ownership sampling is once per second; PID/start ticks, final process
+group and subreaper cleanup remain. The original100ms replay helper stays
+unchanged. Sampling is an observed-process ledger, not proof every short-lived
+process was seen. This avoids spending a large part of native compile CPU on
+repeated process scans; the prior attempt and its scheduler intervention remain.
+
 The offline estimator build requires `WALKTHU_VIO_ASSETS_DIR` pointing to the
 external `apk-assets` directory emitted by `experiments/native-worker-vio/assets.py`.
 `apk_assets.py` requires the reviewed manifest SHA256

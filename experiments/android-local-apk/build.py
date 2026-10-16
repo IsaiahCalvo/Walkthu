@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(REPO/'experiments/basalt-vio-reactor'),
                 str(REPO/'experiments/go-webview-vio-bridge'),
                 str(REPO/'apps/mobile/modules/walkthu-indoor-capture/stage-b')]
-from processes import watch, cleanup
+from processes import remember, cleanup
 from reaping import enable_subreaper, cleanup_adopted
 import transport
 from transport import Transport
@@ -33,6 +33,21 @@ transport.OFFICIAL_HOSTS = transport.OFFICIAL_HOSTS | {'jitpack.io', 'www.jitpac
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def watch_build(child, timeout, owned):
+    # Native compilation does not need the replay harness's 100ms sampling.
+    # Retain PID/start-tick ownership; final group/subreaper cleanup still runs.
+    deadline = time.monotonic() + timeout
+    while True:
+        remember(child, owned)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(child.args, timeout)
+        try:
+            return child.wait(timeout=min(1.0, remaining))
+        except subprocess.TimeoutExpired:
+            pass
 
 
 def source_inputs():
@@ -55,6 +70,8 @@ def main():
     parser.add_argument('action', choices=['help', 'assembleRelease'])
     parser.add_argument('--abi', choices=['arm64-v8a', 'x86_64'], default='arm64-v8a',
                         help='One Android ABI; x86_64 is for a separate cloud emulator build.')
+    parser.add_argument('--self-test', action='store_true',
+                        help='Explicitly embed the isolated local indoor self-test entry.')
     args = parser.parse_args()
     action = args.action
     cap = 900 if action == 'help' else 1200
@@ -65,6 +82,8 @@ def main():
                'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'paid_build_service': False, 'device_execution': False,
                'abi': args.abi, 'apk': None,
+               'self_test_requested': args.self_test,
+               'process_sampling_interval_s': 1.0,
                'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
@@ -145,6 +164,7 @@ def main():
                    GRADLE_USER_HOME=str(gradle_home),
                    GRADLE_RO_DEP_CACHE='/workspace/scratch/walkthu-android-stage-b/gradle-home/caches',
                    CMAKE_VERSION='3.31.6', WALKTHU_INDOOR_ANDROID_BUILD='1', CI='1',
+                   WALKTHU_INDOOR_SELF_TEST='1' if args.self_test else '0',
                    EXPO_NO_TELEMETRY='1', CMAKE_BUILD_PARALLEL_LEVEL='1',
                    PATH=str(ninja.parent)+':'+os.environ['PATH'])
         env['JAVA_TOOL_OPTIONS'] = ('-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts '
@@ -161,7 +181,7 @@ def main():
             child = subprocess.Popen(command, cwd=REPO, env=env, stdout=log,
                                      stderr=subprocess.STDOUT, start_new_session=True)
             try:
-                receipt['exit_code'] = watch(child, cap-15-(time.monotonic()-started), owned)
+                receipt['exit_code'] = watch_build(child, cap-15-(time.monotonic()-started), owned)
             finally:
                 receipt['cleanup'] = cleanup(child, owned)
                 receipt['adopted_cleanup'] = cleanup_adopted()
