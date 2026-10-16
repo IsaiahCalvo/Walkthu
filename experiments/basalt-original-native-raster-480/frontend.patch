@@ -1,0 +1,24 @@
+--- ../basalt-original-native-profile/frontend.cpp
++++ frontend.cpp
+@@ -34,7 +34,7 @@
+ int main(int argc,char**argv){
+  try{
+   if(argc==2&&std::string(argv[1])=="--self-test")return selftest();
+-  require(argc==3,"calibration-config-arguments");auto calib=loadCalibration(argv[1],true);const int width=calib.resolution[0].x(),height=calib.resolution[0].y();require((width==320&&height==240)||(width==240&&height==240)||(width==120&&height==120),"declared-calibration-resolution");
++  require(argc==3,"calibration-config-arguments");auto calib=loadCalibration(argv[1],true);const int width=calib.resolution[0].x(),height=calib.resolution[0].y();require((width==320&&height==240)||(width==240&&height==240)||(width==480&&height==480),"declared-calibration-resolution");
+   basalt::VioConfig config;config.load(argv[2]);
+   require(config.optical_flow_type=="frame_to_frame"&&config.optical_flow_pattern==51&&config.optical_flow_detection_grid_size==40&&config.optical_flow_levels==3&&config.optical_flow_skip_frames==1&&config.optical_flow_max_iterations==5&&config.optical_flow_max_recovered_dist2==.04f&&config.optical_flow_epipolar_error==.005f,"original-frontend-configuration");
+   tbb::global_control serial(tbb::global_control::max_allowed_parallelism,1);
+@@ -47,10 +47,10 @@
+    if(action=="finish"){require(header.size()==1,"finish-cardinality");write(Json{{"status","finished"},{"frames",frames},{"zero_id_seen",zero}});flow.reset();return 0;}
+    require(action=="frame"&&header.size()==10,"frame-command-fields");
+    const int64_t stamp=ns(header.at("source_ns"));require(stamp>previous,"strict-source-clock");require(integer(header.at("ordinal"),10000)==frames,"exact-frame-ordinal");
+-   require(integer(header.at("width"),320)==uint32_t(width)&&integer(header.at("height"),240)==uint32_t(height)&&integer(header.at("bytes"),76800)==uint32_t(width*height),"fixed-gray8-geometry");
++   require(integer(header.at("width"),480)==uint32_t(width)&&integer(header.at("height"),480)==uint32_t(height)&&integer(header.at("bytes"),230400)==uint32_t(width*height),"fixed-gray8-geometry");
+    const auto capture=text(header.at("capture_id"));const Json owner={{"source_clock",text(header.at("source_clock"))},{"clock_epoch",text(header.at("clock_epoch"))},{"frame_epoch",text(header.at("frame_epoch"))}};
+    if(frames==0)scope=owner;else require(owner==scope,"immutable-source-scope-reset-required");
+-   std::array<unsigned char,76800> gray{};std::cin.read(reinterpret_cast<char*>(gray.data()),width*height);require(std::cin.gcount()==width*height,"truncated-gray8");
++   std::array<unsigned char,230400> gray{};std::cin.read(reinterpret_cast<char*>(gray.data()),width*height);require(std::cin.gcount()==width*height,"truncated-gray8");
+    auto source=std::make_shared<basalt::OpticalFlowInput>();source->t_ns=stamp;source->img_data.resize(1);auto image=std::make_shared<basalt::ManagedImage<uint16_t>>(width,height);source->img_data[0].img=image;source->img_data[0].exposure=0.;
+    for(int y=0;y<height;++y)for(int x=0;x<width;++x)(*image)(x,y)=uint16_t(gray[y*width+x])*256;
+    flow->processFrame(stamp,source);basalt::OpticalFlowResult::Ptr result;require(output.try_pop(result)&&result&&result->t_ns==stamp&&result->observations.size()==1,"one-frontend-result");

@@ -1,0 +1,17 @@
+{
+  "status": "source-only-not-executed",
+  "base_frontend_sha256": "8c8ba15ec7d0353839d43abe3ead1988f5bd61907b5013855fe7010f16fc4f65",
+  "new_frontend_sha256": "bc686d8cdeeab281be26802861fd57a2bf48c00d3dcbf004687399b435ca59d8",
+  "exact_changes": [
+    "allow480square instead120square",
+    "validatebounded480x480/230400bytes",
+    "boundrawgraybuffer230400bytes"
+  ],
+  "all_other_frontend_bytes_unchanged": true,
+  "detection_grid_unchanged": 40,
+  "optimizer_maximum_attempts_unchanged": 16,
+  "new_math_source_equations": false,
+  "new_backend_compile": false,
+  "new_app_output_profile": false,
+  "source_pixels_or_IMU_or_GT_read": false
+}
