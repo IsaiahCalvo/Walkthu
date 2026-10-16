@@ -1,0 +1,845 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=47765 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=47765 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+Initialized native services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+Initialized jansi services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0 Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -Xmx1536m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -cp /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-daemon-main-9.0.0.jar -javaagent:/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/agents/gradle-instrumentation-agent-9.0.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.0.0
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 6.705 secs.
+The client will now receive all logging from the daemon (pid: 224465). The daemon log file: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0/daemon-224465.out.log
+Daemon will be stopped at the end of the build 
+Using 1 worker leases.
+Received JVM installation metadata from '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1': {JAVA_HOME=/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1, JAVA_VERSION=17.0.20.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.20.1+1, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.20.1+1, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness since the file system is not supported
+File system watching is active
+Starting Build
+Settings evaluated using settings file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/settings.gradle'.
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native since the file system is not supported
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '0.5.0']
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module since the file system is not supported
+Projects loaded. Root project using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+Included projects: [root project 'WalkthuIndoorCaptureApiCompile', project ':expo-modules-core', project ':walkthu-indoor-capture']
+
+> Configure project :react-native
+Evaluating project ':react-native' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :react-native:react-native-gradle-plugin
+Evaluating project ':react-native:react-native-gradle-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/react-native-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 56b64c25-c60c-4f48-9d95-c22d9cd37d31 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:settings-plugin
+Evaluating project ':react-native:settings-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared
+Evaluating project ':react-native:shared' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared-testutil
+Evaluating project ':react-native:shared-testutil' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared-testutil/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':react-native' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':react-native:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':react-native:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':react-native:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':react-native:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+
+> Configure project :
+Evaluating root project 'WalkthuIndoorCaptureApiCompile' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+
+> Configure project :expo-module
+Evaluating project ':expo-module' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 896bdc6b-b6b3-4077-8bf1-2f23c242097c is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :
+Resolved plugin [id: 'com.android.library', version: '8.12.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.20', apply: false]
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Starting process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/tmp-jvm5842691999797755117probe Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''
+Received JVM installation metadata from '/usr/lib/jvm/java-21-openjdk-amd64': {JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, JAVA_VERSION=21.0.12.1, JAVA_VENDOR=Debian, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_VENDOR=Debian, OS_ARCH=amd64}
+Resolve mutations for :expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-module:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-module:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module:processResources UP-TO-DATE
+Caching disabled for task ':expo-module:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:shared:compileKotlin' as it is up-to-date.
+
+> Task :react-native:shared:compileJava NO-SOURCE
+Skipping task ':react-native:shared:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:shared:processResources NO-SOURCE
+Skipping task ':react-native:shared:processResources' as it has no source files and no previous output files.
+
+> Task :react-native:shared:classes UP-TO-DATE
+Skipping task ':react-native:shared:classes' as it has no actions.
+
+> Task :react-native:shared:jar UP-TO-DATE
+Caching disabled for task ':react-native:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:shared:jar' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':react-native:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':react-native:react-native-gradle-plugin:classes' as it has no actions.
+
+> Task :react-native:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-module:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module:compileKotlin' as it is up-to-date.
+
+> Task :expo-module:compileJava NO-SOURCE
+Skipping task ':expo-module:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-module:classes UP-TO-DATE
+Skipping task ':expo-module:classes' as it has no actions.
+
+> Task :expo-module:jar UP-TO-DATE
+Caching disabled for task ':expo-module:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:jar' as it is up-to-date.
+
+> Configure project :expo-modules-core
+Resolve mutations for :expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:processResources (Thread[included builds,5,main]) started.
+:expo-module:processResources (Thread[included builds,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+work action resolve shared.jar (project :react-native:shared) (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileKotlin (Thread[included builds,5,main]) started.
+:expo-module:compileKotlin (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileJava (Thread[included builds,5,main]) started.
+:expo-module:compileJava (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:classes (Thread[included builds,5,main]) started.
+:expo-module:classes (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:jar (Thread[included builds,5,main]) started.
+:expo-module:jar (Thread[included builds,5,main]) started.
+Using default execution profile
+Build f5bffd52-75f7-423c-92eb-a59b8446a496 is started
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :walkthu-indoor-capture
+Evaluating project ':walkthu-indoor-capture' using build file '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+All projects evaluated.
+Walkthu API harness :expo-modules-core: buildToolsVersion=36.0.0
+Walkthu API harness :walkthu-indoor-capture: buildToolsVersion=36.0.0
+Task path ':walkthu-indoor-capture:compileDebugKotlin' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugKotlin'
+Task path ':walkthu-indoor-capture:compileDebugJavaWithJavac' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugJavaWithJavac'
+Selected primary task 'compileDebugKotlin' from project :walkthu-indoor-capture
+SDK Manager found the following installed packages: build-tools;36.0.0 platforms;android-36
+SDK initialized in 2081 ms
+WARNING: platform-tools package is not installed.
+Selected primary task 'compileDebugJavaWithJavac' from project :walkthu-indoor-capture
+Tasks to be executed: [task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors', task ':expo-modules-core:preBuild', task ':expo-modules-core:preDebugBuild', task ':expo-modules-core:generateDebugBuildConfig', task ':expo-modules-core:generateDebugResValues', task ':expo-modules-core:generateDebugResources', task ':expo-modules-core:packageDebugResources', task ':expo-modules-core:parseDebugLocalResources', task ':expo-modules-core:generateDebugRFile', task ':expo-modules-core:compileDebugKotlin', task ':expo-modules-core:javaPreCompileDebug', task ':expo-modules-core:compileDebugJavaWithJavac', task ':expo-modules-core:bundleLibCompileToJarDebug', task ':walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors', task ':walkthu-indoor-capture:preBuild', task ':walkthu-indoor-capture:preDebugBuild', task ':walkthu-indoor-capture:generateDebugResValues', task ':walkthu-indoor-capture:generateDebugResources', task ':walkthu-indoor-capture:packageDebugResources', task ':walkthu-indoor-capture:parseDebugLocalResources', task ':walkthu-indoor-capture:generateDebugRFile', task ':walkthu-indoor-capture:compileDebugKotlin', task ':walkthu-indoor-capture:javaPreCompileDebug', task ':walkthu-indoor-capture:compileDebugJavaWithJavac']
+Tasks that were excluded: []
+Resolve mutations for :expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+:expo-modules-core:preDebugBuild (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugBuildConfig (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResValues (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResValues UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugResValues' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugResValues' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+:expo-modules-core:packageDebugResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:packageDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+:expo-modules-core:parseDebugLocalResources (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+:expo-modules-core:generateDebugRFile (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+:expo-modules-core:compileDebugKotlin (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:compileDebugKotlin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.83.6/react-android-0.83.6-debug.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download89906355995606579bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.react/react-android/0.83.6/743d7e58ca2fbd3a2b3f86207b0800169f866974/react-android-0.83.6-debug.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :expo-modules-core:compileDebugAndroidTestKotlin
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/build-tools/36.0.0/core-lambda-stubs.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27ed550e1b0a35700d2e492e89f022f5/transformed/appcompat-resources-1.7.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/d92c9e2dde8b7fb0fda20aed1e887e95/transformed/appcompat-1.7.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/46acae718c540810b0ac34f0aaca994f/transformed/fragment-1.5.4-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/dbd3152599b29e87889b857834a5faf8/transformed/activity-1.7.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30ac6382598b20bec177147e121cb496/transformed/loader-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/2ceb78c2be1909dfa34ea5bc946c79da/transformed/lifecycle-livedata-2.6.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/d5f57d1d323d01ffa10f4cc88fe5e746/transformed/lifecycle-viewmodel-2.6.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/aede78e54b0722309343c1c5eb633d99/transformed/lifecycle-viewmodel-savedstate-2.6.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7e2f2699b6d24a6421cc7325c2e19a2b/transformed/swiperefreshlayout-1.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/a931d93a6144177df4ff6a7d33fd33dc/transformed/drawerlayout-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/57514827977819101908facf72a2d1ec/transformed/vectordrawable-animated-1.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bbb96e2ac18342bbf69d9e8b57ededfc/transformed/vectordrawable-1.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c834f635df0b9e86bf4a215439c9f2a7/transformed/viewpager-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/ebf73e567054271debac29634c92b974/transformed/customview-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.10.2/c8705d275d81f19e8afaf3ff9b5bf7a4b6b6c19b/kotlinx-coroutines-android-1.10.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/ae00371e31260f96e3d077354201df31/transformed/fbjni-0.7.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/2.1.20/3c1003045c4f2a72f987a147abac8e7058be1183/kotlin-reflect-2.1.20.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/b5aed71a6cdc247e6e22eb0981ab1bf7/transformed/tracing-1.2.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/62e6939254eb71cc68ec1428c384c1bb/transformed/tracing-ktx-1.2.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/a2dd0f2023814e4b80dc12c8be87ab8a/transformed/versionedparcelable-1.1.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d957aba3513eac673ebc55184452508/transformed/cursoradapter-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/0bd216b9119cb0b69d4edab6e10079fe/transformed/savedstate-1.2.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/dd1d066dbf0c400f4f81c80d16d8d5c2/transformed/interpolator-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7a098622d05bd5d7dc09bd2043a7dc40/transformed/core-runtime-2.2.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3/core-common-2.2.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.4.2/bc60b5568a66d765a9fe8e266fd0c6c727e0b50b/collection-jvm-1.4.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/053b5f539198761e5d57a9985c96fec5/transformed/fresco-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/926eadce14d33cbe9e5ed58ea602fc78/transformed/imagepipeline-okhttp3-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/8fd3f7b5e3140785eaac61e29fec6e6d/transformed/middleware-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/0cbbaf198deb85fb0c1153beab534040/transformed/ui-common-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp-urlconnection/4.9.2/3b9e64d3d56370bc7488ed8b336d17a8013cb336/okhttp-urlconnection-4.9.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp/4.9.2/5302714ee9320b64cf65ed865e5f65981ef9ba46/okhttp-4.9.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.squareup.okio/okio/2.9.0/dcc813b08ce5933f8bdfd1dfbab4ad4bd170e7a/okio-jvm-2.9.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/d3c9c257250356359a9c7f9fd31629a1/transformed/annotation-experimental-1.4.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/2a8e2b270b275d722fffa08c42f9846e/transformed/core-viewtree-1.0.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/654071076df9f871dc2204bed9ef8d90/transformed/fbcore-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c04c86216e4e59efe2258584931884d3/transformed/drawee-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.0/ed04f49e186a116753ad70d34f0ac2925d1d8020/kotlin-stdlib-jdk8-1.8.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/f12f129ba6a5a08635367c79cbe89544/transformed/ui-core-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/8f2d2b78ac9582594e30b85f53962767/transformed/imagepipeline-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/a74abbe77d3657364cac49a7b265f514/transformed/imagepipeline-base-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/2.1.20/72672df5e83231744c00550955b10acb71ed49d6/kotlin-stdlib-jdk7-2.1.20.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/40968844b44c9c5987743f742ef76a81/transformed/autofill-1.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/b9e1af01911002443097159616fe099b/transformed/soloader-0.12.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.soloader/nativeloader/0.12.1/492cc5082540e19b29328f2f56c53255cb6e7cc6/nativeloader-0.12.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.soloader/annotation/0.12.1/945ada76f62253ba8e72cbf755d0e85ea7362cfe/annotation-0.12.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.infer.annotation/infer-annotation/0.18.0/27539793fe93ed7d92b6376281c16cda8278ab2f/infer-annotation-0.18.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-annotations-jvm/1.3.72/7dba6c57de526588d8080317bda0c14cd88c8055/kotlin-annotations-jvm-1.3.72.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/efbafb10a80c747e3c0d080e060c3b58/transformed/imagepipeline-native-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/4b9c9b3997ec07bd9fa4e2c15c58abc7/transformed/memory-type-ashmem-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/ef27b2458971d70a5a57993d59ff6221/transformed/memory-type-native-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/4f84535e2a7855fd3885aa098557faab/transformed/memory-type-java-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/2a6d322e559d69ea2b6328fc008cc94f/transformed/nativeimagefilters-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/68ed43c3c0fd97fda86629c64f338d84/transformed/nativeimagetranscoder-3.6.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.yoga/proguard-annotations/1.19.0/fcbbb39052e6490eaaf6a6959c49c3a4fbe87c63/proguard-annotations-1.19.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/javax.inject/javax.inject/1/6975da39a7040257bd51d21a231b76c915872d38/javax.inject-1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36/android.jar because:
+  Build cache is disabled
+Caching disabled for task ':expo-modules-core:compileDebugKotlin' because:
+  Build cache is disabled
+Task ':expo-modules-core:compileDebugKotlin' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':expo-modules-core:compileDebugKotlin'.
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/main/kotlin', not found
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+Kotlin source files: /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/apploader/RNHeadlessAppLoader.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/FabricComponentsRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/filesystem/Permission.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/constants/ConstantsInterface.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponse.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderHelper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/imageloader/ImageLoaderInterface.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/UnsafeAllocator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructorFactory.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructor.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/ExceptionDecorator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CodedException.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CommonExceptions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableTypeExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/tests/RuntimeHolder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/decorators/JSDecoratorsBridgingObject.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptValue.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptTypedArray.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/CppType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JSIContext.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIFunctionBody.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptWeakObject.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIUtils.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ArrayBuffer.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/WorkletRuntimeInstaller.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ExpectedType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIDeallocator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptArrayBuffer.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ReturnType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/MainRuntimeInstaller.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Worklet.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Serializable.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/WorkletNativeRuntime.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptModuleObject.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/PromiseImpl.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptFunction.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptObject.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/Runtime.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/MainRuntime.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/WorkletRuntime.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModulesProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultCaller.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultContract.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultFallbackCallback.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/DataPersistor.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultLauncher.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/ActivityResultsManager.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/ClassRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedRef.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObject.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/OnActivityAvailableListener.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAwareHelper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAware.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleHolder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassDefinitionData.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassComponentBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/DynamicExtenstions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/Module.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleConvertersBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/DefinitionMarker.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionData.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Promise.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/CoreLogger.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Field.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Required.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/RecordTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Record.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/Formatter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/RecordExtension.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueSelector.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueOrSkip.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/FormattedRecord.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/PropertySelector.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/FilteredIterator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/UnitTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypedArrayTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ListTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/FileTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/PathTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnforceType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DurationTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ArrayTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ColorTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterHelper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ExpoDynamic.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefinedTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefined.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/PairTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterCollection.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/UriTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/URLTypConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DateTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReadableArgumentsTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnumTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JavaScriptFunctionTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EitherTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Either.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Enumerable.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/MapTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/folly/FollyDynamicExtensionConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/SetTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/NullableTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/SerializableTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/WorkletTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ByteArrayTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/EnumExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Uuidv5.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Exceptions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KotlinInteropModuleRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/RuntimeContext.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/apifeatures/Features.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEvent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/NativeModulesProxyModule.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/JSLoggerModule.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/CoreModule.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/tracing/ExpoTrace.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ArrayExtenstions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AndroidExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableArrayIterator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KPromiseWrapper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactLifecycleDelegate.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/ConcreteTypedArrays.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArrayIterator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/GenericTypedArray.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArray.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/edgeToEdge/EdgeToEdgePackage.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/SavableTrait.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/Trait.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ConcatIterator.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/CurrentActivityProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/AppContextProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventsDefinition.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/OnActivityResultPayload.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/KModuleEventEmitterWrapper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventName.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventEmitter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventListener.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Utils.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoModulesHelper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponentBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/EventObservingDefinition.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionData.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponentBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/cdp/CdpNetworkTypes.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoRequestCdpInterceptor.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoNetworkInspectOkHttpInterceptors.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/OkHttpExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/Service.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/AppDirectoriesService.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/ServicesRegistry.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/FilePermissionService.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoBridgeModule.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/decorators/CSSProps.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ErrorView.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinition.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/CallbacksDefinition.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ShadowNodeProxy.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/AnyViewProp.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewTypeConverter.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/SimpleViewManagerWrapper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewFunctionHolder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoView.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinitionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/FilteredReadableMap.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/GroupViewManagerWrapper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerWrapperDelegate.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerDefinition.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ConcreteViewProp.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewWrapperDelegateHolder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/UntypedAsyncFunctionComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/FunctionBuilder.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SyncFunctionComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionWithPromiseComponent.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AnyFunction.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KClassExtensions.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/EmulatorUtilities.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/KotlinUtilities.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/VRUtilities.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModulePriorities.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ContextDestroyedException.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ModuleDestroyedException.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogHandler.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerTimer.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLog.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerUtils.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogSerialDispatchQueue.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandler.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/OSLogHandler.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogType.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandlers.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/Logger.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/AppLoaderProvider.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapHelper.kt, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/withoutCompose/expo/modules/kotlin/views/ModuleDefinitionBuilderComposeExtension.kt
+Java source files: /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryAdapter.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactAdapterPackage.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/NativeModulesProxy.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryReadyNotifier.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactModuleRegistryProvider.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactPackagesProvider.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/UIManagerModuleWrapper.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/EventEmitterModule.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/views/ViewManagerAdapterUtils.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/camera/CameraViewInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/Permissions.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponseListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsStatus.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerUtilsInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumer.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskExecutionCallback.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumerInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderInterface.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/FileUtilities.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ApplicationLifecycleListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/RegistryLifecycleListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Consumer.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/SingletonModule.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityProvider.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/JavaScriptContextProvider.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/InternalModule.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/LifecycleEventListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactNativeHostHandler.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/DoNotStrip.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityLifecycleListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/CodedThrowable.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Package.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityEventListener.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/UIManager.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/EventEmitter.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityHandler.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Arguments.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistryProvider.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistry.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/ReadableArguments.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/MapArguments.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/BasePackage.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/InvalidArgumentException.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedRuntimeException.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedException.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/Promise.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/HeadlessAppLoader.java, /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapBackingFieldAccessor.java, /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/generated/source/buildConfig/debug/expo/modules/BuildConfig.java
+Script source files: 
+Script file extensions: 
+Using Kotlin/JVM incremental compilation
+[KOTLIN] Kotlin compilation 'jdkHome' argument: null
+Finished executing kotlin compiler using IN_PROCESS strategy
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/AppLoaderProvider.kt:34:52 Unchecked cast of 'Class<*>!' to 'Class<out HeadlessAppLoader>'.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:13:8 'class UIManagerModule : ReactContextBaseJavaModule, OnBatchCompleteListener, LifecycleEventListener, UIManager' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:21:8 'typealias ErrorManagerModule = JSLoggerModule' is deprecated. Use JSLoggerModule instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:59:13 'val hostingRuntimeContext: MainRuntime' is deprecated. Use AppContext.runtimeContext instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:257:21 'typealias ErrorManagerModule = JSLoggerModule' is deprecated. Use JSLoggerModule instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:366:21 'val DEFAULT: Int' is deprecated. UIManagerType.DEFAULT will be deleted in the next release of React Native. Use [LEGACY] instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt:367:10 'class UIManagerModule : ReactContextBaseJavaModule, OnBatchCompleteListener, LifecycleEventListener, UIManager' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/NativeModulesProxyModule.kt:16:5 'fun Constants(legacyConstantsProvider: () -> Map<String, Any?>): Unit' is deprecated. Use `Constant` or `Property` instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt:464:16 'val errorManager: JSLoggerModule?' is deprecated. Use AppContext.jsLogger instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt:464:30 'fun reportExceptionToLogBox(codedException: CodedException): Unit' is deprecated. Use appContext.jsLogger.error(...) instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerDefinition.kt:41:16 'val errorManager: JSLoggerModule?' is deprecated. Use AppContext.jsLogger instead.
+w: file:///workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerDefinition.kt:41:30 'fun reportExceptionToLogBox(codedException: CodedException): Unit' is deprecated. Use appContext.jsLogger.error(...) instead.
+Resolve mutations for :expo-modules-core:javaPreCompileDebug (Thread[included builds,5,main]) started.
+:expo-modules-core:javaPreCompileDebug (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:javaPreCompileDebug
+Caching disabled for task ':expo-modules-core:javaPreCompileDebug' because:
+  Build cache is disabled
+Task ':expo-modules-core:javaPreCompileDebug' is not up-to-date because:
+  No history is available.
+Resolve mutations for :expo-modules-core:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+:expo-modules-core:compileDebugJavaWithJavac (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:compileDebugJavaWithJavac
+Caching disabled for JdkImageTransform: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36/core-for-system-modules.jar because:
+  Build cache is disabled
+Starting process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink''. Working directory: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink --version
+Successfully started process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink''
+Starting process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac''. Working directory: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac --system=none --patch-module=java.base=/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36/core-for-system-modules.jar -d /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/temp /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/temp/module-info.java
+Successfully started process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac''
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=47765 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=47765 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+
+Starting process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jmod''. Working directory: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jmod create --module-version 17 --target-platform LINUX-OTHER --class-path /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/temp/module.jar /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/temp/jmod/java.base.jmod
+Successfully started process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jmod''
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=47765 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=47765 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+
+Starting process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink''. Working directory: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink --module-path /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/temp/jmod --add-modules java.base --output /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/56c1161cafda70138fd0f3d725f67ad1-af570f8a-6996-483f-b8f3-435ed9d30fdf/transformed/output/jdkImage --disable-plugin system-modules
+Successfully started process 'command '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/jlink''
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=47765 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=47765 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+
+Custom actions are attached to task ':expo-modules-core:compileDebugJavaWithJavac'.
+Caching disabled for task ':expo-modules-core:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':expo-modules-core:compileDebugJavaWithJavac' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':expo-modules-core:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'.
+file or directory '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/src/debug/java', not found
+Compiling with JDK Java compiler API.
+Note: /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryAdapter.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Class dependency analysis for incremental compilation took 0.166 secs.
+Created classpath snapshot for incremental compilation in 13.185 secs.
+Resolve mutations for :expo-modules-core:bundleLibCompileToJarDebug (Thread[included builds,5,main]) started.
+:expo-modules-core:bundleLibCompileToJarDebug (Thread[included builds,5,main]) started.
+
+> Task :expo-modules-core:bundleLibCompileToJarDebug
+Caching disabled for task ':expo-modules-core:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Task ':expo-modules-core:bundleLibCompileToJarDebug' is not up-to-date because:
+  No history is available.
+work action resolve classes.jar (project :expo-modules-core) (Thread[included builds,5,main]) started.
+Resolve mutations for :walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':walkthu-indoor-capture:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :walkthu-indoor-capture:preBuild (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:preBuild (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:preBuild UP-TO-DATE
+Skipping task ':walkthu-indoor-capture:preBuild' as it has no actions.
+Resolve mutations for :walkthu-indoor-capture:preDebugBuild (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:preDebugBuild (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:preDebugBuild UP-TO-DATE
+Skipping task ':walkthu-indoor-capture:preDebugBuild' as it has no actions.
+Resolve mutations for :walkthu-indoor-capture:generateDebugResValues (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugResValues (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugResValues
+Caching disabled for task ':walkthu-indoor-capture:generateDebugResValues' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:generateDebugResValues' is not up-to-date because:
+  No history is available.
+Resolve mutations for :walkthu-indoor-capture:generateDebugResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugResources
+Caching disabled for task ':walkthu-indoor-capture:generateDebugResources' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:generateDebugResources' is not up-to-date because:
+  No history is available.
+Resolve mutations for :walkthu-indoor-capture:packageDebugResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:packageDebugResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:packageDebugResources
+Caching disabled for task ':walkthu-indoor-capture:packageDebugResources' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:packageDebugResources' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':walkthu-indoor-capture:packageDebugResources'.
+[MergeResources] Inputs are non-incremental full task action.
+Resolve mutations for :walkthu-indoor-capture:parseDebugLocalResources (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:parseDebugLocalResources (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:parseDebugLocalResources
+Caching disabled for task ':walkthu-indoor-capture:parseDebugLocalResources' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:parseDebugLocalResources' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':walkthu-indoor-capture:parseDebugLocalResources'.
+Resolve mutations for :walkthu-indoor-capture:generateDebugRFile (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:generateDebugRFile (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:generateDebugRFile
+Caching disabled for task ':walkthu-indoor-capture:generateDebugRFile' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:generateDebugRFile' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':walkthu-indoor-capture:generateDebugRFile'.
+Resolve mutations for :walkthu-indoor-capture:compileDebugKotlin (Thread[included builds,5,main]) started.
+:walkthu-indoor-capture:compileDebugKotlin (Thread[included builds,5,main]) started.
+
+> Task :walkthu-indoor-capture:compileDebugKotlin
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-video/1.5.1/camera-video-1.5.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13791366081622254197bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1/fd4c563004f87ab555a2f7eaf2ec9225023b6493/camera-video-1.5.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-lifecycle/1.5.1/camera-lifecycle-1.5.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11684198027003242782bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/fb9cee47a1e3cb3b235144313abeed09eac93f1a/camera-lifecycle-1.5.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-camera2/1.5.1/camera-camera2-1.5.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4947415772113967105bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1/55f2271323ef472efa8c8df97033c238869357ea/camera-camera2-1.5.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download10464701439751226184bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1/d7ebad453e5c90a8253778ef8b25f4b0ff29a769/camera-core-1.5.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8119673035407989964bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/bb0e192bd7c2b6b8217440d36e9758e377e450/kotlinx-coroutines-core-jvm-1.8.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.8.1/kotlinx-coroutines-android-1.8.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download13407403762047405675bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/73e2acdd18df99dd4849d99f188dff529fc0afe0/kotlinx-coroutines-android-1.8.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core/1.3.2/core-1.3.2.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4066253693505535542bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.3.2/18a4755efb834c487bac7062e508465f0c853218/core-1.3.2.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.1.0/lifecycle-runtime-2.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download3141698902887092737bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.1.0/24af6c5162c83b5bf073e16608fd87821422fe48/lifecycle-runtime-2.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.3.1/lifecycle-livedata-2.3.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download11862368106004539128bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1/c03a11a1e3f500664be72626f1d17117a42a5c01/lifecycle-livedata-2.3.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.1.0/core-runtime-2.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17254284511180032392bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.arch.core/core-runtime/2.1.0/2df0e03029caae7863ccb4825addaadc8ab6780c/core-runtime-2.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.3.1/lifecycle-livedata-core-2.3.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download16121455969862040304bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1/d6d9279495dc234dc37cecf461b3b626825086ef/lifecycle-livedata-core-2.3.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.3.1/lifecycle-common-2.3.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download663932336084483587bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/fc466261d52f4433863642fb40d12441ae274a98/lifecycle-common-2.3.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.0/versionedparcelable-1.1.0.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download4878625950457320167bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable/1.1.0/91acce73e00a17b524f6697f6c3893efb8ea349f/versionedparcelable-1.1.0.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.1.0/collection-1.1.0.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download2049786393293960226bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection/1.1.0/1f27220b47669781457de0d600849a5de0e89909/collection-1.1.0.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.8.1/annotation-jvm-1.8.1.jar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download8567446921838570057bin
+Caching disabled for IdentityTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/b8a16fe526014b7941c1debaccaf9c5153692dbb/annotation-jvm-1.8.1.jar because:
+  Build cache is disabled
+  Caching not enabled.
+Downloading https://dl.google.com/dl/android/maven2/androidx/camera/camera-view/1.5.1/camera-view-1.5.1.aar to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download953777929778535404bin
+Caching disabled for AarToClassTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1/b4a795f036cd79e596e584ee387dc8c8ecb092da/camera-view-1.5.1.aar because:
+  Build cache is disabled
+  Caching not enabled.
+Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :walkthu-indoor-capture:compileDebugAndroidTestKotlin
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/walkthu-indoor-capture/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/90b60dd030d41b00393bbd04208f5a1c/transformed/camera-video-1.5.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/bb0e192bd7c2b6b8217440d36e9758e377e450/kotlinx-coroutines-core-jvm-1.8.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/73e2acdd18df99dd4849d99f188dff529fc0afe0/kotlinx-coroutines-android-1.8.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/57605e69b728fa2c3704818a049a11fa/transformed/core-1.3.2-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/a69e00a55c747c2be78735440854f0ee/transformed/lifecycle-runtime-2.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/26befd96fcb9e81579f5195b293f221b/transformed/lifecycle-livedata-2.3.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/2ffea9d3826289454c5637ff2b76f5e6/transformed/core-runtime-2.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/96919cb0519b0b9dadd44b4436cc62b2/transformed/lifecycle-livedata-core-2.3.1-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/fc466261d52f4433863642fb40d12441ae274a98/lifecycle-common-2.3.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/25e63e685c9bb5e9abfdd07491c30fd8/transformed/versionedparcelable-1.1.0-api.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection/1.1.0/1f27220b47669781457de0d600849a5de0e89909/collection-1.1.0.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/b8a16fe526014b7941c1debaccaf9c5153692dbb/annotation-jvm-1.8.1.jar because:
+  Build cache is disabled
+Caching disabled for BuildToolsApiClasspathEntrySnapshotTransform: /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/outputs/expo-modules-core/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar because:
+  Build cache is disabled
+Caching disabled for task ':walkthu-indoor-capture:compileDebugKotlin' because:
+  Build cache is disabled
+Task ':walkthu-indoor-capture:compileDebugKotlin' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':walkthu-indoor-capture:compileDebugKotlin'.
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/kotlin', not found
+file or directory '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/debug/java', not found
+Kotlin source files: /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt, /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt, /workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt
+Java source files: 
+Script source files: 
+Script file extensions: 
+Using Kotlin/JVM incremental compilation
+[KOTLIN] Kotlin compilation 'jdkHome' argument: null
+Finished executing kotlin compiler using IN_PROCESS strategy
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:35:27 Unresolved reference 'DefaultLifecycleObserver'.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:49:100 Unresolved reference 'DefaultLifecycleObserver'.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:123:38 Argument type mismatch: actual type is 'IndoorCaptureView', but 'LifecycleObserver' was expected.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:129:35 Argument type mismatch: actual type is 'IndoorCaptureView', but 'LifecycleObserver' was expected.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:134:38 Argument type mismatch: actual type is 'IndoorCaptureView', but 'LifecycleObserver' was expected.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:138:3 'onPause' overrides nothing.
+e: file:///workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt:139:3 'onResume' overrides nothing.
+
+> Task :walkthu-indoor-capture:compileDebugKotlin FAILED
+Build 896bdc6b-b6b3-4077-8bf1-2f23c242097c is closed
+Build 56b64c25-c60c-4f48-9d95-c22d9cd37d31 is closed
+Build f5bffd52-75f7-423c-92eb-a59b8446a496 is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':walkthu-indoor-capture:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 5m 5s
+26 actionable tasks: 10 executed, 16 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.

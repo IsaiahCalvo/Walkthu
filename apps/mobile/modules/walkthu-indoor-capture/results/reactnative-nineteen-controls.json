@@ -1,0 +1,24 @@
+{
+  "state": "passed",
+  "scope": "nineteen tiny authored archive, managed-proxy,32-slot admission,cache identity and exact SDK metadata and official RN redirect-host controls; no SDK/compiler/external network",
+  "source_freeze": "819ab3eb9af56dd93b349fa245720941f9702f28a6fbbfe352af73b6374b998e",
+  "started_utc": "2026-10-16T13:04:24.246933+00:00",
+  "verified_inputs": 450,
+  "argv": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "group": 224193,
+  "exit_code": 0,
+  "remaining_group": [],
+  "source_after_verified_inputs": 450,
+  "log_sha256": "4e7493d349e7cc684cf2538b5999d85d5170818b53188d8971c9a6854cbe4293",
+  "elapsed_s": 2.93358731000626
+}

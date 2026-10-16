@@ -1,0 +1,77 @@
+{
+  "state": "actual original Core Kotlin+Java compiled/JAR; actual module Kotlin failed missing lifecycle DefaultLifecycleObserver dependency",
+  "source_commit": "fe38d1b",
+  "source_freeze": "819ab3eb9af56dd93b349fa245720941f9702f28a6fbbfe352af73b6374b998e",
+  "true_gradle_exit": 1,
+  "wrapper_exit": 1,
+  "original_core_api_classes": [
+    {
+      "path": "outputs/expo-modules-core/intermediates/javac/debug/compileDebugJavaWithJavac/classes/expo/modules/adapters/react/ModuleRegistryAdapter.class",
+      "bytes": 7941,
+      "sha256": "7bf39fab6d479d3f7897aacbe874e6e7d7434a77d685e67808f3842364930763"
+    },
+    {
+      "path": "outputs/expo-modules-core/tmp/kotlin-classes/debug/expo/modules/kotlin/views/ExpoView.class",
+      "bytes": 4147,
+      "sha256": "30f5270d5668c03ec4a3761c6286bc55a02602fbcd00c27621632b3f38f2e408"
+    }
+  ],
+  "capture_module_api_qualification": false,
+  "actual_rn_artifact": {
+    "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.facebook.react/react-android/0.83.6/743d7e58ca2fbd3a2b3f86207b0800169f866974/react-android-0.83.6-debug.aar",
+    "bytes": 232151160,
+    "published_sha256": "3218ed658e1fee2f951f9f1cf82567011aebae01073f338a17a9397c3f9758df",
+    "actual_sha256": "3218ed658e1fee2f951f9f1cf82567011aebae01073f338a17a9397c3f9758df",
+    "published_match": true
+  },
+  "controls_passed": 19,
+  "controls_s": 2.93358731000626,
+  "execution_s": 364.4903374729911,
+  "cleanup_s": 0.2242389059974812,
+  "postcheck_s": 19.751905629003886,
+  "total_s": 384.46663162999903,
+  "cumulative_b0_wall_s": 2187.2363317249983,
+  "immutable_checks": {
+    "source_unchanged": true,
+    "sdk_unchanged": true,
+    "jdk_unchanged": true,
+    "gradle_unchanged": true,
+    "immutable_harness_inputs_unchanged": true,
+    "immutable_sources_after_unchanged": true
+  },
+  "final_owned": [],
+  "current_tls_bytes": 237341841,
+  "cumulative_maven_preflight_tls_bytes": 483869699,
+  "remaining_maven_tls_bytes": 589872125,
+  "stage_b_accounted_bytes": 942157331,
+  "a1_b_tool_metadata_tls_accounted_bytes": 1006373027,
+  "wire_bytes_claim": false,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.json",
+      "bytes": 9032640,
+      "sha256": "d946fcc15754c74b95c1e7cf2ffed0354aa49dec29d55b0abfcfd92dcfe47be9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.log",
+      "bytes": 129987,
+      "sha256": "64a9e8271caa0739b9aac68802230dbc54a374e617b678b7a09040a070ce272f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/reactnative-nineteen-controls.json",
+      "bytes": 816,
+      "sha256": "ca5ac0cde74adecd8f0b7e1270e3eb77f83ad8b65ce82cdcb205c827c229ea5c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/reactnative-nineteen-controls.log",
+      "bytes": 2556,
+      "sha256": "4e7493d349e7cc684cf2538b5999d85d5170818b53188d8971c9a6854cbe4293"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/reactnative-nineteen-controls-runner.py",
+      "bytes": 2672,
+      "sha256": "b848f5822c2e2b1114a81173bc3920e65f63ae5b088643e2978531367f7149e0"
+    }
+  ],
+  "next": "inspect real compile classpath and declare needed original AndroidX lifecycle dependency; preserve exact Core output and current cache; no source stubs, native metadata/aux changes or blind rerun"
+}
