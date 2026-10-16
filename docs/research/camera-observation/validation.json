@@ -67,6 +67,15 @@
       "mobileMatching": 28,
       "mobileTotal": 28,
       "bothSnapshotsEqual": true
+    },
+    "diffCheck": {
+      "sourceScopedExit": 0,
+      "fullStagedExit": 2,
+      "bytePreservingExclusions": [
+        "experiments/visual-features/vendor/**",
+        "docs/research/camera-observation/*.log"
+      ],
+      "reason": "Pinned upstream CRLF/trailing whitespace and exact log terminal blank lines retained; vendor bytes independently verified."
     }
   },
   "evidenceLimits": [

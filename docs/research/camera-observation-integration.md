@@ -91,6 +91,14 @@ the actual shared engine; strict mode also remains without a page estimate.
 These synthetic journals stay outside Git. Only aggregate results/hashes and
 synthetic UI screenshots are retained.
 
+The parent staged diff check reports upstream CRLF/trailing whitespace in the
+byte-exact vendor subset and final blank lines in verbatim command logs. Those
+bytes were deliberately retained for source verification. The committed diff
+check excluding only `experiments/visual-features/vendor/**` and the captured
+`camera-observation/*.log` files passes; no source-code formatting error was
+ignored. Earlier agent `git diff --check` results preceded staging new files and
+therefore did not check those untracked vendor/log files.
+
 Two local server setup attempts failed on missing public Supabase configuration;
 no credential was requested. The successful server used a loopback Supabase URL
 and a deliberately nonfunctional synthetic public key, with no session cookies.
