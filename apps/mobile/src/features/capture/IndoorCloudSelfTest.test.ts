@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = vi.hoisted(() => ({ permission: vi.fn(), frameAck: vi.fn(), imuAck: vi.fn(), reset: vi.fn(),
   props: null as null | { onFrame(e: { nativeEvent: Record<string, unknown> }): void; onCaptureStatus(e: { nativeEvent: Record<string, unknown> }): void },
-  available: true, mounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
+  available: true, mounts: 0, authoredMounts: 0, workerCalls: 0, active: "active", listeners: new Set<(value: string) => void>() }));
 vi.mock("react-native", async () => {
   const R = await import("react");
   const box = (p: { children?: React.ReactNode }) => R.createElement("div", null, p.children);
@@ -37,6 +37,15 @@ vi.mock("../../../../../experiments/native-worker-vio/OfflineNativeWorkerHost", 
     native.workerCalls++;
     const processor = R.useMemo(() => ({ processFrame: async () => ({ state: "unknown", featureCount: 0 }), reset: native.reset }), []);
     return { processor, availability: { status: "available" }, host: R.createElement("div", { "data-testid": "mock-worker-host" }) };
+  } };
+});
+// The authored leaf has its own real lifecycle controls; this seam checks mode ownership only.
+vi.mock("./IndoorCloudWorkerFixture", async () => {
+  const R = await import("react");
+  return { IndoorCloudWorkerFixture: ({ onClose }: { onClose(): void }) => {
+    R.useEffect(() => { native.authoredMounts++; return () => { native.authoredMounts--; }; }, []);
+    return R.createElement("div", { "data-testid": "authored-fixture-port" },
+      R.createElement("button", { onClick: onClose }, "Close"));
   } };
 });
 vi.mock("../../lib/supabase", () => { throw Error("Self-test must not load Supabase"); });
@@ -100,6 +109,18 @@ describe("actual capture and Basalt composition with mocked native/worker bounda
       phase: "idle", generation: null, completedFrames: null, kernelReadyObserved: false, transportAckSuccesses: null, imuAbiCommandCount: null, nativeQualified: false, metricPose: null });
     expect(native.workerCalls).toBe(0); expect(native.permission).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Close" })); expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();
+  });
+  it("opens only the separately selected authored leaf without native counters or a camera source", () => {
+    render(React.createElement(IndoorCloudSelfTest)); expect(native.authoredMounts).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Run authored Worker check" }));
+    expect(native.authoredMounts).toBe(1); expect(screen.getByTestId("authored-fixture-port")).toBeTruthy();
+    expect(native.mounts).toBe(0); expect(native.workerCalls).toBe(0); expect(native.permission).not.toHaveBeenCalled();
+    expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();
+    expect(screen.queryByText(/^Frame ACK successes/)).toBeNull();
+    expect(screen.getByText(/Events 0 · candidates 0 · losses 0/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" })); expect(native.authoredMounts).toBe(0);
+    expect(screen.queryByTestId("authored-fixture-port")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Run authored Worker check" })); expect(native.authoredMounts).toBe(1);
   });
   it("requests no camera or Worker on the initial local menu", () => {
     render(React.createElement(IndoorCloudSelfTest)); expect(native.permission).not.toHaveBeenCalled(); expect(native.workerCalls).toBe(0); expect(native.mounts).toBe(0);

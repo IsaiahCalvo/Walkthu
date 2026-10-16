@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { IndoorTrackingEvent } from "@walkthrough/shared";
 import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
 import { BasaltIndoorSession, type BasaltSessionDiagnostic } from "./BasaltIndoorSession";
+import { IndoorCloudWorkerFixture } from "./IndoorCloudWorkerFixture";
 import { initialCloudWorkerStatus, type CloudWorkerStatus } from "./cloud-worker-status";
 
 const reasons = new Set([
@@ -17,14 +18,14 @@ const increment = (value: number) => Math.min(Number.MAX_SAFE_INTEGER, value + 1
 
 /** Local smoke route: no plans, accounts, database, remote event sink or raw-event retention. */
 export function IndoorCloudSelfTest() {
-  const [mode, setMode] = useState<"capture" | "basalt" | null>(null);
+  const [mode, setMode] = useState<"capture" | "basalt" | "authored" | null>(null);
   const [run, setRun] = useState(0);
   const [capture, setCapture] = useState<IndoorCaptureDiagnostics | null>(null);
   const [worker, setWorker] = useState<CloudWorkerStatus>(initialCloudWorkerStatus);
   const generation = useRef(0);
   const [totals, setTotals] = useState<Totals>(initial);
   useEffect(() => () => { generation.current += 1; }, []);
-  const open = (next: "capture" | "basalt") => {
+  const open = (next: "capture" | "basalt" | "authored") => {
     generation.current += 1; setRun(generation.current); setCapture(null); setWorker(initialCloudWorkerStatus()); setMode(next);
   };
   const close = () => { generation.current += 1; setMode(null); };
@@ -64,7 +65,8 @@ export function IndoorCloudSelfTest() {
     {mode === null ? <View style={styles.menu}>
       <Pressable accessibilityRole="button" accessibilityLabel="Open capture diagnostics" testID="indoor-selftest-capture" style={styles.button} onPress={() => open("capture")}><Text style={styles.label}>Open capture diagnostics</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Open offline Basalt" testID="indoor-selftest-basalt" style={styles.button} onPress={() => open("basalt")}><Text style={styles.label}>Open offline Basalt</Text></Pressable>
-    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} onDiagnostics={onDiagnostics} /> :
+      <Pressable accessibilityRole="button" accessibilityLabel="Run authored Worker check" testID="indoor-selftest-authored" style={styles.button} onPress={() => open("authored")}><Text style={styles.label}>Run authored Worker check</Text></Pressable>
+    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} onDiagnostics={onDiagnostics} /> : mode === "authored" ? <IndoorCloudWorkerFixture key={run} onClose={close} /> :
       <BasaltIndoorSession key={run} ownerScope={`cloud-selftest:run-${run}`} onEvent={onEvent} onClose={close} onWorkerDiagnostics={onWorkerDiagnostics} />}
   </View>;
 }
