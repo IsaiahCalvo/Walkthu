@@ -1,0 +1,220 @@
+{
+  "scope": "primary-source-and-existing-controller-bytes-not-actual-installed-Go-fingerprint",
+  "observed_date_utc": "2026-10-16",
+  "base_commit": "eb65de56b4091f41ca3a116c66fa875ef9c3ea18",
+  "new_source_acquisition": {
+    "protocol_commit": "edfc570",
+    "total_cap_bytes": 1048576,
+    "single_cap_bytes": 262144,
+    "sources": [
+      {
+        "name": "rn-LICENSE",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/LICENSE",
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      {
+        "name": "apple-cmlogitem.json",
+        "url": "https://developer.apple.com/tutorials/data/documentation/coremotion/cmlogitem/timestamp.json",
+        "bytes": 8814,
+        "sha256": "d24ac5a0f3e81f9fcc6d8d9353fa02cedb9950b2e4215dbf4c06eb33200a2445"
+      },
+      {
+        "name": "rvfc.html",
+        "url": "https://wicg.github.io/video-rvfc/",
+        "bytes": 141894,
+        "sha256": "ab99d1d44947e99488c862a1efafe35cd8071d34db62964a32c15f185ec52979"
+      },
+      {
+        "name": "rn-Performance.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/nativemodule/webperformance/NativePerformance.cpp",
+        "bytes": 13206,
+        "sha256": "ec191f7d8960be06c6d011d8ee5f0ed03719659b2129ef70036bb14ee5830c6b"
+      },
+      {
+        "name": "rn-jsiexecutor.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/jsiexecutor/jsireact/JSIExecutor.cpp",
+        "bytes": 18563,
+        "sha256": "4efb9c0ca2771591b5259832c9cea2195a2bd9f098e9f80f1a77773719858329"
+      },
+      {
+        "name": "rn-Performance.h",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/nativemodule/webperformance/NativePerformance.h",
+        "bytes": 6732,
+        "sha256": "e2b9b86d868e54cfeea25a80f0477c3b7f0a2b6b987f9da492fefe85b3e13d84"
+      },
+      {
+        "name": "rn-primitives.h",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/timing/primitives.h",
+        "bytes": 11015,
+        "sha256": "c1b629efa8b6348f7c4e575749444c1e45c5cd347acddcbd1115541713899514"
+      },
+      {
+        "name": "rn-performance-js",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/src/private/webapis/performance/Performance.js",
+        "bytes": 14671,
+        "sha256": "f7ac77abae17c550dbc115bca5ba0e3ba84c260d216ee82bab2ae62cab45838a"
+      },
+      {
+        "name": "rn-performance-utilities.js",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/src/private/webapis/performance/internals/Utilities.js",
+        "bytes": 768,
+        "sha256": "d139614c34f811b99ab3ccda3ea642d8d4533c6dfe8c7f0c24207b1d88a3a9c4"
+      },
+      {
+        "name": "image-capture-directory.json",
+        "url": "https://api.github.com/repos/w3c/mediacapture-image/contents/",
+        "bytes": 11801,
+        "sha256": "1554e1f6950aa249042aa8af67203b82744bbf115745e126312113285ff1c9c6"
+      },
+      {
+        "name": "image-capture.bs",
+        "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/main/index.bs",
+        "bytes": 61195,
+        "sha256": "959dc0ed77436f693d7d6a9a76c2a61b711d03b899a264689323e68c5fcf20e5"
+      },
+      {
+        "name": "image-capture-LICENSE.md",
+        "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/main/LICENSE.md",
+        "bytes": 167,
+        "sha256": "232da9c6c2b9f7e19e5d85cc7cf43760d80b7c4174406ac6404fa2c1b51d531b"
+      }
+    ],
+    "failures": [
+      {
+        "name": "rn-jsiexecutor.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/ReactCommon/jsiexecutor/jsireact/JSIExecutor.cpp",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-PlatformTime.h",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/ReactCommon/cxxreact/PlatformTime.h",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-PlatformTime.mm",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/ReactCommon/cxxreact/PlatformTime.mm",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-Performance.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/ReactCommon/react/nativemodule/webperformance/NativePerformance.cpp",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-PerformanceCxx.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/nativemodule/webperformance/NativePerformanceCxx.cpp",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-PlatformTime.h",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/cxxreact/PlatformTime.h",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-PlatformTime.mm",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/cxxreact/PlatformTime.mm",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "rn-primitives.cpp",
+        "url": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/timing/primitives.cpp",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "image-capture.bs",
+        "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/gh-pages/index.bs",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "name": "image-capture.html",
+        "url": "https://raw.githubusercontent.com/w3c/mediacapture-image/gh-pages/index.html",
+        "error": "cap"
+      }
+    ],
+    "new_bytes": 289914,
+    "discarded_cap_prefix_bytes": 262145,
+    "total_observed_body_bytes_including_discarded_prefix": 552059
+  },
+  "reused_sources": [
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-dom-swift",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/ios/DomWebView.swift",
+      "bytes": 14037,
+      "sha256": "8c292e5c07f0bc4bd2a55763e1aaa5b2d2755ff76c55b352dd8f2864ab5ffc37",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-dom-wrapper.tsx",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/src/dom/webview-wrapper.tsx",
+      "bytes": 9130,
+      "sha256": "ea3fbc04e332392357f0ba6bbb5bb075cdcd2dadc4842815dc7feeced7f13d51",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-dom-marshal.tsx",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/src/dom/marshal.tsx",
+      "bytes": 3600,
+      "sha256": "76119563f967e867752972ed55062900c5aee3064201df6a92c64a3967477c73",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-go.lock",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/apps/expo-go/ios/Podfile.lock",
+      "bytes": 141709,
+      "sha256": "6f7642ae889097d33b4a958c81c37a4d52f2976b393ea01ec2565def10bb7086",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/gl-ios_EXGLCameraObject.mm",
+      "url": "https://raw.githubusercontent.com/expo/expo/b9503d06b8e130abfca1bc16f671dbefb41ad709/packages/expo-gl/ios/EXGLCameraObject.mm",
+      "bytes": 3587,
+      "sha256": "effe22243db67ef8d5a7fd05199a0f1beac3ee9ead9bf0f43985f7392780eac0",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/camera-src_Camera.types.ts",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo-camera/src/Camera.types.ts",
+      "bytes": 20679,
+      "sha256": "9039e68c52e4cbed393f3b91e253d0c1b7e01003e317e580d7129e5d2109ee7d",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/tmp/walkthu-camera-motion-source/expo-LICENSE",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/workspace/scratch/basalt-device-envelope-sources/published-AccelerometerModule.swift",
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/AccelerometerModule.swift",
+      "bytes": 1366,
+      "sha256": "32ce08a0e3cd004d479addf76f0ac47f922536bc0e067ba0ade3432dd6776b0f",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/workspace/scratch/basalt-device-envelope-sources/published-GyroscopeModule.swift",
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/GyroscopeModule.swift",
+      "bytes": 1288,
+      "sha256": "b6b867c2cd7b817bdbc8a780d6af071681687666c95fdf445faa17b18369cfce",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    },
+    {
+      "path": "/workspace/scratch/basalt-device-envelope-sources/published-DeviceMotionModule.swift",
+      "url": "https://raw.githubusercontent.com/expo/expo/9e5319c0f821a27b7924841903abae50e2b41790/packages/expo-sensors/ios/DeviceMotionModule.swift",
+      "bytes": 3536,
+      "sha256": "2cb8d8e370af572a9f2f64b26717f01be581c97e79c7cfad73217dc4988f50f9",
+      "acquisition": "reused-existing-public-source-cache-no-download"
+    }
+  ],
+  "local_source_inputs_sha256": {
+    "apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.ts": "f657702ed22c41ba9ccb855dc3182e0e0238c31be1cb0e84ba636aea0cac5860",
+    "experiments/iphone-motion-check/camera-observations/pipeline.js": "e44bb7ed53a14bed61fbeeaa5fbb1a2153e8e5560edf74792a51fa9a23128cd8",
+    "experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js": "bbe6ebbc403724410fb4d1d320aa9449676243504bd3b4a7c610dc841a9225e7",
+    "experiments/go-vio-runtime/contract.cjs": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e",
+    "docs/research/go-vio-runtime-parent.md": "99480c4c779ccc614bfdaa07f84222f970862726d278ed4f91798167441e69fc",
+    "experiments/iphone-motion-check/STATIC-PHONE.md": "9285aaec265b1b4d6afbad45bfd0cfc47afa6ea95a2b69c786baf07e72337ccb"
+  },
+  "licenses": "Original helpers/harness MIT only. Expo/RN upstream MIT and W3C/WebKit/Apple source/document notices remain theirs; no upstream bodies vendored."
+}
