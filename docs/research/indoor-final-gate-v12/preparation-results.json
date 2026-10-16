@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-v12-preparation-results-v1",
+  "status": "source-and-authored-controls-ready-full-gate-not-launched",
+  "initial_controls": {
+    "passed": 14,
+    "wall_s": 1.2834377149993088,
+    "cap_s": 20,
+    "group_absent": true,
+    "source_unchanged": true
+  },
+  "amendment_controls": {
+    "passed": 3,
+    "wall_s": 0.2686026039882563,
+    "cap_s": 20,
+    "group_absent": true,
+    "source_unchanged": true
+  },
+  "distinct_authored_methods": 16,
+  "scope": "Fourteen initial controls plus three affected controls after bool/tool-drift amendment; not a new full sixteen-method run on final source. Monitor/cleanup implementation unchanged across amendment.",
+  "full_verify_started": false,
+  "prior_gate_history": "Original failed/superseded v1-v11 receipts are untouched; no individual passing stage is a full verify result.",
+  "protected_additions": [
+    "scripts",
+    "experiments/basalt-generic-context",
+    "experiments/basalt-generic-native-worker"
+  ],
+  "pending_only": "basalt-native-quality is authored but not yet an integrated actual runtime import; pending patch must be applied once actual import/tree integrate, then source/tools plan regenerated.",
+  "original_caps_s": {
+    "preflight": 30,
+    "execution": 3600,
+    "cleanup": 20,
+    "postcheck": 30
+  },
+  "outer_cap_s": 3740,
+  "samples_capacity": 8000,
+  "target_sample_period_s": 0.5,
+  "simulated_coverage_s": 3750,
+  "limit": "Sampled .5s target, actual cadence/max gap recorded. No continuous instantaneous kernel-memory measurement claimed."
+}

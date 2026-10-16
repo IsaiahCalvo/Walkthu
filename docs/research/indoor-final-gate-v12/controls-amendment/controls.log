@@ -1,0 +1,8 @@
+test_template_and_stage_substitution_cannot_launch (__main__.Controls.test_template_and_stage_substitution_cannot_launch) ... ok
+test_changed_and_missing_tool_are_terminal_failures_without_throwing_away_receipt (__main__.Controls.test_changed_and_missing_tool_are_terminal_failures_without_throwing_away_receipt) ... ok
+test_protected_tree_additions_do_not_change_original_supervisor_caps_or_command (__main__.Controls.test_protected_tree_additions_do_not_change_original_supervisor_caps_or_command) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK

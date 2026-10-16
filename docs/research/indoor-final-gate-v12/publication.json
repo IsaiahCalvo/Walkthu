@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-v12-preparation-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "1a5cbb673b2112da297bb89789ecc24fd21342beeb57e562255ed801aca5a086",
+      "bytes": 4505
+    },
+    "controls-amendment/controls.log": {
+      "sha256": "c55c15b12c110327dc4b7b81cddee2ef5ccf25cf06185131901a59de0aa65d69",
+      "bytes": 605
+    },
+    "controls-amendment/receipt.json": {
+      "sha256": "1248ef2c5e3b9bc6eeb0ed8a8b95b7348485903d23320d2e5ecca9febf305a09",
+      "bytes": 2868
+    },
+    "controls-initial/controls.log": {
+      "sha256": "800c02b94cffd59ac6bde5ba312a6586592e30ad89171c38222ead93808263c3",
+      "bytes": 1937
+    },
+    "controls-initial/receipt.json": {
+      "sha256": "ff73d61346a619ba3d744700e274ac045f30a84095f53c9ebfdafb7369b930e4",
+      "bytes": 2668
+    },
+    "controls.py": {
+      "sha256": "87b2e07447f613587e7620c38f3b01f3ca3ad351ee8c665b5aecaed804cd6815",
+      "bytes": 8379
+    },
+    "native-quality-protection.pending.patch": {
+      "sha256": "3c2ebb973f899c09f273d3f9317f8f9b1576f240747108d1b3e2405bcab7e6bf",
+      "bytes": 669
+    },
+    "plan-template.json": {
+      "sha256": "f46d49a707bcee961942259babe26ad7c34f0f5cb58450885ea5c2189494b8e5",
+      "bytes": 1025
+    },
+    "preparation-results.json": {
+      "sha256": "eee47de80ca68d7314cbed317b6fc91710d7fd707e0f70328b4047bf6d6c105d",
+      "bytes": 1548
+    },
+    "prepare_plan.py": {
+      "sha256": "e4b5e985ab52c3b3de6bcbeb2e736e13c1821acde73030926733f44561df53fe",
+      "bytes": 2465
+    },
+    "resource-forecast.json": {
+      "sha256": "d5057cc6e2c2c703fe38c071a0b841d5f64b946a14743e4de51d01bf5d637d8d",
+      "bytes": 1247
+    },
+    "resource_watch.py": {
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+      "bytes": 4369
+    },
+    "run.py": {
+      "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3",
+      "bytes": 12721
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-v12-resource-planning-observation-v1",
+  "time_utc": "2026-10-16T23:18:03Z",
+  "observed": {
+    "anon": 430264320,
+    "shmem": 8299163648,
+    "kernel": 1892007936,
+    "memory_current": 12794830848,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 1166962688,
+    "overlay_free": 221282304
+  },
+  "conservative_bytes": 10621435904,
+  "prospective_extra_bytes": 3221225472,
+  "projected_conservative_bytes": 13842661376,
+  "cap_bytes": 16106127360,
+  "projected_margin_bytes": 2263465984,
+  "tmp_reserve_bytes": 536870912,
+  "overlay_reserve_bytes": 134217728,
+  "forecast_fits_current_observation": true,
+  "node22": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "limits": [
+    "Planning observation only, not a gate release or a reservation.",
+    "Stop heavy replay/Gradle before fresh full admission.",
+    "2GiB NODE_OPTIONS is per Node process, not an aggregate OS memory ceiling.",
+    "Final actual source trees/tools must be resnapshotted after pending native-quality/runtime/assets/app changes."
+  ]
+}
