@@ -72,12 +72,15 @@ function keys(graph: Row, phase: string, target: bigint): Set<string> {
   for (const field of ["invalid_keys", "dropped_associated_keys", "collector_rejected_keys"]) zero(graph, field);
   const source = count(own(graph, "source_observation_keys"), 1024), associated = count(own(graph, "associated_observation_keys"), 1024);
   if (source < associated || associated !== rows.length || count(own(graph, "source_retained_keys")) !== rows.length || count(own(graph, "retained_keys")) !== rows.length) throw Error("graph-count-mismatch");
-  const result = new Set<string>(), observations = new Set<string>(), uniqueIds = new Set<number>();
+  const result = new Set<string>(), observations = new Set<string>(), uniqueIds = new Set<number>(), hostsById = new Map<number, string>();
   for (const value of rows) {
     const row = record(value), camera = count(own(row, "camera"), 1), id = count(own(row, "internal_lmdb_id"), 2147483647);
     const host = ns(own(row, "host_source_ns")), hostCamera = count(own(row, "host_camera"), 1);
     const observation = camera + ":" + id;
     if (host > target || observations.has(observation)) throw Error("graph-host-or-duplicate");
+    const hostIdentity = host + ":" + hostCamera;
+    if (hostsById.has(id) && hostsById.get(id) !== hostIdentity) throw Error("graph-landmark-host-conflict");
+    hostsById.set(id, hostIdentity);
     observations.add(observation); uniqueIds.add(id);
     // Include host identity: a recycled numeric landmark ID is not the same track.
     result.add(observation + ":" + host + ":" + hostCamera);
@@ -176,7 +179,9 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
       const continuous = new Set([...mature].filter(key => previous.has(key)));
       previous = mature;
       chain = streak === 0 ? continuous : new Set([...chain].filter(key => mature.has(key)));
-      if (chain.size < BASALT_PROVIDER_POLICY.minimumContinuousLandmarks) { streak = 0; chain.clear(); return everConditional ? lose("current-landmark-lineage-lost") : (last = result("waiting", "awaiting-continuous-existing-landmarks")); }
+      // A stereo observation of one LMDB landmark is not two landmarks.
+      const continuousLandmarks = new Set([...chain].map(key => key.slice(key.indexOf(":") + 1))).size;
+      if (continuousLandmarks < BASALT_PROVIDER_POLICY.minimumContinuousLandmarks) { streak = 0; chain.clear(); return everConditional ? lose("current-landmark-lineage-lost") : (last = result("waiting", "awaiting-continuous-existing-landmarks")); }
       streak = Math.min(streak + 1, BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions);
       if (streak < BASALT_PROVIDER_POLICY.consecutiveSupportedEmissions) return last = result("waiting", "qualifying-current-graph-lineage");
       everConditional = true;
@@ -189,7 +194,7 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
         ...owner, profileId: declaration.profileId, profileRestartKey: declaration.profileRestartKey,
         observerInstanceEpoch: epoch, targetNs: input.expectedTargetNs, consumedImuNs: consumed.toString(),
         emissionSteadyNs: emission.toString(), receiptSteadyNs: receipt.toString(), captureId: capture,
-        continuousLandmarks: chain.size, consecutiveSupportedEmissions: streak,
+        continuousLandmarks, consecutiveSupportedEmissions: streak,
       });
       return last = result("conditional", "experimental-current-source-candidate", candidate);
     } catch (error) { return lose(error instanceof Error ? error.message : "malformed-source-diagnostic"); }

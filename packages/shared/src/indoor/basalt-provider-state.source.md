@@ -121,3 +121,17 @@ These exact local primary implementation/result inputs were read without imports
 | `experiments/native-worker-vio/pipeline.mjs` | `085eb5b0c787991cfc1f5a81a7ca41e7e5d17995412f17b5dbc3c506470cbf14` |
 | `experiments/native-worker-vio/adapter.mjs` | `913f36a9f7242be7cd53d4701d5b760d93deaef8524309c18a52babc33d4dfb2` |
 | `experiments/native-worker-vio/profile.mjs` | `dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d` |
+
+## Stereo identity refinement
+
+The first source196551b passed39 authored tests, shared types and the public
+ES2017 check in32.407398s/120 with no remaining owned process. Its actual receipt
+1186f12ed556d6ae736959a3fd80d5f47b3869b26f98f2c1fc0d56651fcf8d90
+remains external at basalt-provider-state-focused/8ba18bb8-30f0-4712-8eb8-ec74b6f8ee7d.
+A subsequent source review identified a stereo counting gap: camera-specific
+observation keys could count one LMDB ID twice toward the eight-landmark policy.
+The new source requires eight distinct LMDB-ID+host identities while still
+requiring camera-specific lineage, and rejects inconsistent hosts for a shared
+ID. This does not establish unique physical landmarks. A new authored two-camera/
+four-ID negative exercises that distinction. Final matching40-test/types checks
+are pending; the original39 pass is not borrowed by the refined source.

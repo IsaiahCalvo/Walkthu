@@ -73,6 +73,17 @@ describe("experimental actual Basalt observer conditional source boundary", () =
       expect(state.accept(input).candidate).toBeNull();
     }
   });
+  it("does not count two camera observations of one landmark twice", () => {
+    const state = create(); for (let i = 0; i < 8; i++) {
+      const input = fixture(i, [0, 1, 2, 3]);
+      for (const graph of [input.diagnosticOutput.source_support_observer.graph_before, input.diagnosticOutput.source_support_observer.graph_after]) {
+        graph.observation_keys.push(...graph.observation_keys.map(row => ({ ...row, camera: 1 })));
+        graph.source_observation_keys = graph.associated_observation_keys = graph.source_retained_keys = graph.retained_keys = graph.active_observations = 8;
+      }
+      expect(state.accept(input).candidate).toBeNull();
+      expect(state.snapshot().state).toBe("waiting");
+    }
+  });
   it("does not turn a chain of disjoint pairwise supports into temporal landmark continuity", () => {
     const state = create(); const ranges = [[0, 15], [8, 23], [16, 31], [24, 39]];
     for (let i = 0; i < ranges.length; i++) expect(state.accept(fixture(i, Array.from({ length: 16 }, (_, n) => ranges[i][0] + n))).candidate).toBeNull();
