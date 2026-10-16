@@ -1,0 +1,8 @@
+{
+  "state": "failed-before-child-launch",
+  "cause": "ResourceWatch inspected output on the constrained source volume; outputs must use the external temporary volume",
+  "protected_source_unchanged": true,
+  "tests_executed": 0,
+  "source_commit": "0d9141e4",
+  "owned_remaining": []
+}

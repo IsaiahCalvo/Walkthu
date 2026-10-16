@@ -1,7 +1,7 @@
 {
   "schema": "walkthu-indoor-readiness-ui-check/v1",
   "source_commit": "b943bdc9c3d887b1528400fa4bce5eca08bf1df4",
-  "output": "attempt-1",
+  "output": "/tmp/walkthu-readiness-ui-26d5e2dd-7bdd-441c-b948-bc8f3c60af1c",
   "whole_cap_s": 240,
   "work_cap_s": 210,
   "cpu": 4,
@@ -25,7 +25,7 @@
     "experiments/native-auxiliary-adapter": "875edfcc6e4935ba9df642e3c731fe5d81fb9b4d"
   },
   "files": {
-    "/workspace/scratch/indoor-runtime/docs/research/indoor-readiness-ui/check.py": "7a10a513188241928a069a6904a67751787450ae4b84f80ae3577f70e51ae155",
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-readiness-ui/check.py": "6a2f0abaca1694ceb37726242c5eb0a94a78d92f7efff3a67ed434ae9efd4d1a",
     "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
     "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/continuity/resource_watch.py": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e",
     "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/run_trace.py": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"

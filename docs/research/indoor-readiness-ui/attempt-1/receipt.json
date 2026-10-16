@@ -1,0 +1,44 @@
+{
+  "state": "failed",
+  "full_verification": false,
+  "commands": [],
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "plan_sha256": "327890330893eb4b7984a9f4c614ef301cee14338516a4170cec61e7d861064f",
+  "source_commit": "b943bdc9c3d887b1528400fa4bce5eca08bf1df4",
+  "cpu_affinity": [
+    4
+  ],
+  "error_type": "ResourceLimitError",
+  "error": "disk-reserve",
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 13171863552,
+    "peak_memory_current_bytes": 16169697280,
+    "minimum_disk_free_bytes": 199979008,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 2992013312,
+      "shmem": 8237522944,
+      "kernel": 1942327296,
+      "memory_current": 16169697280,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 199979008,
+      "conservative_bytes": 13171863552,
+      "stage": "panel-tests-before",
+      "monotonic_s": 159301.453904095,
+      "ordinal": 1
+    }
+  },
+  "elapsed_s": 1.9472117130062543
+}

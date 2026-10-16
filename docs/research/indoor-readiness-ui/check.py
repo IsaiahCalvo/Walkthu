@@ -25,7 +25,9 @@ def main():
     if len(sys.argv) != 2 or hashlib.sha256(plan_bytes).hexdigest() != sys.argv[1]:
         raise ValueError('Caller must pin the immutable plan')
     plan = json.loads(plan_bytes)
-    output = HERE / plan['output']
+    output = Path(plan['output'])
+    if output.parent != Path('/tmp') or not output.name.startswith('walkthu-readiness-ui-'):
+        raise ValueError('Fresh external output namespace required')
     output.mkdir()
     receipt = output / 'receipt.json'
     report = {'state': 'pending', 'full_verification': False, 'commands': [], 'remaining_owned': None}
