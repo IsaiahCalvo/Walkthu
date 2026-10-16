@@ -1,0 +1,10 @@
+{
+  "receipt": "/workspace/scratch/openvins-calibration-external/public-entry-controls/5e6bd236-d36b-4be3-ab17-47252e1e3e1f/receipt.json",
+  "receipt_sha256": "ac71032bbf77980152705cf7d1827461c19040a1b8c455b014f3eb6b09059b34",
+  "status": "passed",
+  "actual_post_receipt_write_wall_s": 2.999275915994076,
+  "within_20s": true,
+  "log_sha256": "a76ffecabc6546119aff1f23736f100bcb1fb6f3432b8660434d09247b0a061a",
+  "exit_code": 0,
+  "pid": 210099
+}

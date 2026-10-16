@@ -1,0 +1,925 @@
+{
+  "schema": "walkthu-openvins-public-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "public_source_files": {
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "public-runtime-protocol.md": "c825074b26bb128c01e43ec657a0bd8c6abfa95be5f3b4fded2204fdd141f3e0",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7"
+  },
+  "source_commit": "1e56c22ecf6c297a8addbd9f452e95a6a273a815",
+  "public_method_freeze_sha256": "52bc3f81606142c386044a8ae7b1dfb8eef854cd5c7453b95af64ccbc906b023",
+  "original_native_stage_status": "failed",
+  "historical_raw_alias_chain_attestation": false,
+  "public_stage_admitted": false,
+  "native_qualified_positions": 0,
+  "checks": [
+    {
+      "check": "final freeze",
+      "passed": true
+    },
+    {
+      "check": "exact new source public_runtime_contract.py",
+      "passed": true
+    },
+    {
+      "check": "exact new source public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "exact new source public_scoring.py",
+      "passed": true
+    },
+    {
+      "check": "exact new source test_public_runtime.py",
+      "passed": true
+    },
+    {
+      "check": "exact new source public-runtime-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "exact new source public_archive.py",
+      "passed": true
+    },
+    {
+      "check": "AST only public_runtime_contract.py",
+      "passed": true
+    },
+    {
+      "check": "AST only public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "AST only public_scoring.py",
+      "passed": true
+    },
+    {
+      "check": "AST only public_archive.py",
+      "passed": true
+    },
+    {
+      "check": "AST only test_public_runtime.py",
+      "passed": true
+    },
+    {
+      "check": "17 authored definitions NOT RUN",
+      "passed": true
+    },
+    {
+      "check": "exact final source commit",
+      "passed": true
+    },
+    {
+      "check": "clean worktree",
+      "passed": true
+    },
+    {
+      "check": "old frozen method replay-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_dependencies.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_masks.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_source.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence audit_dependencies.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence build_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence controls.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence dependency-pins.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic/CMakeLists.txt",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic-pins.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-preimport.cmake",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog_diagnostic.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence mask-allowlist.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence metrics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence observer.cpp",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence observer.h",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence patch_observer.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence preflight-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence prepare_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence replay-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/authored-checks-build-guard-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/authored-checks.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/blas-discovery-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/cmake-search-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-abi-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-audit.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-actual-targets.txt",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-location-slot-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-passed.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-pins-before-location-slot-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-module-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-cmake-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-glog-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-glog-preimport.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-math-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-native-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/loader-tool-static.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/mask-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-blas-discovery-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-configure-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-glog-caller-path-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-glog-module-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-preparation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/notice-lookup-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/observer-preparation-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/observer-preparation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/prefix-files-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-blas-search-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-cmake-search-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-glog-module-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-glog-preimport.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-budget-amendment.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/receipt-state-tests.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-native-preimport-binding.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-receipt-flags.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-review-fixes.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/runtime-authored-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/runtime-authored-review-fixes.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/source-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/toolchain-static.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence source-allowlist.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence stage.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_acquisition.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_build_guards.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_metrics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_preparation.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_stage.py",
+      "passed": true
+    },
+    {
+      "check": "old frozen method posthoc-runtime-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence posthoc_runtime_contract.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence attest_driver_metadata.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_posthoc_runtime.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence posthoc-runtime-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-driver-completion-actual.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/posthoc-runtime-freeze-before-lifecycle-review.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-posthoc-initial-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/posthoc-lifecycle-source-amendment.json",
+      "passed": true
+    },
+    {
+      "check": "old frozen method driver-completion-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_dependencies.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_masks.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence acquire_source.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence audit_dependencies.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence build_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence capture_driver_inputs.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence capture_resume_inputs.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence complete_driver_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence controls.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence dependency-pins.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence driver-completion-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence driver_completion_contract.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic/CMakeLists.txt",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic-pins.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-diagnostic-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog-preimport.cmake",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence glog_diagnostic.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence mask-allowlist.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence metrics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence native-resume-proposal.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence observer.cpp",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence observer.h",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence patch_observer.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence preflight-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence prepare_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence replay-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence replay-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/authored-checks-build-guard-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/authored-checks.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/blas-discovery-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/capture-program-at-superset.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/cmake-search-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-abi-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/dependency-audit.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-completion-initial-source-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-completion-source-validation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-input-capture-4c9a7a81-b0e4-4cc1-a2bb-615f46a9809d.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-input-capture-4cbd9e82-8bc4-46df-9db0-0b52ad46cc9b.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-input-capture-c8c341dd-5b7e-41a1-a078-b8fbc2777246.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-input-capture-failure-1-source.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/driver-input-capture-failure-2-source.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-actual-targets.txt",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-location-slot-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-passed.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-diagnostic-pins-before-location-slot-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/glog-module-correction-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-cmake-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-glog-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-glog-preimport.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-math-discovery-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-native-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-partial-build.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-replay-binding.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-replay-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-resume-actual.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-resume-final-source.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/independent-resume-headers.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/loader-tool-static.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/mask-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-blas-discovery-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-configure-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-glog-caller-path-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-glog-module-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-original-budget-timeout.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-original-stage-summary.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-partial-inventory-program.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-preparation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-timeout-partial-inventory.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/native-timeout-process-audit.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/notice-lookup-failed-attempt.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/observer-preparation-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/observer-preparation.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/prefix-files-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-blas-search-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-cmake-search-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-glog-module-fix.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-before-glog-preimport.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-budget-amendment.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/preflight-freeze-initial.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/publication-manifest.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/receipt-state-tests.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-native-preimport-binding.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-receipt-flags.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/replay-freeze-before-review-fixes.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-absolute-seam-tests.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-actual-partial-artifacts.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-actual-timeout.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-authored-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-execution-publication-manifest.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-final-reviewed-authored-tests.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-freeze-before-absolute-hook-guard.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-freeze-before-compiler-start-guard.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-header-capture.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-initial-dependency-capture.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-publication-manifest.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-report-at-source-review.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-report-before-execution.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/resume-source-preflight-before-absolute-seam.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/runtime-authored-preflight.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/runtime-authored-review-fixes.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/source-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence results/toolchain-static.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence resume-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence resume-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence resume_contract.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence resume_native.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence source-allowlist.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence stage.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_acquisition.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_build_guards.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_driver_completion.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_metrics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_preparation.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_resume.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged reused source/evidence test_stage.py",
+      "passed": true
+    }
+  ],
+  "check_count": 221,
+  "reviewed_contracts": [
+    "Exact released binding and independent current-metadata949-check receipt/mandatory post-write terminal review plus exact six-file source review are required before archive identity access. Unreleased example cannot start staging.",
+    "Exact old source/method/205-current-runtime identities checked before/after; old failed native receipt remains failed with1508.860449651s history.",
+    "Fixed six focal-seed/refine cases,601 query denominator401warmup+200suffix; durable all-case intent/start/PID/unknown cleanup; no seventh/restart/retry.",
+    "Candidates receive original cam0/IMU prefix and guessed calibration only; all candidate groups terminal before reference/K lookup.",
+    "First strictly later raw IMU bracket is explicit publication-prefix availability; camera target is not target-time causal publication; native host/session clock mapping remains unknown.",
+    "Only nearest-past<=20ms reference and sole first-finite emitted origin through unchanged original scorer; no future interpolation/scale/trajectory fitting/reanchor.",
+    "603 selected bounded unique regular TAR bodies reconcile original archive to actual staged/current source, exact2CSV+601images; unselected bodies skipped by seek, no extraction/GT body access; archive descriptor/stat identity bound around checksum/reconciliation/finalization.",
+    "One180s sensor phase anchored before original stage includes reconciliation and durable receipt writes. Whole1080/preflight90/candidates600(100each including4cleanup)/scoring120/final90 and mandatory post-write terminal observation; no resetting native history.",
+    "Completed-diagnostics is protocol experiment completion, distinct from all_native_commands_succeeded; failed/partial candidates cannot claim recovery."
+  ],
+  "limits": [
+    "17 authored controls are UNRUN at this source ACK; no project imports/tests/native/archive/image/GT access or external current artifact closure rehash.",
+    "Source ACK does not release public execution or CPU. Root must separately release exact bound method after controls and current metadata/runtime identities.",
+    "This conditional guessed-calibration benchmark is not native phone acquisition/carry or physical tracking qualification.",
+    "Original selected raw alias historical identities and original dedicated per-file pre/post ledger remain absent; current posthoc canonical evidence does not repair history.",
+    "Future actual failures/timeouts/resource overruns must be retained. Native partial diagnostics are not a successful pipeline/position proof."
+  ],
+  "source_review_method": "Read-only Python source/control-flow/TAR-library behavior review, AST and small source/evidence hashes. No new execution or dataset reads."
+}

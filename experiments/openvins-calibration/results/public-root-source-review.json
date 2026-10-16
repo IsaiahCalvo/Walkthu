@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-openvins-public-source-review-v1",
+  "status": "source-ack-only",
+  "reviewer": "root independent source review",
+  "source_commit": "1e56c22ecf6c297a8addbd9f452e95a6a273a815",
+  "public_source_freeze_sha256": "52bc3f81606142c386044a8ae7b1dfb8eef854cd5c7453b95af64ccbc906b023",
+  "public_source_files": {
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "public-runtime-protocol.md": "c825074b26bb128c01e43ec657a0bd8c6abfa95be5f3b4fded2204fdd141f3e0",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7"
+  },
+  "checks": [
+    "All six exact source pins and final source freeze match; Python syntax parses without imports.",
+    "Exact accepted current metadata receipt, terminal stdout and independent result review bind before dataset access; original failed driver remains failed.",
+    "Unreleased example rejects before attestation/archive; any earlier attempt blocks automatic repeat.",
+    "Original stage/run_candidate/metrics and seed configs remain frozen; six cases and601/401/200 denominators are fixed.",
+    "Only first-after-target raw IMU bracket may establish source-prefix availability; acquisition/host/session clocks remain distinct.",
+    "Reference paths/K are not parsed until all six fresh candidate groups are terminal with no remaining group.",
+    "Only603 selected CSV/image member bodies reconcile with the checked TAR; explicit header seeks avoid unselected-body probes.",
+    "Staging and reconciliation share a single pre-anchored180s deadline, within declared1080 whole/600 batch/100 per-case/scorer/final caps.",
+    "Failed commands and partial/missing outputs retain statuses and full denominators; no failed-candidate recovery promotion.",
+    "Original nearest-past20ms/first-finite-origin/49-ray metrics remain unchanged; no fit, scale, oracle seed or reanchor.",
+    "Final source, staged-image, runtime, archive identity and binding guards precede terminal publication; post-write stdout is mandatory.",
+    "completed-diagnostics explicitly differs from all_native_commands_succeeded; native/hardware qualification remains zero."
+  ],
+  "authored_controls_expected": 17,
+  "authored_controls_executed_by_reviewer": false,
+  "public_data_or_candidate_execution_by_reviewer": false,
+  "limits": [
+    "Static source review; no process, data, accuracy or hardware result.",
+    "Whole archive preflight SHA reads opaque bytes; reference contents are not parsed or supplied to candidates.",
+    "Reused cleanup owns original process groups, not arbitrary daemon descendants; outer supervision and final observation remain required.",
+    "Original native failure and unknown historical alias chains remain preserved; no phone calibration, capture timing or carry qualification."
+  ],
+  "runtime_release": false
+}

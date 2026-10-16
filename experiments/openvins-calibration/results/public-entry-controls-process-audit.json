@@ -1,0 +1,8 @@
+{
+  "scope": "Post-17-control actual process observation; no native/public execution",
+  "observed_at": "2026-10-16T11:21:20.111951+00:00",
+  "control_process_group": 210099,
+  "control_group_present": false,
+  "matching_live_owned_workers": [],
+  "zero_live_owned_workers": true
+}

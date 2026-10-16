@@ -1,0 +1,22 @@
+test_archive_drift_after_checksum_identity_rejected (test_public_runtime.PublicArchiveControls.test_archive_drift_after_checksum_identity_rejected) ... ok
+test_duplicate_special_and_different_tar_member_rejected (test_public_runtime.PublicArchiveControls.test_duplicate_special_and_different_tar_member_rejected) ... ok
+test_exact603_bodies_match_and_excluded_body_never_opened (test_public_runtime.PublicArchiveControls.test_exact603_bodies_match_and_excluded_body_never_opened) ... ok
+test_metadata_seek_does_not_probe_any_excluded_body_byte (test_public_runtime.PublicArchiveControls.test_metadata_seek_does_not_probe_any_excluded_body_byte) ... ok
+test_same_tar_does_not_admit_modified_extracted_csv (test_public_runtime.PublicArchiveControls.test_same_tar_does_not_admit_modified_extracted_csv) ... ok
+test_actual_terminal_cap_and_lower_bound_are_required (test_public_runtime.PublicRuntimeControls.test_actual_terminal_cap_and_lower_bound_are_required) ... ok
+test_exact_nested_current_review_accepts_without_promoting_native (test_public_runtime.PublicRuntimeControls.test_exact_nested_current_review_accepts_without_promoting_native) ... ok
+test_failed_or_process_or_public_metadata_rejected (test_public_runtime.PublicRuntimeControls.test_failed_or_process_or_public_metadata_rejected) ... ok
+test_final_durable_write_overrun_fails_actual_terminal (test_public_runtime.PublicRuntimeControls.test_final_durable_write_overrun_fails_actual_terminal) ... ok
+test_future_consumed_identity_latches_unknown (test_public_runtime.PublicRuntimeControls.test_future_consumed_identity_latches_unknown) ... ok
+test_historical_alias_claim_cannot_be_upgraded (test_public_runtime.PublicRuntimeControls.test_historical_alias_claim_cannot_be_upgraded) ... ok
+test_independent_review_binds_exact_actual_receipts (test_public_runtime.PublicRuntimeControls.test_independent_review_binds_exact_actual_receipts) ... ok
+test_missing_duplicate_and_counter_reset_stay_unknown (test_public_runtime.PublicRuntimeControls.test_missing_duplicate_and_counter_reset_stay_unknown) ... ok
+test_original_fixed_split_and_first_later_available_prefix (test_public_runtime.PublicRuntimeControls.test_original_fixed_split_and_first_later_available_prefix) ... ok
+test_six_actual_started_bounded_terminal_cases_required (test_public_runtime.PublicRuntimeControls.test_six_actual_started_bounded_terminal_cases_required) ... ok
+test_target_only_ingestion_does_not_claim_publication (test_public_runtime.PublicRuntimeControls.test_target_only_ingestion_does_not_claim_publication) ... ok
+test_unreleased_entry_stops_before_metadata_or_archive (test_public_runtime.PublicRuntimeControls.test_unreleased_entry_stops_before_metadata_or_archive) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.417s
+
+OK

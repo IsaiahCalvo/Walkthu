@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-openvins-public-entry-controls-publication-v1",
+  "controls_passed": 17,
+  "source_commit": "1e56c22ecf6c297a8addbd9f452e95a6a273a815",
+  "source_freeze_sha256": "52bc3f81606142c386044a8ae7b1dfb8eef854cd5c7453b95af64ccbc906b023",
+  "public_stage_released": false,
+  "native_qualified_positions": 0,
+  "files": {
+    "experiments/openvins-calibration/results/public-entry-controls-actual.json": {
+      "sha256": "ac71032bbf77980152705cf7d1827461c19040a1b8c455b014f3eb6b09059b34",
+      "bytes": 1525
+    },
+    "experiments/openvins-calibration/results/public-entry-controls-terminal.json": {
+      "sha256": "c6f099e5f0893bdfa31a8d723986036c96bcccf497d16e8cfedfd22233a8b56a",
+      "bytes": 448
+    },
+    "experiments/openvins-calibration/results/public-entry-controls-log.txt": {
+      "sha256": "a76ffecabc6546119aff1f23736f100bcb1fb6f3432b8660434d09247b0a061a",
+      "bytes": 2816
+    },
+    "experiments/openvins-calibration/results/public-entry-controls-process-audit.json": {
+      "sha256": "ec9d1fb38ee94073c1b4a7a13678627965820d0f4c40969640a857cdb8bd3b61",
+      "bytes": 282
+    },
+    "experiments/openvins-calibration/results/public-root-source-review.json": {
+      "sha256": "e4818b8ce5edd83ec78007e58a5a2165ecaf64d34f56792dc13cbf1c3a45ee5a",
+      "bytes": 3154
+    },
+    "experiments/openvins-calibration/results/independent-public-final-source.json": {
+      "sha256": "c43a90eb5e66208446e78ed8477298bc9656d9cd5db648da628de17d2a53425a",
+      "bytes": 29534
+    },
+    "docs/research/openvins-public-runtime-entry-controls.md": {
+      "sha256": "8bac91c1bf22fbd04dc2d3441c4d50365199b84176ed1ab0f87491a38a4c3822",
+      "bytes": 1557
+    }
+  }
+}
