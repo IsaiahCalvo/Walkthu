@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-surviving-host-publication-v2",
+  "status": "actual-saved-analysis-complete-not-physical-qualification",
+  "attempts": [
+    {
+      "uuid": "23d0b5ab60a74ce8808cf2d471179be0",
+      "status": "failed-authored-duplicate-expectation",
+      "wall_s": 2.086369641998317,
+      "saved_rows_evaluated": 0
+    },
+    {
+      "uuid": "a06dd60238a4477ba3dcbf1dab14e1ff",
+      "status": "completed",
+      "wall_s": 56.05669093600591,
+      "controls_geometry": 24,
+      "controls_consumer": 29,
+      "queries": 1202,
+      "prefix": 202
+    }
+  ],
+  "whole_attempt_cumulative_s": 58.143060578004224,
+  "source_unchanged": true,
+  "final_owned": [],
+  "kernel_oom_max": 0,
+  "peak_conservative_bytes": 11971461120,
+  "min_tmp_free_bytes": 946221056,
+  "raw_outputs_external": true,
+  "pose_values_exported": false,
+  "old_default_or_policy_changed": false,
+  "physical_continuity_qualified": false,
+  "files": {
+    "results/actual/all-verdict-comparison.txt": {
+      "sha256": "2b526012a8f5066b8f00e70a0e6f314308c33e37bbd72c4b756d263f6f954763",
+      "bytes": 522
+    },
+    "results/actual/analysis-summary.json": {
+      "sha256": "24d6d976f8c35f2d9d7154150dfd7421b1b30fea910f9f5f83ff90fce2885b88",
+      "bytes": 3694
+    },
+    "results/actual/bundle-consumer-controls.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/actual/bundle-evaluator.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/actual/bundle-geometry-controls.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/actual/comparison.json": {
+      "sha256": "e5f22f04107d04807bd1784cc4454f0104719b40acdf58e19a1d7fac7a290def",
+      "bytes": 8255
+    },
+    "results/actual/consumer-controls.txt": {
+      "sha256": "204b38eea7eed7806be9ea2792e69d7c571c7c2f5b7777eab881561b4dd522f6",
+      "bytes": 5584
+    },
+    "results/actual/geometry-controls.txt": {
+      "sha256": "a518120921aa56fb87109595a802b68b55086c1561bd242955f865acabf8b0fe",
+      "bytes": 4382
+    },
+    "results/actual/isolated-types.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/actual/receipt.json": {
+      "sha256": "1c9d014a0b0f6fcfc8913fefdfed89c387e88bb5c0d8ace65e07a3459bb6c596",
+      "bytes": 33716
+    },
+    "results/actual/saved-analysis.txt": {
+      "sha256": "822dcb40019b95de27ce042e67f7123f88fb13f15a79ddf8335bbb1ce2701889",
+      "bytes": 145
+    }
+  }
+}

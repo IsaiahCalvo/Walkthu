@@ -1,0 +1,258 @@
+{
+  "schema": "walkthu-surviving-host-all-verdict-comparison/v2",
+  "baseline_summary_sha256": "a8ff34186d51f25c23b46aaf8e8fd74b77fd6f6d47c34d23fdd60451ceb0bda7",
+  "new_summary_sha256": "24d6d976f8c35f2d9d7154150dfd7421b1b30fea910f9f5f83ff90fce2885b88",
+  "expected_queries": 1202,
+  "compared": 1202,
+  "profiles": {
+    "tracking240": {
+      "queries": 601,
+      "old": {
+        "status": "completed",
+        "expected": 601,
+        "queries": 601,
+        "certificate_valid": 601,
+        "certificate_incomplete": 0,
+        "certificate_invalid": 0,
+        "strict_verdict_parity": 601,
+        "prefix_exact": 101,
+        "statuses": {
+          "unknown": 79,
+          "initial": 1,
+          "fatal": 521
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 32,
+          "warming-complete-joint-lineage": 47,
+          "unchanged-initial-provider-AND": 1,
+          "positive-gate:original-current-visual-support-insufficient": 521
+        },
+        "original_provider_states": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 521
+        },
+        "recomputed_strict_states": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 521
+        },
+        "original_strict_candidates": 1,
+        "recomputed_strict_candidates": 1,
+        "initial_actual_strict_AND": 1,
+        "conditional_reentry_candidates": 0,
+        "first_reentry_index": null,
+        "first_fatal_index": 80,
+        "first_gap_index": null,
+        "physicalFalsePositiveRate": null,
+        "decision_sha256": "c93f3377b1117d2bfd5d02a1b1ecda71e567ac8371348e87148dd128493ee996",
+        "decision_bytes": 247637
+      },
+      "new": {
+        "status": "completed",
+        "expected": 601,
+        "queries": 601,
+        "certificate_valid": 601,
+        "certificate_incomplete": 0,
+        "certificate_invalid": 0,
+        "strict_verdict_parity": 601,
+        "prefix_exact": 101,
+        "statuses": {
+          "unknown": 79,
+          "initial": 1,
+          "fatal": 521
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 32,
+          "warming-complete-joint-lineage": 47,
+          "unchanged-initial-provider-AND": 1,
+          "positive-gate:original-current-visual-support-insufficient": 521
+        },
+        "original_provider_states": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 521
+        },
+        "recomputed_strict_states": {
+          "waiting": 79,
+          "conditional": 1,
+          "lost": 521
+        },
+        "original_strict_candidates": 1,
+        "recomputed_strict_candidates": 1,
+        "initial_actual_strict_AND": 1,
+        "conditional_reentry_candidates": 0,
+        "first_reentry_index": null,
+        "first_fatal_index": 80,
+        "first_gap_index": null,
+        "physicalFalsePositiveRate": null,
+        "decision_sha256": "c93f3377b1117d2bfd5d02a1b1ecda71e567ac8371348e87148dd128493ee996",
+        "decision_bytes": 247637
+      },
+      "all_status_transitions": {
+        "unknown -> unknown": 79,
+        "initial -> initial": 1,
+        "fatal -> fatal": 521
+      },
+      "changed_verdict_queries": 0,
+      "first_changed_index": null,
+      "eligible_intervals": [
+        {
+          "first": 79,
+          "last": 79,
+          "queries": 1
+        }
+      ],
+      "verdict_at156": {
+        "old": {
+          "status": "fatal",
+          "reason": "positive-gate:original-current-visual-support-insufficient",
+          "eligible": false,
+          "strictAndCandidate": false,
+          "conditionalReentry": false
+        },
+        "new": {
+          "status": "fatal",
+          "reason": "positive-gate:original-current-visual-support-insufficient",
+          "eligible": false,
+          "strictAndCandidate": false,
+          "conditionalReentry": false
+        }
+      }
+    },
+    "exploratory480": {
+      "queries": 601,
+      "old": {
+        "status": "completed",
+        "expected": 601,
+        "queries": 601,
+        "certificate_valid": 601,
+        "certificate_incomplete": 0,
+        "certificate_invalid": 0,
+        "strict_verdict_parity": 601,
+        "prefix_exact": 101,
+        "statuses": {
+          "unknown": 34,
+          "initial": 122,
+          "fatal": 445
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 2,
+          "unchanged-initial-provider-AND": 122,
+          "non-solver-evidence-gap:stored-older-host-evidence-changed-across-phases": 445
+        },
+        "original_provider_states": {
+          "waiting": 34,
+          "conditional": 274,
+          "lost": 293
+        },
+        "recomputed_strict_states": {
+          "waiting": 34,
+          "conditional": 274,
+          "lost": 293
+        },
+        "original_strict_candidates": 274,
+        "recomputed_strict_candidates": 274,
+        "initial_actual_strict_AND": 122,
+        "conditional_reentry_candidates": 0,
+        "first_reentry_index": null,
+        "first_fatal_index": 156,
+        "first_gap_index": null,
+        "physicalFalsePositiveRate": null,
+        "decision_sha256": "3825059580b722c0434314e37912d08885d896e47378d102be7358b6e91ba4ef",
+        "decision_bytes": 255672
+      },
+      "new": {
+        "status": "completed",
+        "expected": 601,
+        "queries": 601,
+        "certificate_valid": 601,
+        "certificate_incomplete": 0,
+        "certificate_invalid": 0,
+        "strict_verdict_parity": 601,
+        "prefix_exact": 101,
+        "statuses": {
+          "unknown": 38,
+          "initial": 274,
+          "conditional-reentry": 146,
+          "fatal": 143
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 2,
+          "unchanged-initial-provider-AND": 274,
+          "optimizer-not-converged-no-pose": 1,
+          "four-future-healthy-emissions-required": 3,
+          "source-certified-trial-continuity-not-physical-recovery": 1,
+          "ongoing-source-certified-context-not-physical-recovery": 145,
+          "positive-gate:current-landmark-lineage-lost": 143
+        },
+        "original_provider_states": {
+          "waiting": 34,
+          "conditional": 274,
+          "lost": 293
+        },
+        "recomputed_strict_states": {
+          "waiting": 34,
+          "conditional": 274,
+          "lost": 293
+        },
+        "original_strict_candidates": 274,
+        "recomputed_strict_candidates": 274,
+        "initial_actual_strict_AND": 274,
+        "conditional_reentry_candidates": 146,
+        "first_reentry_index": 312,
+        "first_fatal_index": 458,
+        "first_gap_index": 308,
+        "physicalFalsePositiveRate": null,
+        "decision_sha256": "ff35536779d24713f4542cec75ff6f73e402ae68f3e66f60747375384dcf8169",
+        "decision_bytes": 243916
+      },
+      "all_status_transitions": {
+        "unknown -> unknown": 34,
+        "initial -> initial": 122,
+        "fatal -> initial": 152,
+        "fatal -> unknown": 4,
+        "fatal -> conditional-reentry": 146,
+        "fatal -> fatal": 143
+      },
+      "changed_verdict_queries": 445,
+      "first_changed_index": 156,
+      "eligible_intervals": [
+        {
+          "first": 34,
+          "last": 307,
+          "queries": 274
+        },
+        {
+          "first": 312,
+          "last": 457,
+          "queries": 146
+        }
+      ],
+      "verdict_at156": {
+        "old": {
+          "status": "fatal",
+          "reason": "non-solver-evidence-gap:stored-older-host-evidence-changed-across-phases",
+          "eligible": false,
+          "strictAndCandidate": false,
+          "conditionalReentry": false
+        },
+        "new": {
+          "status": "initial",
+          "reason": "unchanged-initial-provider-AND",
+          "eligible": true,
+          "strictAndCandidate": true,
+          "conditionalReentry": false
+        }
+      }
+    }
+  },
+  "oldPoliciesChanged": false,
+  "physicalContinuityQualified": false,
+  "GTRead": false,
+  "poseValuesExported": false
+}

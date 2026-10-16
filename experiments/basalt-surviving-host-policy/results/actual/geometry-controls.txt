@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: full valid metadata still needs four emissions and8 identities
+ok 1 - full valid metadata still needs four emissions and8 identities
+  ---
+  duration_ms: 84.245751
+  type: 'test'
+  ...
+# Subtest: one removed association is unverified while8 exact survivors can persist
+ok 2 - one removed association is unverified while8 exact survivors can persist
+  ---
+  duration_ms: 38.287322
+  type: 'test'
+  ...
+# Subtest: original policy still refuses the same source-modeled removal
+ok 3 - original policy still refuses the same source-modeled removal
+  ---
+  duration_ms: 21.316946
+  type: 'test'
+  ...
+# Subtest: strict full PRE/POST option retains its original subset equality
+ok 4 - strict full PRE/POST option retains its original subset equality
+  ---
+  duration_ms: 7.186934
+  type: 'test'
+  ...
+# Subtest: only7 remaining identities cannot qualify
+ok 5 - only7 remaining identities cannot qualify
+  ---
+  duration_ms: 10.423012
+  type: 'test'
+  ...
+# Subtest: three emissions cannot claim3 transitions
+ok 6 - three emissions cannot claim3 transitions
+  ---
+  duration_ms: 30.031859
+  type: 'test'
+  ...
+# Subtest: host substitution remains a contract failure
+ok 7 - host substitution remains a contract failure
+  ---
+  duration_ms: 15.264194
+  type: 'test'
+  ...
+# Subtest: changed incoming ID remains failed not normal removal
+ok 8 - changed incoming ID remains failed not normal removal
+  ---
+  duration_ms: 19.068865
+  type: 'test'
+  ...
+# Subtest: duplicate current key remains failed
+ok 9 - duplicate current key remains failed
+  ---
+  duration_ms: 21.157218
+  type: 'test'
+  ...
+# Subtest: dropped phase evidence cannot qualify
+ok 10 - dropped phase evidence cannot qualify
+  ---
+  duration_ms: 15.890046
+  type: 'test'
+  ...
+# Subtest: overflow/too many incoming keys remains failed
+ok 11 - overflow/too many incoming keys remains failed
+  ---
+  duration_ms: 15.99245
+  type: 'test'
+  ...
+# Subtest: missing geometry remains unknown, never compatible
+ok 12 - missing geometry remains unknown, never compatible
+  ---
+  duration_ms: 1.558197
+  type: 'test'
+  ...
+# Subtest: known nonfinite-residual cannot hide in new/unverified keys
+ok 13 - known nonfinite-residual cannot hide in new/unverified keys
+  ---
+  duration_ms: 23.287183
+  type: 'test'
+  ...
+# Subtest: known nonfinite-state cannot hide in new/unverified keys
+ok 14 - known nonfinite-state cannot hide in new/unverified keys
+  ---
+  duration_ms: 23.263852
+  type: 'test'
+  ...
+# Subtest: known invalid-projection cannot hide in new/unverified keys
+ok 15 - known invalid-projection cannot hide in new/unverified keys
+  ---
+  duration_ms: 30.682689
+  type: 'test'
+  ...
+# Subtest: known invalid-calibration cannot hide in new/unverified keys
+ok 16 - known invalid-calibration cannot hide in new/unverified keys
+  ---
+  duration_ms: 16.302919
+  type: 'test'
+  ...
+# Subtest: post residual outside1px does not count toward8
+ok 17 - post residual outside1px does not count toward8
+  ---
+  duration_ms: 3.961679
+  type: 'test'
+  ...
+# Subtest: exact1px bound remains inclusive
+ok 18 - exact1px bound remains inclusive
+  ---
+  duration_ms: 20.564549
+  type: 'test'
+  ...
+# Subtest: source clock change cannot borrow current owner
+ok 19 - source clock change cannot borrow current owner
+  ---
+  duration_ms: 10.818764
+  type: 'test'
+  ...
+# Subtest: exact duplicate is idempotent; changed duplicate fails and cannot add lineage
+ok 20 - exact duplicate is idempotent; changed duplicate fails and cannot add lineage
+  ---
+  duration_ms: 29.497349
+  type: 'test'
+  ...
+# Subtest: original lost provider cannot be revived by surviving geometry
+ok 21 - original lost provider cannot be revived by surviving geometry
+  ---
+  duration_ms: 28.865521
+  type: 'test'
+  ...
+# Subtest: retired source cannot reopen
+ok 22 - retired source cannot reopen
+  ---
+  duration_ms: 15.609385
+  type: 'test'
+  ...
+# Subtest: physical authority remains null despite model-compatible survivors
+ok 23 - physical authority remains null despite model-compatible survivors
+  ---
+  duration_ms: 32.499284
+  type: 'test'
+  ...
+# Subtest: new associations cannot replace the eighth surviving identity
+ok 24 - new associations cannot replace the eighth surviving identity
+  ---
+  duration_ms: 9.569292
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 593.351436
