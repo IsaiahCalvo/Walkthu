@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-openvins-innovation-source-review-publication-v1",
+  "source_commit": "79b0fc4226893616c9fc4a73b78b04bfd9ff4560",
+  "source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
+  "source_ack_only": true,
+  "python_controls_executed": false,
+  "cpp_controls_compiled_executed": false,
+  "native_capture_admitted": false,
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/independent-source-final.json": {
+      "sha256": "768420f15d231d82f60d41468321480cdde833ba1a75216b5fc0a0178aa97620",
+      "bytes": 8868
+    },
+    "docs/research/openvins-innovation-diagnostics-source-audit.md": {
+      "sha256": "98d36cbc102ff0caf62c3e83ebd13c9d27f3e242d62b8e250e90758652a61223",
+      "bytes": 1452
+    }
+  }
+}

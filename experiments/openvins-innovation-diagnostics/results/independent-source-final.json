@@ -1,0 +1,243 @@
+{
+  "schema": "walkthu-openvins-innovation-final-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "reviewed_commit": "79b0fc4226893616c9fc4a73b78b04bfd9ff4560",
+  "source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
+  "owned_source_files": {
+    "AMENDMENT.md": "8ac9af87a21365aa842c939e3d8fed69be6f9b7d2c1d1ada161489119457554f",
+    "PROTOCOL.md": "338e883655ecb2bb2a8c05c0e39dd2cf4c6e4d20eccf539366aa245967d1a606",
+    "capture_ownership.h": "1d5f29201f7776ad47d7c45effe3e29d86d4bc1c9615503d328d265916422b87",
+    "diagnostic_contract.py": "440057817877c5d0dd51d1d4983a545ae71b66bde58481d50f67429139ec70d8",
+    "history/initial-independent-source-audit.json": "720c7e6a4acc13ad6079e4667a5e4c3da018d8ca8fd861fdda9f96dfa36865f7",
+    "history/initial-source-freeze.json": "8ce87bf012c7341308253ce2bab1a1b58470859ca689a28531bcba7a0247a454",
+    "process_stream.py": "21aa2eb57a3e326e921fe64128654e4f1afdc49026438c12671fbb676c4a8ba7",
+    "source-hooks.patch": "a65d31d0affa079a1560dfaa007ece362f69640b8d7bb6fb8b7f235534e7f7e2",
+    "source-pins.json": "9c3aad57f5c446e1f8cb5c8cdc9c812be040e6124fbc11449316673e2f69dfd9",
+    "source_hooks.py": "3440de68da367fecc3170c06e82b5630ecc0916b2879e2c66059681f0dd8901c",
+    "test_capture_ownership.cpp": "453fd4e085d5ae7aaa5de1ca12133e9800e87fa1b298cebfb92ae392a4a4efe8",
+    "test_diagnostics.py": "0aae77c29908771a276863bd1b29b451e3f71ea6633b6119a3d309b01fa7d44a",
+    "walkthu_innovation_observer.cpp": "6797aa4a7e75345baf9ca3ecaeb637e4469bed2a0b24db09885504122ef16dad",
+    "walkthu_innovation_observer.h": "f237589a70b6ecb5a9adfcb378fdbf39656232068911a671495c9349178f0ebe"
+  },
+  "report_sha256": "80f90fb9de4eab0b817ba606a2d54aa6de981647c480822db82b6c7196d31c03",
+  "check_count": 47,
+  "checks": [
+    {
+      "check": "final freeze",
+      "passed": true
+    },
+    {
+      "check": "owned AMENDMENT.md",
+      "passed": true
+    },
+    {
+      "check": "owned PROTOCOL.md",
+      "passed": true
+    },
+    {
+      "check": "owned capture_ownership.h",
+      "passed": true
+    },
+    {
+      "check": "owned diagnostic_contract.py",
+      "passed": true
+    },
+    {
+      "check": "owned history/initial-independent-source-audit.json",
+      "passed": true
+    },
+    {
+      "check": "owned history/initial-source-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "owned process_stream.py",
+      "passed": true
+    },
+    {
+      "check": "owned source-hooks.patch",
+      "passed": true
+    },
+    {
+      "check": "owned source-pins.json",
+      "passed": true
+    },
+    {
+      "check": "owned source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "owned test_capture_ownership.cpp",
+      "passed": true
+    },
+    {
+      "check": "owned test_diagnostics.py",
+      "passed": true
+    },
+    {
+      "check": "owned walkthu_innovation_observer.cpp",
+      "passed": true
+    },
+    {
+      "check": "owned walkthu_innovation_observer.h",
+      "passed": true
+    },
+    {
+      "check": "report",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/cmake/ROS1.cmake",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/walkthu_calibration_driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/src/update/UpdaterHelper.cpp",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/src/state/State.h",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_msckf/src/state/StateOptions.h",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_core/src/types/PoseJPL.h",
+      "passed": true
+    },
+    {
+      "check": "primary/supporting ov_core/src/types/Vec.h",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/#include \"UpdaterMSCKF.h\"",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/  // Return if no features",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    if (ct_meas < 2) {",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    if (!success_tri || !success_refine) {",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    // Check if we should delete or not",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/  // Our noise is isotropic, so make it here after our compression",
+      "passed": true
+    },
+    {
+      "check": "original lines retained ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/cmake/ROS1.cmake/        src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "original lines retained ov_msckf/cmake/ROS1.cmake",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/#include \"utils/walkthu_imu_observer.h\"",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/    std::int64_t epoch = integer(argv[5]);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/    ObservedManager manager(params);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/      cv::Mat original = cv::imread(camera.path, cv::IMREAD_UNCHANGED);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/      manager.feed_measurement_camera(packet);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/    }",
+      "passed": true
+    },
+    {
+      "check": "original lines retained ov_msckf/walkthu_calibration_driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "AST only diagnostic_contract.py",
+      "passed": true
+    },
+    {
+      "check": "AST only process_stream.py",
+      "passed": true
+    },
+    {
+      "check": "AST only source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "AST only test_diagnostics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical processor",
+      "passed": true
+    },
+    {
+      "check": "21 authored Python definitions unrun",
+      "passed": true
+    },
+    {
+      "check": "source clean",
+      "passed": true
+    }
+  ],
+  "resolved_findings": [
+    "Driver thread registered before capture; actual manager State registered once, strongly owned, camera generations and live updater bindings prevent rollover; constructor/drop/gate/system/destructor validate the same owner. Unsupported asynchronous/cross-engine/stale capture fails.",
+    "Exact nonboolean integer query/header/update/footer counters reject bool equality aliases."
+  ],
+  "manual_review": [
+    "NIS/DOF/original threshold copied before original gate; compressed accepted-feature Jacobian captured before unchanged EKF update. Literal-only anchor application preserves every original source line.",
+    "Unchanged numerical processor uses original isotropic noise whitening, fixed512px/1distortion/1rad/1m parameter scales, normalized nuisance-column SVD span and conditional rank referenced to unprojected scaled calibration norm. No prior/global observability or accuracy authority.",
+    "Standalone uncompiled C++ regression uses the same actual ownership header; strong lifetime is now explicitly checked before any token is created.",
+    "Packet bounds/ordered complete streams preserve unavailable/unknown states; no-updater is not successful calibration."
+  ],
+  "execution": {
+    "project_imports": false,
+    "tests": false,
+    "numerical": false,
+    "overlay": false,
+    "cpp_compile_or_native": false,
+    "sensor_or_true_K_or_GT_or_pose_labels": false
+  },
+  "limits": [
+    "Source ACK only; separate explicit parent CPU lease required for21 Python controls and separate authored C++ compilation.",
+    "No native variant, dependency/link closure, actual captured packet, compiled parity or performance is admitted.",
+    "MSCKF-only accepted-feature diagnostics; original LLT status unknown, selection bias and incomplete derivative lineage remain explicit.",
+    "Strong local conditional rank/low innovation cannot select seeds, establish global observability or promote physical tracking."
+  ],
+  "native_qualified_positions": 0,
+  "native_runtime_release": false,
+  "seed_selected": null,
+  "metric_provider_qualified": false
+}
