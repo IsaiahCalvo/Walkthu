@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -383,57 +383,60 @@ describe("Walkthrough viewer smoke", () => {
       (event) => noteEvents.push(event),
     );
 
-    render(<WalkthroughViewer initialData={walkthroughFixture()} />);
+    try {
+      render(<WalkthroughViewer initialData={walkthroughFixture()} />);
 
-    expect(screen.getByTestId("walkthrough-viewer")).toBeInTheDocument();
-    expect(screen.getByTestId("viewer-top-bar")).toHaveTextContent(
-      "Smoke Test Walkthrough",
-    );
-    expect(screen.getByTestId("viewer-viewport")).toHaveClass(
-      "right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]",
-    );
-    expect(
-      document.getElementById("viewer-notes-rail-root-walkthrough-smoke"),
-    ).toHaveClass(
-      "w-[var(--notes-rail-width,0px)]",
-    );
-    expect(screen.getByTestId("asset-canvas")).toHaveAttribute("data-format", "png");
-    expect(screen.getByTestId("image-renderer")).toHaveAttribute(
-      "alt",
-      "smoke-floor.png",
-    );
-    expect(screen.getByTestId("floor-rail")).toBeInTheDocument();
-    expect(screen.getByTestId("viewer-toolbar")).toBeInTheDocument();
+      expect(screen.getByTestId("walkthrough-viewer")).toBeInTheDocument();
+      expect(screen.getByTestId("viewer-top-bar")).toHaveTextContent(
+        "Smoke Test Walkthrough",
+      );
+      expect(screen.getByTestId("viewer-viewport")).toHaveClass(
+        "right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]",
+      );
+      expect(
+        document.getElementById("viewer-notes-rail-root-walkthrough-smoke"),
+      ).toHaveClass(
+        "w-[var(--notes-rail-width,0px)]",
+      );
+      expect(screen.getByTestId("asset-canvas")).toHaveAttribute("data-format", "png");
+      expect(screen.getByTestId("image-renderer")).toHaveAttribute(
+        "alt",
+        "smoke-floor.png",
+      );
+      expect(screen.getByTestId("floor-rail")).toBeInTheDocument();
+      expect(screen.getByTestId("viewer-toolbar")).toBeInTheDocument();
 
-    const pin = await screen.findByRole(
-      "button",
-      { name: "Pin Kitchen sink note" },
-      { timeout: 5000 },
-    );
-    fireEvent.doubleClick(pin);
+      const page = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]')!;
+      const pin = await within(page).findByRole(
+        "button",
+        { name: "Pin Kitchen sink note" },
+        { timeout: 5000 },
+      );
+      fireEvent.doubleClick(pin);
 
-    const popup = await screen.findByTestId("pin-popup");
-    expect(popup).toHaveAttribute("data-pin-id", "node-1");
+      const popup = await screen.findByTestId("pin-popup");
+      expect(popup).toHaveAttribute("data-pin-id", "node-1");
 
-    fireEvent.click(screen.getByRole("button", { name: "Add notes" }));
+      fireEvent.click(within(popup).getByRole("button", { name: "Add notes" }));
 
-    const notesEditor = await screen.findByLabelText("Type notes for this pin…");
-    fireEvent.change(notesEditor, {
-      target: { value: "Observed leak under fixture sink" },
-    });
+      const notesEditor = await within(popup).findByLabelText("Type notes for this pin…");
+      fireEvent.change(notesEditor, {
+        target: { value: "Observed leak under fixture sink" },
+      });
 
-    await waitFor(() => {
-      expect(notesEditor).toHaveValue("Observed leak under fixture sink");
-    });
-    expect(noteEvents).toHaveLength(1);
-    expect(noteEvents[0].detail).toMatchObject({
-      walkthroughId: "walkthrough-smoke",
-      scope: "node",
-      id: "node-1",
-      delta: 1,
-    });
-
-    removeNotesChanged();
+      await waitFor(() => {
+        expect(notesEditor).toHaveValue("Observed leak under fixture sink");
+      });
+      expect(noteEvents).toHaveLength(1);
+      expect(noteEvents[0].detail).toMatchObject({
+        walkthroughId: "walkthrough-smoke",
+        scope: "node",
+        id: "node-1",
+        delta: 1,
+      });
+    } finally {
+      removeNotesChanged();
+    }
   });
 
   it("renders image floor pages as positioning targets for selection overlays", () => {
@@ -454,6 +457,14 @@ describe("Walkthrough viewer smoke", () => {
     return data;
   }
 
+  function viewerToolbar() {
+    return within(screen.getByTestId("viewer-toolbar"));
+  }
+
+  function pageLinkOverlay() {
+    return within(screen.getByTestId("viewer-page-link-overlay"));
+  }
+
   it("runs page linking in the real host while preserving the mounted canvas, annotation selection and view", async () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1280);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
@@ -465,24 +476,24 @@ describe("Walkthrough viewer smoke", () => {
     const viewport = screen.getByTestId("viewer-viewport");
     const canvasShell = viewport.parentElement!.parentElement!;
     canvasShell.scrollLeft = 83;
-    const originalPage = document.querySelector('[data-page-key="floor-1:0"]');
+    const originalPage = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]')!;
     const originalImages = screen.getAllByTestId("image-renderer");
-    const pin = await screen.findByRole("button", { name: "Pin Kitchen sink note" });
+    const pin = await within(originalPage).findByRole("button", { name: "Pin Kitchen sink note" });
     fireEvent.doubleClick(pin);
     const popup = await screen.findByTestId("pin-popup");
-    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
     expect(viewport).toHaveAttribute("inert");
     expect(viewport).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByTestId("viewer-page-link-overlay")).toBeInTheDocument();
     canvasShell.scrollLeft = 404; // even programmatic scroll must not leak into the original view
-    fireEvent.click(screen.getByRole("button", { name: "Connect page right" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Page 2,/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(screen.getByRole("button", { name: "Add pending connection" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Manage right connection to Page 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Page 2" }));
-    expect(screen.getByRole("button", { name: "Manage left connection to Page 1" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Connect page right" }));
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: /^Page 2,/ }));
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Continue" }));
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Add pending connection" }));
+    fireEvent.click(await pageLinkOverlay().findByRole("button", { name: "Manage right connection to Page 2" }));
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Open Page 2" }));
+    expect(pageLinkOverlay().getByRole("button", { name: "Manage left connection to Page 1" })).toBeInTheDocument();
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Done" }));
     expect(viewport).not.toHaveAttribute("inert");
     expect(canvasShell.scrollLeft).toBe(83);
     expect(document.querySelector('[data-page-key="floor-1:0"]')).toBe(originalPage);
@@ -491,22 +502,22 @@ describe("Walkthrough viewer smoke", () => {
     await waitFor(() => expect(window.sessionStorage.getItem(`walkthrough.viewerSession.v1:${data.id}`)).toContain('"scale":1.6'));
     expect(mocks.createAnnotationAction).not.toHaveBeenCalled();
     expect(mocks.updateNodeAction).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
-    expect(screen.getByRole("button", { name: "Manage right connection to Page 2" })).toBeInTheDocument();
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+    expect(pageLinkOverlay().getByRole("button", { name: "Manage right connection to Page 2" })).toBeInTheDocument();
   });
 
   it("exits on another tool, readonly transition and asset replacement without duplicating canvases", async () => {
     const data = linkedFixture();
     const { rerender } = render(<WalkthroughViewer initialData={data} />);
-    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
-    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Draw tools" }));
     expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
     rerender(<WalkthroughViewer initialData={data} mode="readonly" />);
     expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Link pages" })).toBeNull();
+    expect(viewerToolbar().queryByRole("button", { name: "Link pages" })).toBeNull();
     rerender(<WalkthroughViewer initialData={data} />);
-    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
     const revised = { ...data, floors: data.floors.map(floor => ({ ...floor, active_asset_id: `${floor.active_asset_id}-new`,
       floor_assets: floor.floor_assets.map(asset => ({ ...asset, id: `${asset.id}-new` })) })) };
     rerender(<WalkthroughViewer initialData={revised} />);

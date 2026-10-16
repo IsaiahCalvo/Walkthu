@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-viewer-smoke-subtree-hygiene-source-v1",
+  "prior_commit": "45835618fe414307a33f4011906299a3bf69ec89",
+  "old_smoke_sha256": "303997043719b83ebac5096986a1ff8b9a6dc40371859a8bbee56b4b4f306fa9",
+  "new_smoke_sha256": "e34f1e9976e3ba9619dbefcbdffd7c067cafc783fb963c5f94b48c054a785508",
+  "scope": "Only existing smoke test and own research docs; portal source/test unchanged from tested60e7d82",
+  "checks": {
+    "four_test_names_same": true,
+    "fire_event_method_sequence_same": true,
+    "expect_call_count_before": 32,
+    "expect_call_count_after": 32,
+    "explicit_inner_timeouts_same": true,
+    "explicit_inner_timeout_values": [
+      "5000"
+    ],
+    "vitest_case_timeout_changed": false,
+    "new_mocks_skips_or_waits": false
+  },
+  "changed_queries": [
+    "initial pin roles use actual floor-1:0 wrapper",
+    "Add notes and editor use actual pin popup",
+    "Link pages/Draw tools use currently mounted viewer toolbar",
+    "connection/picker/navigation/Done use currently mounted link overlay, reacquired after reopen"
+  ],
+  "listener": "First case wraps entire workflow in try/finally; removal occurs on normal completion or thrown/rejected continuation. Outer Vitest timeout does not itself cancel pending async work.",
+  "actual_render_scope_source": [
+    "viewer-toolbar.tsx464-510 keeps real toolbar mounted in readonly",
+    "viewer-page-link-overlay.tsx35-54 contains its Done, SheetPageLinkFocus and picker descendants",
+    "page-link-focus-view.tsx75-95 keeps picker in overlay DOM, no detached body portal"
+  ],
+  "execution_status": "SOURCE ONLY; awaiting parent release after quiet public replay. Prior failed10case and passing1case phase observations remain unchanged."
+}
