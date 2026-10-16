@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-deliberate-gate-interruption-v1",
+  "created_utc": "2026-10-16T21:25:24.368082+00:00",
+  "label": "mounted-full-v11",
+  "source_commit": "9d796a67f09b08af5dd5c05dfaa14e804562d3fb",
+  "supervisor_pid": 330724,
+  "supervisor_start_ticks": 15589566,
+  "command_process_group": 330754,
+  "reason": "Three web cases have already failed (2 actual-viewer smoke cases and 180000-event archive stress). Stop the already unsuccessful whole batch to preserve bounded partial evidence, diagnose those cases separately, and free measured resources for the critical continuity compiler while the software-emulated Android guest boots. No whole-pass claim.",
+  "known_results": "lint/shared624 PASS; web partial with three failed cases; final error traces not yet emitted, exact failure type remains unknown here.",
+  "source_change_before_cleanup": false,
+  "next": "Retain terminal interrupted receipt/log; source may change only after guarded postcheck/owned cleanup. Run exact focused smoke/volume diagnosis, then final whole verify:lint after actual fixes."
+}

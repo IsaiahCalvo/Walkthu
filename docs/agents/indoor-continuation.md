@@ -13,7 +13,73 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 21:15 UTC
+## Current execution checkpoint — 2026-10-16 21:27 UTC
+
+Goal remains active; actual viewer links and conditional native mount exist,
+but usable sustained tracking/complete verification are not yet qualified.
+Full-v11 was deliberately INTERRUPTED after three web failures to diagnose them
+and release resources:639.648846s, protected source9d796a67 unchanged, all owned
+processes absent, all phase caps upheld. Lint+624sharedPASS; web partial has two
+smoke failures and180000-event archive case45009ms; final exception types were
+not emitted before stop and remain unknown in this partial run. Exact receipt,
+log and interruption intent are retained; this is never a whole pass.
+
+The UNCHANGED actual viewer smoke4/4 now PASSES focused47.931340s/120 with
+original5s/10s case limits, actual mounted viewer/canvas/hooks, pinnedNode22,
+CPU2/384MiB/oneworker,984source guards unchanged/owned0. Earlier focused18.008s
+FAILED IMPORT due sparse checkout missing actual visual-features tracker;0tests,
+retained separately. Cumulative65.939525s/240. Original annotation URL errors are
+fixture-source facts, not a proved cause. Proposed query/fetch changes remain
+UNAPPLIED because the unchanged cases already pass. One actual20-case archive
+focused run is being prepared with original45s180000-event budget/150s whole/
+512MiB heap; no payload shortening or product change. Avoid blind whole retries.
+After actual fixture diagnosis and final source batch, rerun complete verify:lint.
+
+New executable carry admission and actual production direction→engine→map vector
+checks PASS15stdlib+21integration controls18.551434s/120, source unchanged/owned0.
+Eight rotated/reflected provider frames preserve the same map vector; phone yaw,
+stationary/vertical movement, pauses/loss/fixes/asset changes cannot become walking
+heading. Actual cachedIPIN173-entry directory was read without opening sensor/GT
+members; signed walking extraction is refused with rights/hash/frame reasons.
+These authored software checks do not qualify walking or physical accuracy.
+
+Independent continuity source audit cb3f6776 passes25 actual-header assertions;
+its snapshot equality covers public logical trial fields, not private caches,
+reverse indices, damping/IMU priors, full-frame rollback or physical same-world.
+Synthetic world-event timestamp hardening gap is not reachable through the
+inspected same-current-frame hook; optional patch stays unapplied. New actual
+build→replay sealer d8bfc2a5 now checks the ENTIRE actual successful build closure,
+models/tools/artifacts, not just any old success receipt.16 metadata controlsPASS
+0.841s. New build-plan05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3
+reuses exact estimator/bridges/240 objects and only compiles missing480 wrapper.
+Old2958 plan stays historical. Executable1202-row/202-prefix handoff is in
+`docs/research/basalt-continuity-postbuild-replay.md`; artifact/runtime stillpending.
+
+Negative-only public Worker plan eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce
+fixes actual producer-close ownership and adds compact phase/pulse diagnostics.
+Exactly empty1/frozen2, original fd775+659/public199e06 assets and all250UI/900RPC
+limits; no305 rerun or currentNative4f change.5 authored controls actuallyPASS
+7.835s/120 withCPU3/384MiB/.5s shared memory/OOM watch/source guards/owned0;
+publication pending, actual Chromium run HELD for resource handoff. Separate
+fixedgrid32 frontend candidate source is being prepared (actual7x7=49cells vs
+current6x6=36, not64); no compilation/replay/default or gate change yet.
+
+Actual guest cloud35-original-flow-runtime20-v1 continues booting exact5a05 APK.
+Guest shell/root observed; previously absent timeout multiplier was set/readback20
+with stopped/restarted zygote; Java static value remains unmeasured. At805s boot
+pending/app lanes unexecuted; guestRSS~3.252GB still growing. Fresh21:26 conservative
+13.246GB/OOM0/tmp2.075GB leaves2.860GB below15GiB guard, not a resource reservation.
+RootfullCPU1,4 released, focusedtestCPU2 only. Missing480 compilerCPU3 remainsHELD
+until measured resource admission reserves guest growth. No KVM/hardware claim.
+
+Next: finish archive failure diagnosis and changed guest; admit exact missing480
+build then actual parity/lifecycle replay + independent Dense consumer; finish
+negative Worker transactions and fixedgrid32 quality comparison; integrate useful
+nativeauxiliary pressure/magnetic candidates without invented clock mapping;
+final whole application gate on settled source. Stablelab/QR/inbox/production
+unchanged, no new owner walk, paid service/build, mandatorysurvey/AI/upload/reminder.
+
+## Earlier execution checkpoint — 2026-10-16 21:15 UTC
 
 Actual viewer page links and physical-source preservation are implemented; the
 reliable tracking Goal remains active. No new owner walk, paid service, mandatory
