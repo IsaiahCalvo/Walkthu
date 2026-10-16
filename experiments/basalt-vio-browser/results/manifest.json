@@ -1,0 +1,27 @@
+{
+  "scope": "actual full-estimator browser authored execution; no live/phone qualification; no rawrows or binaries",
+  "source_commit": "35e46e8",
+  "run_id": "b44356f3-ee1f-4f4b-b0a3-2ff028daddc8",
+  "files_sha256": {
+    "docs/research/basalt-vio-browser-results.md": "be015b1cbd9c91fb15e315888ee9ec4f17e4afbb9cae07ec430dcf5891adb588",
+    "experiments/basalt-vio-browser/.gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "experiments/basalt-vio-browser/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/basalt-vio-browser/THIRD-PARTY-NOTICES.md": "df3c8f013bdb03fd0c1518ad27b0841bb333191283c3a386eab80e1d1562afbf",
+    "experiments/basalt-vio-browser/bounded.py": "5ae36493df3f57ea59dd8a938737cb218b00d3d4d0db65d0fd9c10dc428519d5",
+    "experiments/basalt-vio-browser/host.test.cjs": "15348be69e7b5d53065c57e0fb963ce2bd569ac576c267306071c7e26a8ca280",
+    "experiments/basalt-vio-browser/host.ts": "171be39644f49df0ff540d4686a36123da2490c08f19b625edfdee2dd0f2e829",
+    "experiments/basalt-vio-browser/notices/WASI-APACHE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "experiments/basalt-vio-browser/notices/WASI-MIT.txt": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+    "experiments/basalt-vio-browser/prepare.cjs": "a8d24447957dcbd0874cc7eaff032abc77370f9604506bf3560244628536abfc",
+    "experiments/basalt-vio-browser/protocol.md": "37e80f67007f4a0a77695013edcbf96d60f42427c5143524b08acf6a69927c46",
+    "experiments/basalt-vio-browser/results/execution.json": "56efb7e98acad48c98c147d8172560891628203a0a2ea30f3a56eac57fb558fc",
+    "experiments/basalt-vio-browser/results/final-independent-audit.json": "7bdc3bf060326e74d34e88814ea7f2b3e988869e3a055cdd45980ede08565699",
+    "experiments/basalt-vio-browser/results/preflight-independent-audit.json": "57fbe6c17d3d66b236855d1eccc1c2c6065abf8d7044470fa7e96eec4500d444",
+    "experiments/basalt-vio-browser/results/preparation.json": "ce06a91fb98b0654e03bfa06bcc3f7607d37f72b6c36aa2898232c12e8dda9fd",
+    "experiments/basalt-vio-browser/results/supervisor.json": "653e98fa491cf4ea5a0e385d936fe25cc0324e68095ebda6e5b9b4401468ed62",
+    "experiments/basalt-vio-browser/run.cjs": "715a2839b31e5152b3308212a2cb60edf19cfaecb1207319303f420f9f5f9b3f",
+    "experiments/basalt-vio-browser/score.py": "359858b32d731ff974a77c25427eeeeef107f1f3c79085529f32b4369d746fc1",
+    "experiments/basalt-vio-browser/source-receipt.json": "91f25c416b1aa14007da9ce532aec79df06bad252903542a751225b3a1ea4d08",
+    "experiments/basalt-vio-browser/test_contract.py": "45795d47860fe26337398dc133ad8d2b0a991d363f4b466a116e2e02e590b108"
+  }
+}

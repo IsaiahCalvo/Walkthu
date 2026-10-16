@@ -1,0 +1,18 @@
+{
+  "status": "pass",
+  "scope": "read-only final browser report claim/noncircular publication hash check",
+  "manifest_sha256": "37867991f0db6c427153efec452b3fd6d28cbd8f03a51db3c807a93daffb796d",
+  "verified_file_hashes": 20,
+  "copied_final_and_preflight_audits_identical": true,
+  "execution_matches_external_exactly": true,
+  "self_hash_excluded": true,
+  "report_sha256": "be015b1cbd9c91fb15e315888ee9ec4f17e4afbb9cae07ec430dcf5891adb588",
+  "claims_checked": [
+    "Five fixedcases545finite/360authoredeligible/empty0/native0; savedNode-browsernumericdifferences0 and122causalprefixpairs0.",
+    "Browserthrow/malformed areterminalhosterrors, notC++catch orbrowserprocess1; nopeak-memory/live-speed/nativeaccuracyclaim.",
+    "Allcandidate exitsbeforecomparison, exactclockints, pinnedrealnumericalmodule+unchangedlicensedhost; frozenbounds/unknowns/futuretaskpreserved."
+  ],
+  "limits": [
+    "No new compile/browser/scorer/replay or raw rows read; raw residual arithmetic not independently recomputed."
+  ]
+}

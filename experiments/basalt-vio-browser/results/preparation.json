@@ -1,0 +1,10 @@
+{
+  "host_source_sha256": "171be39644f49df0ff540d4686a36123da2490c08f19b625edfdee2dd0f2e829",
+  "protocol_sha256": "37e80f67007f4a0a77695013edcbf96d60f42427c5143524b08acf6a69927c46",
+  "shim_receipt_sha256": "91f25c416b1aa14007da9ce532aec79df06bad252903542a751225b3a1ea4d08",
+  "bundle_sha256": "c51a3da3f31e02e5d2e32015219c7352113107974f0fe5b6a08f4e44a7336701",
+  "bundle_bytes": 61326,
+  "esbuild_version": "0.28.1",
+  "bundle_wall_ms": 487.901471,
+  "upstream_source_modified": false
+}
