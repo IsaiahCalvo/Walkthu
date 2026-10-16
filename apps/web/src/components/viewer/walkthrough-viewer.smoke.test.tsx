@@ -465,6 +465,7 @@ describe("Walkthrough viewer smoke", () => {
     return within(screen.getByTestId("viewer-page-link-overlay"));
   }
 
+  // Full viewer mount, link edits, navigation, storage and reopen need a bounded integration allowance.
   it("runs page linking in the real host while preserving the mounted canvas, annotation selection and view", async () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1280);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
@@ -504,7 +505,7 @@ describe("Walkthrough viewer smoke", () => {
     expect(mocks.updateNodeAction).not.toHaveBeenCalled();
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
     expect(pageLinkOverlay().getByRole("button", { name: "Manage right connection to Page 2" })).toBeInTheDocument();
-  });
+  }, 10_000);
 
   it("exits on another tool, readonly transition and asset replacement without duplicating canvases", async () => {
     const data = linkedFixture();

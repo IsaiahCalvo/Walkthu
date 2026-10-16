@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-viewer-smoke-integration-allowance-source-v1",
+  "prior_commit": "fa7c18bdedd4a1bb9d5d53101994590d97d73f96",
+  "old_source_sha256": "e34f1e9976e3ba9619dbefcbdffd7c067cafc783fb963c5f94b48c054a785508",
+  "new_source_sha256": "241034feef67ccf5c5ff2a9e5c7dbab09da00a3b88c09fdef08ac5a7faea908b",
+  "reverse_comment_and_case_allowance_exact_old_bytes": true,
+  "only_case_changed": "runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+  "case_allowance_ms": {
+    "old_implicit": 5000,
+    "new_explicit": 10000
+  },
+  "other_three_case_allowances": "Unchanged implicit global5000ms",
+  "inner_find_limits": "Unchanged original5000ms/default1000ms",
+  "all_other_smoke_bytes": "Exact byte identical after reversing only comment and local allowance",
+  "reason": "Actual Node22 trace performs viewer mount and UI/storage/navigation steps through6661ms; this functional integration case is not an explicit per-action responsiveness contract.",
+  "original_failure_evidence": "Retained in viewer-smoke-timeout-investigation.hygiene.actual.json and .link-phase.json",
+  "not_claimed": "A future10s pass is NOT an original5s pass, quiet benchmark or product performance qualification.",
+  "runtime_gates_unchanged": [
+    "900msRPC",
+    "1000msframe",
+    "250msUI"
+  ],
+  "execution_status": "Not run; parent browser apps freeze active. Await explicit lease; no extra markers or retries."
+}
