@@ -20,7 +20,7 @@ if (externalAssets) {
 def originalFlowAssets = providers.gradleProperty('walkthuOriginalFlowAssetsDir')
   .orElse(providers.environmentVariable('WALKTHU_ORIGINAL_FLOW_ASSETS_DIR')).orNull
 // Replaced only after exact external manifest materialization; source participates in native fingerprint.
-def expectedOriginalFlowManifestSha256 = 'ba52e1c574a4d8c49000bef3c6023488c53d9f0cc6b36093d98df4d45a6611b4'
+def expectedOriginalFlowManifestSha256 = '4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961'
 def originalFlowManifestHash = ''
 if (originalFlowAssets) {
   def manifest = new File(originalFlowAssets, 'walkthu-original-flow-assets/manifest.json')

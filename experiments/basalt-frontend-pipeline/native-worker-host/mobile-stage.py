@@ -61,8 +61,8 @@ def main():
    finally:r['child_wall_s']=time.monotonic()-before
   r['child_status']='exited';r['status']='passed'if r['exit_code']==0 else'failed'
   if args.action=='controls':
-   report=(folder/'stdout.txt').read_text();r['expected_controls']=26;r['all26_mobile_controls_passed']=('# tests 26\n'in report and '# pass 26\n'in report and '# fail 0\n'in report)
-   if not r['all26_mobile_controls_passed']:raise ValueError('all-control-denominators-required')
+   report=(folder/'stdout.txt').read_text();r['expected_controls']=28;r['all28_mobile_controls_passed']=('# tests 28\n'in report and '# pass 28\n'in report and '# fail 0\n'in report)
+   if not r['all28_mobile_controls_passed']:raise ValueError('all-control-denominators-required')
  except BaseException as error:r.update(status='failed',error_type=type(error).__name__,reason=str(error)[:300])
  finally:
   signal.alarm(0)
