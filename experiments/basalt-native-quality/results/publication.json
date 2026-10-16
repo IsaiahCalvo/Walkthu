@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-native-initial-quality-publication-v1",
+  "status": "passed-authored-controls-types-only",
+  "sourceCommit": "ff611bd0",
+  "planSha256": "e469754aad1c35dbfcb01f334c8e83f2485c32751b941eb148a0beae248aae74",
+  "uuid": "b113e7544aad406fbc3c7b9fdd393772",
+  "receiptSha256": "aea3793140266ac5f16f0a934699c5a1eaf171141e8e721256e7913e78243af5",
+  "actualControls": 64,
+  "actualControlsPassed": 64,
+  "reverseByteProofPassed": true,
+  "leafTypesPassed": true,
+  "attempts": [
+    {
+      "uuid": "d506131eaeb747358b950e64e07c66ff",
+      "wall_s": 12.190494793001562,
+      "result": "64controls-pass-two-types-errors",
+      "finalOwned": []
+    },
+    {
+      "uuid": "b113e7544aad406fbc3c7b9fdd393772",
+      "wall_s": 13.343611751013668,
+      "result": "completed",
+      "finalOwned": []
+    }
+  ],
+  "cumulativeWhole_s": 25.53410654401523,
+  "peakConservativeBytes": 10400616448,
+  "minTmpFreeBytes": 1167036416,
+  "minOverlayFreeBytes": 221818880,
+  "kernelOomMax": 0,
+  "sourceAndToolPinsUnchanged": true,
+  "actualNativeCreateRun": false,
+  "actualWasmRun": false,
+  "actualDatasetOrGTRead": false,
+  "appOrPipelineChanged": false,
+  "physicalAccuracy": null,
+  "nativeQualification": false,
+  "automaticReentry": false,
+  "files": {
+    "results/actual/authored-controls.txt": {
+      "bytes": 12473,
+      "sha256": "f8bf5abfbc762e1c8e13dfe97b10fb361fbf1a42379b5afbcefb6eb9edc02f9f"
+    },
+    "results/actual/bundle-authored-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/actual/isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/actual/receipt.json": {
+      "bytes": 12435,
+      "sha256": "aea3793140266ac5f16f0a934699c5a1eaf171141e8e721256e7913e78243af5"
+    },
+    "results/actual/reverse-byte-proof.txt": {
+      "bytes": 118,
+      "sha256": "e41bbf2542760c5ff764a0fb4f36252d69766a5b80ef2bea15d19fca6269fce4"
+    }
+  },
+  "productSourcePins": {
+    "native.ts": {
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    "model-quality.ts": {
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    }
+  }
+}
