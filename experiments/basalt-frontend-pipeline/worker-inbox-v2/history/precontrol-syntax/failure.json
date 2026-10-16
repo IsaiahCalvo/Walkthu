@@ -1,0 +1,7 @@
+{
+  "stage": "precontrol-node-check",
+  "status": "failed-before-controls",
+  "error": "SyntaxError: Identifier bytes has already been declared",
+  "actualWASMOrPublicExecution": false,
+  "repair": "Rename bounded ACK buffer local to ackBytes only"
+}

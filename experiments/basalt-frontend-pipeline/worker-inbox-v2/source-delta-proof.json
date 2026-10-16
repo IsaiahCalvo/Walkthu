@@ -1,0 +1,29 @@
+{
+  "schema": "research-transport-only-source-delta-v2",
+  "unchanged_files": {
+    "pipeline.mjs": "9f101306df41f94f85a4e34136e57ba08273b931a70dac3a027230706b63d48b",
+    "module-loader.mjs": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93",
+    "entry.mjs": "0d284ade753f3d4318d30f72b1a82473a0b5e82005cd42df3cea08dff5e76daf"
+  },
+  "newmathOrBackendCompile": false,
+  "runtimeGates": [
+    5000,
+    900,
+    1000,
+    1001,
+    250
+  ],
+  "positiveGates": [
+    30,
+    30,
+    0.05,
+    8,
+    3
+  ],
+  "inputCount": 305,
+  "sourceInputSelectionChanged": false,
+  "numericalParity": "failed",
+  "sameRealmTraceRouter": "one activeRPC callback, no init-closure capture",
+  "bulkDelivery": "Worker only JSON serialization\u2192bounded public loopback durable inbox; small UI completion/candidate/footer",
+  "yield": "real event-loop yield after actual product completion before research serialization; fullUI gate includes all phases"
+}
