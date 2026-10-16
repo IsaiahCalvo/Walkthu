@@ -1,0 +1,11 @@
+test_anchor_drift_or_duplicate_is_rejected (test_prepare.SourceControls.test_anchor_drift_or_duplicate_is_rejected) ... ok
+test_complete_reverse_replacements_restore_both_sources (test_prepare.SourceControls.test_complete_reverse_replacements_restore_both_sources) ... ok
+test_exact_existing_input_closure (test_prepare.SourceControls.test_exact_existing_input_closure) ... ok
+test_host_exact_three_changes_preserve_readonly_files_and_all_abi_math (test_prepare.SourceControls.test_host_exact_three_changes_preserve_readonly_files_and_all_abi_math) ... ok
+test_no_tumvi_constant_fallback_or_packet_model_field (test_prepare.SourceControls.test_no_tumvi_constant_fallback_or_packet_model_field) ... ok
+test_original_numeric_and_lifecycle_calls_remain_exact (test_prepare.SourceControls.test_original_numeric_and_lifecycle_calls_remain_exact) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK

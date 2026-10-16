@@ -1,0 +1,40 @@
+{
+  "schema": "basalt-generic-controls-safe-publication-v1",
+  "files": [
+    {
+      "path": "check.py",
+      "bytes": 4581,
+      "sha256": "c73813b2a418d4e800b25c6781b955aaf5378f6c860e7e73809d035a32ea9af6"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 1158,
+      "sha256": "2c5ec1a2adfde1bd010ca493e033b469a4b18fcc7a38eb7a3bd0585ece3a6f29"
+    },
+    {
+      "path": "node-loader-controls.txt",
+      "bytes": 1945,
+      "sha256": "a64afe26a8fb7c234d865de728adb7997f263b68e594a1edd739d7df1afa545d"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 6300,
+      "sha256": "ae894dcea38e7f4ea0389d65d718c3ff8fbf6e30038248335a957c9c1f9d3f5c"
+    },
+    {
+      "path": "python-source-controls.txt",
+      "bytes": 946,
+      "sha256": "7a40f9da3a8cb85d308391e34a5df2260fc40f20b88949b7ea82cb68bd2e120c"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 9992,
+      "sha256": "d9ee9ca3c73f77abbf30b343aba513839cb2bc65d3c5c9374f1a843f121e7b98"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 1301,
+      "sha256": "4e4551d77d178e237c421722b188226259c2bb060a967093a03b3d645f802669"
+    }
+  ]
+}

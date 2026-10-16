@@ -1,0 +1,28 @@
+✔ production registry is empty/not ready, digest-shaped packet does not install an artifact (8.920008ms)
+✔ exact UTF8 whitespace bytes are hashed and passed intact before create; immutable admission (50.705581ms)
+✔ profile and scope mutation during artifact read cannot retarget mounted files (4.601324ms)
+✔ registry copied before asynchronous operation; mutation cannot authorize substituted bytes (3.626532ms)
+✔ host bytes are independently verified before evaluator invocation (5.02409ms)
+✔ a packet cannot declare an unregistered processing implementation (2.589719ms)
+✔ extra context file, missing file, oversized text and lone surrogate fail before acquisition (27.449964ms)
+✔ fulfilled create rejects context before any frame and disposes (11.010647ms)
+✔ fulfilled create rejects model before any frame and disposes (9.089378ms)
+✔ fulfilled create rejects scope before any frame and disposes (10.026898ms)
+✔ fulfilled create rejects handle before any frame and disposes (11.664886ms)
+✔ fulfilled create rejects generation before any frame and disposes (5.261764ms)
+✔ fulfilled create rejects incomplete before any frame and disposes (3.605334ms)
+✔ cancel during instantiate, restart first, late old resolution disposes only old instance (4.844548ms)
+✔ old-first late failure cannot clear a later active owner (3.917369ms)
+✔ unsettled retired acquisitions have a fixed two-attempt bound (2.327327ms)
+✔ wrong owner/context override/create reset cannot call backend (5.215059ms)
+✔ valid emission binds creation and exact sequence; replayed or stale engine generation retires (8.15718ms)
+✔ stale profile context on output retires even if certificate claims complete (2.137321ms)
+✔ finish prohibits more frames; close is idempotent and new instance has new opaque bindings (5.847816ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 548.569624

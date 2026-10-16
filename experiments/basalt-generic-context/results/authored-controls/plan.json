@@ -1,0 +1,149 @@
+{
+  "schema": "basalt-generic-authored-controls-plan-v1",
+  "whole_s": 90,
+  "execution_s": 80,
+  "node_heap_mib": 256,
+  "output": "/tmp/walkthu-basalt-generic-context-external/controls-22be996b-8d81-4ed6-bbb2-c39e196d6697",
+  "source_freeze_sha256": "6656a0719a7fddafc34dcc0437541b1366e333f6dac6c49ad3388cc72a047650",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/LICENSE",
+      "bytes": 1422,
+      "sha256": "1a9f739a742d1f1424681e65d34772e126a018c111966f41fdcb7507d2dc8b51"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/README.md",
+      "bytes": 7107,
+      "sha256": "654f795e659bc8cec6e25e7371aef015f7979e434c64a2c569d7907092266123"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/generic_context.h",
+      "bytes": 2994,
+      "sha256": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/loader.mjs",
+      "bytes": 12243,
+      "sha256": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/loader.test.mjs",
+      "bytes": 11566,
+      "sha256": "87c7cf75838d2810f11db9953b7a83e79dc4b321416946c550fa3c1edded6ad8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/prepare.py",
+      "bytes": 8452,
+      "sha256": "5d46b8c6f5866b4c81e210e08801deee9b31ff3b806aa5eb520c49f39d7bd6a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/recipe.py",
+      "bytes": 4632,
+      "sha256": "f7d6f95d807489b57157cc1c276ee7ddc74c8d55530d947561f850078b7bfbcb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/registry.mjs",
+      "bytes": 251,
+      "sha256": "fc0e6705b0f1e16aac41c799c0ba789132b17e7e115c00d5c1f703c81926da15"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/source-derivation.json",
+      "bytes": 5431,
+      "sha256": "12c9f3c693945b5563581b90403cc659518285f6a03aa1a18dc13e9b6dc41a86"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/test_prepare.py",
+      "bytes": 3592,
+      "sha256": "cb45660bcf9d610c5d354d221e14a03fb212f0dc4bf3dc744f064e2c331f69a0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/source-freeze.json",
+      "bytes": 4189,
+      "sha256": "6656a0719a7fddafc34dcc0437541b1366e333f6dac6c49ad3388cc72a047650"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/check-22be.py",
+      "bytes": 4581,
+      "sha256": "c73813b2a418d4e800b25c6781b955aaf5378f6c860e7e73809d035a32ea9af6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/compile-recipe-9a714e43.json",
+      "bytes": 906058,
+      "sha256": "b99448e7f28850f868c9306bb7ecebe117c08e42f2ae7e335b3b0357bd347231"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/reactor.cpp",
+      "bytes": 21692,
+      "sha256": "4de3bb35710c65af284728b9f25164a5a008cefb48a99fef3c3f3fccff2a84e7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_integration.h",
+      "bytes": 1854,
+      "sha256": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "bytes": 66770,
+      "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    }
+  ],
+  "commands": [
+    {
+      "name": "node-loader-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--test",
+        "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context/loader.test.mjs"
+      ]
+    },
+    {
+      "name": "python-source-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-generic-context",
+        "-p",
+        "test_*.py",
+        "-v"
+      ]
+    }
+  ],
+  "GT_read": false,
+  "actual_WASM_or_estimator_executed": false,
+  "registry_admitted": false
+}
