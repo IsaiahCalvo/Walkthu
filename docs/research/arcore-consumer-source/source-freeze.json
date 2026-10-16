@@ -3,7 +3,7 @@
   "baseCommit": "236e90361b5b15a296cb31c4b2be812cabefba14",
   "execution": "NOT RUN: source-only CPU hold",
   "authoredCaseCounts": {
-    "normalizer": 12,
+    "normalizer": 15,
     "handoff": 8,
     "actualComponentWithMockedHosts": 6
   },
@@ -20,13 +20,13 @@
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-pose-consumer.ts",
-      "sha256": "3a7580da5255e45283a61adf84a1ed5116ed3b7ef9e0ddaffbd0d30aee59a8ec",
-      "bytes": 15304
+      "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2",
+      "bytes": 17138
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-pose-consumer.test.ts",
-      "sha256": "2c36b0169f9cd01151743dead9641b2454a25dc4e656155b0f71a2fc85b1a9ee",
-      "bytes": 8282
+      "sha256": "aa8f67e9c7dbc0919e0ce274a0edd879712c09f4f35ed8da90f3f67e21b576cf",
+      "bytes": 11928
     },
     {
       "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
@@ -77,5 +77,5 @@
       "purpose": "actual engine conditional receipt timing and explicit fix logic"
     }
   ],
-  "amendment": "Source-only defensive native port response validation and field whitelist; no runtime."
+  "amendment": "Source-only real-engine registration correction: conditional derived upM; valid empty updated-plane set hold <=500ms on source and host clocks; original raw physicalUp remains null; three additional real-engine/freshness controls, all unrun."
 }

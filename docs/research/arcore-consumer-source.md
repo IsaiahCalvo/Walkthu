@@ -6,7 +6,7 @@ optional ARCore view and shared IndoorTrackingEngine. No existing CaptureScreen,
 capture controller/session, native producer, shared math, dependency, manifest,
 lab, QR, or production source changed. This is not mounted in the app yet.
 
-**All 26 authored cases, mobile types, lint and device/browser checks are NOT RUN.**
+**All 29 authored cases, mobile types, lint and device/browser checks are NOT RUN.**
 The current native API build owns CPU. The exact source inputs and six read-only
 primary code references are pinned in `arcore-consumer-source/source-freeze.json`.
 This checkpoint does not borrow earlier controller, module or browser passes.
@@ -42,18 +42,31 @@ projection only with this frame's complete SDK upward-plane evidence: <=32
 visited/<=8 planes, tracked upward classification, unit normals and <=1-degree
 agreement. It never substitutes ARCore world Y for gravity. The first admitted
 normal defines an engineering planar basis in the reference anchor axes;
-later normals must agree within 1 degree. Missing evidence, source nonincrease,
->250ms source gap, changed up basis, reference reset or stop retires continuity;
+later normals must agree within 1 degree. An explicitly valid EMPTY updated-plane
+set can reuse that same-reference basis for at most 500ms on BOTH raw source
+elapsed time and host receipt time. ARCore getUpdatedTrackables omits unchanged
+planes; this is an opt-in engineering freshness assumption, not current gravity
+evidence. Its exact last-up source/receipt and 500ms cap are in projectionEvidence.
+Malformed/incomplete/disagreeing evidence cannot extend the hold. Missing/expired
+evidence, source nonincrease, >250ms source gap, changed up basis, reference reset
+or stop retires continuity;
 a fresh accepted basis has a new logical frame. This frame is not a native world
 revision. The 250ms gap is a predeclared engineering admission limit, not an
 acquisition-latency guarantee. No future frame backfills an earlier estimate.
 
 Derived engine events opt into conditional **receipt-only** timing. The host
 performance clock gives freshness of delivery, not acquisition age. Raw source
-nanoseconds are never rounded/mapped into session time. Physical up/height/floor,
-heading, calibrated error and native build remain unknown. A null-order lifecycle
+nanoseconds are never rounded/mapped into session time. Raw physical up/height/floor, heading, calibrated error and native build remain
+unknown. Derived upM is dot(relative translation, conditional SDK-plane basis up),
+under precisely the same opt-in assumption as derived X/Y. It is a coordinate,
+not measured physical height or calibrated gravity. This lets the unchanged
+engine require two real fixes and conditional vertical continuity; a 1.5m
+conditional vertical excursion invokes its existing floor-reconfirmation gate. A null-order lifecycle
 loss invalidates the actual shared engine pose even for repeated source time;
-an authored test exercises that real engine path. Host-clock rollback returns
+authored tests exercise that real engine path, two explicit real-page fixes
+followed by a conditional page estimate, and vertical-excursion removal. Earlier
+source-only null upM could not satisfy the engine registration requirement; that
+source defect and its correction are preserved in Git, not claimed as a pass. Host-clock rollback returns
 failed and requires a fresh host engine/clock epoch; it does not fabricate a
 larger receipt timestamp. No physical or runtime qualification is claimed.
 

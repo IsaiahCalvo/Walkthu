@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from "vitest";
-import { IndoorTrackingEngine } from "@walkthrough/shared";
+import { IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { ArcorePoseConsumer } from "./arcore-pose-consumer";
 
 const transform = (translation: number[]) => ({ translation, quaternionXyzw: [0,0,0,1] });
@@ -20,6 +20,9 @@ function packet(stamp = "1000000000", ordinal = "1", x = 0) {
       planes: [{ type: "HORIZONTAL_UPWARD_FACING", trackingState: "TRACKING", referenceAnchorNormal: [0,1,0] }] } };
 }
 function consumer(policy = true) { const c = new ArcorePoseConsumer("authored-consumer", policy); c.begin("native-session"); return c; }
+const fix = (at: number, xPct = .1): IndoorTrackingEvent => ({ eventId: `explicit-fix:${at}`, receivedSessionMs: at,
+  clock: { id: "authored-ui-receipt", epoch: "authored-ui", value: at, unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
+  kind: "confirm-location", physicalFloorId: "explicit-physical-level", page: { documentId: "real-authored-plan", assetId: "real-authored-asset", pageIndex: 0, width: 600, height: 800, xPct, yPct: .3 } });
 
 describe("current-frame ARCore conditional consumer", () => {
   it("preserves exact raw clocks/transforms and original unknown qualification independently of projection", () => {
@@ -28,7 +31,7 @@ describe("current-frame ARCore conditional consumer", () => {
     expect(result.raw).toMatchObject({ estimatorAdmission: false, hardwareQualified: false, physicalUp: null, clockMapping: null,
       androidCameraTimestampNs: "9223372036854775700", receiptElapsedRealtimeNs: "9223372036854775701" });
     expect(result.event.clock).toEqual({ id: "arcore-js-receipt", epoch: "authored-consumer", value: 20, unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null });
-    expect(result.event.kind === "provider-pose" && result.event.pose).toMatchObject({ qualification: "conditional", upM: null, reportedErrorM: null, nativeBuildId: null });
+    expect(result.event.kind === "provider-pose" && result.event.pose).toMatchObject({ qualification: "conditional", upM: 0, reportedErrorM: null, nativeBuildId: null });
     expect(result.event.kind === "provider-pose" && result.event.pose).not.toHaveProperty("physicalFloorId");
     expect(result.backendConsumed).toBeNull(); expect(result.physicalAccuracy).toBeNull();
   });
@@ -42,7 +45,8 @@ describe("current-frame ARCore conditional consumer", () => {
   });
   it("clears an actual engine pose on current evidence loss despite repeated source target, then requires a fresh basis", () => {
     const c = consumer(), engine = new IndoorTrackingEngine("authored-engine", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
-    const a = c.accept(packet(),20); expect(engine.accept(a.event).accepted).toBe(true); expect(engine.snapshot(20).localPose).not.toBeNull();
+    const a = c.accept(packet(),20); expect(engine.accept(a.event).accepted).toBe(true);
+    expect(engine.accept(fix(20.5)).accepted).toBe(true); expect(engine.snapshot(20.5).localPose).not.toBeNull();
     const loss = c.accept(packet(),21); expect(loss.reason).toBe("source-clock-or-ordinal-nonincreasing");
     expect(loss.event.clock.value).toBeNull(); expect(engine.accept(loss.event).accepted).toBe(true); expect(engine.snapshot(21).localPose).toBeNull();
     const b = c.accept(packet("1010000000","2",.1),22);
@@ -61,7 +65,7 @@ describe("current-frame ARCore conditional consumer", () => {
     const p = packet(); p.sdkPlaneUpEvidence.referenceAnchorUpCandidate = [0,0,1]; p.sdkPlaneUpEvidence.planes[0].referenceAnchorNormal = [0,0,1];
     p.worldFromCamera = transform([1,2,3]); p.referenceAnchorFromCamera = transform([1,2,3]);
     const r = consumer().accept(p,20);
-    expect(r.event.kind === "provider-pose" && r.event.pose).toMatchObject({ xM: 1, yM: 2, upM: null });
+    expect(r.event.kind === "provider-pose" && r.event.pose).toMatchObject({ xM: 1, yM: 2, upM: 3 });
   });
   it("requires exact increasing source ns/ordinal, and retains no false pose on rollback or gaps", () => {
     for (const p of [packet("999999999","2"), packet("1010000000","1"), packet("1300000000","2")]) {
@@ -94,5 +98,33 @@ describe("current-frame ARCore conditional consumer", () => {
     const c = consumer(); c.accept(packet(),20); expect(c.stop(21).event.kind).toBe("provider-pose");
     expect(c.accept(packet("1010000000","2"),22).reason).toBe("native-session-not-active");
     c.begin("new-native-session"); expect(c.accept(packet("1010000000","2"),23).state).toBe("unknown");
+  });
+  it("registers two real explicit page fixes in the actual engine and projects later conditional movement", () => {
+    const c = consumer(), engine = new IndoorTrackingEngine("actual-shared-engine", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
+    expect(engine.accept(c.accept(packet(),10).event).accepted).toBe(true); expect(engine.accept(fix(10.1)).accepted).toBe(true);
+    expect(engine.accept(c.accept(packet("1100000000","2",1),20).event).accepted).toBe(true); expect(engine.accept(fix(20.1,.2)).accepted).toBe(true);
+    const result = c.accept(packet("1200000000","3",1.5),30); expect(engine.accept(result.event).accepted).toBe(true);
+    expect(engine.snapshot(30).pageEstimate?.xPct).toBeCloseTo(.25); expect(engine.snapshot(30).registrationProgress).toBe("registered");
+    expect(engine.snapshot(30).floorStatus).toBe("conditional-continuity"); expect(result.raw?.physicalUp).toBeNull();
+    expect(engine.accept(c.invalidate(31,"authored-evidence-loss").event).accepted).toBe(true); expect(engine.snapshot(31).pageEstimate).toBeNull();
+  });
+  it("withdraws the actual page estimate after conditional vertical excursion without claiming a new floor", () => {
+    const c = consumer(), engine = new IndoorTrackingEngine("actual-shared-engine", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
+    engine.accept(c.accept(packet(),10).event); engine.accept(fix(10.1)); engine.accept(c.accept(packet("1100000000","2",1),20).event); engine.accept(fix(20.1,.2));
+    const p = packet("1200000000","3",1.5); p.worldFromCamera.translation[1] = 2; p.referenceAnchorFromCamera.translation[1] = 2;
+    const result = c.accept(p,30); engine.accept(result.event);
+    expect(engine.snapshot(30).pageEstimate).toBeNull(); expect(engine.snapshot(30).reason).toBe("physical-floor-reconfirmation-needed");
+    expect(result.raw?.physicalUp).toBeNull(); expect(result.event.kind === "provider-pose" && result.event.pose).not.toHaveProperty("physicalFloorId");
+  });
+  it("bridges an explicitly empty updated-plane set only within a 500ms source AND receipt engineering hold", () => {
+    const c = consumer(); c.accept(packet(),0);
+    const empty = (stamp: string, ordinal: string) => ({ ...packet(stamp,ordinal), sdkPlaneUpEvidence: { state:"unknown", scope:"this-frame-updated-trackables-only", incomplete:false,
+      visited:0, agreementGateDegrees:1, physicalGravityAccuracy:null, referenceAnchorUpCandidate:null, planes:[] } });
+    const held = c.accept(empty("1200000000","2"),200); expect(held.state).toBe("conditional");
+    expect(held.raw?.currentSdkUpCandidate).toBeNull(); expect(held.projectionEvidence).toMatchObject({ currentFrameUpReported:false,lastUpSourceTimestampNs:"1000000000",maximumHoldMs:500 });
+    expect(c.accept(empty("1400000000","3"),400).state).toBe("conditional");
+    expect(c.accept(empty("1600000000","4"),600).state).toBe("unknown");
+    expect(c.accept(empty("1700000000","5"),700).state).toBe("unknown");
+    expect(c.accept(packet("1800000000","6"),800).state).toBe("conditional");
   });
 });

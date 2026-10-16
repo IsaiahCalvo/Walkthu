@@ -29,10 +29,13 @@ export type ArcoreConsumerResult = Readonly<{
   event: IndoorTrackingEvent;
   backendConsumed: null;
   physicalAccuracy: null;
+  projectionEvidence: Readonly<{ basis: "conditional-sdk-upward-plane-assumption"; currentFrameUpReported: boolean;
+    lastUpSourceTimestampNs: string; lastUpReceiptSessionMs: number; maximumHoldMs: 500 }> | null;
 }>;
 const object = (v: unknown): Record<string, unknown> | null => v !== null && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : null;
 const id = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 256;
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const integerVisited = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= 32;
 const ns = (v: unknown): v is string => typeof v === "string" && /^(0|[1-9][0-9]{0,18})$/.test(v) && BigInt(v) <= 9223372036854775807n;
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vector, b: Vector): Vector => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -89,7 +92,7 @@ export class ArcorePoseConsumer {
   private lastStamp: bigint | null = null;
   private lastOrdinal: bigint | null = null;
   private lastReceipt = -Infinity;
-  private basis: { x: Vector; y: Vector; up: Vector; epoch: number } | null = null;
+  private basis: { x: Vector; y: Vector; up: Vector; epoch: number; upSourceNs: bigint; upReceiptMs: number } | null = null;
   private basisEpoch = 0;
   private lastFrame: string | null = null;
   private activeSession: string | null = null;
@@ -117,7 +120,7 @@ export class ArcorePoseConsumer {
       tracking: "lost", qualification: "unknown", qualificationEvidenceId: null, nativeBuildId: null,
       providerVersion: null, correlationGroups: ["ARCore-internal-camera-IMU-fusion"] } } :
       { ...this.envelope(receipt, false), kind: "signal-status", signal: "vio", status: state, reason };
-    return Object.freeze({ state, reason, raw, event: ownEvent(event), backendConsumed: null, physicalAccuracy: null });
+    return Object.freeze({ state, reason, raw, event: ownEvent(event), backendConsumed: null, physicalAccuracy: null, projectionEvidence: null });
   }
   stop(receipt: number, reason = "consumer-stopped") { this.activeSession = null; return this.invalidate(receipt, reason); }
   accept(input: unknown, receipt: number): ArcoreConsumerResult {
@@ -166,26 +169,40 @@ export class ArcorePoseConsumer {
     this.sourceEpoch = raw.sessionEpoch; this.lastStamp = stamp; this.lastOrdinal = ordinal; this.lastReceipt = receipt;
     if (this.referenceEpoch !== raw.referenceEpoch) { this.basis = null; this.referenceEpoch = raw.referenceEpoch; }
     if (sourceGap) return this.invalidate(receipt, "source-gap-over-250ms-engineering-limit", "unknown", raw);
-    if (!this.allowConditionalSdkPlane || !up) return this.invalidate(receipt, this.allowConditionalSdkPlane ? "current-sdk-plane-up-unknown" : "conditional-sdk-plane-policy-disabled", "unknown", raw);
-    if (this.basis && dot(this.basis.up, up) < Math.cos(Math.PI/180)) return this.invalidate(receipt, "sdk-up-basis-changed", "unknown", raw);
+    if (!this.allowConditionalSdkPlane) return this.invalidate(receipt, "conditional-sdk-plane-policy-disabled", "unknown", raw);
+    // getUpdatedTrackables omits unchanged planes. A short, explicitly bounded engineering hold
+    // may bridge only an otherwise valid empty updated-plane set in the SAME reference.
+    // It is not current physical gravity evidence, and malformed/incomplete sets never extend it.
+    const noUpdatedUp = planes?.state === "unknown" && planes.scope === "this-frame-updated-trackables-only" && planes.incomplete === false &&
+      integerVisited(planes.visited) && planes.agreementGateDegrees === 1 && planes.physicalGravityAccuracy === null &&
+      planes.referenceAnchorUpCandidate === null && Array.isArray(planes.planes) && planes.planes.length === 0;
+    if (!up && (!noUpdatedUp || !this.basis || stamp - this.basis.upSourceNs > 500000000n || receipt - this.basis.upReceiptMs > 500))
+      return this.invalidate(receipt, "sdk-plane-up-missing-or-engineering-hold-expired", "unknown", raw);
+    if (this.basis && up && dot(this.basis.up, up) < Math.cos(Math.PI/180)) return this.invalidate(receipt, "sdk-up-basis-changed", "unknown", raw);
     if (!this.basis) {
       if (this.basisEpoch === Number.MAX_SAFE_INTEGER) return this.invalidate(receipt, "basis-epoch-exhausted", "failed", raw);
-      const axis: Vector = Math.abs(up[0]) < .9 ? [1,0,0] : [0,0,1];
-      const projected = axis.map((v,i) => v-up[i]*dot(axis,up)) as unknown as Vector;
+      const currentUp = up!;
+      const axis: Vector = Math.abs(currentUp[0]) < .9 ? [1,0,0] : [0,0,1];
+      const projected = axis.map((v,i) => v-currentUp[i]*dot(axis,currentUp)) as unknown as Vector;
       const length = Math.sqrt(dot(projected,projected));
       const x = projected.map(v => v/length) as unknown as Vector;
-      this.basis = { x, y: cross(up,x), up, epoch: ++this.basisEpoch };
+      this.basis = { x, y: cross(currentUp,x), up: currentUp, epoch: ++this.basisEpoch, upSourceNs: stamp, upReceiptMs: receipt };
     }
+    if (up) { this.basis.upSourceNs = stamp; this.basis.upReceiptMs = receipt; }
     const frameId = `${raw.sessionEpoch}:${raw.referenceEpoch}:sdk-plane-basis:${this.basis.epoch}`;
     if (frameId.length > 256) return this.invalidate(receipt, "consumer-frame-identity-too-long", "failed", raw);
     this.lastFrame = frameId;
     const event: IndoorTrackingEvent = { ...this.envelope(receipt, true), kind: "provider-pose", pose: {
       providerId: "android-arcore-conditional", frameId, frameEpoch: this.consumerEpoch, horizontalHandedness: "right-handed-up",
-      xM: dot(relative.translation,this.basis.x), yM: dot(relative.translation,this.basis.y), upM: null,
+      xM: dot(relative.translation,this.basis.x), yM: dot(relative.translation,this.basis.y),
+      // Like X/Y this is a conditional SDK-plane coordinate, not a physical height measurement.
+      upM: dot(relative.translation,this.basis.up),
       reportedErrorM: null, tracking: "tracking", qualification: "conditional",
       qualificationEvidenceId: "opt-in-current-sdk-upward-plane-assumption-not-physical-gravity", nativeBuildId: null,
       providerVersion: raw.declaredClientArtifact, correlationGroups: ["ARCore-internal-camera-IMU-fusion"] } };
     return Object.freeze({ state: "conditional", reason: "sdk-plane-projection-receipt-timed-physical-error-unknown", raw,
-      event: ownEvent(event), backendConsumed: null, physicalAccuracy: null });
+      event: ownEvent(event), backendConsumed: null, physicalAccuracy: null,
+      projectionEvidence: Object.freeze({ basis: "conditional-sdk-upward-plane-assumption", currentFrameUpReported: up !== null,
+        lastUpSourceTimestampNs: this.basis.upSourceNs.toString(), lastUpReceiptSessionMs: this.basis.upReceiptMs, maximumHoldMs: 500 }) });
   }
 }
