@@ -1,0 +1,1 @@
+{"scope":"Pre-execution mechanical provenance guard: also hash local imported copies, beyond original absolute-path runtime hashes. No variant candidate executed, source data/result not accessed by variant. No method/config/gate change.","initial_freeze_sha256":"c109a019cfc26c99cb7a1db865c80f98cf39c65944dffded230c7525ea94b3bf","initial_receipts_preserved":true}

@@ -1,0 +1,1 @@
+{"scope":"Extend pre-execution output privacy guard to other Git checkout/worktree ancestors and symlink aliases, not only current checkout. No method/config/gate change; priorfreeze retained.","prior_freeze_sha256":"787c44072727b21b2f7dbb4a2a9fc1590210d1e1198ebc575e28e932b68f8875"}

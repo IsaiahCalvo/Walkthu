@@ -1,0 +1,11 @@
+test_cell_density_not_total_track_bound (test_grid.GridTests.test_cell_density_not_total_track_bound) ... ok
+test_exhausted_budget_never_spawns_child (test_grid.GridTests.test_exhausted_budget_never_spawns_child) ... ok
+test_raw_output_path_rejects_repository_and_descendants (test_grid.GridTests.test_raw_output_path_rejects_repository_and_descendants) ... ok
+test_raw_output_rejects_other_git_worktree_and_symlink (test_grid.GridTests.test_raw_output_rejects_other_git_worktree_and_symlink) ... ok
+test_scalar_area_formula_changes_only_grid (test_grid.GridTests.test_scalar_area_formula_changes_only_grid) ... ok
+test_unexpected_original_rejected (test_grid.GridTests.test_unexpected_original_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK
