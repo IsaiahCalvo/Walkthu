@@ -1,0 +1,501 @@
+{
+  "format": "basalt-device-envelope-v1",
+  "run_id": "6e671ee468f649acbe015fef7ada1140",
+  "status": "complete",
+  "execution_integrity_ok": true,
+  "candidate_budget_s": 240,
+  "case_cap_s": 100,
+  "cases": {
+    "source-200-baseline": {
+      "state": "exited",
+      "retention": {
+        "case": "source-200-baseline",
+        "source_csv_sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+        "retained_csv_sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+        "retained_index_time_list_sha256": "c09526c060d11ae857995a5363e15e8a543a6e6bacd9c8cba43539d0055cea46",
+        "source_samples": 28122,
+        "retained_samples": 28122,
+        "dropped_samples": 0,
+        "minimum_retention_ns": null,
+        "source_intervals": {
+          "count": 28122,
+          "interval_count": 28121,
+          "minimum_interval_ms": 4.996,
+          "median_interval_ms": 5.016,
+          "maximum_interval_ms": 5.036,
+          "observed_source_rate_hz": 199.36841311817926,
+          "gaps_above20ms": 0
+        },
+        "retained_intervals": {
+          "count": 28122,
+          "interval_count": 28121,
+          "minimum_interval_ms": 4.996,
+          "median_interval_ms": 5.016,
+          "maximum_interval_ms": 5.036,
+          "observed_source_rate_hz": 199.36841311817926,
+          "gaps_above20ms": 0
+        },
+        "raw_row_bytes_preserved": true,
+        "raw_time_mapping": "identity-no-retimestamping",
+        "adapter_wall_s": 0.2065439269936178,
+        "camera_index_sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+        "camera_image_directory_target": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data",
+        "candidate_root_scope": "cam0-index-and-images-plus-retained-imu-only-no-GT"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/source-200-baseline",
+          "lowres",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/source-200-baseline-poses.jsonl",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/source-200-baseline-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 11.505913095999858,
+        "external_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+      },
+      "output_sha256": "d9bd4b7665d9b4afce371ffa5dacc2f54ab462e99b86cc0642390719bb81fc14",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 941,
+        "diagnostic_supported": 0,
+        "emitted_states": 941,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 941,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 941,
+        "skipped_by_fixed_decimation_or_control_prefix": 1880,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 941,
+        "emitted_states": 941,
+        "finite_states": 941,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 941,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 941,
+          "rmse": 2.9471470492000984,
+          "median": 2.575176,
+          "max": 5.010913,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 5.036,
+        "same_host_emission_to_receipt_ms": {
+          "count": 941,
+          "rmse": 0.30750860258574386,
+          "median": 0.058244,
+          "max": 4.669362,
+          "last": 0.045344
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 0,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "raw_clock_audit": {
+        "output_rows": 941,
+        "consumed_not_in_retained_source": 0,
+        "reported_gap_above20ms_outputs": 0,
+        "support_delay_above10ms_outputs": 0,
+        "consumed_before_target_outputs": 0,
+        "native_qualified_positions": 0
+      },
+      "retained_csv_unchanged": true,
+      "emitted_target_list_sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    },
+    "retained-100": {
+      "state": "exited",
+      "retention": {
+        "case": "retained-100",
+        "source_csv_sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+        "retained_csv_sha256": "4c87be142a48fb5331975af250aa6c5f97e289a2351644808e1b56e469afc19e",
+        "retained_index_time_list_sha256": "a2e793afc2088791e6424129c3f39ffa1edc72561f000bb33707b0e683065f8e",
+        "source_samples": 28122,
+        "retained_samples": 14061,
+        "dropped_samples": 14061,
+        "minimum_retention_ns": 10000000,
+        "source_intervals": {
+          "count": 28122,
+          "interval_count": 28121,
+          "minimum_interval_ms": 4.996,
+          "median_interval_ms": 5.016,
+          "maximum_interval_ms": 5.036,
+          "observed_source_rate_hz": 199.36841311817926,
+          "gaps_above20ms": 0
+        },
+        "retained_intervals": {
+          "count": 14061,
+          "interval_count": 14060,
+          "minimum_interval_ms": 10.012,
+          "median_interval_ms": 10.032,
+          "maximum_interval_ms": 10.052,
+          "observed_source_rate_hz": 99.68420737913976,
+          "gaps_above20ms": 0
+        },
+        "raw_row_bytes_preserved": true,
+        "raw_time_mapping": "identity-no-retimestamping",
+        "adapter_wall_s": 0.16362900799140334,
+        "camera_index_sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+        "camera_image_directory_target": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data",
+        "candidate_root_scope": "cam0-index-and-images-plus-retained-imu-only-no-GT"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-100",
+          "lowres",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-100-poses.jsonl",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-100-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 13.570315197997843,
+        "external_log_sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+      },
+      "output_sha256": "7cd76fd20e331e07d5dd99a0cc6ce99f92a287a0a70104fad332e192e9624bc5",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 941,
+        "diagnostic_supported": 0,
+        "emitted_states": 941,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 941,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 941,
+        "skipped_by_fixed_decimation_or_control_prefix": 1880,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 941,
+        "emitted_states": 941,
+        "finite_states": 941,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 941,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": true,
+        "first_origin_reference_lag_ms": 1.435275,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 941,
+          "rmse": 5.838802283368918,
+          "median": 5.021439,
+          "max": 10.026913,
+          "last": 3.339369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 10.052,
+        "same_host_emission_to_receipt_ms": {
+          "count": 941,
+          "rmse": 0.41278208465772115,
+          "median": 0.063936,
+          "max": 4.453798,
+          "last": 0.084356
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 5,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "raw_clock_audit": {
+        "output_rows": 941,
+        "consumed_not_in_retained_source": 0,
+        "reported_gap_above20ms_outputs": 0,
+        "support_delay_above10ms_outputs": 5,
+        "consumed_before_target_outputs": 0,
+        "native_qualified_positions": 0
+      },
+      "retained_csv_unchanged": true,
+      "emitted_target_list_sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    },
+    "retained-20": {
+      "state": "exited",
+      "retention": {
+        "case": "retained-20",
+        "source_csv_sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+        "retained_csv_sha256": "6ef6334ef91979760d03b0a14a539f01f59a5fcee9d9436ded32c2998b4ddd36",
+        "retained_index_time_list_sha256": "15ea2f5bc5a2799657d7a0721a99be37b3b30c50d3eb542d75628552e9ae40d0",
+        "source_samples": 28122,
+        "retained_samples": 2813,
+        "dropped_samples": 25309,
+        "minimum_retention_ns": 50000000,
+        "source_intervals": {
+          "count": 28122,
+          "interval_count": 28121,
+          "minimum_interval_ms": 4.996,
+          "median_interval_ms": 5.016,
+          "maximum_interval_ms": 5.036,
+          "observed_source_rate_hz": 199.36841311817926,
+          "gaps_above20ms": 0
+        },
+        "retained_intervals": {
+          "count": 2813,
+          "interval_count": 2812,
+          "minimum_interval_ms": 50.139,
+          "median_interval_ms": 50.158,
+          "maximum_interval_ms": 50.179,
+          "observed_source_rate_hz": 19.93684147582795,
+          "gaps_above20ms": 2812
+        },
+        "raw_row_bytes_preserved": true,
+        "raw_time_mapping": "identity-no-retimestamping",
+        "adapter_wall_s": 0.23860654099553358,
+        "camera_index_sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+        "camera_image_directory_target": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data",
+        "candidate_root_scope": "cam0-index-and-images-plus-retained-imu-only-no-GT"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-public-replay-external/build/basalt_public",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-20",
+          "lowres",
+          "nominal",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-20-poses.jsonl",
+          "/workspace/scratch/basalt-device-envelope-external/6e671ee468f649acbe015fef7ada1140/retained-20-status.json"
+        ],
+        "exit_code": 0,
+        "wall_s": 15.956932329994743,
+        "external_log_sha256": "fa1367464226b4b5598f5187f375645c739fd1e620900f90fb6d04135db01881"
+      },
+      "output_sha256": "6435de08435f1af344f6adc59c33780023e96a19342763d5c3e489801c18881b",
+      "native_status": {
+        "IMU_affine_calibration_identity_for_author_corrected_export": true,
+        "control": "nominal",
+        "decoded_queries": 941,
+        "diagnostic_supported": 0,
+        "emitted_states": 941,
+        "empty_pixel_queries": 0,
+        "exposure_duration": "not-provided-to-source-frontend-unused",
+        "failure": "",
+        "frontend_queries": 941,
+        "ground_truth_read": false,
+        "mode": "lowres",
+        "native_qualified_positions": 0,
+        "repeated_transformed_pixel_queries": 0,
+        "selected_queries": 941,
+        "skipped_by_fixed_decimation_or_control_prefix": 1880,
+        "source_camera_queries": 2821,
+        "source_integrity_lost": false
+      },
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "selected_source_queries": 941,
+        "emitted_states": 941,
+        "finite_states": 941,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "diagnostic_supported": 0,
+        "reported_support_eligible": 0,
+        "unsupported_outputs": 941,
+        "unscorable_supported": 0,
+        "output_contract_violations": 0,
+        "native_qualified_positions": 0,
+        "supported_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "supported_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "first_origin_anchor_available": false,
+        "first_origin_reference_lag_ms": null,
+        "reference_past_association_ms": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 941,
+          "rmse": 28.891022489839397,
+          "median": 24.749106,
+          "max": 50.077474,
+          "last": 23.401369
+        },
+        "maximum_observed_consumed_imu_gap_ms": 50.179,
+        "same_host_emission_to_receipt_ms": {
+          "count": 941,
+          "rmse": 0.40719537916529525,
+          "median": 0.03608,
+          "max": 6.266396,
+          "last": 0.049801
+        },
+        "revised_targets": 0,
+        "invalid_clock_outputs": 941,
+        "target_order_strict": true,
+        "native_acquisition_uncertainty_ns": null,
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_accuracy": null,
+        "alignment": "first-emitted-origin-only-no-trajectory-scale-or-endpoint-fit",
+        "reference_semantics": "nearest-past-within20ms-no-interpolation-source-time-unchanged"
+      },
+      "raw_clock_audit": {
+        "output_rows": 941,
+        "consumed_not_in_retained_source": 0,
+        "reported_gap_above20ms_outputs": 941,
+        "support_delay_above10ms_outputs": 743,
+        "consumed_before_target_outputs": 0,
+        "native_qualified_positions": 0
+      },
+      "retained_csv_unchanged": true,
+      "emitted_target_list_sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    }
+  },
+  "qualification": "public-source-cadence-diagnostic-not-native-device-proof",
+  "identical_selected_camera_images": {
+    "selected_images": 941,
+    "source_image_bytes_hashed": 282929638,
+    "selected_image_manifest_sha256": "a890a23cd757fcf97717d6cdbfffe6b5fbfafe7adbe1860e5e9c57d22bbd196b"
+  },
+  "source_hashes": {
+    "camera_index": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+    "imu_index": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+    "runtime_freeze": "4decd2de006b6567a13405f471bae49df5af7d985b0d74e820194a8ef15c0501",
+    "original_five_case_result": "eb5f70539135bb846e5749df62dee5ad40de95ee120953cc5233c2471efc95c3",
+    "dataset_acquisition": "bdc7fb485f14052fe8a304a6a10cea7cc8c3e7ecb56a599b713cb8c75a159648",
+    "binary": "725d8f173399d252c192d0a8f11b8e02bc2f56823331dab15ea02d8c24a78255"
+  },
+  "own_source_hashes": {
+    "run.py": "df7d143a3dfd62e5dd9e6fe68c67707eed210c8505f8e0f16ea66ec503a009e2",
+    "stage.py": "1fbe3c2882c89ba620c03b3c43430bd3289a1433be24a6325b1d3d8acf39cad3",
+    "test_run.py": "f5a236dc32a24051d82d31d25ce9c63eea7f604dea8e84c5510cc3c8f7f3884d",
+    "test_stage.py": "cb4e65f6345de62974cb4647f7f997ef85a58017081914b2cc5019eeba5cd376",
+    "protocol.md": "58528e58071ac4a7594c84fb45b989d6a713435b32066b46335e9827f05496df"
+  },
+  "selected_camera_targets_sha256": "8a6b10db4b352be8144e01f3e6203691fe29252ab9131ebeb183cf50ca3e5722",
+  "source_camera_queries": 2821,
+  "selected_camera_queries": 941,
+  "skipped_camera_queries": 1880,
+  "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
+  "dataset_license": "CC-BY-4.0 explicit TUM-VI author dataset grant; no internal README/LICENSE/COPYING notices found among5671 members",
+  "dataset_attribution": "David Schubert, Thore Goll, Nikolaus Demmel, Vladyslav Usenko, Joerg Stueckler, Daniel Cremers. The TUM VI Benchmark for Evaluating Visual-Inertial Odometry. IROS2018.",
+  "all_candidates_exit_before_truth": true,
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "phase": "complete",
+  "reference_relative_path": "mav0/mocap0/data.csv",
+  "reference_sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5",
+  "reference_pose_count": 16541,
+  "paired_comparison": {
+    "common_diagnostic_supported_queries": 0,
+    "common_emitted_queries": 941,
+    "metric_rate_effect_accuracy": null,
+    "reason": "Only contract-supported jointly comparable poses can establish a metric accuracy comparison; no unconditional raw-pose fit."
+  },
+  "candidate_wall_s": 41.033160623992444,
+  "owned_derived_bytes": 8816537,
+  "selected_images_unchanged": true,
+  "files_unchanged": true
+}

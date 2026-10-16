@@ -1,0 +1,93 @@
+{
+  "format": "basalt-device-envelope-publication-v1",
+  "scope": "additive-noncircular-source-aggregate-and-independent-evidence-inventory",
+  "execution_source_commit": "16f2c68",
+  "run_id": "6e671ee468f649acbe015fef7ada1140",
+  "files": [
+    {
+      "path": "experiments/basalt-device-envelope/LICENSE",
+      "bytes": 1416,
+      "sha256": "acc2f1ed867a7f653aebda089442405283c4f0b53425c20a878905cf0838fdb1"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/README.md",
+      "bytes": 2611,
+      "sha256": "8dc5e64fd7f406f56d9169633be60890cafd8d20f32fc0cc3d69b5cbe1930d12"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/protocol.md",
+      "bytes": 6907,
+      "sha256": "58528e58071ac4a7594c84fb45b989d6a713435b32066b46335e9827f05496df"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/authored-tests.json",
+      "bytes": 365,
+      "sha256": "1dce6879445b101da5c6b3ed0181c64eb755a848c33fd7e62e5f172bf444ed99"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/cadence-source-audit.json",
+      "bytes": 2073,
+      "sha256": "3d695597f0e0174d2639d6f7d5896709d7d80f29b7703b0bf640bbe3b99587dc"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/external-artifact-identities.json",
+      "bytes": 3780,
+      "sha256": "b7ab25cede610671e5c65c076af9f0d571918b1b22f6e9fe1a2d7022e6b7a14f"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/independent-postrun-audit.json",
+      "bytes": 3360,
+      "sha256": "9a5ccf651192e4eeb1fd95e0a2b01909174986a0f69ac3aa0d6ed5d2321bf317"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/independent-preflight-audit.json",
+      "bytes": 3926,
+      "sha256": "bc47c3220910b298382e4ca010c6823a3cfe7e041bf22172ca5d3e9919e42d0f"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/post-execution-diagnosis.json",
+      "bytes": 1372,
+      "sha256": "e0b3eab901aa16ca05c67bde6ed68ab73bcacd7d5c57e8d7579d1da3c40eda1b"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/primary-source-identities.json",
+      "bytes": 5506,
+      "sha256": "e17d4b14318a4e3b2db9d886f89c03354693e53e2e84f5823fa87063fc4047e0"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/replay.json",
+      "bytes": 20758,
+      "sha256": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/results/validation.json",
+      "bytes": 3549,
+      "sha256": "048704aadcb7e8fb560ddd074a8385ffcc4882e153bfc0ef67e02bf2caf6390c"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/run.py",
+      "bytes": 11268,
+      "sha256": "df7d143a3dfd62e5dd9e6fe68c67707eed210c8505f8e0f16ea66ec503a009e2"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/stage.py",
+      "bytes": 6126,
+      "sha256": "1fbe3c2882c89ba620c03b3c43430bd3289a1433be24a6325b1d3d8acf39cad3"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/test_run.py",
+      "bytes": 2141,
+      "sha256": "f5a236dc32a24051d82d31d25ce9c63eea7f604dea8e84c5510cc3c8f7f3884d"
+    },
+    {
+      "path": "experiments/basalt-device-envelope/test_stage.py",
+      "bytes": 4866,
+      "sha256": "cb4e65f6345de62974cb4647f7f997ef85a58017081914b2cc5019eeba5cd376"
+    },
+    {
+      "path": "docs/research/basalt-device-envelope-results.md",
+      "bytes": 10578,
+      "sha256": "083f5d463e73b7f48f549f585fbf8a85224e2538b9314c5a51a08f91ffb9132d"
+    }
+  ]
+}

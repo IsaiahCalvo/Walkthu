@@ -27,3 +27,12 @@ The source investigation distinguishes lab request50ms, observed49.793ms native
 interval, native setters/Android permission throttling, and unknown installed Go
 build.15 bounded primary files(406,650bytes) are hashed in the source identities;
 full third-party source/doc bodies stay outside Git.
+
+The actual frozen comparison completed once: all three native cases exited 0 in
+41.033 seconds combined and emitted 941 finite states each, with zero supported
+poses. The unchanged grid-40 frontend stayed below 30 current/shared IDs; the
+approximately 100 Hz thinning also produced five >10 ms lookaheads, while all
+approximately 20 Hz outputs exceeded the 20 ms consumed-gap bound. These are
+preserved failure/unknown results, not demonstrated phone hardware limits or
+rate-effect accuracy. See [the report](../../docs/research/basalt-device-envelope-results.md)
+and [aggregate evidence](results/replay.json); raw rows stay external.

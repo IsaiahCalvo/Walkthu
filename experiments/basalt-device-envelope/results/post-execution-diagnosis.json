@@ -1,0 +1,42 @@
+{
+  "scope": "post-execution-aggregate-diagnosis-no-gate-or-candidate-changes",
+  "source_result_sha256": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024",
+  "cases": {
+    "source-200-baseline": {
+      "outputs": 941,
+      "current_unique_ids_min": 7,
+      "current_unique_ids_max": 19,
+      "shared_unique_ids_min": 0,
+      "shared_unique_ids_max": 16,
+      "outputs_current_unique_ids_below30": 941,
+      "outputs_shared_unique_ids_below30": 941,
+      "outputs_bbox_below0_05": 0,
+      "outputs_source_invalid": 0,
+      "outputs_support_lost": 0
+    },
+    "retained-100": {
+      "outputs": 941,
+      "current_unique_ids_min": 7,
+      "current_unique_ids_max": 19,
+      "shared_unique_ids_min": 0,
+      "shared_unique_ids_max": 16,
+      "outputs_current_unique_ids_below30": 941,
+      "outputs_shared_unique_ids_below30": 941,
+      "outputs_bbox_below0_05": 0,
+      "outputs_source_invalid": 0,
+      "outputs_support_lost": 925
+    },
+    "retained-20": {
+      "outputs": 941,
+      "current_unique_ids_min": 7,
+      "current_unique_ids_max": 19,
+      "shared_unique_ids_min": 0,
+      "shared_unique_ids_max": 16,
+      "outputs_current_unique_ids_below30": 941,
+      "outputs_shared_unique_ids_below30": 941,
+      "outputs_bbox_below0_05": 0,
+      "outputs_source_invalid": 0,
+      "outputs_support_lost": 941
+    }
+  }
+}

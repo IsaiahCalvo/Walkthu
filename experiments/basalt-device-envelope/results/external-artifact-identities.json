@@ -1,0 +1,116 @@
+{
+  "run_id": "6e671ee468f649acbe015fef7ada1140",
+  "scope": "hashes-only-no-raw-rows-images-poses-or-indices",
+  "files": [
+    {
+      "path": "result.json",
+      "bytes": 20758,
+      "sha256": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024"
+    },
+    {
+      "path": "retained-100/mav0/imu0/data.csv",
+      "bytes": 1415954,
+      "sha256": "4c87be142a48fb5331975af250aa6c5f97e289a2351644808e1b56e469afc19e"
+    },
+    {
+      "path": "retained-100/retained-index-times.csv",
+      "bytes": 360050,
+      "sha256": "a2e793afc2088791e6424129c3f39ffa1edc72561f000bb33707b0e683065f8e"
+    },
+    {
+      "path": "retained-100-emitted-targets.csv",
+      "bytes": 18831,
+      "sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    },
+    {
+      "path": "retained-100-poses.jsonl",
+      "bytes": 976387,
+      "sha256": "7cd76fd20e331e07d5dd99a0cc6ce99f92a287a0a70104fad332e192e9624bc5"
+    },
+    {
+      "path": "retained-100-runtime.log",
+      "bytes": 2092,
+      "sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+    },
+    {
+      "path": "retained-100-status.json",
+      "bytes": 594,
+      "sha256": "5b7c1f8cad3d49314fd0b172db3b9cff6ecfa292e770966b69f7406a0d89ab48"
+    },
+    {
+      "path": "retained-20/mav0/imu0/data.csv",
+      "bytes": 283391,
+      "sha256": "6ef6334ef91979760d03b0a14a539f01f59a5fcee9d9436ded32c2998b4ddd36"
+    },
+    {
+      "path": "retained-20/retained-index-times.csv",
+      "bytes": 72046,
+      "sha256": "15ea2f5bc5a2799657d7a0721a99be37b3b30c50d3eb542d75628552e9ae40d0"
+    },
+    {
+      "path": "retained-20-emitted-targets.csv",
+      "bytes": 18831,
+      "sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    },
+    {
+      "path": "retained-20-poses.jsonl",
+      "bytes": 974927,
+      "sha256": "6435de08435f1af344f6adc59c33780023e96a19342763d5c3e489801c18881b"
+    },
+    {
+      "path": "retained-20-runtime.log",
+      "bytes": 2092,
+      "sha256": "fa1367464226b4b5598f5187f375645c739fd1e620900f90fb6d04135db01881"
+    },
+    {
+      "path": "retained-20-status.json",
+      "bytes": 594,
+      "sha256": "5b7c1f8cad3d49314fd0b172db3b9cff6ecfa292e770966b69f7406a0d89ab48"
+    },
+    {
+      "path": "selected-camera-times.csv",
+      "bytes": 18838,
+      "sha256": "8a6b10db4b352be8144e01f3e6203691fe29252ab9131ebeb183cf50ca3e5722"
+    },
+    {
+      "path": "source-200-baseline/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    },
+    {
+      "path": "source-200-baseline/retained-index-times.csv",
+      "bytes": 720081,
+      "sha256": "c09526c060d11ae857995a5363e15e8a543a6e6bacd9c8cba43539d0055cea46"
+    },
+    {
+      "path": "source-200-baseline-emitted-targets.csv",
+      "bytes": 18831,
+      "sha256": "be8de261b7c27b53620454e534ece96d9101192e4970497b6b164305c7f650c9"
+    },
+    {
+      "path": "source-200-baseline-poses.jsonl",
+      "bytes": 976933,
+      "sha256": "d9bd4b7665d9b4afce371ffa5dacc2f54ab462e99b86cc0642390719bb81fc14"
+    },
+    {
+      "path": "source-200-baseline-runtime.log",
+      "bytes": 2092,
+      "sha256": "73b85d09d2f60366770ce6a5dc4db726074683023e1a52a1c20fede5ee5195ea"
+    },
+    {
+      "path": "source-200-baseline-status.json",
+      "bytes": 594,
+      "sha256": "5b7c1f8cad3d49314fd0b172db3b9cff6ecfa292e770966b69f7406a0d89ab48"
+    },
+    {
+      "path": "source-image-identities-after.csv",
+      "bytes": 109156,
+      "sha256": "a890a23cd757fcf97717d6cdbfffe6b5fbfafe7adbe1860e5e9c57d22bbd196b"
+    },
+    {
+      "path": "source-image-identities-before.csv",
+      "bytes": 109156,
+      "sha256": "a890a23cd757fcf97717d6cdbfffe6b5fbfafe7adbe1860e5e9c57d22bbd196b"
+    }
+  ]
+}

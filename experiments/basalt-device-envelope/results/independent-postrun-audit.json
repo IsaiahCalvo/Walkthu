@@ -1,0 +1,101 @@
+{
+  "scope": "Independent postrun saved public IMU/index/output audit, no images/GT/scorer imports/native execution/compile/network",
+  "result_sha256": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024",
+  "independent_script_sha256": "c6bd893bba124feba06b207c171822bd5494327cd5132f278ae932abf7750d51",
+  "checks": 2923,
+  "passed": true,
+  "failed_checks": [],
+  "cases": {
+    "source-200-baseline": {
+      "source_samples": 28122,
+      "retained_samples": 28122,
+      "dropped_samples": 0,
+      "retained_rate_hz": 199.36841311817926,
+      "retained_gap_above20ms": 0,
+      "source_queries": 941,
+      "emitted_finite": 941,
+      "diagnostic_supported": 0,
+      "native_qualified": 0,
+      "delay_above10ms_outputs": 0,
+      "gap_above20ms_outputs": 0,
+      "source_invalid_outputs": 0,
+      "support_lost_outputs": 0,
+      "below30current": 941,
+      "below30shared": 941,
+      "bbox_below05": 0,
+      "current_unique_ids_range": [
+        7,
+        19
+      ],
+      "shared_unique_ids_range": [
+        0,
+        16
+      ]
+    },
+    "retained-100": {
+      "source_samples": 28122,
+      "retained_samples": 14061,
+      "dropped_samples": 14061,
+      "retained_rate_hz": 99.68420737913976,
+      "retained_gap_above20ms": 0,
+      "source_queries": 941,
+      "emitted_finite": 941,
+      "diagnostic_supported": 0,
+      "native_qualified": 0,
+      "delay_above10ms_outputs": 5,
+      "gap_above20ms_outputs": 0,
+      "source_invalid_outputs": 0,
+      "support_lost_outputs": 925,
+      "below30current": 941,
+      "below30shared": 941,
+      "bbox_below05": 0,
+      "current_unique_ids_range": [
+        7,
+        19
+      ],
+      "shared_unique_ids_range": [
+        0,
+        16
+      ]
+    },
+    "retained-20": {
+      "source_samples": 28122,
+      "retained_samples": 2813,
+      "dropped_samples": 25309,
+      "retained_rate_hz": 19.93684147582795,
+      "retained_gap_above20ms": 2812,
+      "source_queries": 941,
+      "emitted_finite": 941,
+      "diagnostic_supported": 0,
+      "native_qualified": 0,
+      "delay_above10ms_outputs": 743,
+      "gap_above20ms_outputs": 941,
+      "source_invalid_outputs": 0,
+      "support_lost_outputs": 941,
+      "below30current": 941,
+      "below30shared": 941,
+      "bbox_below05": 0,
+      "current_unique_ids_range": [
+        7,
+        19
+      ],
+      "shared_unique_ids_range": [
+        0,
+        16
+      ]
+    }
+  },
+  "common_emitted": 941,
+  "common_diagnostic_supported": 0,
+  "metric_rate_effect_accuracy": null,
+  "native_qualified_positions": 0,
+  "wall_s": 1.3130583979946095,
+  "limits": [
+    "No camera pixel bytes were read; image parity uses saved manifest hashes and identical resolved directory/index pointers",
+    "No reference rows or new pose fits; first-emitted-origin nearest-past20ms scorer source was reviewed in preflight only",
+    "All rates preserve source jitter; retained100/20 are nominal labels, not exact acquisition rates",
+    "Low-resolution frontend has fewer than30current/shared IDs at all941queries in every case; this masks an accuracy comparison",
+    "Cadence thinning does not reproduce native low-rate filtering/noise/aliasing or establish an ExpoGo hardware ceiling",
+    "Native K/extrinsics/acquisition/source-host mapping/carry remain unqualified; no raw rows copied to Git/messages"
+  ]
+}

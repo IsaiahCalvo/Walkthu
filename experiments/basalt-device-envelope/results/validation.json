@@ -1,0 +1,50 @@
+{
+  "format": "basalt-device-envelope-validation-v1",
+  "scope": "actual-native-public-replay-aggregate-without-phone-qualification",
+  "protocol_commit": "c558ec4",
+  "code_commit": "16f2c68",
+  "pre_data_review_snapshot": "20272e5",
+  "actual_run_id": "6e671ee468f649acbe015fef7ada1140",
+  "actual_command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/basalt-device-envelope/run.py --public-source /workspace/scratch/indoor-basalt-public-replay/experiments/basalt-public-replay --external /workspace/scratch/basalt-device-envelope-external",
+  "actual_exit_code": 0,
+  "matching_candidate_processes_after_attempt": 0,
+  "actual_result_sha256": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024",
+  "case_exit_codes": {
+    "source-200-baseline": 0,
+    "retained-100": 0,
+    "retained-20": 0
+  },
+  "candidate_wall_s": 41.033160623992444,
+  "candidate_budget_s": 240,
+  "case_cap_s": 100,
+  "authored_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-device-envelope -p 'test_*.py' -v",
+    "owner_tests_passed": 14,
+    "independent_pre_data_tests_passed": 14,
+    "rerun_after_actual_replay": false,
+    "reason": "Executed Python source and tests unchanged from frozen source/preflight; no duplicate native replay."
+  },
+  "raw_rows_images_indices_poses_logs_committed": false,
+  "independent_final_review": {
+    "state": "pass",
+    "checks": 2923,
+    "wall_s": 1.313,
+    "audit_sha256": "9a5ccf651192e4eeb1fd95e0a2b01909174986a0f69ac3aa0d6ed5d2321bf317",
+    "scope": "stdlib retention/clock/count/artifact recomputation; no candidate rerun, GT fit, pixel decode or physical-device proof"
+  },
+  "files_sha256": {
+    "experiments/basalt-device-envelope/run.py": "df7d143a3dfd62e5dd9e6fe68c67707eed210c8505f8e0f16ea66ec503a009e2",
+    "experiments/basalt-device-envelope/stage.py": "1fbe3c2882c89ba620c03b3c43430bd3289a1433be24a6325b1d3d8acf39cad3",
+    "experiments/basalt-device-envelope/test_run.py": "f5a236dc32a24051d82d31d25ce9c63eea7f604dea8e84c5510cc3c8f7f3884d",
+    "experiments/basalt-device-envelope/test_stage.py": "cb4e65f6345de62974cb4647f7f997ef85a58017081914b2cc5019eeba5cd376",
+    "experiments/basalt-device-envelope/protocol.md": "58528e58071ac4a7594c84fb45b989d6a713435b32066b46335e9827f05496df",
+    "experiments/basalt-device-envelope/results/authored-tests.json": "1dce6879445b101da5c6b3ed0181c64eb755a848c33fd7e62e5f172bf444ed99",
+    "experiments/basalt-device-envelope/results/independent-preflight-audit.json": "bc47c3220910b298382e4ca010c6823a3cfe7e041bf22172ca5d3e9919e42d0f",
+    "experiments/basalt-device-envelope/results/primary-source-identities.json": "e17d4b14318a4e3b2db9d886f89c03354693e53e2e84f5823fa87063fc4047e0",
+    "experiments/basalt-device-envelope/results/cadence-source-audit.json": "3d695597f0e0174d2639d6f7d5896709d7d80f29b7703b0bf640bbe3b99587dc",
+    "experiments/basalt-device-envelope/results/replay.json": "edf82e396c00011f010ea2e0a34436c34476095631d70a2d63e851a9924ff024",
+    "experiments/basalt-device-envelope/results/post-execution-diagnosis.json": "e0b3eab901aa16ca05c67bde6ed68ab73bcacd7d5c57e8d7579d1da3c40eda1b",
+    "experiments/basalt-device-envelope/results/external-artifact-identities.json": "b7ab25cede610671e5c65c076af9f0d571918b1b22f6e9fe1a2d7022e6b7a14f",
+    "experiments/basalt-device-envelope/results/independent-postrun-audit.json": "9a5ccf651192e4eeb1fd95e0a2b01909174986a0f69ac3aa0d6ed5d2321bf317"
+  }
+}
