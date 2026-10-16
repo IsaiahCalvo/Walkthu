@@ -1,0 +1,17 @@
+{
+  "status": "independent-after-seven-job-terminal-process-scan",
+  "observed_unix_s": 1792149206.718409,
+  "scope": "owned lane external/entry command lines; inspection excluded; no blanket kernel-group absence claim",
+  "processes": [],
+  "live_owned_workers": 0,
+  "controller_exited": true,
+  "helper_group_active_flags": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ]
+}

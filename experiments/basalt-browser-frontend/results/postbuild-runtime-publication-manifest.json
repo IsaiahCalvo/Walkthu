@@ -1,0 +1,14 @@
+{
+  "status": "actual-seven-job-parity-passed-independent-result-audit-pending",
+  "files_sha256": {
+    "docs/research/basalt-browser-frontend-source.md": "4ca7c46a74c5a3cb770a9d05a33bb022bca2bd85a21cb00e293de5fb0257b4f3",
+    "experiments/basalt-browser-frontend/results/postbuild-artifacts-independent-audit.json": "67e9da3a646e205ebb6bde718c09a77fff90ed86f5e839f8da683d35a0bcc851",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-seal.json": "ae3d8579cb6c92da194c687e989b74f69b167dfd6a4a385812aff169cc8f52ec",
+    "experiments/basalt-browser-frontend/results/postbuild-admitted-native-runtime.json": "4b82e96364f52d54e1d921ab9a84f0df7a8bf49958d1a1e27d56f2bc1efb3fb6",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-terminal-process-scan.json": "2a58c4a6a1dc36752623f0d0d3eadeb7e3ee03f6426b33bf6638392ed460bb94",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-external-inventory.json": "352af69b9cf47b1aef4b48d6000de6e2473c96d50a95165bd19faed227e66fcd",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-summary.json": "0bfa35e0b01a09ee62aa96c67388786a6e7529fb63b8c8e43bed8351e5ff869f",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-report.md": "14ffd1b88c9ef7a4a422a924a12619009355f68b80cfc427f0df8d649f42c11d",
+    "experiments/basalt-browser-frontend/results/source-investigation-before-native-parity.md": "5d32971f9fba5d1fdb8bd953033b1dc00aec5195072b984e88050960b639055a"
+  }
+}
