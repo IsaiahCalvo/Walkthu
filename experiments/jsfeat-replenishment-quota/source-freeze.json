@@ -1,0 +1,77 @@
+{
+  "status": "source-only-unrun",
+  "base_commit": "18272e9e2a05629ca6a11b4187d4ef2d14c4f4b3",
+  "prior_experiment_commit": "49c65ee01f59a8d44ff540d9697fbd66d2790a72",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment/protocol.md",
+      "bytes": 3548,
+      "sha256": "61b47bfdc03cb345a2a9d0072ffe3d4a55e5d3676e2effa9022938a91e69f5a1"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment/results/metadata-summary.json",
+      "bytes": 2929,
+      "sha256": "efb404f4322874a92673f5ec0a386f0fea45086bd3ef84477dd1d528270942f0"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment/results/replay.json",
+      "bytes": 20079,
+      "sha256": "fb840365724665befc60ee5c66b492d73b7afd86696dddf4f99e868515da72dc"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment/test_tracker.mjs",
+      "bytes": 6006,
+      "sha256": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment/tracker.mjs",
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/protocol.md",
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/source-review.md",
+      "bytes": 2780,
+      "sha256": "d06629dec7e2025ca98b6f9663bf16983a2df931391ca990a21ec654f376c482"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/tracker.mjs",
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/tracker.test.mjs",
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    }
+  ]
+}
