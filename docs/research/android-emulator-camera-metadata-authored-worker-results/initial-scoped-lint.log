@@ -1,0 +1,26 @@
+Pages directory cannot be found at /workspace/scratch/indoor-emulator-camera-metadata/pages or /workspace/scratch/indoor-emulator-camera-metadata/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx
+  33:7  error  'timer' is never reassigned. Use 'const' instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        prefer-const
+  48:3  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx:48:3
+  46 |   const app=AppState.addEventListener('change',value=>{if(value!=='active')halt();});
+  47 |   const back=BackHandler.addEventListener('hardwareBackPress',()=>{halt();latest.current.onClose();return true;});
+> 48 |   setHost(null);publish(current);
+     |   ^^^^^^^ Avoid calling setState() directly within an effect
+  49 |   const start=async()=>{
+  50 |    try{
+  51 |     if(Platform.OS!=='android'){fail('platform-unsupported','unsupported');return;}  react-hooks/set-state-in-effect
+
+/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/src/features/capture/authored-worker-fixture.mjs
+  8:7  warning  'clone' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 3 problems (2 errors, 1 warning)
+

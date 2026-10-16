@@ -1,0 +1,17 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-emulator-camera-metadata/apps/mobile
+
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > explicitly mounted authored mode starts only verified assets/host, never mounts a camera 345ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > missing asset module is unsupported, throwing getter is failed rather than overwritten 26ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > close before asset start fulfills ignores late lease, stops that owner again, and does not mount host 30ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > background retires once; late check state cannot replace marker or resume on foreground 15ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > StrictMode old asset lease cannot stop or mount the new owner 15ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > asset start deadline is terminal without a host or false fulfilled cleanup 8ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > malformed lease never launches a Worker and unsupported platform never starts assets 17ms
+ ✓ src/features/capture/IndoorCloudWorkerFixture.test.ts > native unavailable lease remains unsupported and cannot become a malformed successful lease 11ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:32:19
+   Duration  4.50s (transform 478ms, setup 0ms, import 950ms, tests 471ms, environment 2.32s)
+

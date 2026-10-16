@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: marker is exactly bounded 15-field authored schema, never native or pose authority
+ok 1 - marker is exactly bounded 15-field authored schema, never native or pose authority
+  ---
+  duration_ms: 2.654566
+  type: 'test'
+  ...
+# Subtest: authored inputs have exact clocks beyond JS safe integer, unique tokens and owned immutable registration
+ok 2 - authored inputs have exact clocks beyond JS safe integer, unique tokens and owned immutable registration
+  ---
+  duration_ms: 66.651212
+  type: 'test'
+  ...
+# Subtest: gray8 payloads are bounded textured bytes, second frame differs; no acquired packet accepted
+ok 3 - gray8 payloads are bounded textured bytes, second frame differs; no acquired packet accepted
+  ---
+  duration_ms: 9.339909
+  type: 'test'
+  ...
+# Subtest: construction has no RPC or assets side effect; retirement before run stays retired
+ok 4 - construction has no RPC or assets side effect; retirement before run stays retired
+  ---
+  duration_ms: 61.237362
+  type: 'test'
+  ...
+# Subtest: real canonical processor corroborates independent IMU dependencies before two fulfilled frames, actual dispose and stop
+ok 5 - real canonical processor corroborates independent IMU dependencies before two fulfilled frames, actual dispose and stop
+  ---
+  duration_ms: 30.178191
+  type: 'test'
+  ...
+# Subtest: pending initialization cannot count frames or completion; retire settles despite unresolved platform work
+ok 6 - pending initialization cannot count frames or completion; retire settles despite unresolved platform work
+  ---
+  duration_ms: 14.376865
+  type: 'test'
+  ...
+# Subtest: old initialization rejection after retirement cannot replace terminal marker
+ok 7 - old initialization rejection after retirement cannot replace terminal marker
+  ---
+  duration_ms: 13.445831
+  type: 'test'
+  ...
+# Subtest: pending process counts zero fulfilled; late success after retirement never publishes completion
+ok 8 - pending process counts zero fulfilled; late success after retirement never publishes completion
+  ---
+  duration_ms: 28.677179
+  type: 'test'
+  ...
+# Subtest: actual dispose is awaited, never inferred from transport close or two frame results
+ok 9 - actual dispose is awaited, never inferred from transport close or two frame results
+  ---
+  duration_ms: 32.926479
+  type: 'test'
+  ...
+# Subtest: actual asset stop is awaited, late stop after retire cannot complete
+ok 10 - actual asset stop is awaited, late stop after retire cannot complete
+  ---
+  duration_ms: 21.742393
+  type: 'test'
+  ...
+# Subtest: malformed dispose witness fails, preserving completed frame counters
+ok 11 - malformed dispose witness fails, preserving completed frame counters
+  ---
+  duration_ms: 17.796166
+  type: 'test'
+  ...
+# Subtest: asset stop rejection stays failed rather than claiming completed archive/cleanup
+ok 12 - asset stop rejection stays failed rather than claiming completed archive/cleanup
+  ---
+  duration_ms: 11.944286
+  type: 'test'
+  ...
+# Subtest: missing backend consumption is a failure despite transport promise fulfillment
+ok 13 - missing backend consumption is a failure despite transport promise fulfillment
+  ---
+  duration_ms: 6.403228
+  type: 'test'
+  ...
+# Subtest: whole deadline settles pending initialization and ignores later result
+ok 14 - whole deadline settles pending initialization and ignores later result
+  ---
+  duration_ms: 43.688248
+  type: 'test'
+  ...
+# Subtest: receipt clock rollback is failed, not recast as source acquisition time
+ok 15 - receipt clock rollback is failed, not recast as source acquisition time
+  ---
+  duration_ms: 4.574628
+  type: 'test'
+  ...
+# Subtest: run is idempotent and completed retirement does not rewind counters or duplicate stop
+ok 16 - run is idempotent and completed retirement does not rewind counters or duplicate stop
+  ---
+  duration_ms: 16.103568
+  type: 'test'
+  ...
+# Subtest: fulfilled stop with surviving native server is failed, not assetsStopped
+ok 17 - fulfilled stop with surviving native server is failed, not assetsStopped
+  ---
+  duration_ms: 7.892923
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 607.739411

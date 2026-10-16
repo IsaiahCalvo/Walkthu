@@ -67,7 +67,7 @@ and scoped lint all passed in55.213864s. Initial609b6d7 check60.388626s retained
 24 controls/types passing but lint failed2 errors (redundant synchronous effect
 state update and prefer-const) plus an unused helper warning.40272f9 removes those
 and explicitly preserves native unavailable lease as unsupported (+1 control).
-Both phases share the original240s wall anchor; terminal was150.045s from that
+Both phases share the original240s wall anchor; terminal was151.948589s from that
 anchor, including source correction time, not a new budget. All14 source and4
 tool pins were identical before/after the final execution, final owned children0.
 No additional runtime after CPU release. Source-only inventory is historical.
