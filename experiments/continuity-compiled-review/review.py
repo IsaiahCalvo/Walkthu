@@ -44,7 +44,7 @@ def creation(t,c,rp,label):
  for key,value in [('artifact_sha256',c['module']['sha256']),('host_sha256',rp['host']['sha256']),('producer_source_sha256',rp['producerSourceSha256']),('compiled_review_sha256',rp['prepared_source_proof']['sha256'])]:need(t[key]==value,'creation-'+key)
  return reg
 class Reviewer:
- def __init__(self,deadline):self.deadline=deadline;self.seen={};self.inventory={};self.bytes_hashed=0
+ def __init__(self,deadline,extra_aliases=None):self.extra_aliases=extra_aliases or {};self.deadline=deadline;self.seen={};self.inventory={};self.bytes_hashed=0
  def sha(self,path):
   path=str(path)
   if path in self.seen:return self.seen[path]
@@ -71,7 +71,8 @@ class Reviewer:
   need(br['baseline_byte_exact']is True and br['tracking240_relink_byte_exact']is True,'actual-byte-exact-relinks')
   fixed_cases(rp['cases']);fixed_cases(br['artifacts'])
   known=merged(bp['sources'],bp['known_sha256']);maps(known,br);need(len(known)==1625,'entire-build1625')
-  aliases=bp['tool_realpaths']
+  aliases={**bp['tool_realpaths'],**{p:v['resolved']for p,v in self.extra_aliases.items()}}
+  for p,v in self.extra_aliases.items():need(known.get(p)==v['sha256']and self.sha(v['resolved'])==v['sha256'],'exact-inherited-known-alias-bytes')
   for p,target in aliases.items():need(str(Path(p).resolve())==target,'tool-realpath-drift')
   self.current_map(known,aliases)
   expected=merged([*rp['sources'],rp['host'],rp['node'],rp['baselineModule'],*[p for c in rp['cases'].values()for p in[c[k]for k in ['module','tape','raw','calibration','config','original_summary']]]]);maps(expected,rr);need(len(expected)==1635,'entire-replay1635');self.current_map(expected,aliases)
@@ -162,7 +163,7 @@ class Reviewer:
 
 def main():
  import sys
- start=time.monotonic();plan_path=Path(sys.argv[1]);digest=sys.argv[2];output=Path(sys.argv[3]);need(hashlib.sha256(plan_path.read_bytes()).hexdigest()==digest,'review-plan-pin');plan=json.loads(plan_path.read_bytes());r=Reviewer(start+120)
+ start=time.monotonic();plan_path=Path(sys.argv[1]);digest=sys.argv[2];output=Path(sys.argv[3]);need(hashlib.sha256(plan_path.read_bytes()).hexdigest()==digest,'review-plan-pin');plan=json.loads(plan_path.read_bytes());r=Reviewer(start+120,plan['inheritedKnownAliases'])
  for p in plan['sources']+plan['metadata']:r.pin(p)
  result=r.run(plan['handoff']);initial=dict(r.inventory);r.seen={}
  for p,pin in initial.items():r.pin({'path':p,**pin})

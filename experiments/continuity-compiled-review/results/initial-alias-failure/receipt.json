@@ -1,0 +1,128 @@
+{
+  "protocol": "walkthu-continuity-compiled-review-execution/v1",
+  "status": "failed",
+  "planSha256": "77e81375742d717abba28493dd5772d60103a23409ae124e2432a6d1000c8e22",
+  "cpu": 4,
+  "pythonAddressSpaceMiB": 512,
+  "wholeCapSeconds": 180,
+  "workCapSeconds": 160,
+  "cleanupCapSeconds": 10,
+  "postCapSeconds": 10,
+  "stages": [
+    {
+      "name": "authored-controls",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/continuity-compiled-review",
+        "-p",
+        "test_review.py",
+        "-v"
+      ],
+      "pid": 345736,
+      "wallSeconds": 0.5132057059963699,
+      "exitCode": 0,
+      "logSha256": "372dd210c419dcd700a66f769897d2c9ca003d6683b0263fe3996971f63e2473"
+    },
+    {
+      "name": "compiled-closure",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/plan.json",
+        "77e81375742d717abba28493dd5772d60103a23409ae124e2432a6d1000c8e22",
+        "/tmp/walkthu-continuity-compiled-review/b7b6cea78e5a488ba6a88e32bdd2e89f/independent-review.json"
+      ],
+      "pid": 345738,
+      "wallSeconds": 1.0135590129939374,
+      "exitCode": 1,
+      "logSha256": "0ba2ee2a7a57b5078ede23119d519156ee9015cb3a2086a3e8c34bcfe3448971"
+    }
+  ],
+  "noPublicRows": true,
+  "noGT": true,
+  "noEstimator": true,
+  "contention": "Shared host; assigned public/browser/compiler lanes may run. No latency qualification.",
+  "memory": [
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763790848
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763790848
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763790848
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763790848
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763786752
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763786752
+    },
+    {
+      "conservativeBytes": 12717342720,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763786752
+    },
+    {
+      "conservativeBytes": 12784021504,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1763778560
+    }
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "stage-failed:compiled-closure"
+  },
+  "workSeconds": 1.5345339929917827,
+  "originalResidue": [],
+  "finalOwned": [],
+  "cleanupSeconds": 0.17722695801057853,
+  "sourceUnchanged": true,
+  "outputs": {
+    "compiled-closure.txt": {
+      "bytes": 1228,
+      "sha256": "0ba2ee2a7a57b5078ede23119d519156ee9015cb3a2086a3e8c34bcfe3448971"
+    },
+    "authored-controls.txt": {
+      "bytes": 1105,
+      "sha256": "372dd210c419dcd700a66f769897d2c9ca003d6683b0263fe3996971f63e2473"
+    }
+  },
+  "postSeconds": 0.001315633999183774,
+  "wholeSeconds": 1.7131345869856887
+}

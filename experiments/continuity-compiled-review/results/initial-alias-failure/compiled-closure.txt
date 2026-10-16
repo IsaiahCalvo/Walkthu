@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 171, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 167, in main
+    result=r.run(plan['handoff']);initial=dict(r.inventory);r.seen={}
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 76, in run
+    self.current_map(known,aliases)
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 62, in current_map
+    if p.is_symlink():need(path in aliases and str(p.resolve())==aliases[path],'undeclared-file-alias')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 16, in need
+    if not value:raise ValueError(reason)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: undeclared-file-alias
