@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: all four independent fixed schedules stay explicit
+ok 1 - all four independent fixed schedules stay explicit
+  ---
+  duration_ms: 24.820475
+  type: 'test'
+  ...
+# Subtest: finite initial diagnostics do not become eligible poses
+ok 2 - finite initial diagnostics do not become eligible poses
+  ---
+  duration_ms: 26.724147
+  type: 'test'
+  ...
+# Subtest: forged finite candidate is refused independently of saved class
+ok 3 - forged finite candidate is refused independently of saved class
+  ---
+  duration_ms: 19.741241
+  type: 'test'
+  ...
+# Subtest: wrong native authority cannot decode public data
+ok 4 - wrong native authority cannot decode public data
+  ---
+  duration_ms: 0.758267
+  type: 'test'
+  ...
+# Subtest: rollback raw input is refused
+ok 5 - rollback raw input is refused
+  ---
+  duration_ms: 3.201557
+  type: 'test'
+  ...
+# Subtest: saved consumed watermark cannot exceed actual available IMU
+ok 6 - saved consumed watermark cannot exceed actual available IMU
+  ---
+  duration_ms: 3.366434
+  type: 'test'
+  ...
+# Subtest: saved provider candidate mutation is refused even inside valid lookahead
+ok 7 - saved provider candidate mutation is refused even inside valid lookahead
+  ---
+  duration_ms: 14.758271
+  type: 'test'
+  ...
+# Subtest: actual receipt and source clocks are separate exact strings
+ok 8 - actual receipt and source clocks are separate exact strings
+  ---
+  duration_ms: 7.378942
+  type: 'test'
+  ...
+# Subtest: unknown output cannot fabricate a current position
+ok 9 - unknown output cannot fabricate a current position
+  ---
+  duration_ms: 2.002449
+  type: 'test'
+  ...
+# Subtest: null source rejection stays lost
+ok 10 - null source rejection stays lost
+  ---
+  duration_ms: 9.256142
+  type: 'test'
+  ...
+# Subtest: waiting startup and first fix before any pose do not invent a tie
+ok 11 - waiting startup and first fix before any pose do not invent a tie
+  ---
+  duration_ms: 45.435529
+  type: 'test'
+  ...
+# Subtest: one actual current tie still needs a second separated fix
+ok 12 - one actual current tie still needs a second separated fix
+  ---
+  duration_ms: 9.219629
+  type: 'test'
+  ...
+# Subtest: exact 0.5m separation passes current engine threshold
+ok 13 - exact 0.5m separation passes current engine threshold
+  ---
+  duration_ms: 9.341949
+  type: 'test'
+  ...
+# Subtest: below 0.5m cannot be rescued by a large synthetic pixel chord
+ok 14 - below 0.5m cannot be rescued by a large synthetic pixel chord
+  ---
+  duration_ms: 3.153623
+  type: 'test'
+  ...
+# Subtest: engine keeps actual 10px inclusive threshold on nonsquare sheet
+ok 15 - engine keeps actual 10px inclusive threshold on nonsquare sheet
+  ---
+  duration_ms: 1.618395
+  type: 'test'
+  ...
+# Subtest: less than 10px cannot establish registration
+ok 16 - less than 10px cannot establish registration
+  ---
+  duration_ms: 3.010693
+  type: 'test'
+  ...
+# Subtest: late fixes remain at their declared query and cannot rewrite snapshots
+ok 17 - late fixes remain at their declared query and cannot rewrite snapshots
+  ---
+  duration_ms: 6.159456
+  type: 'test'
+  ...
+# Subtest: lost current provider removes all subsequent map estimates
+ok 18 - lost current provider removes all subsequent map estimates
+  ---
+  duration_ms: 4.876796
+  type: 'test'
+  ...
+# Subtest: same-world automatic source revival is refused
+ok 19 - same-world automatic source revival is refused
+  ---
+  duration_ms: 5.456733
+  type: 'test'
+  ...
+# Subtest: frame change cannot reuse old registration
+ok 20 - frame change cannot reuse old registration
+  ---
+  duration_ms: 5.474513
+  type: 'test'
+  ...
+# Subtest: profile change cannot reuse old registration
+ok 21 - profile change cannot reuse old registration
+  ---
+  duration_ms: 7.014414
+  type: 'test'
+  ...
+# Subtest: floor-changing fix requires new compatible ties
+ok 22 - floor-changing fix requires new compatible ties
+  ---
+  duration_ms: 1.716631
+  type: 'test'
+  ...
+# Subtest: browsing another page and annotating is not an engine input or physical fix
+ok 23 - browsing another page and annotating is not an engine input or physical fix
+  ---
+  duration_ms: 3.340317
+  type: 'test'
+  ...
+# Subtest: actual asset revision event retires ties but does not move physical floor
+ok 24 - actual asset revision event retires ties but does not move physical floor
+  ---
+  duration_ms: 2.247546
+  type: 'test'
+  ...
+# Subtest: pause/resume does not automatically recreate registration
+ok 25 - pause/resume does not automatically recreate registration
+  ---
+  duration_ms: 4.393362
+  type: 'test'
+  ...
+# Subtest: all fixed schedules report missing suffixes without inventing taps
+ok 26 - all fixed schedules report missing suffixes without inventing taps
+  ---
+  duration_ms: 101.014284
+  type: 'test'
+  ...
+# Subtest: causal feasibility cannot borrow future separation
+ok 27 - causal feasibility cannot borrow future separation
+  ---
+  duration_ms: 5.265897
+  type: 'test'
+  ...
+# Subtest: separation opportunities do not bridge loss or different worlds
+ok 28 - separation opportunities do not bridge loss or different worlds
+  ---
+  duration_ms: 8.083658
+  type: 'test'
+  ...
+# Subtest: fixed plan and feasibility are separate; no automatically selected fix is executed
+ok 29 - fixed plan and feasibility are separate; no automatically selected fix is executed
+  ---
+  duration_ms: 1.446671
+  type: 'test'
+  ...
+# Subtest: exact ns above 2^53 is never first rounded to binary64
+ok 30 - exact ns above 2^53 is never first rounded to binary64
+  ---
+  duration_ms: 0.744843
+  type: 'test'
+  ...
+# Subtest: future receipts cannot change already returned engine results
+ok 31 - future receipts cannot change already returned engine results
+  ---
+  duration_ms: 3.625781
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1062.156003
