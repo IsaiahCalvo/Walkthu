@@ -7,7 +7,8 @@ class ArcoreTicket internal constructor(val reservationId: String)
 /** One registered camera owner, one last close proof, one last release. No pose authority. */
 class CameraHandoffCore(private val clock: () -> Long, private val unique: () -> String) {
   private data class Closed(val kind: String, val source: String, val binding: String, val camera: String, val receipt: Long)
-  private class Capture(val ticket: CaptureTicket, val source: String) {
+  private class Capture(val ticket: CaptureTicket, val source: String, val prior: Closed?, val priorHistory: Boolean) {
+    var bindingAttempted = false
     var camera: String? = null
     var binding: String? = null
     var sawNonClosed = false
@@ -52,13 +53,31 @@ class CameraHandoffCore(private val clock: () -> Long, private val unique: () ->
 
   @Synchronized fun acquireCapture(sourceSessionEpoch: String): CaptureTicket? {
     if (now() == null || capture != null || arcore != null || !identity(sourceSessionEpoch)) return null
+    val prior = lastClosed
+    val priorHistory = registeredCameraHistory
     registeredCameraHistory = true
     lastClosed = null
-    return CaptureTicket().also { capture = Capture(it, sourceSessionEpoch) }
+    return CaptureTicket().also { capture = Capture(it, sourceSessionEpoch, prior, priorHistory) }
+  }
+  /** Call immediately BEFORE any bind attempt; stale callbacks cannot start after cancellation. */
+  @Synchronized fun beginCaptureBind(ticket: CaptureTicket): Boolean {
+    val active = capture ?: return false
+    if (now() == null || active.ticket !== ticket || active.bindingAttempted || active.failed || active.close != null) return false
+    active.bindingAttempted = true
+    return true
+  }
+  /** Only proven never-attempted native preparation can release without a CLOSED callback. */
+  @Synchronized fun confirmCaptureNeverBound(ticket: CaptureTicket): Boolean {
+    val active = capture ?: return false
+    if (now() == null || active.ticket !== ticket || active.bindingAttempted || active.camera != null) return false
+    lastClosed = active.prior
+    registeredCameraHistory = active.priorHistory || foreignCameraHistory
+    capture = null
+    return true
   }
   @Synchronized fun bindCapture(ticket: CaptureTicket, cameraId: String, bindingEpoch: String): Boolean {
     val active = capture ?: return false
-    if (now() == null || active.ticket !== ticket || active.camera != null || !identity(cameraId) || !identity(bindingEpoch)) return false
+    if (now() == null || active.ticket !== ticket || !active.bindingAttempted || active.camera != null || !identity(cameraId) || !identity(bindingEpoch)) return false
     active.camera = cameraId; active.binding = bindingEpoch
     return true
   }

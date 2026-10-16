@@ -16,6 +16,7 @@ fun main() {
     }
     fun capture(camera: String = "0"): CaptureTicket {
       val ticket = checkNotNull(core.acquireCapture("capture"))
+      check(core.beginCaptureBind(ticket))
       check(core.bindCapture(ticket, camera, "binding"))
       return ticket
     }
