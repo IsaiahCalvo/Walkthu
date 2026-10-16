@@ -13,7 +13,76 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 21:47 UTC
+## Current execution checkpoint — 2026-10-16 21:55 UTC
+
+The Goal remains active. Actual viewer page links are delivered; sustained usable
+tracking and a complete final application gate remain unqualified. This checkpoint
+adds actual estimator replay evidence, not a device-accuracy claim.
+
+The exact05cd continuity build PASSES160.019901s. Its entire-closure sealer then
+admits the actual698c replay, which PASSES50.975058s/600:1202/1202 public rows
+have exact original numerical parity and complete certificates (601/profile),
+plus6 authored empty emissions and9 lifecycle/control groups. All1635 input
+pins match before/after, every owned group is absent, zero OOM counter change.
+The earlier ambient NODE_PATH preflight failure remains retained. The completed
+build/failed-prefight/replay measured intervals sum211.963830s, not one continuous
+deadline. Actual output97,077,237B stays external. PublicationSHA
+10db600be44410391147cc4376e58e5bda87e40cdc166087445920a262dc64c2.
+Independent compiled-closure review and202 consumer-prefix checks remain pending;
+there is no automatic recovery/admission. See
+`docs/research/basalt-continuity-actual-build-replay.md`.
+
+The generic owned-model loader now PASSES20 JS +6 Python authored controls,
+2.907739s/90, exact6656 source/22 pins unchanged, owned0/OOM0. It checks immutable
+file/artifact hashes, fulfilled creation, scope/sequence and retired ownership.
+This is not a compiled generic artifact: registry stays empty/readyfalse, no
+module/device execution. Its complete compile plan is being prepared with all
+actual shim/header paths, preserving original estimator mathematics.
+
+The fixedgrid32 build FAILED265.843s/600 after four commands exited0: SDK-before,
+wrapper, link, SDK-after. Final dependency admission found six actual TBB-shim
+paths absent from the pre-pinned namespace. Matching bytes under other paths do
+not retroactively attest them. All1093 depfile paths were inspected, failure and
+unexecuted artifact are retained, owned0/OOM0. One NEW fully pinned wrapper build
+is separately admitted CPU2 after source/header preflight; no browser promotion.
+Actual compiler maxRSS721264 LinuxKiB is one child, not aggregate/reservation.
+
+A separate optimizer-source classifier PASSES25 controls +302 saved rows +101
+exact prefix categories in1.409998s. Config7 produces43 finite8-attempt budget
+outputs with accepted steps;14 accepted all8, so nonconverged does not mean no
+accepted update. Only10/43 pass original visual thresholds. First strict loss125
+is converged, so this policy distinction alone does not cure lost support.
+A NEW retained-accepted-iterate provider is being implemented with a distinct
+qualification, raw false flags and unchanged source/visual/lineage/geometric
+rules; strict baseline/defaults remain untouched. No candidate comparison yet.
+See `docs/research/basalt-optimizer-admission/results.md`.
+
+Native optional auxiliary integration is finishing portable UTF8 serialization,
+Metro watch coverage and Link/browse journal preservation. First134 controls/types
+PASS; final hardening checks/bundle and root integration pending. Do not describe
+the immutable pre-aux APK5a05 as containing this newer source. Android's prior
+boot succeeded but pre-install runner/retention failed and warm state is LOST.
+Actual namespace-FD persistence controls5 PASS with all failed attempts retained;
+finite300s failure-hold amendment6 controls also passes, not durable restoration.
+A changed guest is held until compiler resource handoff, with no new owner walk.
+
+The PDF/PNG actual page-link UI source is re-audited against existing real-browser
+and Link/native-source proofs. A concrete HEIC gap is being fixed: ordinary viewer
+accepts it, Link previews reject it. Reuse bounded existing local decoder, no AI,
+upload or topology/physical-position change. Current scoped archive22/22+lint
+pass after real flush-demand fix; full180000 stress26111ms under unchanged45000ms.
+Full-v11 remains interrupted; final complete pinnedNode22 verify:lint is still
+required after all app source settles. One inactive generated Next cache was
+byte-verified and relocated to/tmp (838 entries/58,830,990 file bytes), active
+server3016 untouched, so constrained source volume can support further builds.
+
+Next: finish fully pinned grid artifact and fixed public replay; independent
+continuity consumer; generic compiled context parity; native auxiliary root
+integration/real Metro proof; changed Android guest; HEIC preview and full final
+application gate. No paid service/build, production merge, mandatory survey/AI,
+customer upload, new phone walk, lab/QR/inbox change or hourly reminder.
+
+## Earlier execution checkpoint — 2026-10-16 21:47 UTC
 
 Goal remains active. Actual viewer links are implemented; usable sustained
 tracking and complete final verification remain unqualified. No new owner walk,
