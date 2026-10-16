@@ -9,8 +9,8 @@
     },
     {
       "path": "apps/mobile/src/features/capture/authored-worker-fixture.mjs",
-      "bytes": 8698,
-      "sha256": "b4e4a37ce2c95f8b2bcaacbd619f80043f2b22adf6ebc4e71d06804d035d61ed"
+      "bytes": 8652,
+      "sha256": "2f09144e2bacfd5f00ab04f6c98f516f20637ea7ff6ca3bd7dfda8f6f2f6651d"
     },
     {
       "path": "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs",
@@ -19,13 +19,13 @@
     },
     {
       "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx",
-      "bytes": 6036,
-      "sha256": "cc9cdc730cf5b21cf56b8709bf56be198ca707eac1b482ac2bfd6e89422192cb"
+      "bytes": 6159,
+      "sha256": "04425936a0a5dc4f6386bf0019f46d700cc9856049a473d430efd72aeabe0d98"
     },
     {
       "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts",
-      "bytes": 6956,
-      "sha256": "f20be94743f910f94ff84329e9909ac44716d1714ffd264b55c3d5823995fc80"
+      "bytes": 7397,
+      "sha256": "65d8cbfdcf35bd499fdb07461ad17ea541f3bc91bcc04dd308d54c232912aea1"
     }
   ],
   "reusedSource": [
@@ -76,7 +76,7 @@
     }
   ],
   "preparedNodeControls": 17,
-  "preparedReactControls": 7,
+  "preparedReactControls": 8,
   "hardwareQualified": false,
   "metricPose": null
 }

@@ -30,7 +30,6 @@ export function IndoorCloudWorkerFixture(props:IndoorCloudWorkerFixtureProps){
   const fail=(reason:string,phase:'failed'|'unsupported'='failed')=>publish({...current,phase,reason});
   const stop=()=>stopPromise??=Promise.resolve().then(()=>factory?.stop(owner));
   const started=performance.now(),deadline=started+20000;
-  let timer:ReturnType<typeof setTimeout>|undefined;
   const halt=(notify=true)=>{
    if(!live)return;
    if(notify&&!terminal(current.phase))publish({...current,phase:'retired',reason:'retired'});
@@ -38,22 +37,22 @@ export function IndoorCloudWorkerFixture(props:IndoorCloudWorkerFixtureProps){
    if(notify)setHost(null);
   };
   cancel.current=()=>halt();
-  timer=setTimeout(()=>{
+  const timer=setTimeout(()=>{
    if(!live||terminal(current.phase))return;
    // The whole UI deadline includes asset startup, unlike the inner Worker deadline.
    fail(check?'deadline':'assets-start-deadline');live=false;void check?.retire();client?.close('authored-whole-deadline');setHost(null);void stop().catch(()=>{});
   },20000);
   const app=AppState.addEventListener('change',value=>{if(value!=='active')halt();});
   const back=BackHandler.addEventListener('hardwareBackPress',()=>{halt();latest.current.onClose();return true;});
-  setHost(null);publish(current);
   const start=async()=>{
    try{
-    if(Platform.OS!=='android'){fail('platform-unsupported','unsupported');return;}
-    try{factory=getVioAssetFactory();}catch{fail('assets-module-failed');return;}
-    if(!factory){fail('assets-unavailable','unsupported');return;}
+    if(Platform.OS!=='android'){await Promise.resolve();if(live)fail('platform-unsupported','unsupported');return;}
+    try{factory=getVioAssetFactory();}catch{await Promise.resolve();if(live)fail('assets-module-failed');return;}
+    if(!factory){await Promise.resolve();if(live)fail('assets-unavailable','unsupported');return;}
     const lease=await factory.start(owner);
     // A start may acquire its lease after cancellation's first stop. Stop it again.
     if(!live){void factory.stop(owner).catch(()=>{});return;}
+    if(lease.owner===owner&&lease.status==='unavailable'){fail('assets-unavailable','unsupported');return;}
     if(lease.owner!==owner||lease.status!=='available'||lease.assetsVerified!==true||lease.nativeQualified!==false||lease.metricPose!==null||typeof lease.origin!=='string'||!/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(lease.origin)||typeof lease.manifestSha256!=='string'||!/^[0-9a-f]{64}$/.test(lease.manifestSha256)||typeof lease.algorithmConfigText!=='string'||lease.algorithmConfigText.length>65536){fail('assets-metadata-invalid');return;}
     const remaining=Math.floor(deadline-performance.now());if(remaining<=0){fail('deadline');return;}
     client=createNativeBridgeClient({context:owner+'-webview'});

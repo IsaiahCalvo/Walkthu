@@ -5,7 +5,6 @@ import {createNativeProfile} from '../../../../../experiments/native-worker-vio/
 import {createNativeWorkerProcessor} from '../../../../../experiments/native-worker-vio/processor.mjs';
 const PREFIX='WALKTHU_AUTHORED_WORKER_V1 ';
 const validId=s=>typeof s==='string'&&s.length>0&&s.length<=128&&/^[a-zA-Z0-9:_-]+$/.test(s);
-const clone=v=>JSON.parse(JSON.stringify(v));
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 export const AUTHORED_WORKER_PROTOCOL='walkthu-authored-worker-selftest/v1';
 export function authoredMarker(state){return PREFIX+JSON.stringify(state);}
