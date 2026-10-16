@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-session-archive-v11-focused-results-v1",
+  "status": "failed",
+  "classification": "actual-test-case-deadline-45000ms",
+  "suite": {
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "exit_code": 1
+  },
+  "stress": {
+    "expected_records": 180000,
+    "actual_final_raw_records": null,
+    "actual_final_export_records": null,
+    "actual_final_through_sequence": null,
+    "actual_closed_footer": null,
+    "actual_prefix_complete": null,
+    "reason": "test timed out45000ms; last completed phase/count unobserved without instrumentation",
+    "reported_case_ms": 45308,
+    "stack": "session-archive.test.ts:173:3"
+  },
+  "whole": {
+    "cap_s": 150,
+    "execution_cap_s": 135,
+    "observed_after_receipt_write_s": 62.124607203004416,
+    "precise_external_outer_s": null,
+    "remaining_owned": []
+  },
+  "source_guard": {
+    "count": 1090,
+    "unchanged": true,
+    "test_git_blob": "f6ddd79aff961ed2a97d41f38cb477370aae2782",
+    "actual_shared_exports": "root packages/shared/src/index.ts; actual package JSON/source pinned; dist not consumed"
+  },
+  "resources": {
+    "watch_interval_s": 0.5,
+    "samples": 112,
+    "min_overlay_free_bytes": 300982272,
+    "min_tmp_free_bytes": 2073288704,
+    "max_anon_shmem_kernel_bytes": 13923971072,
+    "oom_final": 0,
+    "oom_kill_final": 0,
+    "cache_delta_bytes": 0,
+    "reported_tmp_output_bytes_before_final_publication": 421714
+  },
+  "limits_unchanged": true,
+  "application_edits": false,
+  "instrumentation_patch_applied": false,
+  "further_tests_run": false,
+  "cpu2_released": true
+}

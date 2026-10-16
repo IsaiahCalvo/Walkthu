@@ -1,0 +1,45 @@
+--- a/apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts
++++ b/apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts
+@@ -175,0 +176,9 @@
++    const started = performance.now();
++    let generationMs = 0, flushMs = 0, generationStarted = performance.now();
++    let offered = 0, exportedChunks = 0;
++    const diagnostic = (phase: string, extra: Record<string, number | string> = {}) => {
++      process.stdout.write(JSON.stringify({ diagnostic: "archive-stress-phase-v1", phase,
++        elapsedMs: performance.now() - started, offered, generationMs, flushMs,
++        writer: w.snapshot(), ...extra }) + "\n");
++    };
++    diagnostic("generation-start");
+@@ -180 +189,9 @@
+-      if (n % C.chunkEntries === 0) await w.flush();
++      offered = n;
++      if (n % C.chunkEntries === 0) {
++        const flushStarted = performance.now(); generationMs += flushStarted - generationStarted;
++        if (n % (16 * C.chunkEntries) === 0) diagnostic("flush-start");
++        await w.flush();
++        flushMs += performance.now() - flushStarted;
++        if (n % (16 * C.chunkEntries) === 0) diagnostic("flush-complete");
++        generationStarted = performance.now();
++      }
+@@ -182 +199,7 @@
+-    const meta = await w.close(); expect(meta).toMatchObject({ lastSequence: total, rawRecords: total, gapAttempts: 0, footer: "closed" });
++    generationMs += performance.now() - generationStarted;
++    diagnostic("generation-complete");
++    const closeStarted = performance.now(); diagnostic("close-start");
++    const meta = await w.close();
++    diagnostic("close-complete", { closeMs: performance.now() - closeStarted,
++      metadataRawRecords: meta.rawRecords, metadataThroughSequence: meta.lastSequence, metadataChunks: meta.chunks });
++    expect(meta).toMatchObject({ lastSequence: total, rawRecords: total, gapAttempts: 0, footer: "closed" });
+@@ -186,0 +210 @@
++    diagnostic("prefix-verified");
+@@ -187,0 +212 @@
++    const exportStarted = performance.now(); diagnostic("export-start");
+@@ -190 +215,5 @@
+-      else if (!part.startsWith('{"archiveHeader"')) records += part.trim().split("\n").length;
++      else if (!part.startsWith('{"archiveHeader"')) {
++        records += part.trim().split("\n").length; exportedChunks++;
++        if (exportedChunks % 16 === 0) diagnostic("export-progress", { records, exportedChunks,
++          exportMs: performance.now() - exportStarted });
++      }
+@@ -191,0 +221 @@
++    diagnostic("export-complete", { records, exportedChunks, exportMs: performance.now() - exportStarted });

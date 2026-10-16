@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-session-archive-v11-focused-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/session-archive-v11-focused/README.md",
+      "bytes": 5519,
+      "sha256": "d75e3675d02efe3a6d183cd58865c19e299993f685136da4af026abc3b15f678"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/phase-instrumentation.UNAPPLIED.patch",
+      "bytes": 2566,
+      "sha256": "78134f998c5700bbda8bf2376c3736c22fbfed8157a35ba1d5ce7250d19dd730"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/plan.json",
+      "bytes": 228824,
+      "sha256": "2e973795c398086a86b04d127c114c0eb976a6e3bb33ce4370211bbaae5af300"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/receipt.json",
+      "bytes": 302383,
+      "sha256": "656d718b1df8c3e44b64f90c9716b3f8aba1670c0f27260da2315deebf2cea1b"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/resource-watch.jsonl",
+      "bytes": 28607,
+      "sha256": "58b98970b87a30cc70b5076e7a9253409833affa2df8979c76519a08ef202cbd"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/run.py",
+      "bytes": 6678,
+      "sha256": "d6ea463e5727e6b0eea19b18925d5c17df1dc2884a1af4af468e1df362d58d2a"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/summary.json",
+      "bytes": 1582,
+      "sha256": "4059132c67e35a43e55c7fec62189fdd39930b0ed39cb03c15c3e861ef00f0c1"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/terminal.json",
+      "bytes": 205,
+      "sha256": "7db1cc6733d3a0c42a7d03d51ca4f6c738794734c51b108b3c0cb63adf8fd10b"
+    },
+    {
+      "path": "docs/research/session-archive-v11-focused/test.log",
+      "bytes": 6153,
+      "sha256": "fe62bc6fa7346361f08271499e244d4c682e07e3fb25113588c11b0780a2c62e"
+    }
+  ]
+}
