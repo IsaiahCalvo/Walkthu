@@ -1,0 +1,29 @@
+{
+  "source_commit": "9259b35",
+  "reason_for_browser_repeat": "Independent review changed receipt-clock ownership after the agent original one-run browser probe; parent verifies exact final source, not a repeat of unchanged code.",
+  "checks": {
+    "node": {
+      "command": "node --test experiments/go-vio-runtime/contract.test.cjs",
+      "exit_code": 0,
+      "tests": 16
+    },
+    "browser": {
+      "command": "timeout --signal=TERM 60s node experiments/go-vio-runtime/browser-check.cjs /tmp/walkthu-final-integration/go-runtime-final-browser.json",
+      "exit_code": 0,
+      "browser": "Chromium147",
+      "network": "offline",
+      "source_sha256": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e",
+      "duration_ms": 931.5174580000003
+    }
+  },
+  "artifact_sha256": {
+    "node-final.log": "f455ce17301b3a66dad76b6353ca563cc4bb2270d571c227096d1ab23ba39296",
+    "browser-final.json": "0466b23ee9233bb25e559d989ba2436643eeccefb94d82785bf8d08d943de8bb"
+  },
+  "limits": [
+    "Self-authored 41-byte WASM i32.add only, no VIO algorithm.",
+    "No installed Go/Hermes/WKWebView/camera/physical phone execution; no image transport.",
+    "SharedArrayBuffer absent and crossOriginIsolated false; no pthread qualification.",
+    "No live app/lab/QR/backend change."
+  ]
+}

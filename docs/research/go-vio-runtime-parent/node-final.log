@@ -1,0 +1,24 @@
+✔ authored WASM math executes in this host only; absence/failure remain distinct (19.733441ms)
+✔ JSON string roundtrip preserves exact ns and unknown mapping/frame/native build (5.176609ms)
+✔ input receipt is never reported as acquired or consumed before backend acknowledgement (14.955043ms)
+✔ consumed watermark is a copy of explicitly attested raw input, never an ingestion inference (1.146887ms)
+✔ backend cannot silently mutate provenance passed to it (0.558954ms)
+✔ backend failure preserves failure and ingestion cannot replay after partial side effects (0.593887ms)
+✔ future or duplicate consumed ordinals cannot be acknowledged (1.56059ms)
+✔ closing suppresses late backend completion without inventing consumption (0.645781ms)
+✔ wrong bridge epoch and unsafe indices stay unknown/failed (7.581882ms)
+✔ source clock rollback and context changes require explicit fresh epoch (2.380138ms)
+✔ null source clock does not erase prior comparable watermark (0.746994ms)
+✔ exact allowlist rejects pixels, pose, calibration, expanded schema and units (1.058316ms)
+✔ record and text caps reject without queuing (0.280596ms)
+✔ a bridge receipt must itself preserve explicit receipt-only clock identity (0.211386ms)
+✔ sparse arrays and extra array properties cannot silently serialize to a different valid contract (0.445472ms)
+✔ reusable receipt providers retain ownership and later updates cannot rewrite prior acknowledgements (4.679371ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.315868
