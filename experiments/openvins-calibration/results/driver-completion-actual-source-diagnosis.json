@@ -1,0 +1,1157 @@
+{
+  "scope": "read-only classification of saved actualpostdeps; no newprocess/query/hashrecapture or binaryrun",
+  "receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "post_deps_sha256": "f1ec3f4aae26b062eb8d07597cb3af835da0a1b88088d7cfcb4cc9298e4b7b76",
+  "prestage_closure_sha256": "c4a5d461fe84069480b528c2d65d99193c7b0e98d60fc41ea2500e0bc2fd3557",
+  "compile_records": 36,
+  "link_records": 2,
+  "dependency_occurrences": 33509,
+  "categories": {
+    "prestage-closure": 33337,
+    "new-driver-object": 1,
+    "missing-prestage-pin": 161,
+    "prefix-pin-branch": 10
+  },
+  "missing": [
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libz.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libz.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libGLX.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libGLX.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libtbb.so.12",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libtbb.so.12",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libtbb.so.12.15",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libjpeg.so.62",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libjpeg.so.62",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libwebp.so.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libwebp.so.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.10",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpng16.so.16",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpng16.so.16",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpng16.so.16.48.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmMSFF.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmMSFF.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmMSFF.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libtiff.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libtiff.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libtiff.so.6.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libopenjp2.so.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libopenjp2.so.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libopenjp2.so.2.5.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libOpenEXR-3_1.so.30",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libOpenEXR-3_1.so.30",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libOpenEXR-3_1.so.30.13.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdal.so.36",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdal.so.36",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdal.so.36.3.10.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmDSED.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmDSED.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmDSED.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.410",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.410",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.4.10.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libX11.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libX11.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.1.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmDICT.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmDICT.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmDICT.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg8.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg8.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg8.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg12.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg12.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg12.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg16.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg16.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg16.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcharls.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcharls.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcharls.so.2.4.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libuuid.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libuuid.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libjson-c.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libjson-c.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libjson-c.so.5.4.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmIOD.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmIOD.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmIOD.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgdcmCommon.so.3.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgdcmCommon.so.3.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgdcmCommon.so.3.0.24",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libzstd.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libzstd.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/liblzma.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/liblzma.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libLerc.so.4",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libLerc.so.4",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libLerc.so.4",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libjbig.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libjbig.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libjbig.so.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libdeflate.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libdeflate.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libdeflate.so.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libImath-3_1.so.29",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libImath-3_1.so.29",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libImath-3_1.so.29.11.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libIlmThread-3_1.so.30",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libIlmThread-3_1.so.30",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libIlmThread-3_1.so.30.13.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libIex-3_1.so.30",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libIex-3_1.so.30",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libIex-3_1.so.30.13.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libodbc.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libodbc.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libodbc.so.2.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libodbcinst.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libodbcinst.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libodbcinst.so.2.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libxml2.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libxml2.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/liblz4.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/liblz4.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblz4.so.1.10.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libblosc.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libblosc.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libblosc.so.1.21.5",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/lib/libarmadillo.so.14",
+      "absolute": "/lib/libarmadillo.so.14",
+      "resolved": "/usr/lib/libarmadillo.so.14.2.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libqhull_r.so.8.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libqhull_r.so.8.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libqhull_r.so.8.0.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libxerces-c-3.2.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libxerces-c-3.2.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libxerces-c-3.2.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgeotiff.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgeotiff.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgeotiff.so.5.2.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libavif.so.16",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libavif.so.16",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libavif.so.16.2.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libheif.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libheif.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libheif.so.1.19.8",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libaec.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libaec.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libaec.so.0.1.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpoppler.so.147",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpoppler.so.147",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpoppler.so.147.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgif.so.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgif.so.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgif.so.7.2.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnetcdf.so.22",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnetcdf.so.22",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnetcdf.so.22",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcfitsio.so.10",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcfitsio.so.10",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcfitsio.so.10.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310.5.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpq.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpq.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpq.so.5.17",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkmlbase.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkmlbase.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkmlbase.so.1.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkmldom.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkmldom.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkmldom.so.1.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkmlengine.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkmlengine.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkmlengine.so.1.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfyba.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfyba.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfyba.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.14.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libspatialite.so.8",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libspatialite.so.8",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libspatialite.so.8.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libmariadb.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libmariadb.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libmariadb.so.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfreexl.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfreexl.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfreexl.so.1.2.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libogdi.so.4.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libogdi.so.4.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libogdi.so.4.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libexpat.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libexpat.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libexpat.so.1.12.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1.19.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libproj.so.25",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libproj.so.25",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libproj.so.25.9.6.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libdfalt.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libdfalt.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libdfalt.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libmfhdfalt.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libmfhdfalt.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libmfhdfalt.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libprotobuf.so.32",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libprotobuf.so.32",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libprotobuf.so.32.0.12",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgomp.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgomp.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libxcb.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libxcb.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnghttp3.so.9",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnghttp3.so.9",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnghttp3.so.9.2.6",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libngtcp2_crypto_gnutls.so.8",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libngtcp2_crypto_gnutls.so.8",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libngtcp2_crypto_gnutls.so.8.2.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libngtcp2.so.16",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libngtcp2.so.16",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libngtcp2.so.16.2.9",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnghttp2.so.14",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnghttp2.so.14",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnghttp2.so.14.28.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libidn2.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libidn2.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/librtmp.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/librtmp.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/librtmp.so.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libssh2.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libssh2.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libssh2.so.1.0.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libpsl.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libpsl.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpsl.so.5.3.4",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnettle.so.8",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnettle.so.8",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnettle.so.8.10",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30.40.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libldap.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libldap.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libldap.so.2.0.200",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/liblber.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/liblber.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblber.so.2.0.200",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libltdl.so.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libltdl.so.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libltdl.so.7.3.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libxxhash.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libxxhash.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libxxhash.so.0.8.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsnappy.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsnappy.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsnappy.so.1.2.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libarpack.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libarpack.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libarpack.so.2.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libicuuc.so.76",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libicuuc.so.76",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libicuuc.so.76.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libyuv.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libyuv.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libyuv.so.0.0.1904",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libdav1d.so.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libdav1d.so.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libdav1d.so.7.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgav1.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgav1.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgav1.so.1.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/librav1e.so.0.7",
+      "absolute": "/usr/lib/x86_64-linux-gnu/librav1e.so.0.7",
+      "resolved": "/usr/lib/x86_64-linux-gnu/librav1e.so.0.7.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.2.3.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libaom.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libaom.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libaom.so.3.12.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfreetype.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfreetype.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfreetype.so.6.20.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfontconfig.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfontconfig.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgpgmepp.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgpgmepp.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgpgmepp.so.6.21.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/liblcms2.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/liblcms2.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblcms2.so.2.0.16",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnss3.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnss3.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnss3.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsmime3.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsmime3.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsmime3.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libplc4.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libplc4.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libplc4.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnspr4.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnspr4.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnspr4.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libhdf5_serial_hl.so.310",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libhdf5_serial_hl.so.310",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libhdf5_serial_hl.so.310.0.5",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcurl.so.4",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcurl.so.4",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsz.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsz.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsz.so.2.0.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libminizip.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libminizip.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libminizip.so.1.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/liburiparser.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/liburiparser.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liburiparser.so.1.0.31",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfyut.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfyut.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfyut.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libfygm.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libfygm.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libfygm.so.0.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/librttopo.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/librttopo.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/librttopo.so.1.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libtirpc.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libtirpc.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libtirpc.so.3.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgeos.so.3.13.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgeos.so.3.13.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgeos.so.3.13.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libXau.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libXau.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libunistring.so.5",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libunistring.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libunistring.so.5.2.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libhogweed.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libhogweed.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libhogweed.so.6.10",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgmp.so.10",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgmp.so.10",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.4.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libtasn1.so.6",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libtasn1.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.4",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkrb5.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkrb5.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libcom_err.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libcom_err.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcom_err.so.2.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libsasl2.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libsasl2.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.1.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libicudata.so.76",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libicudata.so.76",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libicudata.so.76.1",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_synchronization.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_synchronization.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_synchronization.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgpgme.so.11",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgpgme.so.11",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgpgme.so.11.33.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libnssutil3.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libnssutil3.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libnssutil3.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libplds4.so",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libplds4.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libplds4.so",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libffi.so.8",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libffi.so.8",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libkeyutils.so.1",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libkeyutils.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_graphcycles_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_graphcycles_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_graphcycles_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_kernel_timeout_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_kernel_timeout_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_kernel_timeout_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_stacktrace.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_stacktrace.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_stacktrace.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_symbolize.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_symbolize.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_symbolize.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_time.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_time.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_time.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_malloc_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_malloc_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_malloc_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_base.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_base.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_base.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_spinlock_wait.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_spinlock_wait.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_spinlock_wait.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_raw_logging_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_raw_logging_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_raw_logging_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libassuan.so.9",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libassuan.so.9",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libassuan.so.9.0.2",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.38.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_strings.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_strings.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_strings.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_time_zone.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_time_zone.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_time_zone.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_rust.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_rust.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_rust.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_strings_internal.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_strings_internal.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_strings_internal.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_string_view.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_string_view.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_string_view.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722",
+      "absolute": "/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_decode_rust_punycode.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_decode_rust_punycode.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_decode_rust_punycode.so.20240722.0.0",
+      "exists_now": true
+    },
+    {
+      "output": "walkthu_calibration_driver",
+      "input": "/usr/lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722",
+      "absolute": "/usr/lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722.0.0",
+      "exists_now": true
+    }
+  ],
+  "immutable_stage_status": "failed",
+  "public_data_opened": false,
+  "future_admission": "No retrospective prestage identity may be invented; Dense must independently auditactualclosure and deficiency before separateproposed repair/binding.",
+  "additional_saved_manifest_comparison": {
+    "prior_frozen_runtime_manifest_sha256": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+    "prior_runtime_elf_entries": 205,
+    "missing_link_path_occurrences": 161,
+    "unique_missing_raw_paths": 161,
+    "unique_missing_resolved_files": 160,
+    "resolved_paths_found_in_prior_runtime_manifest": 161,
+    "resolved_paths_absent_from_prior_runtime_manifest": [],
+    "interpretation": "Allmissingrawlinkpaths resolve now to alreadyfrozenruntimeELF entries. Nativepreflight hashes that205file runtime closure beforeandafter stage. Current driverdependency validator accepts only selectedclosure/source/prefix/newdriverobject branches and omits thisseparateapprovedruntime branch. Rawaliases/symlinkchains were notpinned in selectedprestageclosure; thismetadata comparison doesnotretroactivelyattest them or alterfailedreceipt."
+  }
+}

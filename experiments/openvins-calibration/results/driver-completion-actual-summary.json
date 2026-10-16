@@ -1,0 +1,609 @@
+{
+  "schema": 1,
+  "evidence_class": "Actual original native driver compile/link, loader and no-sensor parser execution; terminal dependency-admission failure",
+  "implementation_source_commit": "d482769",
+  "driver_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "attempt": "21f1d1b0-bd96-44e3-a2e7-55ff6c799d21",
+  "receipt_external": "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/receipt.json",
+  "receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "wrapper_exit_code": 1,
+  "status": "failed",
+  "failure": {
+    "status": "failed",
+    "failure": "Consumed input lacks a pre-stage pin"
+  },
+  "wall_s": 120.37756206099584,
+  "prior_separate_stage_wall_s": 0,
+  "separate_aggregate_wall_s": 120.37756206099584,
+  "max_separate_stage_s": 240,
+  "prior_actual_native_wall_s": 1388.4828875899839,
+  "cumulative_all_native_stages_wall_s": 1508.8604496509797,
+  "within_budget": true,
+  "no_children_remaining": true,
+  "compiler_started": true,
+  "driver_compilation_evidence": {
+    "path": "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o",
+    "sha256": "156eb2dc7b903b22625cba122963c021eb70a1c87372838fb0f0148d87bd5ff9",
+    "bytes": 603632,
+    "ninja_action": [
+      "45",
+      "62051",
+      "1792146624975931132",
+      "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o",
+      "ad59e498eb64f46b"
+    ]
+  },
+  "binary_sha256": "7496a530618fc5093dc49045621a554e6a25b77f004307f1494cfafbb27aaab3",
+  "binary_bytes": 419056,
+  "library_sha256": "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520",
+  "starting_cache_audit": {
+    "cached_objects_preserved": 35,
+    "cached_library_preserved": true,
+    "cached_action_records_preserved": 36,
+    "new_actions": []
+  },
+  "actual_loader": {
+    "resolved_entries": 187,
+    "original_runtime_pin_count": 205,
+    "status": "resolved against existing pinned canonical ELF hashes",
+    "full_evidence": "immutable external receipt + actual-loader.log"
+  },
+  "six_smokes": {
+    "count": 6,
+    "status": "passed",
+    "scope": "Actual upstream manager/initializer construction with supplied guessed-K priors and explicit no_sensors_opened; no estimator sensor state or accuracy qualification"
+  },
+  "authored_native_controls": {
+    "scope": "Actual original native parser with eight authored rejected inputs; no benchmark/estimator/image indexed input",
+    "status": "passed",
+    "cases": [
+      {
+        "name": "empty",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/empty-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/empty-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.3065544109995244,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202076,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "nonfinite",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/nonfinite-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/nonfinite-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.22642935698968358,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202077,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "reversed",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/reversed-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/reversed-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.22572124599537347,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202078,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "negative-clock",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/negative-clock-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/negative-clock-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.2414130459947046,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202079,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "outside-source-epoch",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/outside-source-epoch-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/outside-source-epoch-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.2059201679949183,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202080,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "camera-denominator",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera-denominator-imu.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera-short.tsv",
+          "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21/authored-native-controls/camera-denominator-must-not-publish.jsonl",
+          "1000000000000000000",
+          "0.25",
+          "frozen",
+          "source-clock-relative-seconds-only"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.23000617099751253,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202081,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "wrong-supplied-seed",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "--smoke",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "0.5",
+          "frozen"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.22470899499603547,
+        "log_sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+        "log_bytes": 103,
+        "pid": 202082,
+        "within_budget": true,
+        "expected_rejection": true
+      },
+      {
+        "name": "unknown-calibration-mode",
+        "status": "passed",
+        "exit_code": 2,
+        "timed_out": false,
+        "command": [
+          "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+          "--smoke",
+          "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+          "0.25",
+          "unsupported"
+        ],
+        "started": true,
+        "termination": {
+          "sigterm_sent": false,
+          "sigkill_sent": false,
+          "leader_exit_code": 2,
+          "original_process_group_still_present": false
+        },
+        "wall_s": 0.40928747301222757,
+        "log_sha256": "6cb9c96ad073b862580db426be8c18bd06ac4af91d9ce084429b4fda0e41a057",
+        "log_bytes": 69,
+        "pid": 202083,
+        "within_budget": true,
+        "expected_rejection": true
+      }
+    ],
+    "binary_sha256": "7496a530618fc5093dc49045621a554e6a25b77f004307f1494cfafbb27aaab3",
+    "source_code_sha256": "44ba22bd9e0bd94c98f000afd4f229e3a352dbf31105a4b72111ad58c567a9fc",
+    "native_qualification": null,
+    "wall_s": 2.0880931739957305,
+    "within_budget": true
+  },
+  "processes": [
+    {
+      "name": "dry-run",
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-n",
+        "-v",
+        "walkthu_calibration_driver"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.04056983000191394,
+      "within_budget": true,
+      "pid": 201946,
+      "log_bytes": 3710,
+      "log_sha256": "857fb34cc1d1b37cd37895a996905cfa3b0844203a150c6341cc56363349db1f",
+      "no_children_remaining": true
+    },
+    {
+      "name": "driver-compile-link",
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "--build",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "--target",
+        "walkthu_calibration_driver",
+        "--parallel",
+        "1"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 63.71328229199571,
+      "within_budget": true,
+      "pid": 201947,
+      "log_bytes": 157,
+      "log_sha256": "a4b59c26d0042eb1bce57f346ac2b93eeb2566c4dd5eba5e82791edfb54af867",
+      "no_children_remaining": true
+    },
+    {
+      "name": "actual-loader",
+      "command": [
+        "/usr/bin/ldd",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.0447511569946073,
+      "within_budget": true,
+      "pid": 202063,
+      "log_bytes": 17196,
+      "log_sha256": "7ff1bfe7807823a1aa22a62758c40be80681a5426e58204cf00b5edc4c3b9746",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-0",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen/estimator_config.yaml",
+        "0.25",
+        "frozen"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.28595771999971475,
+      "within_budget": true,
+      "pid": 202070,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-1",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/refine/estimator_config.yaml",
+        "0.25",
+        "refine"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.26243829099985305,
+      "within_budget": true,
+      "pid": 202071,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-2",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/frozen/estimator_config.yaml",
+        "0.5",
+        "frozen"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.28727406199323013,
+      "within_budget": true,
+      "pid": 202072,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-3",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/refine/estimator_config.yaml",
+        "0.5",
+        "refine"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.35347446901141666,
+      "within_budget": true,
+      "pid": 202073,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-4",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/frozen/estimator_config.yaml",
+        "1.0",
+        "frozen"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.2303415209898958,
+      "within_budget": true,
+      "pid": 202074,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "smoke-5",
+      "command": [
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build/walkthu_calibration_driver",
+        "--smoke",
+        "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/refine/estimator_config.yaml",
+        "1.0",
+        "refine"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.49379823901108466,
+      "within_budget": true,
+      "pid": 202075,
+      "log_bytes": 102,
+      "log_sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "no_children_remaining": true
+    },
+    {
+      "name": "post-deps",
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-t",
+        "deps"
+      ],
+      "status": "passed",
+      "launch_intent": true,
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.04701381998893339,
+      "within_budget": true,
+      "pid": 202084,
+      "log_bytes": 3122804,
+      "log_sha256": "f1ec3f4aae26b062eb8d07597cb3af835da0a1b88088d7cfcb4cc9298e4b7b76",
+      "no_children_remaining": true
+    }
+  ],
+  "earlier_process_groups": [
+    {
+      "group": 183918,
+      "members": [
+        {
+          "pid": 183919,
+          "state": "Z",
+          "ppid": 1
+        }
+      ],
+      "live_non_zombie_members": 0
+    },
+    {
+      "group": 190771,
+      "members": [
+        {
+          "pid": 190772,
+          "state": "Z",
+          "ppid": 1
+        }
+      ],
+      "live_non_zombie_members": 0
+    }
+  ],
+  "public_data_opened": false,
+  "native_qualified_positions": 0,
+  "independent_actual_audit": "pending; Dense queued; no public-row admission",
+  "source_or_guard_changes": false,
+  "retry_or_rebuild": "forbidden; immutable failed stage remains charged; no attempted repeat",
+  "retained_prior_native_stages": [
+    "Original858.8833693039778s",
+    "Separate600stage529.5995182860061s"
+  ],
+  "limits": [
+    "The two planned actions and parser checks passing do not turn the overall failed dependency gate into a passed stage.",
+    "Current alias-to-prior-runtime mapping is metadata diagnosis, not historical raw alias/symlink attestation.",
+    "No benchmark sensors/images/reference/GT, numerical calibration replay, native phone or physical positioning qualification."
+  ]
+}

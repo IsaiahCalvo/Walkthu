@@ -1,0 +1,81 @@
+{
+  "scope": "Immutable actual driver-stage log identities only; raw3.1MB dependency log and binaries stay external",
+  "external_attempt": "/workspace/scratch/openvins-calibration-external/driver-attempts/21f1d1b0-bd96-44e3-a2e7-55ff6c799d21",
+  "receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "logs": {
+    "actual-loader.log": {
+      "sha256": "7ff1bfe7807823a1aa22a62758c40be80681a5426e58204cf00b5edc4c3b9746",
+      "bytes": 17196
+    },
+    "authored-native-controls/camera-denominator.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/empty.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/negative-clock.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/nonfinite.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/outside-source-epoch.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/reversed.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "authored-native-controls/unknown-calibration-mode.log": {
+      "sha256": "6cb9c96ad073b862580db426be8c18bd06ac4af91d9ce084429b4fda0e41a057",
+      "bytes": 69
+    },
+    "authored-native-controls/wrong-supplied-seed.log": {
+      "sha256": "d0aca7599665a0b48d29ef05c3d78528c7304e29a04a5a485039ef1d99d3ae4b",
+      "bytes": 103
+    },
+    "driver-compile-link.log": {
+      "sha256": "a4b59c26d0042eb1bce57f346ac2b93eeb2566c4dd5eba5e82791edfb54af867",
+      "bytes": 157
+    },
+    "dry-run.log": {
+      "sha256": "857fb34cc1d1b37cd37895a996905cfa3b0844203a150c6341cc56363349db1f",
+      "bytes": 3710
+    },
+    "post-deps.log": {
+      "sha256": "f1ec3f4aae26b062eb8d07597cb3af835da0a1b88088d7cfcb4cc9298e4b7b76",
+      "bytes": 3122804
+    },
+    "smoke-0.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    },
+    "smoke-1.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    },
+    "smoke-2.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    },
+    "smoke-3.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    },
+    "smoke-4.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    },
+    "smoke-5.log": {
+      "sha256": "6b437586ba3b4f36831c08896495f4ec8032907d0ff9c3734d28863496312516",
+      "bytes": 102
+    }
+  },
+  "controls_receipt_sha256": "33e7a9a61fcddec09fae7b7360bd3c4672b2813001cdc3b7d4ab0bb4b7fd4d69",
+  "no_raw_binary_image_imu_or_reference_content_committed": true
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "recorded actual driver-stage groups plus compiler/build/driver executables with external cwd; scanner excluded",
+  "receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "recorded_process_groups": [
+    201946,
+    201947,
+    202063,
+    202070,
+    202071,
+    202072,
+    202073,
+    202074,
+    202075,
+    202076,
+    202077,
+    202078,
+    202079,
+    202080,
+    202081,
+    202082,
+    202083,
+    202084
+  ],
+  "remaining_group_members": [],
+  "live_owned_workers": [],
+  "live_owned_count": 0,
+  "original_receipt_cleanup": true,
+  "original_receipt_status": "failed"
+}

@@ -1,0 +1,44 @@
+{
+  "scope": "Actual driver functional execution with immutable final dependency failure; independent actual audit pending",
+  "source_parent_commit": "d482769",
+  "actual_attempt": "21f1d1b0-bd96-44e3-a2e7-55ff6c799d21",
+  "source_freeze_sha256": "38bd8e6a825f640c7263cdee993c8e6025ed05a954689f79d921a97f6bbc3296",
+  "original_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "stage_status": "failed",
+  "retry_executed": false,
+  "public_data_opened": false,
+  "native_qualified_positions": 0,
+  "independent_actual_audit": "pending",
+  "previous_source_checkpoint": {
+    "manifest": "experiments/openvins-calibration/results/driver-completion-publication-manifest.json",
+    "sha256": "25da2d095058f73e5b152799f7c7e48aee09a4c00f0b9817aa622fa29013b258",
+    "historical_report_mapping": "No old report edited; earlier85/105/116/127leaf snapshots remain unchanged. This new report is separate."
+  },
+  "files": {
+    "docs/research/openvins-driver-completion-results.md": {
+      "sha256": "c36c1c8933ed1ae84d03e8ffc618286a32e30049ee3d27b4114d70dab0963b2d",
+      "bytes": 6235
+    },
+    "experiments/openvins-calibration/results/driver-completion-actual-summary.json": {
+      "sha256": "42520af08a64973c0d75a598b1ba7bb86d254e6beb46ed099eec9ca5c3eb25de",
+      "bytes": 23824
+    },
+    "experiments/openvins-calibration/results/driver-completion-actual-log-manifest.json": {
+      "sha256": "a3146dbe35cbcf73964c44252f24b67350a85b7d12915827bfb32178e866c2c2",
+      "bytes": 3158
+    },
+    "experiments/openvins-calibration/results/driver-completion-actual-build-log.txt": {
+      "sha256": "a4b59c26d0042eb1bce57f346ac2b93eeb2566c4dd5eba5e82791edfb54af867",
+      "bytes": 157
+    },
+    "experiments/openvins-calibration/results/driver-completion-actual-process-audit.json": {
+      "sha256": "56d635d5d0249f393ebc6023e23d90cd2102d0e53d99fb6a8874b6810759e4de",
+      "bytes": 628
+    },
+    "experiments/openvins-calibration/results/driver-completion-actual-source-diagnosis.json": {
+      "sha256": "0c45b8044a01c9b704ef473c7c767a984f9833a174619a76b8e4303beadbc2dd",
+      "bytes": 46748
+    }
+  },
+  "method": "Only new sanitized metadata/log/report leaves hashed for publication. No compiler/native rerun, new closure/file scan, or full historical verification during current frontendCPU lease."
+}
