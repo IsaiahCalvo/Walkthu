@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "scope": "Supplemental read-only observer current-checkout source verification review",
+  "method_freeze_sha256": "1d7a5c055e59ca2d9584881edea8f6a4e1266888264f4fff69c310526bae4f9c",
+  "method_leaves_checked": 39,
+  "failures": [],
+  "source_sha256": {
+    "freeze.py": "91823b43e542c72626e293deb2c9930b0097f1546441f688a2da27c3e4770c5b",
+    "build.py": "9a32e0d227620bf6f25bba35bb56bb2dc3a14e31f97585f55d48baac72356d60",
+    "test_freeze.py": "0758b089d6e7e94cffc1134aac4256bce53853c8c4e9877172fc8789346f033f"
+  },
+  "verified": [
+    "Owned experiment paths resolve to executing current HERE; arbitrary external inputs remain exact originalabsolute paths",
+    "Repeatedownershipmarker/traversal/symlinkescape rejected",
+    "Both component and method pre/post build checks use same verifier",
+    "Source/ABI/numerical method unchanged; original fullpreflight audit40774 remains separatehistoricalsnapshot"
+  ],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-support-observer -p 'test_freeze.py' -v",
+    "tests": 2,
+    "result": "PASS inspected separately",
+    "log_sha256": "8166b9ac706d89ff6f9d59df00153ed6ba5481d9afcc6adb47a7344838e520c9"
+  },
+  "limits": [
+    "No compiler/preprocessor/generator/native collector/candidate/sensor data execution",
+    "Clearance conditional parent CPU release and actual bounded build/runtimefreeze; actual results pending"
+  ]
+}

@@ -48,7 +48,7 @@ The first full orchestration preflight
 blocked compilation on interrupted-budget, cleanup, output coverage and disk-bound
 defects. Its unchanged receipt and prior sources are preserved. These were fixed
 before native execution; current full method SHA256 is
-`21871929bb937bd23edfe01aff5a3a93263d710f5ad20c7236d84efcc0349732`.
+`1d7a5c055e59ca2d9584881edea8f6a4e1266888264f4fff69c310526bae4f9c`.
 Twenty-two authored Python source/orchestration tests passed in 0.720s; no C++ test or
 estimator has run yet. The actual source-test log is retained. Full source preflight audit
 `40774cb712ccfb957c083352fcb2ca96d9e4559011982dc8ce87662b8f620784`
@@ -74,3 +74,12 @@ overflowed, revised or callback-faulted metadata is incomplete. A known failed
 optimizer can produce complete failure metadata, so consumers must not translate
 `metadata_complete` into a tracking status. Before/after graph intersection is a
 software association and cannot satisfy physical geometric-inlier requirements.
+
+Before compilation, an additional portability fix makes source verification check
+the executing checkout's relative experiment files, instead of trusting old
+absolute worktree copies. External source/library/compiler inputs retain exact
+absolute identities. Ambiguous/traversal/symlink escapes fail closed. Twenty-four
+current Python tests passed (2.896s); supplemental independent audit
+`3daa2155e16d703e2bc97ff5c039cd0ac2ab3823af6db04636671c58b764644c`
+rechecked 39 method leaves and independently ran the two new portability controls
+(0.006s). Original full source audit remains unchanged; native execution is pending.

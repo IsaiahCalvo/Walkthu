@@ -1,6 +1,7 @@
 """Serial bounded native build; reuse13 byte-identical original archive members."""
 import argparse,hashlib,json,re,shlex,shutil,subprocess,time
 from execution import Budget,save_previous,capacity,FILE_CAP,TREE_CAP,FREE_RESERVE
+from freeze import verify
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -11,9 +12,7 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def verify_component():
-    frozen=json.loads((HERE/'source-freeze.json').read_text())
-    if any(sha(p)!=h for p,h in frozen['files_sha256'].items()):raise ValueError('Frozen observer component changed')
-    return frozen
+    return verify(HERE/'source-freeze.json')
 
 
 def outside_git(path):
@@ -58,8 +57,7 @@ def main():
 
     try:
         verify_component()
-        method=json.loads((HERE/'method-freeze.json').read_text())
-        if any(sha(p)!=h for p,h in method['files_sha256'].items()):raise ValueError('Full method changed before build')
+        method=verify(HERE/'method-freeze.json')
         source=root/'sqrt_keypoint_vio.cpp'
         if not source.exists():raise ValueError('Prepared metadata-only source required')
         compile_db=BASE/'authored-build/compile_commands.json'
@@ -112,7 +110,7 @@ def main():
         run([compiler,'-O1','-DNDEBUG',build/'estimate.cpp.o',build/'bridge.cpp.o',updated,
              BASE/'authored-build/fmt/libfmt.a',tbb/'libtbb.so','-Wl,-rpath,'+str(tbb),'-pthread','-o',binary],'candidate-link')
         verify_component()
-        if any(sha(path)!=digest for path,digest in method['files_sha256'].items()):raise ValueError('Full method changed during build')
+        verify(HERE/'method-freeze.json')
         if any(sha(path)!=digest for path,digest in header_hashes.items()):raise ValueError('Actual compile headers changed during build')
         result['actual_compile_header_hashes_unchanged']=True
         result.update(status='complete',binary=str(binary),binary_sha256=sha(binary),

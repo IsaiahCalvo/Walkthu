@@ -9,9 +9,21 @@ BASE=Path('/workspace/scratch/basalt-runtime-external')
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def actual_input_path(raw):
+    frozen=Path(raw);parts=frozen.parts
+    matches=[index for index in range(len(parts)-1)if parts[index:index+2]==('experiments','basalt-support-observer')]
+    if len(matches)>1:raise ValueError('Ambiguous owned-source mapping')
+    if not matches:return frozen
+    relative=parts[matches[0]+2:]
+    if not relative or any(part in {'.','..'}for part in relative):raise ValueError('Invalid owned-source mapping')
+    actual=HERE.joinpath(*relative)
+    if not actual.resolve().is_relative_to(HERE.resolve()):raise ValueError('Owned-source mapping escapes current checkout')
+    return actual
+
+
 def verify(path):
     result=json.loads(Path(path).read_text())
-    if any(sha(p)!=h for p,h in result['files_sha256'].items()):raise ValueError('Frozen source/runtime changed')
+    if any(sha(actual_input_path(p))!=h for p,h in result['files_sha256'].items()):raise ValueError('Frozen source/runtime changed')
     return result
 
 
@@ -28,6 +40,7 @@ def main():
                   HERE.parent/'basalt-runtime/authored/generate.cpp',HERE.parent/'basalt-runtime/authored/common.h']
         result={'kind':'full-method-before-any-generation-or-candidate-data','files_sha256':{str(p):sha(p)for p in sorted(set(paths))},
                 'source_component_sha256':sha(HERE/'source-freeze.json'),'new_sensor_download_bytes':0,
+                'owned_source_path_rule':'verify frozen experiment-relative source in executing current checkout; external inputs retain exact absolute paths',
                 'authored_reference_read_by_candidate_or_analysis':False}
         destination=HERE/'method-freeze.json'
     else:

@@ -17,11 +17,13 @@ test_orphan_descendant_is_killed_even_when_leader_exits_zero (test_execution.Exe
 test_pending_attempt_is_durable_and_cannot_reset_budget (test_execution.ExecutionTests.test_pending_attempt_is_durable_and_cannot_reset_budget) ... ok
 test_prior_result_kept_before_fresh_pending (test_execution.ExecutionTests.test_prior_result_kept_before_fresh_pending) ... ok
 test_timeout_retains_actual_signal_exit_and_cumulative_cost (test_execution.ExecutionTests.test_timeout_retains_actual_signal_exit_and_cumulative_cost) ... ok
+test_current_copy_drift_rejected_even_when_original_source_matches (test_freeze.FreezeTests.test_current_copy_drift_rejected_even_when_original_source_matches) ... ok
+test_external_inputs_stay_exact_and_mapping_escapes_fail (test_freeze.FreezeTests.test_external_inputs_stay_exact_and_mapping_escapes_fail) ... ok
 test_ambiguous_insertion_fails (test_prepare.SourceTests.test_ambiguous_insertion_fails) ... ok
 test_exact_reconstruction_pinned_source (test_prepare.SourceTests.test_exact_reconstruction_pinned_source) ... ok
 test_external_path_rejects_git_and_symlink_alias (test_prepare.SourceTests.test_external_path_rejects_git_and_symlink_alias) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 0.720s
+Ran 24 tests in 2.896s
 
 OK
