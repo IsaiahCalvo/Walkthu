@@ -1,0 +1,694 @@
+{
+  "schema": "walkthu-continuity-host-metadata-projection/v1",
+  "status": "completed-selected-metadata-only",
+  "plan_sha256": "223dc594a627906a43d3235b1364b3608e2df9ba0c018ad4d38eadf708668c33",
+  "raw_sha256": "645bc8aa1543ec06607710bfbbb1e9bfaf30e08987ff4b5a7f60864e86d8778f",
+  "rows_hashed": 601,
+  "selected_indices": [
+    154,
+    155,
+    156,
+    157
+  ],
+  "selected_metadata": [
+    {
+      "index": 154,
+      "geometryMetadata": {
+        "available": true,
+        "binding_complete": true,
+        "metadata_complete": true,
+        "dropped_frames": 0,
+        "callback_faults_before_seal": 0
+      },
+      "currentInputKeys": 118,
+      "preOlder": 60,
+      "postOlder": 60,
+      "commonOlder": 60,
+      "lostOlderCount": 0,
+      "gainedOlderCount": 0,
+      "commonHostIdentityChanges": 0,
+      "prePostOlderSetGateWouldReturnUnknown": false,
+      "lostOlderPostCategories": {},
+      "keySetHashes": {
+        "allPre": "a2a7223d40916b4cd2a9ca7bda97fd46436c15466d7ef7ba44e997d50f2e12b2",
+        "allPost": "a2a7223d40916b4cd2a9ca7bda97fd46436c15466d7ef7ba44e997d50f2e12b2",
+        "olderPre": "5385c6c53eaf2588704193b0977eed2c8209dbe3ea2f80cf2e96309d337e2df5",
+        "olderPost": "5385c6c53eaf2588704193b0977eed2c8209dbe3ea2f80cf2e96309d337e2df5",
+        "lost": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "gained": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hostIdentityHashes": {
+        "pre": "ec670e7adf01b33b7d8597108ac04ae2258b9e24da86fc9593f1b232ac3fa388",
+        "post": "ec670e7adf01b33b7d8597108ac04ae2258b9e24da86fc9593f1b232ac3fa388"
+      },
+      "phaseCounts": {
+        "pre": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 118,
+          "retained_keys": 118,
+          "dropped_keys": 0,
+          "associated_among_retained": 60,
+          "stored_current_among_retained": 60,
+          "statuses": {
+            "finite-residual": 60,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 58
+          },
+          "older_host_counts": {
+            "finite_count": 60,
+            "at_or_below_existing_huber_transition": 58,
+            "norm_bin_counts": [
+              34,
+              24,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "post": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 118,
+          "retained_keys": 118,
+          "dropped_keys": 0,
+          "associated_among_retained": 91,
+          "stored_current_among_retained": 91,
+          "statuses": {
+            "finite-residual": 91,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 27
+          },
+          "older_host_counts": {
+            "finite_count": 60,
+            "at_or_below_existing_huber_transition": 59,
+            "norm_bin_counts": [
+              44,
+              15,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "graphCounts": {
+        "graph_before": {
+          "associated_observation_keys": 60,
+          "source_retained_keys": 60,
+          "retained_keys": 60,
+          "unique_associated_ids": 60,
+          "active_landmarks": 61,
+          "active_observations": 462
+        },
+        "graph_after": {
+          "associated_observation_keys": 91,
+          "source_retained_keys": 91,
+          "retained_keys": 91,
+          "unique_associated_ids": 91,
+          "active_landmarks": 91,
+          "active_observations": 463
+        }
+      },
+      "graphHostIdentityHashes": {
+        "graph_before": "6827b163f6aa245fddd6fd4a347bcf929b4c08c42d57cc85166b3fb3477fdb8e",
+        "graph_after": "5ae6143fc714209004fb387223ca24e1244f1a26377845f7a4f51a4dae49a938"
+      },
+      "projectionFields": {
+        "keys": [
+          "camera",
+          "id",
+          "status",
+          "associated",
+          "stored_current",
+          "host_source_ns",
+          "host_camera",
+          "host_kind"
+        ],
+        "phase": [
+          "metadata_complete",
+          "contract_valid",
+          "helper_flags",
+          "source_key_count_known",
+          "source_keys",
+          "retained_keys",
+          "dropped_keys",
+          "associated_among_retained",
+          "stored_current_among_retained",
+          "statuses"
+        ],
+        "graph": [
+          "metadata_complete",
+          "associated_observation_keys",
+          "source_retained_keys",
+          "retained_keys",
+          "unique_associated_ids",
+          "active_landmarks",
+          "active_observations"
+        ]
+      },
+      "poseCoordinatesDecoded": false,
+      "residualValuesDecoded": false
+    },
+    {
+      "index": 155,
+      "geometryMetadata": {
+        "available": true,
+        "binding_complete": true,
+        "metadata_complete": true,
+        "dropped_frames": 0,
+        "callback_faults_before_seal": 0
+      },
+      "currentInputKeys": 119,
+      "preOlder": 84,
+      "postOlder": 84,
+      "commonOlder": 84,
+      "lostOlderCount": 0,
+      "gainedOlderCount": 0,
+      "commonHostIdentityChanges": 0,
+      "prePostOlderSetGateWouldReturnUnknown": false,
+      "lostOlderPostCategories": {},
+      "keySetHashes": {
+        "allPre": "b003ee26923377f8b554e0bb1a1ded418a348f6dc24f2ca1ac3ca8e90011cdad",
+        "allPost": "b003ee26923377f8b554e0bb1a1ded418a348f6dc24f2ca1ac3ca8e90011cdad",
+        "olderPre": "ccc711a631c960760e58ec7b4ebfebba5760283163be955b88c8604b333b513f",
+        "olderPost": "ccc711a631c960760e58ec7b4ebfebba5760283163be955b88c8604b333b513f",
+        "lost": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "gained": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hostIdentityHashes": {
+        "pre": "0c619c9d46cabb82297f447480c3239d958792a0e6529ceb433eb5057c1e0d0a",
+        "post": "0c619c9d46cabb82297f447480c3239d958792a0e6529ceb433eb5057c1e0d0a"
+      },
+      "phaseCounts": {
+        "pre": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 119,
+          "retained_keys": 119,
+          "dropped_keys": 0,
+          "associated_among_retained": 84,
+          "stored_current_among_retained": 84,
+          "statuses": {
+            "finite-residual": 84,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 35
+          },
+          "older_host_counts": {
+            "finite_count": 84,
+            "at_or_below_existing_huber_transition": 76,
+            "norm_bin_counts": [
+              43,
+              33,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "post": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 119,
+          "retained_keys": 119,
+          "dropped_keys": 0,
+          "associated_among_retained": 84,
+          "stored_current_among_retained": 84,
+          "statuses": {
+            "finite-residual": 84,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 35
+          },
+          "older_host_counts": {
+            "finite_count": 84,
+            "at_or_below_existing_huber_transition": 84,
+            "norm_bin_counts": [
+              72,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "graphCounts": {
+        "graph_before": {
+          "associated_observation_keys": 84,
+          "source_retained_keys": 84,
+          "retained_keys": 84,
+          "unique_associated_ids": 84,
+          "active_landmarks": 91,
+          "active_observations": 547
+        },
+        "graph_after": {
+          "associated_observation_keys": 84,
+          "source_retained_keys": 84,
+          "retained_keys": 84,
+          "unique_associated_ids": 84,
+          "active_landmarks": 84,
+          "active_observations": 444
+        }
+      },
+      "graphHostIdentityHashes": {
+        "graph_before": "2fca89c5e0da45321f56a7b528854283f8744d8e9a495ae48693827ada13287c",
+        "graph_after": "2fca89c5e0da45321f56a7b528854283f8744d8e9a495ae48693827ada13287c"
+      },
+      "projectionFields": {
+        "keys": [
+          "camera",
+          "id",
+          "status",
+          "associated",
+          "stored_current",
+          "host_source_ns",
+          "host_camera",
+          "host_kind"
+        ],
+        "phase": [
+          "metadata_complete",
+          "contract_valid",
+          "helper_flags",
+          "source_key_count_known",
+          "source_keys",
+          "retained_keys",
+          "dropped_keys",
+          "associated_among_retained",
+          "stored_current_among_retained",
+          "statuses"
+        ],
+        "graph": [
+          "metadata_complete",
+          "associated_observation_keys",
+          "source_retained_keys",
+          "retained_keys",
+          "unique_associated_ids",
+          "active_landmarks",
+          "active_observations"
+        ]
+      },
+      "poseCoordinatesDecoded": false,
+      "residualValuesDecoded": false
+    },
+    {
+      "index": 156,
+      "geometryMetadata": {
+        "available": true,
+        "binding_complete": true,
+        "metadata_complete": true,
+        "dropped_frames": 0,
+        "callback_faults_before_seal": 0
+      },
+      "currentInputKeys": 121,
+      "preOlder": 79,
+      "postOlder": 78,
+      "commonOlder": 78,
+      "lostOlderCount": 1,
+      "gainedOlderCount": 0,
+      "commonHostIdentityChanges": 0,
+      "prePostOlderSetGateWouldReturnUnknown": true,
+      "lostOlderPostCategories": {
+        "{\"associated\":false,\"host_kind\":0,\"status\":\"unassociated\",\"stored_current\":false}": 1
+      },
+      "keySetHashes": {
+        "allPre": "63706579a5c4e3ef17cc96c5fdd59eae3119fb5b0d20066675fe03c5019c8629",
+        "allPost": "63706579a5c4e3ef17cc96c5fdd59eae3119fb5b0d20066675fe03c5019c8629",
+        "olderPre": "68832430d66dcc5a240abd7235fe6e65436484797984b7e2b9394045a5b91ecd",
+        "olderPost": "6f8559bae666a434827561a26f4dc001c3d17304c99f5f8c7fd68a09ed3aa0b7",
+        "lost": "c535bd6f1bdf9b5793a61c6058d7c24d340c568fdc7cf8e8b89a61f374a45136",
+        "gained": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hostIdentityHashes": {
+        "pre": "1a78206e7aaef214052580374f6e3fda89da011faa34f67a6bbdceeb1933c7ef",
+        "post": "9ea5f0fab1a3381a1fdd2f9405babe2fadc7c1d022bef57d10242aee527437ca"
+      },
+      "phaseCounts": {
+        "pre": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 121,
+          "retained_keys": 121,
+          "dropped_keys": 0,
+          "associated_among_retained": 79,
+          "stored_current_among_retained": 79,
+          "statuses": {
+            "finite-residual": 79,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 42
+          },
+          "older_host_counts": {
+            "finite_count": 79,
+            "at_or_below_existing_huber_transition": 74,
+            "norm_bin_counts": [
+              42,
+              32,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "post": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 121,
+          "retained_keys": 121,
+          "dropped_keys": 0,
+          "associated_among_retained": 78,
+          "stored_current_among_retained": 78,
+          "statuses": {
+            "finite-residual": 78,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 43
+          },
+          "older_host_counts": {
+            "finite_count": 78,
+            "at_or_below_existing_huber_transition": 77,
+            "norm_bin_counts": [
+              64,
+              13,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "graphCounts": {
+        "graph_before": {
+          "associated_observation_keys": 79,
+          "source_retained_keys": 79,
+          "retained_keys": 79,
+          "unique_associated_ids": 79,
+          "active_landmarks": 84,
+          "active_observations": 523
+        },
+        "graph_after": {
+          "associated_observation_keys": 78,
+          "source_retained_keys": 78,
+          "retained_keys": 78,
+          "unique_associated_ids": 78,
+          "active_landmarks": 78,
+          "active_observations": 460
+        }
+      },
+      "graphHostIdentityHashes": {
+        "graph_before": "d2c81aca88c2c3dc3be729f2f3dce8f597b8b24bb455db014e9f742289f0263d",
+        "graph_after": "d13df0b58c465520e8469cb2046854c9019e644e6c61bf809a8383438b770b4d"
+      },
+      "projectionFields": {
+        "keys": [
+          "camera",
+          "id",
+          "status",
+          "associated",
+          "stored_current",
+          "host_source_ns",
+          "host_camera",
+          "host_kind"
+        ],
+        "phase": [
+          "metadata_complete",
+          "contract_valid",
+          "helper_flags",
+          "source_key_count_known",
+          "source_keys",
+          "retained_keys",
+          "dropped_keys",
+          "associated_among_retained",
+          "stored_current_among_retained",
+          "statuses"
+        ],
+        "graph": [
+          "metadata_complete",
+          "associated_observation_keys",
+          "source_retained_keys",
+          "retained_keys",
+          "unique_associated_ids",
+          "active_landmarks",
+          "active_observations"
+        ]
+      },
+      "poseCoordinatesDecoded": false,
+      "residualValuesDecoded": false
+    },
+    {
+      "index": 157,
+      "geometryMetadata": {
+        "available": true,
+        "binding_complete": true,
+        "metadata_complete": true,
+        "dropped_frames": 0,
+        "callback_faults_before_seal": 0
+      },
+      "currentInputKeys": 120,
+      "preOlder": 75,
+      "postOlder": 75,
+      "commonOlder": 75,
+      "lostOlderCount": 0,
+      "gainedOlderCount": 0,
+      "commonHostIdentityChanges": 0,
+      "prePostOlderSetGateWouldReturnUnknown": false,
+      "lostOlderPostCategories": {},
+      "keySetHashes": {
+        "allPre": "69fd50c11e14ff6a46cf795c8749fe5a4c99e139bbf482ead8805711a9b54938",
+        "allPost": "69fd50c11e14ff6a46cf795c8749fe5a4c99e139bbf482ead8805711a9b54938",
+        "olderPre": "7cf71140e72cfb5b945c47ef05c9d8ca453054ec8ffb7f7b8995d6502054cb44",
+        "olderPost": "7cf71140e72cfb5b945c47ef05c9d8ca453054ec8ffb7f7b8995d6502054cb44",
+        "lost": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "gained": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hostIdentityHashes": {
+        "pre": "f94e6a976e3e203771e22cb7b89792b089741374a4211c728f9059d0512b16cb",
+        "post": "f94e6a976e3e203771e22cb7b89792b089741374a4211c728f9059d0512b16cb"
+      },
+      "phaseCounts": {
+        "pre": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 120,
+          "retained_keys": 120,
+          "dropped_keys": 0,
+          "associated_among_retained": 75,
+          "stored_current_among_retained": 75,
+          "statuses": {
+            "finite-residual": 75,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 45
+          },
+          "older_host_counts": {
+            "finite_count": 75,
+            "at_or_below_existing_huber_transition": 72,
+            "norm_bin_counts": [
+              50,
+              22,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "post": {
+          "metadata_complete": true,
+          "contract_valid": true,
+          "helper_flags": 0,
+          "source_key_count_known": true,
+          "source_keys": 120,
+          "retained_keys": 120,
+          "dropped_keys": 0,
+          "associated_among_retained": 75,
+          "stored_current_among_retained": 75,
+          "statuses": {
+            "finite-residual": 75,
+            "invalid-calibration": 0,
+            "invalid-host": 0,
+            "invalid-key": 0,
+            "invalid-projection": 0,
+            "missing-state": 0,
+            "nonfinite-residual": 0,
+            "nonfinite-state": 0,
+            "stored-current-absent": 0,
+            "unassociated": 45
+          },
+          "older_host_counts": {
+            "finite_count": 75,
+            "at_or_below_existing_huber_transition": 73,
+            "norm_bin_counts": [
+              63,
+              10,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "graphCounts": {
+        "graph_before": {
+          "associated_observation_keys": 75,
+          "source_retained_keys": 75,
+          "retained_keys": 75,
+          "unique_associated_ids": 75,
+          "active_landmarks": 78,
+          "active_observations": 535
+        },
+        "graph_after": {
+          "associated_observation_keys": 75,
+          "source_retained_keys": 75,
+          "retained_keys": 75,
+          "unique_associated_ids": 75,
+          "active_landmarks": 75,
+          "active_observations": 446
+        }
+      },
+      "graphHostIdentityHashes": {
+        "graph_before": "639a3f37f66a0f4c65ae334a67ab329436eb0e51de7bbcaba6bbd4388f4acb83",
+        "graph_after": "639a3f37f66a0f4c65ae334a67ab329436eb0e51de7bbcaba6bbd4388f4acb83"
+      },
+      "projectionFields": {
+        "keys": [
+          "camera",
+          "id",
+          "status",
+          "associated",
+          "stored_current",
+          "host_source_ns",
+          "host_camera",
+          "host_kind"
+        ],
+        "phase": [
+          "metadata_complete",
+          "contract_valid",
+          "helper_flags",
+          "source_key_count_known",
+          "source_keys",
+          "retained_keys",
+          "dropped_keys",
+          "associated_among_retained",
+          "stored_current_among_retained",
+          "statuses"
+        ],
+        "graph": [
+          "metadata_complete",
+          "associated_observation_keys",
+          "source_retained_keys",
+          "retained_keys",
+          "unique_associated_ids",
+          "active_landmarks",
+          "active_observations"
+        ]
+      },
+      "poseCoordinatesDecoded": false,
+      "residualValuesDecoded": false
+    }
+  ],
+  "poseCoordinatesDecoded": false,
+  "residualCoordinateValuesDecoded": false,
+  "GTRead": false,
+  "estimatorExecuted": false,
+  "elapsed_s": 0.9773509340011515
+}

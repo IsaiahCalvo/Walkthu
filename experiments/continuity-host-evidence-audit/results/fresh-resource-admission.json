@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-host-evidence-resource-admission/v1",
+  "guest_pid": 344932,
+  "guest_start_ticks": 15888597,
+  "guest_target_bytes": 3758096384,
+  "observed_guest_rss_bytes": 3428073472,
+  "remaining_guest_forecast_bytes": 330022912,
+  "conservative_bytes": 13898752000,
+  "analysis_estimate_bytes": 268435456,
+  "root_metadata_estimate_bytes": 134217728,
+  "forecast_total_bytes": 14631428096,
+  "limit_bytes": 16106127360,
+  "tmp_free_bytes": 1713373184,
+  "oom": {
+    "low": 0,
+    "high": 0,
+    "max": 97758,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "forecast_is_not_quota": true,
+  "plan_sha256": "223dc594a627906a43d3235b1364b3608e2df9ba0c018ad4d38eadf708668c33",
+  "admitted": true
+}

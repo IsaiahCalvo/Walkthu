@@ -1,0 +1,13 @@
+test_dropped_input_key_rejected (test_project.Controls.test_dropped_input_key_rejected) ... ok
+test_duplicate_metadata_field_refused (test_project.Controls.test_duplicate_metadata_field_refused) ... ok
+test_gained_association_changes_set (test_project.Controls.test_gained_association_changes_set) ... ok
+test_legitimate_hosted_landmark_removal_is_not_immutable_image_change (test_project.Controls.test_legitimate_hosted_landmark_removal_is_not_immutable_image_change) ... ok
+test_pose_and_residual_tokens_never_decoded (test_project.Controls.test_pose_and_residual_tokens_never_decoded) ... ok
+test_same_id_changed_host_retains_separate_failure (test_project.Controls.test_same_id_changed_host_retains_separate_failure) ... ok
+test_same_set_counts_stays_exact (test_project.Controls.test_same_set_counts_stays_exact) ... ok
+test_skip_escaped_brackets (test_project.Controls.test_skip_escaped_brackets) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK

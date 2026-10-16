@@ -1,0 +1,1 @@
+{"status": "completed-selected-metadata-only", "indices": [154, 155, 156, 157], "elapsed_s": 0.9773509340011515}

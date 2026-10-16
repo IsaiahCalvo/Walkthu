@@ -1,0 +1,134 @@
+{
+  "protocol": "walkthu-continuity-host-evidence-execution/v1",
+  "status": "completed",
+  "planSha256": "223dc594a627906a43d3235b1364b3608e2df9ba0c018ad4d38eadf708668c33",
+  "cpu": 4,
+  "pythonAddressSpaceMiB": 256,
+  "wholeCapSeconds": 30,
+  "workCapSeconds": 20,
+  "cleanupCapSeconds": 5,
+  "postCapSeconds": 5,
+  "stages": [
+    {
+      "name": "authored-controls",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/continuity-host-evidence-audit",
+        "-p",
+        "test_project.py",
+        "-v"
+      ],
+      "pid": 348720,
+      "wallSeconds": 0.5094547079934273,
+      "exitCode": 0,
+      "logSha256": "5fe13f533c2c2ff641d7a7bc04bca69d0171579ea113acc7af7e2df5b2421e84"
+    },
+    {
+      "name": "selected-metadata",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/cli.py",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-host-evidence-audit/plan.json",
+        "223dc594a627906a43d3235b1364b3608e2df9ba0c018ad4d38eadf708668c33",
+        "/tmp/walkthu-continuity-host-evidence/c6f77969ad7c47d6b1022c7da93ec593/projection.json"
+      ],
+      "pid": 348734,
+      "wallSeconds": 1.517062258993974,
+      "exitCode": 0,
+      "logSha256": "dc69b435bc3fc74be942982ba1695b53e6b9f751d3329b1cfbe940ebeb01e9ed"
+    }
+  ],
+  "memory": [
+    {
+      "conservativeBytes": 13901533184,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713360896
+    },
+    {
+      "conservativeBytes": 13901533184,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713360896
+    },
+    {
+      "conservativeBytes": 13901533184,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713360896
+    },
+    {
+      "conservativeBytes": 13903114240,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713360896
+    },
+    {
+      "conservativeBytes": 13906829312,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713356800
+    },
+    {
+      "conservativeBytes": 13906829312,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713356800
+    },
+    {
+      "conservativeBytes": 13906829312,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713356800
+    },
+    {
+      "conservativeBytes": 13906829312,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713356800
+    },
+    {
+      "conservativeBytes": 13901537280,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1713324032
+    }
+  ],
+  "selectedMetadataRows": 4,
+  "noGT": true,
+  "noEstimator": true,
+  "contention": "Shared host; assigned public/browser/compiler lanes may run. No latency qualification.",
+  "workSeconds": 2.0503628459991887,
+  "originalResidue": [],
+  "finalOwned": [],
+  "cleanupSeconds": 0.29981092299567536,
+  "sourceUnchanged": true,
+  "outputs": {
+    "projection.json": {
+      "bytes": 21371,
+      "sha256": "b0170b4f84886469cd50055b2fdae0b1444f9a2a37a98e1cfa92a551f59c3364"
+    },
+    "selected-metadata.txt": {
+      "bytes": 113,
+      "sha256": "dc69b435bc3fc74be942982ba1695b53e6b9f751d3329b1cfbe940ebeb01e9ed"
+    },
+    "authored-controls.txt": {
+      "bytes": 1008,
+      "sha256": "5fe13f533c2c2ff641d7a7bc04bca69d0171579ea113acc7af7e2df5b2421e84"
+    }
+  },
+  "postSeconds": 0.0037614070170093328,
+  "wholeSeconds": 2.3540628449991345
+}

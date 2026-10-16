@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-continuity-host-evidence-publication/v1",
+  "files": [
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/authored-controls.txt",
+      "bytes": 1008,
+      "sha256": "5fe13f533c2c2ff641d7a7bc04bca69d0171579ea113acc7af7e2df5b2421e84"
+    },
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/executed-plan.json",
+      "bytes": 3337,
+      "sha256": "223dc594a627906a43d3235b1364b3608e2df9ba0c018ad4d38eadf708668c33"
+    },
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/fresh-resource-admission.json",
+      "bytes": 724,
+      "sha256": "2424989dc5225076ef92f9ed8a240ca5ae10e263863cd80398c2cb52664fec6c"
+    },
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/projection.json",
+      "bytes": 21371,
+      "sha256": "b0170b4f84886469cd50055b2fdae0b1444f9a2a37a98e1cfa92a551f59c3364"
+    },
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/receipt.json",
+      "bytes": 3651,
+      "sha256": "03c6b771c27653965ebeb011fadc66ac1c8b93061cc43364b85e950c202d4c26"
+    },
+    {
+      "path": "experiments/continuity-host-evidence-audit/results/selected-metadata.txt",
+      "bytes": 113,
+      "sha256": "dc69b435bc3fc74be942982ba1695b53e6b9f751d3329b1cfbe940ebeb01e9ed"
+    },
+    {
+      "path": "docs/research/continuity-host-evidence-audit/results.md",
+      "bytes": 4825,
+      "sha256": "4966accd350ccceba69c6daf6335186e1198e5479ed6e0127309f17645bdeb42"
+    }
+  ],
+  "coordinates": false,
+  "oldPoliciesChanged": false
+}
