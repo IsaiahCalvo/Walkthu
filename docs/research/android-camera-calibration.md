@@ -147,3 +147,36 @@ separate native owner supplies the required matched raw metadata/provenance.
 The next implementation is that additive capture metadata slice and a scoped
 consumer call retaining raw Camera2 enum values/event provenance; corrected K
 alone does not grant camera–IMU, capture timing, metric pose or walking authority.
+
+## Production shared promotion: source only
+
+The tested algorithm is now copied without a byte change into the shared package
+as android-video-calibration.ts. All55 controls are reused in the shared test
+file with only framework and relative-import substitutions. The experiment and
+its frozen source/receipts are untouched. A scoped adjacent MIT notice covers
+only these new shared files. Root granted ownership of the explicit barrel
+exports; Android-prefixed aliases avoid generic Matrix3/CalibrationDecision
+public names. No native producer/controller/app wiring changed.
+
+Source equivalence proof (not a substitute for the upcoming shared checks):
+
+```json
+{
+  "production_algorithm_bytes_identical": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+  "experiment_algorithm_path": "experiments/android-camera-calibration/calibration.ts",
+  "production_algorithm_path": "packages/shared/src/indoor/android-video-calibration.ts",
+  "original_test_sha256": "3efab35018666a9e17a76c47c483b2b3a20d64d172c7f459b4287b27da2f6e9c",
+  "vitest_test_sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde",
+  "normalization": "Only node:test\u2192Vitest test import and ./calibration\u2192./android-video-calibration import; reverse substitutions restore exact original test bytes. All55 cases/fixtures/assertions unchanged.",
+  "normalized_test_sha256": "3efab35018666a9e17a76c47c483b2b3a20d64d172c7f459b4287b27da2f6e9c",
+  "barrel_sha256": "0b7ebf7d628ebf250585d082f82ab1c53747df41c6343c0524a4f95f4787d632",
+  "source_identity_limit": "Algorithm file bytes coincide; paths, framework, source snapshot/build scope differ. Prior experiment runtime is not a production-package runtime result.",
+  "production_tests_and_types": "UNRUN awaiting new root CPU lease"
+}
+```
+
+Next routine lease proposal: focused55 Vitest cases with one worker plus full
+shared noEmit typecheck in one<=60s serial supervised stage, using installed
+dependencies only. This is a new package/framework context; old experiment55pass
+does not claim those new checks already ran. Existing calibration, clock, IMU,
+hardware, metric pose and walking-authority limits remain exactly unchanged.
