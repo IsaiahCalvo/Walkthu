@@ -15,6 +15,7 @@ import uuid
 import zipfile
 from apk_assets import verify_assets
 from original_flow_assets import source_pin, verify_directory
+from generic_flow_assets import source_pin as generic_source_pin, verify_directory as verify_generic_directory
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -69,7 +70,9 @@ def source_inputs():
     for folder in ['apps/mobile/src', 'apps/mobile/modules', 'apps/mobile/plugins', 'packages/shared/src',
                    'apps/mobile/android', 'experiments/native-worker-vio', 'experiments/visual-features',
                    'experiments/original-flow-native-runtime', 'experiments/basalt-frontend-pipeline',
-                   'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge']:
+                   'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge',
+                   'experiments/native-auxiliary-adapter', 'experiments/basalt-generic-context',
+                   'experiments/basalt-generic-native-worker']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
                   if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
                   and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs', '.mjs', '.js'}
@@ -115,11 +118,14 @@ def main():
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
     receipt['original_flow_verifier_sha256'] = digest(HERE/'original_flow_assets.py')
+    receipt['generic_flow_verifier_sha256'] = digest(HERE/'generic_flow_assets.py')
     receipt['process_helper_sha256'] = digest(HERE/'build_processes.py')
     child, proxy, owned = None, None, set()
     assets_dir = os.environ.get('WALKTHU_VIO_ASSETS_DIR')
     original_flow_dir = os.environ.get('WALKTHU_ORIGINAL_FLOW_ASSETS_DIR')
     original_flow_pin = None
+    generic_flow_dir = os.environ.get('WALKTHU_GENERIC_FLOW_ASSETS_DIR')
+    generic_flow_pin = None
     def save():
         (folder/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     save()
@@ -131,6 +137,9 @@ def main():
         if original_flow_dir:
             original_flow_pin = source_pin()
             receipt['original_flow_assets_before'] = verify_directory(original_flow_dir, original_flow_pin)
+        if generic_flow_dir:
+            generic_flow_pin = generic_source_pin()
+            receipt['generic_flow_assets_before'] = verify_generic_directory(generic_flow_dir, generic_flow_pin)
         receipt['subreaper'] = enable_subreaper()
         jdk = TOOLS/'unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1'
         gradle = TOOLS/'unpack-gradle-9/gradle-9.0.0/bin/gradle'
@@ -309,6 +318,18 @@ def main():
                 receipt['original_flow_assets_unchanged'] = False
                 receipt['original_flow_verification_error'] = str(error)[:200]
             if not receipt['original_flow_assets_unchanged']: receipt['status'] = 'failed'
+        if generic_flow_dir:
+            try:
+                receipt['generic_flow_assets_after'] = verify_generic_directory(generic_flow_dir, generic_flow_pin)
+                receipt['generic_flow_assets_unchanged'] = (
+                    receipt.get('generic_flow_assets_before') == receipt['generic_flow_assets_after'] and
+                    generic_source_pin() == generic_flow_pin)
+            except Exception as error:
+                receipt['generic_flow_assets_unchanged'] = False
+                receipt['generic_flow_verification_error'] = str(error)[:200]
+            if not receipt['generic_flow_assets_unchanged']: receipt['status'] = 'failed'
+        receipt['generic_flow_verifier_unchanged'] = receipt['generic_flow_verifier_sha256'] == digest(HERE/'generic_flow_assets.py')
+        if not receipt['generic_flow_verifier_unchanged']: receipt['status'] = 'failed'
         receipt['runner_unchanged'] = receipt['runner_sha256'] == digest(Path(__file__).resolve())
         receipt['asset_verifier_unchanged'] = receipt['asset_verifier_sha256'] == digest(HERE/'apk_assets.py')
         receipt['process_helper_unchanged'] = receipt['process_helper_sha256'] == digest(HERE/'build_processes.py')

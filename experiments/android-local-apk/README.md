@@ -1,5 +1,16 @@
 # Free cloud Android build path
 
+The separately selected current-model Generic Flow variant accepts
+`WALKTHU_GENERIC_FLOW_ASSETS_DIR`. Its nine-body namespace is independently
+checked against `expectedGenericFlowManifestSha256` in the native Gradle source
+before and after the build. `inspect.py --require-generic-flow` requires those
+same packaged bytes; without that flag the inspector rejects the namespace.
+Manifest protocol, MIME, per-file/aggregate bounds, WASM headers and duplicate
+ZIP members are checked. The source inventory now includes the generic context,
+generic Worker and native auxiliary runtime imports. These checks establish
+packaged byte identity; actual Worker execution and physical accuracy require
+separate evidence. No new generic APK has yet been built or executed.
+
 The separate optional Original Flow build also accepts
 `WALKTHU_ORIGINAL_FLOW_ASSETS_DIR`. Its eight-file namespace is verified before
 and after Gradle against the exact manifest hash declared in the reviewed

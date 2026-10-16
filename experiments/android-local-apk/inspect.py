@@ -11,6 +11,7 @@ import zipfile
 
 from apk_assets import ASSETS, MANIFEST_SHA256
 from original_flow_assets import source_pin, verify_archive
+from generic_flow_assets import source_pin as generic_source_pin, verify_archive as verify_generic_archive
 
 SDK = Path('/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0')
 JAVA = Path('/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java')
@@ -71,7 +72,7 @@ def embedded_config(archive, require_self_test=False):
             'js_entry_execution': 'unknown', 'update_compatibility': 'not-executed'}
 
 
-def inspect(apk, abi, require_self_test=False, require_original_flow=False):
+def inspect(apk, abi, require_self_test=False, require_original_flow=False, require_generic_flow=False):
     started = time.monotonic()
     result = {'schema': 'walkthu-local-apk-inspection-v1', 'device_execution': False,
               'apk_bytes': apk.stat().st_size, 'apk_sha256': sha(apk.read_bytes()),
@@ -81,11 +82,16 @@ def inspect(apk, abi, require_self_test=False, require_original_flow=False):
     helper = Path(__file__).with_name('original_flow_assets.py')
     result['original_flow_verifier_sha256'] = sha(helper.read_bytes())
     result['expected_original_flow_manifest_sha256'] = original_flow_pin
+    generic_flow_pin = generic_source_pin() if require_generic_flow else None
+    generic_helper = Path(__file__).with_name('generic_flow_assets.py')
+    result['generic_flow_verifier_sha256'] = sha(generic_helper.read_bytes())
+    result['expected_generic_flow_manifest_sha256'] = generic_flow_pin
     with zipfile.ZipFile(apk) as archive:
         names = archive.namelist()
         if len(set(names)) != len(names):
             raise ValueError('Duplicate APK ZIP entries')
         result['original_flow_assets'] = verify_archive(archive, original_flow_pin)
+        result['generic_flow_assets'] = verify_generic_archive(archive, generic_flow_pin)
         prefix = 'assets/walkthu-vio-assets/'
         wanted = {prefix + name for name in ASSETS | {'manifest.json'}}
         actual = {name for name in names if name.startswith(prefix) and not name.endswith('/')}
@@ -162,6 +168,9 @@ def inspect(apk, abi, require_self_test=False, require_original_flow=False):
     if (sha(helper.read_bytes()) != result['original_flow_verifier_sha256'] or
             (require_original_flow and source_pin() != original_flow_pin)):
         raise ValueError('Original Flow inspection authority changed')
+    if (sha(generic_helper.read_bytes()) != result['generic_flow_verifier_sha256'] or
+            (require_generic_flow and generic_source_pin() != generic_flow_pin)):
+        raise ValueError('Generic Flow inspection authority changed')
     result['elapsed_s'] = time.monotonic() - started
     result['passed'] = result['elapsed_s'] <= 120
     return result
@@ -176,11 +185,13 @@ def main():
                         help='Require actual packaged Constants config to select the isolated self-test entry.')
     parser.add_argument('--require-original-flow', action='store_true',
                         help='Require the distinct optional asset namespace at the current reviewed native source pin.')
+    parser.add_argument('--require-generic-flow', action='store_true',
+                        help='Require the separate current-model namespace at its reviewed native source pin.')
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit('Preserve earlier inspection; select a fresh output')
     try:
-        result = inspect(args.apk.resolve(strict=True), args.abi, args.require_self_test, args.require_original_flow)
+        result = inspect(args.apk.resolve(strict=True), args.abi, args.require_self_test, args.require_original_flow, args.require_generic_flow)
     except Exception as error:
         result = {'passed': False, 'device_execution': False, 'failure': repr(error)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
