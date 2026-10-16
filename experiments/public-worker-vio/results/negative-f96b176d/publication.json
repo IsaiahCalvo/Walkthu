@@ -1,0 +1,61 @@
+{
+  "scope": "Immutable actual failed negative-only stage; one actual safe poisoned retirement, frozen inputs unexecuted; no original history rewrite",
+  "files": {
+    "experiments/public-worker-vio/results/negative-f96b176d/browser-outer.json": {
+      "bytes": 1339,
+      "sha256": "ac0267199eae680bbb345bbf7ee4a3da42266f6edf736bbe596b33a789bc6b90"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/browser-raw-supervisor-stdout.txt": {
+      "bytes": 2565,
+      "sha256": "1331240c76a235715405dfd3f9daef197c0eb20eb006fc6ff8a2db6bb58524ad"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/browser-stdout.txt": {
+      "bytes": 22,
+      "sha256": "00c2e9c6207ab40be1f2a8306c49d101bfe203d3ce3a78219dd73901abf9d9e5"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/browser-supervisor.json": {
+      "bytes": 2936,
+      "sha256": "4052377b6d0fb8da2a62e0e47413b15e4b8d0db685c48b79f7fc87580fd1ea98"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/browser.json": {
+      "bytes": 7686,
+      "sha256": "f71ff0d5950cd396c4786f0ea37bd291d92c791745589ffacbc1c355b8973384"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/controls-outer.json": {
+      "bytes": 1338,
+      "sha256": "fb36e35d34931fc1ed7f51670d1742ed21afef7130df4aa9dcdd8c54f519d69c"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/controls-raw-supervisor-stdout.txt": {
+      "bytes": 1368,
+      "sha256": "5d37cc9464770835d47633f4b15d5d6749157fbcbd97b22fd78f8f55e5d81863"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/controls-stdout.txt": {
+      "bytes": 553,
+      "sha256": "c5a67fb810266c52661440a9740dfc70a0e48db180414717d29cf0ed83f70cb3"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/controls-supervisor.json": {
+      "bytes": 1307,
+      "sha256": "131566cb47cafbd8cab921ea1ede814dad31d614452dcb4e27e1f24cddc51119"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/external-artifacts.json": {
+      "bytes": 2816,
+      "sha256": "4f87cbef912dcd61ec618c82550f80ff34dcff63b59ddad5e9756ada323dec88"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/metadata-summary.json": {
+      "bytes": 32995,
+      "sha256": "9e4ef894d26b75683117f0d4ee6b87b5f4ef2892c02b48dd10817123d8395cdf"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/post-attempt-processes.json": {
+      "bytes": 186,
+      "sha256": "840b46e75a431360381cf0502591d0a408553ec43ee74ead372703228d5a7b27"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/report.md": {
+      "bytes": 3901,
+      "sha256": "734159cefb901aaa0f703782c5af4d0ad3d694f2ab4dd8ac699bdb8bdaf3bf24"
+    },
+    "experiments/public-worker-vio/results/negative-f96b176d/trace.jsonl": {
+      "bytes": 38524,
+      "sha256": "6c0df744724b79a59181af27f8de17a0e21d5a83da5226c6b6535f7b320a366f"
+    }
+  }
+}

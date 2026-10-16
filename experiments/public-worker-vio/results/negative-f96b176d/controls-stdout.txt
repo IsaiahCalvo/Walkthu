@@ -1,0 +1,12 @@
+✔ actual host poisoned contract never calls finish or ABI destroy; worker termination remains required (4.133167ms)
+✔ active lifecycle finishes then actual host.dispose owns normal destruction (3.208219ms)
+✔ missing or contradictory poisoned source-rejection witness cannot be relabelled cleanup success (1.382044ms)
+✔ poisoned host cannot return an ABI response, become active or silently change its terminal reason (0.887458ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.383578

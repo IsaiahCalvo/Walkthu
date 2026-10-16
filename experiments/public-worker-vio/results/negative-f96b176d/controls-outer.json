@@ -1,0 +1,36 @@
+{
+  "uuid": "fa438e69-91e5-4384-8e2c-bfdb6f79d2bc",
+  "action": "negative-controls",
+  "status": "passed",
+  "whole_cap_s": 20,
+  "source_freeze_sha256": "f96b176d286cc9ff60c44f529f23a7a4c6311fa2a91037ac3d57aa33a4f7eb5c",
+  "inner_run": "/workspace/scratch/public-worker-vio-external/runs/fa438e69-91e5-4384-8e2c-bfdb6f79d2bc",
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 227859,
+    "historical_pid1_zombies_claimed": false
+  },
+  "supervisor_pid": 227875,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 3,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "supervisor_actual_exit_code": 0,
+  "complete_inner_process_wall_s": 7.219335503003094,
+  "owned_supervisor_group_absent": true,
+  "final_guards": "passed",
+  "supervisor_stdout": {
+    "bytes": 1368,
+    "sha256": "5d37cc9464770835d47633f4b15d5d6749157fbcbd97b22fd78f8f55e5d81863"
+  },
+  "wall_s": 7.953106194996508,
+  "measurement_scope": "includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail"
+}

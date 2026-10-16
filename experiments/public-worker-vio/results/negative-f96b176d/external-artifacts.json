@@ -1,0 +1,53 @@
+{
+  "scope": "Original opaque artifacts; raw pixels/features/poses/source NS input rows stay external",
+  "files": {
+    "/workspace/scratch/public-worker-vio-external/runs/fa438e69-91e5-4384-8e2c-bfdb6f79d2bc/stdout.log": {
+      "bytes": 553,
+      "sha256": "c5a67fb810266c52661440a9740dfc70a0e48db180414717d29cf0ed83f70cb3"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/fa438e69-91e5-4384-8e2c-bfdb6f79d2bc/supervisor.json": {
+      "bytes": 1307,
+      "sha256": "131566cb47cafbd8cab921ea1ede814dad31d614452dcb4e27e1f24cddc51119"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/browser.json": {
+      "bytes": 7686,
+      "sha256": "f71ff0d5950cd396c4786f0ea37bd291d92c791745589ffacbc1c355b8973384"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/empty-input-identities.jsonl": {
+      "bytes": 475,
+      "sha256": "f46d10004a0f89f4ca33bd97a8e0b2476ce22cf041bdc74fda4e60ec773d486f"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/empty-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/empty-raw.jsonl": {
+      "bytes": 333,
+      "sha256": "17b6c1a48aacc10a295145d11714a17df6503f40533b93fa8cf19d492c5a4dd0"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/frontend.js": {
+      "bytes": 9786,
+      "sha256": "3e2583378e1ba659f950d0b6f53f5b78e221d61f338108194a41dac063d05c4a"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/provided-q2-calibration.json": {
+      "bytes": 2971,
+      "sha256": "24fabb2ac6a24e1cb04da6bc2a2b432c0ad89574e934187862bb80ad2125c3b3"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/stdout.log": {
+      "bytes": 22,
+      "sha256": "00c2e9c6207ab40be1f2a8306c49d101bfe203d3ce3a78219dd73901abf9d9e5"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/supervisor.json": {
+      "bytes": 2936,
+      "sha256": "4052377b6d0fb8da2a62e0e47413b15e4b8d0db685c48b79f7fc87580fd1ea98"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/trace.jsonl": {
+      "bytes": 38524,
+      "sha256": "6c0df744724b79a59181af27f8de17a0e21d5a83da5226c6b6535f7b320a366f"
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/08e6b481-523a-4ef8-b499-9421984c807e/worker-frontend.js": {
+      "bytes": 109964,
+      "sha256": "c57ee7590d9dd30abb4fde36153d971f4e4fb532563c31fe492d11bb270924b6"
+    }
+  }
+}

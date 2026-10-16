@@ -1,0 +1,244 @@
+{
+  "status": "failed",
+  "cases": {
+    "empty": {
+      "status": "failed",
+      "expectedFrames": 1,
+      "progress": {
+        "events": 93,
+        "counts": {
+          "empty:case-start": 1,
+          "empty:ui-heartbeat-start": 1,
+          "empty:ui-heartbeat": 46,
+          "empty:ui-phase-setup": 1,
+          "empty:ui-phase-init": 1,
+          "empty:rpc-dispatched": 3,
+          "empty:worker-rpc-begin": 3,
+          "empty:kernel-call-begin": 7,
+          "empty:kernel-call-end": 7,
+          "empty:ui-phase-ready": 2,
+          "empty:ui-phase-fixture": 1,
+          "empty:fixture-preparation-begin": 1,
+          "empty:worker-rpc-end": 3,
+          "empty:rpc-returned": 3,
+          "empty:fixture-preparation-end": 1,
+          "empty:ui-phase-processing": 1,
+          "empty:string-post-begin": 1,
+          "empty:string-post-end": 1,
+          "empty:iframe-string-received": 1,
+          "empty:transport-ack-posted": 1,
+          "empty:transport-ack-received": 1,
+          "empty:jsfeat-begin": 1,
+          "empty:jsfeat-end": 1,
+          "empty:frontend-completion-posted": 1,
+          "empty:frontend-completion-received": 1,
+          "empty:ui-phase-cleanup": 1,
+          "empty:endpoint-retired": 1
+        }
+      },
+      "lastTransaction": 0,
+      "lastStage": "endpoint-retired",
+      "uiHeartbeatLast": {
+        "startNowMs": 5723.20000000298,
+        "previousNowMs": 12391.5,
+        "gapMs": 32.5,
+        "maximumGapMs": 585.7000000029802,
+        "samples": 46,
+        "fromPhase": "processing",
+        "toPhase": "processing"
+      },
+      "cleanupWitness": true,
+      "frames": 1,
+      "transportReceipts": 1,
+      "completions": 1,
+      "emitted": 0,
+      "frontendStates": [
+        {
+          "state": "unknown",
+          "reason": "insufficient-seed-features",
+          "observations": 0,
+          "emitted": 0,
+          "sourceRejected": true,
+          "integrityValid": true
+        }
+      ],
+      "backendConsumedRecords": 0,
+      "backendUnknownRecords": 10,
+      "nativeQualifiedPositions": 0,
+      "uiHeartbeat": {
+        "intervalMs": 100,
+        "startNowMs": 5723.20000000298,
+        "previousNowMs": 12424,
+        "maximumGapMs": 585.7000000029802,
+        "samples": 46,
+        "previousPhase": "processing"
+      },
+      "reason": "ui-heartbeat-delay",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "traceFlush": {
+        "submitted": 93,
+        "pending": 0,
+        "sealed": true,
+        "failure": null,
+        "iframeTraceCount": 32,
+        "footerAcknowledged": true
+      },
+      "iframeRemoved": true,
+      "producer": {
+        "pid": 228050,
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "processed": 1,
+        "closed": true
+      },
+      "producerCleanup": {
+        "pid": 228050,
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "closed": true
+      },
+      "contextClosed": true,
+      "caseCleanup": "passed",
+      "postCaseGuards": "passed"
+    },
+    "frozen": {
+      "status": "failed",
+      "expectedFrames": 2,
+      "progress": {
+        "events": 132,
+        "counts": {
+          "empty:case-start": 1,
+          "empty:ui-heartbeat-start": 1,
+          "empty:ui-heartbeat": 46,
+          "empty:ui-phase-setup": 1,
+          "empty:ui-phase-init": 1,
+          "empty:rpc-dispatched": 3,
+          "empty:worker-rpc-begin": 3,
+          "empty:kernel-call-begin": 7,
+          "empty:kernel-call-end": 7,
+          "empty:ui-phase-ready": 2,
+          "empty:ui-phase-fixture": 1,
+          "empty:fixture-preparation-begin": 1,
+          "empty:worker-rpc-end": 3,
+          "empty:rpc-returned": 3,
+          "empty:fixture-preparation-end": 1,
+          "empty:ui-phase-processing": 1,
+          "empty:string-post-begin": 1,
+          "empty:string-post-end": 1,
+          "empty:iframe-string-received": 1,
+          "empty:transport-ack-posted": 1,
+          "empty:transport-ack-received": 1,
+          "empty:jsfeat-begin": 1,
+          "empty:jsfeat-end": 1,
+          "empty:frontend-completion-posted": 1,
+          "empty:frontend-completion-received": 1,
+          "empty:ui-phase-cleanup": 1,
+          "empty:endpoint-retired": 1,
+          "frozen:case-start": 1,
+          "frozen:ui-heartbeat-start": 1,
+          "frozen:ui-phase-setup": 1,
+          "frozen:ui-phase-init": 1,
+          "frozen:rpc-dispatched": 1,
+          "frozen:ui-heartbeat": 32,
+          "frozen:worker-rpc-begin": 1,
+          "frozen:ui-phase-cleanup": 1
+        }
+      },
+      "lastTransaction": null,
+      "lastStage": "ui-phase-cleanup",
+      "uiHeartbeatLast": {
+        "startNowMs": 3539.2000000029802,
+        "previousNowMs": 8412.29999999702,
+        "gapMs": 1429.1000000089407,
+        "maximumGapMs": 1429.1000000089407,
+        "samples": 32,
+        "fromPhase": "init",
+        "toPhase": "init"
+      },
+      "reason": "case-cleanup-unproven",
+      "cleanupWitness": false,
+      "continuationBlocked": true,
+      "continuationReason": "case-cleanup-unproven"
+    }
+  },
+  "expectedFrames": 3,
+  "groundTruthRead": false,
+  "sourceRole": "unqualified-source",
+  "prefixComparison": {
+    "status": "not-executed",
+    "expected": 20
+  },
+  "nativeQualifiedPositions": 0,
+  "runtime": "Chromium-simulated-WebView-string-channel-not-physical-WKWebView",
+  "freezeSha256": "f96b176d286cc9ff60c44f529f23a7a4c6311fa2a91037ac3d57aa33a4f7eb5c",
+  "workerFrontendBundle": {
+    "bytes": 109964,
+    "sha256": "c57ee7590d9dd30abb4fde36153d971f4e4fb532563c31fe492d11bb270924b6"
+  },
+  "frontendBundle": {
+    "bytes": 9786,
+    "sha256": "3e2583378e1ba659f950d0b6f53f5b78e221d61f338108194a41dac063d05c4a"
+  },
+  "calibrationAuthority": "provided-offline-TUMVI-DS-extrinsics-q2BOX-identity-exported-IMU-affine-no-phone-authority",
+  "browserVersion": "147.0.7727.15",
+  "reason": "case-cleanup-unproven",
+  "browserClosed": true,
+  "finalGuards": "passed",
+  "networkRequests": 0,
+  "pageErrors": [],
+  "finalTraceIntegrity": "passed",
+  "trace": {
+    "events": 132,
+    "counts": {
+      "empty:case-start": 1,
+      "empty:ui-heartbeat-start": 1,
+      "empty:ui-heartbeat": 46,
+      "empty:ui-phase-setup": 1,
+      "empty:ui-phase-init": 1,
+      "empty:rpc-dispatched": 3,
+      "empty:worker-rpc-begin": 3,
+      "empty:kernel-call-begin": 7,
+      "empty:kernel-call-end": 7,
+      "empty:ui-phase-ready": 2,
+      "empty:ui-phase-fixture": 1,
+      "empty:fixture-preparation-begin": 1,
+      "empty:worker-rpc-end": 3,
+      "empty:rpc-returned": 3,
+      "empty:fixture-preparation-end": 1,
+      "empty:ui-phase-processing": 1,
+      "empty:string-post-begin": 1,
+      "empty:string-post-end": 1,
+      "empty:iframe-string-received": 1,
+      "empty:transport-ack-posted": 1,
+      "empty:transport-ack-received": 1,
+      "empty:jsfeat-begin": 1,
+      "empty:jsfeat-end": 1,
+      "empty:frontend-completion-posted": 1,
+      "empty:frontend-completion-received": 1,
+      "empty:ui-phase-cleanup": 1,
+      "empty:endpoint-retired": 1,
+      "frozen:case-start": 1,
+      "frozen:ui-heartbeat-start": 1,
+      "frozen:ui-phase-setup": 1,
+      "frozen:ui-phase-init": 1,
+      "frozen:rpc-dispatched": 1,
+      "frozen:ui-heartbeat": 32,
+      "frozen:worker-rpc-begin": 1,
+      "frozen:ui-phase-cleanup": 1
+    },
+    "failure": null,
+    "instrumentationMayPerturbTiming": true
+  }
+}
