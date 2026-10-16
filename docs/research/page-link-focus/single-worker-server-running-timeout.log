@@ -1,0 +1,27 @@
+
+ RUN  v4.1.10 /workspace/scratch/page-link-focus/apps/web
+
+ ❯ src/components/dev/indoor-page-links/indoor-page-links.test.tsx (4 tests | 1 failed) 12016ms
+     × shows already-connected pages and stages a new reciprocal connection 6170ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows already-connected pages and stages a new reciprocal connection
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/dev/indoor-page-links/indoor-page-links.test.tsx:24:3
+     22| afterEach(cleanup);
+     23| describe("page link prototype", () => {
+     24|   it("shows already-connected pages and stages a new reciprocal connec…
+       |   ^
+     25|     render(<IndoorPageLinks />);
+     26|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 52 passed (53)
+   Start at  01:48:32
+   Duration  51.32s (transform 2.20s, setup 253ms, import 5.16s, tests 23.39s, environment 16.27s)
+
