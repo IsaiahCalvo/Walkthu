@@ -509,52 +509,88 @@ The inbox is optional new evidence, not a prerequisite for further work.
 
 ## Latest active source and execution handoff — 2026-10-16
 
-The actual standard WebXR provider now rejects unknown/malformed emulation and
-visibility states. Unknown and known-emulated transitions immediately invalidate
-prior tracking through a receipt-only lifecycle event with null ordering value;
-raw prediction/callback/receipt/frame metadata remain separate. Repeated/backward
-predictions cannot leave the earlier pose eligible. Forty-nine focused tests and
-scoped lint pass, plus independent source review. Parent actual Chromium runs all
-three viewer scenarios successfully on app tree7a7c919f7aa23fc0366811921c71f3d24c6baa9a.
-These authored scenarios cover unknown/emulated states, local-source recovery,
-explicit map re-registration, page-link independence and unavailable-XR manual
-fixes, with no console/page errors. A first harness assumption of automatic map
-recovery failed: the existing engine deliberately retires registration/ties on
-loss, so two explicit new physical fixes are required. The harness repair retains
-that contract; no engine confidence gate was relaxed.
+Actual-viewer page linking is delivered in the feature draft: Link after Pin,
+animated page focus, compact44px hit/28px visible controls, searchable thumbnails,
+existing-neighbor captions, transient scrollbar, revision/readonly/conflict guards
+and device-local transactional persistence. It remains adjacency, not a metric
+stitch. Browsing/annotation never relocates the physical estimate.
 
-The required new full verify:lint v2 is prepared, NOT started. It will use two
-workers and a2400-second cap after the exclusive native slot releases; the first
-interrupted attempt is preserved in motion-integrated-gate.json/log. No current
-production build/types or whole-suite pass is claimed for the new WebXR source.
+Two additional real viewer defects are repaired. WebXR stop now promptly settles
+its pending start caller, even while native session/GL/reference requests remain
+unresolved; generation/identity ownership prevents late completion from changing a
+new session. Native permission dialogs/end completion remain platform-owned.57
+focused provider tests/scoped lint and26 independent source checks pass. Snapshot
+registration progress now reads actual current eligible source/tie compatibility,
+never the mere existence of an old manual fix. The UI asks for the first source-
+backed fix, then a separated fix only when a current compatible tie exists.
+41 engine+11 actual-panel tests, shared types and scoped lint pass;29 independent
+source checks agree that all old math/eligibility/floor/clock gates are unchanged.
+The focused full-web typecheck reached its remaining73.629s allowance/exit124;
+it is not a type pass. The initial authored Resume fixture failure is retained:
+Resume clears the old pose, so the repaired fixture supplies a fresh source.
 
-The separately frozen600-second OpenVINS continuation has terminated and released
-CPU. It completed all35 library objects and linked the genuine estimator library
-(SHA25621b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520),
-but timed out compiling the driver. Whole attempt529.599518s, cumulative original
-plus continuation1388.482888s; no driver, loader, six smokes, eight rejection checks
-or public rows ran. Posthash passes. The receipt retains no_children_remaining=false
-for an orphan zombie, while a separate /proc scan finds zero live group members.
-Original85 artifacts and pre-execution snapshots remain immutable. See
-resume-actual-timeout.json and resume-actual-partial-artifacts.json.
+Parent actual Chromium attempt0ff933ae-062a-4437-aa48-2287314c421a passes all four
+scenarios in125.338719s, exit0, with no console/page errors. App treea76936a3361a5a09dd710256e332b5c624fe97cd; packages tree7ce721e6c8e05e77c236d0c02e2c895917771158.
+Two XR layouts cover first/second guidance, three unknown/emulated/visibility
+faults, no silent reuse of retired registration, two explicit fixes for recovery,
+physical-fix independence from page linking/browsing and cleanup. The new mobile
+scenario restarts the actual panel before an old native grant settles: only the
+new session publishes poses and both sessions end once. Unsupported/manual case
+invents no pose. Inputs are authored XR/WebGL; no hardware, Safari, acquisition,
+drift, floor or phone-accuracy qualification. Raw journals stay external; Git has
+sanitized booleans/counts/identities. New independent actual-result audit is pending.
 
-Current exclusive CPU owner is jsfeat_basalt_integration: the independently
-reviewed original frontend native parity build (180s), followed only on successful
-compiled closure by seven authored jobs (30s). Frozen method3cbabc73... includes
-actual compiled-header pin and post-child aggregate disk checks. Current31 source
-and4 additive review leaves are parent-verified. No native result is claimed yet;
-no public data or WASM port is authorized. Wait for explicit whole-attempt release.
+The required new full verify:lint v3 is RUNNING under the root's exclusive CPU
+lease, two workers/2400s, starting source39ce76a. Its versioned supervisor adopts/
+reaps child processes, preserves original residue/liveness observations and checks
+unchanged app/packages source. No current whole-suite/types/production-build pass
+is claimed yet. Original interrupted gate1166.454s/exit130 is retained; focused
+PG15s file budget passes18DB+5note tests without SQL/assertion changes. V2 was
+operator-interrupted at80.730577s/-15 for the two concrete viewer repairs, before
+web lint completed. Its remaining-group=true flag remains; a separate scan found
+three PID1 zombies/no executable and zero live workers. All failed receipts/logs
+and interruption reasons are committed, not substituted with earlier build success.
 
-Next CPU lane is the new full application verify:lint v2, then the incremental
-support native/WASM build. Incremental graph source is integrated separately:
-1188 independent checks,23Python/9Node controls and52publication leaves. Its
-900-second build remains QUEUED, with numerical rows unopened. A new, separately
-bounded driver-only OpenVINS closure may be prepared/reviewed without compilation;
-it cannot reset or rewrite the two prior stage budgets or evidence.
+After explicit root CPU release, the next queued lane is the already reviewed
+incremental graph/solver integration: source1633eaea,1188 independent checks,
+23Python/9Node and52publication leaves, cumulative900s native/WASM build followed
+by compiled-closure audit BEFORE any of its787queries/runtime. Precise handoff
+is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). No actual
+incremental-support compilation or rows have run.
 
-Free current iOS App Store hosts DO exist: HelloXR and iQ3Connect accept arbitrary
-URLs. However30 executions of their exact public bundle methods reproduce pose
-inversion and nested-overlay hiding; native tracking quality/reset are not
-exposed to the page. Source-to-store binaries/hardware are unverified. See
-ios-free-native-xr-hosts.md; no mandatory install, legacy-host promotion, source
-clock fabrication or stable-lab/QR change follows that research.
+OpenVINS has all35 genuine library objects and linked library21b27f3e..., but its
+600s separate continuation timed out compiling the driver. Whole529.599518s plus
+original858.883369s =1388.482888s retained.2165 independent actual checks verify
+object/header/library/command identities. Driver, loader, six smokes, eight rejects
+and public rows remain absent. Source-cleared new driver-only240s proposal binds
+current compile AND linker closure,121 authored pins/3628 current inputs;14
+controls pass after exact-history-set and unknown-cleanup defects were fixed.
+Final freeze38bd8e6a..., independent1a7d9a53...,127-leaf publication25da2d09....
+It forbids library/cached rebuild/regen and reserves60s final+20s parser checks;
+it is not executed/automatically authorized by this note. Original85 and
+historical105/116 publications are retained via explicit report snapshot mappings.
+
+Original frontend native180s attempt timed out after linking two of four targets;
+all seven authored parity jobs are unexecuted. Child wall176.672620s is retained.
+Separate exact-cache180s continuation14dec9a/4568b997... initially passed source
+review, but a later independent review found unbounded inherited Git metadata
+subprocesses. Owner is preparing a bounded amendment; compiler remains HELD,
+not cleared by the earlier source ACK. No public images/WASM/frontend numerical
+parity has run. A new runtime-admission amendment must preserve the failed
+original build receipt, require all four independently audited binaries and keep
+full IDs/affines/detector equality; no subset or invented passed receipt.
+
+Free current iOS arbitrary-URL hosts HelloXR/iQ3 exist, but30 original-bundle
+checks expose pose inversion/nested-overlay bugs and absent native quality/reset
+contracts. Source-to-store binaries/hardware are unverified. See
+ ios-free-native-xr-hosts.md; no silent legacy-host promotion or native-quality
+fabrication follows. Standard WebXR remains conditional on an actual capable
+runtime; stock Expo Go cannot gain ARKit through a JavaScript update.
+
+Next actual viewer work after this source gate is optional reusable physical-level
+catalog/per-sheet binding and a bounded durable recording archive. Current opaque
+physical level IDs cannot select a previously named level, and the8MiB/30k-event
+in-memory journal explicitly evicts with gaps; it is not a guaranteed30-minute
+raw archive. Neither page binding nor browsing may emit a present-location fix.
+These are code tasks, not reasons to request another owner walk. Stable phone lab,
+QR, inbox access/capacity and production remain unchanged; Goal remains active.

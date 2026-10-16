@@ -318,3 +318,18 @@ current free arbitrary-URL hosts, but30 original-bundle checks expose transform,
 DOM-overlay and native-quality/reset gaps. A free listing does not qualify a
 hardware provider or attest its store binary. No automatic legacy-host adapter,
 paid native build, customer upload or owner walk was substituted.
+
+
+## Current actual viewer usability repairs and fresh gate
+
+See [cancelled starts](webxr-cancelled-start-results.md) and
+[registration guidance](indoor-registration-progress-results.md):57provider +
+41engine/11panel focused tests pass with shared types/scoped lint. Full web
+typing in the focused allowance timed out, not passed. Existing estimator math,
+floor and admission gates remain unchanged. The new actual Chromium run passes
+four scenarios in125.338719s at sourcee6a34da/apps a76936a3...; actual late native
+grant cannot publish over a restarted session. Only sanitized counts/booleans
+and attempt identity are in viewer-ux-browser-*.json. New full verify:lint v3 is
+running from39ce76a, not yet passed; both earlier interrupted attempts remain
+committed. Current native partial/queued stage identities and the later frontend
+Git-timeout source-review blocker are in the canonical continuation.
