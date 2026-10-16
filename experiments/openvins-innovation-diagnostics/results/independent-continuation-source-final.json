@@ -1,0 +1,128 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-source-review-v1",
+  "status": "source-ack-only",
+  "source_commit": "c3d6781a3ce163975aaa68901ed8e3a38e412845",
+  "freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "source_files": {
+    "PROTOCOL.md": "cbd1edcf2f58157dbbe594041209b8fea939b1dc28783a6c5d86d2a374f6e458",
+    "bootstrap.py": "ed7f1c55a3242a5eb56d8bec951d4732a398d5ca1f893609b451aa3dbc87279b",
+    "build_plan.py": "573ed9a4965c7bed4e3ef4c07e706a96527e185247a38041daec6a359f268e7e",
+    "common.py": "33ef3d3fd638f6f30de1ddc198c3cc31c1c8d670e6b5f70241e8149450a07086",
+    "controls-release-example.json": "e559ef47eab35f20f04bc9e61dfd0cad4d8f9993304d714ed04990c17393c93c",
+    "gt_free_capture.py": "f3fdb9197b3a1f66afb999adcd7802f22872b9af838d87ba446b55929f9ac427",
+    "history/initial-freeze.json": "542aea32998c96f2b2ded574686a4c4047c753d566a863a4a6f36ad0a921b8ef",
+    "history/initial-independent-source-findings.json": "628502648cf273a591eac0392ceb7c711e321fb8fd27a5c728f7ed193716f5b1",
+    "hook-build-release-example.json": "4fe76c8c8cb0b56364b7ee92653658f37f2e20bebf592e552ca146d461c1cfb4",
+    "hook-capture-release-example.json": "f7c4d1d7049d2be17ccc4df0541b869f78a2099b4a4125f0be51a112dc3d37a7",
+    "input-pins.json": "58571d70a48f98edb4fb0773c0d0775b1017630c1efce536330e19c7e82849ab",
+    "native_build.py": "2fc65ac534d2767e806d462e2bde361d7aa4e82d9cc69b0c4d14f59c0a8ce3a1",
+    "test_continuation.py": "22c4f23715253b9a5b403f222afa5424122efb6234ff1a1e25fc288501d5997d"
+  },
+  "legacy_source_files": {
+    "acquire_dependencies.py": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
+    "acquire_masks.py": "9f3c1d0f9c329178d07f234dd8ec352129459d01bc1322d22550b1d2149871cd",
+    "acquire_source.py": "7f2a2f33405682afea8dace6ad315ff929f8fc6ad4aba936d53a90edd627d88d",
+    "attest_driver_metadata.py": "423c48f4b51a0a2394d2de5bfcffffecf8e1771c685f247e1a38091611f8f354",
+    "audit_dependencies.py": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767",
+    "build_native.py": "46691e4247aa82d09d0f824e7c45258740c515178bdaa55e9e9f40f3eaa65b22",
+    "capture_driver_inputs.py": "1a159c15d579c77207a127f9f2d6c78a067636b074c6de0e9005850f4aab70ec",
+    "capture_resume_inputs.py": "ac082aa9a6a1747d3f350919272b1b4c9157241aaa16e44645564f39444011a5",
+    "complete_driver_native.py": "4cf3e39b8cad85f8dc8c388e349f83b91bbac9df35205334867fbdb62d93a9b8",
+    "controls.py": "44ba22bd9e0bd94c98f000afd4f229e3a352dbf31105a4b72111ad58c567a9fc",
+    "driver_completion_contract.py": "1e2ae1a91a9b0801accc4253e2e4d4c356a8887f8eb43a33583a492ada17377e",
+    "glog_diagnostic.py": "fee38c5354a1841e411d96c325cce53ea7699c6c796843a44e191439b7c03935",
+    "metrics.py": "fbf8f30c0d24553f324a942725e6a3d208755fe6fbe86fcfb20897b6e1ebbcfa",
+    "patch_observer.py": "49c08fce083346f8b448c5e99b2f38af22f609fee9415936e1be83940fdf2d3b",
+    "posthoc_runtime_contract.py": "76925d725504f7fa88ac21e8b84f7323de9b0cc5180f9c24c60243d522b75ed6",
+    "prepare_native.py": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
+    "public_archive.py": "d76f954a977914553c544e35172c75f706c2d10f72d1caccf13a12f6fb7f6ee7",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
+    "replay.py": "02f8c8f5ead411efd1bc2f13511a958dcde7dbc2d61df7f2064e9be222bf41d5",
+    "resume_contract.py": "191f6b3f657d2529c4531005a595676aae049b1cc4d69a248e42f93ae3c8b9cc",
+    "resume_native.py": "d4dfe5866f7d592935057f5f840512fc9828243701bc8b028106f9aa328375ce",
+    "stage.py": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
+    "test_acquisition.py": "c61c86d43f284932bed0b8f2f2e35ec63f5ea55a83ba2ff0d457559ebd85a58a",
+    "test_build_guards.py": "3ad3fc33abb52954a759d382008cae0948a83b4be08a2e810a759cc2ee16c28f",
+    "test_driver_completion.py": "9a1c1e710b9d79abe41d355c466fb589715e62ede850ba3cbed7642371d4fe19",
+    "test_metrics.py": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
+    "test_posthoc_runtime.py": "e199f49cc4659c50e2879db25ae27de5b4cdb261a81f20fa245318a713f2eb3b",
+    "test_preparation.py": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
+    "test_public_runtime.py": "7789787e5abf83b530639f4133e2cc35b4fe8e8cb0d1074082d65c6bfe256735",
+    "test_replay.py": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
+    "test_resume.py": "54f058f8f7ab74e8142f4f0cedcef7615880355687ba6026ed4f725ea478ae3c",
+    "test_source_hooks.py": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
+    "test_stage.py": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db"
+  },
+  "parent_source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
+  "report": {
+    "path": "docs/research/openvins-innovation-diagnostics-continuation.md",
+    "sha256": "48e653e530a0403ac845b5e8a009c40c226854655815b179a98bd065de2d6ec3"
+  },
+  "initial_findings_sha256": "628502648cf273a591eac0392ceb7c711e321fb8fd27a5c728f7ed193716f5b1",
+  "findings_remaining": [],
+  "checks": [
+    {
+      "scope": "snapshot",
+      "result": "13 owned,35 unchanged legacy and14 unchanged parent diagnostic source leaves plus frozen report hashes match; six Python bodies AST-parsed without imports; clean exact commit"
+    },
+    {
+      "scope": "review fixes",
+      "result": "Original quoted-sibling update include directory follows overlay include root; externally pinned stdlib bootstrap precedes all experiment helper execution; exceptional launched cases preserve PID and explicitly unknown terminal/cleanup state"
+    },
+    {
+      "scope": "verified-byte admission",
+      "result": "Expected freeze and released binding/source review checked before project imports; same bytes hashed/parsed; verified loader executes cached checked helper bytes; direct build/capture/test entry refuses; bootstrap itself must be pinned by caller"
+    },
+    {
+      "scope": "lifecycle",
+      "result": "Bootstrap creates durable one-shot attempt before admission; all existing phase entries including orphan markers block repetition; exact attempt/start transfers to actual entry"
+    },
+    {
+      "scope": "build",
+      "result": "Exactly3 fresh translation units and2 fresh links,34 old library objects read-only, actual donor flags/order/SONAME and RPATH change reviewed; emitted Make dependency audit rejects unlisted compile inputs and allows205-runtime namespace only for links"
+    },
+    {
+      "scope": "actual build gate",
+      "result": "Prospective admitted input snapshots and overlay hashes before/after, actual fresh-library loader binding,6 no-sensor option smokes and8 malformed parser rejects precede independent actual-build review; successful build cannot authorize capture alone"
+    },
+    {
+      "scope": "GT-free fixed capture",
+      "result": "All6 original priors/order and601/401/200 retained; existing readonly stage and603 selected TAR bodies reconciled; no true-K/GT/reference/pose scorer/seed-selection call; native pose/model output only hashed by this path"
+    },
+    {
+      "scope": "clock and ownership",
+      "result": "Every camera/update/end packet must equal exact staged query target and first-strictly-later raw IMU bracket; actual registered state/thread/lifetime observer remains frozen; no target-time publication/session mapping asserted"
+    },
+    {
+      "scope": "numerical limits",
+      "result": "Parent observer,rank processor,unit scales,tolerances and original solver/gates remain unchanged; conditional local information does not certify observability,select seed or qualify positions"
+    },
+    {
+      "scope": "budgets and cleanup",
+      "result": "Early bootstrap clock carries into20/300/1080 caps; build60/180/60 and capture90/180/600/120/90 reserve later phases; native wrappers retain actual exits/group outcomes; mandatory terminal lower-bound observation plus independently measured outer elapsed/owned-descendant cleanup required before any actual acceptance"
+    },
+    {
+      "scope": "failure semantics",
+      "result": "Partial/unavailable diagnostics and failed native commands remain distinct; completed-diagnostics records completion of fixed experiment,not native success; unresolved launched cleanup blocks success; original failed1508.8604496509797s history remains unchanged"
+    },
+    {
+      "scope": "authored controls",
+      "result": "18 declared test methods match source list; controls bootstrap/source ACK has no circular prior-controls-review requirement; build/capture still require independent actual controls review. All18 new controls remain unrun by this audit"
+    }
+  ],
+  "execution_admitted": false,
+  "continuation_controls_executed": false,
+  "new_hooked_native_build_executed": false,
+  "new_public_capture_executed": false,
+  "native_qualified_positions": 0,
+  "source_to_session_clock_mapping": null,
+  "global_observability_certificate": false,
+  "limits": [
+    "Source-only review; no project imports,tests,tool/library closure rehash,compiler,loader,candidate,processor,numerical or sensor/image/reference execution",
+    "Prior21 Python and authored C++ owner controls concern the parent helper; they do not prove these new18 controls,3TUs,links or six captures",
+    "Actual process/closure/loader/parser/timing and mandatory terminal plus independent external supervisor proofs remain required; plain GNUtimeout alone is insufficient for separately created descendant sessions",
+    "Source ACK grants no CPU lease or public/capture authority; root must separately release each phase"
+  ]
+}

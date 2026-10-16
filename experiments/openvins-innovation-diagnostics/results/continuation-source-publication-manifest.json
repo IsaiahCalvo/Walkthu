@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-source-publication-v1",
+  "source_commit": "c3d6781a3ce163975aaa68901ed8e3a38e412845",
+  "source_freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "source_ack_sha256": "76a5a266b0c46421dd557aa26f9816d3022d49681d56d0b0feea184ddc57be47",
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/independent-continuation-source-final.json": {
+      "sha256": "76a5a266b0c46421dd557aa26f9816d3022d49681d56d0b0feea184ddc57be47",
+      "bytes": 9826
+    },
+    "docs/research/openvins-innovation-diagnostics-continuation-source-audit.md": {
+      "sha256": "3004bdbb21ae3e6b82f7a9d32442a85e97ea4477c2d53e09e1a0319a0fd411b8",
+      "bytes": 1633
+    }
+  },
+  "new_continuation_controls_executed": false,
+  "hooked_native_build_executed": false,
+  "GT_free_capture_executed": false,
+  "native_qualified_positions": 0
+}
