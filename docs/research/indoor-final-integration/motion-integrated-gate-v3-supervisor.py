@@ -41,6 +41,21 @@ def members(group):
 def source_clean():
     return subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 'apps', 'packages'], cwd=root).returncode == 0
 
+def signal_group(group, sig):
+    try:
+        os.killpg(group, sig)
+    except ProcessLookupError:
+        pass
+
+def signal_member(item, sig):
+    try:
+        raw = pathlib.Path(f"/proc/{item['pid']}/stat").read_text()
+        fields = raw[raw.rindex(')') + 2:].split()
+        if int(fields[19]) == item['start_ticks']:
+            os.kill(item['pid'], sig)
+    except (OSError, ValueError):
+        pass
+
 source = trees()
 assert source_clean(), 'Commit app/packages changes before the gate snapshot'
 head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
@@ -55,21 +70,18 @@ with log.open('wb') as stream:
         code = child.wait(timeout=2400)
     except subprocess.TimeoutExpired:
         timed = True
-        os.killpg(child.pid, signal.SIGTERM)
+        signal_group(child.pid, signal.SIGTERM)
         try:
             code = child.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            os.killpg(child.pid, signal.SIGKILL)
+            signal_group(child.pid, signal.SIGKILL)
             code = child.wait(timeout=5)
 
 original_members = members(child.pid)
 # A leaked live process fails the supervisor even if subsequent cleanup succeeds.
 original_live = [item for item in original_members if item['state'] != 'Z']
 for item in original_live:
-    try:
-        os.kill(item['pid'], signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+    signal_member(item, signal.SIGTERM)
 cleanup_deadline = time.monotonic() + 5
 while time.monotonic() < cleanup_deadline:
     try:
@@ -84,10 +96,7 @@ while time.monotonic() < cleanup_deadline:
 remaining = members(child.pid)
 for item in remaining:
     if item['state'] != 'Z':
-        try:
-            os.kill(item['pid'], signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        signal_member(item, signal.SIGKILL)
 post_trees = trees()
 post_clean = source_clean()
 result = {'schema': 'walkthu-motion-integrated-gate-v3', 'command': ['npm', 'run', 'verify:lint'],
