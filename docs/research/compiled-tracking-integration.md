@@ -15,6 +15,7 @@ provider. Physical pose/floor remains separate from browsing and page links.
 | [Current feature identity adapter](feature-observation-identity.md) | 26 parent-rerun controls; source clocks, frame/epoch, retired IDs and current watermark retained | Software feature lifetime is not a native frame or world-frame landmark |
 | [Original Basalt stereo/mono estimator](../../experiments/basalt-runtime/authored/results.md) | Three candidate executions exit 0; 120 mechanically supported nominal outputs per calibrated case; empty visual control has zero supported outputs | Ideal noiseless authored pixels/IDs and known calibration; all native-qualified position counts remain zero |
 | [Actual Basalt WebAssembly component](basalt-wasm-results.md) | Native 488, Node/browser 506 assertions each; maximum native/WASM difference 0 | Two zero-gyro fixtures; not full VIO, arbitrary carry, Expo Go or phone accuracy |
+| [Angular component follow-up](basalt-wasm-results.md#actual-nonzero-gyro-follow-up) | Five rotating fixtures: 1,140 native / 1,185 Node and browser assertions each; maximum native/WASM difference 2.22e-16 | Ideal authored gyro/force, not physical carry, walking direction or full VIO |
 | [Bounded browser/Expo DOM contract](go-vio-runtime-parent.md) | Exact decimal source ns and separate receipt/consumption acknowledgement; 16 contract tests | Source capability and cloud browser evidence do not identify an installed phone binary |
 
 The authored estimator records actual popped IMU source time before upstream
@@ -39,6 +40,12 @@ source/result manifests. Their manifest SHA-256 values are respectively
 `91d5e863c5b6725541608b4bcc47b66d827125cd3fb135c51d0ea62b1c4a7fbe`
 and `bcb1ec669f8a32fe2364089f8291a7006139256337d2605b8991a4dfe2180384`.
 The parent also reran all 10 authored estimator scorer/harness controls.
+The additive angular manifest's 16 current source/report/result entries were
+also verified in the parent. Its SHA-256 is
+`e314b58bad3394d13a023dac841dc52a9593f2194c53f7c80c97b9a313476895`.
+The separate angular build took 70.018 seconds and its browser orchestration
+2.599 seconds; neither duration is phone throughput. Maximum authored analytic
+position/velocity error was 5.356e-6 within the frozen 2e-5 midpoint bound.
 
 ## Application verification
 
@@ -86,9 +93,12 @@ All browser images and journals are authored synthetic fixtures and remain local
 
 ## Work continuing without an owner walk
 
-Disjoint isolated worktrees now advance the original Basalt image frontend and
-fixed licensed TUM-VI room1 replay, a separately bounded full-estimator WASM
-scheduling port, and nonzero-gyro component parity after the checked-runner fix.
+Disjoint isolated worktrees now advance fixed licensed TUM-VI room1 replay,
+a separately bounded full-estimator WASM scheduling port, ideal calibrated
+carry-heading controls through the actual native estimator, and hydration-safe
+viewer-session restoration. The original image frontend has built/linked and
+passed 31 pre-data checks. The full-estimator WASM has compiled initial units
+but has not yet linked/executed; component parity is not substituted for it.
 Compilation lanes are serialized. Protocols/budgets precede data or expensive
 execution. Public images, raw trajectories, private recordings, tool archives
 and compiled binaries stay outside Git.

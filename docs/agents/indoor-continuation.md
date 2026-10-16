@@ -273,8 +273,13 @@ the exact manifest for actual stage results; no single-command full pass or
 reliable phone-positioning claim follows.
 
 Current disjoint implementation: original-image TUM-VI replay, bounded full VIO
-WASM scheduling port, checked-runner freshness repair and rotational component
-parity. Inspect live agents and ownership before writing those paths. The phone
+WASM scheduling port, actual-estimator authored carry controls and hydration-safe
+viewer-session restoration. Checked-runner repair and five-case rotational
+component parity are now integrated; the original image frontend builds/links
+with 31 pre-data checks. Actual desktop/mobile viewer camera and page-link
+actions pass, but reload logs a hydration mismatch; preserve that failure and
+use the new console-error assertion when validating the pending source fix.
+Inspect live agents and ownership before writing those paths. The phone
 lab/QR remain unchanged; no owner walk is a dependency. Existing negative
 magnetic, monocular and empty-vision controls remain relevant.
 

@@ -13,8 +13,13 @@ fs.mkdirSync(output, { recursive: true });
   try {
     for (const viewport of [{ width: 1504, height: 1046 }, { width: 390, height: 844 }]) {
       const page = await browser.newPage({ viewport });
-      const errors = [];
+      const errors = [], consoleErrors = [];
       page.on("pageerror", error => { errors.push(error.message); fs.appendFileSync(path.join(output, "page-errors.log"), error.stack + "\n"); });
+      page.on("console", message => {
+        if (message.type() !== "error") return;
+        consoleErrors.push(message.text());
+        fs.appendFileSync(path.join(output, "console-errors.log"), message.text() + "\n");
+      });
       // The fixture has no persisted annotations. This read fixture prevents auth/backend dependencies.
       await page.route("**/api/walkthroughs/synthetic-page-link-host/annotations?**", route => route.fulfill({ json: { annotations: [] } }));
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
@@ -94,8 +99,10 @@ fs.mkdirSync(output, { recursive: true });
       await page.getByRole("button", { name: "Toggle readonly fixture", exact: true }).click();
       assert.equal(await page.getByRole("button", { name: "Link pages", exact: true }).count(), 0);
       assert.deepEqual(errors, []);
+      assert.deepEqual(consoleErrors, [], "Viewer reload must not log hydration or other console errors");
       results.push({ viewport, controls, sourceNumber, targetNumber, restoredMountedNodes: true,
-        restoredTransform: true, persistence: "device-only", reopenedSavedLinks: true, readonlyGuard: true, revisionExit: true, pageErrors: errors });
+        restoredTransform: true, persistence: "device-only", reopenedSavedLinks: true, readonlyGuard: true, revisionExit: true,
+        pageErrors: errors, consoleErrors });
       await page.close();
     }
     fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(results, null, 2) + "\n");
