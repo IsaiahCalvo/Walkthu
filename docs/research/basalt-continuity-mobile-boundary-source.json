@@ -1,0 +1,68 @@
+{
+  "schema": "basalt-continuity-mobile-boundary-source-v1",
+  "status": "source-design-only-no-app-or-runtime-changes",
+  "root_HEAD_observed": "87b661955f8f869936bbad939c514b663b439dae",
+  "source_files": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/pipeline.mjs",
+      "bytes": 10384,
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs",
+      "bytes": 11087,
+      "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/pins.mjs",
+      "bytes": 541,
+      "sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/runtime.mjs",
+      "bytes": 3433,
+      "sha256": "5560554b36e37a04da6aa088b365f88f93a83aac3059720437b2bb8dba14a92b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/entry.mjs",
+      "bytes": 640,
+      "sha256": "4c92d2e8693ef4da62b2f42409cc1c886fbaf4ac9f21faa18cc3a685626b5d6e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs",
+      "bytes": 2161,
+      "sha256": "4ea859a5cc0890d6e40619ac000c353d83a79d158c4d5985187b7d19da7e03fd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx",
+      "bytes": 5951,
+      "sha256": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/original-flow.ts",
+      "bytes": 2479,
+      "sha256": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/reactor.cpp",
+      "bytes": 21692,
+      "sha256": "4de3bb35710c65af284728b9f25164a5a008cefb48a99fef3c3f3fccff2a84e7"
+    }
+  ],
+  "actual_guest_or_estimator_executed": false,
+  "continuity_build_source_plan_unchanged": "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+  "current_backend_SHA": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+  "blocked_drop_in": "new wrappers hard-bind TUMVI calibration/config/processing, current app profile dynamically supplies native file bytes",
+  "smallest_followup": [
+    "after actual certificate/parity qualification, a separately versioned generic context wrapper + independent immutable-WASI-files loader binding",
+    "retain exact engine/generation/every-row certificate checks and strict-provider sticky loss",
+    "apply opt-in consumer entirely inside Worker; export separately labelled reentry, never overwrite strict lost or old candidate",
+    "version asset/module/profile/bridge/UI admission together, preserve manual map re-registration and unknown physical/calibration/time fields"
+  ],
+  "current_policy_or_assets_promoted": false
+}
