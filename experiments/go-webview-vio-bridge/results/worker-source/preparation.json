@@ -1,0 +1,39 @@
+{
+  "status": "source-reviewed-controls-and-browser-unrun",
+  "source_commit": "d614eaf",
+  "source_freeze_sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+  "independent_source_audit_sha256": "c22ef71c48aef9133bdd14221500432077a143b70ed8c3f84091c260d60a80cf",
+  "controls": {
+    "status": "not-executed",
+    "expected": {
+      "python_reaping": 3,
+      "worker_trace": 6,
+      "actual_entry_fake_worker_lifecycle": 4,
+      "original_bridge": 12
+    },
+    "whole_cap_s": 10
+  },
+  "browser": {
+    "status": "not-executed",
+    "whole_cap_s": 60,
+    "cases": {
+      "nominal": 3,
+      "empty": 1,
+      "frozen": 2
+    },
+    "sender_deadline_ms": 1000,
+    "watchdog_scheduled_ms": 1001,
+    "rpc_deadline_ms": 900,
+    "init_deadline_ms": 5000,
+    "ui_heartbeat_interval_ms": 100,
+    "ui_delay_failure_ms": 250,
+    "zero_or_one_heartbeat_samples": "insufficient-evidence"
+  },
+  "qualification": {
+    "native_positions": 0,
+    "installed_phone_binary": "unknown",
+    "physical_WKWebView": "not-executed",
+    "calibration_pairing_quality": "unknown"
+  },
+  "scope": "source-only; actual frontend/kernel inputs and original failures unchanged; separate root runtime lease required"
+}

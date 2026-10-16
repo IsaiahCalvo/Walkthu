@@ -1,0 +1,17 @@
+{
+  "scope": "additive source audit, not target execution",
+  "files": {
+    "experiments/go-webview-vio-bridge/results/worker-source/independent-source-audit.json": {
+      "bytes": 4879,
+      "sha256": "c22ef71c48aef9133bdd14221500432077a143b70ed8c3f84091c260d60a80cf"
+    },
+    "experiments/go-webview-vio-bridge/results/worker-source/initial-source-findings.json": {
+      "bytes": 14302,
+      "sha256": "862c2092002d62806acac35bdc892763644254dfd308e3f9a10b7079f9556013"
+    },
+    "experiments/go-webview-vio-bridge/results/worker-source/preparation.json": {
+      "bytes": 1229,
+      "sha256": "254f4263f2e2b98a2d7aca3af8312830651bd7754e01d1ee5db5c1826b945de7"
+    }
+  }
+}

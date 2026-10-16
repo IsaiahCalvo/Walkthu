@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-go-worker-final-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "reviewed_commit": "d614eaf",
+  "worker_freeze_sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+  "small_source_pins": 103,
+  "small_source_bytes_hashed": 1474184,
+  "verification_groups": 10,
+  "checks": [
+    {
+      "check": "exact amended source freeze and clean committed snapshot",
+      "passed": true
+    },
+    {
+      "check": "all small source/metadata pins match",
+      "passed": true
+    },
+    {
+      "check": "four original runtime declarations unchanged, not rehashed",
+      "passed": true
+    },
+    {
+      "check": "three Python orchestration files AST-only",
+      "passed": true
+    },
+    {
+      "check": "actual worker imports same canonical tracker and identity; iframe imports neither",
+      "passed": true
+    },
+    {
+      "check": "real-clock reply deadline guard precedes trace/resolve",
+      "passed": true
+    },
+    {
+      "check": "detach and mark retirement before terminate/forwarded footer",
+      "passed": true
+    },
+    {
+      "check": "four actual-entry authored lifecycle definitions plus unchanged controls planned",
+      "passed": true
+    },
+    {
+      "check": "real100ms heartbeat and unchanged1001ms watchdog declared in caller",
+      "passed": true
+    },
+    {
+      "check": "original failed source freezes remain exact",
+      "passed": true
+    }
+  ],
+  "resolved_finding": "Actual iframe sent/deadline/last-clock fields now guard every trace/result reception before clearing/resolving RPC. At/after900ms data RPC or5000ms initialization, or rollback/nonfinite clock, retire and reject even when timer service is delayed. Numeric limits remain unchanged.",
+  "manual_review": [
+    "Canonical tracker, identity adapter and gray8 decode are bundled into the same existing real Basalt Worker. Existing ordered IMU ingress, exact source clocks, same authored calibration/pixels, mono camera admission then pump, and raw-pop watermark subset extraction are retained. No solver/frontend math, IDs/gates, synthetic warmup or source clock scaling introduced.",
+    "Iframe bridge preserves transport receipt before processing, one pending frame/RPC and no hidden numerical queue. Worker uses a serial busy latch, returns count/state plus actual consumed ordinal subset only; no feature coordinates, pose or metric authority cross the result boundary.",
+    "Retirement first latches retired, detaches callbacks, terminates/revokes and rejects pending work. Queued old callbacks guard retired. Footer follows quiescent owned forwarding and attests only observed forwarded metadata; cut-off backend work remains unknown. Barrier drains Node writes and final failure checks remain separate.",
+    "Page heartbeat uses real performance clocks,100ms interval and predeclared250ms observed-gap criterion with at least2 samples, without artificial waiting. Zero/one sample is insufficient responsiveness evidence even if functional processing completes. Initialization/preparation are outside this heartbeat interval; do not claim whole-app UI responsiveness.",
+    "Same nominal3/empty1/frozen2 fixtures and overall6 denominator retained. Source-only plan now25 unrun controls:3Python+6trace+4actual-entry fakeWorker lifecycle+12bridge, under unchanged10s controls/60s browser/four-second cleanup reserve. Authored915ms blocking fault injection exists only in the fakeWorker control, not candidate source.",
+    "Fresh exclusive UUID controllers, explicit reviewed SHA, selected source guards and outer stdout/process observations retain prior reviewed process ownership/cap semantics. All old original/diagnostic failures remain immutable; cleanup is future-owned only, no historical PID1/globalzero claim."
+  ],
+  "execution": {
+    "project_imports": false,
+    "tests_or_JS_or_numerics": false,
+    "browser_WASM_native": false,
+    "runtime_artifact_hashes": false,
+    "images_raw_sensor_or_pose_reads": false
+  },
+  "limits": [
+    "Source ACK only; parent must separately lease controls and then any actual browser attempt. No scheduling or deadline success guaranteed.",
+    "Future generated worker bundle must actually resolve canonical CommonJS vendor and actual host/module; static review is not an executed worker/frontend/native parity proof.",
+    "25 authored controls include explicit Worker lifecycle stand-ins only; they cannot substitute for real candidate execution.",
+    "Four existing runtime artifacts are unchanged declarations, not freshly audited binaries/toolchain portability.",
+    "Authored cloud Chromium is not installed Expo Go/WKWebView evidence. Physical calibration/timing/frame registration/native acquisition and all metric/heading/position authority remain unknown."
+  ],
+  "native_qualified_positions": 0,
+  "runtime_release": false
+}
