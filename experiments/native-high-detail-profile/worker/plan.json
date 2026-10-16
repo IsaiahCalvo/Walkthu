@@ -160,8 +160,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/runtime.test.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/runtime.test.mjs",
-      "bytes": 5986,
-      "sha256": "4b680343c62a93fc471a19acc505ae6c132ba83e007cd1dc5ddd407ce8281087"
+      "bytes": 6065,
+      "sha256": "46c532da3e7a8c5094c65739807e7a8b83f54bdfea90f8c38003b71ff06f7252"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/smoke.mjs",
