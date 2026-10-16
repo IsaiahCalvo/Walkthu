@@ -127,6 +127,7 @@ type Props = {
   nodeDock?: ReactNode;
   selectedNodeTypeId?: string | null;
   subRowPortalTarget?: HTMLElement | null;
+  afterPin?: ReactNode;
 };
 
 type IconName = (typeof VIEWER_TOOLS)[number]["icon"];
@@ -356,6 +357,7 @@ export function ViewerToolbar({
   nodeDock,
   selectedNodeTypeId = null,
   subRowPortalTarget,
+  afterPin,
 }: Props) {
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
@@ -583,6 +585,7 @@ export function ViewerToolbar({
                     <PinFavoriteIcon />
                   </button>
                 </ToolButtonTooltip>
+                {afterPin}
                 <ToolButtonTooltip
                   label={
                     favoriteTools.visible
