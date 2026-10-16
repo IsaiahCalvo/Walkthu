@@ -60,7 +60,6 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
               'members': [], 'copied_regular_files': [], 'untrusted_members': [],
               'allocated_cap_bytes': allocated_cap, 'allocated_bytes': 0}
     manifest = destination / 'quarantine.json'
-    written = []
     cgroup = Path('/sys/fs/cgroup')
     oom_before = dict(x.split() for x in (cgroup / 'memory.events').read_text().splitlines())
 
@@ -75,7 +74,11 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
         available = os.statvfs(destination)
         if available.f_bavail * available.f_frsize < 512 * MIB:
             raise ValueError('Quarantine reached parent 512MiB reserve')
-        if sum(p.stat().st_blocks * 512 for p in written) > allocated_cap:
+        # Include the inventory, partial files and directory allocation, not just
+        # completed copied data. This is a whole-quarantine allocation bound.
+        allocated = destination.stat().st_blocks * 512 + sum(
+            p.lstat().st_blocks * 512 for p in destination.rglob('*'))
+        if allocated > allocated_cap:
             raise ValueError('Quarantine allocation exceeded limit')
         memory = dict((k, int(v)) for k, v in
                       (x.split() for x in (cgroup / 'memory.stat').read_text().splitlines()))
@@ -141,7 +144,6 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
             target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             digest = hashlib.sha256()
             with os.fdopen(fd, 'rb') as src, target.open('xb') as dst:
-                written.append(target)
                 before = os.fstat(src.fileno())
                 if (not stat.S_ISREG(before.st_mode) or
                     (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) !=
@@ -156,7 +158,14 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
                     if block == bytes(len(block)):
                         dst.seek(len(block), os.SEEK_CUR)
                     else:
-                        dst.write(block)
+                        # Preserve sparse page granularity: one nonzero byte in
+                        # a MiB must not allocate an entire MiB in quarantine.
+                        for offset in range(0, len(block), 4096):
+                            page = block[offset:offset + 4096]
+                            if page == bytes(len(page)):
+                                dst.seek(len(page), os.SEEK_CUR)
+                            else:
+                                dst.write(page)
                     if dst.tell() > entry['bytes']:
                         raise ValueError('Source grew during copy')
                 dst.truncate(before.st_size)
@@ -173,7 +182,8 @@ def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB
                     copied_hash.update(block)
             if copied_hash.digest() != digest.digest():
                 raise ValueError('Quarantine verification mismatch')
-            result['allocated_bytes'] += target.stat().st_blocks * 512
+            result['allocated_bytes'] = destination.stat().st_blocks * 512 + sum(
+                p.lstat().st_blocks * 512 for p in destination.rglob('*'))
             if result['allocated_bytes'] > allocated_cap:
                 raise ValueError('Copied allocation exceeded limit')
             result['copied_regular_files'].append({'name': entry['name'], 'bytes': entry['bytes'],

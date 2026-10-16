@@ -84,7 +84,10 @@ class OriginalFlowControls(unittest.TestCase):
     def test_requested_missing_new_route_stays_unknown(self):
         self.run_fixture(route=False)
 
-    def run_fixture(self, route, authored_route=None):
+    def test_failed_acquired_routes_still_collect_both_separate_authored_routes(self):
+        self.run_fixture(route=True, authored_route=True, failed_routes=True)
+
+    def run_fixture(self, route, authored_route=None, failed_routes=False):
         button = lambda text: node(text, clickable=True)
         title = node('Indoor cloud self-test')
         menu = xml(title, button('Open capture diagnostics'), button('Open offline Basalt'),
@@ -98,7 +101,7 @@ class OriginalFlowControls(unittest.TestCase):
             xml(title, button('☐ Use experimental camera tracking'), button('Close')),
             xml(title, node(diagnostic(phase='waiting-host', completedFrames=0,
                 kernelReadyObserved=False, captureGeneration=0)), button('Start camera'), button('Close')),
-            xml(title, node(diagnostic(phase='waiting-model', completedFrames=0,
+            xml(title, node(diagnostic(phase='failed' if failed_routes else 'waiting-model', completedFrames=0,
                 kernelReadyObserved=False)), button('Stop camera'), button('Close')),
             xml(title, button('☐ Use experimental camera tracking'), button('Close')), menu,
             xml(title, node(authored_diagnostic()), button('Close')), menu]
@@ -106,7 +109,7 @@ class OriginalFlowControls(unittest.TestCase):
             pages += [xml(title, button('☐ Use experimental camera tracking'), button('Close')),
                 xml(title, node(marker(phase='waiting-model', generation=0, captureGeneration=0,
                     completedFrames=0, kernelReadyObserved=False)), button('Start camera'), button('Close')),
-                xml(title, node(marker()), button('Stop camera'), button('Close')),
+                xml(title, node(marker(phase='failed' if failed_routes else 'ready')), button('Stop camera'), button('Close')),
                 xml(title, node(marker(phase='retired', retirements=1, kernelReadyObserved=False,
                     lastConsumedDerivedGridRecords=None)), button('☐ Use experimental camera tracking'), button('Close')), menu]
         if authored_route:
@@ -122,11 +125,11 @@ class OriginalFlowControls(unittest.TestCase):
         if authored_route is not None:
             self.assertEqual(result['authored_original_flow'], 'passed-authored-wire-only' if authored_route else 'unknown')
             self.assertEqual(result['authored_original_flow_outcome'], 'passed-authored-wire-only' if authored_route else 'unknown-route-not-present')
-        self.assertEqual(result['worker'], 'unknown')
+        self.assertEqual(result['worker'], 'failed' if failed_routes else 'unknown')
         self.assertEqual(result['authored_worker'], 'passed')
-        self.assertEqual(result['original_flow'], 'passed' if route else 'unknown')
-        self.assertEqual(result['original_flow_outcome'], 'passed' if route else 'unknown-route-not-present')
-        self.assertEqual(result['status'], 'completed-with-unknown')
+        self.assertEqual(result['original_flow'], ('failed' if failed_routes else 'passed') if route else 'unknown')
+        self.assertEqual(result['original_flow_outcome'], ('failed' if failed_routes else 'passed') if route else 'unknown-route-not-present')
+        self.assertEqual(result['status'], 'failed' if failed_routes else 'completed-with-unknown')
         self.assertFalse(result['native_qualified'])
         self.assertIsNone(result['physical_accuracy'])
         with self.assertRaises(StopIteration):

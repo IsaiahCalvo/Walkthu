@@ -21,7 +21,7 @@ import zipfile
 
 from selftest import collect as collect_selftest
 from slow_guest import prepare_timeout
-from namespace_lease import NamespaceLease, write_handshake
+from namespace_lease import NamespaceLease, write_handshake, hold_failed_quarantine
 
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
@@ -208,6 +208,8 @@ def parser():
                    help='Optional fixed2..100 userdebug-only previously-unset property preparation before app; denied/unknown fails honestly')
     p.add_argument('--retain-stopped-avd', action='store_true',
                    help='After owned cleanup only, retain sparse disk files under a separate120s/1GiB cap; not a VM snapshot')
+    p.add_argument('--quarantine-failure-hold-seconds', type=int, default=300,
+                   help='Finite1..300s outer FD-held inspection interval on quarantine failure; never durable storage')
     return p
 
 
@@ -215,6 +217,8 @@ def main():
     args = parser().parse_args()
     if not 1 <= args.smoke_seconds <= 900:
         raise ValueError('Smoke allowance must be in [1,900] seconds')
+    if not 1 <= args.quarantine_failure_hold_seconds <= 300:
+        raise ValueError('Quarantine failure inspection interval must be1..300 seconds')
     if args.slow_guest_timeout_multiplier is not None and not 2 <= args.slow_guest_timeout_multiplier <= 100:
         raise ValueError('Fixed engineering multiplier must be2..100')
     remaining_boot = boot_remaining(args.boot_seconds, args.prior_boot_seconds)
@@ -304,6 +308,39 @@ def main():
                     outer['stopped_avd_quarantine'].update(status='failed', error_type=type(failure).__name__,
                                                           error=str(failure))
                     outer['status'] = 'failed'
+                    # Stop a timed-out copier BEFORE advertising a read-only
+                    # inspection interval. The lease still retains its mount.
+                    if quarantine is not None:
+                        try:
+                            os.killpg(quarantine.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        try:
+                            quarantine.wait(timeout=5)
+                        except subprocess.TimeoutExpired:
+                            outer['stopped_avd_quarantine']['child_cleanup_error'] = 'quarantine child remains unconfirmed'
+                        outer['stopped_avd_quarantine']['child_terminal_exit'] = quarantine.poll()
+                    outer['stopped_avd_quarantine']['adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+                    if lease is not None:
+                        def publish_hold(value):
+                            outer['namespace_failure_inspection'] = value
+                            outer_path.write_text(json.dumps(outer, indent=2) + '\n')
+                        try:
+                            baseline = memory()
+                            baseline_oom = dict(x.split() for x in baseline['events'].splitlines())
+                            def hold_guard():
+                                observed = memory()
+                                estimate = sum(observed['stat'][k] for k in ('anon', 'shmem', 'kernel'))
+                                events = dict(x.split() for x in observed['events'].splitlines())
+                                if estimate > 15 * 1024 ** 3 or any(int(events[k]) > int(baseline_oom[k])
+                                        for k in ('oom', 'oom_kill', 'oom_group_kill')):
+                                    raise RuntimeError('Failed-quarantine inspection resource guard')
+                            hold_failed_quarantine(lease, root, args.run_id,
+                                args.quarantine_failure_hold_seconds, publish_hold, hold_guard)
+                        except BaseException as hold_failure:
+                            outer['namespace_failure_inspection'] = {'status': 'failed-inspection-ended',
+                                'error_type': type(hold_failure).__name__, 'error': str(hold_failure),
+                                'durable': False, 'restoration_ready': False}
                 finally:
                     if quarantine is not None:
                         try:

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 
 KINDS = ('user', 'mnt', 'net')
 
@@ -61,3 +62,49 @@ def write_handshake(path):
     temporary = path.with_suffix('.tmp')
     temporary.write_text(json.dumps(identity()) + '\n')
     temporary.replace(path)
+
+
+def hold_failed_quarantine(lease, run_root, run_id, seconds, publish, guard=lambda: None):
+    """Finite outer-owned inspection interval; never durable or restore-ready.
+
+    The explicit file decision is infrastructure control in the owned run prefix,
+    not an app/native-camera release API. No copy or emulator retry occurs here.
+    """
+    if type(seconds) not in (int, float) or not 0 < seconds <= 300:
+        raise ValueError('Failure inspection interval must be in (0,300] seconds')
+    root = Path(run_root)
+    decision_path = root / 'namespace-discard-decision.json'
+    expected = {'protocol': 'walkthu-namespace-discard-decision/v1', 'run_id': run_id,
+                'owner_pid': os.getpid(), 'namespace_identity': lease.expected,
+                'action': 'release-without-durable-quarantine'}
+    deadline = time.monotonic() + seconds
+    result = {'status': 'held-for-bounded-inspection', 'owner_pid': os.getpid(),
+              'namespace_fds': dict(lease.fds), 'namespace_identity': lease.expected,
+              'deadline_host_monotonic': deadline, 'maximum_seconds': seconds,
+              'durable': False, 'restoration_ready': False,
+              'expiry_effect': 'mount-local data becomes unavailable when all namespace references close'}
+    publish(dict(result))
+    while True:
+        lease.argv([])  # Verify exact held FD identities without launching anything.
+        guard()
+        if decision_path.exists():
+            if decision_path.is_symlink():
+                result['decision_observation'] = 'rejected-symlink'
+            else:
+                with decision_path.open('rb') as source:
+                    data = source.read(4097)
+                try:
+                    accepted = len(data) <= 4096 and json.loads(data) == expected
+                except (ValueError, UnicodeError):
+                    accepted = False
+                if accepted:
+                    result['status'] = 'explicit-discard-decision-observed'
+                    publish(dict(result))
+                    return result
+                result['decision_observation'] = 'rejected-schema-or-owner-or-scope'
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            result['status'] = 'declared-inspection-interval-expired'
+            publish(dict(result))
+            return result
+        time.sleep(min(.5, remaining))

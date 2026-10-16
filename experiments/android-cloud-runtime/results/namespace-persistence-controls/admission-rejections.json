@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "tests": 2,
+  "unittest_seconds": 0.224,
+  "tool_wall_seconds": 0.276211407,
+  "tool_exit": 0,
+  "scope": "only malformed input early rejections; no successful admission, SDK hash or guest execution",
+  "source_sha256": {
+    "verify_plan.py": "a426bb5bcc5c67191aebdba2e21b4778abf529f773d49748e772865493d41f5b",
+    "test_admission.py": "f1f1b44514f1621d327e8a9b99de5c8b3843aa9d8696d0ddc71385cc7ac3ecb6"
+  }
+}

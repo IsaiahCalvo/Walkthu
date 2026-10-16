@@ -1,11 +1,12 @@
 test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit (__main__.ActualNamespaceControl.test_fd_keeps_only_owned_namespaces_and_sparse_files_after_process_exit) ... {"actual_private_tmpfs": true, "namespace_owner_exit": 0, "post_exit_quarantine_exit": 0, "namespace_identity_mismatch_rejected": true, "copied_files": 3, "restoration_ready": false, "held_namespace_fds_closed": true, "owned_helpers_terminal": true}
 ok
 test_absence_only_skips_inside_loopback_namespace (__main__.PhoneControls.test_absence_only_skips_inside_loopback_namespace) ... ok
+test_declared_failed_native_routes_do_not_abort_authored_workflow (__main__.PhoneControls.test_declared_failed_native_routes_do_not_abort_authored_workflow) ... ok
 test_present_service_disable_failure_is_not_ignored (__main__.PhoneControls.test_present_service_disable_failure_is_not_ignored) ... ok
 test_present_service_requires_actual_disable_command (__main__.PhoneControls.test_present_service_requires_actual_disable_command) ... ok
 test_unknown_query_and_query_failure_are_not_absence (__main__.PhoneControls.test_unknown_query_and_query_failure_are_not_absence) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.482s
+Ran 6 tests in 4.078s
 
 OK

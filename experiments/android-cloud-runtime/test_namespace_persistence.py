@@ -11,7 +11,7 @@ import tempfile
 import time
 import unittest
 
-from namespace_lease import NamespaceLease, identity
+from namespace_lease import NamespaceLease, identity, hold_failed_quarantine
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('cloud_run', HERE / 'run.py')
@@ -56,6 +56,10 @@ class PhoneControls(unittest.TestCase):
             return 'Service phone: found' if label == 'phone-service-check' else ''
         self.assertEqual(run.disable_mobile_data(command, [], {'lo'})['status'], 'disabled')
         self.assertEqual(seen, ['phone-service-check', 'data-off'])
+
+    def test_declared_failed_native_routes_do_not_abort_authored_workflow(self):
+        from test_original_flow import OriginalFlowControls
+        OriginalFlowControls().run_fixture(route=True, authored_route=True, failed_routes=True)
 
 
 class ActualNamespaceControl(unittest.TestCase):
@@ -122,6 +126,26 @@ s.close()
                 helpers.append(bad)
                 self.assertNotEqual(bad.wait(timeout=30), 0)
                 self.assertFalse((root / 'quarantined-avd').exists())
+                quota_command = command.copy()
+                quota_command[quota_command.index('--allocated-cap') + 1] = '16384'
+                quota = subprocess.Popen(lease.argv(quota_command), pass_fds=lease.pass_fds(),
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+                helpers.append(quota)
+                self.assertNotEqual(quota.wait(timeout=30), 0)
+                partial = json.loads((root / 'quarantined-avd/quarantine.json').read_text())
+                self.assertEqual(partial['status'], 'failed-partial-quarantine')
+                self.assertTrue(partial['inventory_complete'])
+                self.assertFalse(partial['restoration_ready'])
+                (root / 'quarantined-avd').rename(root / 'quarantined-avd-failed-quota')
+                published = []
+                def publish(value):
+                    self.assertTrue(all(os.fstat(fd) for fd in lease.pass_fds()))
+                    published.append(value)
+                held = hold_failed_quarantine(lease, root, 'authored-fixture', .15, publish)
+                self.assertEqual(held['status'], 'declared-inspection-interval-expired')
+                self.assertEqual(published[0]['status'], 'held-for-bounded-inspection')
+                self.assertFalse(held['durable'])
+                self.assertTrue(all(os.fstat(fd) for fd in lease.pass_fds()))
                 good = subprocess.Popen(lease.argv(command), pass_fds=lease.pass_fds(),
                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
                 helpers.append(good)
@@ -146,6 +170,12 @@ s.close()
                 self.assertEqual(record['sha256'], hashlib.sha256(data).hexdigest())
                 self.assertLess(record['allocated_bytes'], len(data) // 2)
                 self.assertLess(result['allocated_bytes'], 16 * 1024 * 1024)
+                decision = {'protocol': 'walkthu-namespace-discard-decision/v1', 'run_id': 'authored-fixture',
+                            'owner_pid': os.getpid(), 'namespace_identity': expected,
+                            'action': 'release-without-durable-quarantine'}
+                (root / 'namespace-discard-decision.json').write_text(json.dumps(decision))
+                self.assertEqual(hold_failed_quarantine(lease, root, 'authored-fixture', .15, publish)['status'],
+                                 'explicit-discard-decision-observed')
                 lease.close()
                 for fd in leased_fds:
                     with self.assertRaises(OSError):
