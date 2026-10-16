@@ -15,6 +15,70 @@ const finite = (value: unknown): value is number => typeof value === "number" &&
 const integer = (value: unknown, min: number, max: number): value is number => finite(value) && Number.isInteger(value) && value >= min && value <= max;
 const count = (value: number, add = 1) => Math.min(Number.MAX_SAFE_INTEGER, value + add);
 
+/** Native diagnostics are reports, never measured cadence, processing ACKs or pose authority. */
+export type NativeDiagnostic<T> = Readonly<{ state: "reported" | "unknown" | "failed"; value: T | null; reason: string }>;
+export type NativeSensorAvailability = "requested" | "unavailable" | "failed";
+export type NativeFrameDiagnostics = Readonly<{
+  droppedForUnacknowledgedFrame: NativeDiagnostic<string>;
+  droppedUnmatchedCaptureResults: NativeDiagnostic<string>;
+  droppedBeforeCaptureResultWorker: NativeDiagnostic<string>;
+  droppedBeforeMainDispatch: NativeDiagnostic<string>;
+}>;
+export type NativeImuDiagnostics = Readonly<{
+  requestedPeriodUs: NativeDiagnostic<number>; observedCadence: NativeDiagnostic<null>;
+  droppedSamples: NativeDiagnostic<string>; droppedBatchesForUnacknowledgedImu: NativeDiagnostic<string>;
+}>;
+export type NativeStatusDiagnostics = Readonly<{
+  state: NativeDiagnostic<string>; reason: NativeDiagnostic<string>; receiptElapsedRealtimeNs: NativeDiagnostic<string>;
+  requestedPeriodUs: NativeDiagnostic<number>; observedCadence: NativeDiagnostic<null>;
+  sensors: Readonly<{ accelerometer: NativeDiagnostic<NativeSensorAvailability>; gyroscope: NativeDiagnostic<NativeSensorAvailability> }>;
+}>;
+export type ScopedNativeDiagnostic<T> = Readonly<{
+  generation: number; sessionEpoch: string | null; sourceToken: string | null;
+  envelopeAccepted: boolean; details: T;
+}>;
+export type NativeCaptureDiagnostics = Readonly<{
+  status: ScopedNativeDiagnostic<NativeStatusDiagnostics> | null;
+  /** Last explicit sensor report in this native epoch; not inferred from later status omissions. */
+  sensorReport: ScopedNativeDiagnostic<NativeStatusDiagnostics> | null;
+  frame: ScopedNativeDiagnostic<NativeFrameDiagnostics> | null;
+  imu: ScopedNativeDiagnostic<NativeImuDiagnostics> | null;
+}>;
+const emptyDiagnostics = (): NativeCaptureDiagnostics => Object.freeze({ status: null, sensorReport: null, frame: null, imu: null });
+const diagnostic = <T>(value: unknown, validate: (v: unknown) => v is T): NativeDiagnostic<T> =>
+  Object.freeze(value === undefined || value === null ? { state: "unknown", value: null, reason: value === null ? "explicit-null" : "not-reported" } :
+    validate(value) ? { state: "reported", value, reason: "native-reported" } : { state: "failed", value: null, reason: "invalid-native-field" });
+const period = (value: unknown) => diagnostic(value, (v): v is number => integer(v, 0, 2147483647));
+const unqualifiedCadence = (value: unknown): NativeDiagnostic<null> => Object.freeze({
+  state: value === undefined || value === null ? "unknown" : "failed", value: null,
+  reason: value === undefined ? "not-reported" : value === null ? "native-observed-cadence-unknown" : "unsupported-native-cadence-field",
+});
+function sensor(value: unknown): NativeDiagnostic<NativeSensorAvailability> {
+  const parsed = diagnostic(value, (v): v is NativeSensorAvailability => v === "requested" || v === "unavailable" || v === "failed");
+  return parsed.value === "failed" ? Object.freeze({ ...parsed, state: "failed", reason: "native-registration-failed" }) : parsed;
+}
+function frameDiagnostics(value: JsonMap): NativeFrameDiagnostics {
+  return Object.freeze({ droppedForUnacknowledgedFrame: diagnostic(value.droppedForUnacknowledgedFrame, ns),
+    droppedUnmatchedCaptureResults: diagnostic(value.droppedUnmatchedCaptureResults, ns),
+    droppedBeforeCaptureResultWorker: diagnostic(value.droppedBeforeCaptureResultWorker, ns),
+    droppedBeforeMainDispatch: diagnostic(value.droppedBeforeMainDispatch, ns) });
+}
+function imuDiagnostics(value: JsonMap): NativeImuDiagnostics {
+  return Object.freeze({ requestedPeriodUs: period(value.requestedPeriodUs), observedCadence: unqualifiedCadence(value.observedCadence),
+    droppedSamples: diagnostic(value.droppedSamples, ns), droppedBatchesForUnacknowledgedImu: diagnostic(value.droppedBatchesForUnacknowledgedImu, ns) });
+}
+function statusDiagnostics(value: JsonMap): NativeStatusDiagnostics {
+  const sensors = value.sensors;
+  const invalidSensors = sensors !== undefined && sensors !== null && !object(sensors);
+  const failedSensor: NativeDiagnostic<NativeSensorAvailability> = Object.freeze({ state: "failed", value: null, reason: "invalid-native-sensors-map" });
+  return Object.freeze({ state: diagnostic(value.state, id), reason: diagnostic(value.reason, id), receiptElapsedRealtimeNs: diagnostic(value.receiptElapsedRealtimeNs, ns),
+    requestedPeriodUs: period(value.requestedPeriodUs), observedCadence: unqualifiedCadence(value.observedCadence), sensors: Object.freeze({
+      accelerometer: invalidSensors ? failedSensor : sensor(object(sensors) ? sensors.accelerometer : undefined),
+      gyroscope: invalidSensors ? failedSensor : sensor(object(sensors) ? sensors.gyroscope : undefined) }) });
+}
+const scopedDiagnostic = <T>(generation: number, sessionEpoch: string | null, sourceToken: string | null, envelopeAccepted: boolean, details: T): ScopedNativeDiagnostic<T> =>
+  Object.freeze({ generation, sessionEpoch, sourceToken, envelopeAccepted, details });
+
 type RawClock = Readonly<{ id: string; epoch: string; value: string; unit: "ns"; semantics: string; timestampSource: "unknown" | "api-reported-realtime" | null }>;
 type RawCaptureResult = Readonly<{ sensorTimestampNs: string | null; exposureDurationNs: string | null; rollingShutterSkewNs: string | null;
   androidLensIntrinsicCalibration: readonly number[] | null; androidLensDistortion: readonly number[] | null; cropRegion: readonly number[] | null;
@@ -31,13 +95,14 @@ export type NativeCaptureFrame = Readonly<{
   sourceDimensions: readonly [number, number]; cropRect: readonly [number, number, number, number];
   sourceRowStride: number; sourcePixelStride: number; pixelTransform: string;
   captureResult: RawCaptureResult | null; captureResultFrameNumber: string | null;
+  nativeDiagnostics: NativeFrameDiagnostics;
 }>;
 export type NativeImuSample = Readonly<{
   kind: "accelerometer" | "gyroscope"; timestampNs: string; receiptElapsedRealtimeNs: string;
   values: readonly [number, number, number]; unit: "m/s2" | "rad/s";
   gravityIncluded: true | null; accuracyRaw: number; coordinateFrame: "android-sensor-device";
 }>;
-export type NativeImuBatch = Readonly<{ token: string; sessionEpoch: string; samples: readonly NativeImuSample[] }>;
+export type NativeImuBatch = Readonly<{ token: string; sessionEpoch: string; samples: readonly NativeImuSample[]; nativeDiagnostics: NativeImuDiagnostics }>;
 export type FrameProcessing = Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string }>;
 /** Local software processing only. No return value authorizes an estimator/world pose. */
 export type IndoorCaptureProcessor = {
@@ -52,7 +117,7 @@ export type IndoorCaptureSnapshot = Readonly<{
   framesReceived: number; framesProcessed: number; framesSkipped: number;
   imuBatchesReceived: number; imuSamplesReceived: number; imuBatchesProcessed: number;
   transportAcks: number; transportAckFailures: number;
-  featureState: FrameProcessing["state"]; featureCount: number;
+  featureState: FrameProcessing["state"]; featureCount: number; nativeDiagnostics: NativeCaptureDiagnostics;
   backendConsumedWatermark: null; cameraCalibration: null; cameraImuExtrinsics: null;
   metricPose: null; walkingHeadingRad: null;
 }>;
@@ -95,7 +160,7 @@ function frame(value: unknown): NativeCaptureFrame | null {
     rotationDegreesToUpright: value.rotationDegreesToUpright as number, pixelsBase64: value.pixelsBase64,
     sourceDimensions: Object.freeze([sourceWidth, sourceHeight]) as readonly [number, number],
     cropRect: Object.freeze([left, top, right, bottom]) as readonly [number, number, number, number], sourceRowStride: value.sourceRowStride, sourcePixelStride: value.sourcePixelStride,
-    pixelTransform: value.pixelTransform, captureResult, captureResultFrameNumber: value.captureResultFrameNumber as string | null });
+    pixelTransform: value.pixelTransform, captureResult, captureResultFrameNumber: value.captureResultFrameNumber as string | null, nativeDiagnostics: frameDiagnostics(value) });
 }
 function imu(value: unknown): NativeImuBatch | null {
   if (!object(value) || value.protocol !== PROTOCOL || value.kind !== "imu-candidates" || !id(value.token) || !id(value.sessionEpoch) ||
@@ -110,7 +175,7 @@ function imu(value: unknown): NativeImuBatch | null {
       values: Object.freeze([...raw.values]) as readonly [number, number, number], unit: raw.unit as NativeImuSample["unit"], gravityIncluded: raw.gravityIncluded as true | null,
       accuracyRaw: raw.accuracyRaw, coordinateFrame: "android-sensor-device" }));
   }
-  return Object.freeze({ token: value.token, sessionEpoch: value.sessionEpoch, samples: Object.freeze(samples) });
+  return Object.freeze({ token: value.token, sessionEpoch: value.sessionEpoch, samples: Object.freeze(samples), nativeDiagnostics: imuDiagnostics(value) });
 }
 
 /** One packet per stream in flight; no event queue, journal, upload or retained pixel snapshots. */
@@ -128,7 +193,7 @@ export class IndoorCaptureController {
   private imuNs: Partial<Record<NativeImuSample["kind"], bigint>> = {};
   private state: IndoorCaptureSnapshot = { phase: "idle", reason: "not-started", generation: 0, active: false, pixelsEnabled: false,
     framesReceived: 0, framesProcessed: 0, framesSkipped: 0, imuBatchesReceived: 0, imuSamplesReceived: 0, imuBatchesProcessed: 0,
-    transportAcks: 0, transportAckFailures: 0, featureState: "unknown", featureCount: 0,
+    transportAcks: 0, transportAckFailures: 0, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(),
     backendConsumedWatermark: null, cameraCalibration: null, cameraImuExtrinsics: null, metricPose: null, walkingHeadingRad: null };
   constructor(private readonly options: { available: boolean | (() => boolean); requestPermission(): Promise<{ granted: boolean }>; processor?: IndoorCaptureProcessor;
     onChange?(snapshot: IndoorCaptureSnapshot): void }) {}
@@ -140,10 +205,10 @@ export class IndoorCaptureController {
   setTransport(ticket: number, value: CaptureTransport | null) { if (ticket === this.state.generation) this.transport = value; }
   start(): Promise<boolean> {
     if (!this.mounted || !this.appActive || this.pendingStart || this.state.active) return Promise.resolve(false);
-    if (!(typeof this.options.available === "function" ? this.options.available() : this.options.available)) { this.update({ phase: "unsupported", reason: "native-build-unavailable" }); return Promise.resolve(false); }
-    if (this.state.generation === Number.MAX_SAFE_INTEGER) { this.update({ phase: "failed", reason: "generation-overflow" }); return Promise.resolve(false); }
+    if (!(typeof this.options.available === "function" ? this.options.available() : this.options.available)) { this.update({ phase: "unsupported", reason: "native-build-unavailable", nativeDiagnostics: emptyDiagnostics() }); return Promise.resolve(false); }
+    if (this.state.generation === Number.MAX_SAFE_INTEGER) { this.update({ phase: "failed", reason: "generation-overflow", nativeDiagnostics: emptyDiagnostics() }); return Promise.resolve(false); }
     const ticket = this.state.generation + 1;
-    this.update({ generation: ticket, phase: "permission", reason: "camera-permission-pending" });
+    this.update({ generation: ticket, phase: "permission", reason: "camera-permission-pending", nativeDiagnostics: emptyDiagnostics() });
     let cancel!: () => void;
     const canceled = new Promise<false>(resolve => { cancel = () => resolve(false); });
     this.pendingStart = { generation: ticket, cancel };
@@ -167,20 +232,27 @@ export class IndoorCaptureController {
     this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
     // In-flight local JS work cannot be preempted. Its eventual completion cannot touch a later owner.
     try { this.options.processor?.reset(); } catch { reason = "processor-reset-failed"; }
-    this.update({ active: false, pixelsEnabled: false, phase: "idle", reason, featureState: "unknown", featureCount: 0,
+    this.update({ active: false, pixelsEnabled: false, phase: "idle", reason, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(),
       generation: this.state.generation < Number.MAX_SAFE_INTEGER ? this.state.generation + 1 : Number.MAX_SAFE_INTEGER });
   }
   status(ticket: number, value: unknown) {
     if (!this.owns(ticket)) return;
     if (!object(value) || value.protocol !== PROTOCOL) { this.stop("invalid-native-status"); this.update({ phase: "failed" }); return; }
-    if (id(value.sessionEpoch) && this.nativeEpoch !== null && value.sessionEpoch !== this.nativeEpoch) {
-      this.stop("unexpected-native-epoch"); this.update({ phase: "failed" }); return;
+    const sourceEpoch = id(value.sessionEpoch) ? value.sessionEpoch : null;
+    const accepted = sourceEpoch !== null && (this.nativeEpoch === null || sourceEpoch === this.nativeEpoch) &&
+      (value.state === "warming" || value.state === "capturing-candidates");
+    const report = scopedDiagnostic(ticket, sourceEpoch, null, accepted, statusDiagnostics(value));
+    if (sourceEpoch !== null && this.nativeEpoch !== null && sourceEpoch !== this.nativeEpoch) {
+      this.stop("unexpected-native-epoch"); this.update({ phase: "failed", nativeDiagnostics: Object.freeze({ ...emptyDiagnostics(), status: report }) }); return;
     }
-    if ((value.state === "warming" || value.state === "capturing-candidates") && id(value.sessionEpoch)) {
-      this.nativeEpoch = value.sessionEpoch;
-      this.update({ phase: value.state === "warming" ? "starting" : "capturing", reason: "position-unavailable" });
+    if (accepted) {
+      this.nativeEpoch = sourceEpoch;
+      this.update({ phase: value.state === "warming" ? "starting" : "capturing", reason: "position-unavailable",
+        nativeDiagnostics: Object.freeze({ ...this.state.nativeDiagnostics, status: report,
+          sensorReport: Object.prototype.hasOwnProperty.call(value, "sensors") ? report : this.state.nativeDiagnostics.sensorReport }) });
     } else {
-      this.stop("native-source-unavailable"); this.update({ phase: "failed", reason: "native-source-unavailable" });
+      this.stop("native-source-unavailable"); this.update({ phase: "failed", reason: "native-source-unavailable",
+        nativeDiagnostics: Object.freeze({ ...emptyDiagnostics(), status: report, sensorReport: Object.prototype.hasOwnProperty.call(value, "sensors") ? report : null }) });
     }
   }
   private async ack(ticket: number, handle: CaptureTransport, kind: "frame" | "imu", token: string) {
@@ -200,7 +272,8 @@ export class IndoorCaptureController {
     if (this.frameNs !== null && stamp <= this.frameNs) { this.stop("nonincreasing-frame-clock"); this.update({ phase: "failed" }); return; }
     if (this.frameReceiptNs !== null && receipt < this.frameReceiptNs) { this.stop("receipt-clock-rollback"); this.update({ phase: "failed" }); return; }
     this.frameNs = stamp; this.frameReceiptNs = receipt;
-    this.update({ framesReceived: count(this.state.framesReceived) });
+    this.update({ framesReceived: count(this.state.framesReceived), nativeDiagnostics: Object.freeze({ ...this.state.nativeDiagnostics,
+      frame: scopedDiagnostic(ticket, packet.sessionEpoch, packet.token, true, packet.nativeDiagnostics) }) });
     if (this.frameBusy) {
       if (this.frameBusy.ticket === ticket) { this.stop("frame-backpressure-violation"); this.update({ phase: "failed" }); }
       else { this.update({ framesSkipped: count(this.state.framesSkipped) }); await this.ack(ticket, handle, "frame", packet.token); }
@@ -232,7 +305,8 @@ export class IndoorCaptureController {
       next[sample.kind] = stamp;
     }
     this.imuNs = next;
-    this.update({ imuBatchesReceived: count(this.state.imuBatchesReceived), imuSamplesReceived: count(this.state.imuSamplesReceived, packet.samples.length) });
+    this.update({ imuBatchesReceived: count(this.state.imuBatchesReceived), imuSamplesReceived: count(this.state.imuSamplesReceived, packet.samples.length),
+      nativeDiagnostics: Object.freeze({ ...this.state.nativeDiagnostics, imu: scopedDiagnostic(ticket, packet.sessionEpoch, packet.token, true, packet.nativeDiagnostics) }) });
     if (this.imuBusy) {
       if (this.imuBusy.ticket === ticket) { this.stop("imu-backpressure-violation"); this.update({ phase: "failed" }); }
       else await this.ack(ticket, handle, "imu", packet.token);
@@ -266,7 +340,7 @@ export function decodeCaptureGray(value: string, pixels: number): Uint8Array {
 }
 export type NativeFeatureObservation = Readonly<{
   observations: FeatureObservationResult;
-  rawSourceClock: RawClock; rawReceiptClock: RawClock;
+  rawSourceClock: RawClock; rawReceiptClock: RawClock; rawNativeDiagnostics: NativeFrameDiagnostics;
   rawFrameId: string; rawFrameEpoch: string; rawPixelTransform: string;
   sourceDimensions: NativeCaptureFrame["sourceDimensions"]; cropRect: NativeCaptureFrame["cropRect"];
   sourceRowStride: number; sourcePixelStride: number; outputWidth: number; outputHeight: number; outputRowStride: number;
@@ -298,7 +372,7 @@ export function createIndoorFeatureProcessor(onObservations?: (value: NativeFeat
           rawNanoseconds: packet.receiptClock.value, originNanoseconds: receiptOrigin!.toString(), derivation: "bounded-exact-integer-ns-difference-divided-by-1e6", acquisitionMapping: null },
         captureClock: null });
       const observations = adapter.accept(result);
-      await onObservations?.(Object.freeze({ observations, rawSourceClock: packet.sourceClock, rawReceiptClock: packet.receiptClock,
+      await onObservations?.(Object.freeze({ observations, rawSourceClock: packet.sourceClock, rawReceiptClock: packet.receiptClock, rawNativeDiagnostics: packet.nativeDiagnostics,
         rawFrameId: packet.frameId, rawFrameEpoch: packet.frameEpoch, rawPixelTransform: packet.pixelTransform,
         sourceDimensions: packet.sourceDimensions, cropRect: packet.cropRect, sourceRowStride: packet.sourceRowStride, sourcePixelStride: packet.sourcePixelStride,
         outputWidth: packet.outputWidth, outputHeight: packet.outputHeight, outputRowStride: packet.outputRowStride,

@@ -2,7 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
 import { getIndoorCaptureView, type IndoorCaptureViewHandle } from "../../../modules/walkthu-indoor-capture";
-import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot } from "./indoor-capture-controller";
+import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot, type NativeDiagnostic } from "./indoor-capture-controller";
+
+function diagnosticText(value: NativeDiagnostic<string | number> | undefined): string {
+  if (!value) return "unknown";
+  if (value.state !== "reported") return value.state;
+  const text = String(value.value);
+  return text.length > 64 ? `${text.slice(0, 64)}…` : text;
+}
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
 export function IndoorCaptureSession({ processor, onClose }: { processor?: IndoorCaptureProcessor; onClose(): void }) {
@@ -27,6 +34,9 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
     const subscription = AppState.addEventListener("change", state => controller.setAppActive(state === "active"));
     return () => { subscription.remove(); controller.setMounted(false); available.current = false; };
   }, [controller]);
+  const diagnostics = snapshot.nativeDiagnostics;
+  const sensorReport = diagnostics.sensorReport?.details;
+  const imuRequest = diagnostics.imu?.details.requestedPeriodUs ?? sensorReport?.requestedPeriodUs;
   const ticket = snapshot.generation;
   const attach = useCallback((value: IndoorCaptureViewHandle | null) => { controller.setTransport(ticket, value); }, [controller, ticket]);
   const stop = () => controller.stop();
@@ -45,6 +55,10 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
         <Text style={styles.status}>
           {NativeView ? `${snapshot.phase} · ${snapshot.featureCount} features · ${snapshot.imuSamplesReceived} IMU samples received` : "Indoor capture unavailable in this build"}
         </Text>
+        {NativeView ? <>
+          <Text style={styles.status}>Native: {diagnosticText(diagnostics.status?.details.reason)} · accel {diagnosticText(sensorReport?.sensors.accelerometer)} · gyro {diagnosticText(sensorReport?.sensors.gyroscope)}</Text>
+          <Text style={styles.status}>ACK drops F/I: {diagnosticText(diagnostics.frame?.details.droppedForUnacknowledgedFrame)}/{diagnosticText(diagnostics.imu?.details.droppedBatchesForUnacknowledgedImu)} · IMU dropped: {diagnosticText(diagnostics.imu?.details.droppedSamples)} · request: {diagnosticText(imuRequest)}µs</Text>
+        </> : null}
         <View style={styles.controls}>
           {snapshot.active || snapshot.phase === "permission" ? (
             <Pressable accessibilityRole="button" onPress={stop} style={styles.button}><Text style={styles.buttonText}>Stop sources</Text></Pressable>

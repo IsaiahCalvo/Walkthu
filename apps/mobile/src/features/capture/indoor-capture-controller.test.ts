@@ -198,3 +198,91 @@ describe("complete handoff identity", () => {
     expect(reset).toHaveBeenCalledOnce();
   });
 });
+
+describe("scoped native diagnostic reports", () => {
+  it("keeps absent counters unknown and exact reported zero/Long values distinct", async () => {
+    const { controller: c, ticket } = await running();
+    await c.receiveFrame(ticket, event());
+    expect(c.snapshot().nativeDiagnostics.frame?.details.droppedForUnacknowledgedFrame).toMatchObject({ state: "unknown", value: null, reason: "not-reported" });
+    await c.receiveFrame(ticket, { ...event(2), droppedForUnacknowledgedFrame: "0", droppedUnmatchedCaptureResults: "9007199254740993",
+      droppedBeforeCaptureResultWorker: "9223372036854775807", droppedBeforeMainDispatch: "12" });
+    expect(c.snapshot().nativeDiagnostics.frame).toMatchObject({ generation: ticket, sessionEpoch: epoch, sourceToken: token("frame-transport", 2), envelopeAccepted: true,
+      details: { droppedForUnacknowledgedFrame: { state: "reported", value: "0" }, droppedUnmatchedCaptureResults: { state: "reported", value: "9007199254740993" },
+        droppedBeforeCaptureResultWorker: { state: "reported", value: "9223372036854775807" }, droppedBeforeMainDispatch: { state: "reported", value: "12" } } });
+    await c.receiveImu(ticket, { ...imuEvent(), droppedSamples: "9007199254740993", droppedBatchesForUnacknowledgedImu: "0", requestedPeriodUs: 5000, observedCadence: null });
+    expect(c.snapshot().nativeDiagnostics.imu?.details).toMatchObject({ droppedSamples: { state: "reported", value: "9007199254740993" },
+      droppedBatchesForUnacknowledgedImu: { state: "reported", value: "0" }, requestedPeriodUs: { state: "reported", value: 5000 }, observedCadence: { state: "unknown", value: null } });
+    expect(c.snapshot()).toMatchObject({ backendConsumedWatermark: null, metricPose: null, walkingHeadingRad: null });
+  });
+  it("marks malformed/overflow diagnostic counters failed without coercing them to zero", async () => {
+    for (const bad of [0, -1, "-1", "01", "1.5", "9223372036854775808", "1".repeat(1000), {}, false]) {
+      const { controller: c, ticket } = await running();
+      await c.receiveFrame(ticket, { ...event(), droppedForUnacknowledgedFrame: bad });
+      await c.receiveImu(ticket, { ...imuEvent(), droppedSamples: bad, requestedPeriodUs: "5000", observedCadence: { hz: 200 } });
+      expect(c.snapshot().nativeDiagnostics.frame?.details.droppedForUnacknowledgedFrame).toMatchObject({ state: "failed", value: null });
+      expect(c.snapshot().nativeDiagnostics.imu?.details).toMatchObject({ droppedSamples: { state: "failed", value: null },
+        requestedPeriodUs: { state: "failed", value: null }, observedCadence: { state: "failed", value: null } });
+      expect(c.snapshot()).toMatchObject({ active: true, backendConsumedWatermark: null, metricPose: null });
+    }
+  });
+  it("retains exact raw native status and last explicit sensor report without inventing cadence", async () => {
+    const { controller: c, ticket } = await running();
+    const raw = { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "imu-availability",
+      receiptElapsedRealtimeNs: "9007199254740993", sensors: { accelerometer: "requested", gyroscope: "failed" }, requestedPeriodUs: 5000, observedCadence: null };
+    c.status(ticket, raw);
+    const original = c.snapshot(); raw.sensors.accelerometer = "unavailable"; raw.reason = "changed-input";
+    expect(original.nativeDiagnostics.status?.details).toMatchObject({ state: { value: "capturing-candidates" }, reason: { value: "imu-availability" },
+      receiptElapsedRealtimeNs: { value: "9007199254740993" }, sensors: { accelerometer: { state: "reported", value: "requested" }, gyroscope: { state: "failed", value: "failed", reason: "native-registration-failed" } } });
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "camera-bound-calibration-unknown" });
+    expect(c.snapshot().nativeDiagnostics.status?.details.sensors.accelerometer).toMatchObject({ state: "unknown", value: null });
+    expect(c.snapshot().nativeDiagnostics.sensorReport).toBe(original.nativeDiagnostics.sensorReport);
+    expect(c.snapshot()).toMatchObject({ active: true, metricPose: null, cameraImuExtrinsics: null });
+  });
+  it("preserves unavailable and invalid sensor states and absence of a requested period", async () => {
+    const { controller: c, ticket } = await running();
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "imu-manager-unavailable",
+      sensors: { accelerometer: "unavailable", gyroscope: "unavailable" } });
+    expect(c.snapshot().nativeDiagnostics.sensorReport?.details).toMatchObject({ requestedPeriodUs: { state: "unknown", value: null },
+      sensors: { accelerometer: { state: "reported", value: "unavailable" }, gyroscope: { state: "reported", value: "unavailable" } } });
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: 55, sensors: ["requested"],
+      requestedPeriodUs: -1, receiptElapsedRealtimeNs: "9223372036854775808" });
+    expect(c.snapshot().nativeDiagnostics.status?.details).toMatchObject({ reason: { state: "failed", value: null }, requestedPeriodUs: { state: "failed", value: null },
+      receiptElapsedRealtimeNs: { state: "failed", value: null }, sensors: { accelerometer: { state: "failed", value: null }, gyroscope: { state: "failed", value: null } } });
+  });
+  it("clears retired diagnostics on restart and ignores stale status/frame/IMU callbacks", async () => {
+    const { controller: c, ticket, acknowledgements: ack } = await running();
+    await c.receiveFrame(ticket, { ...event(), droppedForUnacknowledgedFrame: "19" });
+    c.stop(); expect(c.snapshot().nativeDiagnostics).toEqual({ status: null, sensorReport: null, frame: null, imu: null });
+    await c.start(); const fresh = c.snapshot().generation; c.setTransport(fresh, ack);
+    c.status(fresh, { protocol: "walkthu-android-capture-v1", sessionEpoch: "fresh-native", state: "warming" }); const clean = c.snapshot();
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "failed", reason: "stale-failure", sensors: { gyroscope: "failed" } });
+    await c.receiveFrame(ticket, { ...event(2), droppedForUnacknowledgedFrame: "99" }); await c.receiveImu(ticket, { ...imuEvent(), droppedSamples: "99" });
+    expect(c.snapshot()).toEqual(clean); expect(clean.nativeDiagnostics.status).toMatchObject({ generation: fresh, sessionEpoch: "fresh-native", details: { reason: { state: "unknown", value: null } } });
+  });
+  it("retains failed/rejected status provenance without restoring it to a new epoch", async () => {
+    const { controller: c, ticket } = await running();
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "failed", reason: "cleanup-failed", receiptElapsedRealtimeNs: "0" });
+    expect(c.snapshot()).toMatchObject({ active: false, phase: "failed", nativeDiagnostics: { status: { generation: ticket, sessionEpoch: epoch,
+      envelopeAccepted: false, details: { state: { value: "failed" }, reason: { value: "cleanup-failed" }, receiptElapsedRealtimeNs: { state: "reported", value: "0" } } } } });
+    await c.start(); const fresh = c.snapshot().generation;
+    c.status(fresh, { protocol: "walkthu-android-capture-v1", sessionEpoch: "fresh-native", state: "warming" });
+    expect(c.snapshot().nativeDiagnostics.status?.details.reason).toMatchObject({ state: "unknown", value: null });
+    c.status(fresh, { protocol: "walkthu-android-capture-v1", sessionEpoch: "unexpected-native", state: "warming", reason: "unexpected" });
+    expect(c.snapshot().nativeDiagnostics.status).toMatchObject({ envelopeAccepted: false, sessionEpoch: "unexpected-native" });
+    expect(c.snapshot()).toMatchObject({ phase: "failed", active: false });
+  });
+  it("hands immutable raw drop metadata to the real frontend and does not reset source reports for image geometry", async () => {
+    const seen: NativeFeatureObservation[] = []; const { controller: c, ticket } = await running(createIndoorFeatureProcessor(value => { seen.push(value); }));
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "imu-availability", sensors: { accelerometer: "requested", gyroscope: "requested" } });
+    const first = { ...event(1, epoch, texture()), droppedForUnacknowledgedFrame: "9007199254740993" }; await c.receiveFrame(ticket, first); const before = c.snapshot();
+    first.droppedForUnacknowledgedFrame = "0";
+    await c.receiveFrame(ticket, { ...event(2, epoch, texture(2)), frameEpoch: "1", droppedForUnacknowledgedFrame: "9007199254740994" });
+    expect(seen[0].rawNativeDiagnostics.droppedForUnacknowledgedFrame.value).toBe("9007199254740993");
+    expect(before.nativeDiagnostics.frame?.details.droppedForUnacknowledgedFrame.value).toBe("9007199254740993");
+    expect(c.snapshot().nativeDiagnostics.frame?.details.droppedForUnacknowledgedFrame.value).toBe("9007199254740994");
+    expect(c.snapshot().nativeDiagnostics.sensorReport).toBe(before.nativeDiagnostics.sensorReport);
+    expect(Object.isFrozen(before.nativeDiagnostics)).toBe(true); expect(Object.isFrozen(seen[0].rawNativeDiagnostics)).toBe(true);
+    expect(Object.isFrozen(seen[0].rawNativeDiagnostics.droppedForUnacknowledgedFrame)).toBe(true);
+    expect(c.snapshot()).toMatchObject({ backendConsumedWatermark: null, metricPose: null });
+  });
+});
