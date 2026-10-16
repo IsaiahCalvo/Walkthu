@@ -181,6 +181,8 @@ def main():
                 if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 384*1024*1024:
                     raise ValueError('aggregate-external-byte-cap')
                 stat = os.statvfs(folder)
+                receipt['latest_disk_preflight'] = {'case': current, 'available_bytes': stat.f_bavail*stat.f_frsize,
+                                                    'required_bytes': 2*1024**3}
                 if stat.f_bavail*stat.f_frsize < 2*1024**3:
                     raise ValueError('disk-reserve')
                 case = {'status': 'pending', 'expected': count}
@@ -235,6 +237,12 @@ def main():
     except BaseException as error:
         receipt['status'] = 'failed'
         receipt['error_type'] = type(error).__name__
+        # Retain our bounded static domain reasons without copying a possible
+        # JSON exception/payload or unexpected public row into an aggregate.
+        receipt['failure_reason'] = str(error) if str(error) in {
+            'declared-input-identity', 'caller-plan-identity', 'fresh-supervisor-has-children',
+            'cumulative-deadline', 'inclusive-execution-deadline', 'aggregate-external-byte-cap',
+            'disk-reserve', 'owned-cleanup-failure'} else 'unclassified-error-no-raw-payload'
         if current and receipt['cases'][current]['status'] == 'pending':
             receipt['cases'][current]['status'] = 'failed'
     finally:

@@ -160,8 +160,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py",
-      "bytes": 11909,
-      "sha256": "135c8f06e3c50d1cdfafb4ee751fc1e7430d8ebf0c83c6917b2fa63623cd2aab",
+      "bytes": 12616,
+      "sha256": "0c682e7a5958d8cd618f596f602b0c84bb064c2648d6b9b0d54570bec2852646",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py"
     },
     {
@@ -248,5 +248,10 @@
       "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts"
     }
-  ]
+  ],
+  "mechanical_amendment": {
+    "original_plan_sha256": "d107ae3ee5b98f5710765e5cb0cab6b75c5a5ba9c67c97f71b83426744e37494",
+    "original_attempt": "fb313098-8bfa-49dd-a70c-2f06788b62b3",
+    "change": "diagnostic metadata only; disk reserve and all source/numeric/runtime policies unchanged"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "attempt_exit_code": 1,
+  "all12_cases_not_executed": true,
+  "public_queries_processed": 0,
+  "ground_truth_read": false,
+  "source_and_runtime_pins_verified": 37,
+  "elapsed_s": 5.10642128699692,
+  "remaining_owned": [],
+  "original_error_type": "ValueError",
+  "diagnosis": "disk-reserve based on reached preflight control flow: runtime pins persisted, first case not pending; only possible ValueError before case admission is aggregate byte cap or disk reserve. Attempt files below bytecap, later measured free disk below declared reserve. Original catch did not retain reason.",
+  "attempt_bytes_after_terminal": 13322,
+  "aggregate_admission_threshold_bytes": 402653184,
+  "declared_reserve_bytes": 2147483648,
+  "later_metadata_free_bytes": 1945284608,
+  "later_measurement_not_exact_failure_time": true,
+  "no_limit_lowering_or_replay": true
+}

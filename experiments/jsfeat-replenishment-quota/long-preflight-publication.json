@@ -1,0 +1,36 @@
+{
+  "status": "actual-failed-preflight-no-query-or-retry",
+  "new_plan_sha256": "1318df320843d9413ab8867ee406de6440106bf9c47d7156971e3406197e43f3",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-plan.json",
+      "bytes": 13752,
+      "sha256": "1318df320843d9413ab8867ee406de6440106bf9c47d7156971e3406197e43f3"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-preflight-failure.md",
+      "bytes": 1749,
+      "sha256": "051b786fb6b2d9cd694f256e19abe74ee59af76d386c21a5719e26b97f824bd2"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-run.py",
+      "bytes": 12616,
+      "sha256": "0c682e7a5958d8cd618f596f602b0c84bb064c2648d6b9b0d54570bec2852646"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-preflight-disk-failure/diagnosis.json",
+      "bytes": 856,
+      "sha256": "c1c5e5feb3248d6ce1f2b878339b319daeb83681cf93e72317c6835425190564"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-preflight-disk-failure/receipt.json",
+      "bytes": 9603,
+      "sha256": "f3c046017982dd41de5e86c05fb69f4269f84345de8ef572198711522c04942b"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-preflight-disk-failure/runtime-pins.json",
+      "bytes": 3719,
+      "sha256": "555cb115b65ddc54cb5a8f34a30eacd2d640e638f877389daa8942cb566c91b9"
+    }
+  ]
+}
