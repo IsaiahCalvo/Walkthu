@@ -20,6 +20,17 @@ class WalkthuOriginalFlowAssetsModule : Module() {
     "frontendSha256" to if(status=="available")"fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9" else null,
     "backendSha256" to if(status=="available")"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701" else null,
     "numericalParity" to "failed","geometricVerification" to null)
+  private fun inspectAssets(): Map<String,Any?> = synchronized(operation) {
+    if(synchronized(publication){destroyed})return@synchronized reply("unavailable","asset-module-destroyed","inspect-only")
+    val context=appContext.reactContext ?: return@synchronized reply("unavailable","android-context-unavailable","inspect-only")
+    try {
+      val verified=OriginalFlowAssetServer.verify(context.assets,BuildConfig.WALKTHU_ORIGINAL_FLOW_ASSET_MANIFEST_SHA256)
+      synchronized(publication) {
+        if(destroyed)reply("unavailable","asset-module-destroyed","inspect-only")
+        else reply("available","verified-new-original-flow-assets-no-socket","inspect-only").toMutableMap().apply { put("manifestSha256",verified.manifestSha256) }
+      }
+    }catch(e: Exception){reply("unavailable",e.message?.take(128)?:"original-flow-assets-unavailable","inspect-only")}
+  }
   private fun start(requestedOwner: String): Map<String,Any?> = synchronized(operation) lease@{
     require(requestedOwner.length in 1..128 && requestedOwner.all{it.code in 33..126}){"asset-owner-id"}
     val previous=synchronized(publication) {
@@ -49,14 +60,7 @@ class WalkthuOriginalFlowAssetsModule : Module() {
   }
   override fun definition() = ModuleDefinition {
     Name("WalkthuOriginalFlowAssets")
-    AsyncFunction("inspect") {
-      val context=appContext.reactContext
-      if(context==null)reply("unavailable","android-context-unavailable","inspect-only")
-      else try {
-        val verified=OriginalFlowAssetServer.verify(context.assets,BuildConfig.WALKTHU_ORIGINAL_FLOW_ASSET_MANIFEST_SHA256)
-        reply("available","verified-new-original-flow-assets-no-socket","inspect-only").toMutableMap().apply { put("manifestSha256",verified.manifestSha256) }
-      }catch(e: Exception){reply("unavailable",e.message?.take(128)?:"original-flow-assets-unavailable","inspect-only")}
-    }.runOnQueue(Queues.DEFAULT)
+    AsyncFunction("inspect") { inspectAssets() }.runOnQueue(Queues.DEFAULT)
     AsyncFunction("start") { requestedOwner: String -> start(requestedOwner) }.runOnQueue(Queues.DEFAULT)
     AsyncFunction("stop") { requestedOwner: String -> stop(requestedOwner) }.runOnQueue(Queues.DEFAULT)
     OnDestroy {
