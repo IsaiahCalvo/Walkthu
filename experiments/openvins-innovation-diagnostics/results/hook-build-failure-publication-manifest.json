@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-openvins-hook-build-failure-publication-v1",
+  "source_freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "status": "failed",
+  "actual_five_commands_exit0": true,
+  "loader_smokes_rejects_reached": false,
+  "public_capture_executed": false,
+  "actual_final_whole_wall_s": 144.30742973499582,
+  "no_owned_children": true,
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-actual.json": {
+      "sha256": "b1eeb75c3c973a42453b642bb4fd67a85395657a701d1c4842923d658532dc57",
+      "bytes": 56698
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-terminal.stdout.json": {
+      "sha256": "6b54ac7eb233c9d20a0279cf181a53c1956e9143c1201c3a3eedd476bf5f07b9",
+      "bytes": 445
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-outer.json": {
+      "sha256": "f11845c440cb188f05d7cb259f250bf080174af6093f420c275ebabd0555354b",
+      "bytes": 3159
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-outer-terminal.json": {
+      "sha256": "d109a65b6e771742deef7ce145a45b9c3a9c01c299935648c19ed6bbc7f553f6",
+      "bytes": 382
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-outer-final.stdout.json": {
+      "sha256": "84ea2c8be9c715c2fa807cc20b3fdb34aafb52f2163895ad5721e47655b82d10",
+      "bytes": 571
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-dependency-diagnosis.json": {
+      "sha256": "ef808d11e4b82ff62effba638e67f4a3e3c9905be2ecc7c3f979e880fec8f5de",
+      "bytes": 16090
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-supervisor.py": {
+      "sha256": "5c2b0307047008c0f1caece7a0b948678f852aeb78261cdb37805d4a8e435f4d",
+      "bytes": 7771
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-release.json": {
+      "sha256": "9b9624fdb0d985e02d1b20a2d079f8aefde349bfa00c95ff89b35b7ad65ca42f",
+      "bytes": 631
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-root-accepted-controls-basis.json": {
+      "sha256": "5aa5c942a0a2eb480bc71833ccd6a06899fd672a4c776de9665da50765348533",
+      "bytes": 3531
+    },
+    "experiments/openvins-innovation-diagnostics/results/hook-build-failed-artifact-inventory.json": {
+      "sha256": "5c482f1508a89fdf4b1aa1c210085f9a01ecea478e1661c5b6cf0cf4100dfa0f",
+      "bytes": 5984
+    },
+    "docs/research/openvins-innovation-hook-build-failure.md": {
+      "sha256": "78ba69eaaf80cad5387e19edd3ee1525b1b2687ab77dab0949b1fc4715752130",
+      "bytes": 2541
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "receipt": "/workspace/scratch/openvins-innovation-external/hook-build-supervision/edcc3950-654d-45fa-812f-f4e3f38c6a38/receipt.json",
+  "receipt_sha256": "f11845c440cb188f05d7cb259f250bf080174af6093f420c275ebabd0555354b",
+  "status": "failed",
+  "actual_after_receipt_write_wall_s": 144.30229460800183,
+  "within300s": true,
+  "no_children_remaining": true,
+  "exit_code": 1
+}

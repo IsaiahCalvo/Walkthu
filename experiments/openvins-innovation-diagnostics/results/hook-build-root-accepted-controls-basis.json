@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-openvins-innovation-continuation-controls-review-v1",
+  "passed": true,
+  "freeze_sha256": "47d5a1a4b69b71548a482568e9cf00a96cd76558d1b08993cdde7ccabd7e88ab",
+  "python21_passed": true,
+  "cpp_ownership_passed": true,
+  "continuation_controls_passed": true,
+  "review_basis": "Root accepted18 actual controls and strict cleanup; no additional independent audit loop required before the already source-reviewed build",
+  "independent_actual_control_audit_claimed": false,
+  "actual_control_receipts_and_terminals": {
+    "python21": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/python-controls-actual.json",
+      "sha256": "5c03eb6cf2d9948abd542c0dc628935e48bdc8b5256d1475bafb7757bd1af75a"
+    },
+    "cpp_ownership": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/cpp-ownership-controls-actual.json",
+      "sha256": "1013b72fbc3e89e7ff6027b946a30bf9fda63a5220b245ec4322aacdd2c0a894"
+    },
+    "continuation18": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-actual.json",
+      "sha256": "75ca1bf51e63e7ab88b3884236efd1f47f48d4af179bc8cf00e0cabd6095498e"
+    },
+    "python-controls-terminal.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/python-controls-terminal.json",
+      "sha256": "739e53c8989c13d97bd08c25a89358202e7ad16a4115d3341ba8a8f3c19b98b0"
+    },
+    "cpp-ownership-controls-terminal.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/cpp-ownership-controls-terminal.json",
+      "sha256": "88f68d56e0b2e6cdcfacbe6565da66924ae7f4ee0162954c1ad262964d8ae6ee"
+    },
+    "continuation-controls-terminal.stdout.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-terminal.stdout.json",
+      "sha256": "975b77649659b6a9e7326df2ed9e49bfd0297ce198a3bd563fefd9e6d2b7da17"
+    },
+    "continuation-controls-outer.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-outer.json",
+      "sha256": "8c770995b61633fd23d42f9a0b5093815b15e434f964cd4f2984f38d60b15614"
+    },
+    "continuation-controls-outer-terminal.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-outer-terminal.json",
+      "sha256": "d53b7ea04eaca7f90405fbbe0565eccb579fad32d34f10442c1a8661e6856b24"
+    },
+    "continuation-controls-outer-final.stdout.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-outer-final.stdout.json",
+      "sha256": "5b5655d73b8d21e733aab38a5c09f6d30242c5c70dfb36a98b136334ddf1719d"
+    },
+    "continuation-controls-final-process-audit.json": {
+      "path": "/workspace/scratch/indoor-openvins-innovations/experiments/openvins-innovation-diagnostics/results/continuation-controls-final-process-audit.json",
+      "sha256": "dc515902f16262bcddb1f611cb336d27c02955fcfc91ce59be745d46717fca35"
+    }
+  },
+  "continuation_outer_final_postwrite_wall_s": 3.4736830100009684,
+  "no_owned_children": true,
+  "native_build_or_capture_qualification": false
+}
