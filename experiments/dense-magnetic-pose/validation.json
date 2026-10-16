@@ -1,0 +1,66 @@
+{
+  "base_commit": "94e7764",
+  "completed_at_utc": "2026-10-16T05:08:57.280256+00:00",
+  "protocol_sha256": {
+    "protocol.md": "6d3c0bcd614e8e0e4a251dd991af7701c617cd011ba40b0068ac45b7717f4a31",
+    "provided-grid-protocol.md": "22b270b2182f06e9aab23465eac42cc3b233c3905a2afdcbbaa92eadf603c8b2"
+  },
+  "commands": [
+    {
+      "command": "python -m unittest discover -s experiments/dense-magnetic-pose -p 'test_*.py' -v",
+      "exit_code": 0,
+      "tests": 19
+    },
+    {
+      "command": "python experiments/dense-magnetic-pose/acquire.py --cache /tmp/walkthu-broad-pilot",
+      "exit_code": 0,
+      "downloaded_sensor_bytes": 4255783
+    },
+    {
+      "command": "timeout --signal=TERM 120s /tmp/walkthu-dense-magnetic-python/bin/python experiments/dense-magnetic-pose/run_audit.py --cache /tmp/walkthu-broad-pilot --output /tmp/walkthu-broad-provided-grid-results.json",
+      "exit_code": 0,
+      "actual_wall_s": 0.7787306430109311
+    }
+  ],
+  "python": "3.12.14",
+  "tools": {
+    "h5py": "3.14.0",
+    "numpy": "2.3.5",
+    "environment": "external venv, no app dependency install"
+  },
+  "new_dataset_recordings": 1,
+  "sensor_bytes": 4255783,
+  "raw_data_outside_git": true,
+  "independent_audit": {
+    "passed": true,
+    "source_and_aggregate_only": true,
+    "pre_acquisition_chronology_not_independently_witnessed": true
+  },
+  "failures_and_unknowns": [
+    "Strict native-clock/calibration eligibility does not pass",
+    "162 missing/nonfinite optical rows retained unknown",
+    "Zero emitted/scored pairs and zero distant-place negatives; no FPR denominator",
+    "Primary metadata404requests are retained in source-evidence.json",
+    "Initial exploratory full-array span returned NaN because missing positions; final extent uses finite rows explicitly and missing rows remain unknown"
+  ],
+  "application_verify": {
+    "ran": false,
+    "reason": "Python-only experiment/docs paths; no installed JS dependencies in isolated checkout"
+  },
+  "next_task": "Separate predeclared NCLT metadata/data eligibility lane: ODbL+DbCL obligations, bounded anonymous artifacts, magnetic Gauss/native microsecond/calibration contract, SLAM graph-node versus odometry-interpolated reference correlation; acquire no NCLT data within this pilot.",
+  "sha256": {
+    "experiments/dense-magnetic-pose/acquire.py": "86621b69431c1d71dfc4bc10b11b8d39c5462d633291771d4cb865c9d02ba0dc",
+    "experiments/dense-magnetic-pose/eligibility.py": "99b65a6fe5ec599c851195fb8b330b8849ce5aaa6827f7fe706c4641df9c0414",
+    "experiments/dense-magnetic-pose/provided_grid.py": "a1635e3e13afd1c57eea92c20929cec4576c236b279a1924f1ee1c8c25755dbe",
+    "experiments/dense-magnetic-pose/run_audit.py": "2cf2697cda622238ec66275bef0c8ec4efd6c3501668422eb53d602266418baa",
+    "experiments/dense-magnetic-pose/test_eligibility.py": "b552819154e10f5706a0bb43dc4d660083c3aa9be6729b61c57ada544dbadafd",
+    "experiments/dense-magnetic-pose/test_provided_grid.py": "f34ab461a39792ad5629bf0b78b403becd0912d4a8a2bac2f2cd477723876e65",
+    "experiments/dense-magnetic-pose/acquisition.json": "fa1494aef3585f6bdb8a7db5bc48da4137b177ea61fd7a4b9d8d1112170da830",
+    "experiments/dense-magnetic-pose/independent-audit.json": "98dd102385222fa937ccc0e06ce440c9a8dd5cf3f4dbfe3239823614c27b2b43",
+    "experiments/dense-magnetic-pose/results.json": "7d76c0c74713536ca28fae89e62142d261276ed9b0100a2bf0f203be86da02cd",
+    "experiments/dense-magnetic-pose/source-evidence.json": "66afb2d58fe546631ec24670b23e04b59fca0bf7e2d339dce984ac9f0fa5110b",
+    "experiments/dense-magnetic-pose/requirements.txt": "953005f4629e7ad6f3d7428069893ec80242c366a17aced9f457fbfc8717234b",
+    "experiments/dense-magnetic-pose/tests.txt": "8131cd3071fd167f34d3e38835c47994f76a372c3ee416d600c79ebc3605b6ca",
+    "docs/research/dense-magnetic-pose-results.md": "9059c0c3ca38aee710ec1736ed4118ba80f5dbbc1fb85e347dbf1b8a4ca29f8a"
+  }
+}

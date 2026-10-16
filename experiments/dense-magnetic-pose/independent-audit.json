@@ -1,0 +1,94 @@
+{
+  "audit_class": "independent_read_only_cached_data_and_source_audit",
+  "passed": true,
+  "defects": [],
+  "commands": [
+    "python -m unittest discover -s experiments/dense-magnetic-pose -p test_*.py -v",
+    "/tmp/walkthu-dense-magnetic-python/bin/python /tmp/walkthu-dense-magnetic-independent-audit.py"
+  ],
+  "checks": {
+    "existing_controls": 19,
+    "source_hashes_match_result": true,
+    "protocol_hashes_match_guard_and_acquisition": true,
+    "dataset_grant_explicit_and_cached_notice_hashes_verified": true,
+    "publisher_git_blob_and_observed_sha256_verified": true,
+    "independent_scalar_extent_arithmetic_matches": true,
+    "independent_window_and_phase_arithmetic_matches": true,
+    "real_query_boundary_prior_only_before_current_enrollment": true,
+    "authored_query_before_enrollment_check": true,
+    "pose_and_movement_not_generation_inputs_source_review": true,
+    "missing_reference_not_interpolated_source_and_test_review": true
+  },
+  "aggregate": {
+    "rows": 56940,
+    "nonfinite_optical_position_rows": 162,
+    "nominal_sampling_rate_hz": 285.7142857142857,
+    "maximum_excursion_m": 0.512021649904173,
+    "spatial_diameter_upper_bound_m": 0.5717791137817327,
+    "distant_ge8m_negative_support_upper_bound": 0,
+    "modes": {
+      "frozen_first_half": {
+        "verification_query_calls": 4,
+        "history_size_min": 7,
+        "history_size_max": 7,
+        "enrolled_verification_windows": 0,
+        "proposed_pairs": 0,
+        "exact_diagnostic_reproduction": true
+      },
+      "continually_learning_diagnostic": {
+        "verification_query_calls": 4,
+        "history_size_min": 7,
+        "history_size_max": 10,
+        "enrolled_verification_windows": 4,
+        "proposed_pairs": 0,
+        "exact_diagnostic_reproduction": true
+      }
+    },
+    "independent_window_phases": {
+      "first_half": {
+        "total": 47,
+        "informative": 7
+      },
+      "midpoint_spanning": {
+        "total": 3,
+        "informative": 0
+      },
+      "verification": {
+        "total": 46,
+        "informative": 4
+      }
+    }
+  },
+  "provenance": {
+    "calibration": "unknown",
+    "native_acquisition_clock": null,
+    "receipt_clock": null,
+    "synchronization_error": null,
+    "provided_grid_only": true,
+    "independent_reference": "Optitrack optical rigid-body positions; upstream resampling/lever-arm limits persist",
+    "qualified_relocation": false
+  },
+  "source_sha256": {
+    "experiments/dense-magnetic-pose/eligibility.py": "99b65a6fe5ec599c851195fb8b330b8849ce5aaa6827f7fe706c4641df9c0414",
+    "experiments/dense-magnetic-pose/run_audit.py": "2cf2697cda622238ec66275bef0c8ec4efd6c3501668422eb53d602266418baa",
+    "experiments/dense-magnetic-pose/test_provided_grid.py": "f34ab461a39792ad5629bf0b78b403becd0912d4a8a2bac2f2cd477723876e65",
+    "experiments/dense-magnetic-pose/provided_grid.py": "a1635e3e13afd1c57eea92c20929cec4576c236b279a1924f1ee1c8c25755dbe",
+    "experiments/dense-magnetic-pose/test_eligibility.py": "b552819154e10f5706a0bb43dc4d660083c3aa9be6729b61c57ada544dbadafd",
+    "experiments/dense-magnetic-pose/acquire.py": "86621b69431c1d71dfc4bc10b11b8d39c5462d633291771d4cb865c9d02ba0dc"
+  },
+  "audited_result_sha256": "7d76c0c74713536ca28fae89e62142d261276ed9b0100a2bf0f203be86da02cd",
+  "protocol_sha256": {
+    "protocol.md": "6d3c0bcd614e8e0e4a251dd991af7701c617cd011ba40b0068ac45b7717f4a31",
+    "provided-grid-protocol.md": "22b270b2182f06e9aab23465eac42cc3b233c3905a2afdcbbaa92eadf603c8b2"
+  },
+  "cached_acquisition_manifest_sha256": "fa1494aef3585f6bdb8a7db5bc48da4137b177ea61fd7a4b9d8d1112170da830",
+  "limits": [
+    "No downloads or source edits; cached public pilot only",
+    "Protocol hash consistency verified; this independent audit did not witness pre-acquisition wall-clock ordering and hashes alone cannot prove chronology",
+    "Source paper text and pinned notices inspected locally; no upstream algorithms adopted",
+    "Zero emitted/scored pairs and zero >=8m negative support mean no false-positive-rate or relocation qualification",
+    "Source resampled optical grid is not native-time truth; calibration, synchronization error and marker lever arm remain unknown",
+    "No raw arrays, coordinates or sample identifiers serialized; no phone/runtime execution"
+  ],
+  "wall_s": 3.3437501519947546
+}

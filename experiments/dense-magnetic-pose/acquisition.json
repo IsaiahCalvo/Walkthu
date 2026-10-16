@@ -1,0 +1,41 @@
+{
+  "author_repo": "dlaidig/broad",
+  "commit": "7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad",
+  "data_license": "CC-BY-4.0",
+  "license_scope": "explicit dataset grant",
+  "selected_by": "lexicographic_first_recording_unqualified_pilot_no_official_test_split",
+  "new_sensor_bytes_cap": 250000000,
+  "selected_sensor_bytes": 4255783,
+  "strict_native_calibration_eligibility": "unknown_not_qualified",
+  "provided_grid_only": true,
+  "protocol_sha256": {
+    "protocol.md": "6d3c0bcd614e8e0e4a251dd991af7701c617cd011ba40b0068ac45b7717f4a31",
+    "provided-grid-protocol.md": "22b270b2182f06e9aab23465eac42cc3b233c3905a2afdcbbaa92eadf603c8b2"
+  },
+  "sources": {
+    "README.md": {
+      "url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/README.md",
+      "final_url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/README.md",
+      "http_status": 200,
+      "bytes": 3820,
+      "sha256": "a7e191b4016a7ba1c035ecc2a8dcf53562c294ef7c30e397938e752f94c12e68"
+    },
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/LICENSE",
+      "final_url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/LICENSE",
+      "http_status": 200,
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "data_hdf5/01_undisturbed_slow_rotation_A.hdf5": {
+      "url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/data_hdf5/01_undisturbed_slow_rotation_A.hdf5",
+      "final_url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/data_hdf5/01_undisturbed_slow_rotation_A.hdf5",
+      "http_status": 200,
+      "bytes": 4255783,
+      "sha256": "46b3e75599d9783077d64245ddd1e898e8b3e813443aff13dc50698bc9f89ad0",
+      "publisher_git_blob_sha1": "88733d048421c890d799c711f320e56c2677d71c",
+      "publisher_blob_verified": true,
+      "observed_sha256_not_publisher_sha256": "46b3e75599d9783077d64245ddd1e898e8b3e813443aff13dc50698bc9f89ad0"
+    }
+  }
+}

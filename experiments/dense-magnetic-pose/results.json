@@ -1,0 +1,240 @@
+{
+  "evidence_class": "actual_author_resampled_grid_unqualified_magnetic_recurrence_pilot",
+  "source": {
+    "repository": "dlaidig/broad",
+    "commit": "7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad",
+    "member": "data_hdf5/01_undisturbed_slow_rotation_A.hdf5",
+    "bytes": 4255783,
+    "sha256": "46b3e75599d9783077d64245ddd1e898e8b3e813443aff13dc50698bc9f89ad0",
+    "publisher_git_blob_sha1_verified": "88733d048421c890d799c711f320e56c2677d71c",
+    "dataset_license": "CC-BY-4.0",
+    "attribution": "Laidig, Caruso, Cereatti, Seel. BROAD. Data2021. DOI10.3390/data6070072",
+    "native_acquisition_timestamps": null,
+    "receipt_timestamps": null,
+    "calibration_state": "unknown",
+    "sampling_clock": "author_resampled_nominal_index",
+    "synchronization_error_s": null,
+    "reference_position": "Optitrack rigid-body optical reference, provided grid",
+    "sensor_to_marker_lever_arm": "unreported_not_assumed_zero",
+    "orientation_alignment": "author alignment uses IMU/optical and magnetic heading; no attitude consumed here",
+    "data_notice_attribute_sha256": "2a87884cf8ff48ed2b3489544b39473b8259b1eeb91093f422eaf8cc2695e762",
+    "additional_internal_rights_notice_found": false
+  },
+  "eligibility": {
+    "data_rights_commercial_compatible": true,
+    "may_acquire": true,
+    "strict_qualified": false,
+    "conditional_provided_grid_audit": true,
+    "qualified_relocation": false,
+    "strict_failure_or_unknown_reasons": [
+      "native_acquisition_clock_unknown",
+      "calibration_unknown"
+    ]
+  },
+  "source_facts": {
+    "explicit_dataset_grant": true,
+    "dataset_license": "CC-BY-4.0",
+    "contradictory_terms": false,
+    "anonymous_small_artifact": true,
+    "magnetic_ut_contract": true,
+    "independent_optical_metric_position": true,
+    "provided_grid_contract": true,
+    "native_clock": false,
+    "calibrated_magnetic_source": false
+  },
+  "schema": {
+    "movement": {
+      "shape": [
+        56940
+      ],
+      "dtype": "bool"
+    },
+    "imu_acc": {
+      "shape": [
+        56940,
+        3
+      ],
+      "dtype": "float64"
+    },
+    "imu_mag": {
+      "shape": [
+        56940,
+        3
+      ],
+      "dtype": "float64"
+    },
+    "imu_gyr": {
+      "shape": [
+        56940,
+        3
+      ],
+      "dtype": "float64"
+    },
+    "opt_quat": {
+      "shape": [
+        56940,
+        4
+      ],
+      "dtype": "float64"
+    },
+    "opt_pos": {
+      "shape": [
+        56940,
+        3
+      ],
+      "dtype": "float64"
+    }
+  },
+  "nominal_sampling_rate_hz": 285.7142857142857,
+  "rows": 56940,
+  "nominal_duration_s": 199.2865,
+  "split": {
+    "basis": "nominal_time_midpoint",
+    "midpoint_s": 99.64325,
+    "selection": "lexicographic_first_pilot_no_official_split"
+  },
+  "data_quality": {
+    "magnetic_finite_rows": 56940,
+    "optical_position_finite_rows": 56778,
+    "optical_position_nonfinite_rows": 162,
+    "optical_quaternion_finite_rows": 56778,
+    "source_movement_rows_diagnostic_only": 36007,
+    "reference_missing_rows_policy": "unknown_no_interpolation_or_backfill"
+  },
+  "spatial_support": {
+    "maximum_excursion_from_first_finite_reference_m": 0.512021649904173,
+    "axis_aligned_spatial_diameter_upper_bound_m": 0.5717791137817327,
+    "finite_reference_distant_ge8m_negative_support": "none_possible_within_diameter_bound",
+    "finite_reference_distant_ge8m_pair_support_upper_bound": 0,
+    "interpretation": "no false-positive-rate qualification without distant negatives"
+  },
+  "modes": {
+    "frozen_first_half": {
+      "diagnostic": {
+        "mode": "frozen_first_half",
+        "statuses": {
+          "low_information": 85,
+          "enrolled_first_half": 7,
+          "ambiguous": 4
+        },
+        "candidate_directions": {},
+        "phase_statuses": {
+          "first_half": {
+            "low_information": 40,
+            "enrolled": 7
+          },
+          "midpoint_spanning": {
+            "low_information": 3
+          },
+          "verification": {
+            "low_information": 42,
+            "ambiguous": 4
+          }
+        },
+        "enrolled_first_half_windows": 7,
+        "enrolled_verification_windows": 0,
+        "retained_informative_windows": 7,
+        "source": {
+          "calibration_state": "unknown",
+          "clock_semantics": "author-resampled-nominal-index",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "qualified_relocation": false
+        }
+      },
+      "scoring": {
+        "proposed_pairs": 0,
+        "outcomes": {},
+        "scored_pairs": 0,
+        "conditional_conflicting_fraction_scored": null,
+        "qualified_relocation": false,
+        "reference_semantics": "provided_optical_grid_not_native_acquisition_truth",
+        "sampling_rate_hz_nominal": 285.7142857142857,
+        "maximum_reference_age_s": 0.1,
+        "floor_qualification": "unknown_no_floor_labels",
+        "source": {
+          "calibration_state": "unknown",
+          "clock_semantics": "author-resampled-nominal-index",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "qualified_relocation": false
+        }
+      }
+    },
+    "continually_learning_diagnostic": {
+      "diagnostic": {
+        "mode": "continually_learning_diagnostic",
+        "statuses": {
+          "low_information": 85,
+          "enrolled_first_half": 7,
+          "ambiguous": 4
+        },
+        "candidate_directions": {},
+        "phase_statuses": {
+          "first_half": {
+            "low_information": 40,
+            "enrolled": 7
+          },
+          "midpoint_spanning": {
+            "low_information": 3
+          },
+          "verification": {
+            "low_information": 42,
+            "ambiguous": 4
+          }
+        },
+        "enrolled_first_half_windows": 7,
+        "enrolled_verification_windows": 4,
+        "retained_informative_windows": 11,
+        "source": {
+          "calibration_state": "unknown",
+          "clock_semantics": "author-resampled-nominal-index",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "qualified_relocation": false
+        }
+      },
+      "scoring": {
+        "proposed_pairs": 0,
+        "outcomes": {},
+        "scored_pairs": 0,
+        "conditional_conflicting_fraction_scored": null,
+        "qualified_relocation": false,
+        "reference_semantics": "provided_optical_grid_not_native_acquisition_truth",
+        "sampling_rate_hz_nominal": 285.7142857142857,
+        "maximum_reference_age_s": 0.1,
+        "floor_qualification": "unknown_no_floor_labels",
+        "source": {
+          "calibration_state": "unknown",
+          "clock_semantics": "author-resampled-nominal-index",
+          "native_timestamp": null,
+          "receipt_timestamp": null,
+          "synchronization_error_s": null,
+          "qualified_relocation": false
+        }
+      }
+    }
+  },
+  "runtime_wall_s": 0.7787306430109311,
+  "python": "3.12.14",
+  "h5py": "3.14.0",
+  "numpy": "2.3.5",
+  "source_sha256": {
+    "experiments/dense-magnetic-pose/run_audit.py": "2cf2697cda622238ec66275bef0c8ec4efd6c3501668422eb53d602266418baa",
+    "experiments/dense-magnetic-pose/provided_grid.py": "a1635e3e13afd1c57eea92c20929cec4576c236b279a1924f1ee1c8c25755dbe",
+    "experiments/dense-magnetic-pose/acquire.py": "86621b69431c1d71dfc4bc10b11b8d39c5462d633291771d4cb865c9d02ba0dc",
+    "experiments/dense-magnetic-pose/eligibility.py": "99b65a6fe5ec599c851195fb8b330b8849ce5aaa6827f7fe706c4641df9c0414",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+  },
+  "limits": [
+    "Strict native clock/calibration eligibility remains false/unknown",
+    "Provided optical grid was resampled upstream; raw timing error unavailable",
+    "No device carry, floor identity, calibration or field relocation qualification",
+    "One small rotation pilot can lack distant-place negatives; zero is not an FPR claim",
+    "No raw positions, magnetic traces or reference rows are serialized"
+  ]
+}

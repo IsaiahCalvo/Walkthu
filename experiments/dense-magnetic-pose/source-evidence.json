@@ -1,0 +1,187 @@
+{
+  "evidence": "free_anonymous_primary_source_metadata_only_except_separate_declared_BROAD_pilot",
+  "sources": [
+    {
+      "key": "broad_readme",
+      "url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/README.md",
+      "metadata_bytes": 3820,
+      "sha256": "a7e191b4016a7ba1c035ecc2a8dcf53562c294ef7c30e397938e752f94c12e68",
+      "evidence_summary": "BROAD dataset is available under the terms of the Creative Commons BY 4.0 license.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "broad_license",
+      "url": "https://raw.githubusercontent.com/dlaidig/broad/7e2f8189bb4a3ac91eae32c69b6bc87f08a6e2ad/LICENSE",
+      "metadata_bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "evidence_summary": "Attribution 4.0 International",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "broad_paper",
+      "url": "https://www.mdpi.com/2306-5729/6/7/72",
+      "metadata_bytes": 637490,
+      "sha256": "bc2e9aa174fbc48abcf4f7599a21d183b0d38a746191dd56be37061dea4fbc01",
+      "evidence_summary": "opt_pos: OMC ground truth position in m; sampling_rate:2000/7 Hz. Optical ground truth is synchronized/resampled upstream.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "ridi_site",
+      "url": "https://yanhangpublic.github.io/ridi/",
+      "metadata_bytes": 3182,
+      "sha256": "55f61e6ee9507ae4fefa75b3cc3558c0f49924a47f7a2afac7fdd4762b721608",
+      "evidence_summary": "We will publicly share our code and data to facilitate further research.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "ridi_readme_correct",
+      "url": "https://raw.githubusercontent.com/higerra/ridi_imu/master/README.md",
+      "metadata_bytes": 2813,
+      "sha256": "3bfc87a62a7ada3588ecc7912b8babb3d8e19602ebaa9814a52fcc473e6927cf",
+      "evidence_summary": "Download the dataset from linked Dropbox ZIP; no explicit separate data rights grant in inspected README.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "ridi_license_correct",
+      "url": "https://raw.githubusercontent.com/higerra/ridi_imu/master/LICENSE",
+      "metadata_bytes": 1065,
+      "sha256": "6b37dd1f2ddf409be33497d43e7d109e5b56f77b1bc68ca3f1b7d4e16522e136",
+      "evidence_summary": "MIT repository software license; separate hosted dataset grant not established.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "ronin_deposit",
+      "url": "https://doi.org/10.20383/102.0543",
+      "metadata_bytes": 32745,
+      "sha256": "49a3667889248472cddca9f3eb7e78f99a60ca7cb5f17a6304aaa5eca288fa1d",
+      "evidence_summary": "The RoNIN data and RoNIN pre-trained models are made available under a custom license, for non-commercial and scientific research purposes.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "ronin_data_readme",
+      "url": "https://ronin.cs.sfu.ca/README.txt",
+      "metadata_bytes": 3695,
+      "sha256": "818f3134b5111b3fcb7bd635d00103215cd0ccfbe070b7e15df950c8e130b67e",
+      "evidence_summary": "raw contains system_timestamp(ns); synced/pose share200Hz grid. Sensor metadata is not a commercial data license.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "oxiod_https",
+      "url": "https://deepio.cs.ox.ac.uk/",
+      "metadata_bytes": 11597,
+      "sha256": "28f6507aa5cb6e6deca270fe51ed37dea2ae493010e31e8b79cb5d6708d8ea62",
+      "evidence_summary": "Dataset(1.01G) links to Google Form; no explicit data rights grant found on inspected author page.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "advio_readme",
+      "url": "https://raw.githubusercontent.com/AaltoVision/ADVIO/master/README.md",
+      "metadata_bytes": 9158,
+      "sha256": "7ed3899787ce1d66868ec5a37248b08cf41e4513bc77764d0d8fe86d796cf091",
+      "evidence_summary": "ADVIO data is published under Creative Commons Attribution-NonCommercial4.0. Ground truth calculated from IMU plus known fixation points.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "uav_record",
+      "url": "https://zenodo.org/api/records/7814818",
+      "metadata_bytes": 5952,
+      "sha256": "e12cb52606fab8ba2e310e4899373f3ab802886888206e5f13b20d1d4b9e3b78",
+      "evidence_summary": "license:cc-by-4.0; UAV/mocap ZIP3,114,077,566bytes; separate uncalibrated stationary data lacks position.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "uav_paper",
+      "url": "https://www.mdpi.com/1424-8220/23/8/3897",
+      "metadata_bytes": 895470,
+      "sha256": "5a0330de1dcdc8e33c3b5337036b6a294a08d5f7164d1ad66624977abb465786",
+      "evidence_summary": "RM3100 at200Hz, Optitrack120Hz, chrony timing. Motion-capture volume4m x3m x2.25m cannot provide>=8m negatives within that volume.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "nclt",
+      "url": "https://robots.engin.umich.edu/nclt/",
+      "metadata_bytes": 51874,
+      "sha256": "dc4b296a883fbd2a256b12994a3535c63db469340062e73de1afdb486e60b81e",
+      "evidence_summary": "Dataset under Open Database License1.0; individual contents under Database Contents License1.0. Ground truth from SLAM graph, odometry-interpolated roughly100Hz.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "nclt_ms25_reader",
+      "url": "https://s3.us-east-2.amazonaws.com/nclt.perl.engin.umich.edu/python/read_ms25.py",
+      "metadata_bytes": 1384,
+      "sha256": "870d9976f84cc7c4e7f24b5dcc8a102751de1a82b378035f3fb4d7875466e579",
+      "evidence_summary": "Columns1..3 are magnetic components; plot labels utime(us), Gauss. Read only; author code not executed/adopted.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "penncosyvio",
+      "url": "https://daniilidis-group.github.io/penncosyvio/",
+      "metadata_bytes": 14483,
+      "sha256": "3d3e945a818cbfe997ed7a8ef73031df73f71af39ac9a8419b04462fe0e88e94",
+      "evidence_summary": "150m route and optical AprilTag position reference; magnetic channel and commercial data grant not established.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "penncosyvio_format",
+      "url": "https://daniilidis-group.github.io/penncosyvio/file_format/",
+      "metadata_bytes": 13320,
+      "sha256": "387c48ec2636d51071e3dec7f4e517573de675cd1798112a7ef020bc7c8c7d58",
+      "evidence_summary": "Documented inertial files contain accelerometer and gyroscope; no magnetic channel established.",
+      "sensor_acquisition": false
+    },
+    {
+      "key": "penncosyvio_download",
+      "url": "https://daniilidis-group.github.io/penncosyvio/download/",
+      "metadata_bytes": 15241,
+      "sha256": "b0b619a5732240c08c247e53b94eefb37ef39c152814807ede281d094c3f61bc",
+      "evidence_summary": "Inspected format/download inventory does not establish magnetic stream or dataset license.",
+      "sensor_acquisition": false
+    }
+  ],
+  "acquired_recordings": [
+    "BROAD/data_hdf5/01_undisturbed_slow_rotation_A.hdf5"
+  ],
+  "not_acquired": [
+    "RIDI",
+    "RoNIN",
+    "OxIOD",
+    "ADVIO",
+    "UAV",
+    "NCLT",
+    "PennCOSYVIO"
+  ],
+  "failed_metadata_requests": [
+    {
+      "url": "https://raw.githubusercontent.com/higerra/ridi/master/README.md",
+      "http_status": 404,
+      "resolution": "author page links higerra/ridi_imu; corrected above"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/yanhangpublic/ridi/master/README.md",
+      "http_status": 404,
+      "resolution": "author project webpage consulted instead"
+    },
+    {
+      "url": "https://wustl.box.com/s/6lzfkaw00w76f8dmu0axax7441xcrzd9",
+      "http_status": 404,
+      "resolution": "do not acquire; code README links Dropbox, but data rights remain unknown"
+    },
+    {
+      "url": "https://ronin.cs.sfu.ca/license.txt",
+      "http_status": 404,
+      "resolution": "current first-party FRDR deposit explicitly states noncommercial custom data terms"
+    }
+  ],
+  "uav_range_metadata_only": {
+    "http_status": 206,
+    "publisher_archive_bytes": 3114077566,
+    "tail_bytes": 65536,
+    "central_directory_bytes": 271466,
+    "entries": 2352,
+    "tail_sha256": "0b2d025a9e1252f9b5fc425b13c6917190f097c16f4f7a5e04449ead04658c60",
+    "directory_sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5",
+    "sensor_entries_fetched": 0,
+    "whole_archive_checksum_verified": false,
+    "deferred_reason": "BROAD selected; UAV volume also lacks>=8m negatives"
+  }
+}
