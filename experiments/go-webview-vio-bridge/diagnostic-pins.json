@@ -5,7 +5,7 @@
   "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
   "acquisition_requests": 12,
   "acquisition_body_bytes": 283532,
-  "controls": "UNRUN:3Python reaping +3Node trace +12unchanged bridge",
+  "controls": "UNRUN:3Python reaping +6Node trace/flush +12unchanged bridge",
   "browser": "UNRUN:fixed3cases/6frames; unchanged1000ms transaction and900ms RPC; metadata instrumentation may perturb timing",
   "native_qualified_positions": 0,
   "sources": [
@@ -459,32 +459,32 @@
     },
     {
       "path": "diagnostic-protocol.md",
-      "bytes": 3889,
-      "sha256": "5d68a98c9cbd6f3aaa47a9e24519e7c87f4f8fbccf49e43a1f8cb3526826cc5e",
+      "bytes": 5122,
+      "sha256": "69095b9345f9a0aaa88d0e14eb5fbcde8fa596583c8930e29b2318bffc87499f",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
       "path": "diagnostic-source-delta.diff",
-      "bytes": 22693,
-      "sha256": "8da3ee77edaeb2fa70c84f5ba8527217112cd44d1c75f5147d7f4d9b2327ef1c",
+      "bytes": 25750,
+      "sha256": "df12682f376c8405cdcdd837cb80a796cd716401c3b968995dce8dfa3120b0c6",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
       "path": "diagnostic-entry.mjs",
-      "bytes": 8555,
-      "sha256": "36d16f4d8b4eb326747d059594fdea21b7ef3ad58028d3c7168c3d47947d3bf9",
+      "bytes": 8696,
+      "sha256": "0a56f52f51963a5802ea7f3829e601f94502a243ac65a5a69b755f693bc214ae",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
       "path": "diagnostic-run.cjs",
-      "bytes": 13083,
-      "sha256": "cb8c0baff7edfb317fe148cf586f7932ada20a98f3d73f400a22c26b5bacf62c",
+      "bytes": 14747,
+      "sha256": "5022340383f0c6c0bf00c673916dbc217bc9962ec38c031884e0a02cf9d8b40d",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
       "path": "diagnostic-supervise.py",
       "bytes": 7825,
-      "sha256": "46aef47fd11969bc0a1cc7416e7bda6392238241bf91650990f68d89ac293cb5",
+      "sha256": "656ed5d473c0097b590d44a311ff3e1484675a53d3c898347cd97e76f8a7a360",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
@@ -513,14 +513,14 @@
     },
     {
       "path": "trace.cjs",
-      "bytes": 2428,
-      "sha256": "802c8a851614cae900ab67137cabead2cc9f17fa009f699726530c88edef7777",
+      "bytes": 3968,
+      "sha256": "58bef3a7e040866620b3d14eab12da1fb96a53f506b3d2cf5f0f59bff02dd01a",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
       "path": "trace.test.cjs",
-      "bytes": 1062,
-      "sha256": "c60fe35adaed0b6e3c21b78ad99d97df3fc6cd09254ac0ddefe958d615c5d0e4",
+      "bytes": 2250,
+      "sha256": "0cf1009b4f09e4753fa2348d7c0d022f38579f4f9967af6817ed8cf37c4f9885",
       "role": "new-source-diagnostic-or-immutable-history"
     },
     {
@@ -539,6 +539,12 @@
       "path": "results/original-attempt-audit-closure.json",
       "bytes": 341,
       "sha256": "78cb5266a9e5c91f7303a1fbc07ccf1f5b28c4e5184f4904b6605516ce8cb570",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-pins.e2f6400.json",
+      "bytes": 26058,
+      "sha256": "5e8d3a23585e8ef9b6abb1bda1c5a1cce9ce97f378b868bca7450a8f5b49863d",
       "role": "new-source-diagnostic-or-immutable-history"
     }
   ],
@@ -575,5 +581,6 @@
     "controls": 1.7584509370062733,
     "browser_failed": 11.609411167009966
   },
-  "execution_cli": "python3 experiments/go-webview-vio-bridge/lease.py controls|browser REVIEWED_DIAGNOSTIC_SHA256"
+  "execution_cli": "python3 experiments/go-webview-vio-bridge/lease.py controls|browser REVIEWED_DIAGNOSTIC_SHA256",
+  "prior_diagnostic_freeze_sha256": "5e8d3a23585e8ef9b6abb1bda1c5a1cce9ce97f378b868bca7450a8f5b49863d"
 }

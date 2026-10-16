@@ -24,7 +24,7 @@ async function main() {
   const result = { status: 'pending', cases: Object.fromEntries(Object.entries({ nominal: 3, empty: 1, frozen: 2 }).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
     expectedFrames: 6, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
   const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
-  let browser, pins, activeCase = null;
+  let browser, pins, activeCase = null, requests = 0; const errors = [];
   const ledger = createLedger(), tracePath = path.join(folder, 'trace.jsonl');
   let traceFailure = null;
   try {
@@ -56,7 +56,7 @@ async function main() {
     const files = { 'calibration.json': JSON.stringify(calibration), 'config.json': read(runtime.config.path, 1024 * 1024).toString('utf8') };
     const scripts = [read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'), 65536).toString(), read(path.join(HERE, 'bridge.cjs'), 65536).toString(), Buffer.from(bundled).toString()];
     browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
-    const page = await browser.newPage(); let requests = 0; const errors = [];
+    const page = await browser.newPage();
     await page.exposeFunction('__bridgeTrace', raw => {
       try {
         const event = ledger.accept(raw); fs.appendFileSync(tracePath, JSON.stringify(event) + '\n');
@@ -67,14 +67,17 @@ async function main() {
     page.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
     await page.setContent('<!doctype html><meta charset="utf-8"><title>Authored local bridge check</title>');
     await page.addScriptTag({ content: scripts[0] }); await page.addScriptTag({ content: scripts[1] });
+    await page.addScriptTag({ content: read(path.join(HERE, 'trace.cjs'), 65536).toString() });
     result.browserVersion = browser.version();
     for (const name of ['nominal', 'empty', 'frozen']) {
       activeCase = name; result.cases[name].status = 'started'; save();
       const aggregate = await page.evaluate(async ({ name, scripts, host, moduleBase64, files }) => {
         const iframe = document.createElement('iframe'); iframe.src = 'about:blank';
-        let endpoint, sender, pending = null, timer, onmessage;
+        let endpoint, sender, pending = null, timer, onmessage, footerResolve, footerReject;
+        let iframeTraceCount = 0, footerAcknowledged = false, returnedAggregate = null;
+        const barrier = GoBridgeTrace.createBarrier(raw => window.__bridgeTrace(raw));
         let transaction = null;
-        const trace = (stage, fields = {}) => window.__bridgeTrace({ case: name, stage, transaction, rpc: null, action: null, status: null,
+        const trace = (stage, fields = {}) => barrier.submit({ case: name, stage, transaction, rpc: null, action: null, status: null,
           realm: 'page', nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields });
         await trace('case-start');
         try {
@@ -87,12 +90,16 @@ async function main() {
           if (event.source !== iframe.contentWindow || typeof event.data !== 'string') return;
           try {
             const message = JSON.parse(event.data), kind = message.kind;
-            if (kind === 'probe-trace-v1') { void window.__bridgeTrace(message.event); return; }
+            if (kind === 'probe-trace-v1') { iframeTraceCount++; void barrier.submit(message.event); return; }
+            if (kind === 'probe-trace-footer-v1') {
+              if (!footerResolve || !Number.isSafeInteger(message.traceCount) || message.traceCount < 0 || message.traceCount > 512 || message.traceCount !== iframeTraceCount) throw Error('trace-footer-count-or-state');
+              const resolve = footerResolve; footerResolve = null; footerAcknowledged = true; resolve(); return;
+            }
             if (kind === 'go-vio-bridge-ack-v1') { void trace('transport-ack-received'); sender.acknowledge(event.data); }
             else if (kind === 'go-vio-bridge-completion-v1') {
               void trace('frontend-completion-received'); const c = sender.complete(event.data); const p = pending; pending = null; clearTimeout(timer); p.resolve(c);
             } else throw Error('endpoint-failure');
-          } catch (error) { if (pending) { pending.reject(error); pending = null; clearTimeout(timer); } sender.close(); }
+          } catch (error) { barrier.recordFailure(error); if (pending) { pending.reject(error); pending = null; clearTimeout(timer); } if (footerReject) footerReject(error); sender.close(); }
         };
         addEventListener('message', onmessage);
         endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ hostSource: host, moduleBase64, files, sessionId, epoch, caseName: name });
@@ -129,11 +136,25 @@ async function main() {
           if (name === 'nominal' && out.frontendStates.map(v => v.state).join(',') !== 'seeded,tracked,tracked') throw Error('nominal-frontend-control');
           if (name === 'empty' && out.frontendStates[0].observations !== 0) throw Error('empty-control');
           if (name === 'frozen' && out.frontendStates[1].reason !== 'repeated-pixels-capture-freshness-unknown') throw Error('frozen-control');
-          await trace('case-end'); return out;
+          await trace('case-end'); returnedAggregate = out; return out;
         } finally { clearTimeout(timer); sender?.close();
-          try { if (endpoint) await endpoint.dispose(); } finally {
-            await new Promise(resolve => setTimeout(resolve, 0));
-            if (onmessage) removeEventListener('message', onmessage); iframe.remove();
+          try {
+            if (endpoint) {
+              try { await endpoint.dispose(); } finally {
+                await new Promise((resolve, reject) => {
+                  const footerTimer = setTimeout(() => reject(Error('trace-footer-timeout')), 900);
+                  footerResolve = () => { clearTimeout(footerTimer); resolve(); };
+                  footerReject = error => { clearTimeout(footerTimer); reject(error); };
+                  endpoint.flushTrace();
+                });
+              }
+            }
+          } finally {
+            try { const flushed = await barrier.sealAndDrain();
+              if (returnedAggregate) returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged };
+            } finally {
+              if (onmessage) removeEventListener('message', onmessage); iframe.remove();
+            }
           } }
       }, { name, scripts, host, moduleBase64: module.toString('base64'), files });
       result.cases[name] = { ...result.cases[name], status: 'passed', ...aggregate }; activeCase = null; save();
@@ -147,6 +168,8 @@ async function main() {
     try { if (browser) await browser.close(); result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
     try { if (pins) { if (digest(read(path.join(HERE, 'diagnostic-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
     catch (e) { result.status = 'failed'; result.finalGuards = 'failed'; result.guardError = String(e.message).slice(0, 300); }
+    result.networkRequests = requests; result.pageErrors = errors;
+    if (traceFailure || errors.length || requests) { result.status = 'failed'; result.finalTraceIntegrity = 'failed'; } else result.finalTraceIntegrity = 'passed';
     result.trace = { ...ledger.snapshot(), failure: traceFailure, instrumentationMayPerturbTiming: true }; save();
   }
   if (result.status !== 'passed') throw Error(result.reason || result.cleanupError || result.guardError || 'browser-attempt-failed');

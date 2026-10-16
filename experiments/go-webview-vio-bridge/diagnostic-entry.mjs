@@ -3,10 +3,10 @@ import { VisualFeatureTracker } from '../visual-features/tracker.js';
 import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
 export async function createEndpoint({ hostSource, moduleBase64, files, sessionId, epoch, caseName }) {
   if (!sessionId.startsWith('authored-') || !epoch.startsWith('epoch-')) throw Error('authored-probe-only');
-  let transaction = null;
-  const trace = (stage, fields = {}) => parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
+  let transaction = null, traceCount = 0;
+  const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
     event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
-      nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*');
+      nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
   const loop = `let session;self.onmessage=async e=>{const {id,kind,payload,transaction}=e.data;
     const report=(stage,status=null)=>postMessage({trace:{stage,id,transaction,action:kind==='init'?'init':payload.action,status,nowMs:performance.now(),timeOrigin:performance.timeOrigin}});
     report('worker-rpc-begin');try{let result;if(kind==='init'){session=await WalkthuBasaltReactor.create(payload);result={ready:true}}else{result=session.call(payload)}
@@ -98,7 +98,7 @@ export async function createEndpoint({ hostSource, moduleBase64, files, sessionI
       } catch (error) { trace('endpoint-error', { status: 'error' }); parent.postMessage(JSON.stringify({ kind: 'probe-error', reason: String(error.message || error) }), '*'); receiver.close(); close(); }
     };
     addEventListener('message', listener);
-    return { totals, retire() { removeEventListener('message', listener); receiver.close(); close(); }, async dispose() {
+    return { totals, flushTrace() { parent.postMessage(JSON.stringify({ kind: 'probe-trace-footer-v1', traceCount }), '*'); }, retire() { removeEventListener('message', listener); receiver.close(); close(); }, async dispose() {
       removeEventListener('message', listener); receiver.close();
       try { if (!retired) { await call({ action: 'finish' }); await call({ action: 'destroy' }); } } finally { close(); }
     } };

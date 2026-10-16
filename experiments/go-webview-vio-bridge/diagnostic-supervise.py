@@ -31,7 +31,7 @@ def main():
     folder.mkdir(parents=True)
     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
-               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 3, 'bridge': 12} if action == 'controls' else None,
+               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 6, 'bridge': 12} if action == 'controls' else None,
                'expected_cases': {'nominal': 3, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
     target = folder / 'supervisor.json'
     def save():

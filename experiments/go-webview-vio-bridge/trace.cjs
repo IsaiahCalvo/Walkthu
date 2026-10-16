@@ -1,4 +1,8 @@
 // Original MIT. Metadata only: strict whitelist,512records, no packet/coordinate/pose/pixel fields.
+(function(root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.GoBridgeTrace = factory();
+})(globalThis, function() {
 'use strict';
 const STAGES = Object.freeze(['case-start', 'case-end', 'string-post-begin', 'string-post-end', 'iframe-string-received',
   'transport-ack-posted', 'transport-ack-received', 'jsfeat-begin', 'jsfeat-end', 'rpc-dispatched', 'worker-rpc-begin',
@@ -26,4 +30,32 @@ function createLedger() {
   }
   return Object.freeze({ accept, snapshot: () => ({ events: events.length, counts: { ...counts }, transactions: JSON.parse(JSON.stringify(transactions)) }) });
 }
-module.exports = { createLedger, STAGES };
+function createBarrier(write) {
+  if (typeof write !== 'function') throw Error('trace-write-required');
+  const pending = new Set(); let sealed = false, failure = null, submitted = 0;
+  const remember = error => { if (!failure) failure = error instanceof Error ? error : Error('trace-write-failed'); };
+  function submit(value) {
+    let promise;
+    if (sealed || submitted >= 512) {
+      remember(Error('trace-after-seal-or-cap')); promise = Promise.reject(failure);
+      promise.catch(() => undefined); return promise;
+    } else {
+      submitted++;
+      try { promise = Promise.resolve(write(value)); } catch (error) { promise = Promise.reject(error); }
+    }
+    pending.add(promise);
+    // Owned rejection handler also covers callers that deliberately do not await data-path telemetry.
+    promise.then(() => pending.delete(promise), error => { pending.delete(promise); remember(error); });
+    return promise;
+  }
+  return Object.freeze({ submit, recordFailure: remember,
+    async sealAndDrain() {
+      sealed = true; await Promise.allSettled([...pending]);
+      if (failure) throw failure;
+      return Object.freeze({ submitted, pending: pending.size, sealed, failure: null });
+    },
+    snapshot: () => ({ submitted, pending: pending.size, sealed, failure: failure ? String(failure.message).slice(0, 128) : null })
+  });
+}
+return Object.freeze({ createLedger, createBarrier, STAGES });
+});
