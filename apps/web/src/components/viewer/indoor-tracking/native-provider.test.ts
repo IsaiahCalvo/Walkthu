@@ -181,3 +181,14 @@ describe("explicit generic native software provenance",()=>{
     const other=setup();await other.provider.start();const old=originalFlowViewerFixture();Object.assign(old.diagnostic,{genericSoftwareContext:genericOriginalFlowViewerFixture().diagnostic.genericSoftwareContext});other.receive(other.packet(old));expect(other.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);other.provider.dispose();
   });
 });
+
+
+describe("final generic processing revision",()=>{
+  it.each(["a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46","bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3"])("rejects historical processing %s even when both witnesses agree",async processing=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();
+    v.diagnostic.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;
+    v.diagnostic.sourceInput.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;
+    h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);
+    expect(h.engine.snapshot(10).localPose).toBeNull();h.provider.dispose();
+  });
+});
