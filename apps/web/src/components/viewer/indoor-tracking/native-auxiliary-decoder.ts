@@ -10,16 +10,29 @@ export type NativeViewerAuxiliaryBatch = {kind:"native-auxiliary-batch";batchId:
     webReceiptSessionMs:number;timeBasis:"web-receipt-only-native-clock-unmapped";
   };
 };
+/** Realm-local journal identity only; never a sensor ordinal, time or authority.
+ * Each owned decoder gets a fresh bounded namespace, including stop/start in the
+ * same engine. Request/session strings stay intact in the envelope, not in IDs. */
+export function nextNativeAuxiliaryCounter(previous:number):number|null {
+  return Number.isSafeInteger(previous)&&previous>=0&&previous<Number.MAX_SAFE_INTEGER?previous+1:null;
+}
+let namespaceCounter=0;
+function allocateNamespace():string|null {
+  const next=nextNativeAuxiliaryCounter(namespaceCounter);
+  if(next===null)return null;
+  namespaceCounter=next;return `native-auxiliary:${next}`;
+}
 const text=(v:unknown):v is string=>typeof v==="string"&&v.length>0&&v.length<=256;
 function frozen<T>(value:T):T{if(value&&typeof value==="object"){for(const child of Object.values(value))frozen(child);Object.freeze(value);}return value;}
 
 /** A fresh decoder belongs to one viewer request. Raw native mappings stay nested;
  * they can NEVER become a cross-realm web session clock mapping here. */
 export function createNativeAuxiliaryDecoder(requestId:string,webSessionId:string){
-  let nativeEpoch:string|null=null,sourceIdentity:string|null=null,adapter:ReturnType<typeof createNativeAuxiliaryAdapter>|null=null,sequence=0,closed=false;
+  const namespace=allocateNamespace();
+  let nativeEpoch:string|null=null,sourceIdentity:string|null=null,adapter:ReturnType<typeof createNativeAuxiliaryAdapter>|null=null,sequence=0,closed=namespace===null;
   return Object.freeze({close(){closed=true;adapter?.close();},
     accept(input:unknown,epoch:string,webReceiptSessionMs:number):NativeViewerAuxiliaryBatch|null {
-      if(closed)return null;
+      if(closed||namespace===null)return null;
       try{
         if(!text(epoch)||!Number.isFinite(webReceiptSessionMs)||webReceiptSessionMs<0||webReceiptSessionMs>86400000)throw Error("auxiliary-web-receipt");
         const delivery=auxiliaryCopy(input) as NativeAuxiliaryDelivery;
@@ -30,8 +43,8 @@ export function createNativeAuxiliaryDecoder(requestId:string,webSessionId:strin
         if(!adapter){adapter=createNativeAuxiliaryAdapter(owner);nativeEpoch=epoch;sourceIdentity=identity;}
         const checked=adapter.accept(delivery.sourceBatch,delivery.sourceReceipt,null);
         if(checked.status!=="accepted"||auxiliaryEncoded(checked)!==auxiliaryEncoded(delivery.nativeResult))throw Error("auxiliary-native-result-mismatch");
-        if(sequence===Number.MAX_SAFE_INTEGER)throw Error("auxiliary-sequence-exhausted");
-        const id=`${webSessionId}:auxiliary:${++sequence}`;
+        const next=nextNativeAuxiliaryCounter(sequence);if(next===null)throw Error("auxiliary-sequence-exhausted");
+        sequence=next;const id=`${namespace}:batch:${sequence}`;
         const nativeAuxiliary={schema:"walkthu-native-auxiliary-journal/v2" as const,nativeEnvelope:delivery,webReceiptSessionMs,timeBasis:"web-receipt-only-native-clock-unmapped" as const};
         // Only pressure is an existing scalar core event. Magnetic vectors and all
         // original native clocks remain in this same raw journal envelope.

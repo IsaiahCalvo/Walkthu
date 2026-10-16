@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import {describe,it,expect,vi} from "vitest";
 import {IndoorSessionJournal,IndoorTrackingEngine} from "@walkthrough/shared";
-import {nativeAuxiliarySizedFixture} from "./native-auxiliary-fixture";
-import {appendNativeAuxiliaryBatch,createNativeAuxiliaryDecoder} from "./native-auxiliary-decoder";
+import {nativeAuxiliarySizedFixture,nativeAuxiliaryFixture} from "./native-auxiliary-fixture";
+import {appendNativeAuxiliaryBatch,createNativeAuxiliaryDecoder,nextNativeAuxiliaryCounter} from "./native-auxiliary-decoder";
 import {auxiliaryUtf8Bytes} from "./native-auxiliary-protocol";
 
 describe("atomic auxiliary journal batch — authored maximum DTOs",()=>{
@@ -44,5 +44,24 @@ describe("atomic auxiliary journal batch — authored maximum DTOs",()=>{
     const decoded=createNativeAuxiliaryDecoder("r","web").accept(nativeAuxiliarySizedFixture("pressure32"),"n",5000)!,engine=new IndoorTrackingEngine("web"),append=vi.fn();let n=0;
     expect(()=>appendNativeAuxiliaryBatch(decoded,event=>{if(++n===2)throw Error("authored-core-failure");return engine.accept(event);},append)).toThrow("authored-core-failure");
     expect(n).toBe(2);expect(append).not.toHaveBeenCalled();
+  });
+});
+
+describe("owned auxiliary journal namespaces",()=>{
+  it("uses different namespaces for fresh decoders even with the same request/session text",()=>{
+    const raw=nativeAuxiliarySizedFixture("pressure32");
+    const a=createNativeAuxiliaryDecoder("r","web").accept(raw,"n",5000)!,b=createNativeAuxiliaryDecoder("r","web").accept(raw,"n",5000)!;
+    expect(a.batchId).not.toBe(b.batchId);expect(new Set([...a.derivedEvents,...b.derivedEvents].map(event=>event.eventId)).size).toBe(64);
+    expect(a.nativeAuxiliary.nativeEnvelope).toEqual(b.nativeAuxiliary.nativeEnvelope);
+  });
+  it("keeps maximum-length owner IDs exact without concatenating them into bounded event IDs",()=>{
+    const request="r".repeat(256),session="w".repeat(256),delivery=nativeAuxiliaryFixture(request),batch=createNativeAuxiliaryDecoder(request,session).accept(delivery,"native-session",5000)!;
+    expect(batch).not.toBeNull();expect(batch.nativeAuxiliary.nativeEnvelope.sourceOwner.ownerScope).toBe(request);
+    expect(batch.batchId.length).toBeLessThanOrEqual(256);expect(batch.derivedEvents.every(event=>event.eventId.length<=256)).toBe(true);
+    expect(batch.derivedEvents[0].clock.value).toBe("9007199254740993");expect(batch.derivedEvents[0].clock.mappedSessionMs).toBeNull();
+  });
+  it("refuses malformed or exhausted counters instead of rounding, wrapping or reusing IDs",()=>{
+    expect(nextNativeAuxiliaryCounter(0)).toBe(1);expect(nextNativeAuxiliaryCounter(Number.MAX_SAFE_INTEGER-1)).toBe(Number.MAX_SAFE_INTEGER);
+    for(const value of [Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1,-1,.5,NaN,Infinity])expect(nextNativeAuxiliaryCounter(value)).toBeNull();
   });
 });

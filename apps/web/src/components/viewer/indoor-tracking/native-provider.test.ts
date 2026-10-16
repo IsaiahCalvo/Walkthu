@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { IndoorTrackingEngine } from "@walkthrough/shared";
+import { IndoorTrackingEngine, IndoorSessionJournal, type IndoorDecision } from "@walkthrough/shared";
 import { createNativeViewerProvider, type NativeViewerEnvironment, type NativeViewerProviderEvent } from "./native-provider";
 import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA } from "./native-provider-protocol";
 import { basaltViewerFixture } from "./native-provider-basalt-fixture";
 import { nativeProviderFixture } from "./native-provider-fixture";
+import { nativeAuxiliaryFixture } from "./native-auxiliary-fixture";
+import { appendNativeAuxiliaryBatch } from "./native-auxiliary-decoder";
 
-function setup(overrides: Partial<NativeViewerEnvironment> = {}) {
+function setup(overrides: Partial<NativeViewerEnvironment> = {}, auxiliary = false) {
   let now = 10, ids = 0, active = true, visible = true;
   let listener: (data: unknown, origin: string) => void = () => {};
   let tick = () => {};
@@ -15,10 +17,12 @@ function setup(overrides: Partial<NativeViewerEnvironment> = {}) {
     descriptor: () => descriptor, visible: () => visible, id: () => `id-${++ids}`, send: text => sent.push(JSON.parse(text)),
     listen: callback => { listener = callback; return () => { listener = () => {}; }; }, repeat: callback => { tick = callback; return () => { tick = () => {}; }; }, ...overrides };
   const engine = new IndoorTrackingEngine("web", { allowConditionalProviders: true, allowReceiptTimedProviderPoses: true });
+  const auxiliaryDecisions:IndoorDecision[]=[],journal=new IndoorSessionJournal("web");
   const provider = createNativeViewerProvider({ scope: { ownerId: "owner", walkthroughId: "walk" }, webSessionId: "web", nowSessionMs: () => now,
+    onAuxiliary:auxiliary?batch=>appendNativeAuxiliaryBatch(batch,event=>{const decision=engine.accept(event);auxiliaryDecisions.push(decision);return decision;},(raw,decision)=>journal.append(raw,decision)):undefined,
     canReceive: () => active, environment: env, onEvent: event => { events.push(event); engine.accept(event); } });
   const packet = (extra: Record<string, unknown> = {}) => ({ ...sent[0], ...sent.at(-1), kind: "event", nativeSessionEpoch: "native-session", ...nativeProviderFixture(), ...extra });
-  return { provider, sent, events, descriptor, engine, packet, tick: () => tick(), receive: (data: unknown, origin = env.origin) => listener(typeof data === "string" ? data : JSON.stringify(data), origin),
+  return { provider, sent, events, descriptor, engine, auxiliaryDecisions,journal,packet, tick: () => tick(), receive: (data: unknown, origin = env.origin) => listener(typeof data === "string" ? data : JSON.stringify(data), origin),
     now: (value: number) => { now = value; }, active: (value: boolean) => { active = value; }, visible: (value: boolean) => { visible = value; } };
 }
 
@@ -120,5 +124,22 @@ describe("owned conditional Basalt output in the actual viewer provider", () => 
       const h=setup();await h.provider.start();const source=basaltViewerFixture();mutate(source);h.receive(h.packet(source));
       expect(h.events.every(e=>e.kind!=="provider-pose"||e.pose.tracking!=="tracking")).toBe(true);h.provider.dispose();
     }
+  });
+});
+
+describe("native auxiliary request restart",()=>{
+  it("keeps unique actual core decisions across stop/start in one engine/web session",async()=>{
+    const h=setup({},true);
+    const deliver=(epoch:string)=>{
+      const request=h.sent.findLast(row=>row.kind==="start")!,credit=h.sent.findLast(row=>row.schema==="walkthu-native-auxiliary/v1"&&row.kind==="credit")!;
+      h.receive({...request,schema:"walkthu-native-auxiliary/v1",kind:"batch",creditId:credit.creditId,creditSequence:credit.creditSequence,nativeSessionEpoch:epoch,delivery:nativeAuxiliaryFixture(request.requestId as string,0,epoch),transport:{dropped:0,failed:0,unknown:0}});
+      return request.requestId;
+    };
+    expect(await h.provider.start()).toBe(true);const first=deliver("native-first");await h.provider.stop();h.now(20);
+    expect(await h.provider.start()).toBe(true);const second=deliver("native-second");
+    expect(second).not.toBe(first);expect(h.auxiliaryDecisions.map(decision=>decision.accepted)).toEqual([true,true]);
+    expect(new Set(h.auxiliaryDecisions.map(decision=>decision.eventId)).size).toBe(2);expect(h.auxiliaryDecisions.map(decision=>decision.reason)).not.toContain("duplicate-event");
+    expect(h.journal.export().counts.appendedEvents).toBe(2);expect(h.engine.snapshot(20).pressureHint).toBeNull();expect(h.engine.snapshot(20).localPose).toBeNull();
+    expect(h.provider.isRunning()).toBe(true);expect(h.events.some(event=>event.kind==="provider-pose")).toBe(false);h.provider.dispose();
   });
 });
