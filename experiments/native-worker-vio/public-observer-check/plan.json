@@ -1,5 +1,5 @@
 {
-  "status": "Research-only bounded trace batching/phase-label amendment; all old failures/candidate evidence immutable; new public replay UNRUN",
+  "status": "Research-local monitor-only1Hz amendment; aa2a267 failed replay and2negativePASS immutable; new monitor controls/public replay initially UNRUN",
   "cases": {
     "nominal": 121,
     "prefix": 60,
@@ -91,5 +91,17 @@
   },
   "batch_controls": 7,
   "batch_controls_whole_cap_s": 60,
-  "runtime_gates_unchanged": true
+  "runtime_gates_unchanged": true,
+  "monitoring": {
+    "scope": "lease.py and supervise.py use research-local monitoring.watch at1Hz; global historical processes.py unchanged",
+    "cadence": "sample immediately then at most once per second; terminal ownership/disk sample required; wait uses exact remaining timeout; slow samples charged",
+    "phase_accounting": "real elapsed/user/system CPU RUSAGE_SELF for watch-total/ownership-sample/disk-sample/cleanup/adopted-cleanup; nested scopes must not be summed; no past attribution",
+    "external_observer": "new observe.py waits for lease without third periodic /proc sampling; final original starttick and fresh subreaper cleanup mandatory",
+    "cleanup": "original Linux starttick remember/active/cleanup functions plus original subreaper adopted-child reaping; final process-group absent andzeroowned still gate success",
+    "disk": "samehard32MiB RLIMIT,128MiB aggregate checked1Hz plus childexit/finalpublication; no filesystem aggregate quota and transientgrowth remainspossible",
+    "public_gates": "all184 inputs/180s and5000/900/1000/1001/250ms unchanged; nofrontend/backend/asset edits",
+    "sampling_limit": "short-lived descendants may evade sampled ancestry; fresh subreaper cleanup accounts for adopted descendants; not continuous process attestation"
+  },
+  "monitor_controls": 4,
+  "monitor_controls_whole_cap_s": 60
 }

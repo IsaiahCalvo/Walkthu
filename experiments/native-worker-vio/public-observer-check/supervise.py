@@ -21,9 +21,9 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action = sys.argv[1]
-    if action not in ('controls', 'browser', 'telemetry-controls', 'batch-controls'):
+    if action not in ('controls', 'browser', 'telemetry-controls', 'batch-controls', 'monitor-controls'):
         raise ValueError('fixed-action-required')
-    cap = 180 if action == 'browser' else 60 if action in ('telemetry-controls','batch-controls') else 20
+    cap = 180 if action == 'browser' else 60 if action in ('telemetry-controls','batch-controls','monitor-controls') else 20
     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
         raise ValueError('no-symlink-output-ancestors')
     run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')
@@ -33,7 +33,7 @@ def main():
     folder.mkdir(parents=True)
     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                'cleanup_reserved_s': 20 if action == 'browser' else 4, 'exit_code': None, 'native_qualified_positions': 0,
-               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': 6 if action == 'controls' else 5 if action == 'telemetry-controls' else 7 if action == 'batch-controls' else None,
+               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': 6 if action == 'controls' else 5 if action == 'telemetry-controls' else 7 if action == 'batch-controls' else 4 if action == 'monitor-controls' else None,
                'expected_cases': {'nominal':121,'prefix':60,'empty':1,'frozen':2} if action == 'browser' else None,
                'all_frame_denominators':184 if action=='browser' else 0}
     target = folder / 'supervisor.json'
@@ -52,7 +52,7 @@ def main():
         if total > 128 * 1024 * 1024:
             raise ValueError('aggregate-cap')
     save()
-    child, owned, pins = None, set(), None
+    child, owned, pins, accounting = None, set(), None, None
     def sha(file):
         value=hashlib.sha256()
         with file.open('rb') as handle:
@@ -75,11 +75,15 @@ def main():
             file = Path(p['path']) if p['path'].startswith('/') else HERE / p['path']
             if not file.is_file() or file.stat().st_size != p['bytes'] or sha(file) != p['sha256']:
                 raise ValueError('source-pin-mismatch:' + str(file))
-        from processes import cleanup, watch
+        from processes import cleanup
+        from monitoring import Accounting, watch
+        accounting = Accounting()
         from reaping import cleanup_adopted, enable_subreaper
         receipt['subreaper'] = enable_subreaper()
         if action == 'controls':
             command = ['node', '--test', str(HERE / 'journal.test.cjs'), str(HERE / 'compare.test.cjs')]
+        elif action == 'monitor-controls':
+            command = [sys.executable, str(HERE / 'monitoring_test.py'), '-v']
         elif action == 'batch-controls':
             command = ['node', '--test', str(HERE / 'trace-batches.test.cjs')]
         elif action == 'telemetry-controls':
@@ -95,20 +99,20 @@ def main():
             receipt.update(target_execution='started', pid=child.pid)
             save()
             try:
-                receipt['exit_code'] = watch(child, remaining, owned, monitor=disk)
+                receipt['exit_code'] = watch(child, remaining, owned, monitor=disk, accounting=accounting)
             except subprocess.TimeoutExpired:
                 receipt.update(exit_code=124, timed_out=True)
             finally:
-                receipt['cleanup'] = cleanup(child, owned)
+                receipt['cleanup'] = accounting.call('cleanup', lambda: cleanup(child, owned))
                 receipt['actual_exit_code'] = child.returncode
-                receipt['adopted_cleanup'] = cleanup_adopted()
+                receipt['adopted_cleanup'] = accounting.call('adopted-cleanup', cleanup_adopted)
         disk()
         receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
     except BaseException as error:
         receipt.update(status='failed', reason=str(error)[:400])
         if child is not None:
-            receipt['cleanup'] = cleanup(child, owned)
-            receipt['adopted_cleanup'] = cleanup_adopted()
+            receipt['cleanup'] = accounting.call('cleanup', lambda: cleanup(child, owned))
+            receipt['adopted_cleanup'] = accounting.call('adopted-cleanup', cleanup_adopted)
     finally:
         if child is not None and (receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1) or
                                   receipt.get('adopted_cleanup', {}).get('remaining_owned_children', [None])):
@@ -148,6 +152,7 @@ def main():
                                          for p in folder.iterdir() if p.is_file() and p != target}
         except Exception as error:
             receipt.update(status='failed', retained_file_hashes='incomplete', retained_file_hash_error=str(error)[:300])
+        receipt['monitor_accounting'] = accounting.snapshot() if accounting is not None else {'status': 'not-imported-before-source-guards'}
         receipt['wall_s'] = time.monotonic() - started
         receipt['wall_measurement'] = 'lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success'
         if receipt['wall_s'] > cap:

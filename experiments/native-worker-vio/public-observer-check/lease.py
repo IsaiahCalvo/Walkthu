@@ -18,9 +18,9 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action, frozen = sys.argv[1:]
-    if action not in ('controls', 'browser', 'telemetry-controls', 'batch-controls'):
+    if action not in ('controls', 'browser', 'telemetry-controls', 'batch-controls', 'monitor-controls'):
         raise ValueError('fixed-action')
-    cap = 180 if action == 'browser' else 60 if action in ('telemetry-controls','batch-controls') else 20
+    cap = 180 if action == 'browser' else 60 if action in ('telemetry-controls','batch-controls','monitor-controls') else 20
     run_id = str(uuid.uuid4())
     folder, inner = ROOT / 'leases' / run_id, ROOT / 'runs' / run_id
     if any(p.is_symlink() for p in [folder, *folder.parents]):
@@ -45,7 +45,7 @@ def main():
         if total > 128 * 1024 * 1024:
             raise ValueError('phase-disk-cap')
     save()
-    child, owned = None, set()
+    child, owned, accounting = None, set(), None
     def sha(file):
         value=hashlib.sha256()
         with file.open('rb') as handle:
@@ -68,7 +68,9 @@ def main():
                 raise ValueError('source-mismatch')
         sys.path.insert(0, str(HERE.parent.parent / 'basalt-vio-reactor'))
         sys.path.insert(0, str(HERE.parent.parent / 'go-webview-vio-bridge'))
-        from processes import cleanup, watch
+        from processes import cleanup
+        from monitoring import Accounting, watch
+        accounting = Accounting()
         from reaping import cleanup_adopted, enable_subreaper
         result['subreaper'] = enable_subreaper()
         remaining = cap - 4 - (time.monotonic() - started)
@@ -83,12 +85,12 @@ def main():
                                      start_new_session=True, preexec_fn=limits)
             result['supervisor_pid'] = child.pid
             try:
-                result['exit_code'] = watch(child, remaining, owned, monitor=disk)
+                result['exit_code'] = watch(child, remaining, owned, monitor=disk, accounting=accounting)
             except subprocess.TimeoutExpired:
                 result.update(exit_code=124, timed_out=True)
             finally:
-                result['cleanup'] = cleanup(child, owned)
-                result['adopted_cleanup'] = cleanup_adopted()
+                result['cleanup'] = accounting.call('cleanup', lambda: cleanup(child, owned))
+                result['adopted_cleanup'] = accounting.call('adopted-cleanup', cleanup_adopted)
                 result['supervisor_actual_exit_code'] = child.returncode
         result['complete_inner_process_wall_s'] = time.monotonic() - started
         disk()
@@ -96,8 +98,8 @@ def main():
     except BaseException as error:
         result.update(status='failed', reason=str(error)[:400])
         if child is not None:
-            result['cleanup'] = cleanup(child, owned)
-            result['adopted_cleanup'] = cleanup_adopted()
+            result['cleanup'] = accounting.call('cleanup', lambda: cleanup(child, owned))
+            result['adopted_cleanup'] = accounting.call('adopted-cleanup', cleanup_adopted)
     finally:
         if child is not None:
             try:
@@ -122,6 +124,7 @@ def main():
         if log.exists():
             try: result['supervisor_stdout'] = {'bytes': log.stat().st_size, 'sha256': sha(log)}
             except Exception as error: result.update(status='failed', supervisor_stdout_hash='incomplete', log_hash_error=str(error)[:300])
+        result['monitor_accounting'] = accounting.snapshot() if accounting is not None else {'status': 'not-imported-before-source-guards'}
         result['wall_s'] = time.monotonic() - started
         result['measurement_scope'] = 'includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail'
         if result['wall_s'] > cap:

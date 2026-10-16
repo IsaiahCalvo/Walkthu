@@ -1,0 +1,258 @@
+{
+  "status": "passed",
+  "method": "10 sequential snapshots of current /proc/stat plus current inherited disk walks. Only counts/timing retained; no private PID, command, executable or proc contents. Idle current output directories; not a replay or past CPU attribution. Two inherited loops poll every0.1s; estimate multiplies measured per-scan CPU by20 scans/s, excluding ancestry selection, cleanup and the observer outside the controlled pair.",
+  "cpu_affinity": [
+    3
+  ],
+  "cap_s": 20,
+  "scans": [
+    {
+      "ordinal": 0,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.13538828000309877,
+        "user_s": 0.04339,
+        "system_s": 0.09198100000000001
+      },
+      "outer_disk": {
+        "wall_s": 0.0024912749940995127,
+        "user_s": 0.0023209999999999897,
+        "system_s": 0.0
+      },
+      "inner_disk": {
+        "wall_s": 0.000325860979501158,
+        "user_s": 0.00032399999999999096,
+        "system_s": 0.0
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 1,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.1363570599933155,
+        "user_s": 0.07638399999999998,
+        "system_s": 0.05888399999999999
+      },
+      "outer_disk": {
+        "wall_s": 0.0018531779933255166,
+        "user_s": 0.0009190000000000031,
+        "system_s": 0.0009299999999999864
+      },
+      "inner_disk": {
+        "wall_s": 0.0009051850065588951,
+        "user_s": 0.0,
+        "system_s": 0.0009019999999999861
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 2,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.10533040500013158,
+        "user_s": 0.05793099999999998,
+        "system_s": 0.047400000000000025
+      },
+      "outer_disk": {
+        "wall_s": 0.0009819430124480277,
+        "user_s": 0.0004959999999999964,
+        "system_s": 0.00048200000000003795
+      },
+      "inner_disk": {
+        "wall_s": 0.0005233970005065203,
+        "user_s": 0.000264000000000042,
+        "system_s": 0.000258000000000036
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 3,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.08923860400682315,
+        "user_s": 0.05651200000000001,
+        "system_s": 0.03272599999999998
+      },
+      "outer_disk": {
+        "wall_s": 0.0005991749931126833,
+        "user_s": 0.00031399999999998096,
+        "system_s": 0.0002829999999999777
+      },
+      "inner_disk": {
+        "wall_s": 0.00024539101286791265,
+        "user_s": 0.00012799999999996148,
+        "system_s": 0.00011700000000003374
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 4,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.08096435701008886,
+        "user_s": 0.042176999999999965,
+        "system_s": 0.03878599999999999
+      },
+      "outer_disk": {
+        "wall_s": 0.00042302897782064974,
+        "user_s": 0.00022100000000002673,
+        "system_s": 0.00020100000000000673
+      },
+      "inner_disk": {
+        "wall_s": 0.00022743598674423993,
+        "user_s": 0.00011899999999998023,
+        "system_s": 0.00010699999999996823
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 5,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.08154519100207835,
+        "user_s": 0.04486699999999999,
+        "system_s": 0.03665499999999999
+      },
+      "outer_disk": {
+        "wall_s": 0.0009448250057175756,
+        "user_s": 0.0004959999999999964,
+        "system_s": 0.0004450000000000287
+      },
+      "inner_disk": {
+        "wall_s": 0.00047585900756530464,
+        "user_s": 0.00024999999999997247,
+        "system_s": 0.00022400000000000198
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 6,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.08588697499362752,
+        "user_s": 0.029071000000000013,
+        "system_s": 0.056815000000000004
+      },
+      "outer_disk": {
+        "wall_s": 0.0014353349979501218,
+        "user_s": 0.0007280000000000064,
+        "system_s": 0.0007030000000000092
+      },
+      "inner_disk": {
+        "wall_s": 0.0009516270074527711,
+        "user_s": 0.00048200000000003795,
+        "system_s": 0.00046599999999996644
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 7,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.07038237998494878,
+        "user_s": 0.04042699999999999,
+        "system_s": 0.02995500000000001
+      },
+      "outer_disk": {
+        "wall_s": 0.0004274160019122064,
+        "user_s": 0.00021899999999996922,
+        "system_s": 0.00020699999999995722
+      },
+      "inner_disk": {
+        "wall_s": 0.0002765609824564308,
+        "user_s": 0.00014100000000000223,
+        "system_s": 0.000134000000000023
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 8,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.0835784759838134,
+        "user_s": 0.06692199999999998,
+        "system_s": 0.01665500000000003
+      },
+      "outer_disk": {
+        "wall_s": 0.0013431749830488116,
+        "user_s": 0.0007190000000000252,
+        "system_s": 0.0006200000000000094
+      },
+      "inner_disk": {
+        "wall_s": 0.0006182549986988306,
+        "user_s": 0.0003309999999999702,
+        "system_s": 0.0002849999999999797
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    },
+    {
+      "ordinal": 9,
+      "visible_process_count": 1139,
+      "snapshot": {
+        "wall_s": 0.09066545299720019,
+        "user_s": 0.049695000000000045,
+        "system_s": 0.04096999999999995
+      },
+      "outer_disk": {
+        "wall_s": 0.0003911170060746372,
+        "user_s": 0.00020999999999993246,
+        "system_s": 0.00017999999999995797
+      },
+      "inner_disk": {
+        "wall_s": 0.0013451749982777983,
+        "user_s": 0.0007220000000000004,
+        "system_s": 0.0006199999999999539
+      },
+      "outer_disk_counts": {
+        "entries": 24,
+        "files": 23,
+        "bytes": 1213690
+      }
+    }
+  ],
+  "public_rows_read": false,
+  "candidate_execution": false,
+  "wall_s": 0.9777058220061008,
+  "estimated_1Hz_pair_CPU_core_fraction": 0.19329739999999998,
+  "estimate_limit": "Snapshot/disk linear scheduling estimate only; excludes remembered-ancestry CPU and extra exit scans. Actual future watcher CPU will be measured directly. No causal claim for past stalls.",
+  "estimated_nominal_100ms_pair_CPU_core_fraction_upper_linear": 1.9329739999999997,
+  "estimated_inherited_wait_after_scan_pair_CPU_core_fraction": 0.9709618931380712,
+  "cadence_precision": "Inherited helper sleeps/waits up to0.1s AFTER each snapshot; it is not a fixed10Hz schedule. Nominal20scan/s linear quantity is an upper scheduling extrapolation, not observed CPU usage. Wait-after-scan estimate includes measured scan time plus0.1s wait; no past attribution."
+}
