@@ -1,0 +1,101 @@
+{
+  "source_commit": "3dccab5e72d8e08a2cf7e5b4262d31e5ab249036",
+  "state": "passed",
+  "execution_cap_s": 80,
+  "cleanup_cap_s": 10,
+  "whole_cap_s": 90,
+  "steps": [
+    {
+      "stage": "diagnostics-controller-composition-tests",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "src/features/capture/CaptureScreen.camera-integration.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/workspace/scratch/native-capture-diagnostics-corrected-focused/ee95d4b8-9485-47f8-9f3f-02e8422eed96/tests.json"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-diagnostics-corrected-focused/ee95d4b8-9485-47f8-9f3f-02e8422eed96/diagnostics-controller-composition-tests.log",
+      "pid": 225257,
+      "exit_code": 0,
+      "elapsed_s": 30.151270558009855,
+      "log_sha256": "9cc2c68b4ad10b0742666547c1f67c6db440e6ca018b8182ab8437ee347fe115"
+    },
+    {
+      "stage": "full-mobile-types",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-capture-diagnostics-corrected-focused/ee95d4b8-9485-47f8-9f3f-02e8422eed96/full-mobile-types.log",
+      "pid": 225427,
+      "exit_code": 0,
+      "elapsed_s": 14.873247958996217,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "passed": true,
+  "source_before": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "ac0ab2a74f680c717ad49e33d02e8c64cc58413f69bee4e90a5d335732c4ae4e",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "8abfd249db8eada658cbcb329a530ffe8307635574553b9bc2b9aabd62fbbab6",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "e469266c7c1419564f7c3a576798d685d24ba64c145faef61303b2bad29a7b19",
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": "6acefda111f43b0644bbd293e1ade09738d5f0368afb49143c0d48c9f1a99eca",
+    "apps/mobile/tsconfig.json": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+    "apps/mobile/vitest.config.ts": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+    "apps/mobile/package.json": "f11c6622802cadc106a105aecce6f3d7e4d51c07e980af455092831391b04310",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9",
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": "19f969da39011cedae79e997ec0a54b5444e35f1461864d799719782955b3270",
+    "apps/mobile/src/features/capture/CameraCapture.tsx": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": "4351f5b55cb56562fe59be0dc5d233cd021c7658c5a4205e17703d0a5ea844db",
+    "apps/mobile/metro.config.cjs": "c8865b783f6e239b1c9e0b552402f995f4219faa3c1f85b89b8d0d90e846d042",
+    "experiments/visual-features/tracker.js": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "experiments/visual-features/feature-observations.js": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+  },
+  "tools": {
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/package.json": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+  },
+  "execution_elapsed_s": 45.064727849996416,
+  "original_cleanup_members": [],
+  "remaining_owned_members": [],
+  "cleanup_elapsed_s": 0.10662281700933818,
+  "tools_after": {
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/package.json": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+  },
+  "tools_unchanged": true,
+  "source_after": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "ac0ab2a74f680c717ad49e33d02e8c64cc58413f69bee4e90a5d335732c4ae4e",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "8abfd249db8eada658cbcb329a530ffe8307635574553b9bc2b9aabd62fbbab6",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "e469266c7c1419564f7c3a576798d685d24ba64c145faef61303b2bad29a7b19",
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": "6acefda111f43b0644bbd293e1ade09738d5f0368afb49143c0d48c9f1a99eca",
+    "apps/mobile/tsconfig.json": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+    "apps/mobile/vitest.config.ts": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+    "apps/mobile/package.json": "f11c6622802cadc106a105aecce6f3d7e4d51c07e980af455092831391b04310",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9",
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": "19f969da39011cedae79e997ec0a54b5444e35f1461864d799719782955b3270",
+    "apps/mobile/src/features/capture/CameraCapture.tsx": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94",
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": "4351f5b55cb56562fe59be0dc5d233cd021c7658c5a4205e17703d0a5ea844db",
+    "apps/mobile/metro.config.cjs": "c8865b783f6e239b1c9e0b552402f995f4219faa3c1f85b89b8d0d90e846d042",
+    "experiments/visual-features/tracker.js": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "experiments/visual-features/feature-observations.js": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+  },
+  "source_unchanged": true,
+  "total_elapsed_s": 45.26042669000162
+}

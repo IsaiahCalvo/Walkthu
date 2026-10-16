@@ -1,0 +1,37 @@
+{
+  "kind": "Actual corrected diagnostic focused checks; prior failure preserved separately",
+  "files": {
+    "aggregate.json": {
+      "sha256": "46b2247d8a30d146a3e73829bbb6ec1c36c2e81777da94c7dd5dd9773867c7d7",
+      "bytes": 953
+    },
+    "diagnostics-controller-composition-tests.log": {
+      "sha256": "9cc2c68b4ad10b0742666547c1f67c6db440e6ca018b8182ab8437ee347fe115",
+      "bytes": 8121
+    },
+    "full-mobile-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "receipt.json": {
+      "sha256": "803e17f1d1aa4e35f4c86ab20c2ee5bf7637a1e0e4adcbbab506fbc44e9781a8",
+      "bytes": 7057
+    },
+    "run.py": {
+      "sha256": "582f4d27b1f515cd44586a2cffd7ebbe21be4bb74b043e36feca311dab8e1506",
+      "bytes": 6179
+    },
+    "source-freeze.json": {
+      "sha256": "73882262d359934dffef03c20dd5e06dc38a8a60ba98c44180d7a7fd1a1fc0a8",
+      "bytes": 2028
+    },
+    "supervisor.log": {
+      "sha256": "803e17f1d1aa4e35f4c86ab20c2ee5bf7637a1e0e4adcbbab506fbc44e9781a8",
+      "bytes": 7057
+    },
+    "tests.json": {
+      "sha256": "63060d7c7374749f4de703790391de34da88ec66b9cb69da08e3fab4eea531f5",
+      "bytes": 16135
+    }
+  }
+}

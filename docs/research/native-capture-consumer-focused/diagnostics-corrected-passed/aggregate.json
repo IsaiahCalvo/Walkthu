@@ -1,0 +1,21 @@
+{
+  "state": "passed",
+  "source_commit": "3dccab5e72d8e08a2cf7e5b4262d31e5ab249036",
+  "unchanged_product_commit": "64dc8b3424a0ea9d1926c274d6ec5cd0412add8b",
+  "authored_cases_passed": 39,
+  "controller_cases": 27,
+  "actual_composition_host_cases": 12,
+  "full_mobile_types_exit_code": 0,
+  "source_config_guard_count": 16,
+  "tool_guard_count": 4,
+  "source_unchanged": true,
+  "tools_unchanged": true,
+  "execution_elapsed_s": 45.064727849996416,
+  "cleanup_elapsed_s": 0.10662281700933818,
+  "whole_elapsed_s": 45.26042669000162,
+  "original_owned_processes": [],
+  "remaining_owned_processes": [],
+  "prior_failed_phase": "../diagnostics-initial-failure/receipt.json",
+  "prior_failed_receipt_sha256": "99534ed23f969ed2c391240584daada852a5d1a0e10401ce14d2690cfb38a2bb",
+  "limits": "Authored software/ReactNative host mocks and full mobile types only; no native hardware/API/VIO/physical qualification, no new Metro/Hermes run for this delta."
+}

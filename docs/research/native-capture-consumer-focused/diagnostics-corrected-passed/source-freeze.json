@@ -1,0 +1,47 @@
+{
+  "source_commit": "3dccab5e72d8e08a2cf7e5b4262d31e5ab249036",
+  "state": "SOURCE ONLY corrected fixture barrier; prior38/39 failure preserved, no retry/types executed",
+  "files": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "sha256": "ac0ab2a74f680c717ad49e33d02e8c64cc58413f69bee4e90a5d335732c4ae4e",
+      "bytes": 33138
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "sha256": "8abfd249db8eada658cbcb329a530ffe8307635574553b9bc2b9aabd62fbbab6",
+      "bytes": 29132
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "sha256": "e469266c7c1419564f7c3a576798d685d24ba64c145faef61303b2bad29a7b19",
+      "bytes": 5356
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "sha256": "6acefda111f43b0644bbd293e1ade09738d5f0368afb49143c0d48c9f1a99eca",
+      "bytes": 16352
+    }
+  },
+  "proposed_checks": {
+    "whole_cap_s": 90,
+    "commands": [
+      [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "src/features/capture/CaptureScreen.camera-integration.test.ts",
+        "--maxWorkers=1"
+      ],
+      [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ]
+    ],
+    "expected_case_count": 39,
+    "scope": "Actual controller+canonical authoredJSfeat/actual composition host controls and full mobile types only; no new app/runtime/metric qualification"
+  },
+  "product_source_unchanged_from": "64dc8b3424a0ea9d1926c274d6ec5cd0412add8b",
+  "failure_receipt_sha256": "99534ed23f969ed2c391240584daada852a5d1a0e10401ce14d2690cfb38a2bb",
+  "fixture_correction": "Three added helper lines await exactly one additional passive native-host mount after actual explicit start; no expected counts/assertions removed or product edits."
+}
