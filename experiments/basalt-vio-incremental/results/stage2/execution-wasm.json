@@ -1,0 +1,599 @@
+{
+  "run_id": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d",
+  "passed": false,
+  "previous_runs": [],
+  "phase": "selected-target-completed-other-target-not-executed",
+  "selected_targets": [
+    "wasm"
+  ],
+  "controls": {
+    "native-normal": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-bad-bias": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-bad-seed": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-normal": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-controls.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-controls-case",
+        "/run/calibration.json",
+        "/run/config.json",
+        "normal"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.522300697004539,
+      "log_sha256": "46b0cdd0612432ef6669a2575a1fac70cc74b05b6818ab9022c01463be8dfd5f",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-control-normal.log",
+      "expected_exit_code": 0,
+      "passed": true,
+      "summary": {
+        "authored_control_cases": 14,
+        "fresh_epoch_max_component_difference": 0.0,
+        "ground_truth_read": false,
+        "native_qualified_positions": 0,
+        "passed": true,
+        "source_clock_integer_ns": true
+      },
+      "phase": "completed"
+    },
+    "wasm-bad-bias": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-controls.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-controls-case",
+        "/run/calibration.json",
+        "/run/config.json",
+        "bad-bias"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.27470615999482106,
+      "log_sha256": "6c05bb6919e692db0e54d343ec25eeda5cfab14416527ec606e4e750a1234b1e",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-control-bad-bias.log",
+      "expected_exit_code": 1,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-bad-seed": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-controls.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-controls-case",
+        "/run/calibration.json",
+        "/run/config.json",
+        "bad-seed"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.6345901890017558,
+      "log_sha256": "9a4f3794d44815a517b5292da29edf1ca89af7f0f6d0512cd42751516a5931c7",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-control-bad-seed.log",
+      "expected_exit_code": 1,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-throw": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-throw.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-controls-case"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.34102837200043723,
+      "log_sha256": "f70bfccc36db96085a6a95c2f7bdd173c20ebe00d16dac404a3c6b58ed9225da",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-throw-control.log",
+      "passed": true,
+      "phase": "completed"
+    },
+    "native-parser-positive-integers": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-parser-fractional-clock": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-parser-integral-float-clock": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "native-parser-fractional-id": {
+      "phase": "not-executed",
+      "passed": false
+    },
+    "wasm-parser-positive-integers": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-parser-positive-integers",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.48890565399779007,
+      "log_sha256": "3b867763ec57b5d3289c2d703a2aa1336cdcf332e6e159699cd53dbe40dd7327",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-parser-positive-integers.log",
+      "expected_exit_code": 0,
+      "passed": true,
+      "input_sha256": "b0624891413e2c1235b1f5c91f5fb6db2b54a906c33a2eb7ede2b90f6f724dfe",
+      "phase": "completed"
+    },
+    "wasm-parser-fractional-clock": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-parser-fractional-clock",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.5236802990111755,
+      "log_sha256": "450064c234b992a30a9b5166bbadf435cb75cf87ef73fdfbb032cfe521d917ba",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-parser-fractional-clock.log",
+      "expected_exit_code": 1,
+      "passed": true,
+      "input_sha256": "3321c53698e87b93eee2d26349d2872087df7825aaa08c70b0568c67803f5b4a",
+      "phase": "completed"
+    },
+    "wasm-parser-integral-float-clock": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-parser-integral-float-clock",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.33071634799125604,
+      "log_sha256": "603fbd81a0040fdc9b71deec498971a21554b61b5485eb9ef090d2feaaf53c6c",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-parser-integral-float-clock.log",
+      "expected_exit_code": 1,
+      "passed": true,
+      "input_sha256": "25503d60535adb75239fbbeeb303f0d11bc1e3274e3005b28193b6eac90cd07a",
+      "phase": "completed"
+    },
+    "wasm-parser-fractional-id": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/wasm-parser-fractional-id",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_s": 0.4761593910079682,
+      "log_sha256": "87fd4dfaaed30a8e2362b501262bef715f80f0b433792cffb8ca3b81be0770b1",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-parser-fractional-id.log",
+      "expected_exit_code": 1,
+      "passed": true,
+      "input_sha256": "bfe54371b70a3fcc3ecff645ce2bf609d036cfba70beb952bc8d39e5ebb95829",
+      "phase": "completed"
+    }
+  },
+  "cases": {
+    "native-stereo": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "native-mono": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "native-empty": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "native-stereo-prefix": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 61
+    },
+    "native-stereo-future": {
+      "phase": "not-executed",
+      "passed": false,
+      "expected_queries": 121
+    },
+    "wasm-stereo": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/cases/wasm/stereo",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 4.484351961000357,
+      "log_sha256": "b82c9321f831c453cb83cceb23ffa9275428198927a52d65fedb85840e61ea42",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-stereo.log",
+      "input_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "7b973c461ebc3167f0ec6d222fd7da15e6a599bf8c786398fa8424a74645262b",
+      "output_bytes": 111619,
+      "emitted_states": 121,
+      "eligible_states": 120,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "native_incremental_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 9.547918011776346e-15,
+        "max_translation_difference_authored_m": 9.796351940892724e-15,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.7448272062365053e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-mono": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/cases/wasm/mono",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 5.286673152993899,
+      "log_sha256": "edc21de06dcc95a11a71bfa07434a1c679b9e9d8d87f8677a68ed14be654a998",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-mono.log",
+      "input_sha256": "9db4a71ff9b8cc58534a6ea05b5e76bfdab72d2ff8a907567765e039a808d004",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "71f0a6f2b89a0a7be845c05f595edbc71aee5ceef5a098665ad0b6495f43f172",
+      "output_bytes": 109827,
+      "emitted_states": 121,
+      "eligible_states": 120,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "native_incremental_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 2.020605904817785e-14,
+        "max_translation_difference_authored_m": 2.0648548706421008e-14,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 9.010804255527027e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-empty": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/cases/wasm/empty",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.9088170619943412,
+      "log_sha256": "a14f83bb32795354b8c5e111ce8849947ec7f4a4e3aee06af562ed753d6e7bdd",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-empty.log",
+      "input_sha256": "3913e18ce257622884541fd49ee8ecf4e13825349241ac827ba7e7585fea8151",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "2382a26b58fe9524a911a3c697e0427802b01121ea08f5090c0c647f7d299d40",
+      "output_bytes": 107608,
+      "emitted_states": 121,
+      "eligible_states": 0,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "native_incremental_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 3.0228358547815303e-19,
+        "prefix_control": false,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-stereo-prefix": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/cases/wasm/stereo-prefix",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.2145591320004314,
+      "log_sha256": "c2ada6b2c97ee7f14ad51311469f97932c5f8baf3b806b81e223c6855b5b9d89",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-stereo-prefix.log",
+      "input_sha256": "1ae7ce714cee8cfa73054200cb7ef0cbda63bd424d5b77182e1fd6e15738b4ec",
+      "expected_queries": 61,
+      "coverage": {
+        "expected_output_queries": 61,
+        "emitted_output_queries": 61,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "06432496813329204932666f127b0b57a61c25e65db1233903c6e526b42d73ac",
+      "output_bytes": 56172,
+      "emitted_states": 61,
+      "eligible_states": 60,
+      "batch_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "native_incremental_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 4.193694003173931e-16,
+        "max_translation_difference_authored_m": 4.910952833065001e-16,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 2.220446049250313e-16,
+        "prefix_control": false,
+        "passed": true
+      },
+      "prefix_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    },
+    "wasm-stereo-future": {
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/runtime.cjs",
+        "/workspace/scratch/basalt-vio-incremental-external/wasm-driver.wasm",
+        "/workspace/scratch/basalt-vio-incremental-external/3960726e-81fb-4a6d-ab1e-aaedb7a5c12d/cases/wasm/stereo-future",
+        "/run/events.jsonl",
+        "/run/calibration.json",
+        "/run/config.json",
+        "/run/output.jsonl"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.8169612000056077,
+      "log_sha256": "7016bfe9aeeba40e74c900dba03d6b7f6845ed33fa67b3be8b7a1034783c97e8",
+      "log_name": "3960726e-81fb-4a6d-ab1e-aaedb7a5c12d-wasm-stereo-future.log",
+      "input_sha256": "1b03be2f0bd149a080f4a2a2f489b965d364755a8201a3f53fa00d25301da65a",
+      "expected_queries": 121,
+      "coverage": {
+        "expected_output_queries": 121,
+        "emitted_output_queries": 121,
+        "missing_output_queries": 0,
+        "extra_output_queries": 0,
+        "duplicate_output_targets": 0,
+        "source_target_mismatches": 0,
+        "passed": true
+      },
+      "output_sha256": "6b4358c8c4bf8975ddd4d39ab7b20a644a7b73350b1a66f3a64dda539217ce12",
+      "output_bytes": 110452,
+      "emitted_states": 121,
+      "eligible_states": 60,
+      "batch_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": false,
+        "passed": true
+      },
+      "native_incremental_parity": {
+        "reference_states": 121,
+        "candidate_states": 121,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 121,
+        "max_position_component_difference_authored_m": 3.135269821541442e-12,
+        "max_translation_difference_authored_m": 3.683814569336662e-12,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 5.787234637366113e-13,
+        "prefix_control": false,
+        "passed": true
+      },
+      "prefix_parity": {
+        "reference_states": 61,
+        "candidate_states": 61,
+        "contract_or_category_violations": 0,
+        "numeric_pairs": 61,
+        "max_position_component_difference_authored_m": 0.0,
+        "max_translation_difference_authored_m": 0.0,
+        "max_rotation_difference_degrees": 0.0,
+        "max_sign_invariant_quaternion_component_difference": 0.0,
+        "prefix_control": true,
+        "passed": true
+      },
+      "ingress_consumption_violations": 0,
+      "passed": true,
+      "phase": "completed"
+    }
+  },
+  "native_qualified_positions": 0,
+  "ground_truth_read": false,
+  "protocol_sha256": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+  "post_compile_tooling_amendments": {},
+  "source_freeze": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "BASALT-LICENSE.txt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "README.md": "678b7e42dbbc639c6413ddf2d584db08d78d483fefa5f2173677341f693f4e44",
+    "THIRD-PARTY-NOTICES.md": "397bf5f15dc7ac2f088f22ccb8620b45130a5a4f180e4134a5ed666146d6853c",
+    "admission-amendment.md": "5f907d252c7ec2f79c2ae000e9b3ae454d83740f6391d602e009c66d6355f39c",
+    "amendment-1.md": "a19cd12fecdd443308daed7665b68a0f5d27c6b36cceaf3c169dc39c6738ac50",
+    "build.py": "e931674d740a249077d38d4633848954acb4a42b79b02020ac20cf46d0106646",
+    "build_stage2.py": "56c8f3e6c11390aa40a86a2904326020eeb61fd3d10780ccba33d5d21274e841",
+    "controls.cpp": "2cf58a3ab2cf8c643c5bb76f099ae31e782188e8a0f3ed9cae15c20c24d231bc",
+    "driver.cpp": "1e214d8d50832af547f8a846135ff9cde5915d90adc4f62095dd2cd80371aba5",
+    "history/build-attempt-1.py.source": "0f08bd6d2efad2d1d38aee8ee6f4ecd1f1d11a65fa9155f440bcc64774331d68",
+    "history/controls-before-admission.cpp.source": "96ee1a4c157d46840e9873033eb8fe638f46e9c1bea197e36273d6576b17cc48",
+    "history/notices-before-native-scope-clarification.md.source": "1b4891ba8a803f3063c2606363c73c2f8b48698cddb241dfb6b6e7ef5be8ba23",
+    "history/protocol-before-admission.md.source": "a088e52b2b887f043b37b99149b0556f7a0924ae24b336f539a01b0f62e707d2",
+    "history/replay-before-native-phase.py.source": "74b4cdfad0a9b3a62edb9a5b43f557c637e8c378a887242647ebca12ed1b6cda",
+    "history/replay-native-only.py.source": "11227c6f128b9c77fe9a942b4b929deda6f5ca7b651d64a33b6da525aabbd378",
+    "history/test-lifecycle-before-selection-regression.py.source": "af6fbff6f45a6ad8fe252551450aaf5ccd54158d1b5a80bfb657c2b7027db94d",
+    "history/worker-before-admission.inc.source": "68fcc417310afca8a26271f9aa705fcbbfc20d3bc7509bc4ded2ccbd022a29c5",
+    "incremental-api.inc": "f0ff87c1405efc5be8ab32b280b98514772850f07868c6e116dc3be5d19fe2b2",
+    "incremental-state.inc": "ec30ceb77ae7a2240f78f9d8eb3e58aaa8fbafd0d0b202af53a220046910a441",
+    "incremental-worker.inc": "80a894c9f50ee08b1274bee764db6de76b0c9ea091b2b2949086c26962a03670",
+    "incremental.patch": "68ed3924546f4229108f69a88f1565f05029c55efc6280bb8110daa649138538",
+    "prepare.py": "bd15063b9531e587845d958d0452322a522181e563c5d92cfc8afec208204885",
+    "protocol-stage2.md": "f8a72b788adb1628aa88314e7b1afd4ac599e137069e6f1030e22bc7b9603fd8",
+    "protocol.md": "4e3f90482ffccb4fb2f03f236e49e9a6654063559d7c4c8626b40333bc7fd8ef",
+    "replay.py": "f9e0962681e90a3bfa153d2c1b261c61072c329c33360f480951cba73e8ca3dc",
+    "test_build.py": "022145df83909ad4ca58552a3d81d75739c242457c8f5d744b1775335a73a30a",
+    "test_lifecycle.py": "e9caf37e5f90630622eacc147326affde5145f2d2e958921b3fb5137d871d76f",
+    "test_prepare.py": "89668d5fd5645ed2684d7b79dd3013c7b25f7882e11790a4a889c608b4803e9f",
+    "test_stage2.py": "0dbe7a90aa8c354b597a4b6d55e682fc6f07ca12e85119b4648913926506b501"
+  },
+  "build_sha256": "6110f5b0dca17285d9d6ba6341cbb7d6148a72d73385172380958f054dbdce42",
+  "runtime_budget_s_per_target": 120,
+  "predeclared_cases": 5,
+  "build_stage": "stage2",
+  "stage2_protocol_sha256": "f8a72b788adb1628aa88314e7b1afd4ac599e137069e6f1030e22bc7b9603fd8",
+  "current": {
+    "group": "cases",
+    "name": "wasm-stereo-future"
+  },
+  "native_phase_sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+  "selected_phase_passed": true,
+  "wall_s": 20.555068305999157,
+  "source_unchanged": true
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "mechanical incremental native/WASM authored parity, not physical qualification",
+  "both_selected_phases_passed": true,
+  "native_execution_sha256": "4a5b2552b06b4d0692b829632231ab27dac628197e72c24cc2e694a8db3ec606",
+  "wasm_execution_sha256": "e57d4ef27d45db1b25e24d9f5dcb2c4d08b634323876eca979fbf9cd4d0e45cf",
+  "build_sha256": "6110f5b0dca17285d9d6ba6341cbb7d6148a72d73385172380958f054dbdce42",
+  "source_unchanged": true,
+  "native_queries": 545,
+  "wasm_queries": 545,
+  "native_API_controls": 15,
+  "wasm_API_controls": 14,
+  "native_subprocess_controls": 7,
+  "wasm_subprocess_controls": 8,
+  "qualified_positions": 0,
+  "original_stage1_failure_retained": true,
+  "no_active_owned_children_observed_after_runtime_exit": true,
+  "exact_native_to_original_states": 363,
+  "exact_WASM_to_batch_states": 545,
+  "exact_prefix_pairs_per_target": 122,
+  "native_WASM_max_translation_difference_authored_m": 3.683814569336662e-12,
+  "artifacts": {
+    "stage2-wasm-estimator.o": {
+      "bytes": 346199,
+      "sha256": "defe964422bdfe9422cd13434450bfbf1c2471aa8ca418384956f26256af5712"
+    },
+    "stage2-wasm-driver.o": {
+      "bytes": 393814,
+      "sha256": "2cc3da8b6f7d901557ec8f3d781fa92d17671abbe4d90c46470a5155d644e968"
+    },
+    "stage2-wasm-controls.o": {
+      "bytes": 270695,
+      "sha256": "9e5a6f7677ecd687aabda7b0e9af2d826513f84b07b93f1d69e902721e663586"
+    },
+    "wasm-driver.wasm": {
+      "bytes": 4371575,
+      "sha256": "6f3cced322840f7e54ecff1cb06c1e2d0ee619c7e324de36e33e89e94fe79b61"
+    },
+    "wasm-controls.wasm": {
+      "bytes": 4210509,
+      "sha256": "8e11429ca218098fdf5032a4fc79237dde2a346f9792c81cb39d66dc65689f59"
+    },
+    "wasm-throw.wasm": {
+      "bytes": 203078,
+      "sha256": "215d5a54a72864b36d1d1f782c17a917f031370c3e8679334111f2b268f93f0f"
+    }
+  }
+}

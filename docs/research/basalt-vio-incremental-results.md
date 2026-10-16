@@ -1,12 +1,17 @@
-# Actual incremental Basalt kernel: native passed, first WASM build incomplete
+# Actual incremental Basalt kernel: native and WASM authored controls passed
+
+Stage2 completed the missing WASM build and passed all545authored queries plus
+controls; the retained stage1 account below records the original incomplete
+attempt. Both targets now execute the real per-target kernel. This establishes
+mechanical parity, not a qualified browser/phone positioning provider.
 
 This changes the real estimator from a deferred all-input worker into an explicit
 one-camera-target pump. It retains persistent preintegration/lookahead state and
 the original numerical target body and measure/optimization/marginalization
-suffix. Actual native execution passed; the first WASM estimator compilation hit
-its180s unit cap. No complete incremental WASM module or browser/phone execution
-exists at this checkpoint. The earlier full **batch** WASM module is a separate
-milestone, not evidence that this new incremental kernel ran in WASM.
+suffix. At the retained stage1 checkpoint, native execution passed while the
+first WASM estimator compilation hit its180s unit cap. Stage2 below supplies the
+actual incremental WASM evidence. The earlier full **batch** WASM module remains
+a separate milestone. No browser/phone execution is claimed by this lane.
 
 ## Frozen inputs and implementation
 
@@ -113,9 +118,62 @@ feature IDs are not a VIO world frame. Real camera calibration, acquisition cloc
 extrinsics and IMU synchronization remain required and unknown for stock Go.
 No native/live provider, metre position, walking direction or floor is enabled.
 
-Next executable task: independently review a separate bounded stage2 completion
-plan, reuse the exact native objects/binaries and14unchanged WASM math objects,
-compile only the missing WASM estimator/driver/controls, then execute the same
-frozen WASM controls and five cases against these native outputs. After it passes,
-the parent can link a thin persistent C ABI/browser reactor without rebuilding
-or replacing estimator equations.
+The stage1 continuation called for a separately reviewed bounded WASM completion
+using the exact native objects and14unchanged math objects. That continuation is
+implemented and executed below, while its original failed attempt remains saved.
+
+
+## Separate stage2 actual WASM completion
+
+The parent authorized a separate bounded completion stage after stage1 expired.
+`protocol-stage2.md` was frozen before a new persisted900s budget began. It
+retained the original failed build/anchor/native execution, unchanged typed API,
+exact numerical body/suffix, configuration and all scoring gates. Estimator0's
+new450s unit cap addressed a resource timeout. Native objects/binaries, the13
+unaffected native archive members,26 ABI proofs and14WASM math/fmt objects were
+reused only after exact identity checks. No dependencies or native units rebuilt.
+An additional guard verifies the actual compiler's old-worktree shim include root
+has the exact seven-file set/content from the immutable baseline, rather than
+assuming a matching local directory. The actual prepared CPP/header receipt is
+pinned to the stage1 publication inventory before supplied digests are trusted.
+
+Independent source preflight passed80checks and18authored Python tests. The actual
+build exited0 in323.973s with unchanged source: estimator143.122s,driver61.127s,
+controls89.763s, links0.331s/0.907s and actual same-flag throw control0.472s.
+All fit the separately declared budget. Only the newly compiled estimator/driver/
+controls/throw use the already authorized official -fignore-exceptions flag;
+all14old math object flags/bytes remain unchanged. Real exception paths still
+hard-fail; no fake ABI symbol, numeric fallback or catch recovery was added.
+
+The actual WASM-only phase exited0 in20.555s. All eight subprocess controls passed,
+including14normal API cases and separate throw, bad-bias, unsupported-seed and
+parser controls. Every one of545current query outputs passed exact count/clock/
+category coverage. All five cases match the original batch WASM outputs exactly;
+the native incremental comparison's maximum translation residual is3.684e-12
+**authored metres**. Truncated-prefix and changed-future controls preserve both
+61-state prefixes exactly. Ingestion/consumption violations remain0, empty visual
+eligibility0, and qualified physical positions0. Native output bytes are reused
+from its previously passed phase, not rerun or tuned. Both individual receipts
+keep passed:false because each selects one target; stage-summary.json separately
+records that both selected phases passed. No failed first-stage evidence is reset.
+
+The build receipt SHA256 is
+6110f5b0dca17285d9d6ba6341cbb7d6148a72d73385172380958f054dbdce42;
+the WASM execution receipt is
+e57d4ef27d45db1b25e24d9f5dcb2c4d08b634323876eca979fbf9cd4d0e45cf.
+The actual driver module is4,371,575bytes, SHA256
+6f3cced322840f7e54ecff1cb06c1e2d0ee619c7e324de36e33e89e94fe79b61.
+The new estimator object is346,199bytes, SHA256
+defe964422bdfe9422cd13434450bfbf1c2471aa8ca418384956f26256af5712.
+Its actual external path and full compiler/include/link commands are in
+build-stage2.json, along with exact native objects/archive/tool and reused math
+identities. Artifacts remain outside Git. Source stayed unchanged throughout the
+actual build and execution. After whole-attempt exit, exact process inspection
+found no owned compiler/runtime children; the CPU lane was released to the parent.
+
+Next executable task: the parent can now compile a thin persistent reactor C ABI
+against these proven objects, with decimal-string nanosecond metadata and explicit
+Waiting/Emitted/Invalid/Closed states, and test the real browser caller. This stage
+is a typed C++ target pump exercised through command harnesses; it does not itself
+claim a browser-callable persistent ABI, camera calibration, synchronized sensor
+capture, physical accuracy, heading, floor or recovery.

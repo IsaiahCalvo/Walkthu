@@ -6,7 +6,7 @@ from build import run,reuse_snapshot,matching
 spec=importlib.util.spec_from_file_location('batch_replay',BASE/'replay.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--cache',required=True);parser.add_argument('--external',required=True);parser.add_argument('--batch-external',required=True);parser.add_argument('--only',choices=['native','wasm']);args=parser.parse_args();only=args.only
+ parser=argparse.ArgumentParser();parser.add_argument('--cache',required=True);parser.add_argument('--external',required=True);parser.add_argument('--batch-external',required=True);parser.add_argument('--only',choices=['native','wasm']);parser.add_argument('--stage2',action='store_true');args=parser.parse_args();only=args.only;stage2=args.stage2
  cache=Path(args.cache).resolve();root=Path(args.external).resolve();previous=Path(args.batch_external).resolve()
  result=root/('execution-'+only+'.json' if only else 'execution.json');prior=json.loads(result.read_text()) if result.exists() else None
  history=[*prior.get('previous_runs',[]),{k:v for k,v in prior.items() if k!='previous_runs'}] if prior else []
@@ -15,12 +15,15 @@ def main():
  control_names=[target+'-'+name for target in ['native','wasm'] for name in ['normal','bad-bias','bad-seed']]+['wasm-throw']+[target+'-parser-'+name for target in ['native','wasm'] for name in ['positive-integers','fractional-clock','integral-float-clock','fractional-id']]
  out={'run_id':str(uuid.uuid4()),'passed':False,'previous_runs':history,'phase':'pending-preflight','selected_targets':targets,'controls':{name:{'phase':'not-executed','passed':False} for name in control_names},'cases':{name:{'phase':'not-executed','passed':False,'expected_queries':61 if name.endswith('stereo-prefix') else 121} for name in case_names},'native_qualified_positions':0,'ground_truth_read':False,'protocol_sha256':sha(HERE/'protocol.md')}
  result.write_text(json.dumps(out,indent=2)+'\n')
- build=json.loads((root/'build.json').read_text())
+ build_path=root/('build-stage2.json' if stage2 else 'build.json');build=json.loads(build_path.read_text())
+ if stage2 and (only!='wasm' or build.get('stage')!='separate-stage2'):raise ValueError('stage2 requires explicit WASM-only completion')
+ if stage2 and build.get('stage2_protocol_sha256')!=sha(HERE/'protocol-stage2.md'):raise ValueError('stage2 protocol changed')
+ if stage2 and not matching(build.get('external_input_freeze',{})):raise ValueError('stage2 external input provenance changed')
  if reuse_snapshot(previous)!=build.get('reused_source_freeze'):raise ValueError('reused helper/header provenance changed')
  if not build['source_unchanged'] or (not build['completed'] and only!='native'):raise ValueError('complete unchanged selected-target build required')
  if only=='native' and not all('native-'+name in build.get('binaries',{}) for name in ['driver','controls']):raise ValueError('native binaries incomplete')
  if build['protocol_sha256']!=out['protocol_sha256']:raise ValueError('protocol changed')
- tooling_only={'build.py','replay.py','test_lifecycle.py'}
+ tooling_only=set() if stage2 else {'build.py','replay.py','test_lifecycle.py'}
  out['post_compile_tooling_amendments']={name:{'compiled_receipt_sha256':digest,'runtime_sha256':sha(HERE/name)} for name,digest in build['source_freeze'].items() if name in tooling_only and sha(HERE/name)!=digest}
  if any(sha(HERE/name)!=digest for name,digest in build['source_freeze'].items() if name not in tooling_only):raise ValueError('compiled source snapshot changed')
  batch_result=previous/'execution-stage2.json'
@@ -36,7 +39,7 @@ def main():
  calibration=cache/'source/data/tumvi_512_ds_calib.json';config=cache/'source/data/tumvi_512_config.json'
  if sha(calibration)!='6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c' or sha(config)!='3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d':raise ValueError('calibration/config changed')
  runtime_freeze={str(p.relative_to(HERE)):sha(p) for p in sorted(HERE.rglob('*')) if p.is_file() and 'results' not in p.parts and '__pycache__' not in p.parts}
- out.update(phase='running',source_freeze=runtime_freeze,build_sha256=sha(root/'build.json'),runtime_budget_s_per_target=120,predeclared_cases=5)
+ out.update(phase='running',source_freeze=runtime_freeze,build_sha256=sha(build_path),runtime_budget_s_per_target=120,predeclared_cases=5,build_stage='stage2' if stage2 else 'stage1',stage2_protocol_sha256=sha(HERE/'protocol-stage2.md') if stage2 else None)
  starts={};all_outputs={};start=time.monotonic()
  def save():result.write_text(json.dumps(out,indent=2)+'\n')
  def mark(group,name):
@@ -125,7 +128,7 @@ def main():
   if current:out[current['group']][current['name']].update(phase='failed',passed=False,error=str(error))
   raise
  finally:
-  out['wall_s']=time.monotonic()-start;out['source_unchanged']=matching({str(HERE/name):digest for name,digest in runtime_freeze.items()}) and matching(build['reused_source_freeze'])
+  out['wall_s']=time.monotonic()-start;out['source_unchanged']=matching({str(HERE/name):digest for name,digest in runtime_freeze.items()}) and matching(build['reused_source_freeze']) and (not stage2 or matching(build['external_input_freeze']))
   if not out['source_unchanged']:out['passed']=False;out['selected_phase_passed']=False
   out['phase']=('completed' if only is None else 'selected-target-completed-other-target-not-executed') if out.get('selected_phase_passed') else 'failed'
   save();print(json.dumps(out))

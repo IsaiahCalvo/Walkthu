@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "scope": "Independent actual incrementalstage2 report/publication consistency only after actual296check audit",
+  "manifest_sha256": "e2641959c4573b6f0cbedff982a30ea322e72b08e533835d3ebf42cd3cf12979",
+  "report_sha256": "d3c45b4ba7fc047e62c9bafb6d1179dbfdc80454b3f5916e9698d96a3ba43d71",
+  "files_checked": 47,
+  "failures": [],
+  "actual_audit_sha256": "aeeb9ac9a7af0559ab6e1d43d7d597b12adf4443dce3e3174674863169ad9e59",
+  "reviewed_claims": [
+    "Stage1 partial native545/failed180sWASM/expired900s stayshistorical unchanged",
+    "Separate stage2 actual323.973s build/20.555s WASM545outputs/14API+8controls complete, allbatchsavedparityexact and122prefixpairs exact",
+    "Savednativeincrementalmax3.684e-12authoredm/no rawresidualrecomputation by reviewer",
+    "Two individual selectedtargetreceipts keep passedfalse; combinedstage-summary binds both native/WASM phase hashes and true selectedphase results",
+    "Thin persistent reactor/browser not claimed alreadydelivered; calibration/carry/clock/physicalqualification unknown/native0",
+    "Current owned README/API/numerical/protocol source unchanged during parentcompile; only separate report/results published"
+  ],
+  "limits": [
+    "No compile/test/candidate/replay repeated for publication check",
+    "Raw coordinate/image/IMU/pose/reference rows not parsed",
+    "Actualaudit296checks is separate artifact; additional publicationinventory proof shouldremain noncircular"
+  ]
+}

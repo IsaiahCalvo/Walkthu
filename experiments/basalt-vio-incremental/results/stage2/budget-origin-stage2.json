@@ -1,0 +1,6 @@
+{
+  "stage": "separately-authorized-stage2",
+  "first_start_epoch_s": 1792135524.640838,
+  "deadline_epoch_s": 1792136424.640838,
+  "budget_s": 900
+}

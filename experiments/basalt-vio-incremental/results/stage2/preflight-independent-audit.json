@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checks": 80,
+  "failures": [],
+  "scope": "Independent read-only separate stage2 precompiler source/identity review",
+  "source_sha256": {
+    "build_stage2.py": "56c8f3e6c11390aa40a86a2904326020eeb61fd3d10780ccba33d5d21274e841",
+    "protocol-stage2.md": "f8a72b788adb1628aa88314e7b1afd4ac599e137069e6f1030e22bc7b9603fd8",
+    "replay.py": "f9e0962681e90a3bfa153d2c1b261c61072c329c33360f480951cba73e8ca3dc"
+  },
+  "actual_native_artifacts_checked": 6,
+  "actual_unaffected_WASM_objects_checked": 14,
+  "actual_ABI_depfile_checks": 26,
+  "actual_shim_files_checked": 7,
+  "independent_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experiments/basalt-vio-incremental -p 'test_*.py' -v",
+    "tests": 18,
+    "reported_wall_s": 0.897,
+    "result": "PASS",
+    "log_sha256": "4562fbbb3be1dd7c1a78d18bd03b64e7afd1d7c1f6756d97646aafc3eda5ee86"
+  },
+  "reviewed": [
+    "Stage1 expired900s/failure/native partial results remain immutable; separate declared stage2pending/history/900s max3attempts",
+    "450s estimator cap minremaining; no killedobject reuse; unchanged kernel/API/driver/control/gates",
+    "SDK/shim/header/source/helper/14math cache identities and exact native objects/26ABI evidence verified beforework; postwork hashes retained",
+    "Preparedreceipt pinned to immutable published stage1 digest prevents simultaneous preparedsource/receipt drift",
+    "WASM-only stage2 replay strict fullsourcefreeze and native-output hashes, all othertarget denominators unexecuted/fullpassedfalse"
+  ],
+  "limits": [
+    "No compilation/preprocessor/candidate/APIcontrol/trajectory replay by auditor",
+    "No raw event/pose/reference rows parsed; source/objects hashed only",
+    "Owner must execute required SDK/dependency/archive/actualidentity preflights under new declared deadline",
+    "Actual stage2 build/numerical/runtime outcome not yet established; no browser/phone/carry or physical tracking qualification"
+  ]
+}

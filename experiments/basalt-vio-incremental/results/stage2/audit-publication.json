@@ -1,0 +1,17 @@
+{
+  "scope": "additive noncircular audit publication; previous report/source inventory remains immutable",
+  "files": {
+    "experiments/basalt-vio-incremental/results/stage2/actual-independent-audit.json": {
+      "sha256": "aeeb9ac9a7af0559ab6e1d43d7d597b12adf4443dce3e3174674863169ad9e59",
+      "bytes": 4591
+    },
+    "experiments/basalt-vio-incremental/results/stage2/publication-independent-audit.json": {
+      "sha256": "484a761872c8183e28518d0d3fc2df636511f2003269fe7ffdb40d6fec3969f7",
+      "bytes": 1467
+    },
+    "experiments/basalt-vio-incremental/results/stage2/publication-manifest.json": {
+      "sha256": "e2641959c4573b6f0cbedff982a30ea322e72b08e533835d3ebf42cd3cf12979",
+      "bytes": 8767
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "passed": true,
+  "checks": 296,
+  "failures": [],
+  "scope": "Independent actual incrementalWASM stage2 source/object/binary/aggregate review; report/publication pending separate check",
+  "hashes": {
+    "build": "6110f5b0dca17285d9d6ba6341cbb7d6148a72d73385172380958f054dbdce42",
+    "execution": "e57d4ef27d45db1b25e24d9f5dcb2c4d08b634323876eca979fbf9cd4d0e45cf",
+    "module": "6f3cced322840f7e54ecff1cb06c1e2d0ee619c7e324de36e33e89e94fe79b61",
+    "auditor_script": "903a7237f25590adf70ee62d1a6c0f8326a0bb0440f2a8d9d4f4c5cceb7e211d"
+  },
+  "actual": {
+    "queries": 545,
+    "synthetic_eligible_diagnostics": 360,
+    "native_qualified_positions": 0,
+    "exact_saved_batch_pairs": 545,
+    "exact_saved_prefix_pairs": 122,
+    "maximum_saved_native_incremental_translation_difference_authored_m": 3.683814569336662e-12,
+    "internal_API_controls": 14,
+    "subprocess_controls": 8,
+    "build_stage2_window_s": 323.97284865379333,
+    "runtime_wall_s": 20.555068305999157,
+    "module_bytes": 4371575,
+    "estimator_object_bytes": 346199
+  },
+  "actual_binary_metadata": {
+    "imports": [
+      {
+        "module": "env",
+        "name": "__cxa_allocate_exception"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_throw"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_free_exception"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_begin_catch"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_end_catch"
+      },
+      {
+        "module": "env",
+        "name": "__cxa_rethrow"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "args_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "args_sizes_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "environ_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "environ_sizes_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "clock_time_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_close"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_fdstat_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_fdstat_set_flags"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_prestat_get"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_prestat_dir_name"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_read"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_seek"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_write"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "path_open"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "proc_exit"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": 2
+      },
+      {
+        "name": "_start",
+        "kind": 0
+      }
+    ],
+    "memory": [
+      [
+        1,
+        67108864,
+        536870912
+      ]
+    ]
+  },
+  "method": [
+    "Rehashed current executed source, baseline/external input proofs, actual objects/binaries and six independently reconstructed full command/source/helper/tool successful-job identities",
+    "Verified actual current SDK/shim paths remain source-pinned; SDK full extraction verification itself owner-executed, not repeated here",
+    "Independently parsed actual binary import/export/memory sections without compile/instantiate",
+    "Reconciled saved control exit/timeout/coverage/parity/category counts; actual source/event/output bytes hashed without row parsing"
+  ],
+  "limits": [
+    "No compiler/APIcontrol/native/Node/browser/scorer replay by auditor",
+    "Saved residuals and prefix differences not independently recomputed from raw poses; no rows/coordinates/GT parsed",
+    "Stage1 failedcompile/expired900s and earlier native545result remain immutable; this separate323.973s stage doesnot rewrite them",
+    "WASM-only receipt retains native other-target notexecuted/fullpassedfalse; combined milestone requires separately bound passednative phase",
+    "Ideal authored calibratedfeatures/timing only, no realimage/carry/nativephone/acquisition/physicalmetrictracking qualification",
+    "This is command-style incremental driver, not yet parentthinreactor/browser event-by-event proof",
+    "Final report/publication manifest still needs separate consistency audit"
+  ]
+}
