@@ -1,0 +1,7 @@
+{
+  "files_sha256": {
+    "experiments/jsfeat-device-profiles/results/manifest.json": "d58ab6b348f9085421d137da6283d849a1c6ba16fb1fedc769f33bf6d948cae0",
+    "experiments/jsfeat-device-profiles/results/independent-final-audit.json": "d8c36df9a948005ea5d3ed8a8d9e5a20cbdfae96d5dd18d80b2129368268743f",
+    "experiments/jsfeat-device-profiles/results/final-audit-completion.json": "17b98f4498446051715d8abf894fbcf756be7aa9586260b40f601984f138009a"
+  }
+}

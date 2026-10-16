@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "checks": 389,
+  "failures": [],
+  "scope": "Independent saved aggregate/publication reconciliation only, known public device-profile regression",
+  "source_commit": "f8d4ad2d1bb9481b67559481d71a19e17820b05d",
+  "manifest_sha256": "d58ab6b348f9085421d137da6283d849a1c6ba16fb1fedc769f33bf6d948cae0",
+  "report_sha256": "313fca1d9ef8e9a71f3cfcb7e73e08c55a9b6c3b5b718e6b38f8eeb23a11bc2b",
+  "replay_sha256": "dd5a6f0753d35459b9be5d1fa9fff47f41cd3794c8aaf22480aed2d8e923a2a8",
+  "freeze_sha256": "0f00ba7cc24c948ee47916fa5e6853336bfac002b17468a646854012a0afe76c",
+  "publication_files_checked": 29,
+  "own_tool_inputs_checked": 32,
+  "original_runtime_leaves_checked": 207,
+  "external_saved_files_hashed": 32,
+  "totals": {
+    "queries": 3845,
+    "finite": 3845,
+    "supported": 322,
+    "acks": 3845,
+    "observed_packets": 3340
+  },
+  "profiles": [
+    {
+      "profile": "160x120-nominal",
+      "queries": 1201,
+      "diagnostic_support": 10,
+      "support_fraction": 0.00832639467110741,
+      "supported_span_s": 0.450055246,
+      "saved_supported_RMSE_m": 0.012930043183819042
+    },
+    {
+      "profile": "320x240-nominal",
+      "queries": 1201,
+      "diagnostic_support": 156,
+      "support_fraction": 0.1298917568692756,
+      "supported_span_s": 7.750197439,
+      "saved_supported_RMSE_m": 0.015167522460059837
+    },
+    {
+      "profile": "512x384-nominal",
+      "queries": 1201,
+      "diagnostic_support": 156,
+      "support_fraction": 0.1298917568692756,
+      "supported_span_s": 7.750197439,
+      "saved_supported_RMSE_m": 0.018380629927785396
+    },
+    {
+      "profile": "320x240-empty",
+      "queries": 121,
+      "diagnostic_support": 0,
+      "support_fraction": 0.0,
+      "supported_span_s": null,
+      "saved_supported_RMSE_m": null
+    },
+    {
+      "profile": "320x240-frozen",
+      "queries": 121,
+      "diagnostic_support": 0,
+      "support_fraction": 0.0,
+      "supported_span_s": null,
+      "saved_supported_RMSE_m": null
+    }
+  ],
+  "phase_wall_s": {
+    "compile": 32.74607259899494,
+    "frontend": 131.4625055929937,
+    "native_with_selftest": 19.70573849999346
+  },
+  "method": [
+    "Rehashed publication, frozen source/tools, original runtime, actual binary and saved external file bytes without parsing raw feature/IMU/pose/reference rows",
+    "Recomputed denominator/support partitions, contiguous ordinal spans/cadence bounds, aggregate phase times and report table consistency from saved counters"
+  ],
+  "limits": [
+    "No compiler/frontend/native/scorer replay or test execution by this final reviewer",
+    "Saved residuals and raw-latch counts not independently recomputed from trajectories; no unscored-tail inspection",
+    "Known dataset calibration/pixel-center scaling/source clock plus synthetic receipt envelopes; no native/mobile/carry/synchronization/physical accuracy qualification",
+    "160profile only10/1201 support over0.450s;320/512 only156/1201 over7.750s of60s then sticky loss; no sustained tracking claim",
+    "Empty/frozen0support; frozen initial valid anchor is not supported metric tracking",
+    "Earlier whole-sequence lowcadence results not controlled resolution comparisons; no after-result tuning inferred",
+    "Original independent predata review remains separately identified; final audit does not repeat acquisition rights/downloads",
+    "No source or Git edits; postrun disk difference is receipt/bookkeeping, not hidden candidate input"
+  ]
+}
