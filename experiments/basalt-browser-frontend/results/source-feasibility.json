@@ -1,0 +1,46 @@
+{
+  "scope": "source-only feasibility; no compiler, authored/native image generation or sensor rows executed",
+  "source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "headers_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+  "selected_files_sha256": {
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/frame_to_frame_optical_flow.h": "4dcea7e31e8e0bc8cb24e307b46345057caa924f574c81c91460ad6b3365ae5e",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/optical_flow.h": "8510a2b64f05c5ee2870b1fbf7763e47dbeb8978e8c87c23fc037d33d4589696",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/patch.h": "22c46bf3032acbd67eab9736e32bbc743dcd8a0b6e1daed3044937608ce0ebfa",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/patterns.h": "d65feeffba558afd72bd5ab1d817440ad68822167b500d31b04102f9ecaf7d4e",
+    "/workspace/scratch/basalt-runtime-external/source/src/optical_flow/optical_flow.cpp": "cef916456892955f3ef6c69605aee3ceb198937156a97da3fbdaf35040939466",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/keypoints.h": "e4f429bd768f61d50f9b446441444f9822b7f6cb1f76e74d7a9caf2d995bd9b8",
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp": "b49f5e5dc6873bcbcb4cbac4cb9e129575c5fecabe3c492d8bbc25a1ce4b6b1b",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io.h": "37015cf7322f5a4bfd2bdcbdd165d1ee616ae11a64240df470acf695ec77c139",
+    "/workspace/scratch/basalt-runtime-external/headers/include/basalt/image/image.h": "139f6e6af91f7ce3d3e3a8764baef0faedca506e924f00fd335b831bae705f35",
+    "/workspace/scratch/basalt-runtime-external/headers/include/basalt/image/image_pyr.h": "a9754fc45974d8f1430e82bbf62defe20ae3e27a91562eb0f133baea18bbda7a",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-vio-wasm/shim/tbb/serial.h": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-vio-reactor/reactor.cpp": "6bb294bbac073965753ce8ff2220fe7c13d63045a9547d81f3b807e662b6f2f9",
+    "/usr/share/doc/libopencv-features2d410/copyright": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+    "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94"
+  },
+  "scheduling_patch_sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60",
+  "entire_processFrame_track_add_filter_body_exact": true,
+  "new_compiled_or_WASM_qualification": false,
+  "WASM_blocker": "Original detector requires actual OpenCV FAST; only native ELF/headers available, no exact FAST source/WASM dependency closure acquired",
+  "native_units": [
+    "probe.cpp",
+    "source/src/utils/keypoints.cpp"
+  ],
+  "native_reuse": "Previously compiled backend archive supplies VioConfig; no backend rebuild needed",
+  "WASM_candidate_units": [
+    "probe.cpp with prepared header",
+    "exact detectKeypoints extraction plus EDGE_THRESHOLD=19",
+    "actual matching OpenCV FAST/core source closure (not present; precise downstream unit list unverified)"
+  ],
+  "source_clock": "caller-owned exact int64 ns; frontend passes timestamp through but supplies no acquisition/IMU clock validation",
+  "native_qualified_positions": 0,
+  "source_controls": {
+    "passed": 2,
+    "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'"
+  },
+  "native_probe_compiled": false,
+  "native_probe_authored_images_generated": false,
+  "public_sensor_rows_or_images_read": false,
+  "dependency_acquisition": false
+}

@@ -1,0 +1,34 @@
+--- original/frame_to_frame_optical_flow.h
++++ synchronous/frame_to_frame_optical_flow.h
+@@ -35,7 +35,6 @@
+ 
+ #pragma once
+ 
+-#include <thread>
+ 
+ #include <sophus/se2.hpp>
+ 
+@@ -87,11 +86,10 @@
+       E = Ed.cast<Scalar>();
+     }
+ 
+-    processing_thread.reset(
+-        new std::thread(&FrameToFrameOpticalFlow::processingLoop, this));
+-  }
+-
+-  ~FrameToFrameOpticalFlow() { processing_thread->join(); }
++    // Caller invokes the original public processFrame exactly once per admitted image.
++  }
++
++  ~FrameToFrameOpticalFlow() = default;
+ 
+   void processingLoop() {
+     OpticalFlowInput::Ptr input_ptr;
+@@ -402,7 +400,6 @@
+ 
+   Matrix4 E;
+ 
+-  std::shared_ptr<std::thread> processing_thread;
+ };
+ 
+ }  // namespace basalt

@@ -1,0 +1,16 @@
+{
+  "status": "source-only-investigation-uncompiled",
+  "files_sha256": {
+    "docs/research/basalt-browser-frontend-source.md": "058b5e07b51ba0d75d1f1f78131dd61cfdfa6653bd2ed129df44a81da5ff41eb",
+    "experiments/basalt-browser-frontend/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "experiments/basalt-browser-frontend/CMakeLists.txt": "1afeb87b7ebcddfa43f17cf5e67f806c0769b6550a5ed724a7e212cf384a7529",
+    "experiments/basalt-browser-frontend/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/basalt-browser-frontend/README.md": "fd5b06cf403d59d0f2754117e833c41ffdddd8b79300c1c70855da611d9becfc",
+    "experiments/basalt-browser-frontend/next-task.md": "f2363ad92c32590c1a84db2965c401a7dcebeebceed8ec8530fde127d58d4896",
+    "experiments/basalt-browser-frontend/prepare.py": "2b646668f80ae495462a596df48ac10a8e490464bb1b8fcd8d4b097fb82bb3a2",
+    "experiments/basalt-browser-frontend/probe.cpp": "c789219798bc503ff1702671616881df6b815be4e22e918a4c585f89996f98da",
+    "experiments/basalt-browser-frontend/results/source-feasibility.json": "51b1a125c786457ce6e31b27897e120a198ec3d0f778aeb4aa2ebe2f1408011b",
+    "experiments/basalt-browser-frontend/scheduling.patch": "b4b250cde1e62161bef2be15650387e73cbc4f06de7a57eef15d300def4a71ca",
+    "experiments/basalt-browser-frontend/test_prepare.py": "e67d24524cde74839b7a8423c45f8ca0dfec450fd0122596a316c9ac28354e47"
+  }
+}
