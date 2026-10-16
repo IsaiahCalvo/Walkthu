@@ -1,0 +1,17 @@
+{
+  "state": "passed",
+  "evidence": "authored decoder controls only; no capture or calibration qualification",
+  "source_hashes": {
+    "experiments/camera-metadata-priors/priors.cjs": "2946ace2f32858cf77c39674698962ae68a34fdb746de80769682b4ad507fd7a",
+    "experiments/camera-metadata-priors/priors.test.cjs": "f8f5e00e34f344b189a9fb6c1800929da818b9456c3330e43c211ea96464ae90"
+  },
+  "command": [
+    "node",
+    "--test",
+    "experiments/camera-metadata-priors/priors.test.cjs"
+  ],
+  "execution_cap_s": 10,
+  "exit_code": 0,
+  "elapsed_s": 0.5239988009998342,
+  "test_log_sha256": "eac4adfe83e923e4c5e8e9da62af43b0c9a41dfd2c5d0caacfb3d3770caa1de8"
+}

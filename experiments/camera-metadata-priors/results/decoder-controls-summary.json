@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-camera-prior-authored-control-result-v1",
+  "attempt": "abc7f06c-f487-47c8-924a-f091f06c54a2",
+  "command": [
+    "timeout",
+    "15s",
+    "python",
+    "/tmp/walkthu-camera-prior-checks/check.py"
+  ],
+  "source_commit": "9d82e4cd72b9e105a9a866d09654283895a1a156",
+  "root_integrated_commit": "3a1f653",
+  "actual_control_count": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "outer_exit_code": 0,
+  "receipt_sha256": "a0a48978bd8c1d3700b41e25092893d36848930d07e9df8a527bcff60a90811e",
+  "supervisor_sha256": "6a4d3feecc4463c5283019d70588443bbf177b03e3c746e22f825181e1e30f2b",
+  "source_hashes_match_root": true,
+  "evidence_limits": [
+    "Authored numerical/privacy/unknown-state decoder controls only.",
+    "No actual photo, EXIF device population, native API, camera acquisition, calibration, sensor timing or pose qualified.",
+    "This small helper is not a general detached-child supervisor; no independent process-residue scan was recorded."
+  ]
+}

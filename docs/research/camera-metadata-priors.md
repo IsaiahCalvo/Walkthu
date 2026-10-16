@@ -177,3 +177,13 @@ or source-blocked field is not a reason to bill the owner or request another wal
 [imageinfo]: https://github.com/androidx/androidx/blob/76eae202ba1c69da5147dd2a9292cca9aa659241/camera/camera-core/src/main/java/androidx/camera/core/ImageInfo.java
 [intrinsic]: https://developer.apple.com/documentation/avfoundation/avcaptureconnection/iscameraintrinsicmatrixdeliveryenabled
 [photo-time]: https://developer.apple.com/documentation/avfoundation/avcapturephoto/timestamp
+
+## Actual post-V4 decoder controls — 2026-10-16
+
+After V4 completed and released CPU, the exact pinned decoder and test source
+passed all twelve authored controls: exit0, 0.524 seconds under a10-second child
+cap/15-second outer command. Root verified identical source hashes and the TAP
+log hash. See `experiments/camera-metadata-priors/results/decoder-controls-summary.json`
+and its exact receipt/log. This supersedes the source-only unexecuted status
+above for those controls alone. No camera, native capture, actual device EXIF,
+video calibration, acquisition time or physical pose was exercised or qualified.

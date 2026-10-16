@@ -1,0 +1,20 @@
+✔ native Android scalar aliases have explicit still-only units and never create video calibration (8.873311ms)
+✔ iOS ImageIO alias remains distinct from Android alias, no silent alias guessing (2.703304ms)
+✔ unknown-zero35mm sentinel is unknown, not a usable zero focal length (0.453165ms)
+✔ web exif is not interpreted as native camera metadata (5.898512ms)
+✔ missing and malformed EXIF are explicit without guessing (1.045485ms)
+✔ strict numerical values reject strings, rationals, objects and nonfinite values (2.980934ms)
+✔ dimension/orientation bounds and safe integers remain separate from optical values (1.041153ms)
+✔ sensitive fields, images and wall-clock strings are never accessed or copied (2.840022ms)
+✔ known-key getters never execute; inherited metadata is rejected (1.979002ms)
+✔ caller inputs are never frozen or mutated; outputs own their scalar copies (1.571536ms)
+✔ caller overrides never authenticate metadata or enable calibration (2.463553ms)
+✔ null/options accessors/revoked proxy inputs fail explicitly without uncaught errors (0.938824ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 340.112642
