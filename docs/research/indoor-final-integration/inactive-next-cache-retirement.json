@@ -1,0 +1,32 @@
+{
+  "schema": "inactive-next-cache-retirement-v1",
+  "utc": "2026-10-16T19:20:57Z",
+  "active_references_for_removed_paths": [],
+  "removed": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/.next",
+      "files": 448,
+      "logical_bytes": 329464851,
+      "kind": "reproducible inactive generated Next dev cache"
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-host/apps/web/.next",
+      "files": 459,
+      "logical_bytes": 186229921,
+      "kind": "reproducible inactive generated Next dev cache"
+    },
+    {
+      "path": "/workspace/scratch/indoor-page-links-ui/apps/web/.next",
+      "files": 168,
+      "logical_bytes": 230756477,
+      "kind": "reproducible inactive generated Next dev cache"
+    }
+  ],
+  "initial_safety_check": "Aborted before removal when page-link-focus dev server references were found; excluded that entire active cache from this retirement.",
+  "preserved": [
+    "all source, recorded browser/screenshots/receipts and replay evidence",
+    "native build and APK",
+    "active page-link-focus Next dev server/cache"
+  ],
+  "free_after": 959422464
+}

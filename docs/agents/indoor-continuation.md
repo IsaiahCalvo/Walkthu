@@ -13,7 +13,71 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 19:03 UTC
+## Current execution checkpoint — 2026-10-16 19:22 UTC
+
+The Goal is active and unfinished. Actual-viewer page linking has passed both
+owner browser geometries. Sustained device tracking is not yet delivered. No
+new owner walk is needed. KAL-504/511/520 descriptions and six latest comments
+were rechecked at19:19; no newer owner constraints were found.
+
+New completed work since the checkpoint below:
+
+- Actual calibrated geometric observer plus lifecycle reactor completed all
+  2,404 fixed queries (601 each, original/JS frontend, native/WASM) in117.812896s
+  within900s, with source guards and owned cleanup passing. Both prospective
+  policies were frozen before outputs. Original Basalt retained568 provider
+  candidates; the strict diagnostic admits127 combined, the separate POST
+  support policy384. JS retains125 under the support policy despite317 raw
+  geometry-compatible emissions: a lost provider cannot be revived. Unknown
+  geometry and changing host sets remain explicit. Actual WASM poses match
+  old659 exactly on1,202 paired emissions; native roundoff differences are
+  reported. See geometric-quality/mono/RESULTS.md and publication
+  cfa43142657c802708f5156c4a1319ddbf9ae5237bf86bd5ec41f5ec0800e24c.
+  This is model compatibility, not measured physical inlier probability.
+- Exact native240 floor-sampled profile completed915 queries/12 cases but
+  produced only one candidate, at79, then lost80 with BOTH persistent27<30
+  and exhausted16 solver attempts. Provided320 AREA profile retained168/201;
+  native120 had zero. No app resolution/default promotion. A separately frozen
+  grid40-versus20 density experiment is now running on the same240 pixels,
+  unchanged30/30/.05/8-landmark/solver gates, plan d1001fdd42466fecfd2d3362be508e61cbea3df9d7e36c78b2ae7527f6781d04.
+- Independent actual target-Worker numerical scoring completed42 controls and
+  sealed scoring in3.654920s outer. Target168 candidates have6.522378mm
+  nonanchor RMSE versus native6.520867mm on3.226902m eligible public rig path.
+  Exact input closure is preserved; failed strict native affine parity and UI
+  responsiveness remain FAILED. Reference anchor orientation is unavailable
+  from one map tap; this is not a phone/building accuracy claim. See
+  experiments/rolling-translation-score/target-worker/results.md.
+- Full verify:lint v5 TERMINAL FAILED: lint and572 shared pass; web2173 pass,
+  six fail (five original timeouts and one deferred-preview rAF wait expiry).
+  Whole1501.606141s, source unchanged, owned cleanup0. Exact log/receipt and
+  context are retained in docs/research/indoor-final-integration/. Separate
+  remaining stages pass:382 mobile tests/32 files116.569603s; all workspace
+  types323.270665s; bundle-audit5.495511s. Build/client audit remain unrun.
+  These separate results are not a whole-gate pass. Activity owns a deterministic
+  deferred-rAF fixture fix; Physical owns unchanged five-suite timeout diagnosis.
+- Original600s actual APK guest boot failed at602.056325s outer, before install
+  or self-test. ADB became shell-responsive and zygote ran, but framework boot
+  was incomplete. A fresh source-bounded1800s guest run is now active onCPU0
+  using the immutable inspected APK. Its300s snapshot has zygote running and
+  no system_server PID; the selected error log was empty, not proof of no crash.
+  No acquired/native/authored guest pass is claimed.
+
+Current implementation lanes: JS repairs actual Worker transport while retaining
+all305 rows, exact prefix, negative controls and original250ms UI limit; v2
+nominal completes but still fails UI timing, so no whole runtime pass. Prior
+reported INIT attribution was a stale trace closure, not a proven cause. Activity
+implements the real native metadata/IMU/source-bound originalFlow adapter in
+new files, including512 observations without falsifying the legacy80-count
+contract. Dense moves the two explicit geometric policies into a typed shared
+boundary. Mono runs the frozen native density comparison. Root completes
+application verification after these source integrations and available resources.
+
+No new app assets, default tracker or lab publication was promoted. Stable Go QR,
+dedicated lab, inbox capacity/access and production remain unchanged. Every push
+must have a skip-CI head to avoid accidentally starting hosted CI. Keep all raw
+public/private sensor, pixel, pose and reference rows external.
+
+## Earlier execution checkpoint — 2026-10-16 19:03 UTC
 
 Goal active. Actual-viewer page links are implemented and browser-tested; reliable sustained device tracking is NOT complete. Continue code and actual runtime/replay work, not another report-only handoff. No new phone walk is a dependency. Latest KAL504/511/520 descriptions and six newest comments were checked again; no newer owner constraint supersedes the Goal.
 

@@ -23,7 +23,9 @@ Separate explicit remaining-stage receipts are not a full-gate pass:
 - `post-web-mobile-v1`:382tests/32files pass,116.569603s whole,
   source9c10244. No physical-device qualification.
 - `post-web-bundle-audit-v1`:pass5.495511s whole, source4644375.
-- Types/build/client bundle audit remain pending until their own terminal receipts.
+- `post-web-types-v1`: all shared/web/mobile typechecks pass,323.270665s whole,
+  source9c10244.
+- Build/client bundle audit remain pending until their own terminal receipts.
 
 The app and package source trees in these receipts are identical to the full
 v5 snapshot. Experimental source-only commits do not change those inputs.
