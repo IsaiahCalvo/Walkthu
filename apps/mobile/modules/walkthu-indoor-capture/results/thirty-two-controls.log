@@ -1,0 +1,18 @@
+test_escape_and_cycle_fail_before_output (test_controls.Extraction.test_escape_and_cycle_fail_before_output) ... ok
+test_internal_legal_link_and_bytes (test_controls.Extraction.test_internal_legal_link_and_bytes) ... ok
+test_link_parent_rejected (test_controls.Extraction.test_link_parent_rejected) ... ok
+test_zip_size_and_existing_destination (test_controls.Extraction.test_zip_size_and_existing_destination) ... ok
+test_connection_bound_is_explicit_and_finite (test_controls.Relay.test_connection_bound_is_explicit_and_finite) ... ok
+test_official_allowlist_denies_other_hosts_without_connect (test_controls.Relay.test_official_allowlist_denies_other_hosts_without_connect) ... ok
+test_thirty_two_admissions_reject_thirty_third_without_external_traffic (test_controls.Relay.test_thirty_two_admissions_reject_thirty_third_without_external_traffic) ... ok
+test_two_direction_budget_is_atomic (test_controls.Relay.test_two_direction_budget_is_atomic) ... ok
+test_missing_proxy_fails_without_direct_fallback (test_controls.UpstreamContract.test_missing_proxy_fails_without_direct_fallback) ... ok
+test_proxy_connect_keeps_destination_and_credentials_private (test_controls.UpstreamContract.test_proxy_connect_keeps_destination_and_credentials_private) ... ok
+test_tls_proxy_preserves_default_verification (test_controls.UpstreamContract.test_tls_proxy_preserves_default_verification) ... ok
+test_tls_upstream_pending_bytes_do_not_wait_for_fd (test_controls.UpstreamContract.test_tls_upstream_pending_bytes_do_not_wait_for_fd) ... ok
+test_upstream_rejection_is_sanitized_and_closed (test_controls.UpstreamContract.test_upstream_rejection_is_sanitized_and_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.486s
+
+OK

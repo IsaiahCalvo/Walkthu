@@ -1,0 +1,131 @@
+{
+  "state": "deadline failure retained, not native API compatibility",
+  "source_commit": "cc461b0",
+  "source_freeze": "ef2af5fa309dab8e3ce13ac7e725166bd762f2af4dd009681e9cc26c8424a31c",
+  "controls_passed": 13,
+  "execution_elapsed_s": 600.003027535,
+  "cleanup_elapsed_s": 1.2747592269879533,
+  "postcheck_elapsed_s": 18.845446078004898,
+  "total_elapsed_s": 620.1242811849952,
+  "cumulative_three_b0_wall_s": 1002.0272418919922,
+  "terminal_wrapper_exit": 1,
+  "true_gradle_exit_after_owned_cleanup": 143,
+  "remaining_owned_members": [],
+  "configured_connection_bound": 32,
+  "observed_peak_admitted_handlers": 11,
+  "current_tls_bytes": 206154034,
+  "cumulative_maven_preflight_tls_bytes": 206207099,
+  "remaining_aggregate_maven_tls_bytes": 867534725,
+  "stage_b_archive_body_bytes": 457359786,
+  "stage_b_metadata_body_bytes": 914852,
+  "stage_b_accounted_body_plus_bidirectional_tls_bytes": 664481737,
+  "a1_compiler_body_bytes_separate": 64199567,
+  "all_tools_metadata_plus_tls_accounted_bytes": 728681304,
+  "measurement_limit": "not exact packet/wire bytes; proxy CONNECT/outer transport overhead excluded",
+  "required_core_module_classes_qualified": false,
+  "partial_build_outputs": [
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/gradle/wrapper/gradle-wrapper.jar",
+      "bytes": 45457,
+      "sha256": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingAndroidProjectJson.class",
+      "bytes": 6081,
+      "sha256": "11589ccec8942b75729540c9a5ab548554cd3f412798667c99926561cbeee6ea"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingConfigJson.class",
+      "bytes": 4687,
+      "sha256": "33af16023ffc995e630d5dd7aeea8910e6ee42f2eff3e375b98bf3ff258c730e"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingDependenciesJson.class",
+      "bytes": 4342,
+      "sha256": "e8ee0c5d8d4bdfa36824f13fb5e385597fc88dac5e46a737ce56b37c051a019e"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingDependenciesPlatformAndroidJson.class",
+      "bytes": 9675,
+      "sha256": "06f2f58093100b17b79b14860be687540d12e98a8254b25f11c6955d9a9f7f5d"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingDependenciesPlatformJson.class",
+      "bytes": 2981,
+      "sha256": "9487d9fc8ff037095c449cdb3a838f699c7e7a748556633261996a9ec9a13aa6"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelAutolinkingProjectJson.class",
+      "bytes": 2791,
+      "sha256": "09505e81fbd094e5c4f6b89837dbb3b5f663249917876920fd70fcdc99824f45"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelCodegenConfig.class",
+      "bytes": 4746,
+      "sha256": "4548e7f3e41366b4e28bbf3e25e91a08633ef10e09ff72d5c277bba503c3b704"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelCodegenConfigAndroid.class",
+      "bytes": 2468,
+      "sha256": "b2910b67383092f167d2bd0ff3a99ca42a4f882e6113be114a3813f59b72f4cd"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/model/ModelPackageJson.class",
+      "bytes": 3238,
+      "sha256": "25629dac5b4f384193a3e05ddab36a64b1aa6f4fff2fdce2c52fb7c5abbaaed8"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/utils/JsonUtils.class",
+      "bytes": 6269,
+      "sha256": "2fdd0e887396de1b2f60aa103d31273b19bcb3f6c1d2f26f7a26ec02d51b77b6"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/utils/KotlinStdlibCompatUtils.class",
+      "bytes": 2589,
+      "sha256": "7872a904d1b5cb71197f45c8f0dd1c7b591dfec9b69f54563fd2c9e977feec26"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/utils/Os.class",
+      "bytes": 3375,
+      "sha256": "9c1b6ac39c4a9368e90e10a0b4aa23a614173de030e8e396d9e1332daee1d644"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/classes/kotlin/main/com/facebook/react/utils/TaskUtilsKt.class",
+      "bytes": 2509,
+      "sha256": "2842a636c0745ba96e89629fd7fe5b8ae04fe7e112053320bb141671487f8fc1"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build/libs/shared.jar",
+      "bytes": 25806,
+      "sha256": "d21e11a3b7070baee51703081eee470d2dec5c528d23624561bd59967393bd83"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-thirty-two-timeout-execution.json",
+      "bytes": 4977519,
+      "sha256": "49c5b39211398af5ef558bf6b597a00e435ef8d3a6d152b937570ea0d00394b1"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-thirty-two-timeout-gradle.log",
+      "bytes": 1168,
+      "sha256": "9f898f33fa82fbbcddad94d3910e91a0d58e24c18c2309164704d06d259a8bf9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/thirty-two-controls.json",
+      "bytes": 767,
+      "sha256": "6d58aa1d149284d027baad17e3ec82dd4332b36fa27449a09e92861924594f43"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/thirty-two-controls.log",
+      "bytes": 1767,
+      "sha256": "8d25de459fd132807f5bfc0c8514e121961ef700a4bd64a223c17640234192c6"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/thirty-two-controls-runner.py",
+      "bytes": 2621,
+      "sha256": "d43186a479f491f79bc02850c6a1d8f5fe50672dca7314eb85daaf9b1fd3a725"
+    }
+  ],
+  "next": "Preserve current Gradle/Maven/plugin cache; separately freeze exact existing harness/source/tool/cache admission plus remaining867534725B transfer budget before any bounded continuation; no blind retry or unsupported hardware conclusion"
+}
