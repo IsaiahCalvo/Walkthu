@@ -3,7 +3,7 @@
 import { createBasaltProviderState, BASALT_LINEAGE_POLICY } from './prospective-provider';
 import { createBasaltGeometricQuality } from '../../packages/shared/src/indoor/basalt-geometric-quality';
 import { copyOwned, clock, need } from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
-export const SOLVER_GAP_POLICY = Object.freeze({ version:'solver-gap-software-context-proposal-v1', maximumGapNs:'1000000000', futureHealthyEmissions:4, minimumHostIdentities:8, postMaximumPx:1 });
+export const SOLVER_GAP_POLICY = Object.freeze({ version:'solver-gap-software-context-proposal-v2', maximumGapNs:'1000000000', futureHealthyEmissions:4, minimumHostIdentities:8, postMaximumPx:1 });
 const canonical=(v:any):string=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 const intersect=(a:Set<string>,b:Set<string>)=>new Set([...a].filter(k=>b.has(k)));
 function support(output:any):Set<string> {
@@ -50,13 +50,14 @@ export function createSolverGapPolicy(contextInput:any,providerOwnerInput:any,op
       and=oldGeometry.accept({packet:d.current_observation_reprojection??null,diagnosticOutput:d,currentInput:i,providerResult:v.providerResult});
       const positive=prospective.accept({diagnosticOutput:d,expectedCaptureId:i.capture_id,expectedTargetNs:i.target_ns});
       if(positive.state==='lost')return fail('positive-gate:'+positive.reason,and);
+      if(and.modelLostForOwner)return fail('prior-geometric-support-loss',and);
       if(and.status==='failed')return fail('geometry-contract:'+and.reason,and);
       if(and.status==='incompatible'&&(armed||gapStart!==null))return fail('geometric-support-loss:'+and.reason,and);
       const soft=positive.reason==='experimental-solver-gap-no-pose';
       if(gapStart!==null&&target-gapStart>BigInt(SOLVER_GAP_POLICY.maximumGapNs))return fail('source-gap-exceeds1000ms',and);
       if(soft){
+        if(!armed){history=[];return result('unknown','startup-optimizer-not-converged-no-pose',and);}
         sawGap=true;
-        if(!armed)return fail('solver-gap-without-prior-complete-compatible-lineage',and);
         if(and.status!=='compatible')return fail('gap-geometric-accounting-unavailable:'+and.reason,and);
         if(gapStart===null){need(lastHealthy!==null,'missing-pre-gap-qualified-target');gapStart=lastHealthy;}
         anchor=intersect(anchor,support(d));if(unique(anchor)<8)return fail('pre-gap-host-lineage-lost',and);
@@ -68,6 +69,8 @@ export function createSolverGapPolicy(contextInput:any,providerOwnerInput:any,op
       if(and.status!=='compatible'){
         // Startup missing/warming evidence may wait; after activation only a solver failure is a soft gap.
         if(armed)return fail('non-solver-evidence-gap:'+and.reason,and);
+        if(and.reason==='warming-model-support-lineage'){history.push(support(d));history=history.slice(-4);}
+        else history=[];
         return result('unknown','awaiting-complete-geometric-and-positive-evidence',and);
       }
       const now=support(d);history.push(now);history=history.slice(-4);

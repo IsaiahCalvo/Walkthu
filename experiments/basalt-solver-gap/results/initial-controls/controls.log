@@ -1,0 +1,358 @@
+TAP version 13
+# (node:306707) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only four future healthy emissions produce an explicitly non-provider proposal
+not ok 1 - only four future healthy emissions produce an explicitly non-provider proposal
+  ---
+  duration_ms: 700.3974
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:25:108)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: no explicit continuity assumption refuses proposal
+not ok 2 - no explicit continuity assumption refuses proposal
+  ---
+  duration_ms: 678.253532
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:26:93)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: signaled independent world/profile/restart/collector changes are fatal
+not ok 3 - signaled independent world/profile/restart/collector changes are fatal
+  ---
+  duration_ms: 388.245633
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:27:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:27:167)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unobservable hidden numerical world changes cannot produce an actual candidate
+not ok 4 - unobservable hidden numerical world changes cannot produce an actual candidate
+  ---
+  duration_ms: 228.524716
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:28:108)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: new numeric IDs or changed hosts cannot bridge pre-gap support
+not ok 5 - new numeric IDs or changed hosts cannot bridge pre-gap support
+  ---
+  duration_ms: 383.105241
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:29:128)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: clock/capture/source/nonfinite/lost failures never become soft gaps
+not ok 6 - clock/capture/source/nonfinite/lost failures never become soft gaps
+  ---
+  duration_ms: 389.593498
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:30:184)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: all30/30/.05 positive visual gates remain mandatory
+not ok 7 - all30/30/.05 positive visual gates remain mandatory
+  ---
+  duration_ms: 397.913608
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:31:158)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: missing geometry, missing POST and incomplete keyed accounting prevent reentry
+not ok 8 - missing geometry, missing POST and incomplete keyed accounting prevent reentry
+  ---
+  duration_ms: 215.468791
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:32:154)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bad POST subset or missing solver data is fatal
+not ok 9 - bad POST subset or missing solver data is fatal
+  ---
+  duration_ms: 268.819867
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:33:118)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: repeated solver gaps do not reset deadline and1000ms boundary is inclusive
+not ok 10 - repeated solver gaps do not reset deadline and1000ms boundary is inclusive
+  ---
+  duration_ms: 197.945085
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:34:104)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: duplicate targets cannot count toward four future emissions
+not ok 11 - duplicate targets cannot count toward four future emissions
+  ---
+  duration_ms: 219.957741
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:35:89)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: hard source loss before activation cannot be revived later
+ok 12 - hard source loss before activation cannot be revived later
+  ---
+  duration_ms: 14.919507
+  type: 'test'
+  ...
+# Subtest: proposal closes old gap timer and a later gap gets a new bounded episode
+not ok 13 - proposal closes old gap timer and a later gap gets a new bounded episode
+  ---
+  duration_ms: 105.753699
+  type: 'test'
+  location: '/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    positive-gate:solver-reason-shape
+    
+    'fatal' !== 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fatal'
+  operator: 'strictEqual'
+  stack: |-
+    gap (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:23:73)
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs:37:102)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: startup nonconvergence has no pre-gap lineage and cannot propose reentry
+ok 14 - startup nonconvergence has no pre-gap lineage and cannot propose reentry
+  ---
+  duration_ms: 11.924667
+  type: 'test'
+  ...
+# Subtest: default disabled never returns a pose or proposal
+ok 15 - default disabled never returns a pose or proposal
+  ---
+  duration_ms: 4.256594
+  type: 'test'
+  ...
+# Subtest: closed owner cannot reenter
+ok 16 - closed owner cannot reenter
+  ---
+  duration_ms: 157.916179
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 4
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5991.937422

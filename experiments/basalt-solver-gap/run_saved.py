@@ -8,7 +8,7 @@ sys.path.insert(0,str(ROOT/'experiments/basalt-geometric-residual-observer/negat
 from owned_runner import Runner
 NODE=Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node')
 OUTPUT=Path(sys.argv[1])
-CONTROLS=Path('/tmp/walkthu-basalt-solver-gap-checks-v5')
+CONTROLS=Path('/tmp/walkthu-basalt-solver-gap-checks-v6')
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def main():
     os.sched_setaffinity(0,{1});OUTPUT.mkdir(exist_ok=False)

@@ -1,0 +1,108 @@
+TAP version 13
+# (node:307441) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only four future healthy emissions produce an explicitly non-provider proposal
+ok 1 - only four future healthy emissions produce an explicitly non-provider proposal
+  ---
+  duration_ms: 866.463572
+  type: 'test'
+  ...
+# Subtest: no explicit continuity assumption refuses proposal
+ok 2 - no explicit continuity assumption refuses proposal
+  ---
+  duration_ms: 232.760555
+  type: 'test'
+  ...
+# Subtest: signaled independent world/profile/restart/collector changes are fatal
+ok 3 - signaled independent world/profile/restart/collector changes are fatal
+  ---
+  duration_ms: 1148.635943
+  type: 'test'
+  ...
+# Subtest: unobservable hidden numerical world changes cannot produce an actual candidate
+ok 4 - unobservable hidden numerical world changes cannot produce an actual candidate
+  ---
+  duration_ms: 174.233759
+  type: 'test'
+  ...
+# Subtest: new numeric IDs or changed hosts cannot bridge pre-gap support
+ok 5 - new numeric IDs or changed hosts cannot bridge pre-gap support
+  ---
+  duration_ms: 490.704478
+  type: 'test'
+  ...
+# Subtest: clock/capture/source/nonfinite/lost failures never become soft gaps
+ok 6 - clock/capture/source/nonfinite/lost failures never become soft gaps
+  ---
+  duration_ms: 997.021327
+  type: 'test'
+  ...
+# Subtest: all30/30/.05 positive visual gates remain mandatory
+ok 7 - all30/30/.05 positive visual gates remain mandatory
+  ---
+  duration_ms: 1321.730007
+  type: 'test'
+  ...
+# Subtest: missing geometry, missing POST and incomplete keyed accounting prevent reentry
+ok 8 - missing geometry, missing POST and incomplete keyed accounting prevent reentry
+  ---
+  duration_ms: 2773.370426
+  type: 'test'
+  ...
+# Subtest: bad POST subset or missing solver data is fatal
+ok 9 - bad POST subset or missing solver data is fatal
+  ---
+  duration_ms: 287.995297
+  type: 'test'
+  ...
+# Subtest: repeated solver gaps do not reset deadline and1000ms boundary is inclusive
+ok 10 - repeated solver gaps do not reset deadline and1000ms boundary is inclusive
+  ---
+  duration_ms: 1351.519844
+  type: 'test'
+  ...
+# Subtest: duplicate targets cannot count toward four future emissions
+ok 11 - duplicate targets cannot count toward four future emissions
+  ---
+  duration_ms: 93.614939
+  type: 'test'
+  ...
+# Subtest: hard source loss before activation cannot be revived later
+ok 12 - hard source loss before activation cannot be revived later
+  ---
+  duration_ms: 14.721766
+  type: 'test'
+  ...
+# Subtest: proposal closes old gap timer and a later gap gets a new bounded episode
+ok 13 - proposal closes old gap timer and a later gap gets a new bounded episode
+  ---
+  duration_ms: 1153.932295
+  type: 'test'
+  ...
+# Subtest: startup nonconvergence has no pre-gap lineage and cannot propose reentry
+ok 14 - startup nonconvergence has no pre-gap lineage and cannot propose reentry
+  ---
+  duration_ms: 13.337699
+  type: 'test'
+  ...
+# Subtest: default disabled never returns a pose or proposal
+ok 15 - default disabled never returns a pose or proposal
+  ---
+  duration_ms: 1.781735
+  type: 'test'
+  ...
+# Subtest: closed owner cannot reenter
+ok 16 - closed owner cannot reenter
+  ---
+  duration_ms: 363.205319
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12654.519771

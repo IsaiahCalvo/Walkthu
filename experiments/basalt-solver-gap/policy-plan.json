@@ -1,5 +1,5 @@
 {
-  "schema": "walkthu-basalt-solver-gap-prospective-plan-v1",
+  "schema": "walkthu-basalt-solver-gap-prospective-plan-v2",
   "fixed_before_saved_row_classification": true,
   "policy": {
     "source_gap_ns": "1000000000",
@@ -11,15 +11,15 @@
     "proposal_only_after_explicit_software_world_continuity_assumption": true
   },
   "source_pins": {
-    "controls.mjs": "61e71616a751c3cf287d1e3b7f39ead355d9b8a6c9e940ce9ef028933a27fb9c",
+    "controls.mjs": "49c38415e71932049bd894983849e9ec748d6f21992467b923b38f0722cceb24",
     "fixtures.py": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
-    "run_saved.py": "e1e15bc6da4abb8bae8ec3f8a0ec71693bed808d5c6f56d6ced30b69796d3d71",
+    "run_saved.py": "adf53853e8f9ad139fe4cc5572de9b96c1e1b2ce9a82b86a78553d9b4857c2dd",
     "LICENSE": "15a02a9fb2cec491200958eb9a2de85fa528111566e437c9698829e7a07a6745",
     "prepare.py": "51365b964751df918c3b9008a32a4884ba3d2039c5e42185f882054e91117d80",
-    "policy.ts": "d170da62890174cfd5319a80b5f1f27bc09517bd37d14f5a16d0a4fde99ced52",
+    "policy.ts": "d5d4e21acbb3d34220c8b37049282a4e0fbc01a52a7e9874a3c2af2d2944d471",
     "evaluate.mjs": "e17521d5f76e9cbf56b75d95fbe6ad0dd5b202108bb95613614ae02d01c4c3ab",
     "derivation.json": "4736c896505bd27f52950da23d3dfcfe326dd77a05c65327a921329ceedb2d00",
-    "PROTOCOL.md": "da22f91b98de35b8b8a3fe0bc763741f240c998f6f2cc95e9282ffb7eb7ff64f",
+    "PROTOCOL.md": "8903147d79d945d04a0c529e8bebc4b249b13fc37275899fb68d976aa9dae16f",
     "run.py": "6c6231491154975b092da206fecd445e04bf433ba385a52e49093093c20c6ecb",
     "prospective-provider.ts": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f"
   },
@@ -27,5 +27,6 @@
   "cases": 4,
   "queries_per_case": 601,
   "causal_prefix_per_case": 101,
-  "numerical_backend_or_GT_execution": false
+  "numerical_backend_or_GT_execution": false,
+  "known_development_correction": "startup UNKNOWN instead of fatal; not held-out validation"
 }
