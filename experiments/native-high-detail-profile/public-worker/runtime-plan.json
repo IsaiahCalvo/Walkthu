@@ -1,0 +1,200 @@
+{
+  "protocol": "high-detail-provided-public-runtime-plan/v1",
+  "status": "UNRUN awaiting root runtime admission",
+  "sourcePlanSha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c",
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/plan.json",
+    "bytes": 233474,
+    "sha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c"
+  },
+  "materializationReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/receipt.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/receipt.json",
+    "bytes": 9562,
+    "sha256": "b3c15fb36d83f58943bca66a2e8cb676e3841b71a20519604b9933c7944a43fa"
+  },
+  "manifest": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
+    "bytes": 29244,
+    "sha256": "de60a5bb3849e01c711de6e9561ceeb8f85e454bd920b56dfabbf2e872c0ed73"
+  },
+  "files": {
+    "native-worker.js": {
+      "bytes": 249388,
+      "sha256": "d94d4cf6874cf04cba7e54247993498dfc2c65dfbda56a8fa20a38b60de9041f",
+      "mime": "application/javascript"
+    },
+    "post.mjs": {
+      "bytes": 60189,
+      "sha256": "10aa541edbee7cbf9e12c9787b90a9a28a3624507b0f22bcc9360d3af28ddd69",
+      "mime": "application/javascript"
+    },
+    "frontend.wasm": {
+      "bytes": 3277652,
+      "sha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+      "mime": "application/wasm"
+    },
+    "backend-host.js": {
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "mime": "application/javascript"
+    },
+    "calibration.json": {
+      "bytes": 2719,
+      "sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+      "mime": "application/json"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "LICENSES.txt": {
+      "bytes": 175640,
+      "sha256": "c9f72d2fb3daacd10d60b4f3f01a951340c0f975daea24e25b4d18f9e3626afe",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "cases": [
+    {
+      "name": "source20Hz-nominal",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "nominal",
+      "expectedFrames": 201,
+      "caseWholeMs": 180000
+    },
+    {
+      "name": "source20Hz-prefix",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "prefix",
+      "expectedFrames": 101,
+      "caseWholeMs": 120000
+    },
+    {
+      "name": "source20Hz-empty",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "empty",
+      "expectedFrames": 1,
+      "caseWholeMs": 30000
+    },
+    {
+      "name": "source20Hz-frozen",
+      "rate": "source20Hz",
+      "step": 1,
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "caseWholeMs": 30000
+    },
+    {
+      "name": "authored10Hz-nominal",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "nominal",
+      "expectedFrames": 201,
+      "caseWholeMs": 180000
+    },
+    {
+      "name": "authored10Hz-prefix",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "prefix",
+      "expectedFrames": 101,
+      "caseWholeMs": 120000
+    },
+    {
+      "name": "authored10Hz-empty",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "empty",
+      "expectedFrames": 1,
+      "caseWholeMs": 30000
+    },
+    {
+      "name": "authored10Hz-frozen",
+      "rate": "authored10Hz",
+      "step": 2,
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "caseWholeMs": 30000
+    }
+  ],
+  "totalTransactions": 610,
+  "rates": {
+    "source20Hz": "original source indices0..200;101prefix0..100",
+    "authored10Hz": "authored selector0,2,..400;101prefix0,2,..200; no measured Android delivery"
+  },
+  "fixedSchedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "resource": {
+    "runtimePhysicalEngineeringEstimateBytes": 2147483648,
+    "materializationPhysicalEngineeringEstimateBytes": 402653184,
+    "mainNodeHeapMiB": 256,
+    "workerOldHeapMiB": 256,
+    "workerYoungHeapMiB": 64,
+    "wasmMaximaMiB": [
+      512,
+      512
+    ],
+    "pythonAndProcessAllowanceMiB": 512,
+    "estimateMeaning": "2GiB engineering forecast, not hard aggregate quota/reservation; WASM outside JS heaps; sampled unsampled spikes possible",
+    "sharedAnonShmemKernelLimitBytes": 16106127360,
+    "watchSeconds": 0.5,
+    "OOMChangePermitted": false,
+    "tmpReserveBytes": 536870912,
+    "overlayReserveBytes": 134217728,
+    "maxOutputBytes": 134217728,
+    "maxFileBytes": 33554432
+  },
+  "bounds": {
+    "controlsWholeSeconds": 60,
+    "controlsChildSeconds": 30,
+    "expectedControls": 9,
+    "materializeWholeSeconds": 60,
+    "materializeChildSeconds": 40,
+    "runtimeWholeSeconds": 600,
+    "runtimeChildSeconds": 570,
+    "rpcMs": 900,
+    "initMs": 5000,
+    "frameMs": 1000,
+    "watchdogMs": 1001,
+    "journalMs": 5000,
+    "prefixPairsPerRate": 101,
+    "maximumWireBytes": 524288,
+    "rawImuRecords": 64,
+    "pairedImuRows": 32,
+    "features": 512
+  },
+  "rootRuntimeReleaseRequired": true,
+  "requiresRootRuntimeRelease": true,
+  "negativeAndCleanupMandatory": true,
+  "noGTOrNativePromotion": true,
+  "mainApp4fUnchanged": true,
+  "postSealedSchedulesRequired": true,
+  "rawDataExternalOnly": true
+}

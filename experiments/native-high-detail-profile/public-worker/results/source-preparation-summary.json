@@ -1,0 +1,37 @@
+{
+  "protocol": "high-detail-public-source-preparation/v1",
+  "primarySourcePlanSha256": "ec19f99f0968b09361a4fdfeed4b04ec96b6e6bf3a8a94840d2e9a3c1fe2948c",
+  "runtimePlanSha256": "d053ae74c80770bf4a99624c492a218a84cd7835539e94045f3da8b6cfedefce",
+  "controls": {
+    "status": "passed",
+    "passed": 9,
+    "wholeSeconds": 7.148371342977043,
+    "sourcePlanSha256": "956dfaeef8b9d9f5fd0edafab89bce18e1ab6a547f77f8796660d294b7e32b95",
+    "implementationUnchangedAfterControls": true,
+    "onlyLaterChanges": "async materializer resolver and explicit already-declared module/license known-map entries"
+  },
+  "firstBundle": {
+    "status": "failed",
+    "wholeSeconds": 1.5899346180085558,
+    "cause": "esbuild plugin requires asynchronous API"
+  },
+  "changedBundle": {
+    "status": "passed",
+    "wholeSeconds": 3.66006516298512,
+    "actualClosedSourceInputs": 29,
+    "assetBytes": 9146551,
+    "manifestSha256": "de60a5bb3849e01c711de6e9561ceeb8f85e454bd920b56dfabbf2e872c0ed73"
+  },
+  "nativeConfigurationEntireBytesSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "first201CurrentImageHashesAlsoMatchHistoricalD047": true,
+  "all401CurrentImageBodiesPinned": true,
+  "historicalBothCsvCalibrationAndConfigHashesMatch": true,
+  "imageDecode": false,
+  "imuVectorParse": false,
+  "WasmExecution": false,
+  "publicQueriesExecuted": 0,
+  "GTRead": false,
+  "allOwnedGroupsAbsent": true,
+  "nativeQualified": false,
+  "uiResponsiveness": "not-assessed-node-only"
+}
