@@ -16,6 +16,7 @@ android {
 
 // Free local API; Google's AAR/runtime are subject to Additional Terms, not MIT/Apache.
 dependencies {
+  implementation project(':walkthu-camera-handoff')
   implementation 'com.google.ar:core:1.57.0'
   // Direct observer API: Expo Core's implementation dependencies are not exported.
   implementation 'androidx.lifecycle:lifecycle-runtime:2.6.2'

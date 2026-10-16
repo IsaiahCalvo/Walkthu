@@ -22,6 +22,8 @@ import com.google.ar.core.Plane
 import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
+import expo.modules.walkthucamerahandoff.ArcoreTicket
+import expo.modules.walkthucamerahandoff.CameraHandoff
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
@@ -57,7 +59,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
 
   init { initialized = true }
 
-  private class Run(val id: String, val lease: String, val session: Session, val serviceSnapshot: Map<String, Any?>, val planeUpEnabled: Boolean) {
+  private class Run(val id: String, val ticket: ArcoreTicket, val session: Session, val serviceSnapshot: Map<String, Any?>, val planeUpEnabled: Boolean) {
     val clock = PoseClock()
     val ack = PoseAck(id)
     val stopScheduled = AtomicBoolean(false)
@@ -158,23 +160,38 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     }
   }
 
-  fun start(exclusiveCameraLease: String): Map<String, Any?> {
+  /** Kept fail-closed for old callers; an arbitrary string is not native camera proof. */
+  fun start(exclusiveCameraLease: String): Map<String, Any?> = result("unknown", "native-broker-reservation-required")
+
+  fun reserve(ownerScope: String, requestId: String): Map<String, Any?> {
     if (!enabled || destroyed || !prepared || !referenceLimitValid || run != null || closing)
       return result("unknown", "explicit-preparation-or-close-required")
-    if (!isShown || windowVisibility != View.VISIBLE || !isAttachedToWindow) return result("unknown", "view-not-visible-attached")
+    if (!isShown || windowVisibility != View.VISIBLE || !isAttachedToWindow)
+      return result("unknown", "view-not-visible-attached")
     if (owner?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true)
       return result("unknown", "activity-not-resumed")
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
       return result("unknown", "consumer-camera-permission-required")
-    val reservation = UUID.randomUUID().toString()
-    if (!CameraLease.acquire(reservation, exclusiveCameraLease)) return result("unknown", "exclusive-camera-lease-required-or-busy")
+    val broker = CameraHandoff.core
+    val ticket = broker.reserveArcore(ownerScope, requestId) ?: return result("unknown", "native-camera-ownership-unavailable")
+    val epoch = UUID.randomUUID().toString()
+    if (!broker.claimPreparation(ticket, epoch) {
+      main.execute { if (run?.ticket === ticket) stop("broker-cancelled") }
+    }) {
+      broker.cancelReservation(ticket.reservationId)
+      return result("unknown", "reservation-preparation-rejected")
+    }
     var created: Session? = null
     try {
       val session = Session(context)
       created = session
-      val current = Run(reservation, exclusiveCameraLease, session, installedService(), planeUpEvidenceEnabled)
+      val current = Run(epoch, ticket, session, installedService(), planeUpEvidenceEnabled)
       run = current
       prepared = false
+      if (!broker.allocated(ticket)) {
+        stop("reservation-cancelled-during-construction")
+        return result("unknown", "reservation-cancelled")
+      }
       val config = Config(session).apply {
         updateMode = Config.UpdateMode.LATEST_CAMERA_IMAGE
         planeFindingMode = if (current.planeUpEnabled) Config.PlaneFindingMode.HORIZONTAL else Config.PlaneFindingMode.DISABLED
@@ -186,8 +203,40 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
         focusMode = Config.FocusMode.AUTO
       }
       session.configure(config)
-      session.resume()
+      if (!broker.bindArcoreCamera(ticket, session.cameraConfig.cameraId)) {
+        stop("selected-logical-camera-or-reservation-mismatch")
+        return result("unknown", "selected-logical-camera-or-reservation-mismatch")
+      }
+      val reservation = broker.reservation(ticket) ?: kotlin.run {
+        stop("reservation-unavailable"); return result("unknown", "reservation-unavailable")
+      }
+      status("reserved", "native-selected-camera-bound-not-resumed", current)
+      return mapOf("state" to "reserved", "reservation" to reservation)
+    } catch (failure: Exception) {
+      if (created == null) broker.confirmNeverAllocated(ticket) else stop("prepare-${failure.javaClass.simpleName}")
+      return result("unknown", "prepare-${failure.javaClass.simpleName}")
+    }
+  }
+
+  fun startReserved(reservationId: String): Map<String, Any?> {
+    val current = run ?: return result("unknown", "native-reservation-missing")
+    val broker = CameraHandoff.core
+    if (current.ticket.reservationId != reservationId || broker.ticket(reservationId) !== current.ticket ||
+      current.retired || current.resumed || destroyed || !enabled || !isShown || windowVisibility != View.VISIBLE ||
+      owner?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true)
+      return result("unknown", "reservation-owner-or-lifecycle-mismatch")
+    return try {
+      if (!broker.beginResume(current.ticket, current.id, current.session.cameraConfig.cameraId)) {
+        stop("native-resume-admission-rejected")
+        return result("unknown", "native-resume-admission-rejected")
+      }
+      current.session.resume()
       current.resumed = true
+      // A synchronous native cancellation may have arrived while resume blocked MAIN.
+      if (!broker.completedResume(current.ticket)) {
+        stop("cancelled-during-native-resume")
+        return result("unknown", "cancelled-during-native-resume")
+      }
       val surface = GLSurfaceView(context).apply {
         setEGLContextClientVersion(2)
         preserveEGLContextOnPause = false
@@ -197,22 +246,11 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
       current.surface = surface
       addView(surface, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
       surface.onResume()
-      return result("starting", "tracking-unknown", current)
+      status("starting", "tracking-unknown", current)
+      mapOf("state" to "started", "sessionEpoch" to current.id)
     } catch (failure: Exception) {
-      if (run != null) stop("start-${failure.javaClass.simpleName}")
-      else {
-        // Session construction either failed before yielding an object or must be closed.
-        if (created == null) CameraLease.release(reservation)
-        else {
-          closing = true; CameraLease.closing(reservation)
-          val orphan = checkNotNull(created)
-          closeWorker.execute {
-            try { orphan.close(); check(CameraLease.release(reservation)); main.execute { closing = false } }
-            catch (_: Exception) { main.execute { status("unknown", "session-close-failed-lease-retained") } }
-          }
-        }
-      }
-      return result("unknown", "start-${failure.javaClass.simpleName}")
+      stop("start-${failure.javaClass.simpleName}")
+      result("unknown", "start-${failure.javaClass.simpleName}")
     }
   }
 
@@ -231,21 +269,23 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     current.ack.retire()
     run = null
     closing = true
-    CameraLease.closing(current.id)
+    CameraHandoff.core.cancelReservation(current.ticket.reservationId)
     try {
       current.surface?.onPause()
       current.surface?.let { removeView(it) }
       if (current.resumed) current.session.pause()
     } catch (failure: Exception) {
       // Do not race close with an unconfirmed live GL update or falsely release the camera.
+      CameraHandoff.core.failArcoreClose(current.ticket)
       return result("unknown", "pause-failed-lease-retained-${failure.javaClass.simpleName}", current)
     }
     closeWorker.execute {
       try {
         current.session.close()
-        check(CameraLease.release(current.id))
+        check(CameraHandoff.core.confirmArcoreClosed(current.ticket, current.id))
         main.execute { closing = false; status("idle", "camera-lease-released") }
       } catch (_: Exception) {
+        CameraHandoff.core.failArcoreClose(current.ticket)
         main.execute { status("unknown", "session-close-failed-lease-retained") }
       }
     }
@@ -255,7 +295,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
   private fun result(state: String, reason: String, current: Run? = run): Map<String, Any?> {
     status(state, reason, current)
     return mapOf("state" to state, "reason" to reason, "sessionEpoch" to current?.id, "cameraLeaseState" to
-      (current?.let { CameraLease.inspect(it.lease) } ?: if (closing) "closing" else "unknown"))
+      (current?.let { CameraHandoff.core.inspect(it.ticket.reservationId) } ?: if (closing) "closing" else "unknown"))
   }
 
   private fun status(state: String, reason: String, current: Run? = run) {
@@ -268,7 +308,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
       statusOrdinal += 1
       latestStatus = mapOf(
         "schema" to "walkthu-arcore-status-v1", "ordinal" to statusOrdinal.toString(),
-        "state" to state, "reason" to reason, "sessionEpoch" to current?.id,
+        "state" to state, "reason" to reason, "sessionEpoch" to current?.id, "reservationId" to current?.ticket?.reservationId,
         "referenceEpoch" to current?.referenceEpoch, "receiptElapsedRealtimeNs" to SystemClock.elapsedRealtimeNanos().toString(),
         "hardwareQualified" to false, "estimatorAdmission" to false,
         "positionState" to "unknown",
@@ -387,7 +427,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
         }
         val packet = mapOf(
           "schema" to "walkthu-arcore-pose-v1", "ackToken" to token,
-          "sessionEpoch" to current.id, "referenceEpoch" to reference,
+          "sessionEpoch" to current.id, "reservationId" to current.ticket.reservationId, "referenceEpoch" to reference,
           "sameFrameWorldScope" to "${current.id}:update:${current.updateOrdinal}",
           "validTrackedUpdateOrdinal" to current.updateOrdinal.toString(),
           "transportSkippedValidPoseUpdates" to current.skippedValidPoseUpdates.toString(),
