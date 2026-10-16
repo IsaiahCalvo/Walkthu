@@ -1,0 +1,35 @@
+
+ RUN  v4.1.10 /workspace/scratch/native-auxiliary-integration
+
+ ✓ apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts (6 tests) 1419ms
+     ✓ has no native clock/auxiliary request on mount and brackets getter only after explicit start/native epoch  677ms
+     ✓ routes actual onAuxiliary to the separate bounded processor/ACK, preserving hPa without becoming an IMU/pose  340ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx (14 tests) 3647ms
+     ✓ uses real PDF geometry and two explicit taps; incoming native poses never confirm a location  1109ms
+     ✓ renders only a fresh registered Movement estimate and clears loss/fix/stale state  540ms
+     ✓ hides movement immediately on pause or a new fix  324ms
+ ✓ apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts (13 tests) 2173ms
+     ✓ does not mount Worker or camera until opt-in, and never requests camera before Start  629ms
+     ✓ StrictMode effect replay preserves the replacement session and actual frame ACK  451ms
+ ✓ apps/mobile/src/features/capture/NativeTrackingProvider.test.ts (8 tests) 4804ms
+     ✓ mounts no camera until a source is explicitly chosen, then forwards exact OSS events  658ms
+     ✓ closes an unchosen request and remounts a fresh choice only after the old request unmounts  548ms
+     ✓ does not offer the new source without verified versioned assets  576ms
+     ✓ mounts the new source only after verified capability and explicit selection  2238ms
+     ✓ forwards the optional auxiliary port only to the chosen original Flow source  305ms
+ ✓ apps/mobile/src/features/capture/NativeViewerHost.test.ts (9 tests) 2418ms
+     ✓ mounts the real default source in external-viewer mode only after a current web request  1521ms
+ ✓ apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts (20 tests) 629ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (5 tests) 396ms
+ ✓ apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts (14 tests) 131ms
+ ✓ experiments/native-auxiliary-adapter/adapter.test.ts (24 tests) 135ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (38 tests) 72ms
+ ✓ apps/mobile/src/features/capture/native-auxiliary-source.test.ts (7 tests) 66ms
+ ✓ experiments/native-auxiliary-adapter/transport.test.ts (3 tests) 20ms
+
+ Test Files  12 passed (12)
+      Tests  161 passed (161)
+   Start at  22:04:47
+   Duration  61.53s (transform 4.92s, setup 0ms, import 11.34s, tests 15.91s, environment 26.40s)
+
+JSON report written to /tmp/walkthu-native-auxiliary-checks/e9b075b8-f79a-4578-992b-d91b5b0bf958/vitest.json

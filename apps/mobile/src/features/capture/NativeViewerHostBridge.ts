@@ -1,5 +1,7 @@
 import type { IndoorTrackingEvent } from "@walkthrough/shared";
 import type { NativeSourceEvent, NativeViewerAddress, NativeViewerPacket } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-protocol";
+import { auxiliaryAddressMatches, auxiliaryEncoded, NATIVE_AUXILIARY_CREDIT_MS, NATIVE_AUXILIARY_SCHEMA, type NativeAuxiliaryDelivery } from "../../../../../experiments/native-auxiliary-adapter/transport";
+import {createNativeAuxiliaryAdapter} from "../../../../../experiments/native-auxiliary-adapter/adapter";
 
 const SCHEMA = "walkthu-native-viewer/v1";
 const MAX_BYTES = 32 * 1024;
@@ -10,6 +12,8 @@ export type NativeViewerProviderPortProps = {
   request: NativeViewerRequest;
   /** Supply only the existing checked native component/provider. No camera lease string is accepted. */
   onEvent(event: IndoorTrackingEvent, diagnostic: unknown): void;
+  /** Independent optional journal transport; never a pose grant or backend ACK. */
+  onAuxiliary?(delivery: NativeAuxiliaryDelivery): void;
   onClose(): void;
 };
 function encoded(value: unknown): string | null {
@@ -42,10 +46,17 @@ export class NativeViewerHostBridge {
   private lastPull = 0;
   private sourceEpoch: string | null = null;
   private retired = new Set<string>();
+  private auxiliaryGrant: { id:string; sequence:number; received:number } | null = null;
+  private auxiliarySequence = 0;
+  private auxiliaryLastClock: number | null = null;
+  private auxiliaryEpoch: string | null = null;
+  private auxiliaryClosed = false;
+  private auxiliaryCounts = { dropped:0, failed:0, unknown:0 };
   constructor(private readonly options: {
     viewerUrl: string; ownerId: string; walkthroughId: string; readOnly?: boolean;
     providerPortAvailable: boolean; nonce(): string; inject(script: string): void;
     onRequest(request: NativeViewerRequest | null): void;
+    nowMs?(): number;
   }) {
     this.target = new URL(options.viewerUrl); this.currentUrl = this.target.href;
     if (this.target.protocol !== "https:" || this.target.username || this.target.password ||
@@ -117,6 +128,15 @@ export class NativeViewerHostBridge {
     this.currentUrl = source.href;
     let row: Record<string, unknown> | null;
     try { row = object(JSON.parse(data)); } catch { return; }
+    if (row && this.request && auxiliaryAddressMatches(row,this.request)) {
+      if (row.kind !== "credit" || this.auxiliaryClosed || !id(row.creditId) || !Number.isSafeInteger(row.creditSequence) ||
+        (row.creditSequence as number) <= this.auxiliarySequence) return;
+      const at = this.options.nowMs?.() ?? performance.now();
+      if (!Number.isFinite(at) || at < 0 || (this.auxiliaryLastClock !== null && at < this.auxiliaryLastClock)) { this.auxiliaryClosed=true;this.auxiliaryGrant=null;return; }
+      this.auxiliaryLastClock=at;this.auxiliarySequence=row.creditSequence as number;
+      this.auxiliaryGrant={id:row.creditId,sequence:this.auxiliarySequence,received:at};
+      return;
+    }
     if (!row || row.schema !== SCHEMA || row.ownerId !== this.options.ownerId || row.walkthroughId !== this.options.walkthroughId ||
       row.navigationNonce !== this.nonce || !id(row.requestId) || !id(row.webSessionId)) return;
     if (row.kind === "start") {
@@ -125,6 +145,7 @@ export class NativeViewerHostBridge {
       this.request = Object.freeze({ schema: SCHEMA, ownerId: this.options.ownerId, walkthroughId: this.options.walkthroughId,
         navigationNonce: this.nonce, requestId: row.requestId, webSessionId: row.webSessionId });
       this.lastPull = 0; this.sourceEpoch = null;
+      this.auxiliaryGrant=null;this.auxiliarySequence=0;this.auxiliaryLastClock=null;this.auxiliaryEpoch=null;this.auxiliaryClosed=false;this.auxiliaryCounts={dropped:0,failed:0,unknown:0};
       if (!this.send({ ...this.request, kind: "ready", state: this.options.providerPortAvailable ? "unknown" : "unsupported",
         reason: this.options.providerPortAvailable ? "awaiting-explicit-native-start" : "native-provider-port-unavailable" })) {
         this.retire("native-viewer-transport-unavailable"); return;
@@ -139,6 +160,38 @@ export class NativeViewerHostBridge {
       row.pullSequence <= this.lastPull) return;
     this.lastPull = row.pullSequence; this.grant = { id: row.pullId, sequence: row.pullSequence };
   }
+  publishAuxiliary(request:NativeViewerRequest,delivery:NativeAuxiliaryDelivery):boolean {
+    const count=(key:keyof typeof this.auxiliaryCounts)=>{this.auxiliaryCounts[key]=Math.min(Number.MAX_SAFE_INTEGER,this.auxiliaryCounts[key]+1);};
+    // An old source must not change the current request's accounting either.
+    if(this.disposed||this.request!==request||!this.ready||!this.active||this.options.readOnly)return false;
+    if(this.auxiliaryClosed){count("unknown");return false;}
+    const grant=this.auxiliaryGrant,at=this.options.nowMs?.()??performance.now();
+    if(!grant){count("dropped");return false;}
+    if(!Number.isFinite(at)||(this.auxiliaryLastClock!==null&&at<this.auxiliaryLastClock)||at<grant.received||at-grant.received>NATIVE_AUXILIARY_CREDIT_MS){this.auxiliaryGrant=null;count("dropped");return false;}
+    this.auxiliaryLastClock=at;
+    // Consume before injection: a synchronous receiver may issue its next credit.
+    this.auxiliaryGrant=null;
+    try{
+      const fields=Object.getOwnPropertyDescriptors(delivery);
+      if(Reflect.ownKeys(fields).some(k=>typeof k!=="string")||Object.keys(fields).sort().join(" ")!=="nativeResult sourceBatch sourceOwner sourceReceipt"||Object.values(fields).some(d=>!("value"in d))){count("failed");return false;}
+      // Check the controller-shaped batch/owner before any native serialization.
+      // Unknown/vendor fields/accessors cannot leak through the optional channel.
+      const validator=createNativeAuxiliaryAdapter(delivery.sourceOwner);
+      const expected=validator.accept(delivery.sourceBatch,delivery.sourceReceipt,null);validator.close();
+      if(expected.status!=="accepted"||auxiliaryEncoded(expected)!==auxiliaryEncoded(delivery.nativeResult)){count("failed");return false;}
+      const text=auxiliaryEncoded(delivery);if(text===null){count("failed");return false;}
+      const owned=JSON.parse(text) as NativeAuxiliaryDelivery,epoch=owned.sourceOwner?.nativeSessionEpoch;
+      if(!id(epoch)||owned.sourceOwner.ownerScope!==request.requestId||owned.sourceReceipt.nativeSessionEpoch!==epoch||
+        owned.sourceBatch.sessionEpoch!==epoch||owned.nativeResult.status!=="accepted"){count("failed");return false;}
+      if(this.auxiliaryEpoch!==null&&this.auxiliaryEpoch!==epoch){this.auxiliaryClosed=true;count("unknown");return false;}
+      this.auxiliaryEpoch=epoch;
+      const packet=auxiliaryEncoded({...request,schema:NATIVE_AUXILIARY_SCHEMA,kind:"batch",creditId:grant.id,creditSequence:grant.sequence,nativeSessionEpoch:epoch,delivery:owned,transport:{...this.auxiliaryCounts}});
+      if(packet===null){count("failed");return false;}
+      this.options.inject(`window.dispatchEvent(new MessageEvent("message",{data:${literal(packet)},origin:${literal(this.target.origin)},source:window}));true;`);
+      return true;
+    }catch{count("failed");return false;}
+  }
+  auxiliaryDiagnostics(){return Object.freeze({...this.auxiliaryCounts});}
   publish(request: NativeViewerRequest, event: IndoorTrackingEvent, diagnostic: unknown) {
     if (this.disposed || this.request !== request || !this.ready || !this.active || this.options.readOnly ||
       (event.kind !== "provider-pose" && !(event.kind === "signal-status" && event.signal === "vio"))) return false;
@@ -172,6 +225,7 @@ export class NativeViewerHostBridge {
   private retire(reason: string) {
     const request = this.request;
     this.request = null; this.grant = null; this.sourceEpoch = null;
+    this.auxiliaryGrant=null;this.auxiliaryEpoch=null;this.auxiliaryClosed=true;
     if (request) {
       if (this.retired.size < 64) this.retired.add(request.requestId);
       this.send({ ...request, kind: "ended", reason });

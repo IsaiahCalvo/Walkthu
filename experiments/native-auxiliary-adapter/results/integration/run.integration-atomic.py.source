@@ -1,0 +1,89 @@
+import time
+START=time.monotonic()
+import os,sys,json,hashlib,subprocess,signal,ctypes,shutil,uuid
+from pathlib import Path
+ROOT=Path('/workspace/scratch/native-auxiliary-integration');OUT=Path('/tmp/walkthu-native-auxiliary-checks')/str(uuid.uuid4());OUT.mkdir()
+NODE='/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node'
+PRIOR=0;CAP=360;LIMIT=15*1024**3;PROJECTION=384*1024**2;SAFETY=256*1024**2
+os.sched_setaffinity(0,{1});libc=ctypes.CDLL(None,use_errno=True)
+if libc.prctl(36,1,0,0,0)!=0:raise RuntimeError('subreaper')
+check=ctypes.c_int();libc.prctl(37,ctypes.byref(check),0,0,0)
+if check.value!=1:raise RuntimeError('subreaper verification')
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def snap():
+ d={}
+ for p in Path('/proc').iterdir():
+  if p.name.isdigit():
+   try:
+    f=(p/'stat').read_text().rsplit(')',1)[1].split();d[int(p.name)]=(int(f[1]),int(f[19]),f[0],int(f[2]))
+   except (OSError,ValueError,IndexError):pass
+ return d
+owned=set();groups=[]
+def remember():
+ d=snap();selected={os.getpid(),*(p for p,t in owned if p in d and d[p][1]==t)}
+ changed=True
+ while changed:
+  changed=False
+  for p,(parent,t,state,group) in d.items():
+   if parent in selected and p not in selected:selected.add(p);changed=True
+ for p in selected-{os.getpid()}:
+  if p in d:owned.add((p,d[p][1]))
+ return d
+sources={str(p):sha(p) for stem in ['experiments/native-auxiliary-adapter','packages/shared/src','apps/mobile/src/features/capture','apps/mobile/modules/walkthu-indoor-capture','experiments/visual-features','apps/web/src/components/viewer/indoor-tracking'] for p in (ROOT/stem).rglob('*') if p.is_file() and p.suffix in {'.ts','.tsx','.js','.json','.mts','.mjs','.cjs'}}
+for p in [ROOT/'apps/mobile/metro.config.cjs',ROOT/'apps/mobile/package.json',ROOT/'package.json']:
+ sources[str(p)]=sha(p)
+def verify():
+ for p,h in sources.items():
+  if sha(p)!=h:raise RuntimeError('source changed '+p)
+def fields(name):return {k:int(v) for k,v in (x.split() for x in Path('/sys/fs/cgroup/'+name).read_text().splitlines())}
+oom=fields('memory.events');samples=[]
+result={'status':'pending','cap_s':CAP,'prior_failed_wall_s':PRIOR,'aggregate_cap_s':360,'source_sha256':sources,'commands':[],'cpu_affinity':[1],'node_heap_mib':384,'guard':{'conservative_limit_bytes':LIMIT,'formula':'anon+shmem+kernel+384MiB Node projection+256MiB safety','os_reservation':False,'watch_interval_s':.5,'delegation_writable':os.access('/sys/fs/cgroup/cgroup.subtree_control',os.W_OK),'tmp_free_reserve_bytes':512*1024**2,'overlay_free_reserve_bytes':128*1024**2},'oom_before':oom,'linux_subreaper_verified':True}
+def save():
+ result['wall_s_lower_bound']=time.monotonic()-START;(OUT/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+def guard():
+ stat=fields('memory.stat');current=int(Path('/sys/fs/cgroup/memory.current').read_text());con=sum(stat[k] for k in ['anon','shmem','kernel']);s={'at_s':time.monotonic()-START,'memory_current':current,**{k:stat[k] for k in ['anon','shmem','kernel']},'conservative_plus_projection_safety':con+PROJECTION+SAFETY,'tmp_free':shutil.disk_usage('/tmp').free,'overlay_free':shutil.disk_usage(ROOT).free};samples.append(s)
+ if len(samples)>900:raise RuntimeError('monitor sample bound')
+ if s['conservative_plus_projection_safety']>=LIMIT:raise RuntimeError('conservative memory guard')
+ if s['tmp_free']<512*1024**2 or s['overlay_free']<128*1024**2:raise RuntimeError('free disk guard')
+ if any(fields('memory.events')[k]!=oom[k] for k in ['oom','oom_kill','oom_group_kill']):raise RuntimeError('fresh OOM delta')
+ if time.monotonic()-START>CAP-5:raise RuntimeError('inclusive deadline reserve')
+child=None
+try:
+ guard();verify();save()
+ cmds=[('tests',[NODE,str(ROOT/'node_modules/vitest/vitest.mjs'),'run','--config','experiments/native-auxiliary-adapter/vitest.integration.config.mts','--reporter=json','--outputFile='+str(OUT/'vitest.json')]),('types',[NODE,str(ROOT/'node_modules/typescript/bin/tsc'),'--project','experiments/native-auxiliary-adapter/tsconfig.integration.json']),('web-ES2017',[NODE,str(ROOT/'node_modules/typescript/bin/tsc'),'--project','experiments/native-auxiliary-adapter/tsconfig.web.json']),('web-lint',[NODE,str(ROOT/'node_modules/eslint/bin/eslint.js'),'--config','/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs','apps/web/src/components/viewer/indoor-tracking/native-provider.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-protocol.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts','apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx','apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx'])]
+ for name,cmd in cmds:
+  guard();verify();r={'name':name,'argv':cmd,'status':'started'};result['commands'].append(r);save();t=time.monotonic()
+  with (OUT/(name+'.log')).open('wb') as stream:
+   child=subprocess.Popen(cmd,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384','TMPDIR':str(OUT),'CI':'1'});groups.append(child.pid);r['pid']=child.pid;save()
+   while child.poll() is None:remember();guard();time.sleep(.5)
+   remember();r.update(exit_code=child.returncode,wall_s=time.monotonic()-t,status='passed' if child.returncode==0 else 'failed');child=None;save()
+   if r['exit_code']!=0:raise RuntimeError(name+' child failed')
+ verify();j=json.loads((OUT/'vitest.json').read_text());result['tests']={k:j.get(k) for k in ['numTotalTests','numPassedTests','numFailedTests','numPendingTests','success']}
+ if j.get('numTotalTests',0)<100 or j.get('numPassedTests')!=j.get('numTotalTests') or not j.get('success'):raise RuntimeError('all actual integration tests required')
+ result.update(status='passed',source_unchanged=True)
+except BaseException as e:result.update(status='failed',error=type(e).__name__+': '+str(e))
+finally:
+ remember()
+ for sig in [signal.SIGTERM,signal.SIGKILL]:
+  for pid,t in owned:
+   d=snap()
+   if pid in d and d[pid][1]==t:
+    try:os.kill(pid,sig)
+    except ProcessLookupError:pass
+  time.sleep(.1)
+ if child is not None:
+  try:child.wait(timeout=2)
+  except Exception:pass
+ end=time.monotonic()+2
+ while time.monotonic()<end:
+  try:
+   pid,status=os.waitpid(-1,os.WNOHANG)
+   if pid==0:time.sleep(.02)
+  except ChildProcessError:break
+ d=remember();remaining=[p for p,t in owned if p in d and d[p][1]==t];groupmembers=[p for p,x in d.items() if x[3] in groups]
+ result.update(remaining_owned=remaining,remaining_group_members=groupmembers,no_child_running=not remaining and not groupmembers,oom_after=fields('memory.events'),resource_samples=samples)
+ if remaining or groupmembers:result['status']='failed'
+ result['within_budget']=time.monotonic()-START<=CAP
+ if not result['within_budget']:result['status']='failed'
+ save();print(json.dumps({'output':str(OUT),'status':result['status'],'error':result.get('error'),'wall_s_after_receipt':time.monotonic()-START,'no_child_running':result['no_child_running']}),flush=True)
+sys.exit(0 if result['status']=='passed' else 1)

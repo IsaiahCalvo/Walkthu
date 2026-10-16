@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { IndoorSessionJournal, IndoorTrackingEngine, IndoorTranslationDirection, type IndoorTrackingEvent, type TranslationDirection } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
+import { appendNativeAuxiliaryBatch } from "./native-auxiliary-decoder";
 import { createNativeViewerProvider } from "./native-provider";
 import { createCameraObservations } from "./camera-observations";
 import { createBrowserMotionObservations } from "./browser-motion-observations";
@@ -109,11 +110,12 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       nowSessionMs: () => Math.max(0, performance.now()-session.origin),
       canReceive: () => mounted.current && receiving.current.enabled && !receiving.current.readOnly &&
         session.engine.snapshot(Math.max(0, performance.now()-session.origin)).mode === "tracking",
-      onEvent: event => { if (mounted.current) send(event); } });
+      onEvent: event => { if (mounted.current) send(event); },
+      onAuxiliary: event => { if (mounted.current) appendNativeAuxiliaryBatch(event, value => session.engine.accept(value), appendRecording); } });
     nativeProvider.current = native;
     return () => { native.dispose(); if (nativeProvider.current === native) nativeProvider.current = null;
       if (provider.current === native) provider.current = null; };
-  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send]);
+  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send, appendRecording]);
 
   useEffect(() => {
     if (!enabled || suspended) onFixingChange(false);

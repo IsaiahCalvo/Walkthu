@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 /workspace/scratch/native-auxiliary-integration
+
+ ✓ apps/mobile/src/features/capture/NativeTrackingProvider.test.ts (8 tests) 1846ms
+     ✓ mounts no camera until a source is explicitly chosen, then forwards exact OSS events  948ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx (14 tests) 3545ms
+     ✓ uses real PDF geometry and two explicit taps; incoming native poses never confirm a location  1101ms
+     ✓ renders only a fresh registered Movement estimate and clears loss/fix/stale state  616ms
+     ✓ registers conditional OSS translation on the real plan and loses registration on a worker-world reset  376ms
+     ✓ page-link focus cancels a pending tap but keeps native ingress, request and physical registration  308ms
+ ✓ apps/mobile/src/features/capture/NativeViewerHost.test.ts (9 tests) 1534ms
+     ✓ mounts the real default source in external-viewer mode only after a current web request  790ms
+ ✓ apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts (13 tests) 2317ms
+     ✓ does not mount Worker or camera until opt-in, and never requests camera before Start  658ms
+     ✓ StrictMode effect replay preserves the replacement session and actual frame ACK  533ms
+ ✓ apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts (6 tests) 1422ms
+     ✓ has no native clock/auxiliary request on mount and brackets getter only after explicit start/native epoch  676ms
+ ✓ apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts (20 tests) 699ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (6 tests) 547ms
+ ✓ experiments/native-auxiliary-adapter/adapter.test.ts (24 tests) 227ms
+ ✓ apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts (14 tests) 383ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (38 tests) 122ms
+ ✓ apps/mobile/src/features/capture/native-auxiliary-source.test.ts (7 tests) 49ms
+ ✓ experiments/native-auxiliary-adapter/transport.test.ts (3 tests) 39ms
+
+ Test Files  12 passed (12)
+      Tests  162 passed (162)
+   Start at  22:06:50
+   Duration  50.14s (transform 5.28s, setup 0ms, import 10.68s, tests 12.73s, environment 19.64s)
+
+JSON report written to /tmp/walkthu-native-auxiliary-checks/a026b9ab-3a62-4728-b462-8d82d028645e/vitest.json

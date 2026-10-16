@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import type {NativeAuxiliaryBatch} from '../../apps/mobile/src/features/capture/indoor-capture-controller';
+import type {NativeAuxiliaryBatch} from './native-types';
 import type {IndoorClockBracket} from '../../packages/shared/src/indoor/clock-bracket';
 import type {NativeAuxiliaryReceipt, NativeAuxiliaryResult} from './adapter';
 import {createNativeAuxiliaryAdapter} from './adapter';

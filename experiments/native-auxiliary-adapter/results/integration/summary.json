@@ -1,0 +1,91 @@
+{
+  "schema": "walkthu-native-auxiliary-integration-checks-v1",
+  "attempts": [
+    {
+      "attempt": 1,
+      "external": "/tmp/walkthu-native-auxiliary-checks/9e63c67f-0c22-42fa-8cd1-c0d4c6e1933a",
+      "receipt_sha256": "a8797824db67fa812e262faf2435b82c39953918c7d686e9865e8bcc85c2294c",
+      "status": "passed",
+      "wall_s_lower_bound": 76.55751621699892,
+      "no_child_running": true,
+      "error": null,
+      "tests": {
+        "numTotalTests": 134,
+        "numPassedTests": 134,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "attempt": 2,
+      "external": "/tmp/walkthu-native-auxiliary-checks/12c6c21b-a2ad-4e1f-96dc-b09c4299fc16",
+      "receipt_sha256": "e9dfff48932230fe674a7abf6668e597e07e8ff3a5e49a7a06c4390625030196",
+      "status": "passed",
+      "wall_s_lower_bound": 220.1736438210064,
+      "no_child_running": true,
+      "error": null,
+      "tests": {
+        "numTotalTests": 138,
+        "numPassedTests": 138,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "attempt": 3,
+      "external": "/tmp/walkthu-native-auxiliary-checks/7d217355-5421-4001-a8af-27c9969bc994",
+      "receipt_sha256": "b62733556694188d8c10366589e9e5530704cb1be274a9e4c4c48ca81f84d9fe",
+      "status": "passed",
+      "wall_s_lower_bound": 163.1086948029988,
+      "no_child_running": true,
+      "error": null,
+      "tests": {
+        "numTotalTests": 155,
+        "numPassedTests": 155,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "attempt": 4,
+      "external": "/tmp/walkthu-native-auxiliary-checks/192db4d0-3107-463a-9a0f-cacf59d02201",
+      "receipt_sha256": "5b2610c07943777a9c2dc1283ad2cb37629bfe50bf6e8398dddd9587020a3bda",
+      "status": "failed",
+      "wall_s_lower_bound": 90.66648089600494,
+      "no_child_running": true,
+      "error": "RuntimeError: tests child failed",
+      "tests": null
+    },
+    {
+      "attempt": 5,
+      "external": "/tmp/walkthu-native-auxiliary-checks/e9b075b8-f79a-4578-992b-d91b5b0bf958",
+      "receipt_sha256": "6ab238f1f94f533be58f3a4d5022f8075916a6fb9d977842762902c48e5f65fb",
+      "status": "failed",
+      "wall_s_lower_bound": 99.05041089298902,
+      "no_child_running": true,
+      "error": "RuntimeError: types child failed",
+      "tests": null
+    },
+    {
+      "attempt": 6,
+      "external": "/tmp/walkthu-native-auxiliary-checks/a026b9ab-3a62-4728-b462-8d82d028645e",
+      "receipt_sha256": "04501bbc9479b2836a0c6d5cd1a1776505a3a1fc7ae38f2187ddfd814aae0cec",
+      "status": "passed",
+      "wall_s_lower_bound": 125.49019462798606,
+      "no_child_running": true,
+      "error": null,
+      "tests": {
+        "numTotalTests": 162,
+        "numPassedTests": 162,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    }
+  ],
+  "first_integration_guard_limit": "attempt1 TS but not TSX; later attempts guard TSX too",
+  "hardware_measurements": false
+}

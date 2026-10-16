@@ -2,8 +2,12 @@
 
 This opt-in experiment converts the actual `IndoorCaptureController` validated
 `NativeAuxiliaryBatch` into immutable journal observations and pressure events.
-It does not alter the capture controller, OriginalFlow processor, viewer protocol,
-core pressure model, or app defaults. Its 24 authored controls and scoped typecheck have passed; no Android/device execution was performed.
+The pure adapter preserves the capture controller, core pressure model and tracking
+policy. The separately implemented mobile/viewer integration installs its optional
+processor port and a distinct auxiliary transport; see
+`docs/research/native-auxiliary-adapter/integration-results.md`. The original24
+adapter controls and scoped types passed; later integration evidence is recorded
+there. No Android/device execution was performed for this integration.
 
 `createNativeAuxiliaryAdapter(owner)` needs an independently admitted live native
 session, registration epoch, viewer owner, and host/source clock scopes. Supply a

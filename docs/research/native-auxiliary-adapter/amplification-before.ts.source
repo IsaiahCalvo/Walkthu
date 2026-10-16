@@ -1,0 +1,18 @@
+import {writeFileSync} from 'node:fs';
+import {nativeAuxiliaryFixture} from '/workspace/scratch/native-auxiliary-integration/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture';
+import {createNativeAuxiliaryAdapter} from '/workspace/scratch/native-auxiliary-integration/experiments/native-auxiliary-adapter/adapter';
+import {createNativeAuxiliaryDecoder,appendNativeAuxiliaryEvent} from '/workspace/scratch/native-auxiliary-integration/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder';
+import {IndoorTrackingEngine} from '/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/engine';
+import {IndoorSessionJournal} from '/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/journal';
+const results=[];
+for(const kind of ['pressure32','mixed32']){
+ const d=nativeAuxiliaryFixture('r',0,'n');
+ d.sourceOwner.clockScope.hostEpoch='h';d.sourceBatch.droppedSamples={state:'reported',value:'0',reason:'native-reported'};d.sourceBatch.samples=Array.from({length:32},(_,i)=>{const s=d.sourceBatch.samples[kind==='pressure32'||i%2?1:0];return {...s,observationOrdinal:i+1,timestampNs:(BigInt('9007199254740993')+BigInt(i)*BigInt(1000000)).toString(),receiptElapsedRealtimeNs:(BigInt('9007199254840993')+BigInt(i)*BigInt(1000000)).toString()};});
+ d.nativeResult=createNativeAuxiliaryAdapter(d.sourceOwner).accept(d.sourceBatch,d.sourceReceipt);
+ if(d.nativeResult.status!=='accepted')throw Error('fixture failure '+kind);
+ const events=createNativeAuxiliaryDecoder('r','web').accept(d,'n',5000);if(!events)throw Error('decode rejected');
+ const engine=new IndoorTrackingEngine('web'),journal=new IndoorSessionJournal('web');let bytes=0;
+ for(const event of events)appendNativeAuxiliaryEvent(event,e=>engine.accept(e),(raw,decision)=>{journal.append(raw,decision);bytes+=journal.latestAttempt()!.bytes;});
+ results.push({authored_case:kind,raw_sample_count:32,delivery_utf8_bytes:Buffer.byteLength(JSON.stringify(d)),derived_event_count:events.length,journal_append_count:journal.export().counts.attemptedEvents,journal_utf8_bytes:bytes,full_native_envelope_copies:events.length,transport_packet_utf8_bytes:Buffer.byteLength(JSON.stringify({schema:'walkthu-native-auxiliary/v1',kind:'batch',ownerId:'owner',walkthroughId:'walk',navigationNonce:'authored-navigation-0000000000000000',requestId:'r',webSessionId:'web',creditId:'credit-1',creditSequence:1,nativeSessionEpoch:'n',transport:{dropped:0,failed:0,unknown:0},delivery:d})),transport_cap_bytes:131072});
+}
+const proof={schema:'walkthu-native-auxiliary-authored-batch-size-v1',status:'measured-pre-atomic-fix',android_measurements:false,results};writeFileSync('/tmp/native-auxiliary-amplification-before.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));

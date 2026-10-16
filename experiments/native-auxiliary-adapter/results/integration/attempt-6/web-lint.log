@@ -1,0 +1,1 @@
+Pages directory cannot be found at /workspace/scratch/native-auxiliary-integration/pages or /workspace/scratch/native-auxiliary-integration/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.

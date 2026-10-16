@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "types": [
+      "node",
+      "vitest/globals"
+    ],
+    "baseUrl": "../..",
+    "paths": {
+      "@walkthrough/shared": [
+        "packages/shared/src/index.ts"
+      ]
+    },
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "./adapter.ts",
+    "./processor-port.ts",
+    "../../apps/mobile/src/features/capture/native-auxiliary-*.ts",
+    "../../apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+    "../../apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+    "../../apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+    "../../apps/mobile/src/features/capture/NativeViewerHost.tsx",
+    "../../apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+    "../../apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+    "../../apps/web/src/components/viewer/indoor-tracking/native-auxiliary-*.ts"
+  ]
+}

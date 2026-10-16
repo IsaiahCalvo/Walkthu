@@ -4,10 +4,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NativeViewerProviderPortProps } from "./NativeViewerHostBridge";
 import { NativeTrackingProvider } from "./NativeTrackingProvider";
+import {nativeAuxiliaryFixture} from "../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture";
 import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture";
 
 const mock=vi.hoisted(()=>({basalt:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,
-  arcore:null as Record<string,unknown>|null,flow:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,verified:false,badVersion:false,active:[] as string[]}));
+  arcore:null as Record<string,unknown>|null,flow:null as {onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,verified:false,badVersion:false,active:[] as string[]}));
 vi.mock("react-native",async()=>{const React=await import("react");return{
   StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
   Text:({children}:{children:React.ReactNode})=>React.createElement("span",null,children),
@@ -47,5 +48,7 @@ describe("exclusive actual native viewer source chooser (native rendering seams)
   it("retires selection when request identity changes even without an external React key",async()=>{mock.verified=true;const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));fireEvent.click(await screen.findByRole("button",{name:"Experimental camera tracking"}));ui.rerender(createElement(NativeTrackingProvider,{request:{...request,requestId:"fresh"},onEvent:vi.fn(),onClose:vi.fn()}));await waitFor(()=>expect(mock.active).toEqual([]));expect(screen.queryByTestId("original-flow-source")).toBeNull();});
 
   it("does not expose an old asset protocol even with a truthy verification claim",async()=>{mock.verified=true;mock.badVersion=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));await act(async()=>{await Promise.resolve();});expect(screen.queryByRole("button",{name:"Experimental camera tracking"})).toBeNull();});
+
+  it("forwards the optional auxiliary port only to the chosen original Flow source",async()=>{mock.verified=true;const sink=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onAuxiliary:sink}));fireEvent.click(await screen.findByRole("button",{name:"Experimental camera tracking"}));const delivery=nativeAuxiliaryFixture(request.requestId);act(()=>mock.flow!.onAuxiliary?.(delivery));expect(sink).toHaveBeenCalledWith(delivery);expect(mock.basalt).toBeNull();expect(mock.arcore).toBeNull();});
 
 });

@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-retired-completed-checkout-v1",
+  "old_path": "/workspace/scratch/native-auxiliary-adapter",
+  "new_active_path": "/workspace/scratch/native-auxiliary-integration",
+  "old_head": "45954d53350f54abaa35f5480071ae541ba6112a",
+  "status": "",
+  "ignored": "!! node_modules\n",
+  "process_references": [],
+  "overlay_free_before": 171712512,
+  "external_outputs_preserved": "/tmp/walkthu-native-auxiliary-checks",
+  "shared_git_commits_preserved": [
+    "959cc9e5",
+    "c11a9b68",
+    "45954d53"
+  ],
+  "dependency_symlink": "/workspace/scratch/indoor-runtime/node_modules",
+  "overlay_free_after": 174522368,
+  "removed": true,
+  "method": "git worktree remove without force; no external artifacts or dependency target removed"
+}

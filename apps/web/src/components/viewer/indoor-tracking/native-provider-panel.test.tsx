@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
 import { basaltViewerFixture } from "./native-provider-basalt-fixture";
+import { nativeAuxiliaryFixture } from "./native-auxiliary-fixture";
 import { nativeProviderFixture } from "./native-provider-fixture";
 import { originalFlowViewerFixture } from "./native-provider-original-flow-fixture";
 import type { NativeViewerEnvironment } from "./native-provider";
@@ -182,4 +183,14 @@ describe("actual viewer native provider integration (authored bridge, real engin
   it("never discovers or starts a provider from a readonly public viewer",()=>{
     vi.useFakeTimers();render(<Host readOnly/>);act(()=>vi.advanceTimersByTime(1000));expect(transport.sent).toHaveLength(0);expect(transport.listen).toBeNull();
   });
+  it("Link and linked-sheet browsing preserve the same auxiliary request and raw journal ingress",async()=>{
+    vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept"),append=vi.spyOn(IndoorSessionJournal.prototype,"append");render(<PageLinkHost/>);geometry();await start();
+    const request=transport.sent.find(row=>row.kind==="start")!;
+    const auxiliary=(index:number)=>{const credit=transport.sent.findLast(row=>row.schema==="walkthu-native-auxiliary/v1"&&row.kind==="credit")!;return{...request,schema:"walkthu-native-auxiliary/v1",kind:"batch",creditId:credit.creditId,creditSequence:credit.creditSequence,nativeSessionEpoch:"native-session",delivery:nativeAuxiliaryFixture(request.requestId as string,index),transport:{dropped:0,failed:0,unknown:0}};};
+    deliver(auxiliary(0));fireEvent.click(screen.getByRole("button",{name:"Link"}));fireEvent.click(screen.getByRole("button",{name:"Browse linked sheet"}));expect(screen.getByLabelText("Linked sheet")).toHaveTextContent("upload:1");deliver(auxiliary(1));fireEvent.click(screen.getByRole("button",{name:"Exit Link"}));deliver(auxiliary(2));
+    expect(transport.sent.filter(row=>row.kind==="start")).toHaveLength(1);expect(transport.sent.filter(row=>row.kind==="stop")).toHaveLength(0);
+    const raw=append.mock.calls.map(([event])=>event as IndoorTrackingEvent&{nativeAuxiliary?:unknown}).filter(event=>event.nativeAuxiliary);expect(raw).toHaveLength(3);expect(raw[0]).toMatchObject({kind:"native-auxiliary-batch",derivedDecisions:[{event:{kind:"pressure",clock:{value:"9007199254740993",mappedSessionMs:null,mappingErrorMs:null}}}],nativeAuxiliary:{nativeEnvelope:{sourceBatch:{sessionEpoch:"native-session"}}}});
+    expect(accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).filter(e=>e.kind==="confirm-location"||e.kind==="provider-pose")).toHaveLength(0);
+  });
+
 });

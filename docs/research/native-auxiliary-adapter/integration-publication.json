@@ -1,0 +1,396 @@
+{
+  "schema": "walkthu-native-auxiliary-integration-publication-v1",
+  "excludes_itself": true,
+  "entries": [
+    {
+      "path": "apps/mobile/metro.config.cjs",
+      "bytes": 730,
+      "sha256": "8bd289faa8242bd1dad6f38ee2d7caf0038cc1784af298baa3f882d2b67c9197"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+      "bytes": 8412,
+      "sha256": "a915346c866798bb31e49ae81321bf1a91eeda38fbbeab9182d642e3607436d5"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 9676,
+      "sha256": "c65d167d2538917f8cad1f6f40803e7d3256100f90c4d3c40de4c2260cfd0dc7"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+      "bytes": 7874,
+      "sha256": "57d0f1371ec36a76a20686069863f914b5a1f8cbea931126cdd7885481974b0c"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "bytes": 2947,
+      "sha256": "bcd05290937a7eea5154f17a18e45c958e0650506b0ef12d029c23ae33527bb7"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.test.ts",
+      "bytes": 11169,
+      "sha256": "f9acd66d2eb9a5c19d78975880663c380c20813377f051e00244b0a9915a9064"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.tsx",
+      "bytes": 6596,
+      "sha256": "223fa079a2837ca11dcc30f13356af6d2d83665d346de9c95d8c75e32eac265f"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+      "bytes": 16010,
+      "sha256": "f2191d5c683d3501730c866082ea2efa47f62ef620a7d8e4525196676d24beed"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+      "bytes": 16346,
+      "sha256": "3cce63798a8e78d7ad15eb634e667e4397d1ff81cfddd4486318de1657ad4eae"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "bytes": 10413,
+      "sha256": "6f8ed15dd9228afda5081563dec071d70682d1c95687d8960e74c93ba070aa2b"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts",
+      "bytes": 11326,
+      "sha256": "3f45ca9ceaa8069928b7e3841ebd7be356913a55c913543d6f472ac94da742ba"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/native-auxiliary-source.test.ts",
+      "bytes": 3093,
+      "sha256": "015bab3e3ee58e8e48d297156783a4bd342155bd59ee98b260d01d2b71a66fb6"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/native-auxiliary-source.ts",
+      "bytes": 3827,
+      "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "bytes": 21154,
+      "sha256": "4ffb9a28520d324bc81c620df60cc0dfd5233cc1e6a6792c1ea96e25a905aad6"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts",
+      "bytes": 4550,
+      "sha256": "03f998d03995ee6b7aa166dc4115dbadaa872bfdbb57ac2b4adffd9d3c7a9bd3"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts",
+      "bytes": 5043,
+      "sha256": "847f66178f1f10de368f557c39117408603b2c9dc70f3561c2ed0b108b887d4a"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts",
+      "bytes": 2522,
+      "sha256": "dfd48634c5bf219f2e9a37379cebc59317a312d1791b7d059498dc9bdc7bf460"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-protocol.ts",
+      "bytes": 192,
+      "sha256": "4fe547f4bb870e8afdc3f138c0b480839a40a737587594b8a4047e3f1d995682"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "bytes": 18982,
+      "sha256": "26b79e6fb5e89867cfdaed8cd476a20a0485025c2c396e97b199a494788aa6ca"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+      "bytes": 16922,
+      "sha256": "d56c18f3471bc83e102c995844ad78a61e0a37adc2a72f1a3db15887d83e0400"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/amplification-after.json",
+      "bytes": 5336,
+      "sha256": "7177215a8ee8c6a406c04383194b4826090b9f017e0c70fbf7a27850bc1668f3"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/amplification-after.ts.source",
+      "bytes": 2080,
+      "sha256": "73205de6453c0422104baf26f17e58825d466009a626e7d61424938a0fd1a5ea"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/amplification-before.json",
+      "bytes": 840,
+      "sha256": "59ba3e2ce6f69ff6dafae7a7100268d8486df2a5df47c6d64ddc471039b2a106"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/amplification-before.ts.source",
+      "bytes": 2815,
+      "sha256": "3b89d4c66f5dd343bec0f6ee10ed552572c9f2a48517ef4703a16b7234892dc3"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/amplification-recipe.json",
+      "bytes": 701,
+      "sha256": "350bed7dad620d88c38aa6b33f436e569a00d4161fc61cefdc9c846354b3bb56"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/completed-checkout-retirement.json",
+      "bytes": 750,
+      "sha256": "d36fbdb40198edab86ab54646d3b49342fce24329a70f5437202fa62960da1b8"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/integration-proposal.md",
+      "bytes": 3542,
+      "sha256": "563b1bf360317e502d7ba4fcdc26067076c2cb03564ebc16f07a24bdf859dc83"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/integration-results.md",
+      "bytes": 7874,
+      "sha256": "ad3dbd36e2f5149dea0900af94348060d749b3d03e0b4e832db56fdaeb995423"
+    },
+    {
+      "path": "docs/research/native-auxiliary-adapter/status.json",
+      "bytes": 770,
+      "sha256": "4d91349af64dac524a77fec806683b17b6b398b254467b9fe57fafef4ddb853e"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/README.md",
+      "bytes": 3883,
+      "sha256": "66282cbed8d8c2f7a091022296a05a95f877d29799e91ecd079a760c51da7357"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/adapter.test.ts",
+      "bytes": 15886,
+      "sha256": "86ab21f0706c319767c62468f923ddfee2a72e448fdf7658450bd69e55b10b8d"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/adapter.ts",
+      "bytes": 18127,
+      "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/fixtures.ts",
+      "bytes": 2643,
+      "sha256": "2a86689ef572fb3780872320d6d82452e0b61659d780faf654c522cd4955beae"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/metro-check.cjs",
+      "bytes": 6500,
+      "sha256": "ecc76a82d90ba5ca0e485a1db943d2b952dfeaa613d1e410b23496e50f31b02d"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/native-types.ts",
+      "bytes": 1038,
+      "sha256": "389a41785a6e9fe35964d1e4b045d66c241a9c47a749d47dfc031e3d2adddf1e"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/processor-port.ts",
+      "bytes": 2103,
+      "sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-1/receipt.json",
+      "bytes": 79336,
+      "sha256": "a8797824db67fa812e262faf2435b82c39953918c7d686e9865e8bcc85c2294c"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-1/tests.log",
+      "bytes": 109,
+      "sha256": "de9e7c5b894366ce8ce9c1780d9949ea272097c9f59950d476acc3b0b0b2bfbf"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-1/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-1/vitest.json",
+      "bytes": 58390,
+      "sha256": "dbb9643ff6fa58110c53a0ad2974face684ee34f47cb76934196392bf126ddc5"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/receipt.json",
+      "bytes": 115089,
+      "sha256": "e9dfff48932230fe674a7abf6668e597e07e8ff3a5e49a7a06c4390625030196"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/tests.log",
+      "bytes": 109,
+      "sha256": "e261f613c1002228c10639f76da13939f988b86e6751bcab48b4e9c7615d8e9b"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/vitest.json",
+      "bytes": 60092,
+      "sha256": "465c74f17c2906aef04397de28e43ed57b0f75081755d96acefba516e983d129"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/web-ES2017.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-2/web-lint.log",
+      "bytes": 259,
+      "sha256": "261c7dd4aca77d31d84e4e5f2bd6e9508048040b8bb2affa29592fbb4439c56a"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/receipt.json",
+      "bytes": 109686,
+      "sha256": "b62733556694188d8c10366589e9e5530704cb1be274a9e4c4c48ca81f84d9fe"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/tests.log",
+      "bytes": 109,
+      "sha256": "722f66e83f3d723e690a55814e7069345ebf2bf5e902af679c08d828e506ee19"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/vitest.json",
+      "bytes": 67623,
+      "sha256": "25e324fb880e4e48ed43e103b273a1ee0ab56e4c4cab29efb09fffb8f957c926"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/web-ES2017.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-3/web-lint.log",
+      "bytes": 259,
+      "sha256": "261c7dd4aca77d31d84e4e5f2bd6e9508048040b8bb2affa29592fbb4439c56a"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-4/receipt.json",
+      "bytes": 79788,
+      "sha256": "5b2610c07943777a9c2dc1283ad2cb37629bfe50bf6e8398dddd9587020a3bda"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-4/tests.log",
+      "bytes": 109,
+      "sha256": "172353a67fc3beb1d70a5041194c90d8ab34fd4608a14e19f5b385cf1b21a0d2"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-4/vitest.json",
+      "bytes": 71672,
+      "sha256": "294b0f88d6849702dcd661046cd45219bcfce700d075548d5a9c121f9a56d31b"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-5/receipt.json",
+      "bytes": 87415,
+      "sha256": "6ab238f1f94f533be58f3a4d5022f8075916a6fb9d977842762902c48e5f65fb"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-5/tests.log",
+      "bytes": 2700,
+      "sha256": "6485cf01c9b2f9a1a970d8bcd05b14ce4620f1cc8a1e1fbc6cc8698f059aa218"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-5/types.log",
+      "bytes": 654,
+      "sha256": "26b86fc64ed37ac2bdce54ce443f212d293c4a8a66116e96641d48b4eab9b5aa"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-5/vitest.json",
+      "bytes": 70467,
+      "sha256": "f665eaeecdf232f33354dcf8e6c81d0a1b2b650e1856244c2b1831a766312c65"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/receipt.json",
+      "bytes": 102313,
+      "sha256": "04501bbc9479b2836a0c6d5cd1a1776505a3a1fc7ae38f2187ddfd814aae0cec"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/tests.log",
+      "bytes": 2369,
+      "sha256": "0b2e7284c34926738be620dad1466e784ddd6d3c0ec6c3cb4daa4f1be94e4599"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/vitest.json",
+      "bytes": 70933,
+      "sha256": "b4a251331aaa2ce73f331e6abd11beabdb20b5287136ff6f683776580854ebb0"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/web-ES2017.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/attempt-6/web-lint.log",
+      "bytes": 259,
+      "sha256": "261c7dd4aca77d31d84e4e5f2bd6e9508048040b8bb2affa29592fbb4439c56a"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration-atomic-final.py.source",
+      "bytes": 7188,
+      "sha256": "9da0c5a3f77e133f46d6f839f6df6e3dbdb0c1f07dd8a2a6d159bc1f2cf193cc"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration-atomic-readable.py.source",
+      "bytes": 7188,
+      "sha256": "9da0c5a3f77e133f46d6f839f6df6e3dbdb0c1f07dd8a2a6d159bc1f2cf193cc"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration-atomic.py.source",
+      "bytes": 7167,
+      "sha256": "9c0d7a39e1d5878d7ab8cbc68d21831ad95f73a75928a8f041c0c02f0ec59a16"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration-final.py.source",
+      "bytes": 6963,
+      "sha256": "f98537c6b678f9ffaba5ee3e260304a85634271939b2b17129f16de4cf4c4325"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration-portable.py.source",
+      "bytes": 7167,
+      "sha256": "9c0d7a39e1d5878d7ab8cbc68d21831ad95f73a75928a8f041c0c02f0ec59a16"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/run.integration.py.source",
+      "bytes": 6292,
+      "sha256": "e83c00f219c2a34198db741c9663838adb9255a01ffef607299f9d6769ff9479"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/results/integration/summary.json",
+      "bytes": 3064,
+      "sha256": "fcd529ac288db5c1f33e862460ea580907a1bd60e3ad963ee659d3419bf81752"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/transport.test.ts",
+      "bytes": 1013,
+      "sha256": "ee8038b266de432295ff102cd7090fce2097e947a3e8cd58334d685e5a86d17b"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/transport.ts",
+      "bytes": 4225,
+      "sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/tsconfig.integration.json",
+      "bytes": 1231,
+      "sha256": "c09fb7fb33f60777786717fcc7cad9e8fc410f9eab37c13f1b07defca7405f22"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/tsconfig.web.json",
+      "bytes": 531,
+      "sha256": "466848c4961afe820214935c512a5bf7edb1faabe94d51a8cf50855109d323b7"
+    },
+    {
+      "path": "experiments/native-auxiliary-adapter/vitest.integration.config.mts",
+      "bytes": 1209,
+      "sha256": "68db362cc982b88bee9a98422130a39a33db60d580673efaaceae1ca3d5e067e"
+    }
+  ],
+  "total_bytes": 1285650,
+  "product_status": "atomic auxiliary integration;162 tests/scoped types/lint passed",
+  "metro_bundle_status": "pending; prior failures retained externally",
+  "android_device_execution": false,
+  "APK_updated": false
+}

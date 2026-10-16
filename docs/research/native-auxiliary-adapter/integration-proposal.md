@@ -1,4 +1,6 @@
-# Auxiliary integration proposal — unapplied
+# Original auxiliary integration proposal (historical source checkpoint)
+
+This original proposal has now been implemented in the owned source paths. See integration-results.md for actual checks and remaining platform limits. The original discovery and boundaries follow.
 
 The implementation lives in `experiments/native-auxiliary-adapter`. Only new
 experiment/research files are changed. Tests/types are NOT RUN pending the current

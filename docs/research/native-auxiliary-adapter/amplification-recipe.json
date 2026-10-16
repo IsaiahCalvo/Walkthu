@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-native-auxiliary-size-recipe-v1",
+  "scope": "two tiny authored legal32 DTOs only; no sensor, dataset or long simulation",
+  "before_measurement_sha256": "59ba3e2ce6f69ff6dafae7a7100268d8486df2a5df47c6d64ddc471039b2a106",
+  "historical_recipe_sha256": "3b89d4c66f5dd343bec0f6ee10ed552572c9f2a48517ef4703a16b7234892dc3",
+  "historical_compiled_snapshot": {
+    "path": "/tmp/measure-native-auxiliary.cjs",
+    "sha256": "c5a8396b9f6f7ca0173ad1bee564e35f21a377e4007c69f330c07ae878a02b7e"
+  },
+  "historical_recipe_status": "executed exit0 before decoder atomic correction; intentionally uses prior helper API",
+  "transport_cap_bytes": 131072,
+  "journal_limits_changed": false
+}

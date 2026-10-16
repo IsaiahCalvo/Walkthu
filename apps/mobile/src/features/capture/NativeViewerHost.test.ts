@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import type {NativeViewerProviderPortProps} from "./NativeViewerHostBridge";
+import {nativeAuxiliaryFixture} from "../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture";
 import { createElement, type PropsWithChildren } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -109,4 +111,6 @@ describe("actual NativeViewerHost component (mock native rendering, real lifecyc
     expect(mock.web!.onShouldStartLoadWithRequest!({url:"https://foreign.test",isTopFrame:true} as Request)).toBe(false);
     expect(mock.web!.onShouldStartLoadWithRequest!({url:"https://viewer.test/auth",isTopFrame:true} as Request)).toBe(true);
   });
+  it("passes a separate request-scoped auxiliary callback and rejects it after readOnly retirement",()=>{let port:NativeViewerProviderPortProps|null=null;const ui=render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",renderProvider:p=>{port=p;return null;}}));load();receive(command("start"));const current=port! as NativeViewerProviderPortProps;expect(current.onAuxiliary).toBeTypeOf("function");receive({...command("credit",{creditId:"aux-credit",creditSequence:1}),schema:"walkthu-native-auxiliary/v1"});act(()=>current.onAuxiliary!(nativeAuxiliaryFixture(current.request.requestId)));expect(mock.scripts.at(-1)).toContain("walkthu-native-auxiliary/v1");ui.rerender(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",readOnly:true}));load();const count=mock.scripts.length;act(()=>current.onAuxiliary!(nativeAuxiliaryFixture(current.request.requestId,1)));expect(mock.scripts).toHaveLength(count);});
+
 });

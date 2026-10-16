@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Authored DTOs aligned to the actual controller validator; not Android measurements.
-import type {NativeAuxiliaryBatch} from '../../apps/mobile/src/features/capture/indoor-capture-controller';
+import type {NativeAuxiliaryBatch} from './native-types';
 import type {NativeAuxiliaryOwner,NativeAuxiliaryReceipt} from './adapter';
 export const owner:NativeAuxiliaryOwner={ownerScope:'authored-viewer-request',nativeSessionEpoch:'authored-native',registrationEpoch:'authored-native:sensor-registrations',clockScope:{sessionId:'authored-viewer-session',sourceClockId:'android-elapsed-realtime',sourceEpoch:'authored-native',hostClockId:'authored-viewer-session-ms',hostEpoch:'authored-host-1'}};
 export const receipt=(eventIndex=0,receivedSessionMs=100):NativeAuxiliaryReceipt=>({ownerScope:owner.ownerScope,nativeSessionEpoch:owner.nativeSessionEpoch,eventIndex,receivedSessionMs});

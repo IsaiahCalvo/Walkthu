@@ -12,13 +12,13 @@ import type { NativeViewerProviderPortProps } from "./NativeViewerHostBridge";
 export function NativeTrackingProvider(props: NativeViewerProviderPortProps) {
   return <NativeSourceChoice key={props.request.requestId} {...props} />;
 }
-function NativeSourceChoice({ request, onEvent, onClose }: NativeViewerProviderPortProps) {
+function NativeSourceChoice({ request, onEvent, onAuxiliary, onClose }: NativeViewerProviderPortProps) {
   const [choice, setChoice] = useState<"basalt" | "arcore" | "original-flow" | null>(null);
   const [originalFlowAvailable,setOriginalFlowAvailable]=useState(false);
   useEffect(()=>{let live=true;void probeOriginalFlowAssetCapability().then(value=>{
     if(live)setOriginalFlowAvailable(hasOriginalFlowAssetCapability(value));
   },()=>{if(live)setOriginalFlowAvailable(false);});return()=>{live=false;};},[]);
-  if (choice === "original-flow") return <OriginalFlowIndoorSession ownerScope={request.requestId} onEvent={onEvent} onClose={onClose} />;
+  if (choice === "original-flow") return <OriginalFlowIndoorSession ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
   if (choice === "basalt") return <BasaltIndoorSession ownerScope={request.requestId} onEvent={onEvent} onClose={onClose} />;
   if (choice === "arcore") return <ArcoreIndoorSession ownerScope={request.requestId} locationAuthority="external-viewer"
     allowConditionalSdkPlane onEvent={onEvent} onClose={onClose} />;

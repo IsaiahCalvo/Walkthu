@@ -1,0 +1,4 @@
+apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts(18,35): error TS2540: Cannot assign to 'hostEpoch' because it is a read-only property.
+apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts(19,24): error TS2540: Cannot assign to 'droppedSamples' because it is a read-only property.
+apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts(21,24): error TS2540: Cannot assign to 'samples' because it is a read-only property.
+apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts(25,12): error TS2540: Cannot assign to 'nativeResult' because it is a read-only property.

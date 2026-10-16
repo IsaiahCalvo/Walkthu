@@ -1,0 +1,13 @@
+import {writeFileSync} from 'node:fs';
+import {nativeAuxiliarySizedFixture} from '/workspace/scratch/native-auxiliary-integration/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture';
+import {createNativeAuxiliaryDecoder,appendNativeAuxiliaryBatch} from '/workspace/scratch/native-auxiliary-integration/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder';
+import {IndoorTrackingEngine} from '/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/engine';
+import {IndoorSessionJournal} from '/workspace/scratch/native-auxiliary-integration/packages/shared/src/indoor/journal';
+const results=[];
+for(const kind of ['pressure32','mixed32','magnetic32'] as const){
+ const delivery=nativeAuxiliarySizedFixture(kind),decoded=createNativeAuxiliaryDecoder('r','web').accept(delivery,'n',5000);if(!decoded)throw Error('decode rejected');
+ const engine=new IndoorTrackingEngine('web'),journal=new IndoorSessionJournal('web');let appends=0;const decisions:unknown[]=[];
+ appendNativeAuxiliaryBatch(decoded,event=>{const decision=engine.accept(event);decisions.push(decision);return decision;},(raw,decision)=>{appends++;journal.append(raw,decision);});
+ const attempt=journal.latestAttempt()!;results.push({authored_case:kind,raw_sample_count:32,delivery_utf8_bytes:Buffer.byteLength(JSON.stringify(delivery)),derived_event_count:decoded.derivedEvents.length,actual_decision_count:decisions.length,journal_append_count:appends,journal_utf8_bytes:attempt.bytes,journal_status:attempt.reason,full_native_envelope_copies:attempt.serialized!.split('"nativeEnvelope":').length-1,core_decisions:decisions.map((d:any)=>({accepted:d.accepted,reason:d.reason})),physical_pose:engine.snapshot(5000).localPose,pressure_hint:engine.snapshot(5000).pressureHint});
+}
+const proof={schema:'walkthu-native-auxiliary-authored-batch-size-v1',status:'measured-atomic-journal-v2',android_measurements:false,results};writeFileSync('/tmp/native-auxiliary-amplification-after.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));

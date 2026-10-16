@@ -65,4 +65,6 @@ describe("actual IndoorCaptureSession native metadata ports with authored hosts"
     await act(async()=>{wait.resolve({status:"available",reason:"late",sessionEpoch:"authored-native",clockId:"android-elapsed-realtime",valueNs:"9007199254740993",unit:"ns",semantics:"native-read"});stale?.onAuxiliary({nativeEvent:auxiliary()});});
     act(()=>{for(const fn of host.listeners)fn("active");});expect(screen.queryByTestId("actual-indoor-native-host")).toBeNull();expect(host.auxiliaryAck).not.toHaveBeenCalled();expect(host.read).toHaveBeenCalledOnce();
   });
+  it("publishes only independently accepted native status scope and retires it on Stop",async()=>{const scopes=vi.fn();render(React.createElement(IndoorCaptureSession,{onClose:vi.fn(),onSourceScope:scopes}));await open();await waitFor(()=>expect(scopes.mock.calls.some(([s])=>s.active&&s.nativeSessionEpoch==="authored-native")).toBe(true));const admitted=scopes.mock.calls.findLast(([s])=>s.active)![0];expect(admitted.generation).toBeGreaterThan(0);expect(admitted.controllerId).toMatch(/^native-capture-controller-/);fireEvent.click(screen.getByRole("button",{name:"Stop sources"}));expect(scopes.mock.calls.at(-1)?.[0]).toMatchObject({controllerId:admitted.controllerId,active:false,nativeSessionEpoch:null});});
+
 });

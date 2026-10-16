@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
 import { getIndoorCaptureView, type IndoorCaptureViewHandle } from "../../../modules/walkthu-indoor-capture";
 import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import * as NativeCaptureSource from "../../../modules/walkthu-indoor-capture";
 import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot, type NativeDiagnostic } from "./indoor-capture-controller";
+
+import type { NativeAuxiliarySourceScope } from "./native-auxiliary-source";
 
 function diagnosticText(value: NativeDiagnostic<string | number> | undefined): string {
   if (!value) return "unknown";
@@ -26,26 +28,38 @@ export type IndoorCaptureDiagnostics = Readonly<{
 }>;
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
-export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics, outputProfile = DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE }: {
+export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics, onSourceScope, outputProfile = DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE }: {
   processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
   /** Opt-in budget only. Callers must separately qualify a tracking model before selecting it. */
   outputProfile?: NativeCaptureOutputProfile;
   onDiagnostics?(summary: IndoorCaptureDiagnostics): void;
+  /** Checked native status owner only; never inferred from the first auxiliary batch. */
+  onSourceScope?(scope: NativeAuxiliarySourceScope): void;
 }) {
   // This only resolves the native component type. Permission and camera mounting stay explicit.
   const [NativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(() => {
     try { return getIndoorCaptureView(); } catch { return null; }
   });
+  const sourceScopeId = `native-capture-controller-${useId()}`;
+  const sourceCallback = useRef(onSourceScope);
+  useLayoutEffect(() => { sourceCallback.current = onSourceScope; }, [onSourceScope]);
   const diagnosticsCallback = useRef(onDiagnostics);
   useEffect(() => { diagnosticsCallback.current = onDiagnostics; }, [onDiagnostics]);
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
+    const controllerId = sourceScopeId;
     const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
       requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile,
       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
-      onChange: snapshot => setRendered({ owner: next, snapshot }) });
+      onChange: snapshot => {
+        const report = snapshot.nativeDiagnostics.status;
+        const admitted = snapshot.active && report?.envelopeAccepted === true && report.generation === snapshot.generation && report.sessionEpoch !== null;
+        try { sourceCallback.current?.(Object.freeze({ controllerId, generation: snapshot.generation, nativeSessionEpoch: admitted ? report!.sessionEpoch : null, active: admitted })); }
+        catch { /* Optional journal admission cannot alter capture or ACK ownership. */ }
+        setRendered({ owner: next, snapshot });
+      } });
     return next;
-  }, [processor, NativeView, outputProfile]);
+  }, [processor, NativeView, outputProfile, sourceScopeId]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,

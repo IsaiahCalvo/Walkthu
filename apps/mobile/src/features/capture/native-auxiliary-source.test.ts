@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT
+import {describe,it,expect,vi} from "vitest";
+import {createNativeAuxiliarySource} from "./native-auxiliary-source";
+import {batch} from "../../../../../experiments/native-auxiliary-adapter/fixtures";
+const scope={controllerId:"authored-controller",generation:1,nativeSessionEpoch:"authored-native",active:true};
+describe("independently admitted optional auxiliary source",()=>{
+  it("cannot adopt a current native session from a first batch",()=>{const sink=vi.fn(),source=createNativeAuxiliarySource("request",()=>100,sink);source.processAuxiliary(batch());expect(sink).not.toHaveBeenCalled();expect(source.diagnostics().unknown).toBe(1);});
+  it("requires actual source-scope admission and retains native batch/receipt without clock mapping",()=>{const sink=vi.fn(),source=createNativeAuxiliarySource("request",()=>100,sink);source.scope(scope);source.processAuxiliary(batch());expect(sink).toHaveBeenCalledOnce();expect(sink.mock.calls[0][0]).toMatchObject({sourceOwner:{ownerScope:"request",nativeSessionEpoch:"authored-native",clockScope:{hostClockId:"native-js-performance"}},sourceReceipt:{eventIndex:1,receivedSessionMs:100},sourceBatch:{samples:[{timestampNs:"9007199254740993"},{timestampNs:"9007199254740993"}]},nativeResult:{status:"accepted"}});expect(sink.mock.calls[0][0].nativeResult.observations[0].clock.mappedSessionMs).toBeNull();});
+  it("repeated diagnostic scope does not reset raw watermarks",()=>{const sink=vi.fn(),source=createNativeAuxiliarySource("request",()=>100,sink);source.scope(scope);source.processAuxiliary(batch());source.scope({...scope});source.processAuxiliary(batch());expect(sink).toHaveBeenCalledOnce();});
+  it("a stale old controller retirement cannot clear the new controller",()=>{const sink=vi.fn(),source=createNativeAuxiliarySource("request",()=>100,sink);source.scope(scope);source.scope({...scope,controllerId:"replacement"});source.scope({...scope,active:false,nativeSessionEpoch:null});source.processAuxiliary(batch());expect(sink).toHaveBeenCalledOnce();});
+  it("sink failure closes only the optional port and never rejects native fulfillment",()=>{const sink=vi.fn(()=>{throw Error("authored quota");}),source=createNativeAuxiliarySource("request",()=>100,sink);source.scope(scope);expect(()=>source.processAuxiliary(batch())).not.toThrow();expect(source.diagnostics().failed).toBe(1);source.processAuxiliary(batch(1));expect(sink).toHaveBeenCalledOnce();});
+  it("close/retirement suppresses late data without calling the sink",()=>{const sink=vi.fn(),source=createNativeAuxiliarySource("request",()=>100,sink);source.scope(scope);source.close();source.scope(scope);source.processAuxiliary(batch());expect(sink).not.toHaveBeenCalled();});
+  it("malformed raw provenance counts a failed optional batch rather than unavailable metadata",()=>{const source=createNativeAuxiliarySource("request",()=>100,vi.fn());source.scope(scope);const bad=JSON.parse(JSON.stringify(batch()));bad.samples[0].unit="heading";source.processAuxiliary(bad);expect(source.diagnostics()).toEqual({failed:1,unknown:0});});
+
+});

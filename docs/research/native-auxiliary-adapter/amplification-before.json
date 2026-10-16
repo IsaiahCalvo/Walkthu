@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-native-auxiliary-authored-batch-size-v1",
+  "status": "measured-pre-atomic-fix",
+  "android_measurements": false,
+  "results": [
+    {
+      "authored_case": "pressure32",
+      "raw_sample_count": 32,
+      "delivery_utf8_bytes": 117606,
+      "derived_event_count": 32,
+      "journal_append_count": 32,
+      "journal_utf8_bytes": 3790339,
+      "full_native_envelope_copies": 32,
+      "transport_packet_utf8_bytes": 117923,
+      "transport_cap_bytes": 131072
+    },
+    {
+      "authored_case": "mixed32",
+      "raw_sample_count": 32,
+      "delivery_utf8_bytes": 103621,
+      "derived_event_count": 16,
+      "journal_append_count": 16,
+      "journal_utf8_bytes": 1671395,
+      "full_native_envelope_copies": 16,
+      "transport_packet_utf8_bytes": 103938,
+      "transport_cap_bytes": 131072
+    }
+  ]
+}

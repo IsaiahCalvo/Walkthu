@@ -1,0 +1,248 @@
+{
+  "schema": "walkthu-native-auxiliary-authored-batch-size-v1",
+  "status": "measured-atomic-journal-v2",
+  "android_measurements": false,
+  "results": [
+    {
+      "authored_case": "pressure32",
+      "raw_sample_count": 32,
+      "delivery_utf8_bytes": 117606,
+      "derived_event_count": 32,
+      "actual_decision_count": 32,
+      "journal_append_count": 1,
+      "journal_utf8_bytes": 140985,
+      "journal_status": "retained",
+      "full_native_envelope_copies": 1,
+      "core_decisions": [
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        }
+      ],
+      "physical_pose": null,
+      "pressure_hint": null
+    },
+    {
+      "authored_case": "mixed32",
+      "raw_sample_count": 32,
+      "delivery_utf8_bytes": 103621,
+      "derived_event_count": 16,
+      "actual_decision_count": 16,
+      "journal_append_count": 1,
+      "journal_utf8_bytes": 115592,
+      "journal_status": "retained",
+      "full_native_envelope_copies": 1,
+      "core_decisions": [
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        },
+        {
+          "accepted": true,
+          "reason": "accepted"
+        }
+      ],
+      "physical_pose": null,
+      "pressure_hint": null
+    },
+    {
+      "authored_case": "magnetic32",
+      "raw_sample_count": 32,
+      "delivery_utf8_bytes": 89634,
+      "derived_event_count": 1,
+      "actual_decision_count": 1,
+      "journal_append_count": 1,
+      "journal_utf8_bytes": 90847,
+      "journal_status": "retained",
+      "full_native_envelope_copies": 1,
+      "core_decisions": [
+        {
+          "accepted": true,
+          "reason": "accepted"
+        }
+      ],
+      "physical_pose": null,
+      "pressure_hint": null
+    }
+  ]
+}

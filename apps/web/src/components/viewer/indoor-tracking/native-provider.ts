@@ -1,4 +1,6 @@
 import { originalFlowViewerEvidence } from "./native-provider-original-flow";
+import {createNativeAuxiliaryDecoder,type NativeViewerAuxiliaryBatch} from "./native-auxiliary-decoder";
+import {auxiliaryJson,auxiliaryAddressMatches,NATIVE_AUXILIARY_SCHEMA,NATIVE_AUXILIARY_CREDIT_MS,type NativeAuxiliaryCounters} from "./native-auxiliary-protocol";
 import { basaltViewerEvidence } from "./native-provider-basalt";
 import type { IndoorPose } from "@walkthrough/shared";
 import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA, nativeAddressMatches, nativeId, nativeJson, nativeRecord,
@@ -29,11 +31,14 @@ export function browserNativeViewerEnvironment(): NativeViewerEnvironment {
 export function createNativeViewerProvider(options: {
   scope: NativeViewerScope; webSessionId: string; nowSessionMs(): number; canReceive(): boolean;
   onEvent(event: NativeViewerProviderEvent): void; environment?: NativeViewerEnvironment;
+  onAuxiliary?(event:NativeViewerAuxiliaryBatch):void;
 }) {
   const env = options.environment ?? browserNativeViewerEnvironment();
   let current: { address: NativeViewerAddress; nativeSessionEpoch: string | null; lastSourceNs: bigint | null; lastOrdinal: bigint | null;
     pull: { id: string; sequence: number; sent: number } | null; sequence: number; lastPose: IndoorPose | null;
-    basalt: { context: string; target: bigint; consumed: bigint; emission: bigint; captureId: string } | null } | null = null;
+    basalt: { context: string; target: bigint; consumed: bigint; emission: bigint; captureId: string } | null;
+    auxiliary:{decoder:ReturnType<typeof createNativeAuxiliaryDecoder>;credit:{id:string;sequence:number;sent:number}|null;sequence:number;closed:boolean;lastAt:number|null;nativeEpoch:string|null;
+      counts:{dropped:number;failed:number;unknown:number};nativeCounts:NativeAuxiliaryCounters|null}; } | null = null;
   let serial = 0; let disposed = false;
   function descriptor(): NativeViewerDescriptor | null {
     const d = nativeRecord(env.descriptor());
@@ -61,13 +66,28 @@ export function createNativeViewerProvider(options: {
   function stop(reason = "native-viewer-stopped", sourceEvent: NativeSourceEvent | null = null, diagnostic: Record<string, unknown> | null = null) {
     if (!current) return;
     const old = current;
+    old.auxiliary.closed=true;old.auxiliary.credit=null;old.auxiliary.decoder.close();
     loss(reason, sourceEvent, diagnostic); current = null;
     try { env.send(JSON.stringify({ ...old.address, kind: "stop" })); } catch { /* Local retirement does not depend on native delivery. */ }
+  }
+  function auxiliaryCredit(){
+    if(!current||!options.onAuxiliary)return;
+    const target=current,a=target.auxiliary;if(a.closed)return;
+    const at=options.nowSessionMs();
+    if(!Number.isFinite(at)||at<0||(a.lastAt!==null&&at<a.lastAt)){a.closed=true;a.credit=null;a.decoder.close();a.counts.failed++;return;}
+    a.lastAt=at;
+    if(a.credit&&at-a.credit.sent<=NATIVE_AUXILIARY_CREDIT_MS)return;
+    if(a.credit)a.counts.unknown=Math.min(Number.MAX_SAFE_INTEGER,a.counts.unknown+1);
+    if(a.sequence===Number.MAX_SAFE_INTEGER){a.closed=true;return;}
+    a.credit={id:env.id(),sequence:++a.sequence,sent:at};
+    try{env.send(JSON.stringify({...target.address,schema:NATIVE_AUXILIARY_SCHEMA,kind:"credit",creditId:a.credit.id,creditSequence:a.credit.sequence}));}
+    catch{a.counts.failed++;a.closed=true;a.credit=null;a.decoder.close();}
   }
   function pull() {
     if (!current || disposed) return;
     const d = descriptor();
     if (!options.canReceive() || !env.visible() || d?.navigationNonce !== current.address.navigationNonce) { stop("native-viewer-scope-inactive"); return; }
+    auxiliaryCredit();
     const at = options.nowSessionMs();
     if (current.pull && at-current.pull.sent <= NATIVE_VIEWER_PULL_MS && at >= current.pull.sent) return;
     if (current.pull) loss("native-viewer-pull-expired");
@@ -79,6 +99,31 @@ export function createNativeViewerProvider(options: {
   const unlisten = env.listen((data, origin) => {
     if (!current || disposed || origin !== env.origin || !options.canReceive() || !env.visible()) return;
     if (descriptor()?.navigationNonce !== current.address.navigationNonce) { stop("native-viewer-navigation-retired"); return; }
+    const auxiliary=auxiliaryJson(data);
+    if(auxiliary?.schema===NATIVE_AUXILIARY_SCHEMA){
+      const target=current,a=target.auxiliary;
+      if(!options.onAuxiliary||a.closed||!auxiliaryAddressMatches(auxiliary,target.address))return;
+      const grant=a.credit,at=options.nowSessionMs();
+      if(!grant||auxiliary.kind!=="batch"||auxiliary.creditId!==grant.id||auxiliary.creditSequence!==grant.sequence)return;
+      a.credit=null;
+      const fail=()=>{a.counts.failed=Math.min(Number.MAX_SAFE_INTEGER,a.counts.failed+1);a.closed=true;a.decoder.close();};
+      if(!Number.isFinite(at)||at<grant.sent||at-grant.sent>NATIVE_AUXILIARY_CREDIT_MS||a.lastAt!==null&&at<a.lastAt||!nativeId(auxiliary.nativeSessionEpoch)){fail();return;}
+      a.lastAt=at;
+      if(current.nativeSessionEpoch!==null&&current.nativeSessionEpoch!==auxiliary.nativeSessionEpoch){fail();return;}
+      a.nativeEpoch=auxiliary.nativeSessionEpoch;
+      const counters=nativeRecord(auxiliary.transport);
+      if(!counters||Object.keys(counters).sort().join(" ")!=="dropped failed unknown"||["dropped","failed","unknown"].some(key=>!Number.isSafeInteger(counters[key])||(counters[key] as number)<0||a.nativeCounts!==null&&(counters[key] as number)<a.nativeCounts[key as keyof NativeAuxiliaryCounters])){fail();return;}
+      a.nativeCounts=counters as NativeAuxiliaryCounters;
+      const batch=a.decoder.accept(auxiliary.delivery,auxiliary.nativeSessionEpoch,at);
+      if(batch===null){fail();return;}
+      try{
+          if(current!==target||a.closed||!options.canReceive()||!env.visible())return;
+          const returned:unknown=options.onAuxiliary(Object.freeze({...batch,nativeAuxiliary:Object.freeze({...batch.nativeAuxiliary,transport:Object.freeze({native:Object.freeze({...a.nativeCounts}),web:Object.freeze({...a.counts})})})}));
+          if(returned!==undefined){try{Promise.prototype.then.call(returned,()=>undefined,()=>undefined);}catch{/* Non-Promise. */}throw Error("synchronous-auxiliary-sink-required");}
+      }catch{a.counts.unknown=Math.min(Number.MAX_SAFE_INTEGER,a.counts.unknown+1);fail();return;}
+      if(current===target)auxiliaryCredit();
+      return;
+    }
     const row = nativeJson(data);
     if (!row || !nativeAddressMatches(row, current.address)) return;
     if (row.kind === "ended") { stop(nativeId(row.reason) ? row.reason : "native-viewer-ended"); return; }
@@ -100,6 +145,7 @@ export function createNativeViewerProvider(options: {
       at < grant.sent || at-grant.sent > NATIVE_VIEWER_PULL_MS || !nativeId(row.nativeSessionEpoch) || !nativeSourceEvent(row.nativeEvent)) return;
     current.pull = null;
     if (current.nativeSessionEpoch !== null && current.nativeSessionEpoch !== row.nativeSessionEpoch) { stop("native-viewer-source-session-changed"); return; }
+    if(current.auxiliary.nativeEpoch!==null&&current.auxiliary.nativeEpoch!==row.nativeSessionEpoch){current.auxiliary.closed=true;current.auxiliary.credit=null;current.auxiliary.decoder.close();}
     current.nativeSessionEpoch = row.nativeSessionEpoch;
     const source = row.nativeEvent, diagnostic = nativeRecord(row.diagnostic);
     if (source.kind === "signal-status") {
@@ -160,12 +206,15 @@ export function createNativeViewerProvider(options: {
       if (disposed || current || !d || !options.canReceive() || !env.visible()) return false;
       current = { address: { ...options.scope, schema: NATIVE_VIEWER_SCHEMA, navigationNonce: d.navigationNonce,
         requestId: env.id(), webSessionId: options.webSessionId }, nativeSessionEpoch: null, lastSourceNs: null,
-        lastOrdinal: null, pull: null, sequence: 0, lastPose: null, basalt: null };
+        lastOrdinal: null, pull: null, sequence: 0, lastPose: null, basalt: null,
+        auxiliary:{decoder:createNativeAuxiliaryDecoder("pending",options.webSessionId),credit:null,sequence:0,closed:false,lastAt:null,nativeEpoch:null,counts:{dropped:0,failed:0,unknown:0},nativeCounts:null} };
+      current.auxiliary.decoder=createNativeAuxiliaryDecoder(current.address.requestId,options.webSessionId);
       try { env.send(JSON.stringify({ ...current.address, kind: "start" })); pull(); return current !== null; }
       catch { stop("native-viewer-transport-failed"); return false; }
     },
     async stop() { stop(); },
     isRunning: () => current !== null && !disposed,
+    auxiliaryDiagnostics:()=>current?{...current.auxiliary.counts,native:current.auxiliary.nativeCounts}:null,
     dispose() { stop("native-viewer-disposed"); disposed = true; unlisten(); unrecur(); },
   };
 }
