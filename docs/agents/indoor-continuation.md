@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 18:40 UTC
+## Current execution checkpoint — 2026-10-16 18:38 UTC
 
 Goal active. Actual-viewer page links are implemented and browser-tested; reliable sustained device tracking is NOT complete. Continue code and actual runtime/replay work, not another report-only handoff. No new phone walk is a dependency. Latest KAL504/511/520 descriptions and six newest comments were checked again; no newer owner constraint supersedes the Goal.
 

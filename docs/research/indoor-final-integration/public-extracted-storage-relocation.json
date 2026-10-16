@@ -1,0 +1,35 @@
+{
+  "started_utc": "2026-10-16T18:38:19.890692+00:00",
+  "source_script_sha256": "dd7c31f85e9c52e055fa56ddf297a750d4ff7f63bb6a8c56ea34bd6ee7512a8e",
+  "status": "passed",
+  "records": [
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/desk-extracted",
+      "preserved_path": "/tmp/walkthu-preserved-public-extracted-1842/0-desk-extracted",
+      "files": 1212,
+      "bytes": 367285514,
+      "inventory_sha256": "1d5ab3b089827871c41bbef10ecadd5f582a08edf37046e483b8b10492ffaff6",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-data/planar-extracted",
+      "preserved_path": "/tmp/walkthu-preserved-public-extracted-1842/1-planar-extracted",
+      "files": 923,
+      "bytes": 233021759,
+      "inventory_sha256": "35baae2997ed1fafdc884011be8238dd2a914588c1446725829a7e8cf5353ddb",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/tum-rgbd-v2-data/xyz-extracted",
+      "preserved_path": "/tmp/walkthu-preserved-public-extracted-1842/2-xyz-extracted",
+      "files": 1600,
+      "bytes": 479252043,
+      "inventory_sha256": "937ffb64fdaa6811999f7b5fee804e424b09d7b7f3d4a1323fd03118318c78bf",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    }
+  ],
+  "elapsed_s": 50.77957441602484
+}
