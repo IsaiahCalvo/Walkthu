@@ -1,0 +1,15 @@
+{
+  "schema": "walkthu-cached-reference-tool-terminal-v1",
+  "actual_exec_session": 44170,
+  "actual_outer_exit_code": 0,
+  "captured_terminal_stdout": {
+    "run_id": "3ee1fba0-bb3d-4c16-adc0-28382ba592d4",
+    "status": "passed",
+    "post_receipt_wall_s_lower_bound": 44.255998358974466,
+    "actual_exit_code": 0,
+    "cleanup_absent": true
+  },
+  "external_caller_whole_wall_s": null,
+  "exact_outer_exit_tail_duration_s": null,
+  "timing_limit": "Actual controller clock observations and real outer exit retained; no separately measured full caller wall or final-return-tail duration."
+}

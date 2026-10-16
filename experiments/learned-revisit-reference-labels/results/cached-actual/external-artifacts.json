@@ -1,0 +1,30 @@
+{
+  "external_run_id": "3ee1fba0-bb3d-4c16-adc0-28382ba592d4",
+  "files": {
+    "aggregate.json": {
+      "bytes": 4401,
+      "sha256": "393a887b719d3a5ffcccd06cd013c8a4bc687f826518142e59cfa58dafafda4e"
+    },
+    "node-correspondence.ndjson": {
+      "bytes": 636320,
+      "sha256": "987d20bca55148cd78eb062cda9a8d12ed6034d6ff09cd2011ca58f5d27d2f8b"
+    },
+    "receipt.json": {
+      "bytes": 1843,
+      "sha256": "e64b45ea1481a1186f0db514656adfe5eafbb23c3051021f97157ad64ed9905c"
+    },
+    "sealed-predictions.json": {
+      "bytes": 477471,
+      "sha256": "870033fea110b631ada59224ca0d2c81cb797d9a5386ecb6ee189570e6f55073"
+    },
+    "worker.json": {
+      "bytes": 732,
+      "sha256": "af4fd34d2045cccda8c42711bd8c3a54dd6ed784999d4d3f598e38bdd4fd3bd5"
+    },
+    "worker.log": {
+      "bytes": 2684,
+      "sha256": "22bb0d096f38788f53197e4e9ff4ee246594d201d12353df842c877636d1cc6e"
+    }
+  },
+  "raw_per_window_files_committed": false
+}

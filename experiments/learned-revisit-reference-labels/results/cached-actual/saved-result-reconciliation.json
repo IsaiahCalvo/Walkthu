@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-cached-reference-saved-result-reconciliation-v1",
+  "status": "accepted-saved-aggregates-and-current-small-artifacts",
+  "source_unchanged": {
+    "experiments/learned-revisit-reference-labels/cached_worker.py": true,
+    "experiments/learned-revisit-reference-labels/run_cached.py": true,
+    "experiments/learned-revisit-reference-labels/test_cached_runner.py": true,
+    "experiments/learned-revisit-reference-labels/reference_labels.py": true,
+    "experiments/learned-revisit-reference-labels/CACHED-RUN.md": true,
+    "experiments/magnetic-revisit/detector.py": true,
+    "experiments/magnetic-speed-reversal/candidate.py": true,
+    "experiments/nclt-magnetic-reference/engine.py": true,
+    "experiments/nclt-magnetic-reference/results.json": true
+  },
+  "external_receipt_artifact_hashes_match": 5,
+  "input_full_rehash_repeated": false,
+  "inputs_verified_prepost_by_executed_frozen_worker": true,
+  "current_owned_group_members": [],
+  "current_exact_runner_or_worker_commands": [],
+  "arithmetic": {
+    "all_statuses": 1374,
+    "all_label_categories": 1374,
+    "negative_candidate_plus_abstention": 1127
+  },
+  "raw_pose_magnetic_or_node_rows_parsed_for_this_reconciliation": false,
+  "label_or_matcher_numerical_rerun": false
+}

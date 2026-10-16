@@ -1,0 +1,22 @@
+test_actual_reverse_anchor_uses_old_start (test_cached_runner.CachedRunnerChecks.test_actual_reverse_anchor_uses_old_start) ... ok
+test_all_complete_holdout_statuses_and_crossing_count_survive (test_cached_runner.CachedRunnerChecks.test_all_complete_holdout_statuses_and_crossing_count_survive) ... ok
+test_atomic_receipt_is_strict_json_and_leaves_no_pending_file (test_cached_runner.CachedRunnerChecks.test_atomic_receipt_is_strict_json_and_leaves_no_pending_file) ... ok
+test_changed_source_rejected_before_import (test_cached_runner.CachedRunnerChecks.test_changed_source_rejected_before_import) ... ok
+test_combined_output_cap_includes_all_files (test_cached_runner.CachedRunnerChecks.test_combined_output_cap_includes_all_files) ... ok
+test_covariance_access_requires_same_sealed_batch_before_file_open (test_cached_runner.CachedRunnerChecks.test_covariance_access_requires_same_sealed_batch_before_file_open) ... ok
+test_covariance_cannot_reuse_another_sealed_batch_trajectory (test_cached_runner.CachedRunnerChecks.test_covariance_cannot_reuse_another_sealed_batch_trajectory) ... ok
+test_covariance_changed_hash_does_not_publish_successful_summary (test_cached_runner.CachedRunnerChecks.test_covariance_changed_hash_does_not_publish_successful_summary) ... ok
+test_covariance_includes_out_of_range_unknown_and_bracketed_node (test_cached_runner.CachedRunnerChecks.test_covariance_includes_out_of_range_unknown_and_bracketed_node) ... ok
+test_deadline_failure_does_not_yield_a_favorable_partial_batch (test_cached_runner.CachedRunnerChecks.test_deadline_failure_does_not_yield_a_favorable_partial_batch) ... ok
+test_enrollment_freezes_before_query_and_low_information_never_queries (test_cached_runner.CachedRunnerChecks.test_enrollment_freezes_before_query_and_low_information_never_queries) ... ok
+test_heldout_index_mutation_is_a_failure (test_cached_runner.CachedRunnerChecks.test_heldout_index_mutation_is_a_failure) ... ok
+test_no_match_is_retained_without_hidden_candidate (test_cached_runner.CachedRunnerChecks.test_no_match_is_retained_without_hidden_candidate) ... ok
+test_output_cap_rejects_exact_saturation (test_cached_runner.CachedRunnerChecks.test_output_cap_rejects_exact_saturation) ... ok
+test_output_symlink_cannot_escape_inventory (test_cached_runner.CachedRunnerChecks.test_output_symlink_cannot_escape_inventory) ... ok
+test_unknown_anchor_is_not_repaired_by_nearest_old_window (test_cached_runner.CachedRunnerChecks.test_unknown_anchor_is_not_repaired_by_nearest_old_window) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.034s
+
+OK
+{"status": "passed", "post_write_wall_s_lower_bound": 43.48904066797695}

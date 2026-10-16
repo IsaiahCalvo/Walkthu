@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-learned-revisit-cached-actual-publication-v1",
+  "base": "experiments/learned-revisit-reference-labels",
+  "run_id": "3ee1fba0-bb3d-4c16-adc0-28382ba592d4",
+  "source_launch_commit": "08e5915",
+  "status": "controller-passed-with-explicit-timing-limits",
+  "files": {
+    "results/cached-actual/aggregate.json": {
+      "sha256": "393a887b719d3a5ffcccd06cd013c8a4bc687f826518142e59cfa58dafafda4e",
+      "bytes": 4401
+    },
+    "results/cached-actual/controls-and-worker.log": {
+      "sha256": "22bb0d096f38788f53197e4e9ff4ee246594d201d12353df842c877636d1cc6e",
+      "bytes": 2684
+    },
+    "results/cached-actual/execution.json": {
+      "sha256": "e64b45ea1481a1186f0db514656adfe5eafbb23c3051021f97157ad64ed9905c",
+      "bytes": 1843
+    },
+    "results/cached-actual/external-artifacts.json": {
+      "sha256": "8a22351467beb832f533f9073662a77d0b25d966bcea3253392b66b5fce64dd7",
+      "bytes": 949
+    },
+    "results/cached-actual/saved-result-reconciliation.json": {
+      "sha256": "992c11e781758b97b76670fbd607bdfd65a0258a3ff54035e5cecf6c52436639",
+      "bytes": 1267
+    },
+    "results/cached-actual/terminal-observation.json": {
+      "sha256": "a90e465ca839d7fc8a8788db8cac53fc62a14253633715ac824ae82fda8330d7",
+      "bytes": 594
+    },
+    "results/cached-actual/worker.json": {
+      "sha256": "af4fd34d2045cccda8c42711bd8c3a54dd6ed784999d4d3f598e38bdd4fd3bd5",
+      "bytes": 732
+    },
+    "CACHED-RESULTS.md": {
+      "sha256": "6cce97a6e9afdf8f9909af894ef76ca2e7d63f986fc0d720a407be659ea4dc6a",
+      "bytes": 7083
+    },
+    "cached-policy.json": {
+      "sha256": "c6facdd12ad80ae76b925c8da757f0e48312cf042c0c993c735edd1448ebbb54",
+      "bytes": 2532
+    },
+    "results/cached-run-source-publication.json": {
+      "sha256": "256717fe2c129628acd7cd7fe83657ae22d7959ca9fc433c9a754baf0ff443b3",
+      "bytes": 1055
+    }
+  },
+  "excludes": [
+    "results/cached-actual/publication.json"
+  ],
+  "raw_rows_or_per_window_records_included": false,
+  "population_false_positive_rate": null,
+  "physical_truth_or_hardware_qualification": false,
+  "automatic_fix_authorized": false
+}

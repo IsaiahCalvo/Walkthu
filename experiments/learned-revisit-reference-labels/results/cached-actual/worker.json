@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-reference-label-cached-worker-v1",
+  "status": "passed",
+  "phase": "postguards-and-aggregate",
+  "predictions_sealed_before_reference_access": true,
+  "reference_access_started": true,
+  "phases": {
+    "authored-orchestration-controls": "completed",
+    "magnetic-predictions": "completed",
+    "provided-trajectory-labels": "completed",
+    "official-nearest-node-correspondence": "completed",
+    "postguards-and-aggregate": "completed"
+  },
+  "authored_controls": {
+    "run": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "prediction_seal_sha256": "870033fea110b631ada59224ca0d2c81cb797d9a5386ecb6ee189570e6f55073",
+  "wall_s_lower_bound_before_final_publication": 43.48554613898159
+}
