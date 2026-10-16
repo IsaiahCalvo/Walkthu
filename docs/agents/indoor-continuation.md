@@ -13,7 +13,25 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:41 UTC
+## Current execution checkpoint — 2026-10-16 20:42 UTC
+
+Full-v10 is ACTUALLY RUNNING on a621ccaf/Node22.23.3/CPU1,4/two workers,
+PG322438, including the real panel interaction correction and committed proof.
+No whole pass yet. Frozen transitive app/runtime source must remain unchanged.
+Guarded Mono build8c3ece41 is ACTUALLY RUNNING, supervisorPG322298/CPU3,
+resource-plan78a9; first conservative sample10,072,743,936B/OOM0 and/tmp1.614GB
+free. No actual producer artifact/replay result yet.
+
+Fresh installed-SDK fingerprint audit now CONFIRMS stale native metadata:
+21.876s/180/exit0/source unchanged/owned0 produces60df85c2…, while c7's APK
+contains30fc7ca3…. Exact installed task input declarations are path strings and
+createReleaseUpdatesResources was UP-TO-DATE. Packaging/asset inspection remain
+passed but fresh-runtime/OTA compatibility is not qualified. Tracking owns a
+minimal generated Gradle-init correction to run ONLY that task fresh, with an
+ordinary cached repackage queued after Mono/resources. Keep c7 APK immutable;
+no OTA/lab publication or new guest until this is resolved.
+
+## Earlier execution checkpoint — 2026-10-16 20:41 UTC
 
 New Native37677fcc APK assembly c7defe3b ACTUALLY PASSES957.975870s/3600,
 all guarded sources/tools/both asset namespaces unchanged, owned0. Independent
