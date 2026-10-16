@@ -1,0 +1,236 @@
+{
+  "evidence": "Observed free primary-source bytes; source/compatibility evidence, not installed phone binary qualification",
+  "expo_npm_version": "57.0.30",
+  "expo_npm_git_head": "396da4641605bb19c1e6b3efff1cafaab8890a29",
+  "react_native_tag": "v0.86.3",
+  "react_native_commit": "95cffbff2e071e278987c7d7cd51fbc970dd5622",
+  "hermes_release_tag": "hermes-v250829098.0.17",
+  "hermes_release_commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+  "hermes_declared_source_revision": "7a9359527cb174f438395cb105c03473f1a6409c",
+  "webview_compatibility_tag": "v13.16.1",
+  "webview_compatibility_commit": "f087ea96e71f55c189b666713d9895936afe0948",
+  "webkit_source_commit": "ca41b9e76df6c5af2ee6624e786c1d852e889cda",
+  "sources": [
+    {
+      "name": "expo57-metadata.json",
+      "url": "https://registry.npmjs.org/expo/57.0.30",
+      "bytes": 4216,
+      "sha256": "f5cf7026a4859e2a71963b9acca52d4a75d7778604f6072cee4f6880f182cac6",
+      "status": 200
+    },
+    {
+      "name": "expo-exact-bundled.json",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/bundledNativeModules.json",
+      "bytes": 4269,
+      "sha256": "e8ef283c1f0436e339401cf6b54de4ea0b8d48e9433be7f92a0144749034e005",
+      "names": null
+    },
+    {
+      "name": "expo-exact-go.lock",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/apps/expo-go/ios/Podfile.lock",
+      "bytes": 141709,
+      "sha256": "6f7642ae889097d33b4a958c81c37a4d52f2976b393ea01ec2565def10bb7086",
+      "names": null
+    },
+    {
+      "name": "expo-exact-dom-package.json",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/package.json",
+      "bytes": 1221,
+      "sha256": "058a4705b417444d0a3c5b67d176eb3b0f76b8374fe29fb16e6d068cfd196083"
+    },
+    {
+      "name": "expo-exact-dom-podspec",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/ios/ExpoDomWebView.podspec",
+      "bytes": 788,
+      "sha256": "7b4d6348467cd96e77fee59cb8f572f40543bbfc064f81f310c6c98125d52504"
+    },
+    {
+      "name": "expo-dom-swift",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/ios/DomWebView.swift",
+      "bytes": 14037,
+      "sha256": "8c292e5c07f0bc4bd2a55763e1aaa5b2d2755ff76c55b352dd8f2864ab5ffc37",
+      "names": null
+    },
+    {
+      "name": "expo-exact-dom-wrapper.tsx",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/src/dom/webview-wrapper.tsx",
+      "bytes": 9130,
+      "sha256": "ea3fbc04e332392357f0ba6bbb5bb075cdcd2dadc4842815dc7feeced7f13d51"
+    },
+    {
+      "name": "expo-exact-dom-marshal.tsx",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/src/dom/marshal.tsx",
+      "bytes": 3600,
+      "sha256": "76119563f967e867752972ed55062900c5aee3064201df6a92c64a3967477c73"
+    },
+    {
+      "name": "rn-hermes-versions.properties",
+      "url": "https://raw.githubusercontent.com/facebook/react-native/v0.86.3/packages/react-native/sdks/hermes-engine/version.properties",
+      "bytes": 65,
+      "sha256": "3b83e21d08ae2c2c1e77e747545f89f381020d5cb11d8496b215cbffa900a750",
+      "status": 200
+    },
+    {
+      "name": "rn-hermes-engine.podspec",
+      "url": "https://raw.githubusercontent.com/facebook/react-native/v0.86.3/packages/react-native/sdks/hermes-engine/hermes-engine.podspec",
+      "bytes": 8851,
+      "sha256": "ddfe34594624ed40a6299fd00a7105bdef0967ed73aad256ae596963b439dbc0",
+      "status": 200
+    },
+    {
+      "name": "rn-tag-object.json",
+      "url": "https://api.github.com/repos/facebook/react-native/git/tags/19abf2edcc79e26900892f62471af9c941f87737",
+      "bytes": 664,
+      "sha256": "40663981cca4d28b09d9fad13bc9b172e7019a618acca9fbdb88d0ee99469c9a"
+    },
+    {
+      "name": "hermes-v1-features.md",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/doc/Features.md",
+      "bytes": 7853,
+      "sha256": "f950ab8372063e21d35acbffcb28b580af9b5ec59e1ce8dba5aaaaa4f3956676",
+      "status": 200
+    },
+    {
+      "name": "hermes-v1-global.cpp",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/lib/VM/JSLib/GlobalObject.cpp",
+      "bytes": 27603,
+      "sha256": "7b5b1256a9f213d22009205716c30bdbfd7ed00f1feab52509019b8d336a3939"
+    },
+    {
+      "name": "hermes-v1-predefined.def",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/include/hermes/VM/PredefinedStrings.def",
+      "bytes": 15786,
+      "sha256": "cc08a9aee2942e973a7f40ced2b955d22207effb81141004fa7c291e0aeb0c0e"
+    },
+    {
+      "name": "hermes-git-revision",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/hermes-git-revision",
+      "bytes": 41,
+      "sha256": "a3078f6dc8dac30bfc93b049b104bf97259d24b199404e81218dffd89fb37140",
+      "names": null
+    },
+    {
+      "name": "webview-impl.mm",
+      "url": "https://raw.githubusercontent.com/react-native-webview/react-native-webview/v13.16.1/apple/RNCWebViewImpl.m",
+      "bytes": 76435,
+      "sha256": "c9ad96bbc176e0d8fa46f8ccaa8037b520da62522fb8e692be51ed1603107ad1",
+      "status": 200
+    },
+    {
+      "name": "webview-ios.tsx",
+      "url": "https://raw.githubusercontent.com/react-native-webview/react-native-webview/v13.16.1/src/WebView.ios.tsx",
+      "bytes": 9526,
+      "sha256": "975efa6293cc07db42cae705895c5604b2504ce060d2b4ea8f88bddb5db3bba9",
+      "status": 200
+    },
+    {
+      "name": "webview-license",
+      "url": "https://raw.githubusercontent.com/react-native-webview/react-native-webview/v13.16.1/LICENSE",
+      "bytes": 1080,
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb",
+      "status": 200
+    },
+    {
+      "name": "webkit-options-list.h",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/JavaScriptCore/runtime/OptionsList.h",
+      "bytes": 59849,
+      "sha256": "5b678282235c95dffded3415a31595d82676dfadf5b9a509bd2652ee3bbbe877",
+      "status": 200
+    },
+    {
+      "name": "webkit-options.cpp",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/JavaScriptCore/runtime/Options.cpp",
+      "bytes": 53438,
+      "sha256": "9d066f476ea27e2eb1ecdf1175583928ec6ab7f7aeca84d2f483a395c246d490",
+      "names": null
+    },
+    {
+      "name": "webkit-preferences.yaml",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml",
+      "bytes": 227770,
+      "sha256": "072ae32c4000d906e3e05a818d2dd0ec46c993a1ebafb3a8f7dca9c70bd91eed",
+      "status": 200
+    },
+    {
+      "name": "webkit-wasm-platform.h",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/WTF/wtf/PlatformEnableCocoa.h",
+      "bytes": 40257,
+      "sha256": "b943f9580e5fabc93655318de5a7d93f92f6c04799ff68951f1c43d28ebc8c42",
+      "status": 200
+    },
+    {
+      "name": "webkit-wasm-blog.html",
+      "url": "https://webkit.org/blog/7691/webassembly/",
+      "bytes": 47524,
+      "sha256": "8afcf313d1332f2a75393dee37712b4920e688bdc5ab8de352cace3e3ee7c4e9",
+      "status": 200
+    },
+    {
+      "name": "webkit-ios14.3-blog.html",
+      "url": "https://webkit.org/blog/11353/mediarecorder-api/",
+      "bytes": 38048,
+      "sha256": "07267dce8effb610c479176a7620261aaf3ed63d59aeaa1dba57e0eecacf1fce",
+      "status": 200
+    }
+  ],
+  "reused_backend_sources": [
+    {
+      "url": "https://github.com/oneapi-src/oneTBB/blob/v2022.0.0/CMakeLists.txt",
+      "bytes": 14476,
+      "sha256": "45e126675cedee809a2856f81c7b087bebb5d1a8b94b262e43956165e62a3e8f",
+      "acquisition": "reused existing parent-lane pinned primary source cache; no new download"
+    },
+    {
+      "url": "https://github.com/oneapi-src/oneTBB/blob/v2022.0.0/cmake/compilers/Clang.cmake",
+      "bytes": 3760,
+      "sha256": "aedb2d4262b5556f305e8aa4bcf1bc4a12ce4562482ad54f3675b7f02ad581cd",
+      "acquisition": "reused existing parent-lane pinned primary source cache; no new download"
+    },
+    {
+      "url": "https://github.com/VladyslavUsenko/basalt/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "acquisition": "reused existing parent-lane pinned primary source cache; no new download"
+    },
+    {
+      "url": "https://github.com/VladyslavUsenko/basalt/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/include/basalt/vi_estimator/vio_estimator.h",
+      "bytes": 4845,
+      "sha256": "48ca1e3bc8fabc7378ddd8c3b913dca93ea12cba104192145b019c16599ac754",
+      "acquisition": "reused existing parent-lane pinned primary source cache; no new download"
+    }
+  ],
+  "failed_or_superseded_requests": [
+    {
+      "name": "hermes-features-v1",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/v250829098.0.17/doc/Features.md",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "hermes-global-v1",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/v250829098.0.17/lib/VM/GlobalObject.cpp",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "hermes-v1-global.cpp",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/lib/VM/GlobalObject.cpp",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "hermes-v1-predefined.def",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/include/hermes/VM/PredefinedStringKinds.def",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://api.github.com/repos/facebook/hermes/git/trees/3477757eb2475555cf8d8df24bfb1deb0613880d?recursive=1",
+      "error": "stopped at2097153 read bytes, exceeding2MiB cap; discarded, no tree claims; smaller contents listings used instead"
+    }
+  ],
+  "network_bounds": {
+    "new_source_bytes_saved_excluding_generated_manifests": 1269362,
+    "additional_discarded_tree_prefix_bytes": 2097153,
+    "per_raw_source_cap_bytes": 1048576,
+    "later_raw_source_cap_bytes": 524288,
+    "total_new_source_fetch_budget_bytes": 20971520,
+    "no_archives_or_sensor_data_downloaded": true
+  }
+}

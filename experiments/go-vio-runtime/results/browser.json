@@ -1,0 +1,20 @@
+{
+  "evidence": "authored cloud Chromium parent/iframe postMessage and i32 WASM add; no actual React Native, Hermes, WKWebView, Go, camera or VIO execution",
+  "browser": "147.0.7727.15",
+  "durationMs": 833.542313,
+  "wasm": {
+    "state": "available",
+    "reason": "authored-i32-add-only",
+    "result": 42
+  },
+  "rawNanosecondStringPreserved": true,
+  "sourceFrameAndClockPreserved": true,
+  "receiptClockSeparate": true,
+  "ingestionSeparateFromExplicitConsumption": true,
+  "noPose": true,
+  "noImageTransport": true,
+  "externalNetworkDisabled": true,
+  "crossOriginIsolated": false,
+  "sharedArrayBuffer": "undefined",
+  "contractSha256": "a05af4215772c1818ea33c0c8df09dcbe1409957c54c736621534ff3ff315507"
+}

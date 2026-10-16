@@ -1,0 +1,94 @@
+{
+  "kind": "runtime-envelope-conformance-not-device-or-VIO-qualification",
+  "base_commit": "ecc21584849b54aaf8a729db171a981e34c59584",
+  "files": {
+    "contract.cjs": {
+      "bytes": 8938,
+      "sha256": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e"
+    },
+    "contract.test.cjs": {
+      "bytes": 7144,
+      "sha256": "e5182d0017fa000e2ecd01af9b1e2ebdc976c92ef60e18301412e957e0a88256"
+    },
+    "browser-check.cjs": {
+      "bytes": 4320,
+      "sha256": "a215aac7811126316506f2284d808c54a8873d17caf5b8ca084de10cf7cc20e0"
+    },
+    "source-pins.json": {
+      "bytes": 10783,
+      "sha256": "90cd570191355ea7093584f56b993151c86a2270d388661344f669989ac9a49c"
+    },
+    "LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "README.md": {
+      "bytes": 3722,
+      "sha256": "37646d439a61622ccccd877ae6f731a7fe8845ca3fa118f052ab6d1caf381caa"
+    },
+    "results/node-tests.log": {
+      "bytes": 1588,
+      "sha256": "f29669a66cf4fff1d2258845eb03d0127e0033955ee78afde6676cf2242fc3ca"
+    },
+    "results/browser.json": {
+      "bytes": 717,
+      "sha256": "0edd3116ed0e4f3c34d8be1099f4b0b37933322e9211226739c32dbc1dec9a49"
+    },
+    "results/receipt-copy-review-fix.diff": {
+      "bytes": 1155,
+      "sha256": "ec07f6da0e934d2a7a3af2bf68e4f78ee38979b501ca74a44bdf9c8c26491d73"
+    },
+    "results/receipt-copy-regression.json": {
+      "bytes": 566,
+      "sha256": "9e0f7412fd2f2a2d07d6996272eec51b8a5d368b4b38ca467cbd4214e6e5edf1"
+    }
+  },
+  "final_node_tests": {
+    "command": "node --test experiments/go-vio-runtime/contract.test.cjs",
+    "passed": 16,
+    "failed": 0,
+    "duration_ms": 282.852084,
+    "runtime": {
+      "node": "v24.19.0",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "browser": {
+    "command": "timeout60 node experiments/go-vio-runtime/browser-check.cjs experiments/go-vio-runtime/results/browser.json",
+    "runs": 1,
+    "exit_code": 0,
+    "engine": "Chromium147.0.7727.15",
+    "duration_ms": 833.542313,
+    "offline": true,
+    "executes_final_source": false,
+    "executed_contract_sha256": "a05af4215772c1818ea33c0c8df09dcbe1409957c54c736621534ff3ff315507",
+    "review_fix_delta_inverse_reconstructs_browser_source": true,
+    "final_source_node_tested": true,
+    "wasm_sha256": "f61fd62f57c41269c3c23f360eeaf1090b1db9c38651106674d48bc65dba88ba",
+    "wasm_bytes": 41,
+    "wasm_result": 42
+  },
+  "review": {
+    "independent_agent": "carry_heading_checks",
+    "found": "caller receipt object frozen in place",
+    "resolved": "copy validated primitive clock fields before freezing owned copy",
+    "failure_and_fix_preserved": "results/receipt-copy-regression.json",
+    "final_source_independently_acknowledged": true,
+    "final_review_source_sha256": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e"
+  },
+  "checks": {
+    "node_check_contract": true,
+    "node_check_browser_harness": true,
+    "git_diff_check": true,
+    "no_app_native_QR_deployment_changes": true,
+    "source_budget_under20MiB": true
+  },
+  "unknown": [
+    "physical Go native-module loading and installed binary",
+    "physical WKWebView/Safari/Hermes capability",
+    "camera acquisition/calibration/extrinsics/IMU-clock mapping",
+    "compiled C++ VIO WASM/Emscripten/threading/throughput",
+    "metric position/floor/walking heading accuracy"
+  ]
+}

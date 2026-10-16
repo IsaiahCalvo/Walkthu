@@ -1,0 +1,23 @@
+{
+  "evidence": "authored provider reuse; no camera/sensor data",
+  "cases": [
+    {
+      "source": "before-receipt-copy",
+      "firstAccepted": true,
+      "secondAccepted": false,
+      "secondReason": "bridge-invalid-input-or-receipt",
+      "callerReceiptFrozen": true,
+      "firstReceiptMs": 101,
+      "secondReceiptMs": null
+    },
+    {
+      "source": "final",
+      "firstAccepted": true,
+      "secondAccepted": true,
+      "secondReason": null,
+      "callerReceiptFrozen": false,
+      "firstReceiptMs": 101,
+      "secondReceiptMs": 102
+    }
+  ]
+}

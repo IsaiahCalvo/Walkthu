@@ -1,0 +1,17 @@
+--- before-browser-check-contract.cjs
++++ final-contract.cjs
+@@ -71,7 +71,13 @@
+         if (closed) return fail('bridge-closed');
+         if (busy) return fail('bridge-backpressure-no-queue');
+         let packet, receipt;
+-        try { packet = decode(text); receipt = nowReceiptClock(); if (!clock(receipt, true)) throw Error('bridge-receipt-clock'); }
++        try {
++          packet = decode(text); const rawReceipt = nowReceiptClock();
++          if (!clock(rawReceipt, true)) throw Error('bridge-receipt-clock');
++          // Own the validated primitive clock fields; a provider may reuse its mutable receipt object.
++          receipt = { id: rawReceipt.id, epoch: rawReceipt.epoch, value: rawReceipt.value, unit: rawReceipt.unit,
++            semantics: rawReceipt.semantics, mappedSessionMs: null, mappingErrorMs: null };
++        }
+         catch { return fail('bridge-invalid-input-or-receipt', 'failed'); }
+         if (packet.sessionId !== sessionId || packet.epoch !== epoch) return fail('bridge-session-or-epoch');
+         if (packet.sequence <= sequence || packet.records[0].ordinal <= ordinal) return fail('bridge-input-replayed');
