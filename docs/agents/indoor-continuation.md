@@ -13,7 +13,68 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 15:57 UTC
+## Current execution checkpoint — 2026-10-16 16:34 UTC
+
+Goal remains active; source is implemented but sustained tracking/native execution
+are not yet qualified. Continue concrete work, not a report-only handoff.
+
+- The corrected solver actually produces26 conditional candidate positions in a
+  complete60-frame fresh prefix (indices34–59). The containing184-transaction
+  replay still FAILS:103.624s/180,63completed/2backendunknown/119notdispatched,
+  missing nominal comparison and450.9ms UI gap. It is not a complete pipeline pass.
+  A separately frozen post-seal reference assessment finds4.25mm non-anchor RMSE,
+  but reference motion is ONLY13.47mm over1.25s: not walking/heading/drift accuracy.
+  Twelve scoring controls pass; source, protocol and failed first cleanup retained
+  in experiments/public-device-translation-score and its qualification report.
+- Changed bounded telemetry batching preserves2317 ordered trace events in50IPC
+  batches, no dropped/unknown rows. Actual changed replay still FAILS79.046s/180:
+  38completed/2backendunknown/144notdispatched,13available causal pairs match but
+  47missing, zero candidates, empty/frozen negatives pass. Maximum UI gaps946ms
+  and771.8ms remain. Prefix22 spends496.1ms before LK begins; kernel cause is not
+  established. See public-observer-check/results/public-trace-batched.
+- Source investigation measures ten full ownership scans averaging95.934ms with
+  1139processes. Two inherited100ms wait-after-scan monitors plausibly cost~.971
+  CPUcore (estimate, not retrospective attribution). New research-local1Hz sampling
+  retains startticks, exact deadlines, final scans, group/subreaper cleanup and
+  original runtime gates; direct per-phase CPU accounting is now available.
+  Four actual controls pass3.505s, whole14.262s/60/zeroowned. Product assets and
+  thresholds unchanged. One changed public replay waits for native CPU release.
+- Actual arm64 assembly7e341409 fails1187.272s/1200 AFTER five arm64 native builds
+  finish; ExpoUpdates then starts an unwanted armeabi-v7a build. Fixed final AGP
+  DSL applies the requested ABI to EVERY module's NDK and CMake. Actual release
+  dry-plan381f6dbd passes150.122s/900:28modules all arm64, actual CMake task headers
+  onlyarm64, unchanged source/assets/zeroowned. This is a real plan, not an APK.
+  Full corrected assembly9f8875d7 is NOW RUNNING,3600s bound, allfourCPUs, cached
+  native objects, source2d879d7 and exact e5cd offline assets. No APK exists yet.
+- Official emulator/adb/x86QEMU tools are actually extracted:434files/2,703,224,655B
+  in /tmp/walkthu-android-cloud-runtime/sdk; actual version/ldd checks pass. Original
+  short-helper timeouts retained. Only three verified duplicate ZIPs were removed,
+  freeing1.14GB. No guest boot/install yet. SoftwareTCG needs separate x86_64 APK;
+  current arm64 cannot install there. Isolated bounded boot source is in progress.
+- Explicit double-build-flag cloud selftest entry is implemented separately from
+  normal App/auth/sync. It mounts real capture/Basalt components only on user Start,
+  shows aggregate state, and requires the dedicated indoor config package. Fourteen
+  focused tests pass; broad mobile types timed out123s and scoped lint initially
+  failed a test variable name (renamed, final lint still pending). No native boot,
+  capture ACK, physical sensor or supported-pose claim. Current arm64 build excludes
+  this entry; future x86 selftest must include it and inspect embedded flags.
+- Separate opt-in future feature quota60 experiment reuses exact licensed FAST/LK
+  helper, bounds unvalidated-point dilution from30/.5, never changes current tracks
+  or canonical defaults. Four actual authored pixel/ID controls pass13.600s/120:
+ 31 carried tracks survive occlusion where legacy80 top-up loses continuity.
+  Not public backend/long-walk proof; a predeclared longer comparison is next.
+
+Earlier viewer fix, final65solver controls, e5cd7-file assets and frozen magnetic
+37/1127conditional false candidates remain valid within their stated scopes.
+Full final verify:lint remains REQUIRED and has NOT passed current source. Use
+quiet Node22 after runtime source settles; retain prior interrupted/failed gates.
+Next: finish corrected APK, inspect assets/ABI/signature/fingerprint; release CPU
+for changed monitored replay, prepare/build x86 selftest and software guest smoke;
+then longer causal baseline/80/quota60 qualification and final full application
+verification. Stable Go lab/QR/inbox/production and raw private/public data remain
+unchanged; no paid build/service/AI, mandatory survey/new walk or customer upload.
+
+## Earlier execution checkpoint — 2026-10-16 15:57 UTC
 
 Goal active; continue implementation, not a checkpoint-only handoff. New source
 fixes and actual checks are integrated; no scheduler or owner walk is required.
