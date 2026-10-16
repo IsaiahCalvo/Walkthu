@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-integrated-viewer-browser-attempt-v1",
+  "attempt": "01523139-9ea0-4c81-9437-dcfdd6724882",
+  "source_commit": "20a47159670dd77040e91adeaf9af660c36aa431",
+  "app_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+  "script_sha256": "4d9b1e492a03dcab326e283efb92b408e38bf6a8fae2e18461eb47d26872d1df",
+  "elapsed_s": 65.47869699599687,
+  "browser_exit": 0,
+  "failure": null,
+  "server_readiness_cap_s": 120,
+  "browser_cap_s_per_command": 180,
+  "browser_commands": [
+    "check-camera-observations-browser.cjs",
+    "check-page-link-host-browser.cjs"
+  ],
+  "external_artifact_directory": "/workspace/scratch/viewer-motion-browser-external/01523139-9ea0-4c81-9437-dcfdd6724882",
+  "evidence_limits": [
+    "Authored Canvas and DeviceMotion inputs; no sensor hardware, acquisition/calibration or phone accuracy qualification.",
+    "Actual viewer route, browser frame/motion sources, engine and local journal."
+  ]
+}

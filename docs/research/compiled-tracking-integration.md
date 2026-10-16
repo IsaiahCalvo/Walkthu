@@ -256,7 +256,12 @@ camera source exposes no calibrated intrinsics/extrinsics/acquisition and its
 new browser IMU ingress remains unqualified for source acquisition and pairing.
 The real motion-capture source is integrated in the existing panel and bounded
 local journal, with 64 focused tests, web types and scoped lint passing in its
-author checkout. Parent full-app/browser checks are pending. It preserves permissions, raw
+author checkout. Parent actual browser checks now pass camera+motion 2/2 and
+page links 2/2, zero console/page errors, with an independent 208-check audit.
+These are authored inputs in desktop/mobile-sized Chromium, not phone hardware.
+The first mixed authored/native-empty callback fixture failure is preserved;
+the harness-only repair leaves app source and expected gates unchanged. The
+new full application gate is still running, not claimed passed. It preserves permissions, raw
 units, event timestamps and separate receipts without authorizing a reactor
 create or a metric pose. The source/calibration/carry limitation is concrete;
 no paid SDK, guessed benchmark calibration or new owner walk is substituted.
@@ -273,3 +278,19 @@ queries have no landmarks, including 19 converged outputs. Counts and solver
 convergence are diagnostic, never geometric inlier/observability or recovery
 proof. Incremental observer integration is prepared separately; no existing
 reactor threshold, qualification or loss latch is changed.
+
+
+## Native online-calibration build boundary
+
+The [OpenVINS source and original build evidence](openvins-calibration-results.md)
+is integrated with its failed configuration attempts and final original-budget
+timeout. Real dependency discovery/configuration now succeeds; 27/36 target
+objects are complete, nine source units and two links remain. All seven original
+attempts total 858.883 s. No driver, loader/smoke/rejection or sensor replay result
+exists. The original cleanup receipt retains its false no-children flag; a later
+read-only process audit finds zero live workers and an orphan zombie. Independent
+review passes 615 checks, and parent rehashes all 85 publication leaves. A proposed
+separate 600-second exact-cache continuation must first freeze actual header/
+system include closure, reject cache drift or planned rebuild/regeneration, and
+wait for app verification CPU release. It does not reset the original budget or
+backdate qualification of historical headers.

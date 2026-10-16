@@ -1,0 +1,102 @@
+{
+  "schema": "walkthu-integrated-viewer-browser-independent-audit-v1",
+  "state": "pass-for-authored-browser-controls-only",
+  "attempt": "01523139-9ea0-4c81-9437-dcfdd6724882",
+  "source_commit": "20a47159670dd77040e91adeaf9af660c36aa431",
+  "apps_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+  "camera_motion_script_sha256": "4d9b1e492a03dcab326e283efb92b408e38bf6a8fae2e18461eb47d26872d1df",
+  "page_link_script_sha256": "4194904fe1ef59fe8203baf7d172e80f167fd25f4e613fb30f822ca5b9c119f1",
+  "attempt_elapsed_s": 65.47869699599687,
+  "terminal_browser_exit": 0,
+  "checks_passed": 208,
+  "failures": [],
+  "completed_cases": {
+    "camera_motion": 2,
+    "page_link": 2,
+    "layouts": "desktop and mobile-sized Chromium viewports, not Safari/mobile hardware"
+  },
+  "motion_and_camera": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "journal_sha256": "709ae0c4ca7a5591b9f5b8d41c101a3c90bf44727a29084d7617cf321e55ec00",
+      "journal_bytes": 195235,
+      "motion_callbacks": 5,
+      "motion_signal_records": 10,
+      "camera_feature_events": 9,
+      "tracked_current_feature_events": 6,
+      "identified_current_feature_events": 6,
+      "missing_capture_clock_events": 9,
+      "filtered_trusted_headless_callbacks": 2,
+      "camera_combined_console_and_page_errors": 0,
+      "physical_accuracy_qualified": false
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "journal_sha256": "4d85894203c6baa91f9a5ee5634ca36c0b52dbe0b99833e533605eef0088a62f",
+      "journal_bytes": 190698,
+      "motion_callbacks": 5,
+      "motion_signal_records": 10,
+      "camera_feature_events": 10,
+      "tracked_current_feature_events": 5,
+      "identified_current_feature_events": 5,
+      "missing_capture_clock_events": 10,
+      "filtered_trusted_headless_callbacks": 2,
+      "camera_combined_console_and_page_errors": 0,
+      "physical_accuracy_qualified": false
+    }
+  ],
+  "page_link": {
+    "cases": 2,
+    "controls_per_case": 4,
+    "tap_size_px": 44,
+    "visual_disc_px": 28,
+    "actual_indexeddb_and_reload": "asserted by completed root Playwright script; no duplicate browser execution by auditor",
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "artifact_identities": {
+    "attempt.json": {
+      "sha256": "aa6ca78d230b41fa6752b3eb355a741be4ab90955107332d303b7019aa4e32d9",
+      "bytes": 939
+    },
+    "observations/results.json": {
+      "sha256": "ca65544edbdaed096c6d3f52b9dd8a3fc0788c7d8de62d4c8e41fe49a8210cc3",
+      "bytes": 4311
+    },
+    "page-links/results.json": {
+      "sha256": "516677f9ca6e7e0f0ac77b211663efc8f27b91a891a86481d16bbd3d479c0db1",
+      "bytes": 1401
+    },
+    "browser.log": {
+      "sha256": "723180d6e48afff15533aa8826c318505416f3aee187df4ebfa0fc7818c731a7",
+      "bytes": 246
+    },
+    "server.log": {
+      "sha256": "d16385185b7bcb892b6cac9d499889fc1d09e41879d6cef5fba1026446e6d925",
+      "bytes": 1031
+    }
+  },
+  "first_failure_retained": {
+    "attempt": "e2dcb6a0-46b6-4a8e-8422-c8c531d02edb",
+    "independent_audit_sha256": "f9d8181ae64b69041114165d36ebc646f51ad97b571dfe1df1ddd2ba56d4b735",
+    "journal_sha256": "915636b916511298a7ab205a48986c231ab0d142411b91dce96605a070c520f5"
+  },
+  "method": [
+    "Read-only exact aggregate/source identity reconciliation; locally inspected only needed authored journal records to recompute counts, states and provenance.",
+    "No new browser, sensor walk, compile, replay, source edit or input acquisition performed. No raw coordinates/trace rows copied into this aggregate."
+  ],
+  "limits": [
+    "Canvas pixels and manually dispatched DeviceMotion events; real viewer/video/readback/frame callbacks/JSfeat/motion source/engine/journal execute.",
+    "Harness filters trusted unsolicited Chromium motion callbacks; they do not establish hardware permission, source cadence or calibrated sensors.",
+    "390x844 is a mobile-sized Chromium viewport, not Safari/iOS/touch/device coverage.",
+    "Physical acquisition timing, camera/IMU calibration, axes/extrinsics, metric position, walking heading, floor and accuracy remain unknown/unqualified.",
+    "Page-link assertions concern logical adjacency, mounted-page/transform restoration and device-local IndexedDB; no metric plan registration or shared/server persistence.",
+    "Full verify:lint was still running separately at this audit; this browser proof does not imply that application gate passed."
+  ]
+}

@@ -63,14 +63,25 @@ Actual user-initiated browser motion capture is now integrated in the existing
 viewer panel/journal. It starts in the explicit camera+motion click, independently
 handles permission, preserves raw units/event time/separate receipt clocks, and
 stops on pause/disable/unmount. Sixty-four focused tests, web types and scoped
-lint pass in its author worktree; parent integrated full-app/browser checks are
-pending. The real-browser harness now covers raw motion, missing/invalid fields,
-rollback epochs and pause detachment alongside current camera IDs. None of those
+lint pass in its author worktree. Parent Chromium camera+motion and page-link
+checks now pass all four desktop/mobile-sized scenarios with zero console/page
+errors; independent audit passes 208 checks. The first failed fixture mixed
+unsolicited headless empty callbacks with authored samples; its failure is
+retained and a harness-only admission filter isolates the authored case. Exact
+raw-motion, missing/invalid fields, rollback epochs and pause detachment are
+checked alongside current camera IDs. The new full application gate is running;
+no current full-gate pass is claimed yet. None of those
 authored events qualify hardware, shared acquisition timing, calibration or a
 backend pose. The app still has unknown camera model/extrinsics/acquisition.
 
-Original optical-flow source reuse and bounded local online-calibration build
-remain active disjoint lanes. Inspect live agents and explicit no-child handoffs
+Original optical-flow source reuse and incremental graph telemetry remain
+active disjoint lanes. The original OpenVINS native stage timed out after 27/36
+objects, nine translation units/two links still missing. All original attempt
+walls total 858.883 seconds; the cleanup flag remains false because of a zombie,
+with zero live owned workers later. No loader/smokes/rejects or sensor replay
+ran. The independent partial audit passes 615 checks and all 85 publication
+hashes match. A separately frozen exact-cache continuation is being prepared,
+without resetting the original history or starting another compiler. Inspect live agents and explicit no-child handoffs
 before starting another compiler; this document is not a queue-release signal.
 The stable phone lab/QR/inbox and production remain unchanged.
 

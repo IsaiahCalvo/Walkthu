@@ -71,7 +71,17 @@
     "page-link-hydration-red-console.log": "7fe0d331a8b1cc81bb724b7ccb606f255c571211d69a6d1264f29757ed918634",
     "viewer-dev-server.log": "0adf1c59f54f4354b352605c4346e743e6fc29d29e9c861dd7e3b1e3ce652619",
     "viewer-dev-hydration-green.log": "03400b18b9ed904ae01a49fbb09e166272efe2c016d3d03adbc6a094076ba0b8",
-    "camera-post-hydration.log": "47d4c5be46e8d42ef43713d3aa13935a275ec2a78361e81ecd8a26ca337bef42"
+    "camera-post-hydration.log": "47d4c5be46e8d42ef43713d3aa13935a275ec2a78361e81ecd8a26ca337bef42",
+    "motion-browser-success.json": "aa6ca78d230b41fa6752b3eb355a741be4ab90955107332d303b7019aa4e32d9",
+    "motion-browser-observations.json": "ca65544edbdaed096c6d3f52b9dd8a3fc0788c7d8de62d4c8e41fe49a8210cc3",
+    "motion-browser-page-links.json": "516677f9ca6e7e0f0ac77b211663efc8f27b91a891a86481d16bbd3d479c0db1",
+    "motion-browser-independent-audit.json": "08d169672c94272cb5b705cd260ee0f4f3bc771a05e271b7c0a42ea795280856",
+    "motion-browser-initial-failure.json": "d5dc0285a0979b8f145e3ff14c865aa87ba567565e6cf3c9c70653a64ff71a94",
+    "motion-browser-initial-independent-audit.json": "f9d8181ae64b69041114165d36ebc646f51ad97b571dfe1df1ddd2ba56d4b735",
+    "motion-browser-harness-source-audit.json": "0afafb5569513015f9fbb503c837ee12e660c00aff676827f82d33fbad6a8cce",
+    "browser-motion-script-source-preflight.json": "6697b88051f72f3206b2b3615047d0852bd1480dc4a5862ed99d979bcba41a70",
+    "observer-replenishment-parent.json": "b1e0d7fbd804cbbf7185f56125cf7c9df0c4746be1c3391c84c0833cf1154372",
+    "observer-replenishment-publication-recheck.json": "0c3c181cc57ae0f4344a3ea3386d7c6185a9f19ab641184be2608051fa5c17b7"
   },
   "production_client_bundle_audit": {
     "exit": 0,
@@ -184,5 +194,54 @@
     "physical_phone_qualification": false,
     "actual_viewer_live_backend": "blocked on camera/IMU capture model and ingress; real viewer motion capture implementation in progress",
     "parent_receipt": "persistent-actual-parent.json"
+  },
+  "actual_viewer_browser_motion": {
+    "source_commit": "20a47159670dd77040e91adeaf9af660c36aa431",
+    "apps_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+    "focused_author_tests": 64,
+    "author_web_types": "passed",
+    "author_scoped_lint": "passed",
+    "parent_browser_camera_motion_scenarios": 2,
+    "parent_browser_page_link_scenarios": 2,
+    "parent_browser_exit": 0,
+    "parent_browser_elapsed_s": 65.47869699599687,
+    "independent_browser_checks": 208,
+    "evidence_tier": "authored Canvas and DeviceMotion inputs in actual desktop/mobile-sized Chromium viewer; real sources/engine/journal/IndexedDB",
+    "physical_hardware_accuracy_qualified": false,
+    "live_backend_admission": "unavailable: camera acquisition/model/extrinsics and IMU pairing remain unqualified",
+    "first_browser_failure_retained": "motion-browser-initial-failure.json",
+    "integrated_full_gate": "running; original application gate not reused as current"
+  },
+  "graph_observer": {
+    "actual_queries": 726,
+    "malformed_controls": 4,
+    "independent_checks": 170,
+    "publication_leaves": 80,
+    "converged_empty_vision_outputs_with_zero_landmarks": 100,
+    "qualification": "diagnostics only; no geometric inlier/observability or recovery proof",
+    "incremental_integration": "separate source preparation"
+  },
+  "causal_replenishment": {
+    "complete_finite_queries": 1443,
+    "nominal_supported_queries": 156,
+    "nominal_queries": 1201,
+    "controls_supported": 0,
+    "native_qualified": 0,
+    "independent_checks": 428,
+    "promotion": "none; supported span unchanged"
+  },
+  "openvins_original_stage": {
+    "publication_manifest_sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+    "publication_leaves": 85,
+    "completed_objects": 27,
+    "target_objects": 36,
+    "target_links_remaining": 2,
+    "all_original_attempt_wall_s": 858.883369,
+    "original_budget_usable_retry": false,
+    "driver_available": false,
+    "loader_smokes_rejects_sensor_replay": "not executed",
+    "historical_cleanup_flag": "no_children_remaining=false retained; original group zombie,0live later",
+    "independent_partial_checks": 615,
+    "separate_resume": "source-only preparation; no compiler release"
   }
 }

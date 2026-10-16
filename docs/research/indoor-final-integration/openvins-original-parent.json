@@ -1,0 +1,8 @@
+{
+  "scope": "current integrated source/publication identity only; no numerical/source data read",
+  "source_commit": "51ef0f6",
+  "manifest_sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+  "leaves_verified": 85,
+  "bytes_verified": 940262,
+  "initial_manifest_reader_failure": "parent first used files_sha256 instead of this manifest files schema; corrected reader, no source/report change"
+}

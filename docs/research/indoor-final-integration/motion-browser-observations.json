@@ -1,0 +1,129 @@
+{
+  "url": "http://127.0.0.1:3057/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "scriptSha256": "4d9b1e492a03dcab326e283efb92b408e38bf6a8fae2e18461eb47d26872d1df",
+  "evidenceLimits": [
+    "Canvas-generated synthetic camera and authored DeviceMotion events; no hardware permission or physical phone qualification",
+    "Actual viewer, browser video, Canvas readback, frame callbacks, JSfeat, browser motion source, engine and local journal execute",
+    "Harness filters unsolicited trusted headless motion callbacks; only authored motion dispatch reaches this case. Application source is unchanged",
+    "Pixel correspondences are not odometry, walking direction or position"
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "filteredNativeMotionCallbacks": 2,
+        "permissionRequests": 1,
+        "admission": [
+          "motion-permission",
+          "camera-request"
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 13
+      },
+      "motionEvidenceTier": "authored-DeviceMotion-events-real-browser-source-engine-journal",
+      "motionSamples": 5,
+      "motionSignalRecords": 10,
+      "rawMotionUnitsAndClockUnknownsChecked": true,
+      "motionMissingInvalidRollbackAndPauseChecked": true,
+      "motionPermissionOnlyOnExplicitClick": true,
+      "observedFeatureFrames": 9,
+      "trackedFeatureFrames": 6,
+      "missingCaptureClockFrames": 9,
+      "identifiedFeatureFrames": 6,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "709ae0c4ca7a5591b9f5b8d41c101a3c90bf44727a29084d7617cf321e55ec00",
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "filteredNativeMotionCallbacks": 2,
+        "permissionRequests": 1,
+        "admission": [
+          "motion-permission",
+          "camera-request"
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 14
+      },
+      "motionEvidenceTier": "authored-DeviceMotion-events-real-browser-source-engine-journal",
+      "motionSamples": 5,
+      "motionSignalRecords": 10,
+      "rawMotionUnitsAndClockUnknownsChecked": true,
+      "motionMissingInvalidRollbackAndPauseChecked": true,
+      "motionPermissionOnlyOnExplicitClick": true,
+      "observedFeatureFrames": 10,
+      "trackedFeatureFrames": 5,
+      "missingCaptureClockFrames": 10,
+      "identifiedFeatureFrames": 5,
+      "currentIdentityProvenanceChecked": true,
+      "backendConsumptionAndWorldFrameUnknown": true,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "4d85894203c6baa91f9a5ee5634ca36c0b52dbe0b99833e533605eef0088a62f",
+      "pageErrors": []
+    }
+  ]
+}
