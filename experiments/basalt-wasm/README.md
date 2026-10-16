@@ -48,3 +48,19 @@ results are unavailable after reset/new input until current prediction executes.
 Synthetic known gravity/frame/zero biases are fixture assumptions, never device
 calibration or physical-up claims. No camera, native Go, scale recovery, walking
 heading or metric phone position is qualified.
+
+The separately frozen [angular follow-up](dynamic-protocol.md) adds five authored
+nonzero-gyro cases and a current-state rotation getter, without changing original
+`component.cpp` or upstream math. Its browser runner uses base64 module transport
+and the checked-runner receipt protocol. Reuse the existing tools, and wait for
+the shared compiler lane to be free:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python experiments/basalt-wasm/dynamic-build.py --external /external/dynamic --tools /external/wasm-tools --source-cache /external/pinned-basalt
+timeout 10 /external/dynamic/dynamic-native > /external/dynamic/dynamic-native-results.json
+node experiments/basalt-wasm/dynamic-run.cjs /external/dynamic
+```
+
+The build requires fresh owned output paths. Native vectors/binaries remain
+external; committed results are counts, hashes and errors only. This extends
+component angular parity, not physical carry/walking direction or a VIO tracker.

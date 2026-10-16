@@ -1,0 +1,38 @@
+{
+  "format": "basalt-checked-run-v1",
+  "runId": "31d975f3-31d8-46d1-ad61-add5d8e32587",
+  "state": "success",
+  "startedAt": "2026-10-16T05:55:18.767Z",
+  "runnerSha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8",
+  "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "args": [
+    "{runDir}/dynamic-check-source.cjs",
+    "{runDir}"
+  ],
+  "timeoutMs": 60000,
+  "inputs": {
+    "dynamic.wasm": {
+      "bytes": 2772995,
+      "sha256": "615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34"
+    },
+    "dynamic-native-results.json": {
+      "bytes": 979,
+      "sha256": "96bddac2030ca6f2086a6e96ceff265ba8b4aef617a62da00c23e4148d2f02a5"
+    },
+    "dynamic-check-source.cjs": {
+      "bytes": 5548,
+      "sha256": "7324ce79497abd9c581418f81d93a29ca7b8b986877c13ce181633fba29138b1"
+    }
+  },
+  "outputs": {
+    "dynamic-execution.json": {
+      "bytes": 1189,
+      "sha256": "2ddbfbd6087d099272defc851006e75c284c23a82894674657eefb0eb3f28906"
+    }
+  },
+  "exitCode": 0,
+  "signal": null,
+  "scope": "Orchestration only; numeric evidence comes from this invocation outputs.",
+  "childPid": 166510,
+  "finishedAt": "2026-10-16T05:55:22.502Z"
+}

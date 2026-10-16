@@ -1,0 +1,32 @@
+{
+  "scope": "actual upstream angular preintegration WASM, authored only",
+  "node": {
+    "assertions": 1185,
+    "cases": 5,
+    "maxParityError": 2.220446049250313e-16,
+    "maxPvAnalyticError": 0.000005355842813525857,
+    "maxRotationError": 2.4424906541753444e-15,
+    "maxOrthogonalityError": 4.440892098500626e-16,
+    "maxDeterminantError": 6.661338147750939e-16,
+    "qualification": "authored angular component only; no carry, physical camera/IMU, Go or VIO"
+  },
+  "browser": {
+    "result": {
+      "assertions": 1185,
+      "cases": 5,
+      "maxParityError": 2.220446049250313e-16,
+      "maxPvAnalyticError": 0.000005355842813525857,
+      "maxRotationError": 2.4424906541753444e-15,
+      "maxOrthogonalityError": 4.440892098500626e-16,
+      "maxDeterminantError": 6.661338147750939e-16,
+      "qualification": "authored angular component only; no carry, physical camera/IMU, Go or VIO"
+    },
+    "hostCalls": 0,
+    "memoryBytes": 16777216,
+    "crossOriginIsolated": false,
+    "sharedArrayBuffer": "undefined"
+  },
+  "browserDurationMs": 2598.6059210000003,
+  "wasmBytes": 2772995,
+  "wasmSha256": "615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34"
+}

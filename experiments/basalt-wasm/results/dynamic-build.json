@@ -1,0 +1,108 @@
+{
+  "scope": "authored nonzero gyro component only; no phone/carry/VIO",
+  "dependencies": [
+    {
+      "name": "eigen",
+      "archive_sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "regular_files_verified": 1913
+    },
+    {
+      "name": "sophus",
+      "archive_sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c",
+      "regular_files_verified": 107
+    }
+  ],
+  "budget_s": 600,
+  "serial_compilers": 1,
+  "builds": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O1",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "/workspace/scratch/indoor-basalt-wasm/experiments/basalt-wasm/dynamic.cpp",
+        "-DDYNAMIC_NATIVE_MAIN",
+        "-o",
+        "/workspace/scratch/basalt-wasm-dynamic-external/dynamic-native"
+      ],
+      "exit_code": 0,
+      "duration_s": 14.832711794995703,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-std=c++17",
+        "-O1",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I",
+        "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "/workspace/scratch/indoor-basalt-wasm/experiments/basalt-wasm/dynamic.cpp",
+        "-fno-exceptions",
+        "-mexec-model=reactor",
+        "-Wl,--export-memory",
+        "-Wl,--initial-memory=16777216",
+        "-Wl,--export=bp_scratch",
+        "-Wl,--export=bp_reset",
+        "-Wl,--export=bp_accept",
+        "-Wl,--export=bp_dynamic_predict",
+        "-Wl,--export=bp_value",
+        "-Wl,--export=bp_rotation_value",
+        "-Wl,--export=bp_watermark_decimal",
+        "-o",
+        "/workspace/scratch/basalt-wasm-dynamic-external/dynamic.wasm"
+      ],
+      "exit_code": 0,
+      "duration_s": 55.18348067799525,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source": {
+    "component.cpp": {
+      "bytes": 5674,
+      "sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974"
+    },
+    "dynamic.cpp": {
+      "bytes": 3075,
+      "sha256": "ccc4fa66fea6b13f9536cb85a71526b75cd5fc2c712d1e93b39d4a85d54c37f8"
+    },
+    "dynamic-protocol.md": {
+      "bytes": 3225,
+      "sha256": "f303afa703beb490da9ae7b68adeefc17708d52b71e2e84535e9dd9f40703277"
+    },
+    "dynamic-build.py": {
+      "bytes": 3975,
+      "sha256": "d4bada85a7a62b78c133411dfe17d24a980965f3364ba5506290c28f74076ff4"
+    },
+    "dynamic-check.cjs": {
+      "bytes": 5548,
+      "sha256": "7324ce79497abd9c581418f81d93a29ca7b8b986877c13ce181633fba29138b1"
+    }
+  },
+  "tool": {
+    "archive_sha256": "b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+    "compiler_sha256": "e78c818b321d834a20df5796afa9a9329dc53fd1f0a2597166c7a283b355be77",
+    "version": "clang version 20.1.8-wasi-sdk (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)\nTarget: wasm32-unknown-wasi\nThread model: posix\nInstalledDir: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin\nConfiguration file: /workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg\n",
+    "native_version": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+  },
+  "duration_s": 70.01774139401095,
+  "dynamic-native": {
+    "bytes": 77336,
+    "sha256": "5b44c215a63247c40e629e4390031a10fae717b79990d4230f42b292b037e379"
+  },
+  "dynamic.wasm": {
+    "bytes": 2772995,
+    "sha256": "615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34"
+  }
+}

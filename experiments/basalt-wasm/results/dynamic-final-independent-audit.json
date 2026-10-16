@@ -1,0 +1,83 @@
+{
+  "scope": "Independent read-only final executed angular-component evidence audit; report/publication finalization pending",
+  "status": "execution-and-source-pass",
+  "frozen_amendment_commit": "e938b8212ff963953081ef0acc0a1c62d8d901ff",
+  "checks": {
+    "build-source:component.cpp": true,
+    "build-source:dynamic.cpp": true,
+    "build-source:dynamic-protocol.md": true,
+    "build-source:dynamic-build.py": true,
+    "build-source:dynamic-check.cjs": true,
+    "binary:dynamic-native": true,
+    "binary:dynamic.wasm": true,
+    "run-copy:dynamic.wasm": true,
+    "run-copy:dynamic-native-results.json": true,
+    "run-copy:dynamic-check-source.cjs": true,
+    "run-input-origin:wasm": true,
+    "run-input-origin:native": true,
+    "run-input-origin:checker": true,
+    "runner-source": true,
+    "execution-output": true,
+    "successful-receipt": true,
+    "build-budget": true,
+    "sdk-compiler": true,
+    "wasm-output-identity": true,
+    "native-count": true,
+    "wasm-counts": true,
+    "zero-browser-hostcalls": true,
+    "browser-time-budget": true,
+    "original-predict-not-exported": true,
+    "no-unexpected-imports": true,
+    "independent-native-analytic": true
+  },
+  "independent_native_derived_metrics": {
+    "max_pv_error": 5.355842813525857e-06,
+    "max_rotation_entry_error": 2.4424906541753444e-15,
+    "max_orthogonality_error": 5.551115123125795e-17,
+    "max_det_error": 0
+  },
+  "recorded_cross_runtime_max_difference": 2.220446049250313e-16,
+  "source_and_aggregate_identities": {
+    "/workspace/scratch/basalt-wasm-dynamic-external/dynamic-build.json": {
+      "bytes": 4319,
+      "sha256": "d5cb408dc3db21445f51c3550959bef1d23668bf97e71acd6b5675f770438289"
+    },
+    "/workspace/scratch/basalt-wasm-dynamic-external/dynamic-native-results.json": {
+      "bytes": 979,
+      "sha256": "96bddac2030ca6f2086a6e96ceff265ba8b4aef617a62da00c23e4148d2f02a5"
+    },
+    "/workspace/scratch/basalt-wasm-dynamic-external/dynamic.wasm": {
+      "bytes": 2772995,
+      "sha256": "615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34"
+    },
+    "/workspace/scratch/basalt-wasm-dynamic-external/dynamic-native": {
+      "bytes": 77336,
+      "sha256": "5b44c215a63247c40e629e4390031a10fae717b79990d4230f42b292b037e379"
+    },
+    "/workspace/scratch/basalt-wasm-dynamic-external/checked-runs/31d975f3-31d8-46d1-ad61-add5d8e32587/receipt.json": {
+      "bytes": 1218,
+      "sha256": "19c7cc10cadee41c72fca0b150a80e79fc7d78902fdf1ef40f31c81dbce26406"
+    },
+    "/workspace/scratch/basalt-wasm-dynamic-external/checked-runs/31d975f3-31d8-46d1-ad61-add5d8e32587/dynamic-execution.json": {
+      "bytes": 1189,
+      "sha256": "2ddbfbd6087d099272defc851006e75c284c23a82894674657eefb0eb3f28906"
+    },
+    "/tmp/walkthu-basalt-wasm-dynamic-abi-independent.json": {
+      "bytes": 1743,
+      "sha256": "f864bed438128ec39183c4452b304accf495689415bd6fdee22df5ee1202484e"
+    }
+  },
+  "methods": [
+    "Independently recomputed all five native authored analytic/rotation/orthogonality/determinant errors from saved authored vectors, without printing vectors.",
+    "Matched all compiled source files against independently audited e938b82 freeze and checked compiler/binary hashes, actual checked-run input copies and output receipt hashes.",
+    "Inspected actual compiled WASM import/export table without instantiation; no compiler/browser/native estimator replay or network.",
+    "Source review establishes exact integer source nanoseconds and current-state rotation; actual successful runtime assertions test source watermark/reset/poison."
+  ],
+  "limits": [
+    "Final report/publication inventory not yet audited; do not treat this artifact as that check.",
+    "Actual native vector and Node/browser results were produced by owner, not independently rerun by this audit. Cross-runtime maximum remains saved checker evidence.",
+    "Only ideal authored inertial angular component; no real sensor/camera timing, unknown carry, walking direction, physical up, phone, Expo Go, full VIO or indoor accuracy qualification.",
+    "Initial16MiB/observed memory is not a memory maximum. Offline Chromium/base64 timing is orchestration, not phone performance.",
+    "SDK archive/extracted dependency closure was audited in prior stage; this audit checks reused compiler hash and source identities, not a new full ABI/host attestation."
+  ]
+}

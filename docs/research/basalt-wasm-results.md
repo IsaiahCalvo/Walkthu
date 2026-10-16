@@ -142,6 +142,56 @@ verified the frozen source/inventory and found no remaining blocking defect.
 [Runner validation][runner] records the separate stage; the original validation
 manifest describes the9c25f6d snapshot, before these additive README/report changes.
 
+## Actual nonzero-gyro follow-up
+
+The separate [angular protocol][angular-protocol] and exact original wrapper,
+build and checker were frozen in `ffc01c1`; independent preflight identified a
+native-only cached-rotation hazard before compilation. The original native
+`bp_predict` could unlock an older additive rotation cache after reset/new input;
+that symbol was absent from the WASM export list, so this was not an observed
+browser-path defect. Amendment `e938b82`, frozen before either compile, removes
+the rotation cache. The guarded getter computes actual unchanged upstream
+`predictState` from the current serial measurement. Thirty native-only reset,
+original-ABI mixing and new-input probes guard the specific defect. The original
+`component.cpp` and upstream mathematical sources remain byte-identical.
+
+All five fixed one-second cases passed: positive/negative yaw, roll with known
+authored free fall, ordered x-then-y rotation, and yaw coupled to body acceleration.
+The last case tests midpoint quadrature against a continuous analytic arc, with
+the predeclared2e-5 position/velocity tolerance. Others retain1e-9 p/v tolerance;
+rotation and native/WASM parity tolerance is1e-10. The exact high-nanosecond origin
+and final watermark are unchanged. Cases have known synthetic gravity, biases
+and frames; none are phone calibration or walking-direction measurements.
+
+| Actual runtime | Assertions | Largest native difference | Largest p/v analytic error | Largest rotation analytic error |
+| --- | ---: | ---: | ---: | ---: |
+| Native reference | 1,140 | reference | 5.356e-6 | 2.442e-15 |
+| Node WASI | 1,185 | 2.220e-16 | 5.356e-6 | 2.442e-15 |
+| Offline cloud Chromium WASM | 1,185 | 2.220e-16 | 5.356e-6 | 2.442e-15 |
+
+Maximum rotation orthogonality error was4.441e-16 and determinant error6.661e-16.
+The new serial native/WASM build took14.833s +55.183s = **70.018s**, within600s.
+Both compile logs were empty. Its2,772,995-byte WASM has SHA256
+`615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34`.
+No tool was downloaded; the official SDK archive, compiler binary, clean source
+pins and2,020 extracted dependency files were verified again.
+
+The new browser invocation took **2.599s** using base64 module transport. It is
+cloud orchestration time, not an estimator/phone throughput or latency benchmark.
+The checked runner published fresh pending runID
+`31d975f3-31d8-46d1-ad61-add5d8e32587` before launching this invocation and
+finished success/exit0 with exact input/output/source hashes. The original43.449s
+checker was not rerun. Zero WASI host imports were called. Observed memory was
+16MiB, with no enforced maximum; `SharedArrayBuffer` was absent. This extends
+actual angular component portability, without establishing Go/WKWebView,
+threaded full-estimator support, physical carry, calibration, synchronization,
+walking heading, real indoor position or VIO accuracy. [Dynamic validation][dynamic]
+retains aggregate results and the historical preflight/amendment findings.
+Independent review passed26 source/artifact/scoring checks, recomputed all five
+saved authored native analytic/rotation metrics and verified exact compiled
+source, binary, copied input, checker and receipt-output identities. It did not
+repeat the successful compile or browser invocation.
+
 ## What this enables next
 
 A free compiler and browser execution route for real Basalt math is now observed,
@@ -180,3 +230,5 @@ undo the actual component execution or require waiting for another owner walk.
 [validation]: ../../experiments/basalt-wasm/results/validation.json
 [license]: ../../experiments/basalt-wasm/LICENSE
 [runner]: ../../experiments/basalt-wasm/results/runner-validation.json
+[angular-protocol]: ../../experiments/basalt-wasm/dynamic-protocol.md
+[dynamic]: ../../experiments/basalt-wasm/results/dynamic-validation.json

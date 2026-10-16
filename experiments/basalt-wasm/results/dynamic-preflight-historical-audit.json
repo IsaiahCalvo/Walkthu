@@ -1,0 +1,55 @@
+{
+  "scope": "Read-only pre-execution angular-stage source/math audit",
+  "status": "preflight-pass-with-native-symbol-scope-note",
+  "snapshot": "ffc01c19bcd7c99e4bab9c992283376ded36ad4c",
+  "files": {
+    "dynamic-protocol.md": {
+      "bytes": 2528,
+      "sha256": "413a1ee19ebdc3d9726cc22b4c27a953da4301359ff3e147aab3de69edfe946d"
+    },
+    "dynamic.cpp": {
+      "bytes": 2627,
+      "sha256": "922b9122501f8870da1661cf12bea7d218ab9a402b27a33c289234a5e84b32ac"
+    },
+    "dynamic-build.py": {
+      "bytes": 3975,
+      "sha256": "d4bada85a7a62b78c133411dfe17d24a980965f3364ba5506290c28f74076ff4"
+    },
+    "dynamic-check.cjs": {
+      "bytes": 5548,
+      "sha256": "7324ce79497abd9c581418f81d93a29ca7b8b986877c13ce181633fba29138b1"
+    },
+    "dynamic-run.cjs": {
+      "bytes": 1428,
+      "sha256": "7d594e41912ee605b8041ec9d3644b37a32173eff9a45516edb519e147bcafd0"
+    },
+    "component.cpp": {
+      "bytes": 5674,
+      "sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974"
+    },
+    "checked-runner.cjs": {
+      "bytes": 6401,
+      "sha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8"
+    }
+  },
+  "independent_arithmetic": {
+    "native_assertions": 1110,
+    "node_browser_assertions_each": 1185,
+    "mixed_axis_matrix_matches_Rx_then_Ry_right_multiplication": true,
+    "yaw_acceleration_discrete_midpoint_max_pv_error": 5.355842813303813e-06,
+    "fixed_pv_tolerance": 2e-05,
+    "final_integer_watermark_matches": true
+  },
+  "checks": [
+    "Five cases and continuous acceleration integrals match source frame/right-multiplication convention; authored yaw/mixed-axis rotation are nonzero gyro component checks only.",
+    "Dynamic includes original component unchanged; actual upstream integrate/predictState used, no JavaScript estimator stub.",
+    "Browser module supplied as base64 over offline Playwright transport, ten host imports guarded; original checked runner copies and hashes exact new module/native/checker inputs before child spawn.",
+    "Native and WASM compiles serial and bounded, exact source/tool outputs recorded; no downloads or execution performed by auditor."
+  ],
+  "native_symbol_scope_note": "Original bp_predict remains callable in native translation unit and can mark shared prediction_valid without refreshing rotation; current WASM exports intentionally omit bp_predict, so this path is not accessible via the tested dynamic browser ABI. Owner notified to restrict/document native surface or protect rotation separately.",
+  "limits": [
+    "No native/WASM compilation, browser, dataset replay, sensor or private input access performed.",
+    "Pre-execution audit is not evidence that cases pass actual compiled module; inspect final run receipts, source hashes and failure artifacts after execution.",
+    "No full VIO, phone, carry, device timing or physical walking direction qualification."
+  ]
+}

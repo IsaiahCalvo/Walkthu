@@ -1,0 +1,111 @@
+{
+  "scope": "Actual upstream authored angular preintegration parity only; no phone/carry/full VIO",
+  "protocol_frozen_commit": "ffc01c1",
+  "amendment_frozen_before_compile_commit": "e938b82",
+  "native_command": "timeout 10 /workspace/scratch/basalt-wasm-dynamic-external/dynamic-native > /workspace/scratch/basalt-wasm-dynamic-external/dynamic-native-results.json",
+  "checked_run_command": "node experiments/basalt-wasm/dynamic-run.cjs /workspace/scratch/basalt-wasm-dynamic-external",
+  "actual_passes": {
+    "native_assertions": 1140,
+    "Node_and_browser_assertions_each": 1185,
+    "cases": 5,
+    "rotation_orthogonality_and_determinant": true,
+    "exact_nanosecond_watermark": true,
+    "raw_input_source_and_executed_checker_hashes_match": true,
+    "checked_receipt_state": "success",
+    "checked_exit_code": 0,
+    "zero_WASI_host_calls": true,
+    "maximum_native_WASM_difference": 2.220446049250313e-16,
+    "maximum_rotation_error": 2.4424906541753444e-15,
+    "maximum_pv_analytic_error": 5.355842813525857e-06,
+    "maximum_orthogonality_error": 4.440892098500626e-16,
+    "maximum_determinant_error": 6.661338147750939e-16
+  },
+  "actual_bounds": {
+    "serial_compilers": 1,
+    "compile_duration_s": 70.01774139401095,
+    "compile_cap_s": 600,
+    "browser_duration_ms": 2598.6059210000003,
+    "browser_cap_ms": 60000,
+    "WASM_bytes": 2772995,
+    "WASM_sha256": "615bcf69cd304c453dbd8ddb6fa0a1a995483b2a7f7bca26ff40aae24b33be34",
+    "observed_memory_bytes": 16777216,
+    "hard_max_memory_enforced": false
+  },
+  "review": "Independent final26-check source/execution auditpassed; separate publication inventory follows",
+  "limits": [
+    "Five authored ideal angular cases only, not real IMU/carry/heading/calibration",
+    "Not Go/WKWebView/physical phone/frame timing or full VIO proof",
+    "No pthread/SharedArrayBuffer qualification",
+    "Cloud browser orchestration duration not estimator/phone performance",
+    "Historical preflight refersffc01c1 withold1110nativecount; amendmentfixednativeABIcachebeforeexecution",
+    "Original successful zero-gyro source/results and checker untouched",
+    "No private trace/GT/data acquisition/app/QR/deployment changes"
+  ],
+  "files": {
+    "component.cpp": {
+      "bytes": 5674,
+      "sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974"
+    },
+    "dynamic.cpp": {
+      "bytes": 3075,
+      "sha256": "ccc4fa66fea6b13f9536cb85a71526b75cd5fc2c712d1e93b39d4a85d54c37f8"
+    },
+    "dynamic-protocol.md": {
+      "bytes": 3225,
+      "sha256": "f303afa703beb490da9ae7b68adeefc17708d52b71e2e84535e9dd9f40703277"
+    },
+    "dynamic-build.py": {
+      "bytes": 3975,
+      "sha256": "d4bada85a7a62b78c133411dfe17d24a980965f3364ba5506290c28f74076ff4"
+    },
+    "dynamic-check.cjs": {
+      "bytes": 5548,
+      "sha256": "7324ce79497abd9c581418f81d93a29ca7b8b986877c13ce181633fba29138b1"
+    },
+    "dynamic-run.cjs": {
+      "bytes": 1428,
+      "sha256": "7d594e41912ee605b8041ec9d3644b37a32173eff9a45516edb519e147bcafd0"
+    },
+    "checked-runner.cjs": {
+      "bytes": 6401,
+      "sha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8"
+    },
+    "README.md": {
+      "bytes": 4136,
+      "sha256": "6ae69c3bf81030ae63ab006f1d46fd69a674d8ee49d14bff42d765fb7b9e1382"
+    },
+    "results/dynamic-build.json": {
+      "bytes": 4319,
+      "sha256": "d5cb408dc3db21445f51c3550959bef1d23668bf97e71acd6b5675f770438289"
+    },
+    "results/dynamic-execution.json": {
+      "bytes": 1189,
+      "sha256": "2ddbfbd6087d099272defc851006e75c284c23a82894674657eefb0eb3f28906"
+    },
+    "results/dynamic-receipt.json": {
+      "bytes": 1218,
+      "sha256": "19c7cc10cadee41c72fca0b150a80e79fc7d78902fdf1ef40f31c81dbce26406"
+    },
+    "results/dynamic-native-aggregate.json": {
+      "bytes": 375,
+      "sha256": "f886958900e68936fb794775bdfbba2b456a18e0e11c1708f8d3361c00a49cd0"
+    },
+    "results/dynamic-preflight-historical-audit.json": {
+      "bytes": 2907,
+      "sha256": "da522093a3947b80cceefc8b8bb10a0c8dfcbeec8c011d40675a81a01b6d3c9d"
+    },
+    "results/dynamic-amendment-audit.json": {
+      "bytes": 2288,
+      "sha256": "74607484c6a8ce71964c785af9ed82fea4734b39fe71497855e14645eb9b10df"
+    },
+    "results/dynamic-final-independent-audit.json": {
+      "bytes": 4378,
+      "sha256": "bf7b38f0e7bfdd237c458b4c40d6de7ce3673e5b61d519175042fe6c1098003b"
+    }
+  },
+  "report": {
+    "path": "docs/research/basalt-wasm-results.md",
+    "bytes": 14958,
+    "sha256": "24ce8372fe14c8ad9f4b65d237299bb9979ba03450dc778c76b86d8986357728"
+  }
+}

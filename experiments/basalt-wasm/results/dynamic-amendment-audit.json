@@ -1,0 +1,57 @@
+{
+  "scope": "Independent source-only pre-compilation angular-stage amendment audit",
+  "status": "pass",
+  "snapshot": "e938b8212ff963953081ef0acc0a1c62d8d901ff",
+  "prior_audit_sha256": "da522093a3947b80cceefc8b8bb10a0c8dfcbeec8c011d40675a81a01b6d3c9d",
+  "files": {
+    "dynamic.cpp": {
+      "bytes": 3075,
+      "sha256": "ccc4fa66fea6b13f9536cb85a71526b75cd5fc2c712d1e93b39d4a85d54c37f8"
+    },
+    "dynamic-protocol.md": {
+      "bytes": 3225,
+      "sha256": "f303afa703beb490da9ae7b68adeefc17708d52b71e2e84535e9dd9f40703277"
+    },
+    "dynamic-build.py": {
+      "bytes": 3975,
+      "sha256": "d4bada85a7a62b78c133411dfe17d24a980965f3364ba5506290c28f74076ff4"
+    },
+    "dynamic-check.cjs": {
+      "bytes": 5548,
+      "sha256": "7324ce79497abd9c581418f81d93a29ca7b8b986877c13ce181633fba29138b1"
+    },
+    "dynamic-run.cjs": {
+      "bytes": 1428,
+      "sha256": "7d594e41912ee605b8041ec9d3644b37a32173eff9a45516edb519e147bcafd0"
+    },
+    "component.cpp": {
+      "bytes": 5674,
+      "sha256": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974"
+    }
+  },
+  "working_equals_snapshot": {
+    "dynamic.cpp": true,
+    "dynamic-protocol.md": true,
+    "dynamic-build.py": true,
+    "dynamic-check.cjs": true,
+    "dynamic-run.cjs": true,
+    "component.cpp": true
+  },
+  "finding_resolution": "Separate cached rotation removed entirely. Getter rejects invalid/unpredicted/out-of-range state then recomputes unchanged predictState from current serial measurement. Native bp_predict can no longer unlock an old cached rotation. Browser does not export original bp_predict.",
+  "assertion_counts": {
+    "native": 1140,
+    "Node_browser_each": 1185
+  },
+  "analytic_arithmetic_unchanged": {
+    "native_assertions": 1110,
+    "node_browser_assertions_each": 1185,
+    "mixed_axis_matrix_matches_Rx_then_Ry_right_multiplication": true,
+    "yaw_acceleration_discrete_midpoint_max_pv_error": 5.355842813303813e-06,
+    "fixed_pv_tolerance": 2e-05,
+    "final_integer_watermark_matches": true
+  },
+  "limits": [
+    "No compilation/native/browser replay performed by auditor. Real final results and source hashes still need audit after execution.",
+    "Known authored frame/calibration/noise/carry assumptions unchanged; no phone/full VIO qualification."
+  ]
+}
