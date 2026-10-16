@@ -62,7 +62,7 @@ function preflightBatch(value:unknown):void {
   const fields=rawFields(value,'token sessionEpoch samples droppedSamples droppedBatchesForUnacknowledgedAuxiliary metricPose walkingHeadingRad floorChange');
   rawFields(fields.droppedSamples.value,'state value reason');rawFields(fields.droppedBatchesForUnacknowledgedAuxiliary.value,'state value reason');
   const samples=fields.samples.value;need(Array.isArray(samples)&&Object.getPrototypeOf(samples)===Array.prototype,'dense-native-samples');
-  const d=Object.getOwnPropertyDescriptors(samples);integer(d.length?.value,1,32);need(Reflect.ownKeys(d).every(k=>typeof k==='string')&&Object.keys(d).length===d.length.value+1,'dense-native-samples');
+  const d=Object.getOwnPropertyDescriptors(samples as object);integer(d.length?.value,1,32);need(Reflect.ownKeys(d).every(k=>typeof k==='string')&&Object.keys(d).length===d.length.value+1,'dense-native-samples');
   for(let i=0;i<d.length.value;i++){const item=d[String(i)];need(item&&'value'in item,'dense-native-samples');const v=rawFields(item.value,'kind typeRaw registrationId registrationEpoch observationOrdinal timestampNs receiptElapsedRealtimeNs values unit accuracyRaw coordinateFrame requestedPeriodUs observedCadence');rawFields(v.requestedPeriodUs.value,'state value reason');rawFields(v.observedCadence.value,'state value reason');}
 }
 /** Bounded own data only; accessors are never invoked or exported. */
@@ -116,11 +116,11 @@ export function createNativeAuxiliaryAdapter(ownerInput:NativeAuxiliaryOwner){
         const batch=copyData(batchInput) as NativeAuxiliaryBatch,receipt=copyData(receiptInput) as NativeAuxiliaryReceipt;
         shape(batch,'token sessionEpoch samples droppedSamples droppedBatchesForUnacknowledgedAuxiliary metricPose walkingHeadingRad floorChange');shape(receipt,'ownerScope nativeSessionEpoch eventIndex receivedSessionMs');
         if(receipt.ownerScope!==owner.ownerScope||receipt.nativeSessionEpoch!==owner.nativeSessionEpoch||batch.sessionEpoch!==owner.nativeSessionEpoch)return result('unknown','stale-or-foreign-auxiliary-owner');
-        id(batch.token);need(batch.token.startsWith(`${owner.nativeSessionEpoch}:auxiliary:`)&&batch.token.length>(owner.nativeSessionEpoch+':auxiliary:').length,'actual-auxiliary-token-scope');
+        id(batch.token);const prefix=`${owner.nativeSessionEpoch}:auxiliary:callback-`;const suffix=batch.token.slice(prefix.length);need(batch.token.startsWith(prefix)&&/^[1-9][0-9]{0,18}$/.test(suffix)&&BigInt(suffix)<=LONG_MAX,'actual-auxiliary-token-scope');
         need(batch.metricPose===null&&batch.walkingHeadingRad===null&&batch.floorChange===null,'auxiliary-authority-promotion');
         integer(receipt.eventIndex);need(finite(receipt.receivedSessionMs)&&receipt.receivedSessionMs>=0&&receipt.receivedSessionMs<=86400000,'valid-session-receipt');
         need(receipt.eventIndex>lastIndex&&receipt.receivedSessionMs>=lastReceipt,'nonincreasing-host-receipt-or-event-index');
-        need(Array.isArray(batch.samples)&&batch.samples.length>0&&batch.samples.length<=32,'bounded-nonempty-auxiliary-batch');
+        need(batch.samples.length>0&&batch.samples.length<=32,'bounded-nonempty-auxiliary-batch');
         diagnostic(batch.droppedSamples,'loss');diagnostic(batch.droppedBatchesForUnacknowledgedAuxiliary,'loss');
         const nextSources={...sourceTimes},nextReceipts={...nativeReceipts},nextLosses={...losses};let ordinal=lastOrdinal;
         for(const key of ['droppedSamples','droppedBatchesForUnacknowledgedAuxiliary']as const){const d=batch[key];if(d.state==='reported'){const n=BigInt(d.value!);need(nextLosses[key]===undefined||n>=nextLosses[key]!,'nonmonotone-native-loss-counter');nextLosses[key]=n;}}
@@ -136,7 +136,7 @@ export function createNativeAuxiliaryAdapter(ownerInput:NativeAuxiliaryOwner){
           integer(sample.accuracyRaw,-1,3);diagnostic(sample.requestedPeriodUs,'period');diagnostic(sample.observedCadence,'cadence');
           const scalar=sample.kind==='pressure';need(sample.typeRaw===(scalar?6:2)&&sample.unit===(scalar?'hPa':'uT')&&sample.coordinateFrame===(scalar?'scalar-pressure':'android-sensor-device'),'native-unit-type-frame-mismatch');
           need(Array.isArray(sample.values)&&sample.values.length===(scalar?1:3)&&sample.values.every(finite),'finite-native-components');
-          const values=sample.values.map(v=>v*(scalar?100:1e-6));need(values.every(Number.isFinite)&&(!scalar||values[0]>0),'unit-conversion-or-pressure-domain-failure');
+          const values=sample.values.map((v:number)=>v*(scalar?100:1e-6));need(values.every(Number.isFinite)&&(!scalar||values[0]>0),'unit-conversion-or-pressure-domain-failure');
           const mapping=mapIndoorClockBracket(sample.timestampNs,bracket,owner.clockScope,receipt.receivedSessionMs);
           const clock:IndoorClock={id:owner.clockScope.sourceClockId,epoch:owner.nativeSessionEpoch,value:sample.timestampNs,unit:'ns',semantics:'acquisition',mappedSessionMs:mapping.mapping?.mappedSessionMs??null,mappingErrorMs:mapping.mapping?.mappingErrorMs??null};
           const eventId=JSON.stringify([owner.ownerScope,owner.nativeSessionEpoch,sample.kind,sample.observationOrdinal]),providerId=JSON.stringify(['android-native-auxiliary',owner.ownerScope,sample.registrationEpoch,sample.registrationId]);

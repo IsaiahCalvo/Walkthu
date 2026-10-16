@@ -3,7 +3,7 @@
 This opt-in experiment converts the actual `IndoorCaptureController` validated
 `NativeAuxiliaryBatch` into immutable journal observations and pressure events.
 It does not alter the capture controller, OriginalFlow processor, viewer protocol,
-core pressure model, or app defaults. It has not been executed yet.
+core pressure model, or app defaults. Its 24 authored controls and scoped typecheck have passed; no Android/device execution was performed.
 
 `createNativeAuxiliaryAdapter(owner)` needs an independently admitted live native
 session, registration epoch, viewer owner, and host/source clock scopes. Supply a
@@ -33,13 +33,13 @@ exception or async sink, and never issues native ACKs or invokes the VIO backend
 The existing controller performs the independent auxiliary ACK after return. An ACK
 therefore does not prove a durable journal append or backend consumption.
 
-All 24 authored tests are **NOT RUN**. They include calls through the real
+All 24 authored tests and scoped types **PASS** on Node22. The initial22/24 fixture failure and later type-narrowing failure are retained in results; three attempts consumed88.628s of the original120s bound, all groups absent and fresh OOM delta0. They include calls through the real
 controller validator, unit/clock/owner failures, immutable raw provenance,
 privacy/accessor rejection, whole-batch atomicity, optional sink failure isolation,
 and existing core pressure baseline behavior. Fixtures are authored DTOs, not
 Android device measurements.
 
-After a separately scheduled ordinary test slot, with the existing dependencies
+With the existing dependencies
 linked into this isolated checkout, the fixed commands from its root are:
 
 ```

@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-native-auxiliary-checks-v1",
+  "actual_authored_tests": 24,
+  "actual_passed_tests": 24,
+  "scoped_types_passed": true,
+  "attempts": [
+    {
+      "id": "184cdd50-e208-4b73-8826-6236df6aa9af",
+      "status": "failed",
+      "persisted_wall_lower_bound_s": 15.318278961989563,
+      "no_child_running": true,
+      "error": "RuntimeError: tests child failed"
+    },
+    {
+      "id": "beae93cc-560f-4a8c-9fdb-b74c2e262eeb",
+      "status": "failed",
+      "persisted_wall_lower_bound_s": 33.85509305802407,
+      "no_child_running": true,
+      "error": "RuntimeError: types child failed"
+    },
+    {
+      "id": "77e8f408-dae5-4d18-9d1e-615bf8630c6c",
+      "status": "passed",
+      "persisted_wall_lower_bound_s": 39.448953515006,
+      "no_child_running": true,
+      "error": null
+    }
+  ],
+  "sum_persisted_wall_lower_bound_s": 88.62232553501963,
+  "sum_post_receipt_wall_lower_bound_s": 88.62769309102441,
+  "original_cumulative_cap_s": 120,
+  "no_device_or_browser_or_backend_execution": true,
+  "fresh_oom_deltas_zero": true,
+  "guard_definition": "anon+shmem+kernel plus384MiB Node projection and256MiB safety; memory.current retained separately; best-effort0.5s monitor, no OS reservation",
+  "cpu_affinity": [
+    1
+  ]
+}
