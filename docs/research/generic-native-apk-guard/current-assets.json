@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-current-generic-native-apk-assets-audit/v1",
+  "source_commit": "5495b59a",
+  "actual_external_directory": "/tmp/walkthu-basalt-generic-native-worker-external/assets-3479703e-a1aa-4bce-9d5f-075ec8b5169a/apk-assets",
+  "source_pinned_manifest_sha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+  "actual_files": 9,
+  "actual_bytes": 9194362,
+  "actual_elapsed_s": 0.09316322399536148,
+  "result": "passed exact directory verification",
+  "apk_build": "not executed",
+  "runtime_execution_by_this_guard": "unknown",
+  "physical_accuracy": "unknown"
+}

@@ -13,7 +13,54 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 23:14 UTC
+## Current execution checkpoint — 2026-10-16 23:33 UTC
+
+Goal ACTIVE. Actual-viewer links are delivered; sustained tracking and required
+final application verification remain unfinished. Root5495b59a now integrates
+actual current-model321a pipeline +initial-only surviving-host quality, raw128
+backlog correction and separate generic selftest/menu. Exact current processing
+is a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30;
+asset manifest104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9.
+No baseline659 fallback, reentry, physical calibration or accuracy claim.
+
+Actual final packaged Chromium/string bridge → URL Worker passes4/4 frames in
+13.001s, init1193/996ms, frame354/254/347/168ms, UI63/84ms; explicit disposal/exit,
+source pins/owned0. These authored10/20ms input clocks do NOT establish realtime
+native delivery: some wall processing exceeds250ms maximum source gap. Mono is
+preparing a separate unchanged-budget authored wall-clock/backpressure falsifier;
+app/runtime/assets stay frozen. Actual20 current-model kernel frames pass5.373s
+with ALL geometryUNKNOWN/0candidates.51 combined mobile tests,17helper/assets,
+mobiletypes24.621s/lint10.191s pass; cwd/lint-config runner failures retained.
+Actual authored emitter→webdecoder→engine twofix/movement/loss clears alignment.
+Rootproof608 source +docs/research/basalt-generic-native-packaging-actual.
+
+Portable quality64 controls/types/reversal PASS13.344s; initial types failure
+retained. Independent integration source review finds no blocker. Exact final
+web a3d0 decoder types/86tests/lint PASS33.304s; historical a4/bbcd witness rejects.
+Actual new9-body external directory independently verifies9,194,362B in0.093s;
+this is asset identity, not APK/runtime. New separately versioned generic native
+selftest/parser tests pass; no guest or new APK yet.
+
+Higher-detail37d3 actual Worker authored10inputs/6worlds PASS8.514s, all disposal/
+exit; no UI/native claim. PRIMARY public610 now uses ENTIRE actual native3b config
+(max iterations7/optical flow5), distinct source20Hz vs authored0,2 10Hz selectors.
+Earlier config15 prospective plan stays UNRUN. Exact primary sourceec19/runtime
+d053/manifestde60 is ACTUALLY RUNNING CPU2 with all source/calibration/IMU/401image
+pins and fixed schedules, no GT/raw upload. No terminal/result claim yet. Full
+application gate/Gradle are held for this bounded run to avoid contention.
+
+Whole-duration v12 resource wrapper is prepared/tested, including actual generic
+and quality source guards, but full verify:lint still PENDING. Rootbuild worktree
+oldfbc safely converted to explicit21 sparse cones, recovering75.94MB while all
+58,388 cache/dependency metadata entries,4untrackedbuild dirs and ELF aliases
+remain unchanged. Oldbranch/objects retained. New APK wrapper source review found
+real cache-exclusion/cap/fingerprint-override defects; targeted fixes/control work
+is active, release remains FALSE. Do not launch that unreleased template. Latest
+APK5a05 is PRE-AUX; original stopped-AVD quarantine remains immutable. No paid
+service/build, survey/AI/customerupload, new ownerwalk, lab/QR/inbox/production
+change, merge or hourly reminder. Continue concrete implementation and checks.
+
+## Earlier execution checkpoint — 2026-10-16 23:14 UTC
 
 Goal ACTIVE. Root7dc82265 integrates the actual explicit current-model321a mobile
 selector, verified Kotlin asset server and immutable current-profile Workerhost.
