@@ -148,8 +148,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 8631,
-      "sha256": "b590bc6c853c3a5ed9c25f565f2bbf58309c47175b02616fc3e5b63628a27475"
+      "bytes": 9151,
+      "sha256": "708b0e4f6435cefed6737410786c7fecfd5f34393c6520df5e8b42f42f8a4b81"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -172,14 +172,19 @@
       "sha256": "a4ad0f7efee68df0922d3be73704975e283a61d49a50129adf8c168d2051ae69"
     },
     {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-tls-pending-source-freeze-b0.json",
+      "bytes": 114966,
+      "sha256": "d1c02f6fe1a473bacc77760eb59b525975f94fa88c6dad2e7944ce44eea005ed"
+    },
+    {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
       "bytes": 3239,
       "sha256": "278a84fb1ef0ae414da845a1944c9879e57a9f18d81897ab1ac6de1d10dc200c"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 6412,
-      "sha256": "bde8e318e4b9fdfd0d7d8ebe497eafe6521361eac10ff1659f89ca4c6eeb7db7"
+      "bytes": 6847,
+      "sha256": "d0d34c456d73445542c62406b67fd8649f1cb8222d769580049d9f2840deecc4"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
@@ -203,8 +208,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
-      "bytes": 6084,
-      "sha256": "45628d7f1804070b6d4aac69cfc8ec14361c7401196db4a19793086cac13257c"
+      "bytes": 6454,
+      "sha256": "7411e4799d19d59432150a873cc0da7443e4a8db8c5497dbb6d0c76c4d0131b2"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
@@ -213,8 +218,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
-      "bytes": 8567,
-      "sha256": "07154ad7b016630d8593456d2b535644a9caf2d1c3e07afeb5bab10977687b6f"
+      "bytes": 8968,
+      "sha256": "59758a89393d4145394d7a42edcf1e3af637f831de2bb11ee7c58e9a129ffcc6"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport_preflight.py",
@@ -2107,8 +2112,8 @@
       "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
     }
   ],
-  "input_count": 421,
-  "total_source_bytes": 2057403,
+  "input_count": 422,
+  "total_source_bytes": 2174095,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2120,5 +2125,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Post-initial-failure managed upstream proxy chaining; existing system Java truststore; separately admitted tiny preflight; no source/API success inferred"
+  "amendment": "Verified TLS upstream pending-byte drain and socket/deadline vs DNS bounds qualified, before new controls/network/compiler"
 }

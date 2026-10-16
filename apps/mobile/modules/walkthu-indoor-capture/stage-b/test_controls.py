@@ -1,7 +1,7 @@
 """Authored tiny archive/transport controls; no SDK/compiler/official network."""
 import io,pathlib,socket,tarfile,tempfile,unittest,zipfile
 from safe_extract import extract
-from transport import Meter,Transport,Upstream
+from transport import Meter,Transport,Upstream,readable_sources
 from unittest import mock
 
 class Extraction(unittest.TestCase):
@@ -57,6 +57,12 @@ class Relay(unittest.TestCase):
 
 
 class UpstreamContract(unittest.TestCase):
+ def test_tls_upstream_pending_bytes_do_not_wait_for_fd(self):
+  import ssl
+  remote=mock.Mock(spec=ssl.SSLSocket);remote.pending.return_value=8;request=object()
+  with mock.patch('transport.select.select',return_value=([],[],[])) as select:
+   self.assertEqual(readable_sources(request,remote),[remote])
+  self.assertEqual(select.call_args.args[-1],0)
  def test_missing_proxy_fails_without_direct_fallback(self):
   with mock.patch('transport.urllib.request.getproxies',return_value={}):
    with self.assertRaisesRegex(ValueError,'managed-proxy-configuration-invalid'):Upstream()

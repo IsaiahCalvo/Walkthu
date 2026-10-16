@@ -30,9 +30,10 @@ class Upstream:
     return value
    remote=socket.create_connection((self.host,self.port),timeout=left());remote.settimeout(left())
    if self.scheme=='https':remote=ssl.create_default_context().wrap_socket(remote,server_hostname=self.host)
+   remote.settimeout(left())
    headers=[b'CONNECT '+host.encode('ascii')+b':443 HTTP/1.1',b'Host: '+host.encode('ascii')+b':443']
    if self.authorization is not None:headers.append(b'Proxy-Authorization: '+self.authorization)
-   remote.sendall(b'\r\n'.join(headers)+b'\r\n\r\n');response=b''
+   remote.settimeout(left());remote.sendall(b'\r\n'.join(headers)+b'\r\n\r\n');response=b''
    while not response.endswith(b'\r\n\r\n'):
     remote.settimeout(left());chunk=remote.recv(1)
     if not chunk:raise OSError('upstream-closed')
@@ -44,6 +45,12 @@ class Upstream:
   except BaseException:
    if remote is not None:remote.close()
    raise OSError('managed-upstream-connect-failed') from None
+
+def readable_sources(request,remote):
+ # A TLS upstream may hold decrypted bytes even when its underlying fd is not readable.
+ pending=[remote] if isinstance(remote,ssl.SSLSocket) and remote.pending()>0 else []
+ readable,_,_=select.select([request,remote],[],[],0 if pending else 0.5)
+ return pending+[source for source in readable if source not in pending]
 
 class Meter:
  def __init__(self,limit=1073741824):
@@ -91,7 +98,7 @@ class Handler(socketserver.BaseRequestHandler):
    self.request.sendall(b'HTTP/1.1 200 Connection Established\r\n\r\n')
    started=time.monotonic()
    while not meter.stopping.is_set() and time.monotonic()-started<300:
-    readable,_,_=select.select([self.request,remote],[],[],0.5)
+    readable=readable_sources(self.request,remote)
     for source in readable:
      if not meter.forward(source,remote if source is self.request else self.request):return
   except (ValueError,UnicodeError) as error:
