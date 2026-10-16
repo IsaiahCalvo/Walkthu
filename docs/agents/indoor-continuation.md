@@ -13,7 +13,32 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:20 UTC
+## Current execution checkpoint — 2026-10-16 20:24 UTC
+
+New authored-route cancellation fix1a3eced5 is checked:7 component regressions
+plus scoped lint pass, old delayed Close/background cannot begin a new asset
+owner after cancellation. Same27 fields/4fbd assets/native API; no further
+product edits pending. Proofdfc1c07d is now integrated. The preceding source
+batch's compile was already in configuration when this race was found, so
+Tracking stopped only its owned group:60.249392s/exit143, source unchanged,
+owned0/no APK. That failed attempt and exact cost remain retained8718c786.
+
+Replacement Native37677fcc assembly ACTUALLY RUNNING since20:22:38.649UTC,
+UUIDc7defe3b-7af2-4852-9df7-ca60bb064e63, CPU0/same3600s/resource settings.
+Root full-v8 was likewise deliberately interrupted before source replacement:
+56.044194s/unchanged/owned0, not a whole test pass. Fresh current full-v9 starts
+with pinned Node22/two workers/CPU1,4 after this checkpoint. Keep ROOT app/imported
+experiment source frozen through that gate; Native is separately frozen through
+assembly. Use exec_command(login:false) with explicit tool PATH to avoid observed
+login-shell delays; no exact host-contention cause or numerical failure follows.
+
+Heavy Mono certificate compilation remains queued after native assembly;
+consumer19 authored groups and source audit are integrated, actual producer
+admission/recovery absent. Next: finish full gate, inspect immutable new APK,
+resource-admit the changed bounded guest, then qualified certificate replay.
+Goal active; no whole application/device accuracy/delivery completion claim.
+
+## Earlier execution checkpoint — 2026-10-16 20:20 UTC
 
 The final new mobile batch is closed. Source87d5866b/54536cbf/f4c915ec adds a
 separate gated authored OriginalFlow route: verified new assets→actual native

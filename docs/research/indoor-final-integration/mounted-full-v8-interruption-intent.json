@@ -1,0 +1,8 @@
+{
+  "label": "mounted-full-v8",
+  "requested_utc": "2026-10-16T20:21:00.984974+00:00",
+  "supervisor_pid": 316678,
+  "signal": "SIGTERM",
+  "reason": "New checked authored-test pre-start cancellation guard 1a3eced5 arrived after source closure. Stop unchanged pre-fix snapshot before applying the source correction and running current whole gate.",
+  "not_a_test_pass": true
+}
