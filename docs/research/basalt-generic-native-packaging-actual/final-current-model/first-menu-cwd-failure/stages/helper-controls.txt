@@ -1,0 +1,25 @@
+✔ four fulfilled results bind actual contexts and exact lease artifacts before both owner retirements (75.022133ms)
+✔ initial state has no invented manifest/context observation (1.220758ms)
+✔ old659 protocol/artifacts cannot mount or initialize generic source (1.346762ms)
+✔ missing initialized context cannot count initialization or result (0.923299ms)
+✔ changed actual per-frame context refuses fulfilled transport result (2.150904ms)
+✔ asset manifest cannot change between the two profile leases (33.66334ms)
+✔ unconfirmed Worker termination never counts clean disposal or completion (33.064042ms)
+✔ asset stop fulfillment without stopped:true is not retirement evidence (32.679916ms)
+✔ retirement before execution prevents acquisition (1.906334ms)
+✔ portable fixture encoding preserves the original four authored rasters byte for byte (77.090064ms)
+✔ actual cached baseline4f manifest matches corrected Kotlin protocol; wrong protocol differs (2.477552ms)
+✔ all nine actual assets preserve separate321a host and exact source-pinned Gradle manifest (43.851865ms)
+✔ wrong namespace/missing host/MIME/module/size cannot pass asset inspection (0.614461ms)
+✔ wrong namespace/missing host/MIME/module/size cannot pass asset inspection (2.845838ms)
+✔ wrong namespace/missing host/MIME/module/size cannot pass asset inspection (14.557356ms)
+✔ wrong namespace/missing host/MIME/module/size cannot pass asset inspection (28.57053ms)
+✔ wrong namespace/missing host/MIME/module/size cannot pass asset inspection (24.61535ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 679.494033

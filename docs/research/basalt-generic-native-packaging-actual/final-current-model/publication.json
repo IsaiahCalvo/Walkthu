@@ -1,0 +1,171 @@
+{
+  "schema": "generic-current-native-final-proof-publication-v1",
+  "rawDataExternalOnly": true,
+  "files": [
+    {
+      "path": "browser/aggregate.json",
+      "bytes": 1372,
+      "sha256": "b10d4e64295bf293e67b80513cf3661fdf8f858bac97851fba00fdce78983e82"
+    },
+    {
+      "path": "browser/location.json",
+      "bytes": 316,
+      "sha256": "b5f62e4039d1de55fd25aeeca83c6960bd4a7e25623177c3f58cb19c4556e663"
+    },
+    {
+      "path": "browser/plan.json",
+      "bytes": 34304,
+      "sha256": "4c610ec253170c22a3ae5734ad97030ebb3cad8dae2e0f7b35464a15d21a49c9"
+    },
+    {
+      "path": "browser/receipt.json",
+      "bytes": 1801,
+      "sha256": "839b41d681ba151fa9f0313ae32bce8188bd8f8f88fdd90e8ca644abc7d1be19"
+    },
+    {
+      "path": "explicit-config-lint-pass/location.json",
+      "bytes": 310,
+      "sha256": "0be511e67131a2dd1b98b1af0d49a51ef067661598145226d028b503b268fad8"
+    },
+    {
+      "path": "explicit-config-lint-pass/plan.json",
+      "bytes": 66750,
+      "sha256": "06814441dc3762d5046315c5cf34be5b9608193f2ba484170e1753b0d92b91b5"
+    },
+    {
+      "path": "explicit-config-lint-pass/receipt.json",
+      "bytes": 1770,
+      "sha256": "27a52b10802739bc3637262362ce848911b820a3ccefd252f793de027f1246a2"
+    },
+    {
+      "path": "explicit-config-lint-pass/stdout.txt",
+      "bytes": 273,
+      "sha256": "5a4dfbc7f219c5da140cdc3ee35f0e1b13cdfbcd5f7be5fdc57c93599585984b"
+    },
+    {
+      "path": "external-inventory.json",
+      "bytes": 7534,
+      "sha256": "9b7399dbcf1fc4855dd61b59e1461fe93fb163c42449ccde1546a58e77412431"
+    },
+    {
+      "path": "first-menu-cwd-failure/location.json",
+      "bytes": 324,
+      "sha256": "c0f01cdc10f7f663581215d4784319d9548ed7ee7cf9334a3ec649195746d459"
+    },
+    {
+      "path": "first-menu-cwd-failure/plan.json",
+      "bytes": 65745,
+      "sha256": "a325fedc57fc69877156ec7588dba25f8c446fcc7b250df7635982c0bee25a43"
+    },
+    {
+      "path": "first-menu-cwd-failure/receipt.json",
+      "bytes": 1259,
+      "sha256": "9a18f17d3ee4b70452269d12654b34891939ccd5fade7d554a58a62e1865682f"
+    },
+    {
+      "path": "first-menu-cwd-failure/stages/helper-controls.txt",
+      "bytes": 1668,
+      "sha256": "1a8e6b6ceb1ecafc22eded4a6a681d214ca61fbc4fdd13eeadbb116cfc63c97c"
+    },
+    {
+      "path": "first-menu-cwd-failure/stages/mobile-controls.txt",
+      "bytes": 7809,
+      "sha256": "f413c428b0e292fa9579673625f5d7480d313f97846cbd3d6ee4f3ce3d51ad71"
+    },
+    {
+      "path": "first-menu-cwd-failure/stages/stages.json",
+      "bytes": 1334,
+      "sha256": "dbb48d6c40f92a0c09775a6c0744d63f6e74c88ee3268d377ed55f9ca0a03005"
+    },
+    {
+      "path": "initial-quality-source-checks/mobile-controls.txt",
+      "bytes": 256,
+      "sha256": "88bd2c3b77bdcd5b2c3bd83be95e3102b5b29d3de2968206f35b44deea8dff55"
+    },
+    {
+      "path": "initial-quality-source-checks/mobile-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "initial-quality-source-checks/node-controls.txt",
+      "bytes": 5085,
+      "sha256": "51027286f048674e2cd8a2da9b0e5073af5021f4b87ed76ba264b2f955c23ce1"
+    },
+    {
+      "path": "initial-quality-source-checks/receipt.json",
+      "bytes": 22136,
+      "sha256": "f5431745417b7cf36bc620723b2be22d1650b7cb9363806f104223f8a0e862a7"
+    },
+    {
+      "path": "initial-quality-source-checks/scoped-lint.txt",
+      "bytes": 273,
+      "sha256": "5a4dfbc7f219c5da140cdc3ee35f0e1b13cdfbcd5f7be5fdc57c93599585984b"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/location.json",
+      "bytes": 324,
+      "sha256": "6c21e61dc00299fb25daeec00b25055f12d68b8b8b9884dcef046f30405b1657"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/plan.json",
+      "bytes": 66068,
+      "sha256": "046e706fc5a30a3cf70078ac9c3949987514b92683ab9aea675cc400684e6845"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/receipt.json",
+      "bytes": 1266,
+      "sha256": "e144da175bedaae2c48b94ec57f69371c4b494c306004e1e67aed8c5bd97a3f0"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/stages/mobile-controls.txt",
+      "bytes": 256,
+      "sha256": "99fe994b150517c40280088b966b18e9b0804ac4416b167a55117de00f3af0e7"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/stages/mobile-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/stages/scoped-lint.txt",
+      "bytes": 502,
+      "sha256": "e13547504b238755704f4c6faebaa9684753730d7aa6667117efde076bc6a88f"
+    },
+    {
+      "path": "menu-types-and-lint-config-failure/stages/stages.json",
+      "bytes": 2183,
+      "sha256": "cc5a08f272ed831157ee9b1c1666e01787d142f5ba026cd1da698c225b538edf"
+    },
+    {
+      "path": "runner-source/mono-final-integration-batch.py",
+      "bytes": 1893,
+      "sha256": "dfd973f1b4d9db9da87a9c4b9962db8c04625e555ad29cba855c17868bd0749a"
+    },
+    {
+      "path": "runner-source/mono-final-integration-cwd-corrected.py",
+      "bytes": 1743,
+      "sha256": "d609512bdcc0de84a87eb221627e8ca3e388e20bf46769ed0d0efda189f1b8fc"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 1330,
+      "sha256": "48024d12f50367e871ce053dfa53a14bea90ad4af14bca8fadd06a198e029704"
+    },
+    {
+      "path": "twenty-frame-context/aggregate.json",
+      "bytes": 482,
+      "sha256": "bcc88c3f7dda508e61c8859b31a3c3ec67e32edae39c4440bee94c215cc3d651"
+    },
+    {
+      "path": "twenty-frame-context/plan.json",
+      "bytes": 30920,
+      "sha256": "f78a93a507306017935bce79c421921694180aed1b8ddb43d77785f42f4fc825"
+    },
+    {
+      "path": "twenty-frame-context/receipt.json",
+      "bytes": 1453,
+      "sha256": "d7a4a657c13d86917732ed7b9c3080329cd39737e470151e7af34b73fdf3113e"
+    }
+  ]
+}

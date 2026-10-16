@@ -1,0 +1,54 @@
+[
+  {
+    "name": "mobile-controls",
+    "exit_code": 0,
+    "elapsed_s": 13.34776024700841,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--max-old-space-size=768",
+      "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/vitest.config.ts",
+      "--root",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile",
+      "--maxWorkers=1",
+      "src/features/capture/IndoorCloudSelfTest.test.ts",
+      "src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+      "src/features/capture/authored-generic-flow-fixture.test.ts",
+      "src/features/capture/original-flow-viewer-source.test.ts"
+    ],
+    "log_sha256": "99fe994b150517c40280088b966b18e9b0804ac4416b167a55117de00f3af0e7"
+  },
+  {
+    "name": "mobile-types",
+    "exit_code": 0,
+    "elapsed_s": 24.621442984003806,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--max-old-space-size=1024",
+      "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "-p",
+      "apps/mobile/tsconfig.json"
+    ],
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "scoped-lint",
+    "exit_code": 2,
+    "elapsed_s": 0.40586218601674773,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--max-old-space-size=512",
+      "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+      "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx",
+      "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+      "apps/mobile/src/features/capture/authored-generic-flow-fixture.test.ts",
+      "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts"
+    ],
+    "log_sha256": "e13547504b238755704f4c6faebaa9684753730d7aa6667117efde076bc6a88f"
+  }
+]

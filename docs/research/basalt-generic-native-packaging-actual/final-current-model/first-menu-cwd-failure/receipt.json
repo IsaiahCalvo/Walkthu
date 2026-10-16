@@ -1,0 +1,47 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "a325fedc57fc69877156ec7588dba25f8c446fcc7b250df7635982c0bee25a43",
+  "source_before": true,
+  "command": [
+    "python3",
+    "-B",
+    "/tmp/mono-final-integration-batch.py",
+    "/tmp/walkthu-basalt-generic-native-worker-external/final-integration-bdd091c3-516d-49e2-b28f-1b84ff9a8983/stages"
+  ],
+  "pid": 365118,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 16.398619525018148,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10856099840,
+    "peak_memory_current_bytes": 13083062272,
+    "minimum_disk_free_bytes": 1091997696,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 391438336,
+      "shmem": 8374128640,
+      "kernel": 1888493568,
+      "memory_current": 12880809984,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1091997696,
+      "conservative_bytes": 10654060544,
+      "stage": "running",
+      "monotonic_s": 163827.913819915,
+      "ordinal": 30
+    }
+  },
+  "remaining_groups": []
+}

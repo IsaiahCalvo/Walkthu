@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "elapsed_s": 13.001133219018811,
+  "cases": [
+    {
+      "resolution": [
+        160,
+        120
+      ],
+      "completed": 2,
+      "status": "passed",
+      "initMs": 1192.732242,
+      "frameMs": [
+        353.65483700000004,
+        253.5537690000001
+      ],
+      "frameTimingKeys": [
+        "index",
+        "sourceNs",
+        "consumedNs",
+        "observations",
+        "wallMs",
+        "candidates"
+      ],
+      "uiMaximumGapMs": 62.900000005960464,
+      "pageErrors": 0,
+      "abiDisposalConfirmed": true,
+      "workerTerminationRequested": true,
+      "strictCleanup": true
+    },
+    {
+      "resolution": [
+        240,
+        240
+      ],
+      "completed": 2,
+      "status": "passed",
+      "initMs": 996.0490890000001,
+      "frameMs": [
+        346.56087600000046,
+        167.88740599999983
+      ],
+      "frameTimingKeys": [
+        "index",
+        "sourceNs",
+        "consumedNs",
+        "observations",
+        "wallMs",
+        "candidates"
+      ],
+      "uiMaximumGapMs": 84.10000002384186,
+      "pageErrors": 0,
+      "abiDisposalConfirmed": true,
+      "workerTerminationRequested": true,
+      "strictCleanup": true
+    }
+  ],
+  "workerMechanism": "same-origin-url-dedicated-Worker-not-Blob",
+  "CSP": "self-scripts-wasm-unsafe-eval-no-JS-unsafe-eval",
+  "rawContextAndProgressExternalOnly": true
+}

@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "plannedFrames": 20,
+  "completedFrames": 20,
+  "registrationComplete": true,
+  "bindingCompleteFrames": 20,
+  "metadataCompleteFrames": 20,
+  "residualAvailableFrames": 20,
+  "candidateCount": 0,
+  "resetRequiredCount": 0,
+  "qualityReasons": [
+    "no-older-host-evidence-in-each-active-camera"
+  ],
+  "geometricAdmission": false,
+  "disposed": true,
+  "nativeQualified": false,
+  "metricPose": null,
+  "physicalAccuracy": null,
+  "acquiredSamples": 0
+}

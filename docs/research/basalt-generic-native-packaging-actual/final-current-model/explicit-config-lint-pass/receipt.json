@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "06814441dc3762d5046315c5cf34be5b9608193f2ba484170e1753b0d92b91b5",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+    "--config",
+    "/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.test.ts",
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts"
+  ],
+  "pid": 365727,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 10.19074775199988,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10700746752,
+    "peak_memory_current_bytes": 12923465728,
+    "minimum_disk_free_bytes": 1086681088,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 431845376,
+      "shmem": 8379445248,
+      "kernel": 1889456128,
+      "memory_current": 12923465728,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1086681088,
+      "conservative_bytes": 10700746752,
+      "stage": "running",
+      "monotonic_s": 163919.543676133,
+      "ordinal": 19
+    }
+  },
+  "remaining_groups": []
+}

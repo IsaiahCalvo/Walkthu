@@ -1,0 +1,32 @@
+{
+  "schema": "generic-current-native-final-software-checks-v1",
+  "functionalSourceCommit": "2113e7e4",
+  "processingSha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30",
+  "assetManifestSha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+  "status": "focused-software-checks-passed-apk-pending",
+  "actualBrowserFrames": 4,
+  "actualNativeProfileContextFrames": 20,
+  "actualNativeProfileContextCandidates": 0,
+  "actualNativeProfileGeometry": "unknown-no-older-host-evidence",
+  "mobileTests": 51,
+  "helperAndActualAssetTests": 17,
+  "mobileTypes": "passed",
+  "scopedLint": "passed",
+  "webLossCheck": "authored eligible wire through real native bridge/web decoder/two-fix engine; loss clears estimate/source registration; stale callbacks cannot revive",
+  "preservedFailures": [
+    "first invocation cwd fixture setup failure",
+    "corrected cwd passed51+types; sparse ESLint config lookup failure"
+  ],
+  "qualificationLimits": {
+    "acquiredSamples": 0,
+    "nativeQualified": false,
+    "physicalAccuracy": null,
+    "metricPose": null,
+    "AndroidKotlinCompile": "pending",
+    "APKBuild": "pending",
+    "AndroidExecution": "pending",
+    "frontendNativeWasiParity": "failed25-of48-unchanged",
+    "oneWholeSuitePassClaim": false
+  },
+  "rawDataExternalOnly": true
+}

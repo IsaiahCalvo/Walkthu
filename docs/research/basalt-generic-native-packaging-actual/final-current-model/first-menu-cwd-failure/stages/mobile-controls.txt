@@ -1,0 +1,98 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile
+
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts (27 tests | 10 failed) 1803ms
+     × leaves normal app configuration and route unchanged for {} 21ms
+     × leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"} 1ms
+     × leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"} 6ms
+     × keeps the existing Android variant on the normal app without the explicit self-test flag 6ms
+     × selects only the local screen with both explicit build flags 1ms
+     × refuses missing/ordinary/malformed variant metadata null 1ms
+     × refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 1ms
+     × refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}} 1ms
+     × refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}} 4ms
+     × preserves variant update/identity defaults when self-test is enabled 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_SELF_TEST":"1"}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > leaves normal app configuration and route unchanged for {"WALKTHU_INDOOR_ANDROID_BUILD":"true","WALKTHU_INDOOR_SELF_TEST":"1"}
+Error: ENOENT: no such file or directory, open '/workspace/scratch/indoor-basalt-generic-native-worker/app.json'
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:59:32
+     57| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     58| import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from ".…
+     59| const text = (path: string) => readFileSync(resolve(process.cwd(), pat…
+       |                                ^
+     60| function config(environment: Record<string, string | undefined>) {
+     61|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:61:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:86:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > keeps the existing Android variant on the normal app without the explicit self-test flag
+Error: ENOENT: no such file or directory, open '/workspace/scratch/indoor-basalt-generic-native-worker/app.json'
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:59:32
+     57| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     58| import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from ".…
+     59| const text = (path: string) => readFileSync(resolve(process.cwd(), pat…
+       |                                ^
+     60| function config(environment: Record<string, string | undefined>) {
+     61|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:61:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:90:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > selects only the local screen with both explicit build flags
+Error: ENOENT: no such file or directory, open '/workspace/scratch/indoor-basalt-generic-native-worker/app.json'
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:59:32
+     57| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     58| import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from ".…
+     59| const text = (path: string) => readFileSync(resolve(process.cwd(), pat…
+       |                                ^
+     60| function config(environment: Record<string, string | undefined>) {
+     61|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:61:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:94:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata null
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthrough"},"extra":{"walkthuIndoorAndroidBuild":true,"walkthuIndoorSelfTest":true}}
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > refuses missing/ordinary/malformed variant metadata {"android":{"package":"com.kalvoe.walkthu.indoor"},"extra":{"walkthuIndoorAndroidBuild":"1","walkthuIndoorSelfTest":true}}
+Error: ENOENT: no such file or directory, open '/workspace/scratch/indoor-basalt-generic-native-worker/index.js'
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:59:32
+     57| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     58| import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from ".…
+     59| const text = (path: string) => readFileSync(resolve(process.cwd(), pat…
+       |                                ^
+     60| function config(environment: Record<string, string | undefined>) {
+     61|   const original = JSON.parse(text("app.json")).expo;
+ ❯ entry src/features/capture/IndoorCloudSelfTest.test.ts:78:38
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:101:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/features/capture/IndoorCloudSelfTest.test.ts > explicit build configuration and lazy native root selection > preserves variant update/identity defaults when self-test is enabled
+Error: ENOENT: no such file or directory, open '/workspace/scratch/indoor-basalt-generic-native-worker/app.json'
+ ❯ text src/features/capture/IndoorCloudSelfTest.test.ts:59:32
+     57| import { IndoorCloudSelfTest } from "./IndoorCloudSelfTest";
+     58| import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from ".…
+     59| const text = (path: string) => readFileSync(resolve(process.cwd(), pat…
+       |                                ^
+     60| function config(environment: Record<string, string | undefined>) {
+     61|   const original = JSON.parse(text("app.json")).expo;
+ ❯ config src/features/capture/IndoorCloudSelfTest.test.ts:61:31
+ ❯ src/features/capture/IndoorCloudSelfTest.test.ts:104:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  10 failed | 41 passed (51)
+   Start at  23:26:50
+   Duration  12.92s (transform 3.38s, setup 0ms, import 5.11s, tests 2.42s, environment 3.91s)
+

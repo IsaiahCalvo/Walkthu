@@ -1,0 +1,36 @@
+[
+  {
+    "name": "helper-controls",
+    "exit_code": 0,
+    "elapsed_s": 0.7538916699995752,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--max-old-space-size=256",
+      "--test",
+      "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs",
+      "experiments/basalt-generic-native-worker/native-worker-host/assets.test.mjs"
+    ],
+    "log_sha256": "1a8e6b6ceb1ecafc22eded4a6a681d214ca61fbc4fdd13eeadbb116cfc63c97c"
+  },
+  {
+    "name": "mobile-controls",
+    "exit_code": 1,
+    "elapsed_s": 13.700234252988594,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--max-old-space-size=768",
+      "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/vitest.config.ts",
+      "--root",
+      "apps/mobile",
+      "--maxWorkers=1",
+      "src/features/capture/IndoorCloudSelfTest.test.ts",
+      "src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+      "src/features/capture/authored-generic-flow-fixture.test.ts",
+      "src/features/capture/original-flow-viewer-source.test.ts"
+    ],
+    "log_sha256": "f413c428b0e292fa9579673625f5d7480d313f97846cbd3d6ee4f3ce3d51ad71"
+  }
+]

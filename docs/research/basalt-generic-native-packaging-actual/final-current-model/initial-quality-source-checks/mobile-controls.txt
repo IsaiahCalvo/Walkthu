@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile
+
+
+ Test Files  4 passed (4)
+      Tests  51 passed (51)
+   Start at  23:18:37
+   Duration  13.01s (transform 3.22s, setup 0ms, import 4.23s, tests 3.14s, environment 4.06s)
+
