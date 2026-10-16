@@ -1,7 +1,7 @@
 """Authored bounded orchestration/source-clock tests; no public dataset or estimator."""
 import json,sys,tempfile,unittest
 from pathlib import Path
-from run import execute,raw_clock_check,rows
+from run import comparable_targets,execute,raw_clock_check,rows
 class RunTests(unittest.TestCase):
  def setUp(self):self.tmp=tempfile.TemporaryDirectory(prefix='walkthu-envelope-run-');self.root=Path(self.tmp.name)
  def tearDown(self):self.tmp.cleanup()
@@ -16,4 +16,8 @@ class RunTests(unittest.TestCase):
  def test_missing_and_partial_output_rows_remain_unknown_or_malformed(self):
   self.assertEqual(rows(self.root/'missing'),([],1));p=self.root/'partial';p.write_text('{"finite":true}\n{')
   parsed,bad=rows(p);self.assertEqual(len(parsed),1);self.assertEqual(bad,1)
+ def test_paired_comparison_requires_contract_and_latches_loss_not_reported_flag(self):
+  rows=[dict(target_ns=i,finite=True,source_valid=True,support_lost=False,synthetic_support_eligible=True,current_unique_landmark_ids=40,shared_unique_landmark_ids=40,bbox_area_ratio=.2)for i in [1,2,3]]
+  self.assertEqual(comparable_targets(rows,[1,2,3],lambda r,e:True),{1,2,3})
+  self.assertEqual(comparable_targets(rows,[1,2,3],lambda r,e:r['target_ns']!=2),{1})
 if __name__=='__main__':unittest.main()

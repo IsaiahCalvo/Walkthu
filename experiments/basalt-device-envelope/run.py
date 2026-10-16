@@ -34,6 +34,14 @@ def raw_clock_check(output,imu_path):
   for line in stream:
    if line.strip()and not line.startswith(b'#'):times.add(int(line.split(b',',1)[0]))
  return {'output_rows':len(output),'consumed_not_in_retained_source':sum(r['consumed_imu_ns']not in times for r in output),'reported_gap_above20ms_outputs':sum(r['maximum_consumed_imu_gap_ns']>20000000 for r in output),'support_delay_above10ms_outputs':sum(r['consumed_imu_ns']-r['target_ns']>10000000 for r in output),'consumed_before_target_outputs':sum(r['consumed_imu_ns']<r['target_ns']for r in output),'native_qualified_positions':sum(bool(r.get('native_qualified_position'))for r in output)}
+def comparable_targets(output,selected,temporal_ok):
+ expected=set(selected);last=None;lost=False;supported=set()
+ for row in output:
+  t=row['target_ns'];ordered=last is None or t>last;last=t if last is None else max(last,t)
+  valid=ordered and temporal_ok(row,expected)and row.get('finite')and row.get('source_valid')and not row.get('support_lost')
+  if not valid:lost=True
+  if valid and not lost and row.get('synthetic_support_eligible')and row['current_unique_landmark_ids']>=30 and row['shared_unique_landmark_ids']>=30 and .05<=row['bbox_area_ratio']<=1:supported.add(t)
+ return supported
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--external',required=True);parser.add_argument('--public-source',required=True);args=parser.parse_args();here=Path(__file__).resolve().parent;repo=here.parents[1];external=Path(args.external).resolve();public=Path(args.public_source).resolve()
@@ -85,7 +93,7 @@ def run(here,public,root,receipt,external,result):
   record['aggregate']=scorer.audit(parsed,truth,selected,'nominal');record['raw_clock_audit']=raw_clock_check(parsed,staged/'mav0/imu0/data.csv')
   record['retained_csv_unchanged']=sha(staged/'mav0/imu0/data.csv')==record['retention']['retained_csv_sha256']
   target_path=root/(case+'-emitted-targets.csv');target_path.write_text('#target_ns\n'+''.join(str(r['target_ns'])+'\n'for r in parsed));record['emitted_target_list_sha256']=sha(target_path)
-  support_sets[case]={r['target_ns']for r in parsed if r.get('synthetic_support_eligible')};all_targets.append(set(r['target_ns']for r in parsed))
+  support_sets[case]=comparable_targets(parsed,selected,scorer.temporal_ok);all_targets.append(set(r['target_ns']for r in parsed))
  result['paired_comparison']={'common_diagnostic_supported_queries':len(set.intersection(*support_sets.values()))if len(support_sets)==3 else 0,'common_emitted_queries':len(set.intersection(*all_targets))if len(all_targets)==3 else 0,'metric_rate_effect_accuracy':None,'reason':'Only contract-supported jointly comparable poses can establish a metric accuracy comparison; no unconditional raw-pose fit.'}
  result['candidate_wall_s']=used;result['owned_derived_bytes']=owned_bytes(root)
  after_images=image_identity(dataset,selected,root/'source-image-identities-after.csv');result['selected_images_unchanged']=after_images==result['identical_selected_camera_images']
