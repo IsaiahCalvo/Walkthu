@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-grid32-six-controls-publication/v1",
+  "sourceCommit": "a38d2ad7",
+  "status": "passed",
+  "expected": 6,
+  "passed": 6,
+  "newTargetExecuted": false,
+  "leaves": [
+    {
+      "path": "plan.json",
+      "bytes": 5993,
+      "sha256": "3cd6b09cc4a2f893bd3ba9eeea523065a6aabcd01911e3cee49b51f65c0715e7"
+    },
+    {
+      "path": "run.py",
+      "bytes": 6773,
+      "sha256": "04eab01e690a4d3e5135c4b02289d32d35e41519edd0c8f1b3d3aa2ff80e45df"
+    },
+    {
+      "path": "results/RSS-mock.txt",
+      "bytes": 101,
+      "sha256": "2c37d50a88147ca2ebd5197d74ee37d462dab650d793512e849814c28d5a38f0"
+    },
+    {
+      "path": "results/configuration.txt",
+      "bytes": 443,
+      "sha256": "376c075b656e8fba2ff3daabfb8c25bf74affcb557a4f4913b8d8db7beae7c6f"
+    },
+    {
+      "path": "results/receipt.json",
+      "bytes": 6588,
+      "sha256": "0ff0045395592867e73a1be873a21a72d4fb1bbfd7aeaa7af58a5dc8d796bdbd"
+    },
+    {
+      "path": "results/report.md",
+      "bytes": 1594,
+      "sha256": "0c0d4f85c4e5847e932744a271a80902f9e85c2b05f569bf36e7d1a9a34ed2e4"
+    },
+    {
+      "path": "results/terminal-stdout.txt",
+      "bytes": 190,
+      "sha256": "7f58577e842cda144eb07ccd01034ccade590a1035bc70c971685e24ad5a4e30"
+    }
+  ]
+}
