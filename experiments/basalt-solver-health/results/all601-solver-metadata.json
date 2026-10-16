@@ -1,0 +1,1382 @@
+{
+  "status": "completed-postsealed-solver-metadata",
+  "plan_sha256": "c09771fb5c9524a3c02a593ef925c78409101c35693a54f22126af3a37e0eaed",
+  "cases": {
+    "tracking240": {
+      "denominator": 601,
+      "raw_sha256": "2ee2c0363ea315f00b9892058c8d8e1dacb54aed20bd5082c013d277f7daf01d",
+      "raw_bytes": 9169926,
+      "solver": {
+        "warmup": {
+          "count": 4,
+          "inclusive_ranges": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        "converged": {
+          "count": 583,
+          "inclusive_ranges": [
+            [
+              4,
+              27
+            ],
+            [
+              29,
+              29
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              34,
+              38
+            ],
+            [
+              42,
+              42
+            ],
+            [
+              44,
+              72
+            ],
+            [
+              74,
+              79
+            ],
+            [
+              81,
+              82
+            ],
+            [
+              87,
+              358
+            ],
+            [
+              360,
+              600
+            ]
+          ]
+        },
+        "iteration-budget-exhausted": {
+          "count": 4,
+          "inclusive_ranges": [
+            [
+              28,
+              28
+            ],
+            [
+              30,
+              30
+            ],
+            [
+              33,
+              33
+            ],
+            [
+              80,
+              80
+            ]
+          ]
+        },
+        "maximum-damping": {
+          "count": 10,
+          "inclusive_ranges": [
+            [
+              39,
+              41
+            ],
+            [
+              43,
+              43
+            ],
+            [
+              73,
+              73
+            ],
+            [
+              83,
+              86
+            ],
+            [
+              359,
+              359
+            ]
+          ]
+        }
+      },
+      "relative_to_first_provider_loss": {
+        "before_first_loss": {
+          "warmup": {
+            "count": 4,
+            "inclusive_ranges": [
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "converged": {
+            "count": 68,
+            "inclusive_ranges": [
+              [
+                4,
+                27
+              ],
+              [
+                29,
+                29
+              ],
+              [
+                31,
+                32
+              ],
+              [
+                34,
+                38
+              ],
+              [
+                42,
+                42
+              ],
+              [
+                44,
+                72
+              ],
+              [
+                74,
+                79
+              ]
+            ]
+          },
+          "iteration-budget-exhausted": {
+            "count": 3,
+            "inclusive_ranges": [
+              [
+                28,
+                28
+              ],
+              [
+                30,
+                30
+              ],
+              [
+                33,
+                33
+              ]
+            ]
+          },
+          "maximum-damping": {
+            "count": 5,
+            "inclusive_ranges": [
+              [
+                39,
+                41
+              ],
+              [
+                43,
+                43
+              ],
+              [
+                73,
+                73
+              ]
+            ]
+          }
+        },
+        "first_loss": {
+          "iteration-budget-exhausted": {
+            "count": 1,
+            "inclusive_ranges": [
+              [
+                80,
+                80
+              ]
+            ]
+          }
+        },
+        "after_first_loss": {
+          "converged": {
+            "count": 515,
+            "inclusive_ranges": [
+              [
+                81,
+                82
+              ],
+              [
+                87,
+                358
+              ],
+              [
+                360,
+                600
+              ]
+            ]
+          },
+          "maximum-damping": {
+            "count": 5,
+            "inclusive_ranges": [
+              [
+                83,
+                86
+              ],
+              [
+                359,
+                359
+              ]
+            ]
+          }
+        }
+      },
+      "first_provider_loss_index": 80,
+      "provider_states": {
+        "waiting": 79,
+        "conditional": 1,
+        "lost": 521
+      },
+      "clock_finite_revision_violation_indices": [],
+      "source_contract_violation_indices": [],
+      "nonvalid_linearization_indices": [],
+      "all_attempts_rejected_ranges": [],
+      "at_least_one_accepted_step_ranges": [
+        [
+          4,
+          600
+        ]
+      ],
+      "post_loss_converged_ranges": [
+        [
+          81,
+          82
+        ],
+        [
+          87,
+          358
+        ],
+        [
+          360,
+          600
+        ]
+      ],
+      "active_state_count_histogram": {
+        "1": 1,
+        "2": 1,
+        "3": 597,
+        "4": 1,
+        "5": 1
+      },
+      "attempts_slash_rejections_histogram": {
+        "1/0": 24,
+        "16/6": 2,
+        "13/0": 3,
+        "16/3": 1,
+        "9/0": 2,
+        "10/5": 1,
+        "14/4": 1,
+        "12/0": 3,
+        "6/0": 11,
+        "10/2": 1,
+        "12/8": 1,
+        "10/7": 2,
+        "8/7": 1,
+        "7/2": 1,
+        "9/2": 2,
+        "10/1": 2,
+        "4/0": 57,
+        "6/1": 2,
+        "3/0": 167,
+        "2/0": 173,
+        "10/0": 2,
+        "6/2": 12,
+        "8/2": 1,
+        "7/1": 3,
+        "5/0": 21,
+        "7/0": 11,
+        "8/0": 3,
+        "12/7": 1,
+        "11/0": 2,
+        "16/0": 1,
+        "11/7": 1,
+        "9/7": 4,
+        "6/3": 28,
+        "4/2": 2,
+        "7/4": 13,
+        "9/6": 3,
+        "8/5": 4,
+        "7/3": 4,
+        "5/2": 14,
+        "4/1": 7,
+        "3/1": 1,
+        "5/1": 2
+      },
+      "linearization_cost_increased_between_outer_loops_ranges": [],
+      "post_graph_association_increased_ranges": [
+        [
+          28,
+          28
+        ],
+        [
+          119,
+          119
+        ],
+        [
+          126,
+          126
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          140,
+          140
+        ],
+        [
+          147,
+          147
+        ],
+        [
+          154,
+          154
+        ],
+        [
+          161,
+          161
+        ],
+        [
+          168,
+          168
+        ],
+        [
+          175,
+          175
+        ],
+        [
+          182,
+          182
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          196,
+          196
+        ],
+        [
+          203,
+          203
+        ],
+        [
+          210,
+          210
+        ],
+        [
+          217,
+          217
+        ],
+        [
+          224,
+          224
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          238,
+          238
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          252,
+          252
+        ],
+        [
+          259,
+          259
+        ],
+        [
+          266,
+          266
+        ],
+        [
+          273,
+          273
+        ],
+        [
+          280,
+          280
+        ],
+        [
+          287,
+          287
+        ],
+        [
+          294,
+          294
+        ],
+        [
+          301,
+          301
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          315,
+          315
+        ],
+        [
+          322,
+          322
+        ],
+        [
+          329,
+          329
+        ],
+        [
+          336,
+          336
+        ],
+        [
+          343,
+          343
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          357,
+          357
+        ],
+        [
+          364,
+          364
+        ],
+        [
+          371,
+          371
+        ],
+        [
+          378,
+          378
+        ],
+        [
+          385,
+          385
+        ],
+        [
+          392,
+          392
+        ],
+        [
+          399,
+          399
+        ],
+        [
+          406,
+          406
+        ],
+        [
+          413,
+          413
+        ],
+        [
+          420,
+          420
+        ],
+        [
+          427,
+          427
+        ],
+        [
+          434,
+          434
+        ],
+        [
+          441,
+          441
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          455,
+          455
+        ],
+        [
+          462,
+          462
+        ],
+        [
+          469,
+          469
+        ],
+        [
+          476,
+          476
+        ],
+        [
+          483,
+          483
+        ],
+        [
+          490,
+          490
+        ],
+        [
+          497,
+          497
+        ],
+        [
+          504,
+          504
+        ],
+        [
+          511,
+          511
+        ],
+        [
+          518,
+          518
+        ],
+        [
+          525,
+          525
+        ],
+        [
+          532,
+          532
+        ],
+        [
+          546,
+          546
+        ],
+        [
+          553,
+          553
+        ],
+        [
+          560,
+          560
+        ],
+        [
+          567,
+          567
+        ],
+        [
+          574,
+          574
+        ],
+        [
+          581,
+          581
+        ],
+        [
+          588,
+          588
+        ],
+        [
+          595,
+          595
+        ]
+      ],
+      "post_graph_association_decreased_ranges": [
+        [
+          170,
+          170
+        ],
+        [
+          177,
+          177
+        ],
+        [
+          191,
+          191
+        ],
+        [
+          198,
+          198
+        ],
+        [
+          212,
+          212
+        ],
+        [
+          219,
+          219
+        ],
+        [
+          268,
+          268
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          289,
+          289
+        ],
+        [
+          296,
+          296
+        ],
+        [
+          324,
+          324
+        ],
+        [
+          331,
+          331
+        ],
+        [
+          359,
+          359
+        ],
+        [
+          366,
+          366
+        ],
+        [
+          387,
+          387
+        ],
+        [
+          401,
+          401
+        ],
+        [
+          429,
+          429
+        ],
+        [
+          450,
+          450
+        ],
+        [
+          499,
+          499
+        ],
+        [
+          548,
+          548
+        ],
+        [
+          562,
+          562
+        ],
+        [
+          569,
+          569
+        ],
+        [
+          576,
+          576
+        ],
+        [
+          583,
+          583
+        ]
+      ],
+      "raw_poses_or_vectors_exported": false,
+      "ground_truth_read": false,
+      "post_loss_recovery_authorized": false,
+      "limits": [
+        "mixed robust visual+IMU+bias+prior cost, not raw pixel error",
+        "linearizations omit rejected inner-loop EVAL f_diff/l_diff/step/lambda data",
+        "PRE before triangulation; POST after optimize and marginalize, not matched LM iteration sets",
+        "solver converged does not restore sticky lost provider or qualify physical accuracy"
+      ]
+    },
+    "exploratory480": {
+      "denominator": 601,
+      "raw_sha256": "3c8e9669cd6573bb0d4fadcf1c540796178020c6c61628980fd4e28803d55022",
+      "raw_bytes": 21239415,
+      "solver": {
+        "warmup": {
+          "count": 4,
+          "inclusive_ranges": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        "converged": {
+          "count": 593,
+          "inclusive_ranges": [
+            [
+              4,
+              27
+            ],
+            [
+              29,
+              29
+            ],
+            [
+              31,
+              307
+            ],
+            [
+              309,
+              463
+            ],
+            [
+              465,
+              600
+            ]
+          ]
+        },
+        "iteration-budget-exhausted": {
+          "count": 2,
+          "inclusive_ranges": [
+            [
+              28,
+              28
+            ],
+            [
+              30,
+              30
+            ]
+          ]
+        },
+        "maximum-damping": {
+          "count": 2,
+          "inclusive_ranges": [
+            [
+              308,
+              308
+            ],
+            [
+              464,
+              464
+            ]
+          ]
+        }
+      },
+      "relative_to_first_provider_loss": {
+        "before_first_loss": {
+          "warmup": {
+            "count": 4,
+            "inclusive_ranges": [
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "converged": {
+            "count": 302,
+            "inclusive_ranges": [
+              [
+                4,
+                27
+              ],
+              [
+                29,
+                29
+              ],
+              [
+                31,
+                307
+              ]
+            ]
+          },
+          "iteration-budget-exhausted": {
+            "count": 2,
+            "inclusive_ranges": [
+              [
+                28,
+                28
+              ],
+              [
+                30,
+                30
+              ]
+            ]
+          }
+        },
+        "first_loss": {
+          "maximum-damping": {
+            "count": 1,
+            "inclusive_ranges": [
+              [
+                308,
+                308
+              ]
+            ]
+          }
+        },
+        "after_first_loss": {
+          "converged": {
+            "count": 291,
+            "inclusive_ranges": [
+              [
+                309,
+                463
+              ],
+              [
+                465,
+                600
+              ]
+            ]
+          },
+          "maximum-damping": {
+            "count": 1,
+            "inclusive_ranges": [
+              [
+                464,
+                464
+              ]
+            ]
+          }
+        }
+      },
+      "first_provider_loss_index": 308,
+      "provider_states": {
+        "waiting": 34,
+        "conditional": 274,
+        "lost": 293
+      },
+      "clock_finite_revision_violation_indices": [],
+      "source_contract_violation_indices": [],
+      "nonvalid_linearization_indices": [],
+      "all_attempts_rejected_ranges": [],
+      "at_least_one_accepted_step_ranges": [
+        [
+          4,
+          600
+        ]
+      ],
+      "post_loss_converged_ranges": [
+        [
+          309,
+          463
+        ],
+        [
+          465,
+          600
+        ]
+      ],
+      "active_state_count_histogram": {
+        "1": 1,
+        "2": 1,
+        "3": 597,
+        "4": 1,
+        "5": 1
+      },
+      "attempts_slash_rejections_histogram": {
+        "1/0": 24,
+        "16/2": 1,
+        "5/0": 34,
+        "16/0": 1,
+        "13/0": 1,
+        "3/0": 289,
+        "4/0": 65,
+        "2/0": 129,
+        "11/0": 3,
+        "8/0": 5,
+        "9/0": 1,
+        "7/0": 7,
+        "6/0": 12,
+        "10/0": 1,
+        "6/2": 2,
+        "7/2": 1,
+        "7/3": 2,
+        "5/2": 3,
+        "6/3": 9,
+        "9/6": 1,
+        "7/4": 1,
+        "8/3": 1,
+        "9/7": 2,
+        "4/1": 2
+      },
+      "linearization_cost_increased_between_outer_loops_ranges": [],
+      "post_graph_association_increased_ranges": [
+        [
+          28,
+          28
+        ],
+        [
+          112,
+          112
+        ],
+        [
+          119,
+          119
+        ],
+        [
+          126,
+          126
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          140,
+          140
+        ],
+        [
+          147,
+          147
+        ],
+        [
+          154,
+          154
+        ],
+        [
+          161,
+          161
+        ],
+        [
+          168,
+          168
+        ],
+        [
+          175,
+          175
+        ],
+        [
+          182,
+          182
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          196,
+          196
+        ],
+        [
+          203,
+          203
+        ],
+        [
+          210,
+          210
+        ],
+        [
+          217,
+          217
+        ],
+        [
+          224,
+          224
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          238,
+          238
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          252,
+          252
+        ],
+        [
+          259,
+          259
+        ],
+        [
+          266,
+          266
+        ],
+        [
+          273,
+          273
+        ],
+        [
+          280,
+          280
+        ],
+        [
+          287,
+          287
+        ],
+        [
+          294,
+          294
+        ],
+        [
+          301,
+          301
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          315,
+          315
+        ],
+        [
+          322,
+          322
+        ],
+        [
+          329,
+          329
+        ],
+        [
+          336,
+          336
+        ],
+        [
+          343,
+          343
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          357,
+          357
+        ],
+        [
+          364,
+          364
+        ],
+        [
+          371,
+          371
+        ],
+        [
+          378,
+          378
+        ],
+        [
+          385,
+          385
+        ],
+        [
+          392,
+          392
+        ],
+        [
+          399,
+          399
+        ],
+        [
+          406,
+          406
+        ],
+        [
+          413,
+          413
+        ],
+        [
+          420,
+          420
+        ],
+        [
+          427,
+          427
+        ],
+        [
+          434,
+          434
+        ],
+        [
+          441,
+          441
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          455,
+          455
+        ],
+        [
+          462,
+          462
+        ],
+        [
+          469,
+          469
+        ],
+        [
+          476,
+          476
+        ],
+        [
+          483,
+          483
+        ],
+        [
+          490,
+          490
+        ],
+        [
+          497,
+          497
+        ],
+        [
+          504,
+          504
+        ],
+        [
+          511,
+          511
+        ],
+        [
+          518,
+          518
+        ],
+        [
+          525,
+          525
+        ],
+        [
+          532,
+          532
+        ],
+        [
+          546,
+          546
+        ],
+        [
+          553,
+          553
+        ],
+        [
+          560,
+          560
+        ],
+        [
+          567,
+          567
+        ],
+        [
+          574,
+          574
+        ],
+        [
+          581,
+          581
+        ],
+        [
+          588,
+          588
+        ],
+        [
+          595,
+          595
+        ]
+      ],
+      "post_graph_association_decreased_ranges": [
+        [
+          156,
+          156
+        ],
+        [
+          163,
+          163
+        ],
+        [
+          170,
+          170
+        ],
+        [
+          177,
+          177
+        ],
+        [
+          184,
+          184
+        ],
+        [
+          191,
+          191
+        ],
+        [
+          198,
+          198
+        ],
+        [
+          212,
+          212
+        ],
+        [
+          219,
+          219
+        ],
+        [
+          226,
+          226
+        ],
+        [
+          233,
+          233
+        ],
+        [
+          240,
+          240
+        ],
+        [
+          247,
+          247
+        ],
+        [
+          254,
+          254
+        ],
+        [
+          261,
+          261
+        ],
+        [
+          268,
+          268
+        ],
+        [
+          275,
+          275
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          289,
+          289
+        ],
+        [
+          296,
+          296
+        ],
+        [
+          303,
+          303
+        ],
+        [
+          310,
+          310
+        ],
+        [
+          317,
+          317
+        ],
+        [
+          324,
+          324
+        ],
+        [
+          331,
+          331
+        ],
+        [
+          338,
+          338
+        ],
+        [
+          345,
+          345
+        ],
+        [
+          352,
+          352
+        ],
+        [
+          359,
+          359
+        ],
+        [
+          366,
+          366
+        ],
+        [
+          373,
+          373
+        ],
+        [
+          380,
+          380
+        ],
+        [
+          387,
+          387
+        ],
+        [
+          408,
+          408
+        ],
+        [
+          429,
+          429
+        ],
+        [
+          436,
+          436
+        ],
+        [
+          443,
+          443
+        ],
+        [
+          457,
+          457
+        ],
+        [
+          471,
+          471
+        ],
+        [
+          485,
+          485
+        ],
+        [
+          548,
+          548
+        ],
+        [
+          576,
+          576
+        ],
+        [
+          583,
+          583
+        ],
+        [
+          597,
+          597
+        ]
+      ],
+      "raw_poses_or_vectors_exported": false,
+      "ground_truth_read": false,
+      "post_loss_recovery_authorized": false,
+      "limits": [
+        "mixed robust visual+IMU+bias+prior cost, not raw pixel error",
+        "linearizations omit rejected inner-loop EVAL f_diff/l_diff/step/lambda data",
+        "PRE before triangulation; POST after optimize and marginalize, not matched LM iteration sets",
+        "solver converged does not restore sticky lost provider or qualify physical accuracy"
+      ]
+    }
+  },
+  "source_unchanged": true,
+  "elapsed_s": 1.355755643977318,
+  "new_estimator_execution": false,
+  "physical_accuracy": null,
+  "ground_truth_read": false
+}

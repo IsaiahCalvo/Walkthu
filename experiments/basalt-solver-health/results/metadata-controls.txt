@@ -1,0 +1,6 @@
+Actual tool result transcription (not a byte-identical captured stdout file):
+Command: taskset -c 3 /workspace/scratch/rgbd-odometry-venv/bin/python -B -m unittest discover -s experiments/basalt-solver-health -p test_analyze.py -v
+Tool exit_code: 0
+Tool wall_time_seconds: 0.38386366
+5 authored tests passed; unittest measured test body0.000s.
+No estimator, images, GT, hardware or policy runtime executed.

@@ -1,0 +1,96 @@
+{
+  "schema": "walkthu-basalt-solver-health-source-and-sealed-metadata-v1",
+  "status": "prepared-before-all601-projection",
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/analyze.py",
+      "bytes": 7734,
+      "sha256": "caedb923448637e05a1c33c361a265e36bcf7c43d00a667b8652e8c1cfe7ac47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/protocol.md",
+      "bytes": 2410,
+      "sha256": "c472a3b4b53f39f65b0a74985e5399d57280238ef2e98e0324c3ea715b9e0756"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_analyze.py",
+      "bytes": 1744,
+      "sha256": "ba3f8a0b557a12581ca2b1003c1f0e974e094814a438d9bfa368121dc58e0b76"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-native-raster-480/results/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/sealed-handoff.json",
+      "bytes": 4133,
+      "sha256": "f75601b630cb70daff40162f0cd1703e5e53516630f99ac9de1a734287dd6a09"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/sqrt_keypoint_vio.h",
+      "bytes": 8405,
+      "sha256": "1c98d1cb3efeab33d6df6371f4294880678ae854c18a8cd496abf0d0e14522b3"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h",
+      "bytes": 6215,
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h",
+      "bytes": 4603,
+      "sha256": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84"
+    },
+    {
+      "path": "/workspace/scratch/basalt-incremental-support-external/port/sqrt_keypoint_vio.cpp",
+      "bytes": 57312,
+      "sha256": "584631d11fce636774536a60fde9a842118ecdfc55ad24a0afda27106ca51142"
+    },
+    {
+      "path": "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port/sqrt_keypoint_vio.cpp",
+      "bytes": 64296,
+      "sha256": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-support-observer/experiments/basalt-support-observer/collector.h",
+      "bytes": 12421,
+      "sha256": "4131dd1755d19db9d81d02492a1383289d32078d10ed6e286d26486ae75c840d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/lifecycle/reactor.cpp",
+      "bytes": 19335,
+      "sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    }
+  ],
+  "raw": {
+    "tracking240": {
+      "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/raw.jsonl",
+      "bytes": 9169926,
+      "sha256": "2ee2c0363ea315f00b9892058c8d8e1dacb54aed20bd5082c013d277f7daf01d"
+    },
+    "exploratory480": {
+      "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/raw.jsonl",
+      "bytes": 21239415,
+      "sha256": "3c8e9669cd6573bb0d4fadcf1c540796178020c6c61628980fd4e28803d55022"
+    }
+  },
+  "denominator_each": 601,
+  "source_commit_upstream": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "source659": "584631d11fce636774536a60fde9a842118ecdfc55ad24a0afda27106ca51142",
+  "metadata_cap_s": 120,
+  "new_estimator_execution": false,
+  "ground_truth_read": false,
+  "threshold_or_policy_changes": false,
+  "physical_accuracy": null
+}

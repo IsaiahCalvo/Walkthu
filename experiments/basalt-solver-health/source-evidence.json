@@ -1,0 +1,64 @@
+{
+  "upstream_git_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "source_path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+  "source_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+  "source_anchors": {
+    "lambda_vee(2)": [
+      71
+    ],
+    "lambda = Scalar(config.vio_lm_lambda_initial)": [
+      1062
+    ],
+    "backup();": [
+      1236
+    ],
+    "state.applyInc": [
+      1257,
+      1262
+    ],
+    "f_diff = error_total - after_error_total": [
+      1300
+    ],
+    "relative_decrease = f_diff / l_diff": [
+      1302
+    ],
+    "step_is_valid = l_diff > 0": [
+      1320
+    ],
+    "step_is_successful = step_is_valid && relative_decrease > 0": [
+      1321
+    ],
+    "lambda_vee = initial_vee": [
+      1355
+    ],
+    "step_norminf < Scalar(1e-4)": [
+      1361
+    ],
+    "lambda = lambda_vee * lambda": [
+      1221,
+      1382
+    ],
+    "lambda_vee *= vee_factor": [
+      1222,
+      1383
+    ],
+    "restore();": [
+      1388
+    ],
+    "if (lambda > max_lambda)": [
+      1392
+    ],
+    "optimize();": [
+      1433
+    ],
+    "marginalize(num_points_connected, lost_landmaks);": [
+      1434
+    ]
+  },
+  "source_lambda_vee_reset_at_frame_start": false,
+  "mechanical_bug_proved": false,
+  "interpretation": "upstream retains rejected-history multiplier across frames while resettinglambda; possible postfailureeffect, not evidence firstmaxlambda ishealthy",
+  "fullframe_rollback_witness_in_existing_ABI": false,
+  "emission_revision_is_state_restore_certificate": false,
+  "new_solver_implementation_or_policy": false
+}
