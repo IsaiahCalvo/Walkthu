@@ -1,0 +1,8 @@
+{
+  "started_utc": "2026-10-16T18:46:05.051570+00:00",
+  "source_script_sha256": "d120ee4f7442ca68e6033afbfc879f12cb17e9bb57eb7e969b32c256a772b1ac",
+  "status": "failed",
+  "records": [],
+  "failure": "ValueError('unexpected link')",
+  "elapsed_s": 57.22226680099266
+}

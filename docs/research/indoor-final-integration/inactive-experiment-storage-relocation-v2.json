@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-10-16T18:47:22.649736+00:00",
+  "source_script_sha256": "f383bc6fcb9dfa82573eb370eac90d545a42d50b836aff2c562b01c092f59a4a",
+  "status": "passed",
+  "records": [
+    {
+      "original_path": "/workspace/scratch/openvins-calibration-external",
+      "preserved_path": "/tmp/walkthu-preserved-inactive-experiments-1848-v2/0-openvins-calibration-external",
+      "files": 18795,
+      "bytes": 471417682,
+      "inventory_sha256": "c79f4bbe325325aeb07ea15a68ba33b2559f956c91455bdc6f2e2a659a7a6653",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/motion-20hz-admission-external",
+      "preserved_path": "/tmp/walkthu-preserved-inactive-experiments-1848-v2/1-motion-20hz-admission-external",
+      "files": 12,
+      "bytes": 150954961,
+      "inventory_sha256": "0b69db6662ede165c257f4421618bc6b9e954d809870389adc411b9ab70d6043",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/motion-20hz-admission-completion-external",
+      "preserved_path": "/tmp/walkthu-preserved-inactive-experiments-1848-v2/2-motion-20hz-admission-completion-external",
+      "files": 8,
+      "bytes": 100458618,
+      "inventory_sha256": "8fe373623ea42bb73eb05ad377a8d7884f684fddd5f7affa8719b1301594925e",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/hapt-data",
+      "preserved_path": "/tmp/walkthu-preserved-inactive-experiments-1848-v2/3-hapt-data",
+      "files": 7,
+      "bytes": 79671509,
+      "inventory_sha256": "4aa479702945954b8877e778df4610fdde0fcde0c84b88db47fc2b01fcbfa407",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    },
+    {
+      "original_path": "/workspace/scratch/harth-activity-data",
+      "preserved_path": "/tmp/walkthu-preserved-inactive-experiments-1848-v2/4-harth-activity-data",
+      "files": 11,
+      "bytes": 73211153,
+      "inventory_sha256": "8f2be7358b3ee3f4774edfb5e5583abb291adb28bbc94eee453235971a8d611d",
+      "copy_and_source_and_final_link_match": true,
+      "open_fds_before_and_after_copy": 0
+    }
+  ],
+  "elapsed_s": 79.78814311901806
+}
