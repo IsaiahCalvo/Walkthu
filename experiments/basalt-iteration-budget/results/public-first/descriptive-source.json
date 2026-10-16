@@ -1,0 +1,31 @@
+{
+  "post_seal_only": true,
+  "numeric_inputs_unchanged": true,
+  "files": [
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/describe.py",
+      "sha256": "f9bbb1042b39a922ccec9812bbc280440063982759f81ef517451c1a82e6680f",
+      "bytes": 6450
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/describe-long.py",
+      "sha256": "74a3bc8f3d464e5f5d5750fcc9d9784414534582f6921d576e0e5751b75485fa",
+      "bytes": 7984
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py",
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914",
+      "bytes": 12610
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/run.py",
+      "sha256": "30e5c0dff2e5881e9fdc7c7f926fa3caa349fc9928c15afd346152336b4c8bbb",
+      "bytes": 14110
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/configuration.py",
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "bytes": 2910
+    }
+  ]
+}

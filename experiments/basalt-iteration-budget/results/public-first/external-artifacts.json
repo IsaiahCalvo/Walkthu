@@ -1,0 +1,671 @@
+{
+  "external_only": true,
+  "raw_or_coordinates_committed": false,
+  "files": [
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/abi-tape.jsonl",
+      "bytes": 8467,
+      "sha256": "ca44835299d2ade7cd80be2f70917934a3a73676d403fa75893e31817bb09d4d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/raw.jsonl",
+      "bytes": 2742,
+      "sha256": "b187b3d8b10eb5c682c655ad7b392bb798fd152ef028f432608c66b2e4f752d4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty/summary.json",
+      "bytes": 1766,
+      "sha256": "f6af1af7db6fa85f13265d0dd47fdc96992e2a8fe1c776f9595eef319c4dc204"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-empty.log",
+      "bytes": 1542,
+      "sha256": "3006b8081fafa5869df96ba2042bc7d4e265c13d29a3977d3acd04bf6a4fa4a8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/abi-tape.jsonl",
+      "bytes": 12367,
+      "sha256": "a266857d1c6a831cc67c9b7a1eaf8a306b03e0d87300e9dab24e04a9e222bd40"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/raw.jsonl",
+      "bytes": 9537,
+      "sha256": "4fb594ace6fa7c77e55d5dd4f3cbdad02d42f4b40a3ee8bf89240701871c9bc0"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen/summary.json",
+      "bytes": 1886,
+      "sha256": "ef260ed74bc99aaac066c9958ea1762b7366dfc5499b64e1bc802f101ff8f8b6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-frozen.log",
+      "bytes": 1638,
+      "sha256": "2ff4c39afd5b4fa30167c38bfc86af3e91a614e37ee307a3a006eabfdb51e2d6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/abi-tape.jsonl",
+      "bytes": 1234021,
+      "sha256": "e3f157fa1d4046162df757c660d6fc163085d28ba661b29956e718e42b723b7c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/raw.jsonl",
+      "bytes": 3119050,
+      "sha256": "6c019ec1a59ea375f493ebe25b63c9259811dab9d38d7b0a94843003f2aa0658"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal/summary.json",
+      "bytes": 2163,
+      "sha256": "5d07f4aea3a97566f62007ad92b7456499b10e984526685ee9c48b44f3bee7cb"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-nominal.log",
+      "bytes": 1867,
+      "sha256": "6e9e29d4a14f7ead2e8de41d47e08972e24c423bf03ba83d0dbcc5e603f8e84f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/abi-tape.jsonl",
+      "bytes": 631241,
+      "sha256": "d4fe609ff71971672e0c4549e8c1172f171eb1df2744fff21dd7fb87ae00acad"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/raw.jsonl",
+      "bytes": 1576104,
+      "sha256": "fc1eb31bcb86d242ba6f6813919ad37f91fe7085e520ae5e98e11e1ac382adc8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix/summary.json",
+      "bytes": 2008,
+      "sha256": "3d813b554f1f0c17524182fe94f56d1c546d999136addecf2ebe0263fee2b36d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline16-prefix.log",
+      "bytes": 1742,
+      "sha256": "cf4188700de7886ebb0aa6f7fe5ac021c3f4a20bc256d21017bf69a6de47aa7c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/abi-tape.jsonl",
+      "bytes": 8459,
+      "sha256": "df79075bb66ae140dd559cc7ff6a652707b932cd9380ca5583467f4141ae05dc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/raw.jsonl",
+      "bytes": 2742,
+      "sha256": "b187b3d8b10eb5c682c655ad7b392bb798fd152ef028f432608c66b2e4f752d4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty/summary.json",
+      "bytes": 1757,
+      "sha256": "21126c203a9ad59dfdce58044818def77dfcc5063f565556f0f20d04257ccbd0"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-empty.log",
+      "bytes": 1533,
+      "sha256": "5a88945aa9b7b32d8f9f1cd9cd56563fc313d9e9b724f59daac53b2a3a6a445e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/abi-tape.jsonl",
+      "bytes": 12347,
+      "sha256": "a52d4753a05846c5988a0613988c9efe087e03e946868f0ee028b93940733b66"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/raw.jsonl",
+      "bytes": 9538,
+      "sha256": "3268b7b1c09d3bc1d21fa3194f6266dc426c0d977b6d2ee5d5d10e66e3361cfa"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen/summary.json",
+      "bytes": 1884,
+      "sha256": "d9425e047e5c9f1c606fa8140664970a36c859c88b5e030d68d3ed81642abf4d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-frozen.log",
+      "bytes": 1636,
+      "sha256": "3d6c33d6a95b0c3d98bed9ef81d788776cd07e8bffd42b3eb2b0eb61d53782d7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/abi-tape.jsonl",
+      "bytes": 1231617,
+      "sha256": "afdf6219a44239caf3cab7717f7ac0e7658d8b679a0cd5804a31269d1bdabc0a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/raw.jsonl",
+      "bytes": 3090418,
+      "sha256": "52d3bb1e40aa5e5588b10e87c9eaaf5eae0f920709803a2e579c184dbd051ce5"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/summary.json",
+      "bytes": 2127,
+      "sha256": "0f3cdf93d6b0861d73b81814e1b23fb4240680261f164409540c7345e2b6b791"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal.log",
+      "bytes": 1837,
+      "sha256": "34e2a9c7c59df4949f809ab0e5a1ca0db4388ed68601171db1a5e283df6aaf3b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/abi-tape.jsonl",
+      "bytes": 630034,
+      "sha256": "bad8dd75bb6a4e86e22605ed78007612238c08dde1fc71b5e7c04a6fe578e5e6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/raw.jsonl",
+      "bytes": 1572734,
+      "sha256": "506a4b653a1747ce25facfd196df43588e7a6971476115cf4a4bc48ff5dead2f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix/summary.json",
+      "bytes": 2014,
+      "sha256": "7dbaf75bea71cabf6292f290a2fe3a7dcf4de471321a1158cd5de602e9f84344"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-prefix.log",
+      "bytes": 1748,
+      "sha256": "f6708d98e3e838e98dc008db0ffcf1774faaa01dc1c35d89d571f273fcb8050a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/configuration/original-8-attempts.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/configuration/preparation.json",
+      "bytes": 786,
+      "sha256": "83db6d38df47e55e9a464658dfe50986086d1284a91886bbc0e02ddf4c86c271"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/configuration/variant-16-attempts.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/derived-metadata.json",
+      "bytes": 62811,
+      "sha256": "5db0cf9ae400d6507e0355414f99f81d28ddd758c98987634ec7c81a8608f912"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/abi-tape.jsonl",
+      "bytes": 8467,
+      "sha256": "9d62db2be4c5d71ce2fb60989013e3dcd8bbee6f9d3ef1240525886a39fa4a87"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/raw.jsonl",
+      "bytes": 2815,
+      "sha256": "1de0843316e7b5a971378cbe08bcfde4662160d92a725bddab719f20c1903894"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty/summary.json",
+      "bytes": 1765,
+      "sha256": "a431d3e6fbbce53cdf79b5a18b610f19e325333d5e12a89b2aef6c15229f0f45"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-empty.log",
+      "bytes": 1541,
+      "sha256": "46d48a7b58df9d5f73870728a78c26318945764e83079207d357a3f01b056bf8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/abi-tape.jsonl",
+      "bytes": 12367,
+      "sha256": "346a359816be6f857c4e741dc7884a2d9278696b2e3b3f72ba20a419a04a6c4b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/raw.jsonl",
+      "bytes": 9683,
+      "sha256": "b0f54eaa67134a001fde20bd4bfd00292e79f274843d1e460bda3e4f81531da5"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen/summary.json",
+      "bytes": 1885,
+      "sha256": "4262fc6e1ce947c46ff3c12f4e2146fe8ebac3b3c81f3499784bbb2245de144e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-frozen.log",
+      "bytes": 1637,
+      "sha256": "ebe628a90873579cc3808d882e0e77ca6f72169c0388c447a1847cb6b67ec887"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/abi-tape.jsonl",
+      "bytes": 1275916,
+      "sha256": "e5aae2c5505df34aac86cca2f447f5d13faab0e66d17b5fbc402c90d19757f8e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/raw.jsonl",
+      "bytes": 3329108,
+      "sha256": "f8ae0303f625e3b29e7968462878fe994a7bad403f6c99477a98a4e81a59126c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal/summary.json",
+      "bytes": 2165,
+      "sha256": "cedf92a0d3d31043818f56989aeea316fb42873969f59fbeed3f23c0181f8f57"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-nominal.log",
+      "bytes": 1869,
+      "sha256": "329bed2228b44a249295fa1166d4cc38323ec6449f405e406a099eb71f9b6079"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/abi-tape.jsonl",
+      "bytes": 647523,
+      "sha256": "96331662b446ff76564a47118676150b6711553b17a3c257befb1be7ab94ebfe"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/raw.jsonl",
+      "bytes": 1625779,
+      "sha256": "ce6b3347957d6750200673e584864e584a5258c42d95e1129dcdb4938385be13"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix/summary.json",
+      "bytes": 2015,
+      "sha256": "eb686a1a7fe91ba602c82396300ec5f3925b6141bf90b112988e7bc66516adde"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "4d58bd5acc6a7ac2a3349c0428e349ea196ff201bf13884364e9800e14cba027"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x16-prefix.log",
+      "bytes": 1749,
+      "sha256": "a1144bb3a42605337995c8ab9daba18ed84353858240c44f24b854c864a9ee35"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/abi-tape.jsonl",
+      "bytes": 8459,
+      "sha256": "0c9ff4f6d8f005ef3c3b82693a11495c133c5a9ed55f22df0fc2328dd8608825"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/raw.jsonl",
+      "bytes": 2815,
+      "sha256": "1de0843316e7b5a971378cbe08bcfde4662160d92a725bddab719f20c1903894"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty/summary.json",
+      "bytes": 1764,
+      "sha256": "9061ba7b8a0a011f0b75db6580e91032d34325b5cfa38af8bc1a3ecd3e9d1a40"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-empty.log",
+      "bytes": 1540,
+      "sha256": "42f37393dc27c381fbc247c96bb15c4bdfe9a31dde56158dec2ff7f3358235ce"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/abi-tape.jsonl",
+      "bytes": 12347,
+      "sha256": "8564f381e57dd923ffd68599cc142ffd2bec5e2faf1c748b5abcf98f7f95fa5f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/raw.jsonl",
+      "bytes": 9681,
+      "sha256": "1cb2dd1f303e5551107f71bb69ee19879061314266c22ee8a211b5ce16355bdb"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen/summary.json",
+      "bytes": 1883,
+      "sha256": "8ae5865e42b9a9cfb05aa2e4feabf60bd0f689079b600c7ae75449fef2b47a19"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-frozen.log",
+      "bytes": 1635,
+      "sha256": "43755745a5bda879e83e23e9e4e36e443d98fe9e0e857dc36122b5a01d037216"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/abi-tape.jsonl",
+      "bytes": 1273512,
+      "sha256": "3e3b9dcc37814ba064b99f0df09b603908c2dc26d31fa98047bd663fedfc89ae"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/raw.jsonl",
+      "bytes": 3305176,
+      "sha256": "c42a0d559024e26f1a86c2b739bbb9a39377f662d3db0395cae89f49102512ca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal/summary.json",
+      "bytes": 2129,
+      "sha256": "6f2d3b0cdd6a1b9ebcde313369e819f6d5ee443b439391f05c692bd326474b54"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-nominal.log",
+      "bytes": 1839,
+      "sha256": "8064b21f1542f215e61c4021445e7ffd59bac909de45ddc131c53a2579cd3375"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/abi-tape.jsonl",
+      "bytes": 646316,
+      "sha256": "29f6de5120b9542ca76e50227eabe4f5e850bd45560f87425a196d6acd61543b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/raw.jsonl",
+      "bytes": 1622460,
+      "sha256": "89e72a64dffe9395e612af8fe01cf3e5798e72f48362837642ac4fd8fc4f16ae"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix/summary.json",
+      "bytes": 2014,
+      "sha256": "22e2ecf19fbe785bc2b5073946815051e29d48cbb7056659d7ec708a9c5c187f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix-runtime-pins.json",
+      "bytes": 3990,
+      "sha256": "45c5a4ccf6af59cdd3b50d04362611b8c1c1b69aae7a8c54e1d71ec662b18807"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/quota60x8-prefix.log",
+      "bytes": 1748,
+      "sha256": "4221674a97751e9af615a1dd9193231bb123a0e81815d01d48d98500507b6d9d"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/receipt.json",
+      "bytes": 80208,
+      "sha256": "908a439078f77cc3333d93784e05689c97a6a2aeff837282f84726725b4d52c0"
+    }
+  ]
+}

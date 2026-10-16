@@ -1,0 +1,69 @@
+{
+  "method": "baseline16",
+  "case": "prefix",
+  "status": "completed-offline-source-comparison",
+  "expected": 101,
+  "processed": 101,
+  "emitted": 101,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 1,
+    "tracked": 100
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 100
+  },
+  "providerStates": {
+    "waiting": 33,
+    "conditional": 68
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 2,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 68
+  },
+  "candidates": 68,
+  "firstCandidateIndex": 33,
+  "lastCandidateIndex": 100,
+  "sourceRejected": 0,
+  "originalSupport": 99,
+  "graphBeforeNonempty": 72,
+  "graphAfterNonempty": 73,
+  "maximumBeforeAssociatedIds": 40,
+  "maximumAfterAssociatedIds": 40,
+  "optimizerAttempted": 97,
+  "optimizerConverged": 95,
+  "observedPackets": 100,
+  "maximumCurrentObservations": 57,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": null,
+  "maximumKernelCallWallMs": 746.718492,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "inputDigest": "191b4266d8c76f5f2dbb721644f00e4e81f2c7f55c2675571ee4d53c42be91e1",
+  "rawBytes": 1576104,
+  "sourceSpanS": 5.000282807,
+  "rawSha256": "fc1eb31bcb86d242ba6f6813919ad37f91fe7085e520ae5e98e11e1ac382adc8",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 631241,
+    "sha256": "d4fe609ff71971672e0c4549e8c1172f171eb1df2744fff21dd7fb87ae00acad",
+    "callCount": 1206,
+    "status": "completed-offline-source-comparison"
+  }
+}

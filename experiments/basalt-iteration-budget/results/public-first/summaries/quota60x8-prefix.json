@@ -1,0 +1,69 @@
+{
+  "method": "quota60x8",
+  "case": "prefix",
+  "status": "completed-offline-source-comparison",
+  "expected": 101,
+  "processed": 101,
+  "emitted": 101,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 1,
+    "tracked": 100
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 100
+  },
+  "providerStates": {
+    "waiting": 34,
+    "conditional": 67
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 3,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 67
+  },
+  "candidates": 67,
+  "firstCandidateIndex": 34,
+  "lastCandidateIndex": 100,
+  "sourceRejected": 0,
+  "originalSupport": 99,
+  "graphBeforeNonempty": 72,
+  "graphAfterNonempty": 73,
+  "maximumBeforeAssociatedIds": 42,
+  "maximumAfterAssociatedIds": 42,
+  "optimizerAttempted": 97,
+  "optimizerConverged": 94,
+  "observedPackets": 100,
+  "maximumCurrentObservations": 60,
+  "topupEvents": 3,
+  "topupDetectionsAdded": 4,
+  "firstLostIndex": null,
+  "maximumKernelCallWallMs": 1122.4957269999977,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "maximumOptimizerAttempts": 8,
+  "inputDigest": "191b4266d8c76f5f2dbb721644f00e4e81f2c7f55c2675571ee4d53c42be91e1",
+  "rawBytes": 1622460,
+  "sourceSpanS": 5.000282807,
+  "rawSha256": "89e72a64dffe9395e612af8fe01cf3e5798e72f48362837642ac4fd8fc4f16ae",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 646316,
+    "sha256": "29f6de5120b9542ca76e50227eabe4f5e850bd45560f87425a196d6acd61543b",
+    "callCount": 1206,
+    "status": "completed-offline-source-comparison"
+  }
+}

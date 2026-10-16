@@ -1,0 +1,74 @@
+{
+  "method": "quota60x16",
+  "case": "nominal",
+  "status": "completed-offline-source-comparison",
+  "expected": 201,
+  "processed": 201,
+  "emitted": 201,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 4,
+    "tracked": 194,
+    "unknown": 3
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 194,
+    "insufficient-consistent-tracks": 3,
+    "features-reseeded": 3
+  },
+  "providerStates": {
+    "waiting": 33,
+    "conditional": 125,
+    "lost": 43
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 2,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 125,
+    "unexpected-support_lost": 43
+  },
+  "candidates": 125,
+  "firstCandidateIndex": 33,
+  "lastCandidateIndex": 157,
+  "sourceRejected": 0,
+  "originalSupport": 190,
+  "graphBeforeNonempty": 142,
+  "graphAfterNonempty": 146,
+  "maximumBeforeAssociatedIds": 63,
+  "maximumAfterAssociatedIds": 63,
+  "optimizerAttempted": 197,
+  "optimizerConverged": 180,
+  "observedPackets": 194,
+  "maximumCurrentObservations": 68,
+  "topupEvents": 32,
+  "topupDetectionsAdded": 72,
+  "firstLostIndex": 158,
+  "maximumKernelCallWallMs": 824.8030629999994,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "inputDigest": "002cd9384c4b8dcadf1a7821f511e7f4c1c6675cfc785d09682bc5d7bbc11a85",
+  "rawBytes": 3329108,
+  "sourceSpanS": 10.001321474,
+  "rawSha256": "f8ae0303f625e3b29e7968462878fe994a7bad403f6c99477a98a4e81a59126c",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 1275916,
+    "sha256": "e5aae2c5505df34aac86cca2f447f5d13faab0e66d17b5fbc402c90d19757f8e",
+    "callCount": 2403,
+    "status": "completed-offline-source-comparison"
+  }
+}

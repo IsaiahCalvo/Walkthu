@@ -1,0 +1,110 @@
+{
+  "scope": "noncircular small-result inventory, no raw rows/images/tapes/coordinates",
+  "artifacts": [
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/aggregate.json",
+      "bytes": 3781,
+      "sha256": "114aaef9545eaa73a68e5fd3096f7fdcf77443189aafaea0f7225143c38b46e1"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/derived-metadata.json",
+      "bytes": 62811,
+      "sha256": "5db0cf9ae400d6507e0355414f99f81d28ddd758c98987634ec7c81a8608f912"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/descriptive-source.json",
+      "bytes": 1220,
+      "sha256": "96deb392ba6f3c18767fc69a69581db48f2d14e8d1d36a5a2741c7ac74772fca"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/external-artifacts.json",
+      "bytes": 33252,
+      "sha256": "daf716976b8c492f65e1e9ebceccf92f51019cf3f981a3403473116c70fc8a1c"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/receipt.json",
+      "bytes": 80208,
+      "sha256": "908a439078f77cc3333d93784e05689c97a6a2aeff837282f84726725b4d52c0"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline16-empty.json",
+      "bytes": 1766,
+      "sha256": "f6af1af7db6fa85f13265d0dd47fdc96992e2a8fe1c776f9595eef319c4dc204"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline16-frozen.json",
+      "bytes": 1886,
+      "sha256": "ef260ed74bc99aaac066c9958ea1762b7366dfc5499b64e1bc802f101ff8f8b6"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline16-nominal.json",
+      "bytes": 2163,
+      "sha256": "5d07f4aea3a97566f62007ad92b7456499b10e984526685ee9c48b44f3bee7cb"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline16-prefix.json",
+      "bytes": 2008,
+      "sha256": "3d813b554f1f0c17524182fe94f56d1c546d999136addecf2ebe0263fee2b36d"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline8-empty.json",
+      "bytes": 1757,
+      "sha256": "21126c203a9ad59dfdce58044818def77dfcc5063f565556f0f20d04257ccbd0"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline8-frozen.json",
+      "bytes": 1884,
+      "sha256": "d9425e047e5c9f1c606fa8140664970a36c859c88b5e030d68d3ed81642abf4d"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline8-nominal.json",
+      "bytes": 2127,
+      "sha256": "0f3cdf93d6b0861d73b81814e1b23fb4240680261f164409540c7345e2b6b791"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/baseline8-prefix.json",
+      "bytes": 2014,
+      "sha256": "7dbaf75bea71cabf6292f290a2fe3a7dcf4de471321a1158cd5de602e9f84344"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x16-empty.json",
+      "bytes": 1765,
+      "sha256": "a431d3e6fbbce53cdf79b5a18b610f19e325333d5e12a89b2aef6c15229f0f45"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x16-frozen.json",
+      "bytes": 1885,
+      "sha256": "4262fc6e1ce947c46ff3c12f4e2146fe8ebac3b3c81f3499784bbb2245de144e"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x16-nominal.json",
+      "bytes": 2165,
+      "sha256": "cedf92a0d3d31043818f56989aeea316fb42873969f59fbeed3f23c0181f8f57"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x16-prefix.json",
+      "bytes": 2015,
+      "sha256": "eb686a1a7fe91ba602c82396300ec5f3925b6141bf90b112988e7bc66516adde"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x8-empty.json",
+      "bytes": 1764,
+      "sha256": "9061ba7b8a0a011f0b75db6580e91032d34325b5cfa38af8bc1a3ecd3e9d1a40"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x8-frozen.json",
+      "bytes": 1883,
+      "sha256": "8ae5865e42b9a9cfb05aa2e4feabf60bd0f689079b600c7ae75449fef2b47a19"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x8-nominal.json",
+      "bytes": 2129,
+      "sha256": "6f2d3b0cdd6a1b9ebcde313369e819f6d5ee443b439391f05c692bd326474b54"
+    },
+    {
+      "path": "experiments/basalt-iteration-budget/results/public-first/summaries/quota60x8-prefix.json",
+      "bytes": 2014,
+      "sha256": "22e2ecf19fbe785bc2b5073946815051e29d48cbb7056659d7ec708a9c5c187f"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "method": "quota60x8",
+  "case": "nominal",
+  "status": "completed-offline-source-comparison",
+  "expected": 201,
+  "processed": 201,
+  "emitted": 201,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 4,
+    "tracked": 194,
+    "unknown": 3
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 194,
+    "insufficient-consistent-tracks": 3,
+    "features-reseeded": 3
+  },
+  "providerStates": {
+    "waiting": 34,
+    "conditional": 109,
+    "lost": 58
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 61,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 109
+  },
+  "candidates": 109,
+  "firstCandidateIndex": 34,
+  "lastCandidateIndex": 142,
+  "sourceRejected": 0,
+  "originalSupport": 190,
+  "graphBeforeNonempty": 142,
+  "graphAfterNonempty": 146,
+  "maximumBeforeAssociatedIds": 63,
+  "maximumAfterAssociatedIds": 63,
+  "optimizerAttempted": 197,
+  "optimizerConverged": 178,
+  "observedPackets": 194,
+  "maximumCurrentObservations": 68,
+  "topupEvents": 32,
+  "topupDetectionsAdded": 72,
+  "firstLostIndex": 143,
+  "maximumKernelCallWallMs": 806.8247639999972,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "maximumOptimizerAttempts": 8,
+  "inputDigest": "002cd9384c4b8dcadf1a7821f511e7f4c1c6675cfc785d09682bc5d7bbc11a85",
+  "rawBytes": 3305176,
+  "sourceSpanS": 10.001321474,
+  "rawSha256": "c42a0d559024e26f1a86c2b739bbb9a39377f662d3db0395cae89f49102512ca",
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 1273512,
+    "sha256": "3e3b9dcc37814ba064b99f0df09b603908c2dc26d31fa98047bd663fedfc89ae",
+    "callCount": 2403,
+    "status": "completed-offline-source-comparison"
+  }
+}
