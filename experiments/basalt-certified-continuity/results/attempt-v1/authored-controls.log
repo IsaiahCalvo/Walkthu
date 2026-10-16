@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: source-certified four-future reentry is separate; strict lost stays lost
+ok 1 - source-certified four-future reentry is separate; strict lost stays lost
+  ---
+  duration_ms: 489.991301
+  type: 'test'
+  ...
+# Subtest: unavailable admission never learns authority from packets
+ok 2 - unavailable admission never learns authority from packets
+  ---
+  duration_ms: 46.774449
+  type: 'test'
+  ...
+# Subtest: missing or partial certificate is sticky fatal, including warmup
+ok 3 - missing or partial certificate is sticky fatal, including warmup
+  ---
+  duration_ms: 52.599748
+  type: 'test'
+  ...
+# Subtest: new module instance cannot launder handle1 or generation1
+ok 4 - new module instance cannot launder handle1 or generation1
+  ---
+  duration_ms: 602.10086
+  type: 'test'
+  ...
+# Subtest: new/reset/reinitialized/destroyed source evidence cannot reenter
+ok 5 - new/reset/reinitialized/destroyed source evidence cannot reenter
+  ---
+  duration_ms: 1329.522123
+  type: 'test'
+  ...
+# Subtest: wrong model, registered collector, world or processing rejects
+ok 6 - wrong model, registered collector, world or processing rejects
+  ---
+  duration_ms: 1249.640127
+  type: 'test'
+  ...
+# Subtest: restoration return without exact state equality is fatal
+ok 7 - restoration return without exact state equality is fatal
+  ---
+  duration_ms: 292.349861
+  type: 'test'
+  ...
+# Subtest: partial hook accounting, overflow and contradictory optimizer counts reject
+ok 8 - partial hook accounting, overflow and contradictory optimizer counts reject
+  ---
+  duration_ms: 937.029793
+  type: 'test'
+  ...
+# Subtest: stale target/consumed, skipped sequence and revision mismatch reject
+ok 9 - stale target/consumed, skipped sequence and revision mismatch reject
+  ---
+  duration_ms: 741.447381
+  type: 'test'
+  ...
+# Subtest: warmup has a complete zero-trial certificate; hidden warmup trial rejects
+ok 10 - warmup has a complete zero-trial certificate; hidden warmup trial rejects
+  ---
+  duration_ms: 25.818467
+  type: 'test'
+  ...
+# Subtest: source certificate cannot compensate for missing/bad geometry
+ok 11 - source certificate cannot compensate for missing/bad geometry
+  ---
+  duration_ms: 761.849194
+  type: 'test'
+  ...
+# Subtest: IDs and hosts must bridge actual pre-gap lineage
+ok 12 - IDs and hosts must bridge actual pre-gap lineage
+  ---
+  duration_ms: 332.800561
+  type: 'test'
+  ...
+# Subtest: all visual/source positives and independent scopes remain mandatory
+ok 13 - all visual/source positives and independent scopes remain mandatory
+  ---
+  duration_ms: 1778.278822
+  type: 'test'
+  ...
+# Subtest: gap clock is inclusive1000ms and repeated failures do not restart it
+ok 14 - gap clock is inclusive1000ms and repeated failures do not restart it
+  ---
+  duration_ms: 1047.43449
+  type: 'test'
+  ...
+# Subtest: no skipped row or duplicated packet can warm future guards
+ok 15 - no skipped row or duplicated packet can warm future guards
+  ---
+  duration_ms: 424.833239
+  type: 'test'
+  ...
+# Subtest: startup nonconvergence no pose, no recovery episode
+ok 16 - startup nonconvergence no pose, no recovery episode
+  ---
+  duration_ms: 84.525226
+  type: 'test'
+  ...
+# Subtest: claims of physical/full-frame authority reject
+ok 17 - claims of physical/full-frame authority reject
+  ---
+  duration_ms: 41.184845
+  type: 'test'
+  ...
+# Subtest: accessor payload is rejected without calling getter
+ok 18 - accessor payload is rejected without calling getter
+  ---
+  duration_ms: 2.324532
+  type: 'test'
+  ...
+# Subtest: closed owner stays fatal; default disabled supplies no pose
+ok 19 - closed owner stays fatal; default disabled supplies no pose
+  ---
+  duration_ms: 223.302944
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11015.137755
