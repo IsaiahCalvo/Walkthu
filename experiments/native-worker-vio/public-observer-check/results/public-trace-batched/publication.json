@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-public-observer-publication-v1",
+  "historical_source_commit": "c0a6fabc934fe2814c313bcd0f4b9a8fb1bee9ff",
+  "source_freeze_sha256": "38b995d93d7fd54fb78f8b530f9611273e74ed3240fefbf63312bf75e6abd07f",
+  "status": "failed",
+  "native_qualified_positions": 0,
+  "raw_rows_in_git": false,
+  "leaves": [
+    {
+      "path": "asset-requests.json",
+      "bytes": 8125,
+      "sha256": "ba4c709f54c193915b4b710c7e9ac5a38f23f9bb897057f61ee8b9687c3f1041"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 83141,
+      "sha256": "bee1c346fec04c261fce58fbaed36e1a07aec27875c00226165b89f51fcb8eb7"
+    },
+    {
+      "path": "metadata-summary.json",
+      "bytes": 39642,
+      "sha256": "552b14316a81c6fbd24599feb8e1cf0d6b5a5ea20691a5416d098d45c17cd43f"
+    },
+    {
+      "path": "node-stdout.txt",
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1092,
+      "sha256": "35e04f0cb415ec4c119105af6f0d4dde45353fae1b433578270e4e92211eaeac"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 1246,
+      "sha256": "0c5e3a0f3f072c683d00eca98432423f47a7f71d2b4233089b3a1747b649c033"
+    },
+    {
+      "path": "outer.json",
+      "bytes": 1346,
+      "sha256": "930009e7769f63c1ab41437a8866be0dc267a7d15ff696198d15ec176f6f5da5"
+    },
+    {
+      "path": "phase-metadata.jsonl",
+      "bytes": 153657,
+      "sha256": "7e6e1598da1217da3b36c76ba1cef498f5d46b2dda9bdf47dfee298c7fee88de"
+    },
+    {
+      "path": "report.md",
+      "bytes": 5614,
+      "sha256": "18018e8c730340b3503e6979f31770dd9c29749615497443542219e4baf005fe"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 65106,
+      "sha256": "38b995d93d7fd54fb78f8b530f9611273e74ed3240fefbf63312bf75e6abd07f"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 4261,
+      "sha256": "d2a272474c2472d75b9faa9873829afbe1bc039b14a0a11808226c6cf311179e"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 5184,
+      "sha256": "3dfb11e39e372ba9df0cc6a75bcb2b518a04306e8abe18af508e4855ca738e5b"
+    },
+    {
+      "path": "trace-metadata.jsonl",
+      "bytes": 490499,
+      "sha256": "1ca9342f6af55cc9cd42028df16c528f79917322f5f310b5d77eb44473b62b12"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "status": "failed",
+  "action": "browser",
+  "whole_cap_s": 180,
+  "safety_observer_cap_s": 188,
+  "freeze": "38b995d93d7fd54fb78f8b530f9611273e74ed3240fefbf63312bf75e6abd07f",
+  "source_commit": "c0a6fabc934fe2814c313bcd0f4b9a8fb1bee9ff",
+  "public_input": true,
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 259816,
+    "historical_pid1_zombies_claimed": false
+  },
+  "historical_native_build": "7e341409 separate failed20min attempt; terminal before this launch per parent",
+  "pid": 259817,
+  "exit_code": 1,
+  "cleanup": {
+    "observed_owned_processes": 33,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 1246,
+    "sha256": "0c5e3a0f3f072c683d00eca98432423f47a7f71d2b4233089b3a1747b649c033"
+  },
+  "complete_process_wall_s": 79.04589507798664
+}
