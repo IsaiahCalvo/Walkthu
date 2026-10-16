@@ -13,7 +13,9 @@ function diagnosticText(value: NativeDiagnostic<string | number> | undefined): s
 }
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
-export function IndoorCaptureSession({ processor, onClose }: { processor?: IndoorCaptureProcessor; onClose(): void }) {
+export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics" }: {
+  processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
+}) {
   const [NativeView, setNativeView] = useState<ReturnType<typeof getIndoorCaptureView>>(null);
   const available = useRef(false);
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
@@ -54,20 +56,20 @@ export function IndoorCaptureSession({ processor, onClose }: { processor?: Indoo
           onAuxiliary={event => { void controller.receiveAuxiliary(ticket, event.nativeEvent); }} />
       ) : null}
       <View style={styles.panel}>
-        <Text style={styles.title}>Indoor sources · position unavailable</Text>
+        <Text style={styles.title}>{presentation === "source-only" ? "Camera source" : "Indoor sources · position unavailable"}</Text>
         <Text style={styles.status}>
-          {NativeView ? `${snapshot.phase} · ${snapshot.featureCount} features · ${snapshot.imuSamplesReceived} IMU samples received` : "Indoor capture unavailable in this build"}
+          {NativeView ? (presentation === "source-only" ? snapshot.phase : `${snapshot.phase} · ${snapshot.featureCount} features · ${snapshot.imuSamplesReceived} IMU samples received`) : "Indoor capture unavailable in this build"}
         </Text>
-        {NativeView ? <>
+        {NativeView && presentation === "diagnostics" ? <>
           <Text style={styles.status}>Native: {diagnosticText(diagnostics.status?.details.reason)} · accel {diagnosticText(sensorReport?.sensors.accelerometer)} · gyro {diagnosticText(sensorReport?.sensors.gyroscope)}</Text>
           <Text style={styles.status}>ACK drops F/I: {diagnosticText(diagnostics.frame?.details.droppedForUnacknowledgedFrame)}/{diagnosticText(diagnostics.imu?.details.droppedBatchesForUnacknowledgedImu)} · IMU dropped: {diagnosticText(diagnostics.imu?.details.droppedSamples)} · request: {diagnosticText(imuRequest)}µs</Text>
           <Text style={styles.status}>Mag/P: {diagnosticText(diagnostics.auxiliarySensorReport?.details.sensors.magnetic)}/{diagnosticText(diagnostics.auxiliarySensorReport?.details.sensors.pressure)} · {snapshot.auxiliarySamplesReceived} auxiliary · clock {snapshot.nativeClockRead?.state ?? "unknown"}</Text>
         </> : null}
         <View style={styles.controls}>
           {snapshot.active || snapshot.phase === "permission" ? (
-            <Pressable accessibilityRole="button" onPress={stop} style={styles.button}><Text style={styles.buttonText}>Stop sources</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={stop} style={styles.button}><Text style={styles.buttonText}>{presentation === "source-only" ? "Stop camera" : "Stop sources"}</Text></Pressable>
           ) : NativeView ? (
-            <Pressable accessibilityRole="button" onPress={() => { void controller.start(); }} style={styles.button}><Text style={styles.buttonText}>Start sources</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { void controller.start(); }} style={styles.button}><Text style={styles.buttonText}>{presentation === "source-only" ? "Start camera" : "Start sources"}</Text></Pressable>
           ) : null}
           <Pressable accessibilityRole="button" onPress={close} style={styles.secondary}><Text>Close</Text></Pressable>
         </View>
