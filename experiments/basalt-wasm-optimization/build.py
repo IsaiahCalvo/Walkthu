@@ -76,7 +76,7 @@ def main():
         verify(plan['inputs_sha256']);verify(plan['headers_sha256'])
         run('sdk-verification',plan['sdk_verification_command'])
         run('baseline-relink',plan['baseline_relink_command'])
-        if sha(directory/'baseline-relinked.wasm')!=plan['baseline_module_sha256']: raise ValueError('Baseline relink byte identity failed')
+        if sha(directory/'reactor.wasm')!=plan['baseline_module_sha256']: raise ValueError('Baseline relink byte identity failed')
         run('scalar-o3-estimator',plan['optimized_compile_command'])
         # Recheck every actual compiler dependency, including newly introduced headers.
         dep=directory/'optimized.d';paths=shlex.split(dep.read_text().replace('\\\n',' ').split(':',1)[1])

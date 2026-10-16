@@ -164,7 +164,7 @@
     "-Wl,-z,stack-size=8388608",
     "-Wl,--allow-undefined-file=/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/exception-imports.txt",
     "-o",
-    "$OUT/baseline-relinked.wasm",
+    "$OUT/reactor.wasm",
     "/workspace/scratch/basalt-incremental-support-external/build/wasm-bridge.o",
     "-mexec-model=reactor",
     "-Wl,--export=walkthu_alloc",
@@ -2904,10 +2904,10 @@
   },
   "own_source_sha256": {
     "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
-    "build.py": "28ab451cad0b0d189c65e281eb0ce4c5013296ccdc84a954671efeaed24becb7",
+    "build.py": "66d3c028cc90a05d713baf1a27c61f2fdcf84e6926641c020c13729cfd797f55",
     "compare.mjs": "df126c7da16e6497fa9006935461e783d2c2cdcbc22dc256ac25457b2f414896",
     "compare.test.mjs": "6b27a38023df45f4fc6f669ae2de77cc7bb5f6bb839ee62788943d3845b90e87",
-    "protocol.md": "8c77f4575269df6ac520ccacd70ee36cda8ac8bf46a4b0f50cbdf4bba8f11db4"
+    "protocol.md": "b68c29235e8814aec3edfe45531f7871a20f6747648048b735cec4fee8e283a0"
   },
   "execution_cap_s": 900,
   "cleanup_cap_s": 20,
@@ -2923,5 +2923,12 @@
     "value": 7,
     "inclusive_attempts": 8
   },
-  "later_replay_scope": "Separately frozen walkthu-basalt-abi-tape-v1 header/call/footer, exact pre-call packets and UTF8 files; original config7 only; no GT/reconstruction. Nineteen comparator controls authored, unexecuted."
+  "later_replay_scope": "Separately frozen walkthu-basalt-abi-tape-v1 header/call/footer, exact pre-call packets and UTF8 files; original config7 only; no GT/reconstruction. Nineteen comparator controls authored, unexecuted.",
+  "prior_failed_attempt": {
+    "receipt": "/workspace/scratch/basalt-wasm-optimization-external/329ee471715746a0aad04f76d58d5706/receipt.json",
+    "plan_sha256": "def50a2c3287290f5d502804c4138b8b70e48ced4978ff1da2632f7050a49e2e",
+    "wall_s": 31.727610567002557,
+    "cause": "module basename in name custom subsection",
+    "identity_requirement_unchanged": true
+  }
 }

@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: exact raw ns strings cannot round into parity
+ok 1 - exact raw ns strings cannot round into parity
+  ---
+  duration_ms: 4.241629
+  type: 'test'
+  ...
+# Subtest: only the four declared host-time field names are omitted
+ok 2 - only the four declared host-time field names are omitted
+  ---
+  duration_ms: 0.568444
+  type: 'test'
+  ...
+# Subtest: position has declared tiny numeric tolerance and no origin/scale fit
+ok 3 - position has declared tiny numeric tolerance and no origin/scale fit
+  ---
+  duration_ms: 1.027126
+  type: 'test'
+  ...
+# Subtest: graph and optimizer decisions/counts remain exact
+ok 4 - graph and optimizer decisions/counts remain exact
+  ---
+  duration_ms: 0.359226
+  type: 'test'
+  ...
+# Subtest: quaternion sign is not silently normalized
+ok 5 - quaternion sign is not silently normalized
+  ---
+  duration_ms: 0.912541
+  type: 'test'
+  ...
+# Subtest: unknown/failed/null fields and unrecognized new fields cannot disappear
+ok 6 - unknown/failed/null fields and unrecognized new fields cannot disappear
+  ---
+  duration_ms: 1.548857
+  type: 'test'
+  ...
+# Subtest: exact pre-call tape retains beyond-safe-integer ns and explicit false validity
+ok 7 - exact pre-call tape retains beyond-safe-integer ns and explicit false validity
+  ---
+  duration_ms: 13.706183
+  type: 'test'
+  ...
+# Subtest: WASI file strings must match exact supplied bytes, including whitespace
+ok 8 - WASI file strings must match exact supplied bytes, including whitespace
+  ---
+  duration_ms: 4.256663
+  type: 'test'
+  ...
+# Subtest: file hash cannot attest different bytes
+ok 9 - file hash cannot attest different bytes
+  ---
+  duration_ms: 4.342306
+  type: 'test'
+  ...
+# Subtest: module and host identities bind tape to actual original execution
+ok 10 - module and host identities bind tape to actual original execution
+  ---
+  duration_ms: 3.672015
+  type: 'test'
+  ...
+# Subtest: camera validity is required, with no reconstruction from observations
+ok 11 - camera validity is required, with no reconstruction from observations
+  ---
+  duration_ms: 5.433817
+  type: 'test'
+  ...
+# Subtest: ordinal gap, duplicate, negative and string ordinal fail before replay
+ok 12 - ordinal gap, duplicate, negative and string ordinal fail before replay
+  ---
+  duration_ms: 1.859903
+  type: 'test'
+  ...
+# Subtest: truth/expected outputs cannot be supplied to numerical component
+ok 13 - truth/expected outputs cannot be supplied to numerical component
+  ---
+  duration_ms: 1.335288
+  type: 'test'
+  ...
+# Subtest: wrong epoch, scope or reused handle is rejected
+ok 14 - wrong epoch, scope or reused handle is rejected
+  ---
+  duration_ms: 3.551316
+  type: 'test'
+  ...
+# Subtest: truncation and missing footer cannot qualify a partial tape
+ok 15 - truncation and missing footer cannot qualify a partial tape
+  ---
+  duration_ms: 3.062084
+  type: 'test'
+  ...
+# Subtest: call/camera denominator mismatch fails
+ok 16 - call/camera denominator mismatch fails
+  ---
+  duration_ms: 0.496007
+  type: 'test'
+  ...
+# Subtest: failed terminal source attempt is preserved as failed, not rewritten as completed
+ok 17 - failed terminal source attempt is preserved as failed, not rewritten as completed
+  ---
+  duration_ms: 8.000538
+  type: 'test'
+  ...
+# Subtest: create must be first and scope is never inferred from later calls
+ok 18 - create must be first and scope is never inferred from later calls
+  ---
+  duration_ms: 0.274795
+  type: 'test'
+  ...
+# Subtest: receipt substitution and rounded numeric ns cannot replace exact source strings
+ok 19 - receipt substitution and rounded numeric ns cannot replace exact source strings
+  ---
+  duration_ms: 2.830713
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 732.767929
