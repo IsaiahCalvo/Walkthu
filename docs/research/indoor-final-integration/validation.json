@@ -333,5 +333,27 @@
     "node_tests": 9,
     "publication_leaves": 52,
     "actual_build_or_replay": "notstarted;900s buildqueued"
+  },
+  "openvins_separate_resume_actual": {
+    "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
+    "status": "timeout before driver object",
+    "whole_attempt_s": 529.5995182860061,
+    "cumulative_original_and_resume_s": 1388.4828875899839,
+    "library_objects": 35,
+    "library_sha256": "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520",
+    "new_compiler_actions_completed": 8,
+    "driver_linked": false,
+    "loader_smokes_rejects_public_rows": "not run",
+    "posthash": "passed",
+    "receipt_no_children_remaining": false,
+    "independent_live_members": 0,
+    "evidence": "experiments/openvins-calibration/results/resume-actual-timeout.json"
+  },
+  "original_frontend_current": {
+    "source": "40d0e7b",
+    "freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+    "parent_verified_leaves": 35,
+    "state": "exclusive native build running; actual results pending",
+    "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification"
   }
 }

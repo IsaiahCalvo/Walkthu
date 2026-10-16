@@ -528,21 +528,29 @@ workers and a2400-second cap after the exclusive native slot releases; the first
 interrupted attempt is preserved in motion-integrated-gate.json/log. No current
 production build/types or whole-suite pass is claimed for the new WebXR source.
 
-Current whole-attempt CPU owner is carry_heading_checks: the separately reviewed
-600-second exact-cache OpenVINS continuation (freeze5d5d029b...,100pins,230
-independent checks). It passed current preflight and is compiling, with no public
-sensor/image/reference input authorized. Source-only closure verified27cached
-objects,3452current header/link inputs,9remaining units+2links; historical header
-attestation stays false. The original85 artifacts remain immutable. Separate
-loader/smokes/rejection success and a compiled-closure audit must precede any
-public replay. Wait for its explicit whole-attempt CPU release, not this note.
+The separately frozen600-second OpenVINS continuation has terminated and released
+CPU. It completed all35 library objects and linked the genuine estimator library
+(SHA25621b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520),
+but timed out compiling the driver. Whole attempt529.599518s, cumulative original
+plus continuation1388.482888s; no driver, loader, six smokes, eight rejection checks
+or public rows ran. Posthash passes. The receipt retains no_children_remaining=false
+for an orphan zombie, while a separate /proc scan finds zero live group members.
+Original85 artifacts and pre-execution snapshots remain immutable. See
+resume-actual-timeout.json and resume-actual-partial-artifacts.json.
 
-Incremental graph support source is integrated separately:1188 independent
-checks,23Python/9Node controls and52publication leaves. Its900-second native/WASM
-build remains QUEUED, with numerical rows unopened. Original frontend parity is
-also QUEUED: matching real OpenCV scalar source/storage adaptation is prepared;
-the actual local-header pin and post-child aggregate-disk gaps were fixed before
-final source review. No native/WASM/frontend parity claim exists yet.
+Current exclusive CPU owner is jsfeat_basalt_integration: the independently
+reviewed original frontend native parity build (180s), followed only on successful
+compiled closure by seven authored jobs (30s). Frozen method3cbabc73... includes
+actual compiled-header pin and post-child aggregate disk checks. Current31 source
+and4 additive review leaves are parent-verified. No native result is claimed yet;
+no public data or WASM port is authorized. Wait for explicit whole-attempt release.
+
+Next CPU lane is the new full application verify:lint v2, then the incremental
+support native/WASM build. Incremental graph source is integrated separately:
+1188 independent checks,23Python/9Node controls and52publication leaves. Its
+900-second build remains QUEUED, with numerical rows unopened. A new, separately
+bounded driver-only OpenVINS closure may be prepared/reviewed without compilation;
+it cannot reset or rewrite the two prior stage budgets or evidence.
 
 Free current iOS App Store hosts DO exist: HelloXR and iQ3Connect accept arbitrary
 URLs. However30 executions of their exact public bundle methods reproduce pose

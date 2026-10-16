@@ -1,0 +1,16 @@
+{
+  "scope": "current integrated source/publication identity only, no compile/detector/data execution",
+  "source_commit": "be20c34",
+  "manifests": [
+    {
+      "path": "experiments/basalt-browser-frontend/results/manifest.json",
+      "sha256": "0751e0d569a87e3e059495a2f5d29eae76ab56701b683d477676281deb17ce2b",
+      "leaves_verified": 31
+    },
+    {
+      "path": "experiments/basalt-browser-frontend/results/precompile-review-inventory.json",
+      "sha256": "eff595940245a0b8ce7425c2eede7fb71800ea747a96499fe6ea1349ee8daaa3",
+      "leaves_verified": 4
+    }
+  ]
+}
