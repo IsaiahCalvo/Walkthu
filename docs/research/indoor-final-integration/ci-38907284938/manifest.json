@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-ci-evidence-v1",
+  "files": [
+    {
+      "path": "jobs.json",
+      "bytes": 3095,
+      "sha256": "ee39bbe4401b0b9258d3d3c30cc0a008a48953b544577f93ba995a546e64a453"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1118,
+      "sha256": "91a969ef368d98ff4a891981e2d911c2c05cbb660ce07009ddd7e00e209b8b17"
+    },
+    {
+      "path": "run.json",
+      "bytes": 14405,
+      "sha256": "8a56f9677e91a93745d3dfcd384695f70978f1cebf85600d612ba666eeceb551"
+    },
+    {
+      "path": "source-match.json",
+      "bytes": 1377,
+      "sha256": "644dc1fc59aab3bd9540f045ee7d314bfd37ae50ad9706c2f5f24fe67e4365ab"
+    },
+    {
+      "path": "workflow.yml",
+      "bytes": 483,
+      "sha256": "b32ae0bf11dbef8eef143e9894c1376db16ad6327f04e779b15a4ea443c64dad"
+    }
+  ]
+}
