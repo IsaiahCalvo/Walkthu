@@ -223,7 +223,7 @@ finally:
  finally:signal.setitimer(signal.ITIMER_REAL,0)
  receipt['postcheck_elapsed_s']=time.monotonic()-post;receipt['total_elapsed_s']=time.monotonic()-started
  transport=receipt.get('transport',{})
- if receipt['execution_elapsed_s']>600 or receipt['cleanup_elapsed_s']>20 or receipt['postcheck_elapsed_s']>20 or members or receipt.get('cleanup_error') or receipt.get('transport_cleanup_error') or transport.get('active_connections',0) or transport.get('pending_handlers',0) or transport.get('pending_accepted_connections',0) or transport.get('accept_thread_alive',False) or transport.get('budget_exhausted'):
+ if receipt['execution_elapsed_s']>600 or receipt['cleanup_elapsed_s']>20 or receipt['postcheck_elapsed_s']>20 or members or receipt.get('cleanup_error') or receipt.get('transport_cleanup_error') or transport.get('admitted_handlers',0) or transport.get('active_connections',0) or transport.get('pending_handlers',0) or transport.get('pending_accepted_connections',0) or transport.get('accept_thread_alive',False) or transport.get('budget_exhausted'):
   receipt.update(state='failed',exit_code=1,bounds_or_cleanup_failed=True)
  if receipt['state']=='execution-complete':receipt['state']='passed'
  save()

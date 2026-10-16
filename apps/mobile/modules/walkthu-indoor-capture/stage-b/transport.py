@@ -53,13 +53,15 @@ def readable_sources(request,remote):
  return pending+[source for source in readable if source not in pending]
 
 class Meter:
- def __init__(self,limit=1073741824):
+ def __init__(self,limit=1073741824,max_connections=32):
+  if type(max_connections) is not int or not 1<=max_connections<=32:raise ValueError('connection bound')
+  self.max_connections=max_connections;self.admitted_handlers=0;self.peak_admitted_handlers=0
   if not isinstance(limit,int) or not 1<=limit<=1073741824:raise ValueError('TLS limit')
   self.limit=limit;self.total=0;self.exhausted=False;self.lock=threading.Lock();self.active=set();self.hosts={};self.errors={};self.connections=0;self.stopping=threading.Event()
  def error(self,reason):
   with self.lock:self.errors[reason]=self.errors.get(reason,0)+1
  def snapshot(self):
-  with self.lock:return {'tls_bytes_read_both_directions':self.total,'limit':self.limit,'budget_exhausted':self.exhausted,'active_connections':len(self.active),'connections':self.connections,'hosts':dict(self.hosts),'errors':dict(self.errors),'measurement':'application socket TLS bytes in both directions; CONNECT headers excluded; not a packet-level wire counter'}
+  with self.lock:return {'tls_bytes_read_both_directions':self.total,'limit':self.limit,'budget_exhausted':self.exhausted,'active_connections':len(self.active),'configured_connection_bound':self.max_connections,'admitted_handlers':self.admitted_handlers,'peak_admitted_handlers':self.peak_admitted_handlers,'connections':self.connections,'hosts':dict(self.hosts),'errors':dict(self.errors),'measurement':'application socket TLS bytes in both directions; CONNECT headers excluded; not a packet-level wire counter'}
  def forward(self,source,target):
   # Only called after select indicates data; each source socket has one handler reader.
   with self.lock:
@@ -116,7 +118,7 @@ class Server(socketserver.ThreadingTCPServer):
  daemon_threads=True
  block_on_close=False
  def __init__(self,meter,upstream):
-  self.upstream=upstream;self.meter=meter;self.permits=threading.BoundedSemaphore(4)
+  self.upstream=upstream;self.meter=meter;self.permits=threading.BoundedSemaphore(meter.max_connections)
   self.guard=threading.Lock();self.requests=set();self.handlers=set()
   super().__init__(('127.0.0.1',0),Handler)
  def process_request(self,request,address):
@@ -127,9 +129,12 @@ class Server(socketserver.ThreadingTCPServer):
    except OSError:pass
    self.close_request(request);return
   with self.guard:self.requests.add(request)
+  with self.meter.lock:
+   self.meter.admitted_handlers+=1;self.meter.peak_admitted_handlers=max(self.meter.peak_admitted_handlers,self.meter.admitted_handlers)
   try:super().process_request(request,address)
   except BaseException:
    with self.guard:self.requests.discard(request)
+   with self.meter.lock:self.meter.admitted_handlers-=1
    self.permits.release();self.close_request(request);raise
  def process_request_thread(self,request,address):
   thread=threading.current_thread()
@@ -137,11 +142,12 @@ class Server(socketserver.ThreadingTCPServer):
   try:super().process_request_thread(request,address)
   finally:
    with self.guard:self.handlers.discard(thread);self.requests.discard(request)
+   with self.meter.lock:self.meter.admitted_handlers-=1
    self.permits.release()
 
 class Transport:
- def __init__(self,limit=1073741824):
-  self.upstream=Upstream();self.meter=Meter(limit);self.server=Server(self.meter,self.upstream)
+ def __init__(self,limit=1073741824,max_connections=32):
+  self.upstream=Upstream();self.meter=Meter(limit,max_connections);self.server=Server(self.meter,self.upstream)
   self.thread=threading.Thread(target=self.server.serve_forever,kwargs={'poll_interval':0.1},daemon=True);self.started=False
  def start(self):self.thread.start();self.started=True;return self.server.server_address[1]
  def close(self):

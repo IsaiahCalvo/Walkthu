@@ -148,8 +148,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 9151,
-      "sha256": "708b0e4f6435cefed6737410786c7fecfd5f34393c6520df5e8b42f42f8a4b81"
+      "bytes": 10102,
+      "sha256": "e92565047c66cd31de9176f5c57e9b12994ba86524db534f75e5ce758fc973e9"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
@@ -160,6 +160,11 @@
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
       "bytes": 1523,
       "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json",
+      "bytes": 115202,
+      "sha256": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json",
@@ -183,13 +188,13 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 6847,
-      "sha256": "d0d34c456d73445542c62406b67fd8649f1cb8222d769580049d9f2840deecc4"
+      "bytes": 7798,
+      "sha256": "f654c2e544ab29fe1ecb038266a4745689538f9f958e74fd10fbb29567ef907b"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 16319,
-      "sha256": "db33e1a8061e03f22aefd3fa770d8a1699a81922d9f10202c320cc1d875865ec"
+      "bytes": 16359,
+      "sha256": "5914be3b2c9ba5e9481c40b8f49e51d0dbd904d67ab1fc3ebdda1495157ae460"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -208,8 +213,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
-      "bytes": 6454,
-      "sha256": "7411e4799d19d59432150a873cc0da7443e4a8db8c5497dbb6d0c76c4d0131b2"
+      "bytes": 7815,
+      "sha256": "ad214366ae8c2739ba0e1d216df536dcc23b0d811eae6aa4ff88b14d97c517b6"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
@@ -218,13 +223,13 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
-      "bytes": 8968,
-      "sha256": "59758a89393d4145394d7a42edcf1e3af637f831de2bb11ee7c58e9a129ffcc6"
+      "bytes": 9661,
+      "sha256": "8d04118d6c6d68bd98ac71194038b05c069b20a5966e0b418fab97989dbeb0e5"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport_preflight.py",
-      "bytes": 4773,
-      "sha256": "b89ce153065f5cb675ef753f45dac78e5436a7956bcfb614f8fdc7b4e291fe34"
+      "bytes": 4813,
+      "sha256": "8ac476b71b8f1ab69f08ac95652f3dc5b5be9d435ae2dfd9ebd57221212f7860"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
@@ -2112,8 +2117,8 @@
       "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
     }
   ],
-  "input_count": 422,
-  "total_source_bytes": 2174095,
+  "input_count": 423,
+  "total_source_bytes": 2293333,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2125,5 +2130,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Verified TLS upstream pending-byte drain and socket/deadline vs DNS bounds qualified, before new controls/network/compiler"
+  "amendment": "Explicit parent-authorized1..32 CONNECT admission; configured/current/peak evidence and32+1 loopback negative control, original failures retained"
 }

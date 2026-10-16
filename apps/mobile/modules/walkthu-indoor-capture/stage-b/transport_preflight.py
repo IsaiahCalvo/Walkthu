@@ -55,6 +55,6 @@ finally:
   except BaseException:receipt.update(state='failed',exit_code=1,cleanup_error='relay-close-failed')
  receipt['cleanup_elapsed_s']=time.monotonic()-cleanup;receipt['total_elapsed_s']=time.monotonic()-start
  transport=receipt.get('transport',{})
- if receipt['execution_elapsed_s']>20 or receipt['cleanup_elapsed_s']>7 or transport.get('active_connections') or transport.get('pending_handlers') or transport.get('pending_accepted_connections') or transport.get('accept_thread_alive') or transport.get('budget_exhausted') or (receipt['state']=='passed' and transport.get('tls_bytes_read_both_directions',0)==0):receipt.update(state='failed',exit_code=1,bounds_failed=True)
+ if receipt['execution_elapsed_s']>20 or receipt['cleanup_elapsed_s']>7 or transport.get('admitted_handlers',0) or transport.get('active_connections') or transport.get('pending_handlers') or transport.get('pending_accepted_connections') or transport.get('accept_thread_alive') or transport.get('budget_exhausted') or (receipt['state']=='passed' and transport.get('tls_bytes_read_both_directions',0)==0):receipt.update(state='failed',exit_code=1,bounds_failed=True)
  save()
 print(ROOT/'receipt.json');raise SystemExit(receipt['exit_code'])

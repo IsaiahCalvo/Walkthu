@@ -1,5 +1,5 @@
 """Authored tiny archive/transport controls; no SDK/compiler/official network."""
-import io,pathlib,socket,tarfile,tempfile,unittest,zipfile
+import io,pathlib,socket,tarfile,tempfile,time,unittest,zipfile
 from safe_extract import extract
 from transport import Meter,Transport,Upstream,readable_sources
 from unittest import mock
@@ -38,6 +38,25 @@ class Extraction(unittest.TestCase):
    with self.assertRaises(ValueError):extract(archive,root/'out')
 
 class Relay(unittest.TestCase):
+ def test_connection_bound_is_explicit_and_finite(self):
+  for invalid in [0,33,True,1.5]:
+   with self.subTest(invalid=invalid),self.assertRaises(ValueError):Meter(32,invalid)
+  self.assertEqual(Meter(32,1).snapshot()['configured_connection_bound'],1)
+ def test_thirty_two_admissions_reject_thirty_third_without_external_traffic(self):
+  transport=Transport(32,max_connections=32);port=transport.start();clients=[]
+  try:
+   for _ in range(32):
+    client=socket.create_connection(('127.0.0.1',port),timeout=2);client.sendall(b'CONNECT ');clients.append(client)
+   deadline=time.monotonic()+2
+   while transport.meter.snapshot()['admitted_handlers']<32 and time.monotonic()<deadline:time.sleep(.005)
+   self.assertEqual(transport.meter.snapshot()['admitted_handlers'],32)
+   with socket.create_connection(('127.0.0.1',port),timeout=2) as extra:
+    extra.settimeout(2);self.assertIn(b'503',extra.recv(256))
+  finally:
+   for client in clients:client.close()
+   result=transport.close()
+  self.assertEqual(result['configured_connection_bound'],32);self.assertEqual(result['peak_admitted_handlers'],32);self.assertEqual(result['admitted_handlers'],0);self.assertEqual(result['pending_handlers'],0);self.assertEqual(result['connections'],0);self.assertEqual(result['tls_bytes_read_both_directions'],0);self.assertEqual(result['errors']['connection-cap'],1)
+
  def test_two_direction_budget_is_atomic(self):
   meter=Meter(6)
   a,b=socket.socketpair();c,d=socket.socketpair()
