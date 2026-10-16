@@ -13,7 +13,77 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 22:08 UTC
+## Current execution checkpoint — 2026-10-16 22:18 UTC
+
+Goal ACTIVE. Actual-viewer links, bounded HEIC previews and native auxiliary
+integration are now implemented. Reliable sustained tracking and full final
+verification remain unqualified. Existing Grid40 and retained-iterate public
+methods both still yield zero map estimates under all four fixed schedules.
+
+Native auxiliary SOURCE is root e08206d1 (fff1e928 upstream):162 controls,
+scoped mobile types/webES2017/lint PASS125.493209s/360, guards held/owned0/OOM0.
+One immutable raw batch now carries every indexed actual core decision in ONE
+journal append. Legal32-pressure packet117606B journals140985B instead of3.79MB;
+mixed32 journals115592B. All source nanoseconds/frames/counters remain, source
+clock mapping null, no floor/pose authority. Accepted raw pressure observations
+can still leave pressureHint/localPose null. Separate pose/aux credits and
+sink-failure isolation remain. Real narrow19-source Metro Android build also
+PASSES21.712628s/180 with default resolver/transformer and explicitly test-only
+real-node-modules watch accommodation. This is not a complete app bundle/APK or
+device claim; APK5a05 remains PRE-AUX. Earlier harness/test/type failures retained.
+Reports `docs/research/native-auxiliary-adapter/integration-results.md`.
+
+Root serialized readiness UI b943bdc9 now says saved manual location versus live
+camera anchor distinctly. An actual ready pose asks for a current confirmation;
+no later pose attaches retrospectively to an old entrance tap. Real native and
+WebXR panel suites28/28 plus3-filelint PASS34.908765s/240 on exactNode22, unchanged
+protected source/owned0/OOM0. First disk preflight and wrong-caller refusal both
+executed zero tests and remain retained. See
+`docs/research/indoor-readiness-ui/README.md`. HEIC21/21+lint/types remains passed.
+No source/engine/registration threshold was changed by the UI copy.
+
+Independent continuity compiled review now PASSES13 controls/full1625+1635 maps,
+1677 current files/754084668 hashed bytes, whole8.785288s. ReviewSHA
+ff1fe621d58d1e8b92c902ba404412131da2833819def1977eb0da1e74e35fa4.
+Final maps have no exclusions; exact historical orchestration revisions and two
+native aliases are explicitly scoped. All refusal attempts retained. This binds
+actual05cd/b538 build and698c/d597 replay, not a renamed prepared-source proof.
+Actual unchanged downstream consumer THEN PASSES32.314210s/480:1202/1202
+certificates,1202 strict-verdict equalities,202/202 pure prefixes; owned0/OOM0.
+There are ZERO reentry candidates. Tracking240 gives1 initial AND then visual
+loss80;480 gives122 initial ANDs then older-host-evidence failure156 despite
+274 original strict candidates. No physical recovery/native qualification.
+First per-file inheritance failure analyzed zero rows. Activity is freezing a
+four-row/source audit of whether older-host evidence is legitimately mutable;
+no policy/default relaxations or raw coordinates enter Git.
+
+Grid32 compiled artifact6561 and separately materialized08de public assets are
+ready. Chromiumd883305-row run remains UNEXECUTED: its frozen2.25GiB estimate
+plus real guest growth fails the conservative15GiB admission. New exactWorker-
+body Node-only port af7b193a/plan d04736f9007d7513b960037198e3a348d6f7eab44a13eb063b872121f63b4243
+has4 fake-thread controls PASS4.111s. Fixed201+101+1+2 kernel replay is next under
+fresh1.25GiB estimate/guest-growth admission; actual Node/WASM memory will be
+measured. It has NO Chromium/string-WebView/UI250ms claim. Original browser
+failures/default4f/fd775/allfourfixedcorrections remain unchanged. Generic321a
+module still UNEXECUTED/production registry empty; matched two-context plan428b
+is next after Node kernel terminal. All1663 compiled inputs remain pinned.
+
+Changed guest3dd6 is actually booting onCPU0/outer344899/QEMU344932/session5671,
+with actual namespace FD lease held. Admission457 checks PASS17.500061s; multiplier
+20 set/read with zygote restart, Java static value unmeasured. At336s boot pending,
+all5 app lanes unexecuted. Latest resource snapshot QEMU RSS3266150400B, remaining
+planning growth491945984B to3.5GiB; those are estimates, not quotas. No new cold
+boot or APK/source substitution. Previous warm data remains LOST; finite300s
+failure hold is not durable restore. Outer emergency timeout is not cleanup proof.
+
+Next: finish actual Node quality/availability then generic context parity; audit
+real host-evidence fatal156; finish actual5 Android lanes; complete pinnedNode22
+verify:lint on this settled app source when resource budget permits. Shared/web/
+mobile whole checks are NOT currently passed; earlier full-v11 interruption and
+all timed failures remain. No new owner walk, paid service/build, required AI or
+survey, customer upload, production merge, lab/QR/inbox change or reminder.
+
+## Earlier execution checkpoint — 2026-10-16 22:08 UTC
 
 Goal ACTIVE. Actual-viewer page linking is implemented. Sustained usable device
 tracking and a complete final application gate remain unqualified. Current
