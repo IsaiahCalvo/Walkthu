@@ -1,0 +1,142 @@
+{
+  "schema": "generic-native-worker-source-freeze-v1",
+  "status": "source-only-controls-and-actual-smoke-unrun",
+  "base_commit": "1cde1059b3c702234e8c2739f6842ac221521274",
+  "actual_generic_build_receipt_sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9",
+  "actual_public_qualification_receipt_sha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3",
+  "files": [
+    {
+      "path": "experiments/basalt-generic-native-worker/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/README.md",
+      "bytes": 6349,
+      "sha256": "2da0f9f9dc141df571b52243f2a1c14a816ea79ca846de72840254367ec2903a"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/THIRD-PARTY-NOTICES.txt",
+      "bytes": 670,
+      "sha256": "76e05e36f7531505b32a669b2e47c7eb546446a7b2a3fb3fd16ee8ec24c4e730"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/backend.mjs",
+      "bytes": 4717,
+      "sha256": "01d494e094c578bf2b42500c6de3609fc6db2b03465807bad808e38e48cdf7de"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/backend.test.mjs",
+      "bytes": 6358,
+      "sha256": "da2ab1caf1c78edcc1deec19de13036255034b88ca3e524362645bdb2fa750d6"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/candidate.mjs",
+      "bytes": 2203,
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/candidate.test.mjs",
+      "bytes": 3151,
+      "sha256": "e61134caa20de2f6a8b1e92ea9e459e408941299d4f22a777a2db819d241c9c7"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.d.mts",
+      "bytes": 2149,
+      "sha256": "3de8947b382247d0e1ebf182db8689b7565e0a34d57f223c086e81b76e5ec553"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.mjs",
+      "bytes": 11175,
+      "sha256": "f19eca308b95a32b6100b8d89b935c1e429f7df2f9bdd0aedc5e28cc46a71b13"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.test.mjs",
+      "bytes": 13629,
+      "sha256": "375be7ee1d598e65b56642f660192c6bb09e04cd95472844f56f55dadcf62f74"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/derive.py",
+      "bytes": 5137,
+      "sha256": "3fa7281139961d3d6d9ad3b46c4226972b1c1597fc024dd77644d4ab8bf489c3"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/factory.d.mts",
+      "bytes": 561,
+      "sha256": "5e1feef9b55f2a60b3602dbb3719b756b5d781f4f884c67bd4ac242b9f8b7d6c"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/host-static-proof.json",
+      "bytes": 772,
+      "sha256": "1e6ce7c176d23e54dcc4eaf99968cfc10d139103d513a4975789dae3e8e22fe3"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/host-static.mjs",
+      "bytes": 83713,
+      "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7376,
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/native-source.ts",
+      "bytes": 2654,
+      "sha256": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/pins.d.mts",
+      "bytes": 372,
+      "sha256": "913ddf1337ef16aceee8905e1edf0cc16631af14c433448c211b9d667cbabfa3"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/pins.mjs",
+      "bytes": 549,
+      "sha256": "4deb4231bb2473c9a8575888a372641eafb90f7f141d30ee4c41de6a75f037ae"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 10495,
+      "sha256": "6e398b4ac9bb45f5df88f97792f33c3f18bce985701bce3e2deedb359c8fe5a4"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/processing-source.json",
+      "bytes": 889,
+      "sha256": "b9c158e2ba38ecdd42d4659d25038fe9146dc6044e0e9e862a428ed4e021e188"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "bytes": 866,
+      "sha256": "07aabced61f06ba89d148c4f1ec44ac48b4eaf2f37cd5191e6b385791604c885"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/software-smoke.mjs",
+      "bytes": 8014,
+      "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/source-derivation.json",
+      "bytes": 7434,
+      "sha256": "b9cf73edac27f98cf75f721ea07c8c480ad82f83d0d498546169a7e8f3eb8021"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/test_derivation.py",
+      "bytes": 1654,
+      "sha256": "31bd797230b424ee4a581549edff60a54f65b819361ec4c4e0a26aab89fd52fa"
+    }
+  ],
+  "existing_apps_or_assets_modified": false,
+  "physical_accuracy": null,
+  "native_qualified": false
+}

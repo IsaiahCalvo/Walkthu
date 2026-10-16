@@ -1,0 +1,10 @@
+{
+  "schema": "generic-static-host-exact-prefix-v1",
+  "source_path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+  "source_bytes": 83508,
+  "source_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+  "static_source_sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40",
+  "exact_prefix_then_export_only": true,
+  "static_suffix": "\n// Trusted static bootstrap. Exact preceding pinned host bytes; no JS eval/CSP change.\nexport function instantiatePinnedGenericHost({module,files}) { return WalkthuBasaltReactor.create({module,files}); }\n",
+  "purpose": "same verified host implementation without new Function or unsafe-eval; trusted executable bootstrap"
+}
