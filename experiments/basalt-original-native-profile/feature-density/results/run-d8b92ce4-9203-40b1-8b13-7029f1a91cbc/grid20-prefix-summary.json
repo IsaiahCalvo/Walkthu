@@ -1,0 +1,92 @@
+{
+  "method": "grid20",
+  "case": "prefix",
+  "status": "completed-offline-source-comparison",
+  "expected": 101,
+  "processed": 101,
+  "emitted": 101,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 1,
+    "tracked": 100
+  },
+  "frontendReasons": {
+    "original-basalt-affine-frontend": 101
+  },
+  "providerStates": {
+    "waiting": 39,
+    "conditional": 28,
+    "lost": 34
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 24,
+    "optimizer-not-converged": 38,
+    "qualifying-current-graph-lineage": 7,
+    "experimental-current-source-candidate": 28
+  },
+  "candidates": 28,
+  "firstCandidateIndex": 39,
+  "lastCandidateIndex": 66,
+  "sourceRejected": 0,
+  "originalSupport": 100,
+  "graphBeforeNonempty": 72,
+  "graphAfterNonempty": 73,
+  "maximumBeforeAssociatedIds": 22,
+  "maximumAfterAssociatedIds": 22,
+  "optimizerAttempted": 97,
+  "optimizerConverged": 78,
+  "observedPackets": 101,
+  "maximumCurrentObservations": 80,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 67,
+  "maximumKernelCallWallMs": 162.61718500000006,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e",
+  "maximumOptimizerAttempts": 16,
+  "hostInit": {
+    "stage": "create-end",
+    "monotonicMs": 634.869393,
+    "elapsedMs": 126.74314100000004,
+    "realm": "case-node-performance",
+    "nativeQualified": false
+  },
+  "maximumFrontendWallMs": 122.66293799999994,
+  "zeroIdPackets": 101,
+  "inputDigest": "f4d8325859f4b595a58e871cc92b7ae0aaa7f240770b992df40e88101754cf6c",
+  "sourceDigest": "dd210d1cb5f3125abb9a9c6b5a04779680616371d1f8ccb7463180a1e131ca2e",
+  "profile": {
+    "width": 240,
+    "height": 240,
+    "kind": "native-floor-nearest-center-full512square-div256",
+    "nativeOutputProfile": "tracking-320x240",
+    "detectionGrid": 20
+  },
+  "rawBytes": 2065655,
+  "sourceSpanS": 5.000282807,
+  "rawSha256": "363baf0df6fbb75bd3abbfa4bbd915298e901eb7239201d53179b2b8eeebd7aa",
+  "nativeFrontend": {
+    "status": "finished",
+    "frames": 101,
+    "zeroIdSeen": true,
+    "exitCode": 0
+  },
+  "hostRetirement": {
+    "beforeState": "active",
+    "afterState": "disposed",
+    "reason": null,
+    "activeFinished": true,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 680905,
+    "sha256": "c5e3086537d6d2e6715d764965d46e9a28cef9b1a6e05d0c93a821494c62b3e5",
+    "callCount": 1206,
+    "status": "completed-offline-source-comparison"
+  }
+}

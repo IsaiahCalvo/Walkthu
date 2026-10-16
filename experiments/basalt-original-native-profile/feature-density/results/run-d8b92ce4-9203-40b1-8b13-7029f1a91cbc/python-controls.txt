@@ -1,0 +1,12 @@
+test_exact101prefix_and_future_tail_cannot_change_past (test_run.ComparisonControls.test_exact101prefix_and_future_tail_cannot_change_past) ... ok
+test_missing_extra_and_wrong_source_ordinal_fail_closed (test_run.ComparisonControls.test_missing_extra_and_wrong_source_ordinal_fail_closed) ... ok
+test_same_count_changed_IMU_vector_is_actual_prefix_difference (test_run.ComparisonControls.test_same_count_changed_IMU_vector_is_actual_prefix_difference) ... ok
+test_changed_unrelated_noise_or_grid_is_not_accepted (test_configuration.ConfigurationControls.test_changed_unrelated_noise_or_grid_is_not_accepted) ... ok
+test_only_detection_grid_changes_and_solver15_preserved (test_configuration.ConfigurationControls.test_only_detection_grid_changes_and_solver15_preserved) ... ok
+test_original8attempt_config_cannot_masquerade_as_fixed16baseline (test_configuration.ConfigurationControls.test_original8attempt_config_cannot_masquerade_as_fixed16baseline) ... ok
+test_source_frame_pixels_are_factor_independent (test_configuration.ConfigurationControls.test_source_frame_pixels_are_factor_independent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.192s
+
+OK

@@ -1,0 +1,18 @@
+{
+  "status": "postsealed-scalar-metadata-only",
+  "source": {
+    "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-native-profile/feature-density/publication/publish.py",
+    "bytes": 4309,
+    "sha256": "2329fab29f1512a93e57c1dcfd886bec1a9e8dd280bb819a40f84e8affe841b5"
+  },
+  "reused_projection": {
+    "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/publish.py",
+    "bytes": 7240,
+    "sha256": "27ccc0343068b60a11b1afe6db84700bcfcdb209de5f2764209764d8036b784d"
+  },
+  "tool_exit_code": 0,
+  "observed_tool_wall_s": 0.830874002,
+  "new_estimator_execution": false,
+  "new_GT_read": false,
+  "raw_copied_to_git": false
+}

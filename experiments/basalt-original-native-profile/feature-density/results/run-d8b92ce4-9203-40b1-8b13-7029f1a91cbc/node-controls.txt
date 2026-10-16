@@ -1,0 +1,28 @@
+(node:298066) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/rolling/provider.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/indoor-basalt-original-native-profile/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:298066) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ requires explicit versioned policy declaration (15.215209ms)
+✔ four mature sets are required; three alone cannot promote (10.113494ms)
+✔ healthy rolling overlap survives100emissions while all initial IDs leave (53.341426ms)
+✔ pairwise overlap cannot bridge disjoint four-set intersection (8.552502ms)
+✔ alternating disjoint sets never qualify (2.951398ms)
+✔ recycled numeric IDs with changing hosts never qualify (2.633088ms)
+✔ eligible window failure is sticky even if fresh good graph returns (2.1315ms)
+✔ startup lineage failure reseeds and requires all three fresh transitions (1.774941ms)
+✔ source gap is fatal before any eligibility and cannot bridge (1.196496ms)
+✔ raw current/shared/bbox gates stay inclusive and deficient raw support clears startup chain (3.479764ms)
+✔ fatal source/clock/diagnostic and missing lifecycle contract remain fatal (0.870972ms)
+✔ raw support drop after eligibility remains sticky loss (1.689763ms)
+✔ expected native frame/world/clock scopes are independent of a packet claiming another scope (1.481115ms)
+✔ rollback/equal exact target clocks cannot qualify and remain fatal after actual supported startup (0.970082ms)
+✔ native affine transport preserves zero ID and all six coefficients instead of fabricating new IDs (41.616197ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1047.40365

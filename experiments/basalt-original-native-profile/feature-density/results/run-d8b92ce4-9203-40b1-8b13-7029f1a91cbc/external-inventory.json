@@ -1,0 +1,622 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-0-affines.bin",
+    "bytes": 82560,
+    "sha256": "d22d25e75dacf1c75d3460083c2a5a922b22ffedb17288958b71e9f725ab1cc2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-1-affines.bin",
+    "bytes": 82560,
+    "sha256": "d22d25e75dacf1c75d3460083c2a5a922b22ffedb17288958b71e9f725ab1cc2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-authored-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid20-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-0-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-1-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-authored-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/grid40-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/native-check-summary.json",
+    "bytes": 1016,
+    "sha256": "9154f3242be6ae398fd4cb96e4b0cff859e0855a3e8db2643139d4d2ffc25848"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/reference320-0-affines.bin",
+    "bytes": 48992,
+    "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/reference320-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/reference320-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/reference320-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/reference320-authored-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored/rejected-grid30.json",
+    "bytes": 1880,
+    "sha256": "9ea2058ffaa7de1dfedb48a0d6b1730ff6666573e54d58fe50cd2e299566fe43"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/authored-native-check.txt",
+    "bytes": 809,
+    "sha256": "1249dde91f976c2ddb12466f0f3c000bcf17de4019ddd278482e2d0e38cc0a18"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/basalt_frontend_profiles",
+    "bytes": 538464,
+    "sha256": "a6ba97b1009782e91efddfa07a596d0643caed271404d59cf234b49170b0c2ab"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/compile-ingress.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/configuration/original-8-attempts.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/configuration/preparation.json",
+    "bytes": 1233,
+    "sha256": "136b1b9eaf24f4fc1ba97289a061f69504344c1ac258d7cd44a4e45c62cda0d6"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/configuration/variant-16-attempts.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/configuration/variant-grid20.json",
+    "bytes": 2404,
+    "sha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/frontend.d",
+    "bytes": 72719,
+    "sha256": "cc4806debaaca85f5f2ff6928262b192dc408e0574d7ccb846e3190ba540af75"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/frontend.o",
+    "bytes": 875744,
+    "sha256": "78473ae84cd9d4efa8ee82c4bff59b16c7d0019961ea9e97de10b31cd3609619"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/abi-tape.jsonl",
+    "bytes": 8482,
+    "sha256": "b30d444e983936d1316c131ccb158955d97c16575905db24a9bc4c4b6405b3dc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/host-init-phases.jsonl",
+    "bytes": 1801,
+    "sha256": "28bbeae189f02c70ef479c941dfb441931aaafea4dd1ab175e456808911f6f1f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/raw.jsonl",
+    "bytes": 2559,
+    "sha256": "e4bc2171c7e846d2fcb7db1caedf75bf571fbace65a9ff6c50f9c30d35a50b6b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty/summary.json",
+    "bytes": 2385,
+    "sha256": "87e5783e9397a81a343924b103bae56fa6b56b7130d0f68d2938f631cda93dbc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty-runtime-pins.json",
+    "bytes": 5562,
+    "sha256": "9a9eb5cf59dfe439a66812bf7ab4e58116e84e9c601cdc1595d9a5fada0c1dc7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-empty.log",
+    "bytes": 2578,
+    "sha256": "d5e2b97998f70461330c5b1c9f22879bd95bf7003a41950557dcfd71727d5808"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/abi-tape.jsonl",
+    "bytes": 13822,
+    "sha256": "3d1ed33cf29afcff7c88866dfe7d9863e15a8196869997ae4746bfbcf76da2c2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/host-init-phases.jsonl",
+    "bytes": 1814,
+    "sha256": "2651ff5cebb1e1e152b74cecfdfcdadefdcba5df4e22ae791e0354a28446ff0a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/raw.jsonl",
+    "bytes": 15480,
+    "sha256": "15507c0ee70e6f32d77f29758e01efc8f22cf949bb84c04ce72a018c65995728"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen/summary.json",
+    "bytes": 2482,
+    "sha256": "9fd925acb81bd3505d33e5c8f9f0737de0637e241556075bf1efae34d4229132"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen-runtime-pins.json",
+    "bytes": 5562,
+    "sha256": "9a9eb5cf59dfe439a66812bf7ab4e58116e84e9c601cdc1595d9a5fada0c1dc7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-frozen.log",
+    "bytes": 2653,
+    "sha256": "a8d86fede4aade9914372bf9230291ca821fe6752bafebb89e7aea065059c827"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/abi-tape.jsonl",
+    "bytes": 1390643,
+    "sha256": "b6550f099a92a1461a2d3bacc4f76a9e56c861cef4d746886b2cd0d0b4356220"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/host-init-phases.jsonl",
+    "bytes": 1822,
+    "sha256": "6a3c125006b9f0339851679d54bf1197c5694987f269eeed48341bd550196a10"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/raw.jsonl",
+    "bytes": 4653004,
+    "sha256": "9c914a1fba609762dcaf9c51b478c1f18e178a303c040a241b27e961b42aa994"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal/summary.json",
+    "bytes": 2655,
+    "sha256": "7731f6ff44b1aa9ce16d708f83e1876f8c3f44460c9f1dfe3990b70ef5011676"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal-runtime-pins.json",
+    "bytes": 5562,
+    "sha256": "9a9eb5cf59dfe439a66812bf7ab4e58116e84e9c601cdc1595d9a5fada0c1dc7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-nominal.log",
+    "bytes": 2802,
+    "sha256": "0aa459c9c1915bbc4423e13809ce417181ed19a571aa33a2066619b7b6ee5fcc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/abi-tape.jsonl",
+    "bytes": 680905,
+    "sha256": "c5e3086537d6d2e6715d764965d46e9a28cef9b1a6e05d0c93a821494c62b3e5"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/host-init-phases.jsonl",
+    "bytes": 1798,
+    "sha256": "085edea228a63d391ca82bf3b0ebd63206dcbdbd009eda1527af7d828e7379c2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "f90635ac8e11bc74e0789ec44ed0b819549ec1fe35b524d40e8dae1261bcdd4e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/raw.jsonl",
+    "bytes": 2065655,
+    "sha256": "363baf0df6fbb75bd3abbfa4bbd915298e901eb7239201d53179b2b8eeebd7aa"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix/summary.json",
+    "bytes": 2646,
+    "sha256": "bdbd62e8851b239b095f9c8c4853337d5299a212c0294c07ef92ab35d16455eb"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix-runtime-pins.json",
+    "bytes": 5562,
+    "sha256": "9a9eb5cf59dfe439a66812bf7ab4e58116e84e9c601cdc1595d9a5fada0c1dc7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid20-prefix.log",
+    "bytes": 2793,
+    "sha256": "9638a33c5d0a9f03e3afa55735d8754001d4f2819ce8390a15f0a47ae789e26a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/abi-tape.jsonl",
+    "bytes": 8482,
+    "sha256": "565df1e9f562db4a60127768cc6443fbf9a592c4df02ff8efd69cd8a7d0c97cf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/host-init-phases.jsonl",
+    "bytes": 1809,
+    "sha256": "e1e24f2fe06d73b82cbf000ace3b1f7cb996c412a31a8fa905b7e0de562d3b31"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/raw.jsonl",
+    "bytes": 2559,
+    "sha256": "cc7f40e84612e597209f0e4c5d7784c93b9827c05c5b091bd0902e908d877934"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty/summary.json",
+    "bytes": 2387,
+    "sha256": "654758150d08e0fc5a09e7fcd4a448f11f2f4001d935454a38c0c8ea7387cdf3"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty-runtime-pins.json",
+    "bytes": 5567,
+    "sha256": "74b4f3dfe9dee4240652e6575bfcc14efeecd3ebed038e17d758e5df63bc5f1c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-empty.log",
+    "bytes": 2580,
+    "sha256": "09986e7fc0e4100e397dfd760a1c02e123232c843b5dd5ac3fce75dde60d3d8c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/abi-tape.jsonl",
+    "bytes": 13110,
+    "sha256": "65867c4e9f4484089d1ee889c53b0ecd45fd1d95ad9466517a60e0911b2bb54e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/host-init-phases.jsonl",
+    "bytes": 1804,
+    "sha256": "0fba709c80bad5313e96bd08687c3588b0e56fb4c6ac82c9ddc838a0156fb1a3"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/raw.jsonl",
+    "bytes": 12291,
+    "sha256": "ba6093f94e2de1058ba7126bcf64373654a16baec4bd833cce1c2871b415a525"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen/summary.json",
+    "bytes": 2483,
+    "sha256": "6ceac415db61dec0ee41624ecf262619470011e21b50bc3f20ca6f85bba11fd1"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen-runtime-pins.json",
+    "bytes": 5567,
+    "sha256": "74b4f3dfe9dee4240652e6575bfcc14efeecd3ebed038e17d758e5df63bc5f1c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-frozen.log",
+    "bytes": 2654,
+    "sha256": "8dd100e3049cf1e42f3a970fd2a40a455e465a1abd84fd4063e233fb756ff2b7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/abi-tape.jsonl",
+    "bytes": 1055107,
+    "sha256": "1f6259736bf2863a438424f22f177b988b6f9faa4e1f5cee3aa1b5eedc04175e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/host-init-phases.jsonl",
+    "bytes": 1826,
+    "sha256": "0f249fcda35be03d4c13b981e6702b28bf092e744de60724ca87bf762c4ca2ab"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/raw.jsonl",
+    "bytes": 2913526,
+    "sha256": "3ba61b989cbb5bbbccfa5d789e21496dba06be462aacce35a087fa71282c6e70"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal/summary.json",
+    "bytes": 2622,
+    "sha256": "bbf260427c5f733559d3e55450e7c97b617b39f538156142c504b2dd113311d4"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal-runtime-pins.json",
+    "bytes": 5567,
+    "sha256": "74b4f3dfe9dee4240652e6575bfcc14efeecd3ebed038e17d758e5df63bc5f1c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-nominal.log",
+    "bytes": 2775,
+    "sha256": "79536e6d76d87f74064f1f91bc0da455bc29776d7423673bf622cd87fdb8eaa6"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/abi-tape.jsonl",
+    "bytes": 522203,
+    "sha256": "6ba62401383740bfe4d4633dacffe12c6e4643499de7f9bcf11465b3b78a9846"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/host-init-phases.jsonl",
+    "bytes": 1803,
+    "sha256": "0a25d8d74e74ea9d80e7e91a851db043f7c2d0a6848896a586c4f519e8b0f449"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/raw.jsonl",
+    "bytes": 1334822,
+    "sha256": "374232fec37cbc192012af7f3ea970fee919a9ffa5bf4da9038af9f1337c3dda"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix/summary.json",
+    "bytes": 2610,
+    "sha256": "24c2e127fe1b97cb1d95882c529aaac391c5eef0983b6c8108f5267e5b474dd7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix-runtime-pins.json",
+    "bytes": 5567,
+    "sha256": "74b4f3dfe9dee4240652e6575bfcc14efeecd3ebed038e17d758e5df63bc5f1c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/grid40-prefix.log",
+    "bytes": 2763,
+    "sha256": "4abde8c850e04facc26ad532a59aa76c886af5cd03e0eb625a4b5f8e27f5d636"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/ingress-selftest.txt",
+    "bytes": 78,
+    "sha256": "bf17a49bf2aff5e187814413c6f3ad88a95268afd5a0cc59be091951d81daac7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/link.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/node-controls.txt",
+    "bytes": 2061,
+    "sha256": "1c720e4e461937cec95147d51487a24f48bf7bf5cd62f655c6c6df644b1dc097"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/python-controls.txt",
+    "bytes": 1203,
+    "sha256": "3e1b6e85a75ebefa48e23c9c770f82c9f7d329641f6575591f3617a679a82711"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/receipt.json",
+    "bytes": 209766,
+    "sha256": "ea01d248327b6dbbd01d7ee3c6981021a62be3323cf7f0606cc8c165c54c494b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-feature-density-external/run-d8b92ce4-9203-40b1-8b13-7029f1a91cbc/terminal-observation.json",
+    "bytes": 1005,
+    "sha256": "7cf5f19920ad128cb875529738dce7f5b8256dc51dd8e7a2716246f5826dc51b"
+  }
+]
