@@ -2,9 +2,9 @@
   "schema": "walkthu-geometric-residual-source-build-plan-v1",
   "status": "source-only; all proposed compiler/test/runtime steps unexecuted",
   "source_worktree": "/workspace/scratch/indoor-basalt-geometric-residual-observer",
-  "fresh_authored_output_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1",
-  "routine_control_budget_s": 120,
-  "routine_control_fixed_step_cap_sum_s": 105,
+  "fresh_authored_output_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3",
+  "routine_control_budget_s": 300,
+  "routine_control_fixed_step_cap_sum_s": 285,
   "metadata_cleanup_reserve_s": 15,
   "future_backend_build_budget_s": 900,
   "future_backend_runtime_budget_s": 60,
@@ -28,12 +28,11 @@
     },
     {
       "name": "compile-real-projection-control",
-      "cap_s": 55,
+      "cap_s": 190,
       "command": [
         "/usr/bin/c++",
         "-std=c++17",
-        "-O1",
-        "-DFMT_HEADER_ONLY",
+        "-O0",
         "-DEIGEN_DONT_PARALLELIZE",
         "-I/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
         "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
@@ -52,15 +51,40 @@
         "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_projection.cpp",
         "-pthread",
         "-o",
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/projection-check"
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/projection-check",
+        "-DNDEBUG",
+        "/workspace/scratch/basalt-runtime-external/authored-build/fmt/libfmt.a"
       ]
     },
     {
       "name": "execute-real-projection-control",
       "cap_s": 5,
       "command": [
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/projection-check",
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/authored-packet.json"
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/projection-check"
+      ]
+    },
+    {
+      "name": "compile-new-bridge-integration-control",
+      "cap_s": 70,
+      "command": [
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-I/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_integration.cpp",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/residual_bridge.cpp",
+        "-pthread",
+        "-o",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/integration-check"
+      ]
+    },
+    {
+      "name": "execute-new-bridge-integration-control",
+      "cap_s": 5,
+      "command": [
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/integration-check",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/authored-packet.json"
       ]
     },
     {
@@ -70,30 +94,7 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
         "-B",
         "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/decode.py",
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/authored-packet.json"
-      ]
-    },
-    {
-      "name": "compile-new-bridge-integration-control",
-      "cap_s": 25,
-      "command": [
-        "/usr/bin/c++",
-        "-std=c++17",
-        "-O1",
-        "-I/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
-        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
-        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_integration.cpp",
-        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/residual_bridge.cpp",
-        "-pthread",
-        "-o",
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/integration-check"
-      ]
-    },
-    {
-      "name": "execute-new-bridge-integration-control",
-      "cap_s": 5,
-      "command": [
-        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v1/integration-check"
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3/authored-packet.json"
       ]
     }
   ],
@@ -326,8 +327,14 @@
   "preparation_receipt_sha256": "49c42bce40e4d215ca0ac0f673e9332e1ec0a78e8ad182da212f169ec499a28c",
   "authored_test_source_sha256": {
     "test_decode.py": "9dfdaee901bcc16bc2172a07ec6fa2c089e02d2366afcbac1635fb4420a6b978",
-    "test_integration.cpp": "497075ea79eee9f018f12a91da3d0dd23b38a0da4ab4920927368fa02f8791c2",
+    "test_integration.cpp": "0bbd2d714369d155e7727bc0fc702faada61aa24299472f8fdb6bb48301ff8a2",
     "test_prepare.py": "6db82b073912df6cdc21ca70455969e7e88c64c23873c2e605100b73a2809478",
-    "test_projection.cpp": "bc8e72e0de4fb4441121e4e9b1d10cccdbf6e0a9aa6506b9ff564d10fa089d8d"
+    "test_projection.cpp": "69105d3ffa17ff23977e0724cbac1acc928cb3e7b1d9cd6de61b0cb2169fc469"
+  },
+  "control_compile_amendment": "Split real projection/Eigen TU from JSON bridge serialization TU; link exact pinned fmt archive; authored O0/DNDEBUG only, backend O1 unchanged",
+  "authored_fmt_archive": {
+    "path": "/workspace/scratch/basalt-runtime-external/authored-build/fmt/libfmt.a",
+    "sha256": "ac24fbbf5ff411575ba29d6b7a085e555fad46b67df9b069e8ffeb638e497cc5",
+    "bytes": 207488
   }
 }

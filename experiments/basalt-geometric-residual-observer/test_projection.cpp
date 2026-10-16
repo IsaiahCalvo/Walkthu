@@ -2,12 +2,11 @@
 // This is not an estimator, backend stub, device capture or trajectory fixture.
 #define WALKTHU_RESIDUAL_IMPLEMENTATION
 #include "residual_abi.h"
-#include "residual_serializer.h"
+#include "residual_collector.h"
 #include <basalt/utils/ba_utils.h>
 #include <basalt/camera/pinhole_camera.hpp>
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <iostream>
 #include <map>
 #include <stdexcept>
@@ -65,7 +64,7 @@ extern "C" void walkthu_basalt_current_reprojection_v1(const void*,int64_t targe
   catch(...) { std::terminate(); }
 }
 
-int main(int argc,char** argv) {
+int main() {
   unsigned checks=0;
 #define CHECK(condition) do { ++checks; if(!(condition)) throw std::runtime_error("authored check line "+std::to_string(__LINE__)); } while(false)
   try {
@@ -105,7 +104,7 @@ int main(int argc,char** argv) {
     m=model(); measurement.observations[0].clear();
     walkthuObserveCurrentReprojection(m,&m,100,0,measurement);
     CHECK(captured.header.source_keys==0); CHECK(captured.all.count==0);
-    CHECK(walkthu_geometric::phase(captured).at("all").at("rmse_px").is_null());
+    CHECK(captured.all.count==0 && captured.all.sse_px2==0);
     measurement.observations[0].emplace(size_t(INT32_MAX)+1,0);
     walkthuObserveCurrentReprojection(m,&m,100,0,measurement);
     CHECK(captured.keys[0].status==WALKTHU_INVALID_KEY); CHECK(!captured.keys[0].id_known);
@@ -115,7 +114,7 @@ int main(int argc,char** argv) {
     WalkthuResidualPhaseV1 header{1,0,1,1,0,1,.5};
     auto overflow=walkthu_geometric::copy_phase(100,&header,&key,1);
     CHECK(!overflow.complete()); CHECK(!overflow.all.sse_complete);
-    CHECK(walkthu_geometric::phase(overflow).at("all").at("sse_px2").is_null());
+    CHECK(overflow.all.squared_error_overflows==1);
     header.source_keys=4097; header.dropped_keys=4096;
     auto dropped=walkthu_geometric::copy_phase(100,&header,&key,1);
     CHECK(!dropped.complete()); CHECK(dropped.header.dropped_keys==4096);
@@ -125,18 +124,7 @@ int main(int argc,char** argv) {
     collector.capture(&m,100,0,&header,&key,1); CHECK(!collector.retire(&m));
     collector.capture(&m,100,1,&header,&key,1);
     auto snapshot=collector.take(&m,100); CHECK(snapshot.pre.complete()); CHECK(snapshot.post.complete());
-    auto sealed=walkthu_geometric::Json{{"target_ns","100"},{"consumed_raw_imu_ns","101"},
-      {"local_instance_epoch","1"},{"source_clock","authored-ns"},{"clock_epoch","epoch"},{"frame_epoch","frame"},
-      {"source_emission_revision",0},{"reactor_handle",1}};
-    walkthu_geometric::Context context{std::string(64,'a'),std::string(64,'b'),"restart","authored-100x100-identity"};
-    auto packet=walkthu_geometric::encode(snapshot,sealed,context,0);
-    CHECK(packet.at("metadata_complete")==true); CHECK(packet.at("geometric_inlier_verification").is_null());
-    CHECK(packet.at("native_qualified_position")==false); CHECK(collector.retire(&m));
-    if(argc==2) {
-      std::ifstream previous(argv[1]); if(previous.good()) throw std::runtime_error("fresh authored packet output required");
-      std::ofstream output(argv[1]); if(!output) throw std::runtime_error("authored packet output unavailable");
-      output<<packet.dump(2)<<'\n'; output.close(); CHECK(bool(output));
-    } else if(argc!=1) throw std::runtime_error("unexpected authored-test argument");
+    CHECK(collector.retire(&m));
     CHECK(collector.start(&m));
     auto missing=collector.take(&m,200); CHECK(!missing.lifecycle_valid);
     collector.capture(&m,200,0,&header,&key,1); // Late callbacks cannot revise missing sealed metadata.
