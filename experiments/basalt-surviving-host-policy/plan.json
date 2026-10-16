@@ -173,8 +173,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/controls.test.ts",
-      "bytes": 5836,
-      "sha256": "609d837b4ecd07d2fd03d3f297766375205fe42eefd6ddd23e70ead692bc8c25"
+      "bytes": 6264,
+      "sha256": "6b4ca1d7dd8299b1f9a212c016b6d1fcbf39aefba977cdc175ccfeea373ba137"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/derivation.json",
@@ -233,8 +233,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/controls.test.ts",
-      "bytes": 5836,
-      "sha256": "609d837b4ecd07d2fd03d3f297766375205fe42eefd6ddd23e70ead692bc8c25"
+      "bytes": 6264,
+      "sha256": "6b4ca1d7dd8299b1f9a212c016b6d1fcbf39aefba977cdc175ccfeea373ba137"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/derivation.json",
@@ -371,5 +371,10 @@
   "admission_amendment": {
     "historical_unexecuted_plan_sha256": "ffbcac08a7c3d81e5ef30b52e987a07740e8f0a037509e38ddb7fe4ced586dc9",
     "basis": "Root guest terminal; require PID absent, charge full root typecheck3GiB without RSS subtraction plus metadata128MiB."
+  },
+  "authored_control_correction": {
+    "failed_attempt": "23d0b5ab60a74ce8808cf2d471179be0",
+    "actual": "23/24; exact duplicate intentionally idempotent in original leaf",
+    "correction": "Assert no extra lineage on exact replay and require changed duplicate failure; policy unchanged."
   }
 }

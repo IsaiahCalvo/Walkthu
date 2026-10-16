@@ -1,0 +1,170 @@
+{
+  "schema": "walkthu-surviving-host-execution-v2",
+  "status": "failed",
+  "plan_sha256": "2e61084cdee0036527d80031e355fb41f593e11ac67c4603210b08b49dfc2e6a",
+  "uuid": "23d0b5ab60a74ce8808cf2d471179be0",
+  "binding_path": "/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/binding.json",
+  "analysis_output": "/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/analysis",
+  "stages": [
+    {
+      "name": "bundle-geometry-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/controls.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--log-level=warning",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/geometry-controls.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 351919,
+      "exit_code": 0,
+      "wall_s": 0.5151120990049094,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "geometry-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/geometry-controls.cjs"
+      ],
+      "cap_s": 30,
+      "status": "failed-or-interrupted",
+      "pid": 351922,
+      "exit_code": 1,
+      "wall_s": 1.0204451649915427,
+      "log_sha256": "16fc1cb6d0bb8b41ce6cf6edd15a90f8168cf655b6cacb19645fcc428b76554b"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.024775414989562705,
+      "conservative_bytes": 11181486080,
+      "memory_current_bytes": 13262790656,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948510720
+    },
+    {
+      "at_s": 0.02522540299105458,
+      "conservative_bytes": 11181486080,
+      "memory_current_bytes": 13262790656,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948510720
+    },
+    {
+      "at_s": 0.03136254500714131,
+      "conservative_bytes": 11181486080,
+      "memory_current_bytes": 13262790656,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948510720
+    },
+    {
+      "at_s": 0.04414697899483144,
+      "conservative_bytes": 11182342144,
+      "memory_current_bytes": 13263712256,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948510720
+    },
+    {
+      "at_s": 0.583391088002827,
+      "conservative_bytes": 11182112768,
+      "memory_current_bytes": 13264678912,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948436992
+    },
+    {
+      "at_s": 0.5972626300062984,
+      "conservative_bytes": 11182579712,
+      "memory_current_bytes": 13264850944,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948436992
+    },
+    {
+      "at_s": 1.0983795179927256,
+      "conservative_bytes": 11202326528,
+      "memory_current_bytes": 13284651008,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948436992
+    },
+    {
+      "at_s": 2.0827155009901617,
+      "conservative_bytes": 11188285440,
+      "memory_current_bytes": 13270478848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 948424704
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "controls_each": 30,
+    "types": 60,
+    "bundle_each": 20,
+    "analysis": 240,
+    "comparison": 10,
+    "all_sequential_work_shared": 330,
+    "cleanup": 10,
+    "postcheck": 20,
+    "whole": 360
+  },
+  "whole_cap_s": 360,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; root typecheck reserves a separate full3GiB forecast; terminated guest must remain absent. No runtime-performance qualification.",
+  "actual_affinity": [
+    4
+  ],
+  "admission": {
+    "guest_state": "terminal-absent",
+    "root_typecheck_forecast_bytes": 3221225472,
+    "root_typecheck_RSS_subtracted": false,
+    "observed_guest_rss_bytes": 0,
+    "remaining_guest_forecast_bytes": 0,
+    "analysis_additional_forecast_bytes": 1342177280,
+    "root_metadata_forecast_bytes": 134217728,
+    "conservative_plus_forecast_bytes": 15879106560,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 74270,
+  "baseline_complete1202_and202_verified": true,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:geometry-controls"
+  },
+  "work_elapsed_s": 1.6178181300056167,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.40202333399793133,
+  "outputs": {
+    "geometry-controls.txt": {
+      "bytes": 5182,
+      "sha256": "16fc1cb6d0bb8b41ce6cf6edd15a90f8168cf655b6cacb19645fcc428b76554b"
+    },
+    "geometry-controls.cjs": {
+      "bytes": 70580,
+      "sha256": "342755cba8e9e18cdbc817c835614ebe6d9b6a18b1250a6fd603f091ce7a223c"
+    },
+    "bundle-geometry-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "post_elapsed_s": 0.06538194499444216,
+  "whole_elapsed_s": 2.086369641998317
+}

@@ -1,0 +1,176 @@
+TAP version 13
+# Subtest: full valid metadata still needs four emissions and8 identities
+ok 1 - full valid metadata still needs four emissions and8 identities
+  ---
+  duration_ms: 77.555976
+  type: 'test'
+  ...
+# Subtest: one removed association is unverified while8 exact survivors can persist
+ok 2 - one removed association is unverified while8 exact survivors can persist
+  ---
+  duration_ms: 40.629652
+  type: 'test'
+  ...
+# Subtest: original policy still refuses the same source-modeled removal
+ok 3 - original policy still refuses the same source-modeled removal
+  ---
+  duration_ms: 30.055425
+  type: 'test'
+  ...
+# Subtest: strict full PRE/POST option retains its original subset equality
+ok 4 - strict full PRE/POST option retains its original subset equality
+  ---
+  duration_ms: 8.070681
+  type: 'test'
+  ...
+# Subtest: only7 remaining identities cannot qualify
+ok 5 - only7 remaining identities cannot qualify
+  ---
+  duration_ms: 22.693707
+  type: 'test'
+  ...
+# Subtest: three emissions cannot claim3 transitions
+ok 6 - three emissions cannot claim3 transitions
+  ---
+  duration_ms: 22.784957
+  type: 'test'
+  ...
+# Subtest: host substitution remains a contract failure
+ok 7 - host substitution remains a contract failure
+  ---
+  duration_ms: 14.157114
+  type: 'test'
+  ...
+# Subtest: changed incoming ID remains failed not normal removal
+ok 8 - changed incoming ID remains failed not normal removal
+  ---
+  duration_ms: 16.322542
+  type: 'test'
+  ...
+# Subtest: duplicate current key remains failed
+ok 9 - duplicate current key remains failed
+  ---
+  duration_ms: 15.734258
+  type: 'test'
+  ...
+# Subtest: dropped phase evidence cannot qualify
+ok 10 - dropped phase evidence cannot qualify
+  ---
+  duration_ms: 20.246904
+  type: 'test'
+  ...
+# Subtest: overflow/too many incoming keys remains failed
+ok 11 - overflow/too many incoming keys remains failed
+  ---
+  duration_ms: 16.910352
+  type: 'test'
+  ...
+# Subtest: missing geometry remains unknown, never compatible
+ok 12 - missing geometry remains unknown, never compatible
+  ---
+  duration_ms: 0.998753
+  type: 'test'
+  ...
+# Subtest: known nonfinite-residual cannot hide in new/unverified keys
+ok 13 - known nonfinite-residual cannot hide in new/unverified keys
+  ---
+  duration_ms: 20.825426
+  type: 'test'
+  ...
+# Subtest: known nonfinite-state cannot hide in new/unverified keys
+ok 14 - known nonfinite-state cannot hide in new/unverified keys
+  ---
+  duration_ms: 26.000308
+  type: 'test'
+  ...
+# Subtest: known invalid-projection cannot hide in new/unverified keys
+ok 15 - known invalid-projection cannot hide in new/unverified keys
+  ---
+  duration_ms: 27.492148
+  type: 'test'
+  ...
+# Subtest: known invalid-calibration cannot hide in new/unverified keys
+ok 16 - known invalid-calibration cannot hide in new/unverified keys
+  ---
+  duration_ms: 22.511446
+  type: 'test'
+  ...
+# Subtest: post residual outside1px does not count toward8
+ok 17 - post residual outside1px does not count toward8
+  ---
+  duration_ms: 4.998155
+  type: 'test'
+  ...
+# Subtest: exact1px bound remains inclusive
+ok 18 - exact1px bound remains inclusive
+  ---
+  duration_ms: 11.474032
+  type: 'test'
+  ...
+# Subtest: source clock change cannot borrow current owner
+ok 19 - source clock change cannot borrow current owner
+  ---
+  duration_ms: 12.830745
+  type: 'test'
+  ...
+# Subtest: duplicate target stays failed
+not ok 20 - duplicate target stays failed
+  ---
+  duration_ms: 15.833498
+  type: 'test'
+  location: '/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/geometry-controls.cjs:1096:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'compatible'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'compatible'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/walkthu-surviving-host-policy/23d0b5ab60a74ce8808cf2d471179be0/geometry-controls.cjs:1098:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: original lost provider cannot be revived by surviving geometry
+ok 21 - original lost provider cannot be revived by surviving geometry
+  ---
+  duration_ms: 14.624336
+  type: 'test'
+  ...
+# Subtest: retired source cannot reopen
+ok 22 - retired source cannot reopen
+  ---
+  duration_ms: 14.897497
+  type: 'test'
+  ...
+# Subtest: physical authority remains null despite model-compatible survivors
+ok 23 - physical authority remains null despite model-compatible survivors
+  ---
+  duration_ms: 32.105438
+  type: 'test'
+  ...
+# Subtest: new associations cannot replace the eighth surviving identity
+ok 24 - new associations cannot replace the eighth surviving identity
+  ---
+  duration_ms: 3.751651
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 23
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 566.15227
