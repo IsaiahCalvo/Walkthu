@@ -1,0 +1,6 @@
+{
+  "phase": "source-only-freeze",
+  "status": "failed-before-plan-or-execution",
+  "reason": "unused type-only indoor-capture-controller.ts is absent in this older isolated base; actual runtime import is erased by esbuild",
+  "candidateOrControlExecuted": false
+}

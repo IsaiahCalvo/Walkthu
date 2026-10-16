@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+import{TRANSPORT,boundedData}from'./contract.mjs';
+import{loadPinnedModule}from'../worker-source-v3/module-loader.mjs';
+/** Both actual factories/modules live only in this Worker. No TUM profile/files. */
+export function installNativeFlowWorker(scope,{artifacts,createFactory,loadModule=loadPinnedModule,fetcher=fetch}){
+ let session=null,busy=false,retired=false,lastId=0;
+ const trace=()=>{}; // No raw frame/IMU/pose journaling or UI bulk telemetry.
+ scope.onmessage=async({data})=>{
+  const id=data?.id;
+  if(retired||busy||data?.transport!==TRANSPORT||!Number.isSafeInteger(id)||id!==lastId+1){retired=true;scope.postMessage({transport:TRANSPORT,id,status:'error',reason:'native-worker-one-flight-or-scope'});return;}
+  busy=true;lastId=id;const begin=performance.now();
+  try{
+   let result;
+   if(data.action==='create'){
+    if(session)throw Error('fresh-native-worker-required');
+    const profile=boundedData(data.profile,65536),origin=scope.location.origin;
+    const[frontendModule,backendModule]=await Promise.all(['frontend','backend'].map(key=>loadModule({url:origin+'/'+key+'.wasm',origin,expectedBytes:artifacts[key].bytes,expectedSha256:artifacts[key].sha256,maximumMs:5000},trace,fetcher)));
+    const factory=createFactory({frontendModule,backendModule,trace});session=await factory.create(profile);result={ready:true,nativeQualified:false,numericalParity:'failed',geometricVerification:null};
+   }else if(data.action==='process'){
+    if(!session)throw Error('native-worker-not-ready');
+    const actual=await session.process(boundedData(data.packet,524288));
+    // Native controller independently validates raw input and consumed dependencies.
+    // Full localOnly features/affines/diagnostics never cross this UI boundary.
+    result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:actual.backend},131072);
+   }else if(data.action==='dispose'){
+    if(!session)throw Error('native-worker-not-ready');result=await session.dispose();if(result?.disposed!==true)throw Error('native-worker-disposal-unconfirmed');session=null;retired=true;
+   }else throw Error('native-worker-action');
+   if(retired&&data.action!=='dispose')throw Error('native-worker-retired-during-work');
+   scope.postMessage({transport:TRANSPORT,id,status:'ok',result,workerTiming:{beginMs:begin,endMs:performance.now(),timeOrigin:performance.timeOrigin,realm:'original-flow-native-worker'}});
+  }catch(error){retired=true;let disposal=null;try{disposal=await session?.dispose();}catch{}session=null;scope.postMessage({transport:TRANSPORT,id,status:'error',reason:String(error.message).slice(0,256),disposalConfirmed:disposal?.disposed===true});}
+  finally{busy=false;}
+ };
+ return Object.freeze({snapshot:()=>({busy,retired,lastId,sessionPresent:session!==null})});
+}
