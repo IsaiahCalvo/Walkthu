@@ -1,0 +1,40 @@
+{
+  "status": "source-prospective-unbuilt-unexecuted",
+  "files": [
+    {
+      "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
+      "bytes": 546,
+      "sha256": "e4550489e1fd8151fbeea24b60779441724adadfeb22b65cd35052fb5db8cc65"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/continuity_collector.h",
+      "bytes": 6278,
+      "sha256": "3a3fc5cd021c4a9a7e35f856aca7250166c25290774dce63ec62e2d04e4dddec"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/core.h",
+      "bytes": 3539,
+      "sha256": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/prepare.py",
+      "bytes": 12605,
+      "sha256": "62849e883303bd5c6677cd5b0f434a95dcf90c8d13a2d672aac40c0e1b770bc8"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/protocol.md",
+      "bytes": 6197,
+      "sha256": "37f1cd810c64dfbcdd8f864020e1116a9af0cc3d698019aa451ef5d7c2246fde"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/snapshot.h",
+      "bytes": 3493,
+      "sha256": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/test_core.cc",
+      "bytes": 3596,
+      "sha256": "149777f8c267aab47f5f6eb24d3553c2daed166ba68d531decbc2b3fd464c7ee"
+    }
+  ]
+}

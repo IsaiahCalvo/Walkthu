@@ -1,0 +1,102 @@
+// Original Walkthu code. MIT; see ../LICENSE.
+#pragma once
+#include "core.h"
+#include <map>
+#include <algorithm>
+#include <mutex>
+#include <nlohmann/json.hpp>
+namespace walkthu_continuity {
+class Collector {
+  std::map<const void*, Engine> owners;
+  std::map<const void*, nlohmann::json> registrations;
+  uint64_t next_generation = 0, last_source_generation = 0;
+  bool callback_fault = false;
+  std::mutex mutex;
+ public:
+  bool start(const void* owner) {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!owner || callback_fault || owners.count(owner) || owners.size() >= 4 || next_generation >= 64) return false;
+    owners.emplace(owner, Engine(++next_generation)); return true;
+  }
+  bool retire(const void* owner) {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = owners.find(owner); if (it == owners.end()) return false;
+    it->second.retire(); registrations.erase(owner); owners.erase(it); return true;
+  }
+  void event(const void* owner, uint64_t source_generation, int64_t target, int event, int iteration,
+             bool complete, bool equal, size_t bytes) {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = owners.find(owner);
+    if (it == owners.end()) { callback_fault = true; return; }
+    if (event==1 && !it->second.source_generation) {
+      if (source_generation<=last_source_generation) { callback_fault=true; return; }
+      last_source_generation=source_generation;
+    }
+    it->second.observe(source_generation, target, event, iteration, complete, equal, bytes);
+  }
+  nlohmann::json seal(const void* owner, uint64_t source_generation, int64_t target,
+                      const nlohmann::json& observer, uint32_t handle,
+                      const nlohmann::json& scope, const nlohmann::json& geometry) {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = owners.find(owner);
+    if (it == owners.end()) return nullptr;
+    const auto& e = it->second; const auto& f = e.frame;
+    const auto bound = registrations.find(owner);
+    if (bound == registrations.end()) return nullptr;
+    const auto& registration = bound->second;
+    bool matched = false;
+    const auto begin = observer.value("optimizer_begin", nlohmann::json(nullptr));
+    const auto finish = observer.value("optimizer_finish", nlohmann::json(nullptr));
+    if (begin.is_object() && begin.contains("attempted") && begin["attempted"].is_boolean()) {
+      const bool attempted = begin["attempted"].get<bool>();
+      if (!attempted && finish.is_null()) matched = e.certificate(target, false, 0, 0);
+      if (attempted && finish.is_object() && finish.contains("iterations") &&
+          finish["iterations"].is_number_integer() && finish.contains("rejected_iterations") &&
+          finish["rejected_iterations"].is_number_integer()) {
+        const int64_t n = finish["iterations"].get<int64_t>();
+        const int64_t r = finish["rejected_iterations"].get<int64_t>();
+        if (n >= 0 && n <= 64 && r >= 0 && r <= n)
+          matched = e.certificate(target, true, uint32_t(n), uint32_t(r));
+      }
+    }
+    const bool bindings = observer.value("metadata_complete",false) &&
+      observer.value("target_ns",nlohmann::json(nullptr))==std::to_string(target) &&
+      observer.value("local_instance_epoch",nlohmann::json(nullptr))==registration.at("observer_local_instance_epoch") &&
+      geometry.is_object() && geometry.value("diagnostic_owner_epoch",nlohmann::json(nullptr))==registration.at("diagnostic_owner_epoch") &&
+      scope.at("source_clock")==registration.at("source_clock") &&
+      scope.at("clock_epoch")==registration.at("clock_epoch") &&
+      scope.at("frame_epoch")==registration.at("frame_epoch") && handle==registration.at("handle") &&
+      geometry.value("calibration_sha256",nlohmann::json(nullptr))==registration.at("context").at("calibration_sha256") &&
+      geometry.value("config_sha256",nlohmann::json(nullptr))==registration.at("context").at("config_sha256") &&
+      geometry.value("image_processing_identity",nlohmann::json(nullptr))==registration.at("context").at("image_processing_identity");
+    return {{"contract", "basalt-trial-continuity-v1"},
+      {"complete", matched && !callback_fault && bindings && registration.at("complete")==true},
+      {"registration",registration},
+      {"observer_local_instance_epoch",registration.at("observer_local_instance_epoch")},
+      {"diagnostic_owner_epoch",registration.at("diagnostic_owner_epoch")},
+      {"consumed_raw_imu_ns",observer.value("consumed_raw_imu_ns",nlohmann::json(nullptr))},
+      {"phase","sealed-post-optimize-and-marginalize-emission"},
+      {"source_emission_revision",observer.value("source_emission_revision",nlohmann::json(nullptr))},
+      {"engine_generation", std::to_string(e.generation)},
+      {"source_owned_engine_generation", std::to_string(e.source_generation)},
+      {"module_identity_scope", "independently-owned-host-module-instance-required"},
+      {"model_binding", "immutable-loaded-model-of-this-registered-estimator"},
+      {"initialization_count", e.initialization_count}, {"world_establishment_count", e.world_establishment_count},
+      {"frame_sequence", std::to_string(f.sequence)}, {"target_ns", std::to_string(target)},
+      {"handle", handle}, {"source_clock", scope.at("source_clock")},
+      {"clock_epoch", scope.at("clock_epoch")}, {"frame_epoch", scope.at("frame_epoch")},
+      {"backup_trials", f.backups}, {"accepted_trials", f.accepted},
+      {"restore_returned_trials", f.restored}, {"exact_public_state_equal_restores", f.equal_restores},
+      {"largest_snapshot_bytes", f.largest_snapshot},
+      {"state_equality_scope", "current-and-linearized-poses-states-deltas-landmark-parameters-and-observations"},
+      {"full_frame_rollback", false}, {"physical_same_world", nullptr},
+      {"physical_accuracy", nullptr}, {"provider_recovery_authorized", false}};
+  }
+};
+inline Collector& collector() { static Collector value; return value; }
+}  // namespace walkthu_continuity
+extern "C" void walkthu_basalt_continuity_v1(
+    const void* owner, uint64_t source_generation, int64_t target, int32_t event, int32_t iteration,
+    bool complete, bool equal, size_t bytes) {
+  walkthu_continuity::collector().event(owner, source_generation, target, event, iteration, complete, equal, bytes);
+}
