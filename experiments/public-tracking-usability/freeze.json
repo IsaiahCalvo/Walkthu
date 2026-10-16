@@ -27,8 +27,8 @@
       "sha256": "b8b86d8c42091c252e47010c0bb0580227d8b50c371b348c8e8472a93addcbd4"
     },
     "experiments/public-tracking-usability/run.py": {
-      "bytes": 6830,
-      "sha256": "ebe33462c6e7a8230bf5396b2c60cf02874491d9089222654a27d7df0aededd5"
+      "bytes": 7158,
+      "sha256": "ddf92e51475a6d358d85f2493d9b82cee1326e1161f168be857800d3c3b960e9"
     },
     "experiments/public-tracking-usability/cli.ts": {
       "bytes": 5260,

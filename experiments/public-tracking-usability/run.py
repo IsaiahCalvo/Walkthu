@@ -21,7 +21,7 @@ def check_sources():
   if any(getattr(st,k)!=pin[k]for k in['st_size','st_mtime_ns','st_ino']):raise RuntimeError('tool-stat-identity-changed')
 def memory():
  c=Path('/sys/fs/cgroup');s=dict((k,int(v))for k,v in(map(str.split,(c/'memory.stat').read_text().splitlines())));e=dict((k,int(v))for k,v in(map(str.split,(c/'memory.events').read_text().splitlines())))
- return {'current':int((c/'memory.current').read_text()),'conservative_anon_shmem_kernel_dirty_writeback':sum(s.get(k,0)for k in['anon','shmem','kernel','file_dirty','file_writeback']),'events':e,'tmp_free_bytes':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize}
+ return {'current':int((c/'memory.current').read_text()),'conservative_anon_shmem_kernel_dirty_writeback':sum(s.get(k,0)for k in['anon','shmem','kernel','file_dirty','file_writeback']),'events':e,'tmp_free_bytes':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize,'overlay_free_bytes':os.statvfs('/workspace').f_bavail*os.statvfs('/workspace').f_frsize}
 def scan():
  result=[]
  for p in Path('/proc').iterdir():
@@ -35,7 +35,7 @@ def stop(_sig,_frame):
  interrupted=True;raise InterruptedError('controlled-signal-interruption')
 def watch():
  now=memory();receipt['memory'].append(now)
- if now['conservative_anon_shmem_kernel_dirty_writeback']>15*1024**3 or now['tmp_free_bytes']<32*1024**2 or any(now['events'].get(k,0)>baseline['events'].get(k,0)for k in['oom','oom_kill']):raise RuntimeError('resource-stop-threshold')
+ if now['conservative_anon_shmem_kernel_dirty_writeback']>15*1024**3 or now['tmp_free_bytes']<512*1024**2 or now['overlay_free_bytes']<128*1024**2 or any(now['events'].get(k,0)>baseline['events'].get(k,0)for k in['oom','oom_kill']):raise RuntimeError('resource-stop-threshold')
  if time.monotonic()-START>160:raise TimeoutError('execution-cap160s')
 def command(label,args):
  check_sources();watch();stage={'name':label,'argv':args,'state':'pending'};receipt['stages'].append(stage);save();beg=time.monotonic();log=OUT/(label+'.log');child=None
@@ -44,7 +44,7 @@ def command(label,args):
   with log.open('xb')as handle:
    child=subprocess.Popen(['taskset','-c','1',*args],cwd=ROOT,env={**os.environ,'NODE_OPTIONS':'--max-old-space-size=384'},stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limit)
    groups.append(child.pid);children.append(child);stage['pid']=child.pid;save()
-   while child.poll()is None:watch();time.sleep(.25)
+   while child.poll()is None:watch();time.sleep(.5)
   if child.returncode:raise RuntimeError('child-failed:'+label)
   stage['state']='passed'
  finally:
@@ -56,12 +56,13 @@ save();baseline=memory();receipt['memory'].append(baseline)
 try:
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('subreaper-required')
  check_sources();watch()
+ if baseline['conservative_anon_shmem_kernel_dirty_writeback']+384*1024**2>=15*1024**3 or any(baseline['events'].get(k,0)for k in['oom','oom_kill']):raise RuntimeError('fresh-reserve-or-prior-oom-admission')
  receipt['source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,timeout=3).strip();save()
  node=freeze['node'];esbuild=freeze['esbuild'];folder='experiments/public-tracking-usability/'
  common=['--bundle','--platform=node','--format=cjs','--target=node22','--log-level=warning']
- command('bundle-controls',[node,esbuild,folder+'evaluator.test.ts',*common,'--outfile='+str(OUT/'controls.cjs')])
+ command('bundle-controls',[esbuild,folder+'evaluator.test.ts',*common,'--outfile='+str(OUT/'controls.cjs')])
  command('authored-controls',[node,'--max-old-space-size=384','--test',str(OUT/'controls.cjs')])
- command('bundle-evaluator',[node,esbuild,folder+'cli.ts',*common,'--outfile='+str(OUT/'evaluate.cjs')])
+ command('bundle-evaluator',[esbuild,folder+'cli.ts',*common,'--outfile='+str(OUT/'evaluate.cjs')])
  receipt['actual_rows_read']=True;save()
  command('sealed-availability',[node,'--max-old-space-size=384',str(OUT/'evaluate.cjs'),str(HERE/'plan.json'),str(OUT/'aggregate.json')])
  check_sources();receipt['status']='completed'
