@@ -37,6 +37,8 @@ export type ArcoreHandoffState = Readonly<{
   sessionEpoch: string | null;
 }>;
 const identity = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 256;
+const reason = (value: unknown) => identity(value) ? value : "invalid-native-reason";
+const closeState = (value: unknown) => value === "released" || value === "closing" ? value : "unknown";
 const long = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= 9223372036854775807n;
 
 /** Bounded one-flight coordinator. stop settles JS admission, not a platform permission dialog. */
@@ -72,9 +74,10 @@ export class ArcoreCameraHandoff {
       if (!attempt.reservation || attempt.release) return attempt.release;
       attempt.release = Promise.resolve().then(() => this.native!.release(attempt.reservation!)).then(result => {
         // Failed start remains failed/unknown even after cleanup succeeds.
-        if (!this.current && this.generation === generation) this.publish(result.state === "released" ? "idle" : "unknown", `native-close-${result.state}`);
+        const state = closeState(result?.state);
+        if (!this.current && this.generation === generation) this.publish(state === "released" ? "idle" : "unknown", `native-close-${state}`);
         return result;
-      }).catch(() => { if (owns()) this.publish("unknown", "native-close-failed"); });
+      }).catch(() => { if (owns() || (!this.current && this.generation === generation)) this.publish("unknown", "native-close-failed"); });
       return attempt.release;
     };
     const execute = async (): Promise<boolean> => {
@@ -82,7 +85,7 @@ export class ArcoreCameraHandoff {
         this.publish("reserving", "awaiting-source-native-closed-proof");
         const requestId = `${generation}`;
         const reserved = await this.native!.reserve(Object.freeze({ ownerScope: this.scope, requestId }));
-        if (reserved.state !== "reserved") { if (owns()) this.publish(reserved.state, reserved.reason); return false; }
+        if (reserved.state !== "reserved") { if (owns()) this.publish(reserved.state === "failed" ? "failed" : "unknown", reason(reserved.reason)); return false; }
         const r = reserved.reservation;
         // Copy, never retain caller-owned mutable objects. These checks do not authenticate a native implementation.
         if (!r || !identity(r.reservationId) || r.ownerScope !== this.scope || r.requestId !== requestId ||
@@ -91,13 +94,16 @@ export class ArcoreCameraHandoff {
           r.closedSource.cameraId !== r.selectedCameraId || !long(r.closedSource.receiptElapsedRealtimeNs)) {
           if (owns()) this.publish("unknown", "malformed-native-reservation"); return false;
         }
-        attempt.reservation = Object.freeze({ ...r, closedSource: Object.freeze({ ...r.closedSource }) });
+        attempt.reservation = Object.freeze({ reservationId: r.reservationId, ownerScope: r.ownerScope, requestId: r.requestId,
+          selectedCameraId: r.selectedCameraId, closedSource: Object.freeze({ kind: r.closedSource.kind,
+            sourceSessionEpoch: r.closedSource.sourceSessionEpoch, cameraBindingEpoch: r.closedSource.cameraBindingEpoch,
+            cameraId: r.closedSource.cameraId, receiptElapsedRealtimeNs: r.closedSource.receiptElapsedRealtimeNs }) });
         if (!owns()) { await release(); return false; }
         this.publish("starting", "native-camera-binding-revalidation");
         const started = await this.native!.startReserved(attempt.reservation);
         if (!owns()) { await release(); return false; }
         if (started.state !== "started" || !identity(started.sessionEpoch)) {
-          this.publish(started.state === "failed" ? "failed" : "unknown", started.state === "started" ? "invalid-native-session" : started.reason);
+          this.publish(started.state === "failed" ? "failed" : "unknown", started.state === "started" ? "invalid-native-session" : reason(started.reason));
           await release(); return false;
         }
         this.publish("active", "native-reservation-started", started.sessionEpoch); return true;
@@ -122,7 +128,8 @@ export class ArcoreCameraHandoff {
     if (attempt.reservation && !attempt.release) {
       this.unsettled = true;
       attempt.release = Promise.resolve().then(() => this.native!.release(attempt.reservation!)).then(result => {
-        if (!this.current) this.publish(result.state === "released" ? "idle" : "unknown", `native-close-${result.state}`);
+        const state = closeState(result?.state);
+        if (!this.current) this.publish(state === "released" ? "idle" : "unknown", `native-close-${state}`);
       }).catch(() => { if (!this.current) this.publish("unknown", "native-close-failed"); })
         .finally(() => { if (!attempt.executing) this.unsettled = false; });
     }

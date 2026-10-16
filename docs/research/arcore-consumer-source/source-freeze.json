@@ -10,8 +10,8 @@
   "owned": [
     {
       "path": "apps/mobile/src/features/capture/arcore-camera-handoff.ts",
-      "sha256": "b68f2988386b16b4e47084e49450ed2d3a97caa259c56a27e8fe4d25d9ef7aaa",
-      "bytes": 7449
+      "sha256": "a163cf966aa03728b03fee23f6c940eca90759d25e3af243ec03ca65437b802b",
+      "bytes": 8182
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts",
@@ -76,5 +76,6 @@
       "bytes": 29154,
       "purpose": "actual engine conditional receipt timing and explicit fix logic"
     }
-  ]
+  ],
+  "amendment": "Source-only defensive native port response validation and field whitelist; no runtime."
 }
