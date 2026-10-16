@@ -1,0 +1,39 @@
+{
+  "status": "compiled-unexecuted-grid32",
+  "firstAttemptStatus": "failed",
+  "firstAttemptWholeSeconds": 265.8416189450072,
+  "newAttemptWholeSeconds": 300.8765037939884,
+  "postWriteObservedNewSeconds": 300.8781796859985,
+  "cumulativeMeasuredOuterSeconds": 566.7181227389956,
+  "cumulativePostWriteObservedOuterSeconds": 566.7216009429831,
+  "allFourCommandsExit0": true,
+  "allFourCommandGroupsAbsent": true,
+  "finalCleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "sourceGuards": true,
+  "actualDependencyRealpaths": 1093,
+  "preflightDependencyPaths": 1101,
+  "noNewOOM": true,
+  "peakSharedAccountedBytes": 10564882432,
+  "innerWatchCPUSeconds": 12.776802593000001,
+  "outerWatchCPUSeconds": 17.453311519,
+  "disk": {
+    "outputBytes": 4237120,
+    "tmpFreeBytes": 1809281024,
+    "scope": "sampled and pre/post rejection, not filesystem quota"
+  },
+  "compilerRusage": {
+    "status": "observed",
+    "exitCode": 0,
+    "ru_maxrss": 721376,
+    "ru_maxrss_units": "Linux KiB",
+    "ru_utime_seconds": 140.156246,
+    "ru_stime_seconds": 10.364612,
+    "ru_minflt": 198455,
+    "ru_majflt": 1,
+    "scope": "kernel direct-child wait4 rusage as reported; not simultaneous process-tree sum/cgroup/virtual-address peak"
+  },
+  "noModuleDatasetBrowserOrBundleExecution": true
+}

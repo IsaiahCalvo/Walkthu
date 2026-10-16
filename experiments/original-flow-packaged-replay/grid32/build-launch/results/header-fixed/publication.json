@@ -1,0 +1,82 @@
+{
+  "schema": "walkthu-grid32-header-fixed-build-publication/v1",
+  "status": "compiled-unexecuted-grid32",
+  "leaves": [
+    {
+      "path": "plan.json",
+      "bytes": 23555,
+      "sha256": "1b739b541664199ffd487a5691312212a9ef8e181125902a94f8a06a0e30aafc"
+    },
+    {
+      "path": "build.py",
+      "bytes": 8770,
+      "sha256": "b7fa346f093a623918f98bbfbbc25413f1709133c87188dcb6551b84cbecadad"
+    },
+    {
+      "path": "build-launch/plan.json",
+      "bytes": 486928,
+      "sha256": "ea19eefa2509f7555e01b99275a00b56f4c2bbf3bfc49653cc4307d317cfe8de"
+    },
+    {
+      "path": "build-launch/run.py",
+      "bytes": 6365,
+      "sha256": "10bb20c977d23949b77fea8503ef5662f45952a70d781f70dea2fce6f8a62aa6"
+    },
+    {
+      "path": "build-launch/results/header-fixed/artifact-summary.json",
+      "bytes": 1495,
+      "sha256": "d65fa5fc316b6e7ab7879e30243bb611f1d03fe9868b7e934234454b10f477c2"
+    },
+    {
+      "path": "build-launch/results/header-fixed/inner-SDK-after.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "build-launch/results/header-fixed/inner-SDK-before.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "build-launch/results/header-fixed/inner-link-original-fast-grid-config.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-launch/results/header-fixed/inner-new-grid32-wrapper.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build-launch/results/header-fixed/inner-receipt.json",
+      "bytes": 241321,
+      "sha256": "064d61244db203b7a2109795a002cf6b289778fff6a9f61a9e99234d634bb744"
+    },
+    {
+      "path": "build-launch/results/header-fixed/outer-inner-stdout.txt",
+      "bytes": 207,
+      "sha256": "9fe0a06db757198fd27b6a8838ff506dc0dbac3e6a7b3fa3c461ee2f53cd19f4"
+    },
+    {
+      "path": "build-launch/results/header-fixed/outer-receipt.json",
+      "bytes": 6252,
+      "sha256": "3cf771f15728a000f5392ca4c704a15cf4c4bc37e21a69df57ab9ba2f8768d95"
+    },
+    {
+      "path": "build-launch/results/header-fixed/report.md",
+      "bytes": 2356,
+      "sha256": "6027cc85d8b71b667325961ed9eef640e43a0d1c5511432dd9e708a71d390444"
+    },
+    {
+      "path": "build-launch/results/header-fixed/summary.json",
+      "bytes": 1307,
+      "sha256": "be6d08e741958a48f909c8a4de9a9b688e2e911b9b513356bf3de2237ef8e06b"
+    },
+    {
+      "path": "build-launch/results/header-fixed/terminal-stdout.txt",
+      "bytes": 204,
+      "sha256": "846081b5f05ac74d41a0095ca1be76321d62c97f5fbf3a74ef125316b90d0bb0"
+    }
+  ],
+  "moduleExecuted": false
+}

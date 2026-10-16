@@ -1,0 +1,33 @@
+{
+  "status": "compiled-unexecuted-grid32",
+  "sourceCommit": "26cb64b1",
+  "innerPlanSha256": "1b739b541664199ffd487a5691312212a9ef8e181125902a94f8a06a0e30aafc",
+  "outerPlanSha256": "ea19eefa2509f7555e01b99275a00b56f4c2bbf3bfc49653cc4307d317cfe8de",
+  "artifact": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.wasm",
+    "bytes": 3274979,
+    "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+  },
+  "outputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.o",
+      "bytes": 558721,
+      "sha256": "0ff3372a70d70ee157823e6113da97600db657aecd37d56c6ae07dfc7dc1d980"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.d",
+      "bytes": 157430,
+      "sha256": "0a4f1f92e7d18478009bec573c628ccdba2728e89b45a28fe9d34a4e91d82f30"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    }
+  ],
+  "currentArtifactRuntimeAuthority": false,
+  "previousFailedArtifactRemainsUnadmitted": true,
+  "sameBytesAsPriorAttempt": true,
+  "nativeQualified": false,
+  "oldAffineParity": "failed; not rerun or reinterpreted"
+}
