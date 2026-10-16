@@ -48,7 +48,7 @@ def main():
     folder = Path(args.output)
     folder.mkdir(parents=True, exist_ok=False)
     receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'execution_cap_s': 170, 'whole_cap_s': 180,
-               'cpu': 2, 'ground_truth_body_read': False, 'raw_rows_published': False,
+               'cpu': 2, 'ground_truth_body_read': False, 'ground_truth_rows_parsed': False, 'raw_rows_published': False,
                'upstream_ground_truth_read': False, 'subprocesses_created': 0, 'steps': {}}
     phase = 'source-freeze'
 
@@ -79,6 +79,9 @@ def main():
         if not result.wasSuccessful() or result.testsRun != 10:
             raise ValueError('adapter controls failed')
         phase = 'input-verification'
+        # The pinned reference hash reads bytes without interpreting reference rows.
+        receipt['ground_truth_body_read'] = True
+        save()
         receipt['inputs_before'] = inputs(plan)
         pins = {p['role']: Path(p['path']) for p in plan['files']}
         upstream = json.loads(pins['upstream-receipt'].read_text())
@@ -94,7 +97,7 @@ def main():
         if any(p[1] != next(iter(parsed.values()))[1] for p in parsed.values()):
             raise ValueError('four case source timelines must agree')
         phase = 'assessment'
-        receipt['ground_truth_body_read'] = True
+        receipt['ground_truth_rows_parsed'] = True
         save()
         truth = score.math.load_truth(pins['reference'])
         aggregate = {'reference_rows': len(truth), 'cases': {method: score.assess_case(value, truth) for method, value in parsed.items()},
