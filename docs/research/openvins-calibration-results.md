@@ -346,3 +346,12 @@ so it checks exit0-overrun rejection without racing startup scheduling. Both
 logs/hashes and actual outcomes are retained in
 `results/runtime-authored-review-fixes.json`. Candidate implementation, numerical
 thresholds and real execution allowances did not change for that test correction.
+
+A further read-only review independently passed69 tests in10.063s and found two
+receipt truthfulness gaps. Launch intent now durably sets remaining-child state
+unknown, actual PID callback sets it false, and successful cleanup alone restores
+true. Source staging first durably records access started with completion unknown,
+so a partial-stage failure cannot claim no source reads. Thirteen focused lifecycle
+tests passed in1.139s, including two new authored main-runner interruption seams;
+these simulate receipt boundaries without spawning a native process or reading
+public inputs. The prior freeze is preserved before this metadata-only amendment.

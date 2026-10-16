@@ -12,9 +12,36 @@ from unittest.mock import patch
 from controls import hard_control_limits, negative_cases
 from replay import case_manifest, durable_json, load_rows, run_candidate
 import build_native
+import replay
+import contextlib
 
 
 class ReplayGuards(unittest.TestCase):
+    @contextlib.contextmanager
+    def authored_main_boundaries(self, root):
+        """Receipt integration only: no native process or public file is opened."""
+        here = root / 'owned'
+        here.mkdir()
+        (here / 'results').mkdir()
+        seeds = [dict(case, directory=str(root / str(case['index'])), files={}) for case in case_manifest()]
+        for name, value in [('replay-freeze.json', {'owned_files': {}, 'native_build_freeze_sha256': 'authored'}),
+                            ('preflight-freeze.json', {}), ('source-allowlist.json', {'files': []}),
+                            ('results/native-preparation.json', {'seed_configs': seeds})]:
+            (here / name).write_text(json.dumps(value))
+        build = root / 'build.json'
+        build.write_text(json.dumps({'status': 'passed', 'no_children_remaining': True,
+                                     'frozen_inputs_postcheck': {'status': 'passed'},
+                                     'freeze_sha256': 'authored', 'binary': str(root / 'never-executed'),
+                                     'binary_sha256': 'authored', 'library_sha256': 'authored'}))
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(replay, 'HERE', here))
+            stack.enter_context(patch.object(replay, 'sha', lambda p: replay.ARCHIVE_SHA256 if p == replay.ARCHIVE else 'authored'))
+            stack.enter_context(patch.object(replay, 'verify_files'))
+            stack.enter_context(patch.object(replay, 'validate_frozen_inputs'))
+            stack.enter_context(patch.object(replay, 'run_controls', return_value={'status': 'passed'}))
+            stack.enter_context(patch.object(sys, 'argv', ['replay', '--external', str(root), '--build-receipt', str(build), '--execute']))
+            yield lambda: next((root / 'replay-attempts').glob('*/result.json'))
+
     def invoke(self, root, body, seconds=2):
         output = root / 'driver-publication.jsonl'
         command = [sys.executable, '-c', body.replace('OUTPUT_PATH', repr(str(output)))]
@@ -111,6 +138,35 @@ class ReplayGuards(unittest.TestCase):
                 self.assertFalse(row['sensors_opened'])
                 self.assertFalse(row['ground_truth_opened_after_all_candidates'])
                 self.assertTrue(row['no_children_remaining'])
+
+    def test_partial_staging_receipt_never_claims_no_sensor_access(self):
+        with tempfile.TemporaryDirectory() as t, self.authored_main_boundaries(Path(t)) as receipt:
+            def partial_stage(*_):
+                row = json.loads(receipt().read_text())
+                self.assertTrue(row['sensor_access_started'])
+                self.assertIsNone(row['sensors_opened'])
+                raise ValueError('Authored interrupted stage boundary; no public input')
+            with patch.object(replay, 'stage', side_effect=partial_stage):
+                self.assertEqual(replay.main(), 1)
+            row = json.loads(receipt().read_text())
+            self.assertTrue(row['sensor_access_started'])
+            self.assertIsNone(row['sensors_opened'])
+            self.assertFalse(row['ground_truth_opened_after_all_candidates'])
+
+    def test_launch_intent_and_active_pid_never_claim_no_children(self):
+        with tempfile.TemporaryDirectory() as t, self.authored_main_boundaries(Path(t)) as receipt:
+            def interrupted_launch(*_, on_start, **kwargs):
+                intent = json.loads(receipt().read_text())
+                self.assertIsNone(intent['no_children_remaining'])
+                self.assertTrue(intent['cases'][0]['execution']['launch_intent'])
+                on_start({'started': True, 'pid': 123, 'status': 'pending'})
+                active = json.loads(receipt().read_text())
+                self.assertFalse(active['no_children_remaining'])
+                self.assertEqual(active['cases'][0]['execution']['pid'], 123)
+                raise ValueError('Authored interrupted launch boundary; no child spawned')
+            with patch.object(replay, 'stage', return_value={'source_epoch_ns': '1'}), patch.object(replay, 'run_candidate', side_effect=interrupted_launch):
+                self.assertEqual(replay.main(), 1)
+            self.assertFalse(json.loads(receipt().read_text())['no_children_remaining'])
 
     def test_started_child_is_durably_published_before_it_finishes(self):
         with tempfile.TemporaryDirectory() as t:

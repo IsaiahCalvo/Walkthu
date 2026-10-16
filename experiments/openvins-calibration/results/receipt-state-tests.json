@@ -1,0 +1,13 @@
+{
+  "scope": "Authored receipt integration only; no child/native/public sensor execution",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_replay.py' -v",
+  "tests": 13,
+  "exit_code": 0,
+  "reported_wall_s": 1.139,
+  "log_path": "/tmp/walkthu-openvins-receipt-state-tests.log",
+  "log_sha256": "249959db1164f3671c504b619e14533df02b5bde0bc9929205cb706390f786a1",
+  "tests_added": [
+    "Partial stage interruption preserves sensor_access_started true /sensors_opened null",
+    "Durable launch intent has unknown child state; actual PID callback sets no_children false"
+  ]
+}

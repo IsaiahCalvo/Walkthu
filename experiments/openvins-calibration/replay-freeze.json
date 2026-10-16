@@ -17,8 +17,8 @@
     "preflight-freeze.json": "a9fdce37943c061ae56763a58fce7649819d917385bb4c5a3cc314fe0b79bd79",
     "prepare_native.py": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
     "protocol.md": "43f9e40f8045204667789e8defc348f7c0cee6a49c063735a6514635304d2183",
-    "replay-protocol.md": "8ded8e1597ee6a5a5411e5ecd94ab5845897ca6b5cc1ddd7759762f49fae5713",
-    "replay.py": "3e273a139f431c9265b5ebab1267d3d6bd370a7a53f565e8545ea372a92ca599",
+    "replay-protocol.md": "f7128f8808cb63b6650351849be398c868d775f63cecb4949f9bd6cb094120a9",
+    "replay.py": "02f8c8f5ead411efd1bc2f13511a958dcde7dbc2d61df7f2064e9be222bf41d5",
     "results/authored-checks-build-guard-fix.json": "a71b211224be4f499507f78cf34b8399f3154d7e82c827704da759c799f3d8fe",
     "results/authored-checks.json": "82b64eb1c4907dbc18a69d699a7c4df6023ac7a26b7fe329f1bdcbceebf9feb9",
     "results/blas-discovery-correction-source.json": "e5d3869772086f3bd320bb80025556dff050ba5375001057f07ebc74d418013c",
@@ -46,6 +46,8 @@
     "results/preflight-freeze-before-glog-module-fix.json": "8ca3f261b59d3b2c19427d375c91a6eee3509b1b72018da3a782a1226682ed66",
     "results/preflight-freeze-budget-amendment.json": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e",
     "results/preflight-freeze-initial.json": "43ce34a1418ee188b94f2a1ca382cb20f32e0daba0bcdf0fe64026ddf8a6477f",
+    "results/receipt-state-tests.json": "cfbbcd7d90d15c8094e76bfb15c8a36ed67a090ffc47e597e15015a5dccf7efe",
+    "results/replay-freeze-before-receipt-flags.json": "aa4f603b0dd0d9b7208c4728221af5ccc2cb31ddc50c74d3c7013d897f5bf993",
     "results/replay-freeze-before-review-fixes.json": "93188865f4041a3f90f24241043cae0a75914d98da47dc100239d118e4ec6a40",
     "results/runtime-authored-preflight.json": "df03b8244709c3b55a1943b6dee2424c7bcf9543b9f3411d5091dbf9a6b03ae5",
     "results/runtime-authored-review-fixes.json": "cd01c9ed54b41aae409e93892ecce66d28fb66787944bef3374b27e2d83c3796",
@@ -57,7 +59,7 @@
     "test_build_guards.py": "3ad3fc33abb52954a759d382008cae0948a83b4be08a2e810a759cc2ee16c28f",
     "test_metrics.py": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
     "test_preparation.py": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
-    "test_replay.py": "d21809902fe0a9022d4c3952d4dcece9a53d3be9476f71c569e41df9aaae1b6e",
+    "test_replay.py": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
     "test_source_hooks.py": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
     "test_stage.py": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db"
   },
@@ -78,5 +80,5 @@
     "Parent CPU queue release"
   ],
   "native_qualified_positions": 0,
-  "amendment": "Pre-data independent counterexample fixes: unique complete601/200 recovery; durable launch ledger; hard control pipe cap; inclusive cleanup/budget guards. No numerical threshold changes or public data."
+  "amendment": "Pre-data independent counterexample fixes: unique complete601/200 recovery; durable launch ledger; hard control pipe cap; inclusive cleanup/budget guards. No numerical threshold changes or public data. Receipt flags preserve interrupted sensor staging/active child unknowns before reads/spawn."
 }

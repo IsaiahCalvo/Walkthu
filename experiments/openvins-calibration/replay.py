@@ -168,6 +168,7 @@ def main():
     root = parent / str(uuid.uuid4())
     root.mkdir()
     result = {'attempt': root.name, 'status': 'pending', 'cases': case_manifest(), 'sensors_opened': False,
+              'sensor_access_started': False,
               'ground_truth_opened_after_all_candidates': False, 'native_qualified_positions': 0,
               'no_children_remaining': True}
     result_path = root / 'result.json'
@@ -220,6 +221,10 @@ def main():
         result.update(replay_freeze_sha256=sha(HERE / 'replay-freeze.json'),
                       build_receipt_sha256=sha(args.build_receipt), dataset_archive_sha256=ARCHIVE_SHA256)
         stage_root = root / 'candidate-input'
+        # Staging can fail after reading only a prefix. Persist unknown access
+        # completion before any index/image/IMU read rather than claim no access.
+        result.update(sensor_access_started=True, sensors_opened=None)
+        durable_json(result_path, result)
         staged = stage(DATASET, stage_root)
         result.update(sensors_opened=True, stage_sha256=sha(stage_root / 'stage.json'))
         execution_started = time.monotonic()
@@ -232,6 +237,7 @@ def main():
             log = root / (name + '-native.log')
             record = result['cases'][index]
             record.update(status='pending', execution={'launch_intent': True, 'started': None, 'status': 'pending'})
+            result['no_children_remaining'] = None
             # Durable intent precedes Popen. Even a crash in the tiny interval
             # before the started callback cannot authorize a fresh six-case run.
             durable_json(result_path, result)
@@ -240,6 +246,7 @@ def main():
                        str(case['focal_fraction']), 'refine' if case['refine'] else 'frozen', 'source-clock-relative-seconds-only']
             def started_callback(evidence):
                 record['execution'] = dict(evidence, launch_intent=True)
+                result['no_children_remaining'] = False
                 durable_json(result_path, result)
             execution = run_candidate(command, log, output, root, min(deadline, time.monotonic() + 100), env,
                                       on_start=started_callback)

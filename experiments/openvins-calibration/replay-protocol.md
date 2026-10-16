@@ -147,3 +147,9 @@ Candidate execution reserves4s cleanup/hashing INSIDE each inclusive100s/global
 flags. An overrun is an explicit failure and cannot yield execution_integritytrue
 even when the child exits0. Partial failed publications can remain post-exit
 diagnostics, without being a completed candidate or native-qualified position.
+
+Before staging can read a source prefix, durably set sensor_access_started=true
+and sensors_opened=null; only successful completion sets sensors_opened=true.
+Before launch intent, no_children_remaining becomes null, then false when an
+actual PID is reported; only completed group cleanup may restore true. Interrupted
+receipts must not falsely claim absent source access or absent children.
