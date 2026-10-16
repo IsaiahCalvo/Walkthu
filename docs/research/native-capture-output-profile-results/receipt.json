@@ -1,0 +1,290 @@
+{
+  "schema": "native-capture-output-profile-focused-results/v1",
+  "state": "passed",
+  "source_commit": "33f588d8e7956c30005f3a834f77b303f4aff5da",
+  "whole_cap_s": 300,
+  "affinity": [
+    0
+  ],
+  "concurrency": "Tracking CPU1 smoke; Score then JS CPU2; Activity O3 CPU3; root release grants this CPU0 only",
+  "source_before": {
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureOutputProfileControls.kt": "d777f30b0ced1239b1966bea56d6f740a8d28232e440209b14443dc9555f1d88",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "8dd77ed59cd20a53a345763e338bc2010e11296f04b6e3de5476ab020c193f47",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "adb74cd12a19b8224464fdcbabc8a41b1bf2b534d933d34249fc33a9bb347f9a",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt": "b356e0aeed177c62e0230161f61f753e22961e85ab13bc1af5019bc751e0241c",
+    "apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts": "c185d4c3a31cc517a97024112733e54823389a4d6d1ae1a429168435d1bd07ea",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "690ad26d4287c0a4928a0e31db5a43739d1a72f864c3de27b6516e28e761371b",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.output-profile.test.ts": "192da0df03b10c1c77cd7b9655271a4f6a5c9dec72e42b67b68dd153a8d971d2",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "6686e3d35f5763628a9feadec2d3e0891177dadb863e7b11781f9d83a70d392f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "8de7547af0ed07914bda1a3288c49637245d0680e6e07461b674b3f5307f2909",
+    "apps/mobile/src/features/capture/indoor-capture-output-profile.test.ts": "87ccaa16fef0f474212e3b2c857e29c8f789dc117b2e39bfdc21d539ce43189a",
+    "packages/shared/src/indoor/android-capture-output-profile.test.ts": "0ab6e33db786c51adca31ee2ccfd37bd5f4f1035f5455eee24209376391a3400",
+    "packages/shared/src/indoor/android-capture-qualification.ts": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+  },
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "commands": [
+    {
+      "name": "shared-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-capture-output-profile/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/indoor/android-capture-output-profile.test.ts",
+        "src/indoor/android-capture-qualification.test.ts",
+        "src/indoor/android-video-calibration.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile/packages/shared",
+      "cap_s": 45,
+      "state": "terminal",
+      "pgid": 272720,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 2.8314034190261737,
+      "log_sha256": "d0c8e90f774f78af43de6bf5dac7ea04fc7b5c86e00518e811467f6e6d5d0aa6",
+      "live_owned_after": []
+    },
+    {
+      "name": "mobile-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-capture-output-profile/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-output-profile.test.ts",
+        "src/features/capture/IndoorCaptureSession.output-profile.test.ts",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "src/features/capture/IndoorCaptureSession.metadata.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile/apps/mobile",
+      "cap_s": 90,
+      "state": "terminal",
+      "pgid": 272764,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 30.010582136979792,
+      "log_sha256": "b8edd315fcbece8ae559a6bdceaf47a0047799460bf41d8c51e7e0b951a7b666",
+      "live_owned_after": []
+    },
+    {
+      "name": "scoped-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-capture-output-profile/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts",
+        "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.output-profile.test.ts",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "apps/mobile/src/features/capture/indoor-capture-output-profile.test.ts",
+        "packages/shared/src/indoor/android-capture-output-profile.test.ts",
+        "packages/shared/src/indoor/android-capture-qualification.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 45,
+      "state": "terminal",
+      "pgid": 273058,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 11.726323176990263,
+      "log_sha256": "cf0c32e18730e0bc97af4af0606e022544f8b51e5fa0c79df4e849b4dcf5f5af",
+      "live_owned_after": []
+    },
+    {
+      "name": "shared-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-capture-output-profile/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "packages/shared/tsconfig.json"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 45,
+      "state": "terminal",
+      "pgid": 273086,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 13.561488267994719,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "live_owned_after": []
+    },
+    {
+      "name": "mobile-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-capture-output-profile/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "apps/mobile/tsconfig.json"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 120,
+      "state": "terminal",
+      "pgid": 273112,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 37.86831871198956,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "live_owned_after": []
+    },
+    {
+      "name": "kotlin-compile",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/workspace/scratch/capture-output-profile-checks/b0078413-9b6d-451f-861a-dce875758ab2/classes",
+        "/workspace/scratch/indoor-capture-output-profile/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-capture-output-profile/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+        "/workspace/scratch/indoor-capture-output-profile/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureOutputProfileControls.kt"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 90,
+      "state": "terminal",
+      "pgid": 273296,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 31.166315865004435,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "live_owned_after": []
+    },
+    {
+      "name": "CaptureContractsControlsKt",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/workspace/scratch/capture-output-profile-checks/b0078413-9b6d-451f-861a-dce875758ab2/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureContractsControlsKt"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 58.79469517202233,
+      "state": "terminal",
+      "pgid": 273452,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 0.2741122040024493,
+      "log_sha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d",
+      "live_owned_after": []
+    },
+    {
+      "name": "CaptureOutputProfileControlsKt",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/workspace/scratch/capture-output-profile-checks/b0078413-9b6d-451f-861a-dce875758ab2/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureOutputProfileControlsKt"
+      ],
+      "cwd": "/workspace/scratch/indoor-capture-output-profile",
+      "cap_s": 58.48604265900212,
+      "state": "terminal",
+      "pgid": 273465,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 0.1745624869945459,
+      "log_sha256": "3c3824f5a39be8a94541abda33a4ab0a8fde853a5b1ad0384486de1130e372c9",
+      "live_owned_after": []
+    }
+  ],
+  "hardware_qualification": false,
+  "android_api_compilation": false,
+  "basalt_default_promoted": false,
+  "checks_directory": "/workspace/scratch/capture-output-profile-checks/b0078413-9b6d-451f-861a-dce875758ab2",
+  "shared_dependency_source": "/workspace/scratch/indoor-capture-output-profile/packages/shared",
+  "kotlin_tool_acquisition": {
+    "path": "/workspace/scratch/walkthu-android-kotlin-tools/acquisition/9fc68a6b-6bfd-4f0a-9bae-ccfedb0f5f52/receipt.json",
+    "sha256": "3cbb85b1136cd87ee160078d508283c09113aca05ffd6ae8bcaff0bcb8058ff3"
+  },
+  "kotlin_jars": [
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "sha256": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "sha256": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "sha256": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "sha256": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    }
+  ],
+  "java": {
+    "path": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+    "sha256": "6698f6f10143ed8463b06062281c727152d2e0ae2a3569b1716fbb2c6cedf0ba"
+  },
+  "existing_kotlin_controls_sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e",
+  "cleanup_original_live": {
+    "272720": [],
+    "272764": [],
+    "273058": [],
+    "273086": [],
+    "273112": [],
+    "273296": [],
+    "273452": [],
+    "273465": []
+  },
+  "final_live_owned": {
+    "272720": [],
+    "272764": [],
+    "273058": [],
+    "273086": [],
+    "273112": [],
+    "273296": [],
+    "273452": [],
+    "273465": []
+  },
+  "cleanup_wall_s": 0.730133400997147,
+  "source_after": {
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureOutputProfileControls.kt": "d777f30b0ced1239b1966bea56d6f740a8d28232e440209b14443dc9555f1d88",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": "8dd77ed59cd20a53a345763e338bc2010e11296f04b6e3de5476ab020c193f47",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": "adb74cd12a19b8224464fdcbabc8a41b1bf2b534d933d34249fc33a9bb347f9a",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt": "b356e0aeed177c62e0230161f61f753e22961e85ab13bc1af5019bc751e0241c",
+    "apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts": "c185d4c3a31cc517a97024112733e54823389a4d6d1ae1a429168435d1bd07ea",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "690ad26d4287c0a4928a0e31db5a43739d1a72f864c3de27b6516e28e761371b",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.output-profile.test.ts": "192da0df03b10c1c77cd7b9655271a4f6a5c9dec72e42b67b68dd153a8d971d2",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "6686e3d35f5763628a9feadec2d3e0891177dadb863e7b11781f9d83a70d392f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "8de7547af0ed07914bda1a3288c49637245d0680e6e07461b674b3f5307f2909",
+    "apps/mobile/src/features/capture/indoor-capture-output-profile.test.ts": "87ccaa16fef0f474212e3b2c857e29c8f789dc117b2e39bfdc21d539ce43189a",
+    "packages/shared/src/indoor/android-capture-output-profile.test.ts": "0ab6e33db786c51adca31ee2ccfd37bd5f4f1035f5455eee24209376391a3400",
+    "packages/shared/src/indoor/android-capture-qualification.ts": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+  },
+  "source_unchanged": true,
+  "whole_wall_s": 131.68333090498345,
+  "within_budget": true
+}

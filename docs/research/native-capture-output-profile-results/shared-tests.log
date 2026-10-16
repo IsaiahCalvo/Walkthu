@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-capture-output-profile/packages/shared
+
+
+ Test Files  3 passed (3)
+      Tests  132 passed (132)
+   Start at  17:32:17
+   Duration  2.10s (transform 516ms, setup 0ms, import 924ms, tests 225ms, environment 1ms)
+

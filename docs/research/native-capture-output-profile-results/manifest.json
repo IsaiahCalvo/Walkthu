@@ -1,0 +1,21 @@
+{
+  "schema": "native-capture-output-profile-publication/v1",
+  "source_commit": "33f588d8e7956c30005f3a834f77b303f4aff5da",
+  "receipt_sha256": "e391db43424a70d60aae426d6979658fc11121e356a332b04f82cf7ae073c33d",
+  "state": "passed",
+  "files": {
+    "CaptureContractsControlsKt.log": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d",
+    "CaptureOutputProfileControlsKt.log": "3c3824f5a39be8a94541abda33a4ab0a8fde853a5b1ad0384486de1130e372c9",
+    "kotlin-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mobile-tests.log": "b8edd315fcbece8ae559a6bdceaf47a0047799460bf41d8c51e7e0b951a7b666",
+    "mobile-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt.json": "e391db43424a70d60aae426d6979658fc11121e356a332b04f82cf7ae073c33d",
+    "run.py": "412b09f2d8fd585ea41a3e2b891bc5a93571d32b1983a69176135bcc63b60c2e",
+    "scoped-lint.log": "cf0c32e18730e0bc97af4af0606e022544f8b51e5fa0c79df4e849b4dcf5f5af",
+    "shared-tests.log": "d0c8e90f774f78af43de6bf5dac7ea04fc7b5c86e00518e811467f6e6d5d0aa6",
+    "shared-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "all_owned_process_states_after_terminal": [],
+  "android_or_device_execution": false,
+  "profile_promoted": false
+}

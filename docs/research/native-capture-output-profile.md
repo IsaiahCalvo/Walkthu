@@ -94,3 +94,8 @@ classpath. The existing cached eight-jar acquisition receipt supplies exact tool
 identities; no downloads or Gradle/Android/API execution is part of this check.
 All child caps use TERM then bounded KILL cleanup, with source/tool identities,
 actual wall, logs and owned-process outcomes retained when execution is released.
+
+Actual focused verification later passed on the frozen source; see
+[native-capture-output-profile-results.md](native-capture-output-profile-results.md).
+The prepared commands above remain the pre-execution plan, not an assertion that
+Android API or physical tracking was exercised.

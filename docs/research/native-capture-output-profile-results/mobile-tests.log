@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-capture-output-profile/apps/mobile
+
+
+ Test Files  4 passed (4)
+      Tests  63 passed (63)
+   Start at  17:32:20
+   Duration  29.17s (transform 10.16s, setup 0ms, import 13.25s, tests 5.35s, environment 8.47s)
+
