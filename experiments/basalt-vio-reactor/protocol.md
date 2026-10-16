@@ -26,6 +26,10 @@ by INT32_MAX; current observations only, at most512/camera and2 cameras. Input
 and output ABI text buffers at most1MiB; caller copies bounded results before
 another call. Reject invalid pointer/length/handle/lifecycle usage, duplicate
 keys or fractional IDs/clocks before narrowing. No arbitrary function proxy.
+At most four1MiB caller allocations,100,000 capture IDs and64 retired world
+epochs per module instance. These bounds precede executable tests; exhaustion
+is an explicit failure, never ID recycling.100,000 frames exceeds a30-minute
+20Hz walk while keeping worst-case capture-ID text below26MiB.
 
 Calibration/config are explicit bounded read-only files, never silently borrowed
 from the benchmark for a native device. For tests use existing fixture bytes;
