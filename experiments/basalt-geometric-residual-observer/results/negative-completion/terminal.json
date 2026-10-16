@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-geometric-negative-completion-terminal-v1",
+  "tool_session": 80848,
+  "actual_tool_exit_code": 0,
+  "post_publication_wall_s_lower_bound": 182.0883927429968,
+  "budget_s": 300,
+  "all_negative_attempt_wall_s_lower_bound": 310.501319144998,
+  "emitted_queries": 640,
+  "expected_queries": 640,
+  "prior_attempts_remain_failed": true,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured"
+}

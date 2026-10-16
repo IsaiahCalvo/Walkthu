@@ -1,10 +1,76 @@
-The new `experiments/basalt-geometric-residual-observer/` component implements
-read-only **PRE/POST current-observation pixel reprojection diagnostics** using
-Basalt's existing `computeRelPose`, current `getPose()` and calibrated
-`linearizePoint` implementation. Authored Python and small real-projection/C++
-plumbing controls now pass. The actual estimator TU and WASM artifact have not
-been rebuilt or instantiated, no sensor/pose/truth rows or numerical replay have
-run, and the existing `92242375…` artifact still has no such diagnostic.
+Fresh separate x86 native and Node22/WASM artifacts now emit the actual
+PRE/POST current-observation pixel diagnostics. The fixed four-case experiment
+completed **640/640 targets with 640 complete packets**. Native baseline poses
+match the saved original artifact exactly; all six unchanged60-target prefixes
+match exactly. Across native/WASM, maximum position-component difference is
+1.98823e-11 authored metres, with zero category mismatches. No phone, physical
+accuracy, statistical inlier, observability or recovery qualification follows.
+The canonical 92242375… module and app assets remain unchanged.
+
+For the fixed altered targets60–79, the following are native raw pixel RMSEs;
+all 7,560 finite residuals per phase in each row belong to older-host observations.
+The matching WASM aggregate counts/statuses/bins are exact; scalar roundoff
+is retained in `results/actual-summary.json`.
+
+| Authored case | PRE RMSE px | POST RMSE px | Old synthetic support eligible |
+| --- | ---: | ---: | ---: |
+| baseline | 0.000270 | 0.000106 | 20/20 |
+| wrong-current-ID-coordinate-association | 74.283811 | 73.497621 | 20/20 |
+| pixel-shift | 2.235506 | 0.526546 | 20/20 |
+| gyro-bias | 4.552828 | 2.032699 | 20/20 |
+
+Wrong-ID coordinate association preserves IDs, counts and bbox, yet its POST
+error is about 73.5 px while the old support flag remains eligible on 20/20 targets.
+This is a geometric inconsistency counterexample for that software flag, not
+20 independently labelled physical false positives. Pixel-shift and gyro-bias
+errors also remain above baseline; fitting can reduce a residual without proving
+correct correspondence, calibration, scale or physical motion. No numerical
+threshold was chosen from these results, and no new rejection gate was added.
+
+The fresh native artifact is SHA 3775a7ff… (1,690,616B) and WASM is SHA fd352225…
+(4,734,638B). Actual compilation binds nine TUs/1,745 current dependency files,
+read-only cached objects and the verified 12,158-file SDK extraction. Runtime
+checks bind the exact stereo calibration/config files and declared unchanged
+image-processing identity. These are software input identities, not calibrated
+phone or sensor-origin evidence. The source math bodies reconstruct exactly;
+only the new observer/helper/bridge/serializer and registration wiring are added.
+
+The original backend attempt failed the 60s WASM-reactor command cap at
+512.600013s whole/900; a separate unchanged-reactor+link continuation passed
+78.203806s/300, with 590.803820s aggregate build wall lower bound. Its failed
+receipt stays failed. The first negative attempt failed its 128MiB storage cap
+at 21.789072s and retained all 136,143,163 bytes; its post-cleanup capacity exception
+left a null original cleanup flag, with later exact group absence separately
+recorded. Removing duplicated native response logs and allowing 1GiB retained
+history fixed storage. A 13th authored control proves actual exit0/group absence
+survives an injected post-cleanup artifact failure while the step remains failed.
+
+The next batch completed 320 native targets but retained incomplete WASM counts
+36/65/21/0 under inherited 10s case bounds; whole 106.623855s/120 remains failed,
+with strict cleanup. A separately declared 300s completion reused those four
+complete native files exactly and restarted only four incomplete WASM cases,
+with 50s interactive/60s inclusive case bounds. It passed 182.088393s, yielding
+310.501319s aggregate actual negative-attempt wall lower bound. All new launched
+groups were absent; historical failures/unknowns are unchanged. Shared CPU3,
+memory and concurrent builds make these engineering bounds, not speed evidence.
+The final same-process return tail is unmeasured; actual external exits are saved.
+
+Raw event/pose/feature/packet rows and binaries remain external. Git contains
+scalar aggregates, input/output hashes, source, terminal receipts and small logs.
+No truth or reference labels were opened. Existing saved baseline poses were
+compared only after all new candidate owners exited. Current source-checkpoint
+`source-pins.json` is historical; its original report bytes are preserved in
+`results/history/pre-backend/report.md`. Final publication binds the current
+report separately. This new artifact is not integrated into product code; geometric recovery remains unknown.
+
+The original backend launched at commit a7d16e7. The continuation, corrected
+negative runner and WASM completion each bound their exact source bytes before
+execution; some new orchestration files were untracked at launch and committed
+unchanged while the respective attempt ran. Their source pins and preserved
+history distinguish byte identity from Git commit timing. No numerical source
+or case rule changed during execution.
+
+The implementation and earlier authored-control evidence follow.
 
 The source-copy generator patches only the already completed incremental
 observer CPP, SHA `584631d1…`. It inserts two calls after the existing graph
@@ -84,8 +150,8 @@ has a separate 256KiB transport cap beneath the old 1MiB response cap; overflow
 or serialization failure produces null plus a sticky diagnostic callback fault.
 Build-declared calibration/config hashes and image-processing identity default
 to unknown, so a fresh artifact needs actual verified input bindings to report
-complete metadata. No canonical reactor has been changed or built, and no
-current artifact admission is inferred from source reconstruction.
+complete metadata. The canonical reactor remains unchanged; the fresh derived artifact described
+above is separate, and source reconstruction alone grants no runtime admission.
 
 Fifteen decoder, six preparation and six backend/context controls pass. The
 authored projection C++ program calls the real Basalt projection function and camera on
@@ -127,8 +193,9 @@ archive in an owned bounded child, captures actual preprocessor dependencies
 before compilation, compares compile dependency sets, and rechecks bytes after
 the build. Its Linux subreaper, identity-checked member signaling and repeated
 adopted-child reaping follow the root gate pattern; final unknown/live/zombie
-residue fails. All outputs go to a fresh external prefix. No heavy build has
-started. Native loader tracing would be separate from numerical or parser proof.
+residue fails. All outputs go to a fresh external prefix. This original build
+proposal was later executed as recorded above. Native loader tracing remains
+separate from numerical or parser proof.
 
 The build requires explicit calibration/config files and image-processing
 identity and compiles their hashes into the reactor extension. The future runtime
@@ -139,8 +206,9 @@ Existing source/header/cache declarations are checked, not rewritten; this does
 not claim complete operating-system/ABI attestation. No old compiled module is
 promoted to having geometric diagnostics.
 
-Fixed 60s backend parity/negative work follows only after a fresh artifact and
-actual closure check. Memory exhaustion or a WASM trap may still terminate the
+The original prospective60s negative proposal preceded the fresh artifact.
+The actual120s attempts and300s completion, including their failures, are
+recorded above; numerical cases and intervention locations were unchanged. Memory exhaustion or a WASM trap may still terminate the
 fresh runtime; ordinary C++ handled callback failures do not imply universal
 fail-open behavior under the original WASM exception flags. Low fitted pixel error will still not prove physical
 correspondence, metric scale, calibration, observability, walking accuracy or
