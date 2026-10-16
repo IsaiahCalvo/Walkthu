@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "audit": "independent_read_only_rgbd_v2_final_results_and_report",
+  "passed": true,
+  "defects": [],
+  "commands": [
+    "python /tmp/rgbd-v2-final-results-independent-audit.py"
+  ],
+  "method": "Static source/AST inspection, exact SHA256 comparison to manifests and prior pre-benchmark audit, independent scalar denominator/availability/wall-time arithmetic over saved aggregate JSON; no estimator replay",
+  "checks": {
+    "all_manifest_source_artifact_and_report_hashes_match": true,
+    "final_source_matches_pre_benchmark_independent_review_snapshot": true,
+    "v1_dependencies_hash_pinned_and_unchanged": true,
+    "frozen_config_reconstructed_without_running_estimator_matches": true,
+    "six_predeclared_fixed_cases_all_present": true,
+    "all_source_query_and_state_reason_denominators_reconcile": true,
+    "all_source_queries_processed": true,
+    "availability_percentages_independently_recomputed": true,
+    "score_counts_plus_unknowns_equal_tracking_counts": true,
+    "one_source_segment_zero_reinitializations_each_case": true,
+    "all_frozen_controls_zero_tracking": true,
+    "xyz_797_tracking_794_scored_3_unknowns_reconcile": true,
+    "xyz_reported_errors_match_saved_aggregate": true,
+    "planar_all404_unscorable_from_missing_first_origin_anchor": true,
+    "desk_loss_and_planar_loss_preserved": true,
+    "total_wall_recomputed_and_within_cap": true,
+    "external_aggregate_equals_git_aggregate": true,
+    "source_review_truth_only_after_estimator_outputs": true,
+    "source_review_nearest_past20ms_anchor_and_query_no_fitted_alignment": true,
+    "report_preserves_phone_heading_floor_and_freshness_limits": true
+  },
+  "aggregate_recomputed": {
+    "cases": 6,
+    "all_source_queries_across_controls": 3752,
+    "tracked_queries_across_controls": 1380,
+    "scored_tracking_queries_across_controls": 973,
+    "unscorable_tracking_queries_across_controls": 407,
+    "unprocessed_source_queries": 0,
+    "sum_case_wall_s": 309.0972307789925,
+    "casecounts": {
+      "desk": {
+        "unaltered": {
+          "queries": 613,
+          "states": {
+            "unknown": 432,
+            "initializing": 1,
+            "tracking": 179,
+            "lost": 1
+          },
+          "availability_percent_recomputed": 29.200652528548122,
+          "scored_count": 179,
+          "unscorable_tracking_count": 0,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        },
+        "frozen-first-rgb": {
+          "queries": 613,
+          "states": {
+            "unknown": 613
+          },
+          "availability_percent_recomputed": 0.0,
+          "scored_count": 0,
+          "unscorable_tracking_count": 0,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        }
+      },
+      "planar": {
+        "unaltered": {
+          "queries": 465,
+          "states": {
+            "unknown": 59,
+            "initializing": 1,
+            "tracking": 404,
+            "lost": 1
+          },
+          "availability_percent_recomputed": 86.88172043010752,
+          "scored_count": 0,
+          "unscorable_tracking_count": 404,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        },
+        "frozen-first-rgb": {
+          "queries": 465,
+          "states": {
+            "unknown": 465
+          },
+          "availability_percent_recomputed": 0.0,
+          "scored_count": 0,
+          "unscorable_tracking_count": 0,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        }
+      },
+      "xyz": {
+        "unaltered": {
+          "queries": 798,
+          "states": {
+            "initializing": 1,
+            "tracking": 797
+          },
+          "availability_percent_recomputed": 99.87468671679198,
+          "scored_count": 794,
+          "unscorable_tracking_count": 3,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        },
+        "frozen-first-rgb": {
+          "queries": 798,
+          "states": {
+            "initializing": 1,
+            "unknown": 797
+          },
+          "availability_percent_recomputed": 0.0,
+          "scored_count": 0,
+          "unscorable_tracking_count": 0,
+          "unprocessed_source_queries": 0,
+          "one_reported_source_segment": true,
+          "reference_reinitializations": 0
+        }
+      }
+    }
+  },
+  "provenance": {
+    "protocol_sha256": "0e6dd23b082a4a711b18caadb3a775e6083adaf7ff50300b4260f8b6aa1e6756",
+    "prior_code_audit_sha256": "d83dd8d8a0373dd6469d5d8c7205e2a4f50e09ad28c6e942027d61bd3091f098",
+    "aggregate_sha256": "d3b52e1c6e987d76962ba7355b814866e7b3bc7c166ac2f497f0632691b2dc31",
+    "validation_sha256": "d790b927c3fc838c2af5e9e9a1e2bc42b34fe2b91071c9037c97a73d84dc47f5",
+    "report_sha256": "b231d2aa5d4e7aaff8be497025efd326c01b402ce392e1ce9443caf646f23dcf",
+    "source_artifact_sha256": {
+      "experiments/rgbd-odometry-v2/.gitignore": "ecf3aa707ecf2870eed189fde023794849678f8194295582883768347fe246e3",
+      "experiments/rgbd-odometry-v2/README.md": "78960319b3be83645013b0fbc3de0b88a61cfa8c2bdf928706c8afc2a2100a03",
+      "experiments/rgbd-odometry-v2/acquire_xyz.py": "1a817fb812a1294bfddeae044b71ffc4d9249e61f479347c98d29f9705c5fb7e",
+      "experiments/rgbd-odometry-v2/baseline.py": "9b2e2ab89bd75009199291612dfda653a18481d1cfb535396785b36c217a0d7e",
+      "experiments/rgbd-odometry-v2/candidate.py": "e2e0ee44fc9000c963f0c94648393e13689bd56695e61f08956d7db0bef1ba51",
+      "experiments/rgbd-odometry-v2/protocol.md": "0e6dd23b082a4a711b18caadb3a775e6083adaf7ff50300b4260f8b6aa1e6756",
+      "experiments/rgbd-odometry-v2/replay_v2.py": "e1d39d630a8bf9e2af160664b2d53fd734b254db93971913d95c7de87cb388a5",
+      "experiments/rgbd-odometry-v2/results/aggregates.json": "d3b52e1c6e987d76962ba7355b814866e7b3bc7c166ac2f497f0632691b2dc31",
+      "experiments/rgbd-odometry-v2/results/unittest.log": "b7e8f19e840e546bbe2f566edcc7f3382c67dfc9ad88a0f3f2b7e53653835c97",
+      "experiments/rgbd-odometry-v2/test_candidate.py": "87fc8355756375a61a19204d7f12b22cba17f155e6307bdf90bbeb8c2bc3db97",
+      "experiments/rgbd-odometry-v2/test_evidence.py": "ebbc46cbce7c18ff10c6b3750d8f491ef08924d965871ef5c7bb7eeb0e32d303",
+      "experiments/rgbd-odometry-v2/xyz-source.json": "ad331fef23161313952ec09e8ebdb783f2bd92216ae76a7c07864e23f3a81932"
+    }
+  },
+  "evidence_limits": [
+    "No new downloads, private records, raw images/depth/source-clock rows/ground-truth/estimated coordinate arrays or saved trajectories were read",
+    "No new expensive replays or tests; prior independently executed 14 tests and code audit are hash-linked, not claimed as rerun here",
+    "RMSE/max/last error values verified as consistent published aggregate values and scorer implementation; they cannot be independently re-derived from counts/summary statistics without per-query residuals or replay",
+    "Protocol includes xyz selection before results and matches prior pre-benchmark audit hash; this audit is not an independent wall-clock witness of acquisition chronology",
+    "Saved output digests were retained but cannot be independently recomputed without source output rows; no per-query ordering claim newly proven by aggregate counts",
+    "Timing/accuracy are short calibrated Kinect benchmark evidence, not qualified physical-phone, floor, walking-heading, capture-freshness or live runtime performance"
+  ]
+}

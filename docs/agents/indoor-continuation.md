@@ -234,9 +234,14 @@ anchors are diagnostic only. Do not promote v1 into a live provider.
 - [Speed/reversal magnetic matching](../research/magnetic-speed-reversal-results.md)
   executes on both existing public logs; all candidate correctness remains unknown
   under sparse independent truth. Radio+magnetic aliases survive. No auto-fix.
+- The [dense magnetic reference pilot](../research/dense-magnetic-pose-results.md)
+  is integrated: 19 controls and independent audit pass, but the selected BROAD
+  optical extent is only 0.572 m. All four verification queries abstain; no distant
+  negatives or measured FPR exist. Unknown calibration/native clocks remain.
 - Active disjoint agents are advancing a licensed established Basalt source build
-  with actual upstream inertial tests, a predeclared dense-reference magnetic
-  eligibility/replay, and bounded PostgreSQL phase diagnostics. Inspect agents
+  with actual upstream inertial tests, conservative monocular temporal geometry,
+  a separately predeclared NCLT robot-reference stressor, and measured PostgreSQL
+  fixture startup/scenario isolation. Inspect agents
   and worktrees before edits. Source builds and short replays are implementation
   progress, not reliable arbitrary-carry phone positioning.
 
