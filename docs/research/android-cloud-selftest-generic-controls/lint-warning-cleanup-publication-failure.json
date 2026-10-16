@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "tool_wrapper_exit": 1,
+  "failure": "FileNotFoundError while persisting lint output: sparse merge-abort had pruned tracked docs outside sparse patterns",
+  "actual_lint_exit": "not-retained-unknown",
+  "source_change": "two unused test parameters only",
+  "remedy": "restore exact owned docs sparse patterns; repeat only affected lint"
+}

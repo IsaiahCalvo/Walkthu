@@ -1,0 +1,23 @@
+{
+  "kind": "test-only-unused-parameter-cleanup",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+    "--config",
+    "/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs",
+    "--max-warnings=0",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs"
+  ],
+  "pgid": 364072,
+  "exit": 0,
+  "group_absent": true,
+  "wall_s": 4.311488025996368,
+  "source_before": "2a91bcee8f12482ea16963ddf6faf09af58a6a37c23ce344bb0b9a41dc739a8d",
+  "source_after": "2a91bcee8f12482ea16963ddf6faf09af58a6a37c23ce344bb0b9a41dc739a8d",
+  "source_unchanged": true,
+  "typecheck_repeated": false,
+  "reason": "only two unused JavaScript test callback parameter bindings removed; production/declarations unchanged"
+}
