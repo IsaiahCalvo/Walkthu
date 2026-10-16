@@ -6,6 +6,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class WalkthuIndoorCaptureModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("WalkthuIndoorCapture")
+    Function("cameraHandoffProtocol") { "native-camerax-handoff-v1" }
     View(IndoorCaptureView::class) {
       Events("onCaptureStatus", "onFrame", "onImu", "onAuxiliary")
       Prop("active") { view: IndoorCaptureView, active: Boolean -> view.setActive(active) }

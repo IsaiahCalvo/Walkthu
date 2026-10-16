@@ -38,6 +38,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import expo.modules.walkthucamerahandoff.CameraHandoff
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
@@ -115,6 +116,8 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     var physicalCameraSeen = false
     var cameraInfo: androidx.camera.core.CameraInfo? = null
     var cameraObserver: Observer<CameraState>? = null
+    var cameraParticipation: CameraCloseParticipation? = null
+    var closeTimeout: Runnable? = null
   }
 
   // Prevent two copies of this module from claiming the camera. Other camera modules are not covered.
@@ -208,6 +211,8 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       release(this); status("failed", "capture-worker-start-failed"); return
     }
     current = session
+    session.cameraParticipation = CameraCloseParticipation.acquire(CameraHandoff.core, session.key)
+    if (session.cameraParticipation == null) { halt("failed", "native-camera-owner-busy"); return }
     status("warming", "camera-provider-pending", session)
     val future = try { ProcessCameraProvider.getInstance(context) } catch (_: Exception) {
       halt("failed", "camera-provider-unavailable"); return
@@ -251,10 +256,17 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         session.analysis = analysis
         analysis.setAnalyzer(session.executor) { image -> analyze(session, image) }
         // Only our own use cases are bound/unbound. No unbindAll and no shared camera session assumption.
+        val participation = session.cameraParticipation ?: error("native-camera-owner-missing")
+        if (!participation.beginBind()) error("native-camera-bind-attempt-rejected")
         val camera = provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
         session.cameraInfo = camera.cameraInfo
+        val actualId = Camera2CameraInfo.from(camera.cameraInfo).cameraId
+        if (!participation.bind(actualId, "${session.key}:camera-binding")) error("native-camera-binding-rejected")
         var opened = false
         val observer = Observer<CameraState> { state ->
+          // This observer outlives the active capture generation and lifecycle owner.
+          // Only the matching broker request can turn a real CLOSED into release.
+          if (participation.observe(state.type.name)) retireCloseObserver(session)
           if (live(session)) {
             if (state.type == CameraState.Type.OPEN) opened = true
             if (state.error != null || (opened && (state.type == CameraState.Type.CLOSED || state.type == CameraState.Type.CLOSING))) {
@@ -263,7 +275,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
           }
         }
         session.cameraObserver = observer
-        camera.cameraInfo.cameraState.observe(lifecycleOwner, observer)
+        camera.cameraInfo.cameraState.observeForever(observer)
         if (!live(session)) return@addListener
         session.timestampSource = try {
           when (Camera2CameraInfo.from(camera.cameraInfo).getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE)) {
@@ -606,6 +618,13 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       "requestedPeriodUs" to mapOf("magnetic-field" to 20000, "pressure" to 100000), "observedCadence" to null))
   }
 
+  private fun retireCloseObserver(session: Session) {
+    session.closeTimeout?.let { Handler(android.os.Looper.getMainLooper()).removeCallbacks(it) }
+    session.closeTimeout = null
+    session.cameraObserver?.let { session.cameraInfo?.cameraState?.removeObserver(it) }
+    session.cameraObserver = null
+  }
+
   private fun halt(state: String, reason: String) {
     val session = current
     current = null
@@ -615,10 +634,27 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       session.closed = true
       session.resultMailbox.close()
       try { session.listener?.let { session.sensorManager?.unregisterListener(it) } } catch (_: Exception) { cleanupFailed = true }
-      try { session.cameraObserver?.let { session.cameraInfo?.cameraState?.removeObserver(it) } } catch (_: Exception) { cleanupFailed = true }
+      val participation = session.cameraParticipation
+      if (participation != null) {
+        // Request BEFORE unbind: an initial/pre-open CLOSED is not closure proof.
+        if (!participation.requestClose()) { participation.failClose(); cleanupFailed = true }
+        if (!participation.released && session.cameraObserver != null) {
+          val timeout = Runnable {
+            if (!participation.released) {
+              participation.failClose()
+              // Keep the one broker-owned observer: a late actual CLOSED may recover.
+              if (current == null && !destroyed) status("failed", "native-camera-close-unknown", session)
+            }
+          }
+          session.closeTimeout = timeout
+          Handler(android.os.Looper.getMainLooper()).postDelayed(timeout, 5000L)
+        }
+      }
       try { session.analysis?.clearAnalyzer() } catch (_: Exception) { cleanupFailed = true }
       val owned = listOfNotNull(session.preview, session.analysis)
-      try { if (owned.isNotEmpty()) session.provider?.unbind(*owned.toTypedArray()) } catch (_: Exception) { cleanupFailed = true }
+      try { if (owned.isNotEmpty()) session.provider?.unbind(*owned.toTypedArray()) } catch (_: Exception) {
+        participation?.failClose(); cleanupFailed = true
+      }
       // Drain already-due analyzers: removing queued callbacks could skip ImageProxy.close().
       session.thread.quitSafely()
     }

@@ -38,3 +38,14 @@ export function getIndoorCaptureView() {
   if (Platform.OS !== "android" || !requireOptionalNativeModule("WalkthuIndoorCapture")) return null;
   return requireNativeViewManager<IndoorCaptureProps>("WalkthuIndoorCapture");
 }
+
+/** Implementation capability only. Actual matching native CLOSED remains broker-owned. */
+export function getIndoorCaptureHandoffProtocol(): "native-camerax-handoff-v1" | null {
+  if (Platform.OS !== "android") return null;
+  try {
+    const native = requireOptionalNativeModule<{ cameraHandoffProtocol?: () => unknown }>("WalkthuIndoorCapture");
+    return native?.cameraHandoffProtocol?.() === "native-camerax-handoff-v1" ? "native-camerax-handoff-v1" : null;
+  } catch {
+    return null;
+  }
+}
