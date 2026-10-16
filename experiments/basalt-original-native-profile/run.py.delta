@@ -1,0 +1,159 @@
+--- experiments/basalt-original-long-run/run.py
++++ experiments/basalt-original-native-profile/run.py
+@@ -18,8 +18,8 @@
+ HERE = Path(__file__).resolve().parent
+ LIFECYCLE = HERE
+ ROOT = HERE.parent.parent
+-METHODS = ('basalt', 'jsfeat')
+-COUNTS = {'nominal': 601, 'prefix': 101, 'empty': 1, 'frozen': 2}
++METHODS = ('reference320','tracking240','diagnostic120')
++COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ WHOLE_DEADLINE = None
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+@@ -73,8 +73,8 @@
+     prefix_rows = iter(rows(prefix, 101))
+     matched = 0
+     first_difference = None
+-    # Consume ALL601/101 rows, so matching a truncated prefix cannot pass.
+-    for index, actual in enumerate(rows(nominal, 601)):
++    # Consume ALL201/101 rows, so matching a truncated prefix cannot pass.
++    for index, actual in enumerate(rows(nominal, 201)):
+         if index < 101:
+             other = next(prefix_rows)
+             if logical(actual) != logical(other):
+@@ -95,8 +95,8 @@
+ def factor_inputs(cases):
+     result={}
+     for name in COUNTS:
+-        values=[cases[f'{method}-{name}'].get('summary',{}).get('inputDigest')for method in METHODS]
+-        result[name+'-same-exact-source-pixels-IMU']=all(x is not None for x in values)and len(set(values))==1
++        values=[cases[f'{method}-{name}'].get('summary',{}).get('sourceDigest')for method in METHODS]
++        result[name+'-same-exact-source-images-clock-IMU']=all(x is not None for x in values)and len(set(values))==1
+     return result
+ 
+ 
+@@ -147,6 +147,63 @@
+             return []
+         time.sleep(.02)
+     return children()
++
++
++def build_wrapper(plan,folder,receipt,save,started):
++    """One dynamic-raster ingress TU. Exact original cached math/detector/library closure."""
++    receipt['build_steps']={name:{'status':'not-executed'}for name in ['node-controls','python-controls','compile-ingress','link','ingress-selftest','authored-native-check']}
++    active=None
++    def execute(name,argv,cap):
++        nonlocal active
++        row=receipt['build_steps'][name];row.update(status='pending',command=argv);save();before=time.monotonic();child=None
++        remaining=880-(time.monotonic()-started)-4
++        if remaining<=0:raise TimeoutError('no-build-budget')
++        with(folder/(name+'.txt')).open('x')as log:
++            def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
++            child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'})
++            row['pid']=child.pid;save()
++            try:row['exit_code']=child.wait(timeout=min(cap,remaining))
++            except subprocess.TimeoutExpired:row['timed_out']=True
++            finally:
++                row['remaining_owned']=clean(child)
++                try:os.killpg(child.pid,0);row['group_absent']=False
++                except ProcessLookupError:row['group_absent']=True
++                row['wall_s']=time.monotonic()-before;row['status']='passed'if row.get('exit_code')==0 and not row.get('timed_out')and not row['remaining_owned']and row['group_absent']else'failed';save()
++        if row['status']!='passed':raise ValueError('build-or-control-failed')
++    if any(os.environ.get(k)for k in ['CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','LD_PRELOAD']):raise ValueError('ambient-build-input')
++    for path,digest in plan['native_closure_sha256'].items():
++        if sha(path)!=digest:raise ValueError('original-native-closure-identity')
++    for tree,pin in plan['original_source_clean_pins'].items():
++        root=Path('/workspace/scratch/basalt-runtime-external')/tree
++        if subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True,timeout=5).strip()!=pin or subprocess.check_output(['git','-C',str(root),'status','--porcelain'],text=True,timeout=5):raise ValueError('original-source-clean-pin')
++    execute('node-controls',[plan['runtime']['node']['path'],'--experimental-strip-types','--test',str(HERE/'controls.mjs')],60)
++    execute('python-controls',[plan['runtime']['python']['path'],'-B','-m','unittest','test_run.py','test_sampler.py','-v'],60)
++    obj=folder/'frontend.o';dep=folder/'frontend.d';binary=folder/'basalt_frontend_profiles'
++    commands=[[str(binary)if v=='@BINARY@'else str(obj)if v=='@OBJECT@'else str(dep)if v=='@DEPFILE@'else v for v in cmd]for cmd in plan['native_commands']]
++    execute('compile-ingress',commands[0],330);execute('link',commands[1],45)
++    known={**plan['native_closure_sha256'],**{p['path']:p['sha256']for p in plan['sources']}}
++    known.update({str(Path(k).resolve()):v for k,v in list(known.items())})
++    receipt['actual_compile_dependencies']={}
++    for path in dep.read_text().replace('\\\n',' ').split(':',1)[1].split():
++        p=str(Path(path).resolve());digest=sha(p)
++        if known.get(p)!=digest:raise ValueError('unfrozen-compile-dependency')
++        receipt['actual_compile_dependencies'][p]=digest
++    linked=subprocess.check_output(['/usr/bin/ldd',str(binary)],text=True,timeout=5)
++    if len(linked)>65536 or'not found'in linked:raise ValueError('linked-runtime-unavailable')
++    receipt['actual_dynamic_runtime']={}
++    for line in linked.splitlines():
++        fields=line.strip().split();p=fields[2]if len(fields)>2 and fields[1]=='=>'else fields[0]if fields and fields[0].startswith('/')else None
++        if p:
++            digest=sha(p)
++            if known.get(p)!=digest and known.get(str(Path(p).resolve()))!=digest:raise ValueError('unfrozen-linked-runtime')
++            receipt['actual_dynamic_runtime'][p]=digest
++    if not receipt['actual_dynamic_runtime']:raise ValueError('linked-runtime-empty')
++    execute('ingress-selftest',[str(binary),'--self-test'],15)
++    authored=folder/'authored';authored.mkdir()
++    execute('authored-native-check',[plan['runtime']['node']['path'],'--experimental-strip-types',str(HERE/'native-check.mjs'),str(binary),plan['runtime']['calibration']['path'],str(folder/'configuration/variant-16-attempts.json'),str(authored),plan['runtime']['authoredReference']['path']],90)
++    receipt['native_authored_check']=json.loads((authored/'native-check-summary.json').read_text())
++    if receipt['native_authored_check']['status']!='passed':raise ValueError('actual-authored-native-check-failed')
++    result={'path':str(binary),'bytes':binary.stat().st_size,'sha256':sha(binary)};receipt['native_frontend']=result;save();return result
+ 
+ 
+ def main():
+@@ -161,13 +218,13 @@
+     cli.add_argument('--build-sha256', required=True)
+     args = cli.parse_args()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-basalt-original-long-run-external')
++    allowed = Path('/tmp/walkthu-basalt-original-native-profile-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+     receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 900,
+                'execution_cap_s': 880, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
+-               'all_frame_denominators':1410, 'source_selection':'first601 camera samples at original source cadence; not Android delivery',
++               'all_frame_denominators':915, 'source_selection':'first201 camera samples at original source cadence; not Android delivery',
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -210,6 +267,8 @@
+         prepared['module_sha256']=plan['runtime']['module']['sha256']
+         prepared['support_lifecycle_contract']=plan['contract']
+         (folder/'configuration/preparation.json').write_text(json.dumps(prepared,indent=2)+'\n')
++        receipt['original_cached_native_frontend']=native
++        native=build_wrapper(plan,folder,receipt,save,started)
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+@@ -234,7 +293,7 @@
+                 case['command'] = command
+                 save()
+                 before = time.monotonic()
+-                cap = min(remaining-4, {'nominal': 300, 'prefix': 120, 'empty': 35, 'frozen': 35}[name])
++                cap = min(remaining-4, {'nominal': 180, 'prefix': 100, 'empty': 35, 'frozen': 35}[name])
+                 with (folder/(current+'.log')).open('x') as output:
+                     def limits():
+                         resource.setrlimit(resource.RLIMIT_FSIZE, (32*1024*1024, 32*1024*1024))
+@@ -279,6 +338,8 @@
+         if sha(native['path']) != native['sha256']:raise ValueError('actual-native-binary-identity')
+         for path,digest in build['actual_runtime_sha256'].items():
+             if sha(path) != digest:raise ValueError('actual-native-runtime-identity')
++        for path,digest in plan['native_closure_sha256'].items():
++            if sha(path)!=digest:raise ValueError('native-build-input-changed')
+         receipt['source_after'] = verify(plan)
+         receipt['source_unchanged'] = receipt['source_before'] == receipt['source_after']
+         receipt['passed'] = receipt['source_unchanged'] and all(receipt['input_comparisons'].values()) and all(case['status'] == 'completed' for case in receipt['cases'].values()) and all(case.get('passed') is True for case in receipt['prefix_comparisons'].values())
+@@ -310,6 +371,8 @@
+                 if sha(native['path']) != native['sha256']:raise ValueError('actual-native-binary-identity')
+                 for path,digest in build['actual_runtime_sha256'].items():
+                     if sha(path) != digest:raise ValueError('actual-native-runtime-identity')
++            for path,digest in plan['native_closure_sha256'].items():
++                if sha(path)!=digest:raise ValueError('native-build-input-changed')
+             receipt['final_source_after'] = verify(plan)
+             receipt['final_source_unchanged'] = receipt.get('source_before') == receipt['final_source_after']
+             if not receipt['final_source_unchanged']: receipt['passed']=False;receipt['status']='failed'
+@@ -325,6 +388,7 @@
+             receipt['status'] = 'failed'
+         save()
+         receipt['post_publication_s'] = time.monotonic()-started
++        save()
+         if receipt['post_publication_s'] > 900:
+             receipt['passed'] = False; receipt['status'] = 'failed'; save()
+     print(json.dumps({'status': receipt['status'], 'elapsed_s': receipt['elapsed_s'], 'output': str(folder)}))

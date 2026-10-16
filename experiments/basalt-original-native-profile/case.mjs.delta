@@ -1,0 +1,125 @@
+--- experiments/basalt-original-long-run/case.mjs
++++ experiments/basalt-original-native-profile/case.mjs
+@@ -6,35 +6,18 @@
+ import crypto from 'node:crypto';
+ import { spawn } from 'node:child_process';
+ import { pathToFileURL, fileURLToPath } from 'node:url';
+-import { VisualFeatureTracker } from '../visual-features/tracker.js';
+-import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+-import { openNativePeer } from '../basalt-frontend-pipeline/native-peer.mjs';
+-import { Reader, frame } from '../jsfeat-device-profiles/frontend.mjs';
++import { openNativePeer } from './native-peer.mjs';
++import {PROFILES,COUNTS,calibration} from './profiles.mjs';
++import { Reader } from '../jsfeat-device-profiles/frontend.mjs';
+ import { retireReactor } from '../public-worker-vio/retirement.mjs';
+ 
+ 
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+-const METHODS = new Set(['jsfeat','basalt']);
+-const COUNTS = { nominal: 601, prefix: 101, empty: 1, frozen: 2 };
++const METHODS = new Set(Object.keys(PROFILES));
+ const CONTRACT = 'strict-leaf-eligible-sticky-v1';
+ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+ const exactNs = text => { if (typeof text !== 'string' || !/^(0|[1-9][0-9]{0,18})$/.test(text) || BigInt(text) > 9223372036854775807n) throw Error('exact-ns'); return BigInt(text); };
+ const finite3 = value => Array.isArray(value) && value.length === 3 && value.every(x => typeof x === 'number' && Number.isFinite(x));
+-
+-// Exact anisotropic pixel-center map already independently projected in the
+-// original profiles_vio.cpp controls. DS xi/alpha and extrinsics stay unchanged.
+-export function calibration(original) {
+-  const result = structuredClone(original), value = result.value0;
+-  if (value.resolution[0][0] !== 512 || value.resolution[0][1] !== 512 || value.intrinsics[0].camera_type !== 'ds') throw Error('provided-DS-geometry');
+-  const k = value.intrinsics[0].intrinsics;
+-  if (Object.keys(k).sort().join() !== 'alpha,cx,cy,fx,fy,xi' || !Object.values(k).every(Number.isFinite)) throw Error('provided-DS-intrinsics');
+-  k.fx *= 320 / 512; k.fy *= 240 / 512;
+-  k.cx = (k.cx + .5) * 320 / 512 - .5; k.cy = (k.cy + .5) * 240 / 512 - .5;
+-  value.intrinsics = value.intrinsics.slice(0, 1); value.T_imu_cam = value.T_imu_cam.slice(0, 1); value.resolution = [[320, 240]];
+-  if (value.calib_accel_bias.length !== 9 || value.calib_gyro_bias.length !== 12) throw Error('provided-affine-shape');
+-  value.calib_accel_bias.fill(0); value.calib_gyro_bias.fill(0);
+-  return result;
+-}
+ 
+ // Only actual host-receipt/emission time is excluded from causal parity. Raw
+ // source/consumed times, IDs, world/instance, graph, solver, revision and pose stay.
+@@ -47,6 +30,7 @@
+ export async function run(method, name, directory, pins) {
+   if (!METHODS.has(method) || !Object.hasOwn(COUNTS, name)) throw Error('fixed-method-and-case');
+   if (pins.lifecycleArtifact?.contract !== CONTRACT || pins.lifecycleArtifact.moduleSha256 !== pins.module.sha256) throw Error('exact-lifecycle-authority');
++  const {width,height}=PROFILES[method],pixelBytes=width*height;
+   const MODULE_SHA = pins.lifecycleArtifact.moduleSha256;
+   const providerBytes = fs.readFileSync(pins.provider.path);
+   if (hash(providerBytes) !== pins.provider.sha256 || !providerBytes.toString().includes(MODULE_SHA)) throw Error('exact-derived-provider-pin');
+@@ -65,7 +49,7 @@
+     if (hash(moduleBytes) !== MODULE_SHA || hash(hostBytes) !== pins.host.sha256) throw Error('exact-module-host');
+     globalThis.self = globalThis;
+     vm.runInThisContext(hostBytes.toString('utf8'), { filename: 'pinned-observed-host.js' });
+-    const files = { 'calibration.json': JSON.stringify(calibration(JSON.parse(fs.readFileSync(pins.calibration.path)))),
++    const files = { 'calibration.json': JSON.stringify(calibration(JSON.parse(fs.readFileSync(pins.calibration.path)),method)),
+       'config.json': fs.readFileSync(pins.selectedConfig.path, 'utf8') };
+     if (hash(files['config.json']) !== pins.selectedConfig.sha256) throw Error('exact-selected-config');
+     const maximumAttempts = 16;
+@@ -99,34 +83,28 @@
+     if (created.status !== 'created') throw Error('actual-created-handle'); handle = created.handle;
+     const gate = createBasaltProviderState({ sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch,
+       worldEpoch: 'basalt-frontend-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
+-    { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json'])+':config:'+hash(files['config.json']),
++    { profileId: 'provided-room1-'+method+'-'+PROFILES[method].kind, profileRestartKey: 'provided-calib:'+hash(files['calibration.json'])+':config:'+hash(files['config.json']),
+       lineagePolicy:'rolling-four-mature-sets-v1', allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
+-    const tracker = method === 'jsfeat' ? new VisualFeatureTracker() : null, adapter = method === 'jsfeat' ? new FeatureObservationAdapter({ streamId: 'basalt-frontend-public-'+method }) : null;
+-    if (method === 'basalt') native = await openNativePeer(pins.nativeFrontend.path, path.join(directory,'provided-calibration.json'), path.join(directory,'provided-config.json'), path.join(directory,'native-frontend.log'));
++    native = await openNativePeer(pins.nativeFrontend.path, path.join(directory,'provided-calibration.json'), path.join(directory,'provided-config.json'), path.join(directory,'native-frontend.log'),[width,height]);
+     const log = fs.openSync(path.join(directory, 'producer.log'), 'wx');
+-    producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
++    producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), method, name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
+     closed = new Promise(resolve => { producer.once('error', error => resolve({ error })); producer.once('close', (code, signal) => resolve({ code, signal })); });
+     let ackFailure = null; producer.stdin.on('error', error => { ackFailure = error; producer.kill('SIGTERM'); });
+-    const reader = new Reader(producer.stdout), inputDigest = crypto.createHash('sha256'); let rawBytes = 0;
++    const reader = new Reader(producer.stdout), inputDigest = crypto.createHash('sha256'),sourceDigest=crypto.createHash('sha256'); let rawBytes = 0;
+     rawFd = fs.openSync(path.join(directory, 'raw.jsonl'), 'wx');
+     for (let index = 0; index < COUNTS[name]; index++) {
+       const length = (await reader.exact(4)).readUInt32LE(); if (length < 1 || length > 16384) throw Error('bounded-header');
+       const header = JSON.parse((await reader.exact(length)).toString());
+       const target = exactNs(header.source_ns);
+-      if (header.source_camera_index !== index || target <= lastCamera || header.width !== 320 || header.height !== 240 || header.bytes !== 76800 || header.control !== name || !Array.isArray(header.imu) || header.imu.length < 1 || header.imu.length > 32 || exactNs(header.available_source_ns) <= target) throw Error('raw-source-envelope');
++      if (header.source_camera_index !== index || target <= lastCamera || header.profile!==method || header.width !== width || header.height !== height || header.bytes !== pixelBytes || header.control !== name || !Array.isArray(header.imu) || header.imu.length < 1 || header.imu.length > 32 || exactNs(header.available_source_ns) <= target) throw Error('raw-source-envelope');
+       lastCamera = target; origin ??= header.source_ns;
+-      const pixels = await reader.exact(76800); if (hash(pixels) !== header.transformed_pixels_sha256) throw Error('pixels-identity');
++      const pixels = await reader.exact(pixelBytes); if (hash(pixels) !== header.transformed_pixels_sha256) throw Error('pixels-identity');
+       const repeat = priorPixels !== null && pixels.every((v, i) => v === priorPixels[i]), empty = pixels.every(v => v === 0); priorPixels = pixels.slice();
+       const frontendStarted = performance.now();
+       let result, observations, features, affines = null;
+-      if (native) {
+-        const actual = await native.accept(pixels, header, scope);features = actual.features;affines = actual.affines;
+-        result = { state: index === 0 ? 'seeded' : 'tracked', reason: 'original-basalt-affine-frontend', quality: { current: features.length }, provenance: { sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch, nativeAcquisitionQualified: false } };
+-        observations = { state: features.length ? 'observed' : 'unknown', provenance: result.provenance };
+-      } else {
+-        const sourceFrame = { ...frame(pixels, header.source_ns, origin, index, 320, 240), frameId: 'public-basalt-frontend-camera0', callbackFrameId: 'source-index-'+header.source_camera_index };
+-        result = tracker.accept(sourceFrame);observations = adapter.accept(result);features = observations.observations.map(v => [v.featureId,v.x,v.y]);
+-      }
++      const actual = await native.accept(pixels, header, scope);features = actual.features;affines = actual.affines;
++      result = { state: index === 0 ? 'seeded' : 'tracked', reason: 'original-basalt-affine-frontend', quality: { current: features.length }, provenance: { sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch, nativeAcquisitionQualified: false } };
++      observations = { state: features.length ? 'observed' : 'unknown', provenance: result.provenance };
+       summary.maximumFrontendWallMs = Math.max(summary.maximumFrontendWallMs ?? 0,performance.now()-frontendStarted);
+       const valid = observations.provenance !== null && !repeat && !empty;
+       summary.frontendStates[result.state] = (summary.frontendStates[result.state] ?? 0)+1;
+@@ -174,9 +152,11 @@
+         if (evidence.candidate) { summary.candidates++; summary.firstCandidateIndex ??= index; summary.lastCandidateIndex = index; }
+       }
+       const input = { source_ns: header.source_ns, source_camera_index: index, source_image_sha256: header.source_image_sha256,
++        source_dimensions:[512,512],crop_rect:[0,0,512,512],rotation_applied:false,
+         transformed_pixels_sha256: header.transformed_pixels_sha256, imu: header.imu, available_source_ns: header.available_source_ns };
+       inputDigest.update(JSON.stringify(input)+'\n');
+-      const row = JSON.stringify({ input, frontend_state: result.state, frontend_reason: result.reason, frontend_quality: result.quality,
++      const {transformed_pixels_sha256,...physicalInput}=input;sourceDigest.update(JSON.stringify(physicalInput)+'\n');
++      const row = JSON.stringify({ input, raster_profile:PROFILES[method], calibration_basis:'provided-DS-nominal-pixel-center-map-floor-grid-quantization-not-exact-K', frontend_state: result.state, frontend_reason: result.reason, frontend_quality: result.quality,
+         frontend_provenance: result.provenance, native_affines: affines, observations: features,
+         adapter_state: observations.state, output, provider: evidence })+'\n';
+       const bytes = Buffer.byteLength(row); rawBytes += bytes;
+@@ -188,7 +168,7 @@
+     }
+     producer.stdin.end(); const trailing = await reader.iterator.next(), status = await closed;
+     if (reader.buffer.length || !trailing.done || status.code !== 0 || status.error) throw Error('producer-terminal-or-extra-bytes');
+-    summary.inputDigest = inputDigest.digest('hex'); summary.rawBytes = rawBytes;
++    summary.inputDigest = inputDigest.digest('hex');summary.sourceDigest=sourceDigest.digest('hex');summary.profile=PROFILES[method]; summary.rawBytes = rawBytes;
+     summary.sourceSpanS = Number(lastCamera-exactNs(origin))/1e9;
+     summary.rawSha256 = hash(fs.readFileSync(path.join(directory, 'raw.jsonl')));
+     if (native) { summary.nativeFrontend = await native.finish();nativeFinished = true;if(summary.nativeFrontend.status!=='finished'||summary.nativeFrontend.frames!==COUNTS[name])throw Error('native-finish-required'); }

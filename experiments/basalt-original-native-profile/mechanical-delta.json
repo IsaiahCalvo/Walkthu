@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/frontend.cpp",
+      "source_sha256": "381620800e56eda075b2822c37cb09832db7d793d84670c4639c355ae1a11d38",
+      "target": "frontend.cpp",
+      "target_sha256": "8c8ba15ec7d0353839d43abe3ead1988f5bd61907b5013855fe7010f16fc4f65",
+      "delta_sha256": "c5401ee06280be5d87143ea9314be4169ea351b5218797c7e912334078021660"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/native-peer.mjs",
+      "source_sha256": "a9ae9ea73b976b6b794137bb26bf17778cd4698dffda3eb548ca44702fc3da1c",
+      "target": "native-peer.mjs",
+      "target_sha256": "d03e51e3e4515cbba2aa6c59981038ab9fe65b314d768cc270d60c9898cf9855",
+      "delta_sha256": "6961a5453f52a51d0976183a7bbb7933d599f00db1df3e8c64f85f1918f9c564"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/case.mjs",
+      "source_sha256": "0a3825e146a59c328af300b71b22eb55d0d4781f30b057939ed3f0308c4f39e6",
+      "target": "case.mjs",
+      "target_sha256": "0da48299e6d2d8838f50267f50c2f77621174f01c3c9e536810b5dfccd8e87dc",
+      "delta_sha256": "b18d1d3750db1342897367b55bdabb5ffaa3abd47e41d7f6af98b3cc22620fc0"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/run.py",
+      "source_sha256": "6ad6719b7b557315cd0f7e1282e0a89446fdfdbc96340f2b09d4c890d49414a5",
+      "target": "run.py",
+      "target_sha256": "1820783594c65f2632f58363f50d188d2082fa5d061d16a9c9c18372b5fc2454",
+      "delta_sha256": "32bd118d60d1215ca81565710fec0312cac7c9df408919a8384283cce4582c74"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/configuration.py",
+      "source_sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "target": "configuration.py",
+      "target_sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "delta_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/controls.mjs",
+      "source_sha256": "86fa412ddbc744d268cdcd96112c4e896aabbc372d5bf99f30ae1d1472e5403d",
+      "target": "controls.mjs",
+      "target_sha256": "49f2de5901adee19a2c616e0d7b5ee490c31ed42d6ae78a14dc24ec1fa522dba",
+      "delta_sha256": "80c9f6fbdefd6b3d8c33320ff96413a77d7832d01feda73bd9690baeed85cd68"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-long-run/test_run.py",
+      "source_sha256": "1685b795f59c014fa3ade7d344999831e33e327aa7f91e4bbdf79b70ef01ecd1",
+      "target": "test_run.py",
+      "target_sha256": "84019b2c0efcf66822777d7bce6d67fe5c2115e54929aae46321c46efadae9e2",
+      "delta_sha256": "518dfb5dace48f9c42c3055b62c6fcc44ed0061bf8adb639ee2ab040c475a581"
+    }
+  ],
+  "math_equations_changed": false,
+  "new_cpp": "bounded dimension substitutions only; original processFrame and affine extraction unchanged"
+}

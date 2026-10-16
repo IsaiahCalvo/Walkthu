@@ -1,0 +1,55 @@
+--- experiments/basalt-frontend-pipeline/native-peer.mjs
++++ experiments/basalt-original-native-profile/native-peer.mjs
+@@ -5,6 +5,7 @@
+ 
+ const text = value => typeof value === 'string' && value.length > 0 && value.length <= 128;
+ export function decodeAffines(reply, expected) {
++  if(!['320x240','240x240','120x120'].includes([expected.width,expected.height].join('x')))throw Error('expected-resolution-required');
+   if (reply?.status !== 'processed' || reply.source_ns !== expected.source_ns || reply.ordinal !== expected.ordinal || reply.capture_id !== expected.capture_id ||
+       reply.full_affine_state_retained !== true || reply.native_acquisition_qualified !== false ||
+       !reply.scope || Object.keys(reply.scope).length !== 3 || ['source_clock','clock_epoch','frame_epoch'].some(key => reply.scope[key] !== expected[key]) ||
+@@ -15,21 +16,24 @@
+         !Array.isArray(row[1]) || row[1].length !== 6 || row[1].some(x => typeof x !== 'number' || !Number.isFinite(x))) throw Error('native-exact-ordered-id-affine');
+     previous = row[0];
+     const x = row[1][4], y = row[1][5];
+-    if (x < 0 || x >= 320 || y < 0 || y >= 240) throw Error('native-current-translation-bounds');
++    if (x < 0 || x >= expected.width || y < 0 || y >= expected.height) throw Error('native-current-translation-bounds');
+     return [row[0], x, y];
+   });
+   return { features, affines: reply.affines };
+ }
+ 
+-export function nativeRequest(header, ordinal, scope) {
++export function nativeRequest(header, ordinal, scope, resolution = [320,240]) {
+   if (typeof header.source_ns !== 'string' || !Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal > 10000 || !/^(0|[1-9][0-9]{0,18})$/.test(header.source_ns) ||
+       BigInt(header.source_ns) > 9223372036854775807n || !Number.isSafeInteger(header.source_camera_index) || header.source_camera_index < 0 ||
+       ['source_clock','clock_epoch','frame_epoch'].some(key => !text(scope[key]))) throw Error('native-request-clock-owner');
+-  return { action: 'frame', source_ns: header.source_ns, ordinal, width: 320, height: 240, bytes: 76800,
++  if (!['320x240','240x240','120x120'].includes(resolution.join('x'))) throw Error('declared-resolution');
++  return { action: 'frame', source_ns: header.source_ns, ordinal, width: resolution[0], height: resolution[1], bytes: resolution[0]*resolution[1],
+     capture_id: 'room1-cam0-'+header.source_camera_index, source_clock: scope.source_clock, clock_epoch: scope.clock_epoch, frame_epoch: scope.frame_epoch };
+ }
+ 
+-export async function openNativePeer(binary, calibration, config, logFile) {
++export async function openNativePeer(binary, calibration, config, logFile, resolution = [320,240]) {
++  if(!Array.isArray(resolution)||!['320x240','240x240','120x120'].includes(resolution.join('x')))throw Error('declared-resolution');
++  resolution=Object.freeze([...resolution]);
+   const log = fs.openSync(logFile, 'wx');
+   const child = spawn(binary, [calibration, config], { stdio: ['pipe','pipe',log] });fs.closeSync(log);
+   let retired = false, pending = false, frames = 0, failure = null;
+@@ -67,12 +71,12 @@
+   };
+   try {
+     const ready=await deadline(receive,20000);
+-    if(ready.status!=='ready'||ready.protocol!=='walkthu-basalt-frontend-stream-v1'||ready.id_zero_preserved!==true||ready.native_acquisition_qualified!==false||JSON.stringify(ready.resolution)!=='[320,240]')throw Error('native-ready-contract');
++    if(ready.status!=='ready'||ready.protocol!=='walkthu-basalt-frontend-stream-v1'||ready.id_zero_preserved!==true||ready.native_acquisition_qualified!==false||JSON.stringify(ready.resolution)!==JSON.stringify(resolution))throw Error('native-ready-contract');
+   } catch(error) {await close();throw error;}
+   return {
+     async accept(pixels, header, scope) {
+-      if(!Buffer.isBuffer(pixels)||pixels.length!==76800)throw Error('native-gray8-cap');
+-      const request=nativeRequest(header,frames,scope);
++      if(!Buffer.isBuffer(pixels)||pixels.length!==resolution[0]*resolution[1])throw Error('native-gray8-cap');
++      const request=nativeRequest(header,frames,scope,resolution);
+       try {const reply=await deadline(()=>send(request,pixels),10000);const result=decodeAffines(reply,request);frames++;return result;}
+       catch(error){failure??=error.name;throw error;}
+     },
