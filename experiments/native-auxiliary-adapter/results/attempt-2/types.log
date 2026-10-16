@@ -1,0 +1,10 @@
+experiments/native-auxiliary-adapter/adapter.ts(65,71): error TS2551: Property 'value' does not exist on type 'number'. Did you mean 'valueOf'?
+experiments/native-auxiliary-adapter/adapter.ts(65,171): error TS2551: Property 'value' does not exist on type 'number'. Did you mean 'valueOf'?
+experiments/native-auxiliary-adapter/adapter.ts(66,26): error TS2551: Property 'value' does not exist on type 'number'. Did you mean 'valueOf'?
+experiments/native-auxiliary-adapter/adapter.ts(135,38): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(135,81): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(135,110): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(135,164): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(135,240): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(135,270): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ pressure?: bigint | undefined; "magnetic-field"?: bigint | undefined; }'.
+experiments/native-auxiliary-adapter/adapter.ts(139,42): error TS7006: Parameter 'v' implicitly has an 'any' type.
