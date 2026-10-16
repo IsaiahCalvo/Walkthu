@@ -1,0 +1,50 @@
+{
+  "scope": "opaque retained raw/trace identities; payloads external only",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/raw.jsonl",
+      "bytes": 2026,
+      "sha256": "b05fcf277bdc422a709a19b7d729b63429b718245f8309e780640611c941d3b4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/trace.jsonl",
+      "bytes": 7909,
+      "sha256": "658eaa461bce746e2fc46c671f60e8bbf95d9f916da6bfacbccaf2adf401451a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/raw.jsonl",
+      "bytes": 12084,
+      "sha256": "ffc94dd980d5d347b61509e0b5a7de1949c25e234ed9877cc96fa70a6048d094"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/trace.jsonl",
+      "bytes": 9681,
+      "sha256": "aca17bf4eb71edd4e05621c02c49de8996417d41c9e679429eab447d1df13c20"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/summary.json",
+      "bytes": 15144,
+      "sha256": "ccf2c9d1a7eb9d4f648baf26914cdc92e5b983daf2e36047533679d4888c1421"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/receipt.json",
+      "bytes": 24978,
+      "sha256": "cbd7b50e9d6e1d4a776131468c5933ccb770a6ce340220f6dbef7c278d80ccc2"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/stdout.txt",
+      "bytes": 228,
+      "sha256": "3a3f9c28582aa4f1767d159e74d053fa49184612384450f1dde3e46f14f2909c"
+    }
+  ]
+}

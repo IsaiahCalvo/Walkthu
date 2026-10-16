@@ -1,0 +1,720 @@
+{
+  "status": "Node-kernel-three-negatives-passed-UI-unmeasured",
+  "expected": 3,
+  "action": "runtime",
+  "planSha256": "0fa028bb24df76490ae9860bf73fa6694885dd260ec50cf7cc4395240dbde13d",
+  "wholeSecondsCap": 120,
+  "childSecondsCap": 90,
+  "role": "Node-kernel-negatives-only-v2-no-UI-or-WebView",
+  "browser305": "UNEXECUTED",
+  "moduleExecution": "launch-attempted",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8",
+  "sourcePreGuard": true,
+  "admission": {
+    "snapshot": {
+      "memory.max": "17179869184",
+      "memory.current": "12497440768",
+      "memory.events": {
+        "low": 0,
+        "high": 0,
+        "max": 101144,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "memory.stat": {
+        "anon": 45789184,
+        "file": 10606489600,
+        "kernel": 1844256768,
+        "kernel_stack": 540672,
+        "pagetables": 1732608,
+        "sec_pagetables": 0,
+        "percpu": 13776,
+        "sock": 0,
+        "vmalloc": 0,
+        "shmem": 8515354624,
+        "file_mapped": 24576,
+        "file_dirty": 1519616,
+        "file_writeback": 0,
+        "swapcached": 0,
+        "anon_thp": 0,
+        "file_thp": 23068672,
+        "shmem_thp": 0,
+        "inactive_anon": 165310464,
+        "active_anon": 8395538432,
+        "inactive_file": 447070208,
+        "active_file": 1644068864,
+        "unevictable": 0,
+        "slab_reclaimable": 1765836960,
+        "slab_unreclaimable": 76102584,
+        "slab": 1841939544,
+        "workingset_refault_anon": 0,
+        "workingset_refault_file": 12805882,
+        "workingset_activate_anon": 0,
+        "workingset_activate_file": 7667176,
+        "workingset_restore_anon": 0,
+        "workingset_restore_file": 419185,
+        "workingset_nodereclaim": 0,
+        "pgdemote_kswapd": 0,
+        "pgdemote_direct": 0,
+        "pgdemote_khugepaged": 0,
+        "pgdemote_proactive": 0,
+        "pgscan": 4193096,
+        "pgsteal": 4166361,
+        "pswpin": 0,
+        "pswpout": 0,
+        "pgscan_kswapd": 48121,
+        "pgscan_direct": 4140062,
+        "pgscan_khugepaged": 4913,
+        "pgscan_proactive": 0,
+        "pgsteal_kswapd": 48116,
+        "pgsteal_direct": 4113332,
+        "pgsteal_khugepaged": 4913,
+        "pgsteal_proactive": 0,
+        "pgfault": 1028934419,
+        "pgmajfault": 325649,
+        "pgrefill": 2272644,
+        "pgactivate": 173961598,
+        "pgdeactivate": 2244450,
+        "pglazyfree": 3,
+        "pglazyfreed": 0,
+        "swpin_zero": 0,
+        "swpout_zero": 0,
+        "thp_fault_alloc": 20246,
+        "thp_collapse_alloc": 1217,
+        "thp_swpout": 0,
+        "thp_swpout_fallback": 0
+      },
+      "cpu.max": "800000 200000"
+    },
+    "guestObservedRSSBytes": null,
+    "guestTerminalParentDeclaredAndPIDAbsent": true,
+    "guestRemainingEngineeringGrowthBytes": 0,
+    "NodeEngineeringEstimateBytes": 1342177280,
+    "rootMetadataAllowanceBytes": 134217728,
+    "DenseTerminalRequired": true,
+    "projectedConservative": 11881795584,
+    "limit": 16106127360,
+    "notQuotaOrReservation": true
+  },
+  "initialDisk": {
+    "bytes": 455,
+    "free": 950771712
+  },
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/run.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets",
+    "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/plan.json"
+  ],
+  "ownedPG": 351306,
+  "wait4": {
+    "status": "observed",
+    "exitCode": 0,
+    "ru_maxrss": 146584,
+    "ru_maxrss_units": "Linux KiB",
+    "ru_utime_seconds": 4.103808,
+    "ru_stime_seconds": 1.766149,
+    "ru_minflt": 83778,
+    "ru_majflt": 25,
+    "scope": "kernel direct-child wait4 rusage as reported; not simultaneous process-tree sum/cgroup/virtual-address peak"
+  },
+  "exitCode": 0,
+  "childWallSeconds": 6.3704479500011075,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "kernel": {
+    "status": "passed",
+    "role": "node-thread-kernel-negatives-only/v2",
+    "expected": 3,
+    "completed": 3,
+    "unknown": 0,
+    "cases": {
+      "empty": {
+        "status": "passed",
+        "expected": 1,
+        "completed": 1,
+        "acknowledged": 1,
+        "emitted": 0,
+        "candidates": 0,
+        "sourceRejected": 1,
+        "startedUtc": "2026-10-16T22:40:10.773Z",
+        "parentMemoryBefore": {
+          "rss": 51675136,
+          "heapTotal": 12840960,
+          "heapUsed": 7913248,
+          "external": 4237271,
+          "arrayBuffers": 377642
+        },
+        "progress": 44,
+        "initMs": 1133.76789,
+        "productCompletions": 1,
+        "maximumProcessMs": 69.86453000000029,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "researchFooter": {
+            "id": 3,
+            "sha256": "497e3af9ef0e550b59e87940a4849919a543f0142b4efb38bb925a86c4988890",
+            "bodyBytes": 538,
+            "journalStartedMs": 3508.950639,
+            "journalFinishedMs": 3522.506117,
+            "journalWallMs": 13.556515999999647,
+            "timeOrigin": 1792190409967.387,
+            "realm": "original-flow-persistent-worker"
+          },
+          "workerTerminationRequested": true
+        },
+        "nodeWorkerOwnership": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 1578.339016,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 80248832,
+                  "heapTotal": 19615744,
+                  "heapUsed": 9648952,
+                  "external": 6128248,
+                  "arrayBuffers": 1017031
+                },
+                "usage": {
+                  "userCPUTime": 1050592,
+                  "systemCPUTime": 530488,
+                  "maxRSS": 78368,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 22174,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 405,
+                  "involuntaryContextSwitches": 474
+                }
+              },
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "after-durable",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 2378.321143,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 136052736,
+                  "heapTotal": 20140032,
+                  "heapUsed": 10584368,
+                  "external": 147513802,
+                  "arrayBuffers": 8103866
+                },
+                "usage": {
+                  "userCPUTime": 1450141,
+                  "systemCPUTime": 898006,
+                  "maxRSS": 132864,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 37543,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 811,
+                  "involuntaryContextSwitches": 888
+                }
+              },
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "after-durable",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 3430.759377,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 142082048,
+                  "heapTotal": 22499328,
+                  "heapUsed": 15747104,
+                  "external": 147646615,
+                  "arrayBuffers": 8236583
+                },
+                "usage": {
+                  "userCPUTime": 1563568,
+                  "systemCPUTime": 948696,
+                  "maxRSS": 138752,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 41051,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 937,
+                  "involuntaryContextSwitches": 994
+                }
+              }
+            ]
+          }
+        ],
+        "retirement": {
+          "accepted": true,
+          "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+        },
+        "inbox": {
+          "closed": true,
+          "receiving": false,
+          "accepted": 3,
+          "finished": 3,
+          "rawRowsWritten": 1,
+          "traceRecordsWritten": 3,
+          "failedOrAbortedBodies": 0,
+          "currentId": 3,
+          "currentAccepted": true,
+          "currentFinished": true,
+          "unknownUnfinishedTails": 0
+        },
+        "pipelineDisposed": true,
+        "parentMemoryAfter": {
+          "rss": 115339264,
+          "heapTotal": 10481664,
+          "heapUsed": 8902760,
+          "external": 4276808,
+          "arrayBuffers": 415091
+        },
+        "parentUsage": {
+          "userCPUTime": 1606099,
+          "systemCPUTime": 969952,
+          "maxRSS": 138880,
+          "sharedMemorySize": 0,
+          "unsharedDataSize": 0,
+          "unsharedStackSize": 0,
+          "minorPageFault": 41372,
+          "majorPageFault": 0,
+          "swappedOut": 0,
+          "fsRead": 8,
+          "fsWrite": 0,
+          "ipcSent": 0,
+          "ipcReceived": 0,
+          "signalsCount": 0,
+          "voluntaryContextSwitches": 979,
+          "involuntaryContextSwitches": 1038
+        },
+        "wholeMs": 2350.711412,
+        "missing": 0
+      },
+      "frozen": {
+        "status": "passed",
+        "expected": 2,
+        "completed": 2,
+        "acknowledged": 2,
+        "emitted": 1,
+        "candidates": 0,
+        "sourceRejected": 1,
+        "startedUtc": "2026-10-16T22:40:14.111Z",
+        "parentMemoryBefore": {
+          "rss": 100950016,
+          "heapTotal": 13627392,
+          "heapUsed": 9853184,
+          "external": 19942348,
+          "arrayBuffers": 16080631
+        },
+        "progress": 54,
+        "initMs": 697.5318729999999,
+        "productCompletions": 2,
+        "maximumProcessMs": 88.65757500000018,
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "poisoned",
+            "afterState": "poisoned",
+            "reason": "source-failure-reset-required",
+            "activeFinished": false,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "researchFooter": {
+            "id": 4,
+            "sha256": "a4f9dc744e9fe4184b1ea16a21a20757f9b57491f581243876b8d73876e52efa",
+            "bodyBytes": 538,
+            "journalStartedMs": 5845.045969,
+            "journalFinishedMs": 5850.767478,
+            "journalWallMs": 5.7221550000003845,
+            "timeOrigin": 1792190409967.387,
+            "realm": "original-flow-persistent-worker"
+          },
+          "workerTerminationRequested": true
+        },
+        "nodeWorkerOwnership": [
+          {
+            "terminationRequested": true,
+            "exitObserved": true,
+            "exitCode": 1,
+            "observations": [
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "body-installed",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 4812.949469,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 107110400,
+                  "heapTotal": 19615744,
+                  "heapUsed": 9564872,
+                  "external": 6128248,
+                  "arrayBuffers": 1017031
+                },
+                "usage": {
+                  "userCPUTime": 2621320,
+                  "systemCPUTime": 1194594,
+                  "maxRSS": 138880,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 47571,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 1286,
+                  "involuntaryContextSwitches": 1381
+                }
+              },
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "after-durable",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 5320.91533,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 135966720,
+                  "heapTotal": 20402176,
+                  "heapUsed": 10630840,
+                  "external": 147513802,
+                  "arrayBuffers": 8103866
+                },
+                "usage": {
+                  "userCPUTime": 3037727,
+                  "systemCPUTime": 1279116,
+                  "maxRSS": 146584,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 60262,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 1652,
+                  "involuntaryContextSwitches": 1736
+                }
+              },
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "after-durable",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 5710.106984,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 139894784,
+                  "heapTotal": 20664320,
+                  "heapUsed": 10964800,
+                  "external": 147575960,
+                  "arrayBuffers": 8166838
+                },
+                "usage": {
+                  "userCPUTime": 3159787,
+                  "systemCPUTime": 1297990,
+                  "maxRSS": 146584,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 64267,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 1741,
+                  "involuntaryContextSwitches": 1826
+                }
+              },
+              {
+                "nodeOwner": "walkthu-node-owned-public-worker/v1",
+                "stage": "after-durable",
+                "scriptSha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+                "realm": "node-worker-thread",
+                "monotonicMs": 5808.793364,
+                "timeOrigin": 1792190409967.387,
+                "memory": {
+                  "rss": 140451840,
+                  "heapTotal": 20926464,
+                  "heapUsed": 11113848,
+                  "external": 147583358,
+                  "arrayBuffers": 8174236
+                },
+                "usage": {
+                  "userCPUTime": 3230900,
+                  "systemCPUTime": 1306360,
+                  "maxRSS": 146584,
+                  "sharedMemorySize": 0,
+                  "unsharedDataSize": 0,
+                  "unsharedStackSize": 0,
+                  "minorPageFault": 65047,
+                  "majorPageFault": 0,
+                  "swappedOut": 0,
+                  "fsRead": 8,
+                  "fsWrite": 0,
+                  "ipcSent": 0,
+                  "ipcReceived": 0,
+                  "signalsCount": 0,
+                  "voluntaryContextSwitches": 1841,
+                  "involuntaryContextSwitches": 1905
+                }
+              }
+            ]
+          }
+        ],
+        "retirement": {
+          "accepted": true,
+          "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+        },
+        "inbox": {
+          "closed": true,
+          "receiving": false,
+          "accepted": 4,
+          "finished": 4,
+          "rawRowsWritten": 2,
+          "traceRecordsWritten": 4,
+          "failedOrAbortedBodies": 0,
+          "currentId": 4,
+          "currentAccepted": true,
+          "currentFinished": true,
+          "unknownUnfinishedTails": 0
+        },
+        "pipelineDisposed": true,
+        "parentMemoryAfter": {
+          "rss": 132702208,
+          "heapTotal": 11268096,
+          "heapUsed": 9243592,
+          "external": 4467546,
+          "arrayBuffers": 605829
+        },
+        "parentUsage": {
+          "userCPUTime": 3247526,
+          "systemCPUTime": 1306515,
+          "maxRSS": 146584,
+          "sharedMemorySize": 0,
+          "unsharedDataSize": 0,
+          "unsharedStackSize": 0,
+          "minorPageFault": 65173,
+          "majorPageFault": 0,
+          "swappedOut": 0,
+          "fsRead": 8,
+          "fsWrite": 0,
+          "ipcSent": 0,
+          "ipcReceived": 0,
+          "signalsCount": 0,
+          "voluntaryContextSwitches": 1879,
+          "involuntaryContextSwitches": 1931
+        },
+        "wholeMs": 1261.1183759999994,
+        "missing": 0
+      }
+    },
+    "causalPrefix": {
+      "expected": 0,
+      "exact": null,
+      "status": "not-applicable-negatives-only"
+    },
+    "browserReplay": "UNEXECUTED",
+    "uiResponsiveness": "not-measured-no-UI-in-Node",
+    "nativeQualified": false,
+    "geometricVerification": null,
+    "numericalParity": "failed",
+    "GTRead": false
+  },
+  "watch": {
+    "samples": 13,
+    "peakAccounted": 10527703040,
+    "failure": null,
+    "cpuSeconds": 0.021997937
+  },
+  "sourcePostGuard": true,
+  "finalCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "12558864384",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 46182400,
+      "file": 10667302912,
+      "kernel": 1844367360,
+      "kernel_stack": 540672,
+      "pagetables": 1744896,
+      "sec_pagetables": 0,
+      "percpu": 13888,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 8515411968,
+      "file_mapped": 24576,
+      "file_dirty": 1798144,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 0,
+      "file_thp": 23068672,
+      "shmem_thp": 0,
+      "inactive_anon": 165789696,
+      "active_anon": 8395657216,
+      "inactive_file": 481210368,
+      "active_file": 1670684672,
+      "unevictable": 0,
+      "slab_reclaimable": 1765920664,
+      "slab_unreclaimable": 76135272,
+      "slab": 1842055936,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12820704,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7673714,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 420285,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4193096,
+      "pgsteal": 4166361,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 4140062,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 4113332,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1029038042,
+      "pgmajfault": 325676,
+      "pgrefill": 2272644,
+      "pgactivate": 174153683,
+      "pgdeactivate": 2244450,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 20246,
+      "thp_collapse_alloc": 1217,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "noNewOOM": true,
+  "finalDisk": {
+    "bytes": 50915,
+    "free": 950714368
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/stdout.txt",
+      "bytes": 228,
+      "sha256": "3a3f9c28582aa4f1767d159e74d053fa49184612384450f1dde3e46f14f2909c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/summary.json",
+      "bytes": 15144,
+      "sha256": "ccf2c9d1a7eb9d4f648baf26914cdc92e5b983daf2e36047533679d4888c1421"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/trace.jsonl",
+      "bytes": 9681,
+      "sha256": "aca17bf4eb71edd4e05621c02c49de8996417d41c9e679429eab447d1df13c20"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/frozen/raw.jsonl",
+      "bytes": 12084,
+      "sha256": "ffc94dd980d5d347b61509e0b5a7de1949c25e234ed9877cc96fa70a6048d094"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/trace.jsonl",
+      "bytes": 7909,
+      "sha256": "658eaa461bce746e2fc46c671f60e8bbf95d9f916da6bfacbccaf2adf401451a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-negative-v2-c56f33b9-4e7a-4aee-9f8a-c07e967c59b8/kernel/empty/raw.jsonl",
+      "bytes": 2026,
+      "sha256": "b05fcf277bdc422a709a19b7d729b63429b718245f8309e780640611c941d3b4"
+    }
+  ],
+  "wholeSeconds": 7.909658108022995
+}

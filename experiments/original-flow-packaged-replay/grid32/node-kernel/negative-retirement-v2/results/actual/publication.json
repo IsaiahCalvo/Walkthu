@@ -1,0 +1,37 @@
+{
+  "protocol": "walkthu-grid32-node-three-negative-publication/v2",
+  "leaves": {
+    "controls-receipt.json": {
+      "bytes": 6647,
+      "sha256": "1c1335448d20fad335df071031376a066b0fb12e263e308a46386fb123b0768a"
+    },
+    "controls-stdout.txt": {
+      "bytes": 804,
+      "sha256": "8f7cc948d13309686b755fb343ee7a14445c02652299b3e528805521a693108e"
+    },
+    "external-inventory.json": {
+      "bytes": 2509,
+      "sha256": "c84c6a4fe9e616e2af4cb517c89628afbff85d01df1081fd257db28a4525b0f5"
+    },
+    "kernel-summary.json": {
+      "bytes": 15144,
+      "sha256": "ccf2c9d1a7eb9d4f648baf26914cdc92e5b983daf2e36047533679d4888c1421"
+    },
+    "negative-input-metadata-check.json": {
+      "bytes": 477,
+      "sha256": "3d3d0af64bb51971ee919e358ee10fcd345ff74c241fb4fef6034b3cbd56ac5f"
+    },
+    "report.md": {
+      "bytes": 2864,
+      "sha256": "1510bc1a448d40dd70f84f694f641dd8e2a51415cce5f36acebf1d35eed2df9a"
+    },
+    "runtime-receipt.json": {
+      "bytes": 24978,
+      "sha256": "cbd7b50e9d6e1d4a776131468c5933ccb770a6ce340220f6dbef7c278d80ccc2"
+    },
+    "runtime-stdout.txt": {
+      "bytes": 228,
+      "sha256": "3a3f9c28582aa4f1767d159e74d053fa49184612384450f1dde3e46f14f2909c"
+    }
+  }
+}

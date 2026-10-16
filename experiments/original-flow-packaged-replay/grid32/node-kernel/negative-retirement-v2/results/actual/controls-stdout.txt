@@ -1,0 +1,16 @@
+✔ exact rejected empty/frozen poison requires actual observed owned exit (2.621919ms)
+✔ normal retired backend still requires all independent negative and exit evidence (1.075004ms)
+✔ active/unknown/mismatched poisoned backend never counts as retired (0.408371ms)
+✔ missing frontend/backend/top-level proofs fail closed (0.389195ms)
+✔ attempted poisoned ABI reentry or missing backend contract rejected (0.278009ms)
+✔ requested termination alone cannot substitute for real observed exit (0.262122ms)
+✔ positive candidate, missing source rejection, wrong emission/case denied (1.745289ms)
+✔ validation is side-effect free and cannot rewrite poison into disposed (0.972436ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.455521

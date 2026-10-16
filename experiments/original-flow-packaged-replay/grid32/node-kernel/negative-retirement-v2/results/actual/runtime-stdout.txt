@@ -1,0 +1,9 @@
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+wasi: calibration.json
+wasi: config.json
+{"status":"passed","completed":3,"unknown":0,"ui":"UNMEASURED"}

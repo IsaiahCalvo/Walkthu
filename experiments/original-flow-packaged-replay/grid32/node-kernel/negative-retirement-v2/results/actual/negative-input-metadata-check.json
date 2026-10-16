@@ -1,0 +1,14 @@
+{
+  "scope": "saved negative input metadata only; no poses/GT",
+  "emptyRows": 1,
+  "frozenRows": 2,
+  "frozenFutureSourceNsStrictlyIncreases": true,
+  "frozenSourceIndicesExact": true,
+  "frozenPixelsExactRepeat": true,
+  "actualSourceImagePinsRemainDistinct": true,
+  "frozenIndependentRawIMUBatchHashChanges": true,
+  "firstLaterAvailabilityStrictlyAfterTarget": true,
+  "emptyNullBackendOutput": true,
+  "frozenSecondNullBackendOutput": true,
+  "allCandidatesNull": true
+}
