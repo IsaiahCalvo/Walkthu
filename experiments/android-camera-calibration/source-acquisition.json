@@ -1,0 +1,22 @@
+{
+  "stage": "primary-source-read-only-not-runtime",
+  "requests": [
+    {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-16.0.0_r1/core/java/android/hardware/camera2/CameraCharacteristics.java",
+      "name": "CameraCharacteristics.java",
+      "status": 200,
+      "bytes": 366896,
+      "sha256": "13e2a9285f9ce10cd158b3d64952b3fc86cc43e51faec7b26d686693c7e40288"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-16.0.0_r1/core/java/android/hardware/camera2/CaptureResult.java",
+      "name": "CaptureResult.java",
+      "status": 200,
+      "bytes": 365187,
+      "sha256": "f79ec345a9ad16f42aecbd5b97685e37bd1357d7be3c80570d11de79dede2f8a"
+    }
+  ],
+  "body_bytes": 732083,
+  "tag": "android-16.0.0_r1",
+  "license": "AOSP Apache2 source notices retained in external files"
+}

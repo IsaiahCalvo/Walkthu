@@ -1,0 +1,90 @@
+# Android camera metadata-to-video geometry boundary
+
+SOURCE IMPLEMENTED;55 authored numerical/negative controls remain UNEXECUTED.
+Base23dac12. No native module/app/controller/shared files changed; no phone,
+Android class/compiler, JS import, test or estimator run has occurred in this lane.
+Root owns the serialized CPU queue. This is a pure leaf ready for review and a
+later bounded numerical lease, not a claim of delivered Android metric tracking.
+
+The code in experiments/android-camera-calibration/calibration.ts returns owned
+frozen source metadata plus a conditional video geometry candidate only for a
+source-qualified narrow subset. A current frame scope is supplied independently;
+exact source timestamp, result/image scope and opaque optical-frame epoch must
+match. All pose, native capture/hardware, camera-to-IMU and walking authority stay
+null/false. Failure/UNKNOWN cannot reuse a previous K or clear tracking loss.
+An eventual adapter must keep the original capture event/journal as well as this
+whitelisted decision; incomplete malformed inputs may have raw:null.
+
+## Concrete source findings and supported implementation
+
+Official cached CameraX1.5.1 ImageInfo says its sensor-to-buffer matrix maps
+SENSOR_INFO_ACTIVE_ARRAY_SIZE coordinates to image buffer coordinates. The same
+interface returns `new Matrix()` by default. The concrete ImageAnalysis pipeline
+uses CameraUseCaseAdapter's populated centered sensor-to-buffer transform through
+ImageAnalysisAbstractAnalyzer and ImmutableImageInfo, but a bare identity value
+cannot prove that provenance. The leaf accepts only the concrete populated source
+profile and positive-axis affine scale/translation; current native events lack it.
+A profile string is still a future trusted-adapter assertion, not binary evidence.
+
+Official AOSP Android16 CaptureResult.LENS_INTRINSIC_CALIBRATION instead uses
+PRE_CORRECTION-local coordinates. Distortion is applied before adjusting to ACTIVE
+coordinates. FAST/HIGH_QUALITY processing does not establish an exact inverse;
+its crop metadata correction is explicitly only approximate linear scaling.
+The supported subset therefore requires equal zero-origin ACTIVE/PRE rectangles,
+result correction OFF, raw five-coefficient Brown-Conrady model, default pixel
+mode, ratio1/full sensor crop, no rotate-and-crop, no EIS/OIS or extension. Missing
+or unsupported combinations stay UNKNOWN. No focal length or size is guessed. The supplied affine must also match the
+pinned centered uniform CameraX source geometry within separately declared
+Float32 scale-relative/translation-cancellation arithmetic bounds. Supplied
+values are not snapped and no optical accuracy is inferred.
+
+Camera2 locates source pixel(x,y)'s center at(x+.5,y+.5). The native gray sampler
+selects `left+floor((2*x+1)*cropWidth/(2*outputWidth))`. For an integer ratio q the
+actual sampled edge-coordinate center is `left+floor(q/2)+.5+q*x`. Even q differs
+from an ideal continuous resize by half a source pixel. For noninteger q, floor
+creates a nonuniform lattice, so the leaf abstains from producing a single K.
+It never substitutes a different filtering kernel. Explicit actual quarter
+rotations and horizontal mirrors compose with that exact raster, including
+non-square/anisotropic sampling. Upright orientation metadata alone has no effect.
+
+The model preserves all[k1,k2,k3,p1,p2] distortion terms; forward camera-ray
+projection is implemented. It does not label nonzero-distorted output as a plain
+pinhole or silently drop k3/tangential coefficients. An algebraic affine ray inverse in finiteDouble arithmetic
+is available for zero distortion; nonzero inverse is explicitly unsupported and
+needs a separately validated backend model. This is usable projection/qualification
+logic, not a promise of drop-in support by every existing estimator lens class.
+
+Lens pose reference remains separate: PRIMARY_CAMERA shares Android sensor axes
+but not the IMU origin; UNDEFINED may contain default facing/zero values;
+AUTOMOTIVE uses another origin; GYROSCOPE names the primary gyro, not necessarily
+the actual streamed sensor. Raw reference/quaternion/translation are retained,
+and no identity/zero pose becomes camera-to-IMU extrinsics. Timing, actual IMU
+binding, axis convention/carry heading and native-build qualification remain open.
+
+Current native modulee6110c2 is frozen during its separate API compile. It emits
+raw matched result K/distortion/crop and source/crop/stride/rotation metadata but
+not ACTIVE/PRE, sensor-to-buffer provenance/matrix, modes or lens pose reference.
+Its present mirroring is unknown. Therefore current events remain UNKNOWN; this
+leaf does not quietly promote existing raw fields. Activity owns a later additive
+native metadata slice, and root owns the eventual consumer/provider integration.
+
+## Sources, rights and next executable task
+
+Two bounded official AOSP-mirror source reads at android-16.0.0_r1 returned200,
+732,083 bytes total, no retries. Observed SHA256 pins and URLs are in
+source-acquisition.json. They are observed content identities, not publisher
+signatures or runtime attestations. Cached official CameraX1.5.1 source JARs retain
+verified published SHA256; selected member identities/necessary Apache2 quotes
+are in source-evidence.json. Original leaf/tests are MIT, upstream sources remain
+Apache2 and are not vendored/relicensed. No binaries/datasets/customer material,
+paid SDK/service/AI, new owner walk or mandatory separate survey was introduced.
+
+Next: independently review the frozen pure source, then allocate one routine
+<=60s serial lease for exactly55 authored tests plus narrow typecheck. Controls
+cover known ray invariance, center offsets, all rotations/reflections, non-square
+sampling, raw scopes and exact timestamps, stale/default/unsupported metadata,
+distortion/pose reference separation, overflow/getter/mutation failure. No Android
+hardware/estimator accuracy follows. After actual numerical results, capture's
+separate additive metadata adapter can consume this schema with original raw
+Camera2 integer values preserved; it must not guess enum ordinals or claim
+current frame geometry from an unrelated/default matrix.

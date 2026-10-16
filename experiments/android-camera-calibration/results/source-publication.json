@@ -1,0 +1,22 @@
+{
+  "status": "source-only55controls-types-unexecuted",
+  "source_freeze_sha256": "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226",
+  "files_sha256": {
+    "docs/research/android-camera-calibration.md": "43e538cecb2e1464e90f1d5e45819ba44975332e657692f724396fd96e73e03e",
+    "experiments/android-camera-calibration/LICENSE": "02aa3a3c547762959f32b009cded273004c41689b1acf69b45d850fa233a576b",
+    "experiments/android-camera-calibration/README.md": "a5a7c1e6d9336c431c4375a2c7d48826d834bf70d5ffff0088ba02c257473e16",
+    "experiments/android-camera-calibration/calibration.test.ts": "3efab35018666a9e17a76c47c483b2b3a20d64d172c7f459b4287b27da2f6e9c",
+    "experiments/android-camera-calibration/calibration.ts": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+    "experiments/android-camera-calibration/camerax-members.json": "1d4a33ad700d191841ceb7da556678e12de890c1f8569ef78b449ba4431b6425",
+    "experiments/android-camera-calibration/execution-plan.json": "e6901feca1f9e4e9ed7d8acc7b30abe30b4f279c7f4d47831604f8e4b4a54087",
+    "experiments/android-camera-calibration/protocol.md": "a845236f65c6e97f49a9bc67ca83a3509913477b035f89859a04aae2fede36a4",
+    "experiments/android-camera-calibration/results/independent-source-audit.json": "cff5c4e2598f6359ef7de91dd1db55a1e65a901d14f75600a15ebd1a04b20a69",
+    "experiments/android-camera-calibration/results/pre-map-independent-source-review.json": "35518b5dfad72ce75723686e111b4f813e8c413430c40a1ed46a494484cf4421",
+    "experiments/android-camera-calibration/run.py": "fc8eca7b54a788fffb9c52c97ce4c1caf53aeafa562ad772b5d16a552cc611c1",
+    "experiments/android-camera-calibration/source-acquisition.json": "d7a6b6f51983deb26f79110538b6c9e8be83d0087cbbbfa5caa2310f9f6d8b77",
+    "experiments/android-camera-calibration/source-evidence.json": "94b31649be7459dca6f4257e35d924f6f66e43d6f63e570707610f5aea316472",
+    "experiments/android-camera-calibration/source-freeze.json": "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226",
+    "experiments/android-camera-calibration/tool-pins.json": "4be1fa867b91bf9a4640f0605d9e075b78d86c1e6bddf4edc7836fc28da6ceab",
+    "experiments/android-camera-calibration/tsconfig.json": "18c39a58257253ded995c7734a9fadb6babd6205978070669bd3a5422c6195f0"
+  }
+}

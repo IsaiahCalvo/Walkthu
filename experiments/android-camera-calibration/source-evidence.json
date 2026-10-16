@@ -1,0 +1,114 @@
+{
+  "stage": "source-only-no-import-tests-native-or-data",
+  "base_commit": "23dac12a7cdb95140856d96caeef44cf01d9e259",
+  "upstream_license": "AOSP/CameraX Apache License2.0; originals external, necessary quotations below",
+  "cached_archives": [
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1-sources.jar",
+      "name": "camera-core-1.5.1-sources.jar",
+      "state": "fetched",
+      "bytes": 802272,
+      "sha256": "0179da2456215e4b82ba5305bc9aaa2979685d3a4e40635cf7288d974754ec16"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-core/1.5.1/camera-core-1.5.1-sources.jar.sha256",
+      "name": "camera-core-1.5.1-sources.jar.sha256",
+      "state": "fetched",
+      "bytes": 64,
+      "sha256": "ae0b8663126d4605a7fa7e03060b90f99c2127106b0161f6f07de506c8d48d95"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-camera2/1.5.1/camera-camera2-1.5.1-sources.jar",
+      "name": "camera-camera2-1.5.1-sources.jar",
+      "state": "fetched",
+      "bytes": 424923,
+      "sha256": "ff070a388f1c20c98751d2121bd26dce3e49646221247c0d6c61e6c40e307a27"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/camera/camera-camera2/1.5.1/camera-camera2-1.5.1-sources.jar.sha256",
+      "name": "camera-camera2-1.5.1-sources.jar.sha256",
+      "state": "fetched",
+      "bytes": 64,
+      "sha256": "b16bd5969feb27643a5370a80ac9733ecc207d7f186f10121920de998c306b8b"
+    }
+  ],
+  "cached_members": [
+    {
+      "archive": "camera-core-1.5.1-sources.jar",
+      "member": "androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+      "bytes": 21951,
+      "sha256": "6bc4bb9ba79c51b8972bd48ef299314f179e6b2cfa077c5530d5b76bc63a8287"
+    },
+    {
+      "archive": "camera-core-1.5.1-sources.jar",
+      "member": "androidx/camera/core/ImmutableImageInfo.java",
+      "bytes": 2099,
+      "sha256": "2c6be9fb8fb09c5726f15421c987dd1893cf5e15fcc2bdc04fa495bbcaf4803c"
+    },
+    {
+      "archive": "camera-core-1.5.1-sources.jar",
+      "member": "androidx/camera/core/SettableImageProxy.java",
+      "bytes": 3225,
+      "sha256": "06cb13c2afb853b316e43bc86a45566d40c8e284eec062e5af0e742f3021a482"
+    },
+    {
+      "archive": "camera-core-1.5.1-sources.jar",
+      "member": "androidx/camera/core/UseCase.java",
+      "bytes": 54302,
+      "sha256": "8e7aa66f8a2dcf9520630bba7dcac9aae6fc60988a8739e4cadccd607efb8321"
+    },
+    {
+      "archive": "camera-camera2-1.5.1-sources.jar",
+      "member": "androidx/camera/camera2/internal/Camera2CameraImpl.java",
+      "bytes": 117357,
+      "sha256": "4afd1525d406515856a47e03030ff9acac865f906120880012028947ab881bda"
+    }
+  ],
+  "additional_cached_members": [
+    {
+      "name": "ImageAnalysis.java",
+      "bytes": 81332,
+      "sha256": "f1fb29d47dff538918472f99bfc3acea62227757a06d5bda84ef5b23019aea89"
+    },
+    {
+      "name": "CameraUseCaseAdapter.java",
+      "bytes": 62575,
+      "sha256": "0d9d8a7ef526de11cdd89a300e6245f6f4f1b42bc62aff1f4205427a96dda940"
+    },
+    {
+      "name": "TransformUtils.java",
+      "bytes": 18489,
+      "sha256": "2f0f2c86ab621945f41b48a38d44c8c1faaf28a92933911d0eec90242db2675f"
+    }
+  ],
+  "primary_notes": [
+    {
+      "source": "CameraX1.5.1 ImageInfo.java",
+      "lines": "74\u201378,119\u2013122",
+      "quote": "mapping from sensor coordinates to buffer coordinates ... SENSOR_INFO_ACTIVE_ARRAY_SIZE; default ... return new Matrix();",
+      "sha256": "f50941921a52077b23583c6644c53b4a9c84f92fc34deb863d2a4cd2f5c4c206"
+    },
+    {
+      "source": "AOSP16 CaptureResult.java",
+      "lines": "3734\u20133753",
+      "quote": "coordinate system ... PRE_CORRECTION_ACTIVE_ARRAY_SIZE ... (0,0) ... top-left; center of pixel (x,y) ... (x + 0.5, y + 0.5)"
+    },
+    {
+      "source": "AOSP16 CaptureResult.java",
+      "lines": "5996\u20136019",
+      "quote": "OFF means no distortion correction is done ... mapping is not very precise ... Only linear scaling ... is performed."
+    },
+    {
+      "source": "AOSP16 CaptureResult.java",
+      "lines": "3657\u20133686",
+      "quote": "PRIMARY_CAMERA ... only the axis definitions are shared ... but not the origin; GYROSCOPE ... center of the primary gyroscope; UNDEFINED ... represented as (0,0,0)"
+    }
+  ],
+  "native_sampler_source": {
+    "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+    "revision": "e6110c2cea58d2c2ee481c582d1c3186d172d44d",
+    "sha256": "82bbbefecdbecc55e214ddc152fed9ecacbce45341291df915039a1672cd3122",
+    "lines": "126\u2013145",
+    "scope": "original helper read-only source; no Kotlin execution/compilation in this lane"
+  }
+}

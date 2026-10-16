@@ -1,0 +1,32 @@
+[
+  {
+    "archive": "camera-core-1.5.1-sources.jar",
+    "member": "androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+    "bytes": 21951,
+    "sha256": "6bc4bb9ba79c51b8972bd48ef299314f179e6b2cfa077c5530d5b76bc63a8287"
+  },
+  {
+    "archive": "camera-core-1.5.1-sources.jar",
+    "member": "androidx/camera/core/ImmutableImageInfo.java",
+    "bytes": 2099,
+    "sha256": "2c6be9fb8fb09c5726f15421c987dd1893cf5e15fcc2bdc04fa495bbcaf4803c"
+  },
+  {
+    "archive": "camera-core-1.5.1-sources.jar",
+    "member": "androidx/camera/core/SettableImageProxy.java",
+    "bytes": 3225,
+    "sha256": "06cb13c2afb853b316e43bc86a45566d40c8e284eec062e5af0e742f3021a482"
+  },
+  {
+    "archive": "camera-core-1.5.1-sources.jar",
+    "member": "androidx/camera/core/UseCase.java",
+    "bytes": 54302,
+    "sha256": "8e7aa66f8a2dcf9520630bba7dcac9aae6fc60988a8739e4cadccd607efb8321"
+  },
+  {
+    "archive": "camera-camera2-1.5.1-sources.jar",
+    "member": "androidx/camera/camera2/internal/Camera2CameraImpl.java",
+    "bytes": 117357,
+    "sha256": "4afd1525d406515856a47e03030ff9acac865f906120880012028947ab881bda"
+  }
+]

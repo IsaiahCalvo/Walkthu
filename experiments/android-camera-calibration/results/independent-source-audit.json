@@ -1,0 +1,78 @@
+{
+  "schema": "walkthu-android-camera-calibration-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "base_commit": "23dac12a7cdb95140856d96caeef44cf01d9e259",
+  "source_freeze_sha256": "0522a4ea6592ea6ad639121e7e01bfa315f8c0edc22d9f032be1f7843abf1226",
+  "calibration_source_sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+  "routine_plan_sha256": "e6901feca1f9e4e9ed7d8acc7b30abe30b4f279c7f4d47831604f8e4b4a54087",
+  "verification_groups": 7,
+  "checks": [
+    {
+      "check": "exact final12leaf freeze",
+      "passed": true
+    },
+    {
+      "check": "primary source evidence/acquisition unchanged from completed source reads",
+      "passed": true
+    },
+    {
+      "check": "55authored declarative cases unexecuted",
+      "passed": true
+    },
+    {
+      "check": "centered concrete source map guarded before geometry",
+      "passed": true
+    },
+    {
+      "check": "map mismatch smallscale and nonsnapping controls present",
+      "passed": true
+    },
+    {
+      "check": "sourceconsistent overflow and scalar rawreference controls present",
+      "passed": true
+    },
+    {
+      "check": "routine source AST-only fixed reviewedSHA/55case60s/TAP plan",
+      "passed": true
+    }
+  ],
+  "manual_primary_source_and_math_review": [
+    "AOSP16 CaptureResult K maps camera rays to PRE_CORRECTION-local pixel-edge coordinates; pixel index(x,y) has center(x+.5,y+.5). Five-coefficient LENS_DISTORTION maps ideal normalized coordinates to distorted input sample coordinates, in[k1,k2,k3,p1,p2] order. Forward implementation and skew handling match this direction; deprecated six-coefficient edge-normalized model is not substituted.",
+    "CameraX1.5.1 ImageInfo transform is ACTIVE-array\u2192buffer and may default to identity. Concrete CameraUseCaseAdapter uses centered rect mapping/inversion; ImageAnalysis passes populated transforms into metadata. Current leaf accepts only explicitly attributed concrete matrix, equal zero-origin ACTIVE/PRE, correctionOFF, default pixel mode, zoom1/full result crop/no rotate-and-crop/EIS/OIS/extensions. Default or unsupported metadata stays UNKNOWN. Provenance string remains future trusted-adapter assertion, not hardware attestation.",
+    "Actual Kotlin nearest sampler uses integer floor of((2*x+1)*cropWidth)/(2*outWidth). For integer q, sample edge center is cropLeft+q*x+floor(q/2)+.5. Inverse sampling*M*K is therefore correct; evenq retains extra half-source-pixel offset, noninteger floor grids abstain. Output clockwise quarter-rotation and subsequent horizontal-mirror matrices use integer centers and correct swapped dimensions; upright metadata alone never rotates pixels.",
+    "Full transformed matrix/inverse preserves skew. Nonzero Brown-Conrady supports forward projection only; pinhole and inverse-ray helpers refuse nonzero-distortion inverse. Matrix/reflection orientation never manufactures camera-to-IMU extrinsics, physical up, scale, timing or movement authority.",
+    "Independent current lifecycle scope binds source timestamp/image/result/optical epochs. Raw scalar numeric lens-reference is now retained uninterpreted; missing/unknown/PRIMARY_CAMERA/GYROSCOPE/UNDEFINED/AUTOMOTIVE pose references cannot create actual streamed IMU binding or identity extrinsics. Owned whitelist copies reject accessors/nonfinite/malformed inputs and returned data cannot mutate caller metadata.",
+    "Concrete CameraUseCaseAdapter transform is now independently checked against scale=max(bufferWidth/ACTIVEwidth,bufferHeight/ACTIVEheight) and centered translations. Provided matrix must be uniform, positive and consistent within predeclared8u relative scale and16u translation-cancellation budgets, u=2^-24. No absolute unit floor weakens small scales; supplied matrix is never snapped. This is a metadata arithmetic guard only, not optical calibration accuracy or a hardware certificate."
+  ],
+  "review_resolutions": [
+    "Supplied numeric pose-reference scalar is preserved rather than silently replaced by null; no enum ordinal mapping invented.",
+    "Added a meaningful nonidentity CameraX center-crop regression to check transform order and sampling centers before first numerical run.",
+    "Contradictory concrete-source identity/dimensions now remain UNKNOWN, with explicit small-scale and accepted-roundoff controls.",
+    "Explicit TAP reporter makes the routine exact test-count parser deterministic; current overflow fixture reaches arithmetic failure with a consistent source matrix."
+  ],
+  "execution": {
+    "project_imports": false,
+    "tests_types_bundles_or_geometry_numerics": false,
+    "Android_or_camera_or_estimator": false,
+    "sensor_trace_data": false,
+    "tool_runtime_or_SDK_hashes": false
+  },
+  "limits": [
+    "Source ACK only;55 authored cases plus narrow typecheck need root-scheduled routine<=60s lease. Runner inspected as conventional pinned existing-helper reuse, not re-executed or a new general containment proof.",
+    "No actual phone frame/K/matrix/result or native API/runtime evidence; current native capture lacks this complete geometry/mode/pose provenance and must remain UNKNOWN.",
+    "This is a usable conditional projection subset, not a drop-in VIO lens/IMU calibration or provider admission. Noninteger grids, corrected-distortion warps, nonzero origins and inverse nonzero distortion remain explicitly unsupported.",
+    "Original raw native event/journal must still be retained separately; whitelisted leaf raw output is not a replacement for full capture provenance.",
+    "Observed primary-source content hashes and cached member identities establish source provenance only; no hardware correctness, signatures or compiled portability claim."
+  ],
+  "native_hardware_qualification": null,
+  "camera_to_imu": null,
+  "estimator_admission": false,
+  "runtime_release": false,
+  "prior_primary_and_initial_math_review": {
+    "path": "/tmp/walkthu-android-camera-calibration-pre-map-independent-source-review.json",
+    "sha256": "35518b5dfad72ce75723686e111b4f813e8c413430c40a1ed46a494484cf4421",
+    "scope": "Original10 grouped checks of actualAOSP/CameraX/Kotlin source bytes and initial composition model. Primary evidence unchanged; final12-owned-source hashes and concrete-map amendment checked now."
+  },
+  "authored_cases_expected": 55
+}
