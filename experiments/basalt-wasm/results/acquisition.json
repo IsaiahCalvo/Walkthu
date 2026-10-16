@@ -1,0 +1,15 @@
+{
+  "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-27/wasi-sdk-27.0-x86_64-linux.tar.gz",
+  "expected_bytes": 124790235,
+  "publisher_metadata_sha256": "b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+  "download_budget_bytes": 524288000,
+  "extract_budget_bytes": 2147483648,
+  "entry_limit": 50000,
+  "actual_bytes": 124790235,
+  "observed_sha256": "b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+  "entries": 12819,
+  "expanded_regular_bytes": 411302285,
+  "extracted_directory": "/workspace/scratch/basalt-wasm-external/toolchain",
+  "state": "ready",
+  "duration_s": 36.42063320799207
+}

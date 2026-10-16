@@ -1,0 +1,17 @@
+{
+  "preintegration": {
+    "bytes": 13606,
+    "sha256": "08e2fe5272b3dc81e7b019861d4d8e3613d5cc5f62f81ebee9d3ae0c3399fcbd"
+  },
+  "imu_types": {
+    "bytes": 9725,
+    "sha256": "cd74af19bd11efd97750ded54bb0d1e296f57d715825f57492d3a4f4c4686c75"
+  },
+  "source_license_audit": {
+    "bytes": 4077,
+    "sha256": "5f7e8fb05c410ceaa0a2077b2af9b75b1acb162a3438a40ab0f3219d955c43ed"
+  },
+  "basalt_source_commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "basalt_headers_commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+  "source_unchanged": true
+}

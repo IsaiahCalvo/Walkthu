@@ -38,3 +38,22 @@ fake estimator success. Execute actual compiled component in a cloud browser,
 network disabled, external artifact byte cap16MiB, runtime60s. No phone physical
 execution claim. Retain aggregate outcomes/hashes, failures and source licenses;
 no binaries/raw source archives or sensor trajectories in Git.
+
+## Authored cases fixed before compilation/execution
+
+Two200-sample cases,5ms steps,1second duration, zero gyro/bias, input specific
+force `(0,0,9.81)` or `(2,0,9.81)`, authored gravity `(0,0,-9.81)`. Exact origin
+`1234567890123456789`ns and final watermark`1234567891123456789`ns must roundtrip
+as decimal text. Expected x position/velocity0/0 or1/2; all other components0.
+Native and WASM analytic tolerance1e-9, cross-runtime tolerance1e-9. These are
+synthetic known-frame quantities, not physical-phone metre qualification.
+
+Thirteen guard cases: duplicate/rollback/>100ms gap; negative,leading-zero,
+fractional,int64overflow,empty,over19digit clocks; NaN acceleration, infinite
+gyro, wrong frame, wrong epoch. Each rejection must poison prediction and prevent
+further integration until explicitreset; no stale watermark may be returned.
+
+Expected guard status codes are fixed as `[2,2,2,1,1,1,1,1,1,4,4,3,3]`:
+clock ordering/gap2, malformed decimal1, nonfinite vector4, frame/epoch3. Poisoned
+subsequentaccept/predict6 is distinct. Native and WASM must match these exact
+categories, not merely return some nonzero value.
