@@ -1,0 +1,1050 @@
+{
+  "schema": "arcore-public-artifact-acquisition-v1",
+  "state": "complete",
+  "body_cap_bytes": 5000000,
+  "consumed_body_bytes": 359283,
+  "requests": [
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/google/ar/core/1.57.0/core-1.57.0.aar.sha1",
+      "state": "complete",
+      "bytes": 40,
+      "sha256": "66fbf1ec2a850a8a6f559bdff62dc54208a36c44bdfd705966b0ef4268798763",
+      "status": 200
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/google/ar/core/1.57.0/core-1.57.0.aar",
+      "state": "complete",
+      "bytes": 359243,
+      "sha256": "df53bb8ea8e3a9f32e256b91909959d60b2e4c60d8fcc56b905b4c3e926f5c72",
+      "status": 200
+    }
+  ],
+  "sdk_executed": false,
+  "compiled": false,
+  "license": {
+    "name": "ARCore Additional Terms of Service (not Apache/MIT)",
+    "url": "https://developers.google.com/ar/develop/terms",
+    "release_notice_sha256": "b67f54fb536b298fee009ff59d26e344e4e720640e9e5666c1f9da5ed7c261cd",
+    "pom_sha256": "da45fc8e8fa2604c1d067ef5c9340951910e85f2f48cf4f16f8164691bdcddab"
+  },
+  "archive": {
+    "sha256": "df53bb8ea8e3a9f32e256b91909959d60b2e4c60d8fcc56b905b4c3e926f5c72",
+    "bytes": 359243,
+    "publisher_sha1": "5b2d56484ef921219522f4c3526b9792bd694242",
+    "member_count": 252,
+    "declared_uncompressed_bytes": 1142921,
+    "members": [
+      {
+        "name": "AndroidManifest.xml",
+        "bytes": 1621
+      },
+      {
+        "name": "R.txt",
+        "bytes": 313
+      },
+      {
+        "name": "classes.jar",
+        "bytes": 417611
+      },
+      {
+        "name": "jni/",
+        "bytes": 0
+      },
+      {
+        "name": "jni/arm64-v8a/",
+        "bytes": 0
+      },
+      {
+        "name": "jni/arm64-v8a/libarcore_sdk_c.so",
+        "bytes": 68072
+      },
+      {
+        "name": "jni/arm64-v8a/libarcore_sdk_jni.so",
+        "bytes": 100800
+      },
+      {
+        "name": "jni/armeabi-v7a/",
+        "bytes": 0
+      },
+      {
+        "name": "jni/armeabi-v7a/libarcore_sdk_c.so",
+        "bytes": 46772
+      },
+      {
+        "name": "jni/armeabi-v7a/libarcore_sdk_jni.so",
+        "bytes": 67212
+      },
+      {
+        "name": "jni/x86/",
+        "bytes": 0
+      },
+      {
+        "name": "jni/x86/libarcore_sdk_c.so",
+        "bytes": 71224
+      },
+      {
+        "name": "jni/x86/libarcore_sdk_jni.so",
+        "bytes": 112148
+      },
+      {
+        "name": "jni/x86_64/",
+        "bytes": 0
+      },
+      {
+        "name": "jni/x86_64/libarcore_sdk_c.so",
+        "bytes": 68072
+      },
+      {
+        "name": "jni/x86_64/libarcore_sdk_jni.so",
+        "bytes": 100760
+      },
+      {
+        "name": "proguard.txt",
+        "bytes": 1701
+      },
+      {
+        "name": "res/",
+        "bytes": 0
+      },
+      {
+        "name": "res/layout/",
+        "bytes": 0
+      },
+      {
+        "name": "res/layout/__arcore_education.xml",
+        "bytes": 1348
+      },
+      {
+        "name": "res/raw/",
+        "bytes": 0
+      },
+      {
+        "name": "res/raw/keep_arcore.xml",
+        "bytes": 498
+      },
+      {
+        "name": "res/values-af/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-af/values.xml",
+        "bytes": 648
+      },
+      {
+        "name": "res/values-am/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-am/values.xml",
+        "bytes": 777
+      },
+      {
+        "name": "res/values-ar-rEG/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ar-rEG/values.xml",
+        "bytes": 759
+      },
+      {
+        "name": "res/values-ar-rSA/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ar-rSA/values.xml",
+        "bytes": 759
+      },
+      {
+        "name": "res/values-az/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-az/values.xml",
+        "bytes": 651
+      },
+      {
+        "name": "res/values-b+es+419/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-b+es+419/values.xml",
+        "bytes": 685
+      },
+      {
+        "name": "res/values-b+sr+Latn/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-b+sr+Latn/values.xml",
+        "bytes": 629
+      },
+      {
+        "name": "res/values-be/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-be/values.xml",
+        "bytes": 778
+      },
+      {
+        "name": "res/values-bg/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-bg/values.xml",
+        "bytes": 798
+      },
+      {
+        "name": "res/values-bn/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-bn/values.xml",
+        "bytes": 939
+      },
+      {
+        "name": "res/values-bs/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-bs/values.xml",
+        "bytes": 634
+      },
+      {
+        "name": "res/values-ca/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ca/values.xml",
+        "bytes": 692
+      },
+      {
+        "name": "res/values-cs/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-cs/values.xml",
+        "bytes": 637
+      },
+      {
+        "name": "res/values-da/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-da/values.xml",
+        "bytes": 638
+      },
+      {
+        "name": "res/values-de-rAT/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-de-rAT/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-de-rCH/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-de-rCH/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-de/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-de/values.xml",
+        "bytes": 679
+      },
+      {
+        "name": "res/values-el/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-el/values.xml",
+        "bytes": 794
+      },
+      {
+        "name": "res/values-en-rAU/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rAU/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-en-rCA/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rCA/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-en-rGB/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rGB/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-en-rIE/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rIE/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-en-rSG/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rSG/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-en-rXC/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rXC/values.xml",
+        "bytes": 2176
+      },
+      {
+        "name": "res/values-en-rZA/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-en-rZA/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-es-rAR/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rAR/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rBO/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rBO/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rCL/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rCL/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rCO/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rCO/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rCR/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rCR/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rDO/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rDO/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rEC/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rEC/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rGT/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rGT/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rHN/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rHN/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rMX/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rMX/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rNI/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rNI/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rPA/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rPA/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rPE/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rPE/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rPR/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rPR/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rPY/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rPY/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rSV/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rSV/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rUS/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rUS/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rUY/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rUY/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es-rVE/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es-rVE/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-es/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-es/values.xml",
+        "bytes": 660
+      },
+      {
+        "name": "res/values-et/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-et/values.xml",
+        "bytes": 649
+      },
+      {
+        "name": "res/values-eu/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-eu/values.xml",
+        "bytes": 635
+      },
+      {
+        "name": "res/values-fa/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fa/values.xml",
+        "bytes": 794
+      },
+      {
+        "name": "res/values-fi/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fi/values.xml",
+        "bytes": 670
+      },
+      {
+        "name": "res/values-fil/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fil/values.xml",
+        "bytes": 687
+      },
+      {
+        "name": "res/values-fr-rCA/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fr-rCA/values.xml",
+        "bytes": 692
+      },
+      {
+        "name": "res/values-fr-rCH/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fr-rCH/values.xml",
+        "bytes": 733
+      },
+      {
+        "name": "res/values-fr/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-fr/values.xml",
+        "bytes": 729
+      },
+      {
+        "name": "res/values-gl/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-gl/values.xml",
+        "bytes": 734
+      },
+      {
+        "name": "res/values-gsw/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-gsw/values.xml",
+        "bytes": 680
+      },
+      {
+        "name": "res/values-gu/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-gu/values.xml",
+        "bytes": 917
+      },
+      {
+        "name": "res/values-he/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-he/values.xml",
+        "bytes": 782
+      },
+      {
+        "name": "res/values-hi/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-hi/values.xml",
+        "bytes": 847
+      },
+      {
+        "name": "res/values-hr/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-hr/values.xml",
+        "bytes": 625
+      },
+      {
+        "name": "res/values-hu/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-hu/values.xml",
+        "bytes": 675
+      },
+      {
+        "name": "res/values-hy/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-hy/values.xml",
+        "bytes": 961
+      },
+      {
+        "name": "res/values-id/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-id/values.xml",
+        "bytes": 623
+      },
+      {
+        "name": "res/values-in/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-in/values.xml",
+        "bytes": 623
+      },
+      {
+        "name": "res/values-is/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-is/values.xml",
+        "bytes": 664
+      },
+      {
+        "name": "res/values-it/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-it/values.xml",
+        "bytes": 669
+      },
+      {
+        "name": "res/values-iw/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-iw/values.xml",
+        "bytes": 782
+      },
+      {
+        "name": "res/values-ja/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ja/values.xml",
+        "bytes": 780
+      },
+      {
+        "name": "res/values-ka/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ka/values.xml",
+        "bytes": 884
+      },
+      {
+        "name": "res/values-kk/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-kk/values.xml",
+        "bytes": 884
+      },
+      {
+        "name": "res/values-km/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-km/values.xml",
+        "bytes": 948
+      },
+      {
+        "name": "res/values-kn/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-kn/values.xml",
+        "bytes": 936
+      },
+      {
+        "name": "res/values-ko/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ko/values.xml",
+        "bytes": 680
+      },
+      {
+        "name": "res/values-ky/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ky/values.xml",
+        "bytes": 794
+      },
+      {
+        "name": "res/values-lo/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-lo/values.xml",
+        "bytes": 875
+      },
+      {
+        "name": "res/values-lt/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-lt/values.xml",
+        "bytes": 707
+      },
+      {
+        "name": "res/values-lv/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-lv/values.xml",
+        "bytes": 694
+      },
+      {
+        "name": "res/values-mk/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-mk/values.xml",
+        "bytes": 774
+      },
+      {
+        "name": "res/values-ml/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ml/values.xml",
+        "bytes": 965
+      },
+      {
+        "name": "res/values-mn/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-mn/values.xml",
+        "bytes": 773
+      },
+      {
+        "name": "res/values-mo/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-mo/values.xml",
+        "bytes": 720
+      },
+      {
+        "name": "res/values-ms/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ms/values.xml",
+        "bytes": 620
+      },
+      {
+        "name": "res/values-my/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-my/values.xml",
+        "bytes": 1076
+      },
+      {
+        "name": "res/values-nb/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-nb/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-ne/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ne/values.xml",
+        "bytes": 895
+      },
+      {
+        "name": "res/values-nl/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-nl/values.xml",
+        "bytes": 658
+      },
+      {
+        "name": "res/values-no/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-no/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-pa/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-pa/values.xml",
+        "bytes": 899
+      },
+      {
+        "name": "res/values-pl/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-pl/values.xml",
+        "bytes": 613
+      },
+      {
+        "name": "res/values-pt-rBR/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-pt-rBR/values.xml",
+        "bytes": 651
+      },
+      {
+        "name": "res/values-pt-rPT/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-pt-rPT/values.xml",
+        "bytes": 728
+      },
+      {
+        "name": "res/values-pt/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-pt/values.xml",
+        "bytes": 647
+      },
+      {
+        "name": "res/values-ro/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ro/values.xml",
+        "bytes": 720
+      },
+      {
+        "name": "res/values-ru/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ru/values.xml",
+        "bytes": 778
+      },
+      {
+        "name": "res/values-si/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-si/values.xml",
+        "bytes": 859
+      },
+      {
+        "name": "res/values-sk/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sk/values.xml",
+        "bytes": 643
+      },
+      {
+        "name": "res/values-sl/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sl/values.xml",
+        "bytes": 666
+      },
+      {
+        "name": "res/values-sq/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sq/values.xml",
+        "bytes": 678
+      },
+      {
+        "name": "res/values-sr/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sr/values.xml",
+        "bytes": 747
+      },
+      {
+        "name": "res/values-sv/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sv/values.xml",
+        "bytes": 665
+      },
+      {
+        "name": "res/values-sw/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-sw/values.xml",
+        "bytes": 675
+      },
+      {
+        "name": "res/values-ta/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ta/values.xml",
+        "bytes": 932
+      },
+      {
+        "name": "res/values-te/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-te/values.xml",
+        "bytes": 892
+      },
+      {
+        "name": "res/values-th/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-th/values.xml",
+        "bytes": 864
+      },
+      {
+        "name": "res/values-tl/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-tl/values.xml",
+        "bytes": 686
+      },
+      {
+        "name": "res/values-tr/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-tr/values.xml",
+        "bytes": 696
+      },
+      {
+        "name": "res/values-uk/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-uk/values.xml",
+        "bytes": 840
+      },
+      {
+        "name": "res/values-ur/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-ur/values.xml",
+        "bytes": 770
+      },
+      {
+        "name": "res/values-uz/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-uz/values.xml",
+        "bytes": 716
+      },
+      {
+        "name": "res/values-vi/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-vi/values.xml",
+        "bytes": 759
+      },
+      {
+        "name": "res/values-zh-rCN/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-zh-rCN/values.xml",
+        "bytes": 683
+      },
+      {
+        "name": "res/values-zh-rHK/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-zh-rHK/values.xml",
+        "bytes": 668
+      },
+      {
+        "name": "res/values-zh-rTW/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-zh-rTW/values.xml",
+        "bytes": 692
+      },
+      {
+        "name": "res/values-zh/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-zh/values.xml",
+        "bytes": 679
+      },
+      {
+        "name": "res/values-zu/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values-zu/values.xml",
+        "bytes": 668
+      },
+      {
+        "name": "res/values/",
+        "bytes": 0
+      },
+      {
+        "name": "res/values/values.xml",
+        "bytes": 601
+      }
+    ],
+    "extracted": false
+  },
+  "elapsed_lower_bound_s": 1.113150677003432,
+  "within_60s_at_observation": true
+}
