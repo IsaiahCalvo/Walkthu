@@ -1,0 +1,73 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Camera, CameraView } from 'expo-camera';
+import { GLView } from 'expo-gl';
+import { VisualFeatureTracker } from '@walkthu/visual-features/tracker.js';
+import { CameraModeGate, createCameraObservationPipeline } from './pipeline';
+
+function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
+  const camera = useRef(null), surface = useRef(null), pipeline = useRef(null), alive = useRef(true);
+  const [ready, setReady] = useState(false), [context, setContext] = useState(null);
+  const callbacks = useRef({ nowSessionMs, onSummary, onFailure });
+  callbacks.current = { nowSessionMs, onSummary, onFailure };
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; pipeline.current?.dispose(); pipeline.current = null; };
+  }, []);
+  useEffect(() => {
+    if (!ready || !context || !camera.current || !surface.current) return;
+    const view = surface.current, source = camera.current;
+    const current = createCameraObservationPipeline({ gl: context, sessionKey, Tracker: VisualFeatureTracker,
+      createCameraTextureAsync: () => view.createCameraTextureAsync(source),
+      destroyCameraTextureAsync: texture => view.destroyObjectAsync(texture),
+      nowPerformance: () => performance.now(), nowSessionMs: () => callbacks.current.nowSessionMs(),
+      onSummary: summary => { if (alive.current) callbacks.current.onSummary(summary); },
+      onFailure: reason => { if (alive.current) callbacks.current.onFailure(reason); } });
+    pipeline.current = current; void current.start();
+    return () => { current.dispose(); if (pipeline.current === current) pipeline.current = null; };
+  }, [ready, context, sessionKey]);
+  return <View style={styles.preview}>
+    <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" mute
+      onCameraReady={() => setReady(true)} onMountError={() => callbacks.current.onFailure('camera-preview-unavailable')} />
+    <GLView ref={surface} style={styles.gl} msaaSamples={0} onContextCreate={setContext} />
+  </View>;
+}
+
+/** Camera stays off unless explicitly enabled during an existing foreground test. */
+export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, requestOnMount = false }) {
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const [mode, setMode] = useState({ enabled: false, pending: false, reason: 'off' });
+  const [summary, setSummary] = useState(null);
+  const gate = useRef(null), mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    gate.current = new CameraModeGate({ requestPermission: () => Camera.requestCameraPermissionsAsync(),
+      onChange: next => { if (mounted.current) setMode(next); } });
+    gate.current.setActive(running && AppState.currentState === 'active');
+    if (requestOnMount) void gate.current.enable();
+    const listener = AppState.addEventListener('change', state => {
+      const active = state === 'active';
+      if (!active) gate.current.setActive(false);
+      setForeground(active);
+    });
+    return () => { mounted.current = false; listener.remove(); gate.current.dispose(); };
+  }, []);
+  useEffect(() => { gate.current.setActive(running && foreground); }, [running, foreground]);
+  const enabled = running && foreground && mode.enabled;
+  return <View style={styles.card}>
+    <View style={styles.row}><Text style={styles.title}>Camera · optional</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={mode.enabled ? 'Turn optional camera off' : 'Turn optional camera on'}
+        disabled={!running || !foreground || mode.pending} onPress={() => mode.enabled ? gate.current.disable() : gate.current.enable()}
+        style={styles.toggle}><Text style={styles.action}>{mode.pending ? 'Checking…' : enabled ? 'Turn off' : 'Turn on'}</Text></TouchableOpacity></View>
+    {enabled && <CameraSession sessionKey={sessionKey} nowSessionMs={nowSessionMs}
+      onFailure={reason => gate.current.disable(reason)} onSummary={next => { setSummary(next); onSummary(next); }} />}
+    {enabled && summary && <Text style={styles.detail}>{summary.state} · {summary.quality.retained} tracks</Text>}
+    {!enabled && ['camera-denied', 'camera-unavailable', 'camera-preview-unavailable', 'camera-texture-unavailable', 'camera-readback-or-frontend-failed'].includes(mode.reason) &&
+      <Text style={styles.detail}>Camera unavailable · motion recording continues</Text>}
+  </View>;
+}
+const styles = StyleSheet.create({ card: { backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 12, marginTop: 10 },
+  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 12, color: '#43576b', fontWeight: '500' }, toggle: { minHeight: 44, minWidth: 72, justifyContent: 'center', alignItems: 'flex-end' },
+  action: { color: '#126f70', fontSize: 12, fontWeight: '600' }, preview: { height: 120, marginBottom: 8, overflow: 'hidden', borderRadius: 8 },
+  gl: { position: 'absolute', width: 1, height: 1, opacity: 0.01 }, detail: { fontSize: 11, color: '#637587', marginBottom: 8 } });

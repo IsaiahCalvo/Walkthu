@@ -1,0 +1,131 @@
+const WIDTH = 160, HEIGHT = 120, INTERVAL_MS = 125, SUMMARY_MS = 1000;
+let nextEpoch = 0;
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+
+function createPixelRenderer(gl, cameraTexture) {
+  const resources = [];
+  const own = (kind, value) => { if (value == null) throw Error('missing-gl-resource'); resources.push([kind, value]); return value; };
+  const dispose = () => { for (const [kind, value] of resources.splice(0).reverse()) { try { gl[`delete${kind}`](value); } catch {} } };
+  try {
+    const vertex = own('Shader', gl.createShader(gl.VERTEX_SHADER));
+    gl.shaderSource(vertex, 'attribute vec2 position; varying vec2 uv; void main(){uv=(position+1.0)*0.5; gl_Position=vec4(position,0.,1.);}');
+    gl.compileShader(vertex);
+    if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) throw Error('vertex-shader-unavailable');
+    const fragment = own('Shader', gl.createShader(gl.FRAGMENT_SHADER));
+    gl.shaderSource(fragment, 'precision mediump float; uniform sampler2D camera; varying vec2 uv; void main(){gl_FragColor=texture2D(camera,uv);}');
+    gl.compileShader(fragment);
+    if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) throw Error('fragment-shader-unavailable');
+    const program = own('Program', gl.createProgram()); gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('program-link-unavailable');
+    const buffer = own('Buffer', gl.createBuffer()); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const target = own('Texture', gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, target);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, WIDTH, HEIGHT, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const framebuffer = own('Framebuffer', gl.createFramebuffer()); gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw Error('framebuffer-incomplete');
+    const position = gl.getAttribLocation(program, 'position'), sampler = gl.getUniformLocation(program, 'camera');
+    if (position < 0 || sampler == null) throw Error('shader-binding-unavailable');
+    return { dispose, read() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer); gl.viewport(0, 0, WIDTH, HEIGHT); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cameraTexture); gl.uniform1i(sampler, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.flush();
+      const bottomUp = new Uint8Array(WIDTH * HEIGHT * 4);
+      gl.readPixels(0, 0, WIDTH, HEIGHT, gl.RGBA, gl.UNSIGNED_BYTE, bottomUp);
+      const error = gl.getError(); if (error !== gl.NO_ERROR) throw Error('gl-read-error');
+      const topDown = new Uint8Array(bottomUp.length), row = WIDTH * 4;
+      for (let y = 0; y < HEIGHT; y++) topDown.set(bottomUp.subarray(y * row, (y + 1) * row), (HEIGHT - 1 - y) * row);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.endFrameEXP();
+      return topDown;
+    } };
+  } catch (error) { dispose(); throw error; }
+}
+
+/** No pixel arrays or feature coordinates leave this controller's summary boundary. */
+function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroyCameraTextureAsync,
+  Tracker, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
+  schedule = (callback, delay) => setTimeout(callback, delay), cancel = timer => clearTimeout(timer) }) {
+  if (typeof sessionKey !== 'string' || !sessionKey.trim() || typeof Tracker !== 'function') throw TypeError('Explicit camera session and tracker required');
+  const epoch = `${sessionKey}:camera-observation-${++nextEpoch}`;
+  const tracker = new Tracker();
+  let disposed = false, started = false, texture = null, renderer = null, timer = null;
+  let ordinal = 0, lastSummary = -Infinity;
+  let statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
+  const releaseTexture = value => { try { Promise.resolve(destroyCameraTextureAsync(value)).catch(() => {}); } catch {} };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (timer !== null) cancel(timer); timer = null;
+    renderer?.dispose(); renderer = null; tracker.reset();
+    if (texture !== null) releaseTexture(texture); texture = null;
+  }
+  function fail(reason) { dispose(); onFailure(reason); }
+  function tick() {
+    timer = null;
+    if (disposed) return;
+    const before = nowPerformance();
+    try {
+      if (!finite(before)) throw Error('invalid-receipt-clock');
+      const pixels = renderer.read(), after = nowPerformance(), receivedSessionMs = nowSessionMs();
+      if (!finite(after) || after < before || !finite(receivedSessionMs) || receivedSessionMs < 0) throw Error('invalid-receipt-clock');
+      const sequence = ordinal++;
+      const receiptClock = { id: 'expo-js-performance', epoch, value: after, unit: 'ms', semantics: 'receipt-only',
+        mappedSessionMs: null, mappingErrorMs: null, acquisitionQualified: false };
+      const feature = tracker.accept({ width: WIDTH, height: HEIGHT, stride: WIDTH * 4, format: 'rgba8', data: pixels,
+        frameId: `${epoch}:gl-output-pixel-frame`, epoch, imageTransformId: 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down',
+        callbackFrameId: `${epoch}:read-attempt-${sequence}`, callbackSequence: sequence,
+        nativeFrameId: null, receiptClock, captureClock: null, presentationClock: null, mediaClock: null });
+      if (Object.prototype.hasOwnProperty.call(statesSinceSummary, feature.state)) statesSinceSummary[feature.state]++;
+      if (after - lastSummary >= SUMMARY_MS) {
+        lastSummary = after;
+        onSummary({ kind: 'camera-pixel-candidate', state: feature.state, reason: feature.reason,
+          quality: { ...feature.quality }, statesSinceSummary: { ...statesSinceSummary }, readAttempts: ordinal, callbackSequence: sequence, receivedSessionMs, receiptClock: { ...receiptClock },
+          readbackPerformance: { beforeMs: before, afterMs: after }, frameId: feature.provenance?.frameId ?? null,
+          epoch, width: WIDTH, height: HEIGHT, coordinateUnit: 'pixels',
+          pixelTransform: 'gl-bottom-up-rows-flipped-to-top-down;normalized-uv-resize;source-aspect-unknown',
+          textureUvAtOutputPixelCenter: { u: '(x+0.5)/160', v: '1-(y+0.5)/120', origin: 'output-top-left-pixel-indices' },
+          previewCropUsedForCalibration: false,
+          rawSourceWidth: null, rawSourceHeight: null, physicalSensorOrientation: 'unknown', physicalSensorRotation: null,
+          mirroring: 'unknown', captureTimestamp: null, nativeFrameId: null,
+          intrinsics: null, extrinsics: null, acquisitionQualification: 'unknown', metricPose: null, walkingHeadingRad: null });
+        statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
+      }
+      if (!disposed) timer = schedule(tick, Math.max(0, INTERVAL_MS - (nowPerformance() - before)));
+    } catch { fail('camera-readback-or-frontend-failed'); }
+  }
+  return { dispose, async start() {
+    if (started || disposed) return false;
+    started = true;
+    try {
+      const value = await createCameraTextureAsync();
+      if (disposed) { releaseTexture(value); return false; }
+      if (value == null) throw Error('missing-camera-texture');
+      texture = value;
+      renderer = createPixelRenderer(gl, texture);
+      timer = schedule(tick, 0);
+      return true;
+    } catch { if (!disposed) fail('camera-texture-unavailable'); return false; }
+  } };
+}
+
+class CameraModeGate {
+  constructor({ requestPermission, onChange }) { this.requestPermission = requestPermission; this.onChange = onChange; this.active = false; this.disposed = false; this.token = 0; this.state = { enabled: false, pending: false, reason: 'off' }; }
+  emit(next) { this.state = next; if (!this.disposed) this.onChange({ ...next }); }
+  setActive(active) { this.active = active; if (!active) this.disable('test-inactive-or-background'); }
+  disable(reason = 'off') { this.token++; this.emit({ enabled: false, pending: false, reason }); }
+  async enable() {
+    if (this.disposed || !this.active || this.state.pending || this.state.enabled) return;
+    const token = ++this.token; this.emit({ enabled: false, pending: true, reason: 'requesting-camera' });
+    try {
+      const permission = await this.requestPermission();
+      if (token !== this.token || this.disposed || !this.active) return;
+      this.emit({ enabled: permission?.granted === true, pending: false, reason: permission?.granted === true ? 'on' : 'camera-denied' });
+    } catch { if (token === this.token && !this.disposed) this.emit({ enabled: false, pending: false, reason: 'camera-unavailable' }); }
+  }
+  dispose() { this.token++; this.disposed = true; this.active = false; this.state = { enabled: false, pending: false, reason: 'disposed' }; }
+}
+module.exports = { createCameraObservationPipeline, createPixelRenderer, CameraModeGate,
+  CAMERA_OBSERVATION_CONFIG: Object.freeze({ width: WIDTH, height: HEIGHT, maxReadAttemptsHz: 8, summaryIntervalMs: SUMMARY_MS }) };

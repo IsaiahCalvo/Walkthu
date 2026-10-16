@@ -1,0 +1,91 @@
+{
+  "base_commit": "cf9e639",
+  "execution": "Node/cloud fake native GL boundary and Metro export only; no physical device or publish",
+  "commands": [
+    {
+      "command": "npm test",
+      "result": "19 passed; 0 failed"
+    },
+    {
+      "command": "WALKTHU_VISUAL_FEATURES_PATH=/workspace/scratch/indoor-runtime/experiments/visual-features node --test camera-observations/pipeline.test.js",
+      "result": "12 passed; 0 failed; real canonical JSfeat frontend, fake native GL"
+    },
+    {
+      "command": "EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 node node_modules/expo/bin/cli install --check",
+      "result": "exit 0; dependencies up to date; Expo warns offline validation is unreliable"
+    },
+    {
+      "command": "EXPO_NO_TELEMETRY=1 CI=1 WALKTHU_VISUAL_FEATURES_PATH=/workspace/scratch/indoor-runtime/experiments/visual-features node node_modules/expo/bin/cli export --platform ios --no-bytecode --output-dir /workspace/scratch/indoor-expo-camera-export-final",
+      "result": "exit 0; 645 modules; plain JavaScript bundle, not Hermes execution"
+    }
+  ],
+  "files": {
+    "App.js": {
+      "bytes": 22972,
+      "sha256": "106a6ae89a8ea256448d75f2f9ca7f38a608ae9b010018b09a637fe6d7006792"
+    },
+    "package.json": {
+      "bytes": 1241,
+      "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032"
+    },
+    "package-lock.json": {
+      "bytes": 263441,
+      "sha256": "786b2ae6f23754bae7ee4f0948be5d0a3b9202235d5211a6eb250684da8b1f42"
+    },
+    "metro.config.js": {
+      "bytes": 549,
+      "sha256": "2e1265e870164dff1c6aa7bfe9d4e7508962eae1d265fc7ece474bcb31c669d3"
+    },
+    "app.json": {
+      "bytes": 748,
+      "sha256": "6d44f0dc5fdea8cb84c98947a204980418ba1cbc3b329feaacac5ef56ec6f41b"
+    },
+    "camera-observations/pipeline.js": {
+      "bytes": 9661,
+      "sha256": "f9ee1c29509542209093871da43a27d8e723b25784cd95819b792513128785d5"
+    },
+    "camera-observations/CameraObservationPanel.js": {
+      "bytes": 1870,
+      "sha256": "e24b3a969187cbf9a8520afa91851de3cb91b6b741580ec7cc7ac4e035e4cd67"
+    },
+    "camera-observations/NativeCameraObservationPanel.js": {
+      "bytes": 5280,
+      "sha256": "5ec67d39767a2ed04d836638efe94b5f46166ab5c0e560425d2d66ae54c7c97e"
+    },
+    "camera-observations/pipeline.test.js": {
+      "bytes": 11873,
+      "sha256": "a0c1c7e44bc8a08e0dbe746a50c866d93376595e6ba8fe3cbb304555c5ef7be4"
+    },
+    "camera-observations/protocol.md": {
+      "bytes": 1515,
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2"
+    }
+  },
+  "external_inputs_and_generated_scratch_outputs": {
+    "canonical_tracker": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "canonical_jsfeat": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "ios_bundle": {
+      "path": "/workspace/scratch/indoor-expo-camera-export-final/_expo/static/js/ios/index-420bc61fc56c07e4548fb4b133024875.js",
+      "bytes": 1029736,
+      "sha256": "5cde29b725c0c63e0d7667a2ee519f3034676481828ca962fc90b48ce5791a47"
+    },
+    "export_metadata": {
+      "path": "/workspace/scratch/indoor-expo-camera-export-final/metadata.json",
+      "bytes": 141,
+      "sha256": "bbdec53e2475dada5301f9ea3ea999d6d183a46d7a23ae8e3c5476a1309c34a2"
+    }
+  },
+  "unchanged_manifest": "app.json hashed for comparison only; not edited",
+  "native_binary_identity": "unknown",
+  "hardware_camera_frames_observed": false,
+  "capture_timestamp": "unknown",
+  "published": false
+}

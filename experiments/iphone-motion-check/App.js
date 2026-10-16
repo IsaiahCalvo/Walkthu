@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 import { appendEvent, createRecording, summarize } from './recording';
 import { applyWalkthroughControl, isCurrentRecording, sensorIntervalConfiguration } from './walkthrough-controls';
 import { loadPendingRecording, persistPendingRecording, sendRecording } from './upload';
+import { CameraObservationPanel } from './camera-observations/CameraObservationPanel';
 
 const now = () => performance.now();
 const LIMIT_MS = 3 * 60 * 1000;
@@ -312,6 +313,9 @@ export default function App() {
         </View>;
       })}
       </View>
+      <CameraObservationPanel running={running} sessionKey={log.current?.startedAt ?? 'inactive-test'}
+        nowSessionMs={() => log.current ? Math.max(0, now() - log.current.initialClock.monotonicMs) : 0}
+        onSummary={summary => record('camera-observation', summary)} />
       <View style={styles.footer}><Text style={styles.footerText}>{(log.current?.events.length ?? 0).toLocaleString()} events</Text>{log.current?.droppedEvents > 0 && <Text style={styles.stale}>{log.current.droppedEvents} dropped</Text>}</View>
   </ScrollView></SafeAreaView>;
 }
