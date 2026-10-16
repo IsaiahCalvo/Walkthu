@@ -1,0 +1,29 @@
+{
+  "kind": "Actual29ARCoreconsumer+fullmobiletypes; noncircular publication inventory",
+  "files": {
+    "aggregate.json": {
+      "bytes": 922,
+      "sha256": "45ecb50c3be969f97820ecc0da7f783dfeec133b8c1b7fa7e0fc8e0a946902c9"
+    },
+    "arcore-normalizer-handoff-component-tests.log": {
+      "bytes": 6090,
+      "sha256": "820e5337c6f4a5fd43f6cd10a00e386ee61db15edcadf3c31a242911e29da4a9"
+    },
+    "full-mobile-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt.json": {
+      "bytes": 7828,
+      "sha256": "e818724dc32d4594524608bc96f380f2a3a790d8411e382b907775bd5d31cebd"
+    },
+    "run.py": {
+      "bytes": 6271,
+      "sha256": "ed85808accbec5f1bbbad4d980f3210d700bc5db23404dd0d16336652b26e4ca"
+    },
+    "source-freeze.json": {
+      "bytes": 3456,
+      "sha256": "c4c2ee798ea502e099c13dcdd77078e45740d3c6a286d6ed1fdce2f076a2cdf5"
+    }
+  }
+}

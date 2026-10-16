@@ -1,0 +1,39 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-arcore-consumer/apps/mobile
+
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > preserves exact raw clocks/transforms and original unknown qualification independently of projection 8ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > has no conditional admission without explicit policy or a live source session 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > never uses raw world Y as an implicit physical-up fallback 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > clears an actual engine pose on current evidence loss despite repeated source target, then requires a fresh basis 5ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > retires a stable basis on missing, incomplete, malformed or disagreeing plane evidence 2ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > uses a right-handed conditional basis for an explicit non-world-Y normal 0ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > requires exact increasing source ns/ordinal, and retains no false pose on rollback or gaps 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > rejects lossy numeric/overflow source clocks and zero source startup 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > does not join old/reference transforms or exceed the engineering distance bound 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > reference changes produce a distinct logical conditional frame, never an assertion of native world reset 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > snapshots do not alias input arrays or later accepts 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > requires a new begin after stop and does not reinterpret physical fixes or browsing 1ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > registers two real explicit page fixes in the actual engine and projects later conditional movement 5ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > withdraws the actual page estimate after conditional vertical excursion without claiming a new floor 2ms
+ ✓ src/features/capture/arcore-pose-consumer.test.ts > current-frame ARCore conditional consumer > bridges an explicitly empty updated-plane set only within a 500ms source AND receipt engineering hold 1ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > is inert on mount and cannot bypass missing native camera proof with plain start(string) 380ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > uses explicit consent/permission and actual native prepare plus the checked broker, never legacy start 62ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > ACKs unknown/invalid pose and status packets but never makes a pose from ACK receipt 58ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > browsing a real page emits no fix; only explicit matching host map tap records its level/location 89ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > scope change retires unresolved permission before a stale callback can prepare/start later owner 76ms
+ ✓ src/features/capture/ArcoreIndoorSession.test.ts > actual ARCore consumer component with authored RN/native hosts > background/Android back retire source ownership without auto-resume and ACK late packets 90ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > has no token-only start or software-unmount fallback when the native proof port is absent 5ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > passes only a copied scoped reservation to the native selected-camera revalidation 9ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > does not start on malformed, cross-scope or mismatched camera proof 4ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > stop settles caller promptly during unresolved reserve; late grant closes once and blocks a new admission meanwhile 2ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > keeps start/close ownership when stop races a native start and close finishes before start 2ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > keeps native close unknown/closing separate from released and never equates receipt with consumption 1ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > retains failed native binding rather than accepting a started response with no epoch 1ms
+ ✓ src/features/capture/arcore-camera-handoff.test.ts > native-proof camera handoff coordinator > late reserve rejection cannot publish a new session after caller cancellation 3ms
+
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  14:02:52
+   Duration  8.51s (transform 1.62s, setup 0ms, import 2.37s, tests 825ms, environment 4.17s)
+
+JSON report written to /workspace/scratch/arcore-consumer-focused/139eb248-e1c4-4c20-9e65-60dc8d383a26/tests.json

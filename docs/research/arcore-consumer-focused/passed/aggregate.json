@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "b5ec17b06a2be3c1754cb555ab222a4e7ffd1fde",
+  "state": "passed",
+  "passed": true,
+  "testFiles": 3,
+  "vitestSuiteCountIncludingDescribeBlocks": 6,
+  "testsPassed": 29,
+  "testsFailed": 0,
+  "testsTotal": 29,
+  "fullMobileTypesExitCode": 0,
+  "executionElapsedSeconds": 29.431851418994484,
+  "cleanupElapsedSeconds": 0.17212502799520735,
+  "wholeElapsedSeconds": 29.729919520003023,
+  "sourcePins": 18,
+  "toolPins": 4,
+  "sourceAndToolsUnchanged": true,
+  "originalOwned": [],
+  "finalOwned": [],
+  "rawTestReport": {
+    "path": "/workspace/scratch/arcore-consumer-focused/139eb248-e1c4-4c20-9e65-60dc8d383a26/tests.json",
+    "sha256": "aa8d8a0c068aa38d812ad03bfdf93c72c6bc4321c72a7f010780d91d174b3cee",
+    "bytes": 12847
+  },
+  "limits": "Authored actual shared-engine/RN composition controls and mobile types only; no installed ARCore/native broker/physical camera or accuracy qualification."
+}

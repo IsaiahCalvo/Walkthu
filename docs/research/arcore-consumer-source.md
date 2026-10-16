@@ -126,3 +126,37 @@ an unsigned/debug APK under a separately frozen bounded Gradle plan, and record
 module registration/manifest/RN and original Expo dependencies. No EAS, Expo
 login, subscription, phone install or paid build is required to attempt that.
 APK build would still not establish on-device camera/service/physical accuracy.
+
+## Actual focused result onb5ec17b
+
+The separately authorized90s phase now actually passes all29 tests across3 real
+test files (15normalizer+8handoff+6actualcomponent using authored native/RN hosts),
+and full mobile types. The normalizer controls use the unchanged real shared
+engine to register two explicit real-page fixes, project later conditional
+movement, remove the estimate on loss, and demand floor reconfirmation after a
+conditional vertical excursion. The current/held-plane test proves the declared
+500ms engineering bound and fresh-evidence-only recovery. These are authored
+software controls, not a phone, ARCore service or physical measurement.
+
+Tests exit0 in9.921970s; full mobile types exit0 in19.481052s. Execution29.431851s,
+cleanup0.172125s, whole29.729920s/90.18 actual local/runtime source and4 tool hashes
+are unchanged before/after; original/final owned process inventories are empty.
+No runtime followed this pass. The historical source-only/unrun text above is
+preserved as the pre-execution checkpoint, not the current execution result.
+
+Actual external attempt139eb248-e1c4-4c20-9e65-60dc8d383a26, receipt SHA256
+e818724dc32d4594524608bc96f380f2a3a790d8411e382b907775bd5d31cebd.
+Original small receipt/logs/runner/aggregate/frozen inputs and a noncircular
+publication inventory are in `arcore-consumer-focused/passed/`. Historical
+read-only native/PDF source references in the initial inventory describe the
+bytes inspected then; the native producer is developed independently. The
+actual focused phase pins the local imported native TypeScript contract and
+actual resolved shared engine separately. It does not compile native code or
+borrow another agent's API result as execution of the broker/hardware.
+
+The app remains unmounted pending real native broker/factory integration. No
+physical camera-release/absence proof, native bridge delivery, ARCore runtime,
+actual SDK-plane accuracy, source clock mapping, on-phone page estimate or
+customer-document behavior is qualified by this result. Root's separate actual
+web-viewer host can own PDF identities/geometry/physical fixes while receiving
+only this source's conditional events with original raw diagnostics retained.
