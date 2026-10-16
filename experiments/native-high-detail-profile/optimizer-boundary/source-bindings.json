@@ -1,0 +1,62 @@
+{
+  "schema": "high-detail-optimizer-boundary-compiled-source-bindings/v1",
+  "buildReceipt": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/receipt.json",
+    "bytes": 1697253,
+    "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9"
+  },
+  "actualModule": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+    "bytes": 5295052,
+    "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+  },
+  "sourceUnchanged": true,
+  "reactor": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+    "bytes": 22041,
+    "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+  },
+  "reusedEstimatorSource": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+    "bytes": 66770,
+    "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+  },
+  "reusedEstimatorObject": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/wasm-estimator.o",
+    "bytes": 401724,
+    "sha256": "8ad7a2d458a5817857a38583f3cadaf209983340370a9ee6a1c460abb3bcc6e0",
+    "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/wasm-estimator.o"
+  },
+  "reusedEstimatorOriginalReceipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-72c255c4-0935-47db-9441-9a59ef6772a6/receipt.json",
+    "bytes": 557049,
+    "sha256": "775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1"
+  },
+  "supplementarySources": [
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_qr.cpp",
+      "bytes": 22975,
+      "sha256": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "bytes": 20581,
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/source-proof.json",
+      "bytes": 5431,
+      "sha256": "12c9f3c693945b5563581b90403cc659518285f6a03aa1a18dc13e9b6dc41a86"
+    }
+  ],
+  "providedOffsetsNs": {
+    "cam_time_offset_ns": 0,
+    "mocap_time_offset_ns": 0
+  },
+  "frame": "Basalt-local-world-from-IMU-body-T_world_imu",
+  "positionUnits": "m",
+  "quaternionOrder": "WXYZ",
+  "sourceTimeShiftApplied": false,
+  "newGTRead": false,
+  "newModuleExecution": false
+}

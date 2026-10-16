@@ -1,0 +1,33 @@
+{
+  "schema": "high-detail-optimizer-boundary-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/plan.json",
+      "bytes": 3923,
+      "sha256": "2115ec4949d0f89541612c5d329c02b82ee22e86e1dd508692eb73cf4f622572"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/inspect.py",
+      "bytes": 2598,
+      "sha256": "4741dffe3e4d9e8b4df0c01bf94a4519587e37d19b876712b4128255b10594ba"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/projection.json",
+      "bytes": 14433,
+      "sha256": "2e62f0d13481c1dc37c3398f318d89c6fa59bfbaf89400f03a758e6b8258bef8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/findings.md",
+      "bytes": 6749,
+      "sha256": "32b278ec7b7f4791af73bee67146f007ec913bde4fd4ac9f9391c02edf005056"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/optimizer-boundary/source-bindings.json",
+      "bytes": 2753,
+      "sha256": "dee1e060af36168a0fac6949c15e7b46ddf9e2d0ed2f3bec1eccb461b44ebb34"
+    }
+  ],
+  "noEstimatorReplay": true,
+  "noGTRead": true,
+  "noPolicyChange": true
+}

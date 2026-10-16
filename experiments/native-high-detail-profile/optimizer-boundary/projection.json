@@ -1,0 +1,484 @@
+{
+  "schema": "high-detail-optimizer-boundary-projection/v1",
+  "plan_sha256": "2115ec4949d0f89541612c5d329c02b82ee22e86e1dd508692eb73cf4f622572",
+  "rows": [
+    {
+      "case": "source20Hz-nominal",
+      "input_ordinal": 42,
+      "source_camera_index": 42,
+      "source_ns": "1520530310299631012",
+      "actual_target_ns": "1520530310299631012",
+      "actual_consumed_imu_ns": "1520530310303670469",
+      "provider": {
+        "state": "conditional",
+        "reason": "experimental-current-source-candidate",
+        "resetRequired": false
+      },
+      "support": {
+        "finite": true,
+        "source_valid": true,
+        "support_count": 108,
+        "persistent_ids": 97,
+        "pixel_bbox_area_ratio": 0.7514649886956148,
+        "support_lost": false,
+        "maximum_consumed_imu_gap_ns": "5018000"
+      },
+      "observer": {
+        "available": true,
+        "metadata_complete": true,
+        "invalid_event": false,
+        "callback_faults_before_emit": 0,
+        "dropped_events": 0,
+        "dropped_frames": 0,
+        "duplicate_events": 0,
+        "invalid_raw_clock_events": 0,
+        "linearization_order_failures": 0,
+        "source_emission_revision": 0,
+        "optimizer_begin": {
+          "active_states": 3,
+          "attempted": true
+        },
+        "optimizer_finish": {
+          "converged": true,
+          "iterations": 4,
+          "reason_bytes": 0,
+          "reason_truncated": false,
+          "rejected_iterations": 0,
+          "source_reason": "",
+          "terminated": true
+        },
+        "linearizations": [
+          {
+            "iteration": 0,
+            "linearization_error": -827.3210053960108,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 1,
+            "linearization_error": -830.026203908566,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 2,
+            "linearization_error": -830.1775978418956,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 3,
+            "linearization_error": -830.2146234509753,
+            "numerically_valid": true
+          }
+        ]
+      },
+      "graph_counts": {
+        "graph_before": {
+          "active_landmarks": 42,
+          "active_observations": 359,
+          "unique_associated_ids": 42,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        },
+        "graph_after": {
+          "active_landmarks": 42,
+          "active_observations": 317,
+          "unique_associated_ids": 42,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        }
+      },
+      "continuity": {
+        "complete": true,
+        "phase": "sealed-post-optimize-and-marginalize-emission",
+        "initialization_count": 1,
+        "world_establishment_count": 1,
+        "frame_sequence": "43",
+        "backup_trials": 4,
+        "accepted_trials": 4,
+        "restore_returned_trials": 0,
+        "exact_public_state_equal_restores": 0,
+        "full_frame_rollback": false
+      },
+      "not_retained_by_actual_ABI": [
+        "per-trial f_diff",
+        "per-trial l_diff",
+        "post-update cost",
+        "step norm",
+        "damping lambda",
+        "matrix rank",
+        "condition number",
+        "LDLT status",
+        "per-rejected-trial INVALID versus REJECTED reason"
+      ]
+    },
+    {
+      "case": "source20Hz-nominal",
+      "input_ordinal": 43,
+      "source_camera_index": 43,
+      "source_ns": "1520530310349633012",
+      "actual_target_ns": "1520530310349633012",
+      "actual_consumed_imu_ns": "1520530310353830469",
+      "provider": {
+        "state": "lost",
+        "reason": "optimizer-not-converged",
+        "resetRequired": true
+      },
+      "support": {
+        "finite": true,
+        "source_valid": true,
+        "support_count": 103,
+        "persistent_ids": 95,
+        "pixel_bbox_area_ratio": 0.7506537525395185,
+        "support_lost": false,
+        "maximum_consumed_imu_gap_ns": "5018000"
+      },
+      "observer": {
+        "available": true,
+        "metadata_complete": true,
+        "invalid_event": false,
+        "callback_faults_before_emit": 0,
+        "dropped_events": 0,
+        "dropped_frames": 0,
+        "duplicate_events": 0,
+        "invalid_raw_clock_events": 0,
+        "linearization_order_failures": 0,
+        "source_emission_revision": 0,
+        "optimizer_begin": {
+          "active_states": 3,
+          "attempted": true
+        },
+        "optimizer_finish": {
+          "converged": false,
+          "iterations": 8,
+          "reason_bytes": 0,
+          "reason_truncated": false,
+          "rejected_iterations": 0,
+          "source_reason": "",
+          "terminated": false
+        },
+        "linearizations": [
+          {
+            "iteration": 0,
+            "linearization_error": -785.5429350936054,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 1,
+            "linearization_error": -790.1645488012746,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 2,
+            "linearization_error": -790.803579624642,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 3,
+            "linearization_error": -791.0063463555983,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 4,
+            "linearization_error": -791.0920482261994,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 5,
+            "linearization_error": -791.1349540178899,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 6,
+            "linearization_error": -791.1579337137014,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 7,
+            "linearization_error": -791.170553591365,
+            "numerically_valid": true
+          }
+        ]
+      },
+      "graph_counts": {
+        "graph_before": {
+          "active_landmarks": 42,
+          "active_observations": 358,
+          "unique_associated_ids": 41,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        },
+        "graph_after": {
+          "active_landmarks": 41,
+          "active_observations": 311,
+          "unique_associated_ids": 41,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        }
+      },
+      "continuity": {
+        "complete": true,
+        "phase": "sealed-post-optimize-and-marginalize-emission",
+        "initialization_count": 1,
+        "world_establishment_count": 1,
+        "frame_sequence": "44",
+        "backup_trials": 8,
+        "accepted_trials": 8,
+        "restore_returned_trials": 0,
+        "exact_public_state_equal_restores": 0,
+        "full_frame_rollback": false
+      },
+      "not_retained_by_actual_ABI": [
+        "per-trial f_diff",
+        "per-trial l_diff",
+        "post-update cost",
+        "step norm",
+        "damping lambda",
+        "matrix rank",
+        "condition number",
+        "LDLT status",
+        "per-rejected-trial INVALID versus REJECTED reason"
+      ]
+    },
+    {
+      "case": "authored10Hz-nominal",
+      "input_ordinal": 55,
+      "source_camera_index": 110,
+      "source_ns": "1520530313699745995",
+      "actual_target_ns": "1520530313699745995",
+      "actual_consumed_imu_ns": "1520530313704521469",
+      "provider": {
+        "state": "conditional",
+        "reason": "experimental-current-source-candidate",
+        "resetRequired": false
+      },
+      "support": {
+        "finite": true,
+        "source_valid": true,
+        "support_count": 125,
+        "persistent_ids": 119,
+        "pixel_bbox_area_ratio": 0.7690195478830073,
+        "support_lost": false,
+        "maximum_consumed_imu_gap_ns": "5027000"
+      },
+      "observer": {
+        "available": true,
+        "metadata_complete": true,
+        "invalid_event": false,
+        "callback_faults_before_emit": 0,
+        "dropped_events": 0,
+        "dropped_frames": 0,
+        "duplicate_events": 0,
+        "invalid_raw_clock_events": 0,
+        "linearization_order_failures": 0,
+        "source_emission_revision": 0,
+        "optimizer_begin": {
+          "active_states": 3,
+          "attempted": true
+        },
+        "optimizer_finish": {
+          "converged": true,
+          "iterations": 3,
+          "reason_bytes": 0,
+          "reason_truncated": false,
+          "rejected_iterations": 0,
+          "source_reason": "",
+          "terminated": true
+        },
+        "linearizations": [
+          {
+            "iteration": 0,
+            "linearization_error": -223.11103406745406,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 1,
+            "linearization_error": -224.61660747885537,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 2,
+            "linearization_error": -224.62385167927542,
+            "numerically_valid": true
+          }
+        ]
+      },
+      "graph_counts": {
+        "graph_before": {
+          "active_landmarks": 28,
+          "active_observations": 279,
+          "unique_associated_ids": 27,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        },
+        "graph_after": {
+          "active_landmarks": 27,
+          "active_observations": 243,
+          "unique_associated_ids": 27,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        }
+      },
+      "continuity": {
+        "complete": true,
+        "phase": "sealed-post-optimize-and-marginalize-emission",
+        "initialization_count": 1,
+        "world_establishment_count": 1,
+        "frame_sequence": "56",
+        "backup_trials": 3,
+        "accepted_trials": 3,
+        "restore_returned_trials": 0,
+        "exact_public_state_equal_restores": 0,
+        "full_frame_rollback": false
+      },
+      "not_retained_by_actual_ABI": [
+        "per-trial f_diff",
+        "per-trial l_diff",
+        "post-update cost",
+        "step norm",
+        "damping lambda",
+        "matrix rank",
+        "condition number",
+        "LDLT status",
+        "per-rejected-trial INVALID versus REJECTED reason"
+      ]
+    },
+    {
+      "case": "authored10Hz-nominal",
+      "input_ordinal": 56,
+      "source_camera_index": 112,
+      "source_ns": "1520530313799749995",
+      "actual_target_ns": "1520530313799749995",
+      "actual_consumed_imu_ns": "1520530313799825469",
+      "provider": {
+        "state": "lost",
+        "reason": "optimizer-not-converged",
+        "resetRequired": true
+      },
+      "support": {
+        "finite": true,
+        "source_valid": true,
+        "support_count": 126,
+        "persistent_ids": 119,
+        "pixel_bbox_area_ratio": 0.769658667327495,
+        "support_lost": false,
+        "maximum_consumed_imu_gap_ns": "5027000"
+      },
+      "observer": {
+        "available": true,
+        "metadata_complete": true,
+        "invalid_event": false,
+        "callback_faults_before_emit": 0,
+        "dropped_events": 0,
+        "dropped_frames": 0,
+        "duplicate_events": 0,
+        "invalid_raw_clock_events": 0,
+        "linearization_order_failures": 0,
+        "source_emission_revision": 0,
+        "optimizer_begin": {
+          "active_states": 3,
+          "attempted": true
+        },
+        "optimizer_finish": {
+          "converged": false,
+          "iterations": 8,
+          "reason_bytes": 0,
+          "reason_truncated": false,
+          "rejected_iterations": 0,
+          "source_reason": "",
+          "terminated": false
+        },
+        "linearizations": [
+          {
+            "iteration": 0,
+            "linearization_error": 59.24693102763172,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 1,
+            "linearization_error": -101.17472947542174,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 2,
+            "linearization_error": -108.5468625400757,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 3,
+            "linearization_error": -115.4772110300284,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 4,
+            "linearization_error": -121.92894339682348,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 5,
+            "linearization_error": -125.57164886211737,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 6,
+            "linearization_error": -126.42762521782254,
+            "numerically_valid": true
+          },
+          {
+            "iteration": 7,
+            "linearization_error": -126.66721245325891,
+            "numerically_valid": true
+          }
+        ]
+      },
+      "graph_counts": {
+        "graph_before": {
+          "active_landmarks": 27,
+          "active_observations": 270,
+          "unique_associated_ids": 27,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        },
+        "graph_after": {
+          "active_landmarks": 89,
+          "active_observations": 658,
+          "unique_associated_ids": 89,
+          "invalid_keys": 0,
+          "dropped_associated_keys": 0,
+          "collector_rejected_keys": 0
+        }
+      },
+      "continuity": {
+        "complete": true,
+        "phase": "sealed-post-optimize-and-marginalize-emission",
+        "initialization_count": 1,
+        "world_establishment_count": 1,
+        "frame_sequence": "57",
+        "backup_trials": 8,
+        "accepted_trials": 8,
+        "restore_returned_trials": 0,
+        "exact_public_state_equal_restores": 0,
+        "full_frame_rollback": false
+      },
+      "not_retained_by_actual_ABI": [
+        "per-trial f_diff",
+        "per-trial l_diff",
+        "post-update cost",
+        "step norm",
+        "damping lambda",
+        "matrix rank",
+        "condition number",
+        "LDLT status",
+        "per-rejected-trial INVALID versus REJECTED reason"
+      ]
+    }
+  ],
+  "GT_read": false,
+  "estimator_reexecuted": false,
+  "policy_changed": false
+}

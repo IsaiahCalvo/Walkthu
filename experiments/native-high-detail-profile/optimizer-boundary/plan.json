@@ -1,0 +1,89 @@
+{
+  "schema": "high-detail-optimizer-boundary-source-investigation/v1",
+  "scope": "read-only saved four boundary records and compiled/upstream source; no estimator/GT/run/gate change",
+  "selectedRows": {
+    "source20Hz-nominal": [
+      42,
+      43
+    ],
+    "authored10Hz-nominal": [
+      55,
+      56
+    ]
+  },
+  "files": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+      "bytes": 20563451,
+      "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+      "bytes": 20799646,
+      "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "bytes": 22041,
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "bytes": 66770,
+      "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/diagnostics.h",
+      "bytes": 2445,
+      "sha256": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/observer_abi.h",
+      "bytes": 2700,
+      "sha256": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/compile-recipe-9a714e43.json",
+      "bytes": 906058,
+      "sha256": "b99448e7f28850f868c9306bb7ecebe117c08e42f2ae7e335b3b0357bd347231"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/receipt.json",
+      "bytes": 1697253,
+      "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-generic-native-worker/provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    }
+  ],
+  "retainedOutput": "only support/solver/counter metadata; no poses, feature coordinates, IMU vectors, landmark identities",
+  "unknownPolicy": "absent step costs/rank/damping/acceptance remain unknown; do not equate finite with valid geometry",
+  "futureAblation": "config15 prospective only, unexecuted in this method"
+}
