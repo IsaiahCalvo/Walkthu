@@ -565,8 +565,8 @@
     "wrapper": {
       "path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
       "resolved_path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
-      "bytes": 16357,
-      "sha256": "cb8f3f92b9be4bd15454879de55b3967e45abe331ae691d830cfdcef44b433cd"
+      "bytes": 16379,
+      "sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81"
     },
     "monitor": {
       "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
@@ -906,7 +906,8 @@
     "WALKTHU_INDOOR_SELF_TEST": "1",
     "CI": "1",
     "EXPO_NO_TELEMETRY": "1",
-    "EXPO_OFFLINE": "1"
+    "EXPO_OFFLINE": "1",
+    "EXPO_NO_DOTENV": "1"
   },
   "required_native_modules": [
     "expo.modules.walkthuvioassets.WalkthuVioAssetsModule",

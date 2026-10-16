@@ -13,3 +13,5 @@ After final wrapper binding and root resource/CPU release, root can create a sep
 ```
 
 Prebuild180s/no-clean, cached build900s, strict inspection120s requiring selftest/original/generic, fresh SDK fingerprint180s and immutable copy retain their existing phase/whole bounds. Actual fingerprint must be fresh SDK=generated=packaged. No guest, acquired-camera, physical-calibration or position claim follows from this input binding.
+
+Final small amendment: root's actual wrapper37b0ae52 is now copied and bound; the plan explicitly declares EXPO_NO_DOTENV=1 and the wrapper forces it after inherited/declared environment merging. The initial9ba4f8 plan remains byte-exact in `plan.initial-cb8.unreleased.json`. Only wrapper hash/size and this one safe environment field changed. The six app.json/config/package/static-entry/menu/new-component leaves are present in the504-source inventory and were freshly rechecked against their original hashes. Native source remains clean0d38. No large body rehash, new resource admission or execution is claimed. `final-binding-amendment.json` contains the final plan SHA; release remains false.

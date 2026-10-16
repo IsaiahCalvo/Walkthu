@@ -1,0 +1,43 @@
+{
+  "status": "small-final-wrapper-binding-unreleased",
+  "release": false,
+  "observed_utc": "2026-10-16T23:42:07.106183+00:00",
+  "initial_plan_sha256": "9ba4f8ffa2710f260bb60fda8a5077aa9adb0abe48fddf633afe5a1ed6fa7acf",
+  "final_plan_sha256": "c1f4ee22618a28b6cd27b7e34bda7e0935b347c17c9bd2beac27c8873e334f54",
+  "wrapper_sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81",
+  "changed_plan_fields": [
+    "tools.wrapper.sha256",
+    "tools.wrapper.bytes",
+    "environment.EXPO_NO_DOTENV"
+  ],
+  "native_source_commit": "0d38aa9d8a91299c8c539b19b07f8a4745f1b66d",
+  "static_entry_checks": {
+    "apps/mobile/app.json": {
+      "in_source_504": true,
+      "sha256": "15d427269c6a8cb9e32731fd7ee56e60548ea03a329f47fed4e5447972462b4a"
+    },
+    "apps/mobile/app.config.ts": {
+      "in_source_504": true,
+      "sha256": "ce3b3c8e2eb61a9ccd5c290c5fb6a675f709c73da3dcf19b85509d92a61c9644"
+    },
+    "apps/mobile/package.json": {
+      "in_source_504": true,
+      "sha256": "018c7e14a89eaf54acd0a4ea70047f7f66ef28e9ea976d58a5543daed1080364"
+    },
+    "apps/mobile/index.js": {
+      "in_source_504": true,
+      "sha256": "66e4659c4a30f589487d3aec4659fc9c121176ca09a96dba0a33311ca2c5a712"
+    },
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": {
+      "in_source_504": true,
+      "sha256": "4630d30e7c16f6fcf9f4234e272e8d92b19808963035dfe7e07232c0ece486b3"
+    },
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": {
+      "in_source_504": true,
+      "sha256": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a"
+    }
+  },
+  "large_input_rehashes": 0,
+  "prebuild_gradle_sdk_or_guest_executed": false,
+  "wall_s_lower_bound": 0.07025298199732788
+}
