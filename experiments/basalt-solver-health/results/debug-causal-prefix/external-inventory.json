@@ -1,0 +1,167 @@
+{
+  "raw_artifacts_external_only": true,
+  "source_commit": "c4c5e20b",
+  "build_tool_exit_code": 0,
+  "trace_tool_exit_code": 0,
+  "outer_inclusive_stopwatch_s": null,
+  "outer_stopwatch_limit": "Supervisor elapsed/postpublication checkpoint measured; exact separate outer inclusive wall unavailable.",
+  "build": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/actual-debug-and-hardfailure-controls.txt",
+      "bytes": 587,
+      "sha256": "876ec26bbd78351acb388785d920aaf279ef75cf072a8a71c1dc6020568d4dae"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/actual-debug-check.json",
+      "bytes": 577,
+      "sha256": "3e4f06ce7625b21cfe833deb93e2638208f884cb4dc1d51fc125e8cfe5a000c6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/actual-pins.json",
+      "bytes": 1278,
+      "sha256": "6da8b6bf488469d5c8f728058451486b6d375372ddb9e602e5b47807d1123ca2"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/baseline/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/debug-reactor.d",
+      "bytes": 157919,
+      "sha256": "9e8efb05d4f55eeccccc6d3544652e54802451cf6ba28c2dc0e8858b2d386178"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/debug-reactor.o",
+      "bytes": 438149,
+      "sha256": "6f97c991710da4b3f637105ff112461241cc304a9139b58c3f6c550604f45c09"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/debug-wrapper-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/debug-wrapper-link.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/original659-exact-relink.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/pure-source-controls.txt",
+      "bytes": 989,
+      "sha256": "2d3d60db7a83dc7a8bd807d5e972da3c2d9d74957ba8c20d73dd45f5a8df87c6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/reactor.wasm",
+      "bytes": 4658690,
+      "sha256": "060d48b8576e401693cb7cbdd53e25b7c2f78a607bed6e034fa294bc2ee568b8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/receipt.json",
+      "bytes": 715763,
+      "sha256": "da02eb39a767b1ccae3d9cc27a69765359306c5bf469a6392c5acf6ac8fbd6fc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/runtime-trace-plan.json",
+      "bytes": 14589,
+      "sha256": "dc366ed8d59669c425d4d876f1da8eb0ab128014419edbf06c5d25aeaf75e086"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/sdk-verify.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    }
+  ],
+  "trace": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/controls.txt",
+      "bytes": 989,
+      "sha256": "8eab0f2efce5e776cccfbd8dfe36e6f4f5e753693b7a12f8b4e76ed786805a07"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/actual-debug-prefix-abi-tape.jsonl",
+      "bytes": 2781363,
+      "sha256": "4ef7635dab6b73bc3e90ad2a68dd909e47696554f6fc077401f0e9cbc31dd029"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/actual-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/actual-stdout.txt",
+      "bytes": 732203,
+      "sha256": "6a9600e43a1396fabb238071b2379f3833deaa5cd58870fdacfd12fe083bd037"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/actual-step-metrics.jsonl",
+      "bytes": 541192,
+      "sha256": "ce6b6d98872122a64b4c9b076a58ee53ca04efff7a8b9f5fdf0a9473eabc03d2"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/debug-config.json",
+      "bytes": 2403,
+      "sha256": "6ffac4b452268de1319cf976bf59fc0fa1a028e6ea42ea6eb52d508ddc91ee2e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/report.json",
+      "bytes": 169351,
+      "sha256": "7de4e9fb8c5beb4aef4e3c826976711a476d187e114de26ac34df2dc08cf66ac"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480.txt",
+      "bytes": 164,
+      "sha256": "adeb3f50917b24ce20ce42d3e1093b0b57355c3b64ddc3746a0f9d6ce99e531e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/receipt.json",
+      "bytes": 17680,
+      "sha256": "f846c2f03798c503fb690d0e384ab880833b8083cdf721666d010527851fc2ca"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/rounded-step-summary.json",
+      "bytes": 105334,
+      "sha256": "35b896aa463fd02acd5688a9fd0cd61838af9d4464c2edf726297109d6a75c83"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/actual-debug-prefix-abi-tape.jsonl",
+      "bytes": 1653248,
+      "sha256": "9985ca3b418c3fe47a7d388a5abf0932bf18ec0778c67c17e19d8699ce3e141b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/actual-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/actual-stdout.txt",
+      "bytes": 787831,
+      "sha256": "7e57798084cde11abfab25aad6b26a6c3b82e58af74380c18858ac234db984b9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/actual-step-metrics.jsonl",
+      "bytes": 645724,
+      "sha256": "c70048f3ddd71ee1b2ff557ee5fe722bfd9e7c8ca0a0bd5b310e40ed18be8ce9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/debug-config.json",
+      "bytes": 2403,
+      "sha256": "6ffac4b452268de1319cf976bf59fc0fa1a028e6ea42ea6eb52d508ddc91ee2e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/report.json",
+      "bytes": 169874,
+      "sha256": "2ace3ce976dcb5cb729c1584832d985e556f0d27ae5e7d15a35431d54cb36ff0"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240.txt",
+      "bytes": 161,
+      "sha256": "cfca75bcad9466d8d6c0b56733cb74c5d2c99ffe4b9370c5ad1d149caefa4e60"
+    }
+  ]
+}

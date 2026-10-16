@@ -1,0 +1,3575 @@
+{
+  "source_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/receipt.json",
+    "bytes": 17680,
+    "sha256": "f846c2f03798c503fb690d0e384ab880833b8083cdf721666d010527851fc2ca"
+  },
+  "ground_truth_read": false,
+  "no_pose_or_vector_projection": true,
+  "methods": {
+    "tracking240": {
+      "source_frames": 310,
+      "counts": {
+        "budget_exhausted": 4,
+        "converged": 293,
+        "cost_increasing_trials": 223,
+        "maximum_damping": 9,
+        "small_unaccepted_trials": 133,
+        "step_accepted": 1149,
+        "step_rejected": 223,
+        "warmup": 4
+      },
+      "maximum_damping_frames": [
+        {
+          "source_index": 39,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 12,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 8,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": 1.8367,
+                "finite": true,
+                "raw": "1.8367e+00"
+              },
+              "l_diff": {
+                "value": 2.122,
+                "finite": true,
+                "raw": "2.1220e+00"
+              },
+              "relative_decrease": {
+                "value": 0.866,
+                "finite": true,
+                "raw": "8.66e-01"
+              },
+              "step_norminf": {
+                "value": 0.00609,
+                "finite": true,
+                "raw": "6.09e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": 0.16659,
+                "finite": true,
+                "raw": "1.6659e-01"
+              },
+              "l_diff": {
+                "value": 0.31308,
+                "finite": true,
+                "raw": "3.1308e-01"
+              },
+              "relative_decrease": {
+                "value": 0.532,
+                "finite": true,
+                "raw": "5.32e-01"
+              },
+              "step_norminf": {
+                "value": 0.000636,
+                "finite": true,
+                "raw": "6.36e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.0010063,
+                "finite": true,
+                "raw": "-1.0063e-03"
+              },
+              "l_diff": {
+                "value": 0.14909,
+                "finite": true,
+                "raw": "1.4909e-01"
+              },
+              "relative_decrease": {
+                "value": -0.00675,
+                "finite": true,
+                "raw": "-6.75e-03"
+              },
+              "step_norminf": {
+                "value": 0.000739,
+                "finite": true,
+                "raw": "7.39e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": 7.2328e-05,
+                "finite": true,
+                "raw": "7.2328e-05"
+              },
+              "l_diff": {
+                "value": 0.14896,
+                "finite": true,
+                "raw": "1.4896e-01"
+              },
+              "relative_decrease": {
+                "value": 0.000486,
+                "finite": true,
+                "raw": "4.86e-04"
+              },
+              "step_norminf": {
+                "value": 0.000687,
+                "finite": true,
+                "raw": "6.87e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 2e-06,
+                "finite": true,
+                "raw": "2.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": 0.0077246,
+                "finite": true,
+                "raw": "7.7246e-03"
+              },
+              "l_diff": {
+                "value": 0.14903,
+                "finite": true,
+                "raw": "1.4903e-01"
+              },
+              "relative_decrease": {
+                "value": 0.0518,
+                "finite": true,
+                "raw": "5.18e-02"
+              },
+              "step_norminf": {
+                "value": 0.000173,
+                "finite": true,
+                "raw": "1.73e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 4e-06,
+                "finite": true,
+                "raw": "4.0e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.0019503,
+                "finite": true,
+                "raw": "-1.9503e-03"
+              },
+              "l_diff": {
+                "value": 0.14123,
+                "finite": true,
+                "raw": "1.4123e-01"
+              },
+              "relative_decrease": {
+                "value": -0.0138,
+                "finite": true,
+                "raw": "-1.38e-02"
+              },
+              "step_norminf": {
+                "value": 0.000122,
+                "finite": true,
+                "raw": "1.22e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 6.9e-06,
+                "finite": true,
+                "raw": "6.9e-06"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.0014348,
+                "finite": true,
+                "raw": "-1.4348e-03"
+              },
+              "l_diff": {
+                "value": 0.14117,
+                "finite": true,
+                "raw": "1.4117e-01"
+              },
+              "relative_decrease": {
+                "value": -0.0102,
+                "finite": true,
+                "raw": "-1.02e-02"
+              },
+              "step_norminf": {
+                "value": 9.45e-05,
+                "finite": true,
+                "raw": "9.45e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.4e-05,
+                "finite": true,
+                "raw": "1.4e-05"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.00055445,
+                "finite": true,
+                "raw": "-5.5445e-04"
+              },
+              "l_diff": {
+                "value": 0.14102,
+                "finite": true,
+                "raw": "1.4102e-01"
+              },
+              "relative_decrease": {
+                "value": -0.00393,
+                "finite": true,
+                "raw": "-3.93e-03"
+              },
+              "step_norminf": {
+                "value": 8.01e-05,
+                "finite": true,
+                "raw": "8.01e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 5.5e-05,
+                "finite": true,
+                "raw": "5.5e-05"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.00011827,
+                "finite": true,
+                "raw": "-1.1827e-04"
+              },
+              "l_diff": {
+                "value": 0.14087,
+                "finite": true,
+                "raw": "1.4087e-01"
+              },
+              "relative_decrease": {
+                "value": -0.00084,
+                "finite": true,
+                "raw": "-8.40e-04"
+              },
+              "step_norminf": {
+                "value": 5.11e-05,
+                "finite": true,
+                "raw": "5.11e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.00044,
+                "finite": true,
+                "raw": "4.4e-04"
+              }
+            },
+            {
+              "iteration": 9,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -1.7838e-05,
+                "finite": true,
+                "raw": "-1.7838e-05"
+              },
+              "l_diff": {
+                "value": 0.1408,
+                "finite": true,
+                "raw": "1.4080e-01"
+              },
+              "relative_decrease": {
+                "value": -0.000127,
+                "finite": true,
+                "raw": "-1.27e-04"
+              },
+              "step_norminf": {
+                "value": 3.79e-05,
+                "finite": true,
+                "raw": "3.79e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.007,
+                "finite": true,
+                "raw": "7.0e-03"
+              }
+            },
+            {
+              "iteration": 10,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -2.495e-05,
+                "finite": true,
+                "raw": "-2.4950e-05"
+              },
+              "l_diff": {
+                "value": 0.1407,
+                "finite": true,
+                "raw": "1.4070e-01"
+              },
+              "relative_decrease": {
+                "value": -0.000177,
+                "finite": true,
+                "raw": "-1.77e-04"
+              },
+              "step_norminf": {
+                "value": 1.35e-05,
+                "finite": true,
+                "raw": "1.35e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.23,
+                "finite": true,
+                "raw": "2.3e-01"
+              }
+            },
+            {
+              "iteration": 11,
+              "after_error": {
+                "value": -16837,
+                "finite": true,
+                "raw": "-1.6837e+04"
+              },
+              "f_diff": {
+                "value": -0.00024755,
+                "finite": true,
+                "raw": "-2.4755e-04"
+              },
+              "l_diff": {
+                "value": 0.14045,
+                "finite": true,
+                "raw": "1.4045e-01"
+              },
+              "relative_decrease": {
+                "value": -0.00176,
+                "finite": true,
+                "raw": "-1.76e-03"
+              },
+              "step_norminf": {
+                "value": 4.3e-07,
+                "finite": true,
+                "raw": "4.30e-07"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 14,
+                "finite": true,
+                "raw": "1.4e+01"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 40,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 10,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": 0.55564,
+                "finite": true,
+                "raw": "5.5564e-01"
+              },
+              "l_diff": {
+                "value": 0.60197,
+                "finite": true,
+                "raw": "6.0197e-01"
+              },
+              "relative_decrease": {
+                "value": 0.923,
+                "finite": true,
+                "raw": "9.23e-01"
+              },
+              "step_norminf": {
+                "value": 0.00207,
+                "finite": true,
+                "raw": "2.07e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": 0.025148,
+                "finite": true,
+                "raw": "2.5148e-02"
+              },
+              "l_diff": {
+                "value": 0.093081,
+                "finite": true,
+                "raw": "9.3081e-02"
+              },
+              "relative_decrease": {
+                "value": 0.27,
+                "finite": true,
+                "raw": "2.70e-01"
+              },
+              "step_norminf": {
+                "value": 0.00075,
+                "finite": true,
+                "raw": "7.50e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": 0.0032918,
+                "finite": true,
+                "raw": "3.2918e-03"
+              },
+              "l_diff": {
+                "value": 0.067464,
+                "finite": true,
+                "raw": "6.7464e-02"
+              },
+              "relative_decrease": {
+                "value": 0.0488,
+                "finite": true,
+                "raw": "4.88e-02"
+              },
+              "step_norminf": {
+                "value": 0.000274,
+                "finite": true,
+                "raw": "2.74e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1.1e-06,
+                "finite": true,
+                "raw": "1.1e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.0029165,
+                "finite": true,
+                "raw": "-2.9165e-03"
+              },
+              "l_diff": {
+                "value": 0.065912,
+                "finite": true,
+                "raw": "6.5912e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0442,
+                "finite": true,
+                "raw": "-4.42e-02"
+              },
+              "step_norminf": {
+                "value": 0.000183,
+                "finite": true,
+                "raw": "1.83e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.9e-06,
+                "finite": true,
+                "raw": "1.9e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.0026698,
+                "finite": true,
+                "raw": "-2.6698e-03"
+              },
+              "l_diff": {
+                "value": 0.06588,
+                "finite": true,
+                "raw": "6.5880e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0405,
+                "finite": true,
+                "raw": "-4.05e-02"
+              },
+              "step_norminf": {
+                "value": 0.000162,
+                "finite": true,
+                "raw": "1.62e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 3.8e-06,
+                "finite": true,
+                "raw": "3.8e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.0019273,
+                "finite": true,
+                "raw": "-1.9273e-03"
+              },
+              "l_diff": {
+                "value": 0.065678,
+                "finite": true,
+                "raw": "6.5678e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0293,
+                "finite": true,
+                "raw": "-2.93e-02"
+              },
+              "step_norminf": {
+                "value": 0.000111,
+                "finite": true,
+                "raw": "1.11e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.5e-05,
+                "finite": true,
+                "raw": "1.5e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.0009426,
+                "finite": true,
+                "raw": "-9.4260e-04"
+              },
+              "l_diff": {
+                "value": 0.065243,
+                "finite": true,
+                "raw": "6.5243e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0144,
+                "finite": true,
+                "raw": "-1.44e-02"
+              },
+              "step_norminf": {
+                "value": 6.06e-05,
+                "finite": true,
+                "raw": "6.06e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.00012,
+                "finite": true,
+                "raw": "1.2e-04"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.00060942,
+                "finite": true,
+                "raw": "-6.0942e-04"
+              },
+              "l_diff": {
+                "value": 0.06505,
+                "finite": true,
+                "raw": "6.5050e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00937,
+                "finite": true,
+                "raw": "-9.37e-03"
+              },
+              "step_norminf": {
+                "value": 2.85e-05,
+                "finite": true,
+                "raw": "2.85e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0019,
+                "finite": true,
+                "raw": "1.9e-03"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.00057557,
+                "finite": true,
+                "raw": "-5.7557e-04"
+              },
+              "l_diff": {
+                "value": 0.065002,
+                "finite": true,
+                "raw": "6.5002e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00885,
+                "finite": true,
+                "raw": "-8.85e-03"
+              },
+              "step_norminf": {
+                "value": 1.23e-05,
+                "finite": true,
+                "raw": "1.23e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.062,
+                "finite": true,
+                "raw": "6.2e-02"
+              }
+            },
+            {
+              "iteration": 9,
+              "after_error": {
+                "value": -16477,
+                "finite": true,
+                "raw": "-1.6477e+04"
+              },
+              "f_diff": {
+                "value": -0.00059864,
+                "finite": true,
+                "raw": "-5.9864e-04"
+              },
+              "l_diff": {
+                "value": 0.06493,
+                "finite": true,
+                "raw": "6.4930e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00922,
+                "finite": true,
+                "raw": "-9.22e-03"
+              },
+              "step_norminf": {
+                "value": 9.29e-07,
+                "finite": true,
+                "raw": "9.29e-07"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 4,
+                "finite": true,
+                "raw": "4.0e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 41,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 8,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": 0.72359,
+                "finite": true,
+                "raw": "7.2359e-01"
+              },
+              "l_diff": {
+                "value": 0.76183,
+                "finite": true,
+                "raw": "7.6183e-01"
+              },
+              "relative_decrease": {
+                "value": 0.95,
+                "finite": true,
+                "raw": "9.50e-01"
+              },
+              "step_norminf": {
+                "value": 0.00286,
+                "finite": true,
+                "raw": "2.86e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0099713,
+                "finite": true,
+                "raw": "-9.9713e-03"
+              },
+              "l_diff": {
+                "value": 0.062586,
+                "finite": true,
+                "raw": "6.2586e-02"
+              },
+              "relative_decrease": {
+                "value": -0.159,
+                "finite": true,
+                "raw": "-1.59e-01"
+              },
+              "step_norminf": {
+                "value": 0.00052,
+                "finite": true,
+                "raw": "5.20e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0093646,
+                "finite": true,
+                "raw": "-9.3646e-03"
+              },
+              "l_diff": {
+                "value": 0.062515,
+                "finite": true,
+                "raw": "6.2515e-02"
+              },
+              "relative_decrease": {
+                "value": -0.15,
+                "finite": true,
+                "raw": "-1.50e-01"
+              },
+              "step_norminf": {
+                "value": 0.000485,
+                "finite": true,
+                "raw": "4.85e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2e-06,
+                "finite": true,
+                "raw": "2.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0072122,
+                "finite": true,
+                "raw": "-7.2122e-03"
+              },
+              "l_diff": {
+                "value": 0.061839,
+                "finite": true,
+                "raw": "6.1839e-02"
+              },
+              "relative_decrease": {
+                "value": -0.117,
+                "finite": true,
+                "raw": "-1.17e-01"
+              },
+              "step_norminf": {
+                "value": 0.00035,
+                "finite": true,
+                "raw": "3.50e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 8e-06,
+                "finite": true,
+                "raw": "8.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0038628,
+                "finite": true,
+                "raw": "-3.8628e-03"
+              },
+              "l_diff": {
+                "value": 0.058834,
+                "finite": true,
+                "raw": "5.8834e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0657,
+                "finite": true,
+                "raw": "-6.57e-02"
+              },
+              "step_norminf": {
+                "value": 0.000259,
+                "finite": true,
+                "raw": "2.59e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 6.4e-05,
+                "finite": true,
+                "raw": "6.4e-05"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0032425,
+                "finite": true,
+                "raw": "-3.2425e-03"
+              },
+              "l_diff": {
+                "value": 0.056594,
+                "finite": true,
+                "raw": "5.6594e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0573,
+                "finite": true,
+                "raw": "-5.73e-02"
+              },
+              "step_norminf": {
+                "value": 0.000228,
+                "finite": true,
+                "raw": "2.28e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.001,
+                "finite": true,
+                "raw": "1.0e-03"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.004446,
+                "finite": true,
+                "raw": "-4.4460e-03"
+              },
+              "l_diff": {
+                "value": 0.055473,
+                "finite": true,
+                "raw": "5.5473e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0801,
+                "finite": true,
+                "raw": "-8.01e-02"
+              },
+              "step_norminf": {
+                "value": 6.15e-05,
+                "finite": true,
+                "raw": "6.15e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.033,
+                "finite": true,
+                "raw": "3.3e-02"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -16148,
+                "finite": true,
+                "raw": "-1.6148e+04"
+              },
+              "f_diff": {
+                "value": -0.0058809,
+                "finite": true,
+                "raw": "-5.8809e-03"
+              },
+              "l_diff": {
+                "value": 0.054253,
+                "finite": true,
+                "raw": "5.4253e-02"
+              },
+              "relative_decrease": {
+                "value": -0.108,
+                "finite": true,
+                "raw": "-1.08e-01"
+              },
+              "step_norminf": {
+                "value": 4.22e-06,
+                "finite": true,
+                "raw": "4.22e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.1,
+                "finite": true,
+                "raw": "2.1e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 43,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 10,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": 0.97622,
+                "finite": true,
+                "raw": "9.7622e-01"
+              },
+              "l_diff": {
+                "value": 0.97555,
+                "finite": true,
+                "raw": "9.7555e-01"
+              },
+              "relative_decrease": {
+                "value": 1,
+                "finite": true,
+                "raw": "1.00e+00"
+              },
+              "step_norminf": {
+                "value": 0.00337,
+                "finite": true,
+                "raw": "3.37e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": 0.0078103,
+                "finite": true,
+                "raw": "7.8103e-03"
+              },
+              "l_diff": {
+                "value": 0.076369,
+                "finite": true,
+                "raw": "7.6369e-02"
+              },
+              "relative_decrease": {
+                "value": 0.102,
+                "finite": true,
+                "raw": "1.02e-01"
+              },
+              "step_norminf": {
+                "value": 0.000476,
+                "finite": true,
+                "raw": "4.76e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": 0.015368,
+                "finite": true,
+                "raw": "1.5368e-02"
+              },
+              "l_diff": {
+                "value": 0.069563,
+                "finite": true,
+                "raw": "6.9563e-02"
+              },
+              "relative_decrease": {
+                "value": 0.221,
+                "finite": true,
+                "raw": "2.21e-01"
+              },
+              "step_norminf": {
+                "value": 0.000395,
+                "finite": true,
+                "raw": "3.95e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1.5e-06,
+                "finite": true,
+                "raw": "1.5e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0061446,
+                "finite": true,
+                "raw": "-6.1446e-03"
+              },
+              "l_diff": {
+                "value": 0.057181,
+                "finite": true,
+                "raw": "5.7181e-02"
+              },
+              "relative_decrease": {
+                "value": -0.107,
+                "finite": true,
+                "raw": "-1.07e-01"
+              },
+              "step_norminf": {
+                "value": 0.000192,
+                "finite": true,
+                "raw": "1.92e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.8e-06,
+                "finite": true,
+                "raw": "1.8e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0060403,
+                "finite": true,
+                "raw": "-6.0403e-03"
+              },
+              "l_diff": {
+                "value": 0.057169,
+                "finite": true,
+                "raw": "5.7169e-02"
+              },
+              "relative_decrease": {
+                "value": -0.106,
+                "finite": true,
+                "raw": "-1.06e-01"
+              },
+              "step_norminf": {
+                "value": 0.000121,
+                "finite": true,
+                "raw": "1.21e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 3.5e-06,
+                "finite": true,
+                "raw": "3.5e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0052488,
+                "finite": true,
+                "raw": "-5.2488e-03"
+              },
+              "l_diff": {
+                "value": 0.057088,
+                "finite": true,
+                "raw": "5.7088e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0919,
+                "finite": true,
+                "raw": "-9.19e-02"
+              },
+              "step_norminf": {
+                "value": 8.45e-05,
+                "finite": true,
+                "raw": "8.45e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.4e-05,
+                "finite": true,
+                "raw": "1.4e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0034278,
+                "finite": true,
+                "raw": "-3.4278e-03"
+              },
+              "l_diff": {
+                "value": 0.056754,
+                "finite": true,
+                "raw": "5.6754e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0604,
+                "finite": true,
+                "raw": "-6.04e-02"
+              },
+              "step_norminf": {
+                "value": 5e-05,
+                "finite": true,
+                "raw": "5.00e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.00011,
+                "finite": true,
+                "raw": "1.1e-04"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0025777,
+                "finite": true,
+                "raw": "-2.5777e-03"
+              },
+              "l_diff": {
+                "value": 0.056516,
+                "finite": true,
+                "raw": "5.6516e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0456,
+                "finite": true,
+                "raw": "-4.56e-02"
+              },
+              "step_norminf": {
+                "value": 4.27e-05,
+                "finite": true,
+                "raw": "4.27e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0018,
+                "finite": true,
+                "raw": "1.8e-03"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0023608,
+                "finite": true,
+                "raw": "-2.3608e-03"
+              },
+              "l_diff": {
+                "value": 0.056429,
+                "finite": true,
+                "raw": "5.6429e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0418,
+                "finite": true,
+                "raw": "-4.18e-02"
+              },
+              "step_norminf": {
+                "value": 3.12e-05,
+                "finite": true,
+                "raw": "3.12e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.058,
+                "finite": true,
+                "raw": "5.8e-02"
+              }
+            },
+            {
+              "iteration": 9,
+              "after_error": {
+                "value": -15829,
+                "finite": true,
+                "raw": "-1.5829e+04"
+              },
+              "f_diff": {
+                "value": -0.0030525,
+                "finite": true,
+                "raw": "-3.0525e-03"
+              },
+              "l_diff": {
+                "value": 0.055478,
+                "finite": true,
+                "raw": "5.5478e-02"
+              },
+              "relative_decrease": {
+                "value": -0.055,
+                "finite": true,
+                "raw": "-5.50e-02"
+              },
+              "step_norminf": {
+                "value": 2.81e-06,
+                "finite": true,
+                "raw": "2.81e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 3.7,
+                "finite": true,
+                "raw": "3.7e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 73,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 12,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -8505.8,
+                "finite": true,
+                "raw": "-8.5058e+03"
+              },
+              "f_diff": {
+                "value": 1.3822,
+                "finite": true,
+                "raw": "1.3822e+00"
+              },
+              "l_diff": {
+                "value": 1.3645,
+                "finite": true,
+                "raw": "1.3645e+00"
+              },
+              "relative_decrease": {
+                "value": 1.01,
+                "finite": true,
+                "raw": "1.01e+00"
+              },
+              "step_norminf": {
+                "value": 0.00672,
+                "finite": true,
+                "raw": "6.72e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": 0.17739,
+                "finite": true,
+                "raw": "1.7739e-01"
+              },
+              "l_diff": {
+                "value": 0.15693,
+                "finite": true,
+                "raw": "1.5693e-01"
+              },
+              "relative_decrease": {
+                "value": 1.13,
+                "finite": true,
+                "raw": "1.13e+00"
+              },
+              "step_norminf": {
+                "value": 0.00277,
+                "finite": true,
+                "raw": "2.77e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": 0.043401,
+                "finite": true,
+                "raw": "4.3401e-02"
+              },
+              "l_diff": {
+                "value": 0.044685,
+                "finite": true,
+                "raw": "4.4685e-02"
+              },
+              "relative_decrease": {
+                "value": 0.971,
+                "finite": true,
+                "raw": "9.71e-01"
+              },
+              "step_norminf": {
+                "value": 0.00221,
+                "finite": true,
+                "raw": "2.21e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": 0.0047484,
+                "finite": true,
+                "raw": "4.7484e-03"
+              },
+              "l_diff": {
+                "value": 0.027206,
+                "finite": true,
+                "raw": "2.7206e-02"
+              },
+              "relative_decrease": {
+                "value": 0.175,
+                "finite": true,
+                "raw": "1.75e-01"
+              },
+              "step_norminf": {
+                "value": 0.00187,
+                "finite": true,
+                "raw": "1.87e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": 0.0022571,
+                "finite": true,
+                "raw": "2.2571e-03"
+              },
+              "l_diff": {
+                "value": 0.031031,
+                "finite": true,
+                "raw": "3.1031e-02"
+              },
+              "relative_decrease": {
+                "value": 0.0727,
+                "finite": true,
+                "raw": "7.27e-02"
+              },
+              "step_norminf": {
+                "value": 0.00099,
+                "finite": true,
+                "raw": "9.90e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1.3e-06,
+                "finite": true,
+                "raw": "1.3e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.0032599,
+                "finite": true,
+                "raw": "-3.2599e-03"
+              },
+              "l_diff": {
+                "value": 0.031618,
+                "finite": true,
+                "raw": "3.1618e-02"
+              },
+              "relative_decrease": {
+                "value": -0.103,
+                "finite": true,
+                "raw": "-1.03e-01"
+              },
+              "step_norminf": {
+                "value": 0.000532,
+                "finite": true,
+                "raw": "5.32e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.1e-06,
+                "finite": true,
+                "raw": "2.1e-06"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.0030469,
+                "finite": true,
+                "raw": "-3.0469e-03"
+              },
+              "l_diff": {
+                "value": 0.031564,
+                "finite": true,
+                "raw": "3.1564e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0965,
+                "finite": true,
+                "raw": "-9.65e-02"
+              },
+              "step_norminf": {
+                "value": 0.000306,
+                "finite": true,
+                "raw": "3.06e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 4.1e-06,
+                "finite": true,
+                "raw": "4.1e-06"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.002358,
+                "finite": true,
+                "raw": "-2.3580e-03"
+              },
+              "l_diff": {
+                "value": 0.031424,
+                "finite": true,
+                "raw": "3.1424e-02"
+              },
+              "relative_decrease": {
+                "value": -0.075,
+                "finite": true,
+                "raw": "-7.50e-02"
+              },
+              "step_norminf": {
+                "value": 0.000149,
+                "finite": true,
+                "raw": "1.49e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.7e-05,
+                "finite": true,
+                "raw": "1.7e-05"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.0011811,
+                "finite": true,
+                "raw": "-1.1811e-03"
+              },
+              "l_diff": {
+                "value": 0.031148,
+                "finite": true,
+                "raw": "3.1148e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0379,
+                "finite": true,
+                "raw": "-3.79e-02"
+              },
+              "step_norminf": {
+                "value": 0.000103,
+                "finite": true,
+                "raw": "1.03e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.00013,
+                "finite": true,
+                "raw": "1.3e-04"
+              }
+            },
+            {
+              "iteration": 9,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.00053527,
+                "finite": true,
+                "raw": "-5.3527e-04"
+              },
+              "l_diff": {
+                "value": 0.030964,
+                "finite": true,
+                "raw": "3.0964e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0173,
+                "finite": true,
+                "raw": "-1.73e-02"
+              },
+              "step_norminf": {
+                "value": 4.44e-05,
+                "finite": true,
+                "raw": "4.44e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0021,
+                "finite": true,
+                "raw": "2.1e-03"
+              }
+            },
+            {
+              "iteration": 10,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.00050573,
+                "finite": true,
+                "raw": "-5.0573e-04"
+              },
+              "l_diff": {
+                "value": 0.03085,
+                "finite": true,
+                "raw": "3.0850e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0164,
+                "finite": true,
+                "raw": "-1.64e-02"
+              },
+              "step_norminf": {
+                "value": 2.65e-05,
+                "finite": true,
+                "raw": "2.65e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.068,
+                "finite": true,
+                "raw": "6.8e-02"
+              }
+            },
+            {
+              "iteration": 11,
+              "after_error": {
+                "value": -8506,
+                "finite": true,
+                "raw": "-8.5060e+03"
+              },
+              "f_diff": {
+                "value": -0.00096126,
+                "finite": true,
+                "raw": "-9.6126e-04"
+              },
+              "l_diff": {
+                "value": 0.030379,
+                "finite": true,
+                "raw": "3.0379e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0316,
+                "finite": true,
+                "raw": "-3.16e-02"
+              },
+              "step_norminf": {
+                "value": 1.92e-06,
+                "finite": true,
+                "raw": "1.92e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 4.3,
+                "finite": true,
+                "raw": "4.3e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 83,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 11,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -4250.8,
+                "finite": true,
+                "raw": "-4.2508e+03"
+              },
+              "f_diff": {
+                "value": 0.088824,
+                "finite": true,
+                "raw": "8.8824e-02"
+              },
+              "l_diff": {
+                "value": 0.0822,
+                "finite": true,
+                "raw": "8.2200e-02"
+              },
+              "relative_decrease": {
+                "value": 1.08,
+                "finite": true,
+                "raw": "1.08e+00"
+              },
+              "step_norminf": {
+                "value": 0.00233,
+                "finite": true,
+                "raw": "2.33e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": 0.017404,
+                "finite": true,
+                "raw": "1.7404e-02"
+              },
+              "l_diff": {
+                "value": 0.011624,
+                "finite": true,
+                "raw": "1.1624e-02"
+              },
+              "relative_decrease": {
+                "value": 1.5,
+                "finite": true,
+                "raw": "1.50e+00"
+              },
+              "step_norminf": {
+                "value": 0.000812,
+                "finite": true,
+                "raw": "8.12e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": 0.0051749,
+                "finite": true,
+                "raw": "5.1749e-03"
+              },
+              "l_diff": {
+                "value": 0.0070173,
+                "finite": true,
+                "raw": "7.0173e-03"
+              },
+              "relative_decrease": {
+                "value": 0.737,
+                "finite": true,
+                "raw": "7.37e-01"
+              },
+              "step_norminf": {
+                "value": 0.000698,
+                "finite": true,
+                "raw": "6.98e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": 0.0015052,
+                "finite": true,
+                "raw": "1.5052e-03"
+              },
+              "l_diff": {
+                "value": 0.0090641,
+                "finite": true,
+                "raw": "9.0641e-03"
+              },
+              "relative_decrease": {
+                "value": 0.166,
+                "finite": true,
+                "raw": "1.66e-01"
+              },
+              "step_norminf": {
+                "value": 0.000634,
+                "finite": true,
+                "raw": "6.34e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.0008436,
+                "finite": true,
+                "raw": "-8.4360e-04"
+              },
+              "l_diff": {
+                "value": 0.012298,
+                "finite": true,
+                "raw": "1.2298e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0686,
+                "finite": true,
+                "raw": "-6.86e-02"
+              },
+              "step_norminf": {
+                "value": 0.000429,
+                "finite": true,
+                "raw": "4.29e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.3e-06,
+                "finite": true,
+                "raw": "1.3e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.00090484,
+                "finite": true,
+                "raw": "-9.0484e-04"
+              },
+              "l_diff": {
+                "value": 0.012282,
+                "finite": true,
+                "raw": "1.2282e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0737,
+                "finite": true,
+                "raw": "-7.37e-02"
+              },
+              "step_norminf": {
+                "value": 0.00034,
+                "finite": true,
+                "raw": "3.40e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.6e-06,
+                "finite": true,
+                "raw": "2.6e-06"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.00099917,
+                "finite": true,
+                "raw": "-9.9917e-04"
+              },
+              "l_diff": {
+                "value": 0.012228,
+                "finite": true,
+                "raw": "1.2228e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0817,
+                "finite": true,
+                "raw": "-8.17e-02"
+              },
+              "step_norminf": {
+                "value": 0.000311,
+                "finite": true,
+                "raw": "3.11e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1e-05,
+                "finite": true,
+                "raw": "1.0e-05"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.0008856,
+                "finite": true,
+                "raw": "-8.8560e-04"
+              },
+              "l_diff": {
+                "value": 0.01207,
+                "finite": true,
+                "raw": "1.2070e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0734,
+                "finite": true,
+                "raw": "-7.34e-02"
+              },
+              "step_norminf": {
+                "value": 0.000242,
+                "finite": true,
+                "raw": "2.42e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 8.3e-05,
+                "finite": true,
+                "raw": "8.3e-05"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.00055465,
+                "finite": true,
+                "raw": "-5.5465e-04"
+              },
+              "l_diff": {
+                "value": 0.01181,
+                "finite": true,
+                "raw": "1.1810e-02"
+              },
+              "relative_decrease": {
+                "value": -0.047,
+                "finite": true,
+                "raw": "-4.70e-02"
+              },
+              "step_norminf": {
+                "value": 0.00012,
+                "finite": true,
+                "raw": "1.20e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0013,
+                "finite": true,
+                "raw": "1.3e-03"
+              }
+            },
+            {
+              "iteration": 9,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.00082599,
+                "finite": true,
+                "raw": "-8.2599e-04"
+              },
+              "l_diff": {
+                "value": 0.011571,
+                "finite": true,
+                "raw": "1.1571e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0714,
+                "finite": true,
+                "raw": "-7.14e-02"
+              },
+              "step_norminf": {
+                "value": 2.91e-05,
+                "finite": true,
+                "raw": "2.91e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.043,
+                "finite": true,
+                "raw": "4.3e-02"
+              }
+            },
+            {
+              "iteration": 10,
+              "after_error": {
+                "value": -4250.9,
+                "finite": true,
+                "raw": "-4.2509e+03"
+              },
+              "f_diff": {
+                "value": -0.0011307,
+                "finite": true,
+                "raw": "-1.1307e-03"
+              },
+              "l_diff": {
+                "value": 0.011351,
+                "finite": true,
+                "raw": "1.1351e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0996,
+                "finite": true,
+                "raw": "-9.96e-02"
+              },
+              "step_norminf": {
+                "value": 5.07e-06,
+                "finite": true,
+                "raw": "5.07e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.7,
+                "finite": true,
+                "raw": "2.7e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 84,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 9,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": 0.068797,
+                "finite": true,
+                "raw": "6.8797e-02"
+              },
+              "l_diff": {
+                "value": 0.095966,
+                "finite": true,
+                "raw": "9.5966e-02"
+              },
+              "relative_decrease": {
+                "value": 0.717,
+                "finite": true,
+                "raw": "7.17e-01"
+              },
+              "step_norminf": {
+                "value": 0.00196,
+                "finite": true,
+                "raw": "1.96e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": 0.014297,
+                "finite": true,
+                "raw": "1.4297e-02"
+              },
+              "l_diff": {
+                "value": 0.033333,
+                "finite": true,
+                "raw": "3.3333e-02"
+              },
+              "relative_decrease": {
+                "value": 0.429,
+                "finite": true,
+                "raw": "4.29e-01"
+              },
+              "step_norminf": {
+                "value": 0.000574,
+                "finite": true,
+                "raw": "5.74e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0034738,
+                "finite": true,
+                "raw": "-3.4738e-03"
+              },
+              "l_diff": {
+                "value": 0.028294,
+                "finite": true,
+                "raw": "2.8294e-02"
+              },
+              "relative_decrease": {
+                "value": -0.123,
+                "finite": true,
+                "raw": "-1.23e-01"
+              },
+              "step_norminf": {
+                "value": 0.000504,
+                "finite": true,
+                "raw": "5.04e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0034891,
+                "finite": true,
+                "raw": "-3.4891e-03"
+              },
+              "l_diff": {
+                "value": 0.028281,
+                "finite": true,
+                "raw": "2.8281e-02"
+              },
+              "relative_decrease": {
+                "value": -0.123,
+                "finite": true,
+                "raw": "-1.23e-01"
+              },
+              "step_norminf": {
+                "value": 0.000497,
+                "finite": true,
+                "raw": "4.97e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2e-06,
+                "finite": true,
+                "raw": "2.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0034451,
+                "finite": true,
+                "raw": "-3.4451e-03"
+              },
+              "l_diff": {
+                "value": 0.028231,
+                "finite": true,
+                "raw": "2.8231e-02"
+              },
+              "relative_decrease": {
+                "value": -0.122,
+                "finite": true,
+                "raw": "-1.22e-01"
+              },
+              "step_norminf": {
+                "value": 0.000475,
+                "finite": true,
+                "raw": "4.75e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 8e-06,
+                "finite": true,
+                "raw": "8.0e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0029238,
+                "finite": true,
+                "raw": "-2.9238e-03"
+              },
+              "l_diff": {
+                "value": 0.027996,
+                "finite": true,
+                "raw": "2.7996e-02"
+              },
+              "relative_decrease": {
+                "value": -0.104,
+                "finite": true,
+                "raw": "-1.04e-01"
+              },
+              "step_norminf": {
+                "value": 0.000399,
+                "finite": true,
+                "raw": "3.99e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 6.4e-05,
+                "finite": true,
+                "raw": "6.4e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0019327,
+                "finite": true,
+                "raw": "-1.9327e-03"
+              },
+              "l_diff": {
+                "value": 0.027415,
+                "finite": true,
+                "raw": "2.7415e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0705,
+                "finite": true,
+                "raw": "-7.05e-02"
+              },
+              "step_norminf": {
+                "value": 0.00021,
+                "finite": true,
+                "raw": "2.10e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.001,
+                "finite": true,
+                "raw": "1.0e-03"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0025349,
+                "finite": true,
+                "raw": "-2.5349e-03"
+              },
+              "l_diff": {
+                "value": 0.026829,
+                "finite": true,
+                "raw": "2.6829e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0945,
+                "finite": true,
+                "raw": "-9.45e-02"
+              },
+              "step_norminf": {
+                "value": 5.24e-05,
+                "finite": true,
+                "raw": "5.24e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.033,
+                "finite": true,
+                "raw": "3.3e-02"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -4156.2,
+                "finite": true,
+                "raw": "-4.1562e+03"
+              },
+              "f_diff": {
+                "value": -0.0033481,
+                "finite": true,
+                "raw": "-3.3481e-03"
+              },
+              "l_diff": {
+                "value": 0.026202,
+                "finite": true,
+                "raw": "2.6202e-02"
+              },
+              "relative_decrease": {
+                "value": -0.128,
+                "finite": true,
+                "raw": "-1.28e-01"
+              },
+              "step_norminf": {
+                "value": 1.11e-05,
+                "finite": true,
+                "raw": "1.11e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.1,
+                "finite": true,
+                "raw": "2.1e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 85,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 9,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": 0.083318,
+                "finite": true,
+                "raw": "8.3318e-02"
+              },
+              "l_diff": {
+                "value": 0.15573,
+                "finite": true,
+                "raw": "1.5573e-01"
+              },
+              "relative_decrease": {
+                "value": 0.535,
+                "finite": true,
+                "raw": "5.35e-01"
+              },
+              "step_norminf": {
+                "value": 0.00159,
+                "finite": true,
+                "raw": "1.59e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": 0.015307,
+                "finite": true,
+                "raw": "1.5307e-02"
+              },
+              "l_diff": {
+                "value": 0.073844,
+                "finite": true,
+                "raw": "7.3844e-02"
+              },
+              "relative_decrease": {
+                "value": 0.207,
+                "finite": true,
+                "raw": "2.07e-01"
+              },
+              "step_norminf": {
+                "value": 0.000526,
+                "finite": true,
+                "raw": "5.26e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.007843,
+                "finite": true,
+                "raw": "-7.8430e-03"
+              },
+              "l_diff": {
+                "value": 0.067158,
+                "finite": true,
+                "raw": "6.7158e-02"
+              },
+              "relative_decrease": {
+                "value": -0.117,
+                "finite": true,
+                "raw": "-1.17e-01"
+              },
+              "step_norminf": {
+                "value": 0.000463,
+                "finite": true,
+                "raw": "4.63e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.2e-06,
+                "finite": true,
+                "raw": "1.2e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0077125,
+                "finite": true,
+                "raw": "-7.7125e-03"
+              },
+              "l_diff": {
+                "value": 0.067145,
+                "finite": true,
+                "raw": "6.7145e-02"
+              },
+              "relative_decrease": {
+                "value": -0.115,
+                "finite": true,
+                "raw": "-1.15e-01"
+              },
+              "step_norminf": {
+                "value": 0.00046,
+                "finite": true,
+                "raw": "4.60e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.4e-06,
+                "finite": true,
+                "raw": "2.4e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0072065,
+                "finite": true,
+                "raw": "-7.2065e-03"
+              },
+              "l_diff": {
+                "value": 0.067081,
+                "finite": true,
+                "raw": "6.7081e-02"
+              },
+              "relative_decrease": {
+                "value": -0.107,
+                "finite": true,
+                "raw": "-1.07e-01"
+              },
+              "step_norminf": {
+                "value": 0.000449,
+                "finite": true,
+                "raw": "4.49e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 9.6e-06,
+                "finite": true,
+                "raw": "9.6e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0057206,
+                "finite": true,
+                "raw": "-5.7206e-03"
+              },
+              "l_diff": {
+                "value": 0.066788,
+                "finite": true,
+                "raw": "6.6788e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0857,
+                "finite": true,
+                "raw": "-8.57e-02"
+              },
+              "step_norminf": {
+                "value": 0.000382,
+                "finite": true,
+                "raw": "3.82e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 7.7e-05,
+                "finite": true,
+                "raw": "7.7e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0037251,
+                "finite": true,
+                "raw": "-3.7251e-03"
+              },
+              "l_diff": {
+                "value": 0.066212,
+                "finite": true,
+                "raw": "6.6212e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0563,
+                "finite": true,
+                "raw": "-5.63e-02"
+              },
+              "step_norminf": {
+                "value": 0.000198,
+                "finite": true,
+                "raw": "1.98e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0012,
+                "finite": true,
+                "raw": "1.2e-03"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0041658,
+                "finite": true,
+                "raw": "-4.1658e-03"
+              },
+              "l_diff": {
+                "value": 0.065602,
+                "finite": true,
+                "raw": "6.5602e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0635,
+                "finite": true,
+                "raw": "-6.35e-02"
+              },
+              "step_norminf": {
+                "value": 5.49e-05,
+                "finite": true,
+                "raw": "5.49e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.039,
+                "finite": true,
+                "raw": "3.9e-02"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -4132.5,
+                "finite": true,
+                "raw": "-4.1325e+03"
+              },
+              "f_diff": {
+                "value": -0.0049444,
+                "finite": true,
+                "raw": "-4.9444e-03"
+              },
+              "l_diff": {
+                "value": 0.064908,
+                "finite": true,
+                "raw": "6.4908e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0762,
+                "finite": true,
+                "raw": "-7.62e-02"
+              },
+              "step_norminf": {
+                "value": 1.05e-05,
+                "finite": true,
+                "raw": "1.05e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.5,
+                "finite": true,
+                "raw": "2.5e+00"
+              }
+            }
+          ]
+        },
+        {
+          "source_index": 86,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 9,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": 0.111,
+                "finite": true,
+                "raw": "1.1100e-01"
+              },
+              "l_diff": {
+                "value": 0.19772,
+                "finite": true,
+                "raw": "1.9772e-01"
+              },
+              "relative_decrease": {
+                "value": 0.561,
+                "finite": true,
+                "raw": "5.61e-01"
+              },
+              "step_norminf": {
+                "value": 0.00164,
+                "finite": true,
+                "raw": "1.64e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": 0.022002,
+                "finite": true,
+                "raw": "2.2002e-02"
+              },
+              "l_diff": {
+                "value": 0.078915,
+                "finite": true,
+                "raw": "7.8915e-02"
+              },
+              "relative_decrease": {
+                "value": 0.279,
+                "finite": true,
+                "raw": "2.79e-01"
+              },
+              "step_norminf": {
+                "value": 0.000529,
+                "finite": true,
+                "raw": "5.29e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0068132,
+                "finite": true,
+                "raw": "-6.8132e-03"
+              },
+              "l_diff": {
+                "value": 0.059612,
+                "finite": true,
+                "raw": "5.9612e-02"
+              },
+              "relative_decrease": {
+                "value": -0.114,
+                "finite": true,
+                "raw": "-1.14e-01"
+              },
+              "step_norminf": {
+                "value": 0.000381,
+                "finite": true,
+                "raw": "3.81e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1.1e-06,
+                "finite": true,
+                "raw": "1.1e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0064634,
+                "finite": true,
+                "raw": "-6.4634e-03"
+              },
+              "l_diff": {
+                "value": 0.059588,
+                "finite": true,
+                "raw": "5.9588e-02"
+              },
+              "relative_decrease": {
+                "value": -0.108,
+                "finite": true,
+                "raw": "-1.08e-01"
+              },
+              "step_norminf": {
+                "value": 0.000386,
+                "finite": true,
+                "raw": "3.86e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.2e-06,
+                "finite": true,
+                "raw": "2.2e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0053545,
+                "finite": true,
+                "raw": "-5.3545e-03"
+              },
+              "l_diff": {
+                "value": 0.059433,
+                "finite": true,
+                "raw": "5.9433e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0901,
+                "finite": true,
+                "raw": "-9.01e-02"
+              },
+              "step_norminf": {
+                "value": 0.000403,
+                "finite": true,
+                "raw": "4.03e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 8.7e-06,
+                "finite": true,
+                "raw": "8.7e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0034751,
+                "finite": true,
+                "raw": "-3.4751e-03"
+              },
+              "l_diff": {
+                "value": 0.058923,
+                "finite": true,
+                "raw": "5.8923e-02"
+              },
+              "relative_decrease": {
+                "value": -0.059,
+                "finite": true,
+                "raw": "-5.90e-02"
+              },
+              "step_norminf": {
+                "value": 0.000373,
+                "finite": true,
+                "raw": "3.73e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 7e-05,
+                "finite": true,
+                "raw": "7.0e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0015464,
+                "finite": true,
+                "raw": "-1.5464e-03"
+              },
+              "l_diff": {
+                "value": 0.05832,
+                "finite": true,
+                "raw": "5.8320e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0265,
+                "finite": true,
+                "raw": "-2.65e-02"
+              },
+              "step_norminf": {
+                "value": 0.000205,
+                "finite": true,
+                "raw": "2.05e-04"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.0011,
+                "finite": true,
+                "raw": "1.1e-03"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0017849,
+                "finite": true,
+                "raw": "-1.7849e-03"
+              },
+              "l_diff": {
+                "value": 0.057721,
+                "finite": true,
+                "raw": "5.7721e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0309,
+                "finite": true,
+                "raw": "-3.09e-02"
+              },
+              "step_norminf": {
+                "value": 6.89e-05,
+                "finite": true,
+                "raw": "6.89e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.036,
+                "finite": true,
+                "raw": "3.6e-02"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": -4120.8,
+                "finite": true,
+                "raw": "-4.1208e+03"
+              },
+              "f_diff": {
+                "value": -0.0025145,
+                "finite": true,
+                "raw": "-2.5145e-03"
+              },
+              "l_diff": {
+                "value": 0.056816,
+                "finite": true,
+                "raw": "5.6816e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0443,
+                "finite": true,
+                "raw": "-4.43e-02"
+              },
+              "step_norminf": {
+                "value": 1.53e-05,
+                "finite": true,
+                "raw": "1.53e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.3,
+                "finite": true,
+                "raw": "2.3e+00"
+              }
+            }
+          ]
+        }
+      ],
+      "rounded_scalar_logs_only": true,
+      "physical_accuracy": null,
+      "provider_recovery_authorized": false
+    },
+    "exploratory480": {
+      "source_frames": 310,
+      "counts": {
+        "budget_exhausted": 2,
+        "converged": 303,
+        "cost_increasing_trials": 59,
+        "maximum_damping": 1,
+        "small_unaccepted_trials": 40,
+        "step_accepted": 1077,
+        "step_rejected": 59,
+        "warmup": 4
+      },
+      "maximum_damping_frames": [
+        {
+          "source_index": 308,
+          "actual_finish": {
+            "converged": false,
+            "iterations": 9,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          },
+          "rounded_steps": [
+            {
+              "iteration": 0,
+              "after_error": {
+                "value": 28.79,
+                "finite": true,
+                "raw": "2.8790e+01"
+              },
+              "f_diff": {
+                "value": 55.62,
+                "finite": true,
+                "raw": "5.5620e+01"
+              },
+              "l_diff": {
+                "value": 50.078,
+                "finite": true,
+                "raw": "5.0078e+01"
+              },
+              "relative_decrease": {
+                "value": 1.11,
+                "finite": true,
+                "raw": "1.11e+00"
+              },
+              "step_norminf": {
+                "value": 0.00875,
+                "finite": true,
+                "raw": "8.75e-03"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-07,
+                "finite": true,
+                "raw": "1.0e-07"
+              }
+            },
+            {
+              "iteration": 1,
+              "after_error": {
+                "value": 28.618,
+                "finite": true,
+                "raw": "2.8618e+01"
+              },
+              "f_diff": {
+                "value": 0.17194,
+                "finite": true,
+                "raw": "1.7194e-01"
+              },
+              "l_diff": {
+                "value": 0.23416,
+                "finite": true,
+                "raw": "2.3416e-01"
+              },
+              "relative_decrease": {
+                "value": 0.734,
+                "finite": true,
+                "raw": "7.34e-01"
+              },
+              "step_norminf": {
+                "value": 0.000249,
+                "finite": true,
+                "raw": "2.49e-04"
+              },
+              "outcome": "ACCEPTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 2,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00016062,
+                "finite": true,
+                "raw": "-1.6062e-04"
+              },
+              "l_diff": {
+                "value": 0.064225,
+                "finite": true,
+                "raw": "6.4225e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0025,
+                "finite": true,
+                "raw": "-2.50e-03"
+              },
+              "step_norminf": {
+                "value": 1.52e-05,
+                "finite": true,
+                "raw": "1.52e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 1e-06,
+                "finite": true,
+                "raw": "1.0e-06"
+              }
+            },
+            {
+              "iteration": 3,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00016098,
+                "finite": true,
+                "raw": "-1.6098e-04"
+              },
+              "l_diff": {
+                "value": 0.064225,
+                "finite": true,
+                "raw": "6.4225e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00251,
+                "finite": true,
+                "raw": "-2.51e-03"
+              },
+              "step_norminf": {
+                "value": 1.31e-05,
+                "finite": true,
+                "raw": "1.31e-05"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2e-06,
+                "finite": true,
+                "raw": "2.0e-06"
+              }
+            },
+            {
+              "iteration": 4,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00016221,
+                "finite": true,
+                "raw": "-1.6221e-04"
+              },
+              "l_diff": {
+                "value": 0.064224,
+                "finite": true,
+                "raw": "6.4224e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00253,
+                "finite": true,
+                "raw": "-2.53e-03"
+              },
+              "step_norminf": {
+                "value": 7.47e-06,
+                "finite": true,
+                "raw": "7.47e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 8e-06,
+                "finite": true,
+                "raw": "8.0e-06"
+              }
+            },
+            {
+              "iteration": 5,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.0001625,
+                "finite": true,
+                "raw": "-1.6250e-04"
+              },
+              "l_diff": {
+                "value": 0.064223,
+                "finite": true,
+                "raw": "6.4223e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00253,
+                "finite": true,
+                "raw": "-2.53e-03"
+              },
+              "step_norminf": {
+                "value": 6.48e-06,
+                "finite": true,
+                "raw": "6.48e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 6.4e-05,
+                "finite": true,
+                "raw": "6.4e-05"
+              }
+            },
+            {
+              "iteration": 6,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00015567,
+                "finite": true,
+                "raw": "-1.5567e-04"
+              },
+              "l_diff": {
+                "value": 0.064221,
+                "finite": true,
+                "raw": "6.4221e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00242,
+                "finite": true,
+                "raw": "-2.42e-03"
+              },
+              "step_norminf": {
+                "value": 7.11e-06,
+                "finite": true,
+                "raw": "7.11e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.001,
+                "finite": true,
+                "raw": "1.0e-03"
+              }
+            },
+            {
+              "iteration": 7,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00015404,
+                "finite": true,
+                "raw": "-1.5404e-04"
+              },
+              "l_diff": {
+                "value": 0.064219,
+                "finite": true,
+                "raw": "6.4219e-02"
+              },
+              "relative_decrease": {
+                "value": -0.0024,
+                "finite": true,
+                "raw": "-2.40e-03"
+              },
+              "step_norminf": {
+                "value": 5.05e-06,
+                "finite": true,
+                "raw": "5.05e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 0.033,
+                "finite": true,
+                "raw": "3.3e-02"
+              }
+            },
+            {
+              "iteration": 8,
+              "after_error": {
+                "value": 28.619,
+                "finite": true,
+                "raw": "2.8619e+01"
+              },
+              "f_diff": {
+                "value": -0.00016184,
+                "finite": true,
+                "raw": "-1.6184e-04"
+              },
+              "l_diff": {
+                "value": 0.06421,
+                "finite": true,
+                "raw": "6.4210e-02"
+              },
+              "relative_decrease": {
+                "value": -0.00252,
+                "finite": true,
+                "raw": "-2.52e-03"
+              },
+              "step_norminf": {
+                "value": 1.27e-06,
+                "finite": true,
+                "raw": "1.27e-06"
+              },
+              "outcome": "REJECTED",
+              "lambda_before_update": {
+                "value": 2.1,
+                "finite": true,
+                "raw": "2.1e+00"
+              }
+            }
+          ]
+        }
+      ],
+      "rounded_scalar_logs_only": true,
+      "physical_accuracy": null,
+      "provider_recovery_authorized": false
+    }
+  },
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/report.json",
+      "bytes": 169874,
+      "sha256": "2ace3ce976dcb5cb729c1584832d985e556f0d27ae5e7d15a35431d54cb36ff0"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/tracking240/actual-step-metrics.jsonl",
+      "bytes": 645724,
+      "sha256": "c70048f3ddd71ee1b2ff557ee5fe722bfd9e7c8ca0a0bd5b310e40ed18be8ce9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/report.json",
+      "bytes": 169351,
+      "sha256": "7de4e9fb8c5beb4aef4e3c826976711a476d187e114de26ac34df2dc08cf66ac"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/run-d50d1a48-cd42-4b4c-889b-4490b4b79929/exploratory480/actual-step-metrics.jsonl",
+      "bytes": 541192,
+      "sha256": "ce6b6d98872122a64b4c9b076a58ee53ca04efff7a8b9f5fdf0a9473eabc03d2"
+    }
+  ]
+}

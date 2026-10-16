@@ -1,0 +1,24 @@
+{
+  "module": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-55b08ccc-127b-4ca5-a138-6c08ebd68c0b/reactor.wasm",
+    "bytes": 4658690,
+    "sha256": "060d48b8576e401693cb7cbdd53e25b7c2f78a607bed6e034fa294bc2ee568b8"
+  },
+  "baseline": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+    "bytes": 4658684,
+    "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+  },
+  "host": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "bytes": 83404,
+    "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+  },
+  "sourceTape": {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/abi-tape.jsonl",
+    "bytes": 3229857,
+    "sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3"
+  }
+}

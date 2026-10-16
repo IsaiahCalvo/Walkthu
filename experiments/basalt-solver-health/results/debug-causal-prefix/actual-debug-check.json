@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "passed": true,
+  "tests": [
+    {
+      "name": "same-actual-imports-and-exports",
+      "passed": true
+    },
+    {
+      "name": "actual-debug-off-no-EVAL-original-default",
+      "passed": true
+    },
+    {
+      "name": "actual-debug-on-EVAL-witness-empty-graph-no-physical-pose",
+      "passed": true
+    },
+    {
+      "name": "actual-source-invalid-poison-no-ABI-reentry",
+      "passed": true
+    },
+    {
+      "name": "actual-clock-rollback-fatal",
+      "passed": true
+    }
+  ],
+  "physical_accuracy": null,
+  "native_qualified": false
+}
