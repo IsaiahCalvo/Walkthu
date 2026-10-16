@@ -12,6 +12,7 @@ from unittest.mock import patch
 from capture_resume_inputs import parse_deps,path_identity
 from resume_contract import (command_words,parse_plan,validate_objects,validate_headers,
                              validate_final_ninja_log,validate_receipts,audit_post_dependencies)
+from resume_contract import verify_source_profile
 from resume_native import run_process
 import build_native as native
 
@@ -71,6 +72,18 @@ class ResumeContract(unittest.TestCase):
             self.assertEqual(validate_receipts(root,original),858.883)
             p.write_text('{"status":"passed"}')
             with self.assertRaises(ValueError):validate_receipts(root,original)
+
+    def test_integrated_checkout_cannot_mask_changed_original_cache_hook(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);here=root/'integrated';here.mkdir()
+            copied=here/'hook.cmake';original=root/'original-hook.cmake'
+            copied.write_text('original');original.write_text('original')
+            profile={'owned_files':{'hook.cmake':native.sha(copied)},
+                     'absolute_build_inputs':{str(original):native.sha(original)}}
+            original.write_text('changed original cache hook')
+            native.verify_files(here,profile['owned_files'])
+            with self.assertRaisesRegex(ValueError,'Frozen preflight file mismatch'):
+                verify_source_profile(here,root,profile,'before')
 
     def test_current_header_bytes_and_exact_file_set_are_guarded(self):
         with tempfile.TemporaryDirectory() as t:

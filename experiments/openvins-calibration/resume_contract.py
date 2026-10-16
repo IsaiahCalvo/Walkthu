@@ -93,6 +93,9 @@ def validate_receipts(external, original):
 def verify_source_profile(here, external, profile, phase):
     if phase not in ('before','after','failed'): raise ValueError('Unknown source profile phase')
     native.verify_files(here,profile['owned_files'])
+    # The original cache can refer to its first checkout even when this wrapper
+    # is later imported from the integrated root checkout.
+    native.verify_files(Path('/'),profile['absolute_build_inputs'])
     if native.sha(here/'preflight-freeze.json')!=profile['native_source_freeze_sha256']:
         raise ValueError('Native source freeze changed')
     source,preparation=native.validate_frozen_inputs(external,json.loads((here/'preflight-freeze.json').read_text()))

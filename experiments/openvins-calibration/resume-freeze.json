@@ -99,15 +99,18 @@
     "results/replay-freeze-before-native-preimport-binding.json": "e46096d15ffdb1c6b4009f4e7de8c9ec843786bb4b2b19f04dc54268cce84487",
     "results/replay-freeze-before-receipt-flags.json": "aa4f603b0dd0d9b7208c4728221af5ccc2cb31ddc50c74d3c7013d897f5bf993",
     "results/replay-freeze-before-review-fixes.json": "93188865f4041a3f90f24241043cae0a75914d98da47dc100239d118e4ec6a40",
+    "results/resume-absolute-seam-tests.json": "7786302038a88b1824c680502dc9b81509ac8f881a84294a0d783ad40627b469",
     "results/resume-authored-preflight.json": "7ac36a4aaab6203b4241a40d4f7901aeeb51b85c49c17e964ab7919ea6dae5e2",
+    "results/resume-freeze-before-absolute-hook-guard.json": "9ed4e2c68d70b1134ec4b12ac9a45f172f3916c3582b697a95b770d691fe4805",
     "results/resume-header-capture.json": "8712dab051918380d6ba9f1427e5c069f07edc8761c73e8e2b5f1e9e74a18779",
     "results/resume-initial-dependency-capture.json": "fd2f0f9dc071d548ca017753f14b46a5ba55a5aa6ca34289119ebf5c5613cbde",
+    "results/resume-source-preflight-before-absolute-seam.json": "ae4307fd95ffbce017f7a70abb8ebdcd49a817372e697de58a2f0a782bb7815b",
     "results/runtime-authored-preflight.json": "df03b8244709c3b55a1943b6dee2424c7bcf9543b9f3411d5091dbf9a6b03ae5",
     "results/runtime-authored-review-fixes.json": "cd01c9ed54b41aae409e93892ecce66d28fb66787944bef3374b27e2d83c3796",
     "results/source-acquisition.json": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
     "results/toolchain-static.json": "4092b53f616c18af358ce904b724af0dbc7a364f94a7b502b5da9edcd1cdcf01",
     "resume-protocol.md": "ab0396d7cffc637f8a77c0ca075728c0ccfccecf1e3fc3ba17df53e62529d3f9",
-    "resume_contract.py": "435ac93209201d3cccfe0da344113804ed711c737552b37f250a898db351a4e3",
+    "resume_contract.py": "b47eb7ebfadef5495161fc480564a7f6b8d7f326134a770178d0603e50b06ecf",
     "resume_native.py": "25b07a08a4c0d9375010eb55d348341533002edee0eea5d04296ae223f86562e",
     "source-allowlist.json": "6bc057c0028368d31fe5e0e317a4d6ffd486518adec07c20b21c80de3992624f",
     "stage.py": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
@@ -116,7 +119,7 @@
     "test_metrics.py": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
     "test_preparation.py": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
     "test_replay.py": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
-    "test_resume.py": "05a90c908dd248e253e0b71845bb62a30dfe913f1aa4f38afd51c8800346103e",
+    "test_resume.py": "ab8b4397d6e222bb5c15ca813ecca0c94a96776006c1ee0fb9c05b65077c85f1",
     "test_source_hooks.py": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
     "test_stage.py": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db"
   },
@@ -125,5 +128,9 @@
     "Parent explicit whole-attempt CPU release"
   ],
   "public_sensor_stage_authorized": false,
-  "native_qualified_positions": 0
+  "native_qualified_positions": 0,
+  "absolute_build_inputs": {
+    "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/glog-preimport.cmake": "d7155479c93f9d32cccc1d4d3bdecb7c78145576975fa97b7ec69264d4ae02e1"
+  },
+  "amendment": "Preserve prior profile and explicitly pin original cache absolute CMake project hook, independent of wrapper checkout."
 }

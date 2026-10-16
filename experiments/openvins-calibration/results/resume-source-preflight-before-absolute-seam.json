@@ -1,0 +1,12 @@
+{
+  "scope": "Source-only metadata/hash validation; no compiler or native/public data execution",
+  "resume_freeze_sha256": "9ed4e2c68d70b1134ec4b12ac9a45f172f3916c3582b697a95b770d691fe4805",
+  "source_preflight": "passed",
+  "wall_s": 23.21758468200278,
+  "cached_objects": 27,
+  "header_files": 3452,
+  "compiler_or_native_execution": false,
+  "log_path": "/tmp/walkthu-openvins-resume-source-preflight.log",
+  "log_sha256": "8b8f505ad77a7cb42e9f788a9dd5494c9491af2af98d7645f4dd107835eaf437",
+  "limit": "Preceded the added original-cache absolute-hook guard; final current validation is separately reviewed, not implied by this result."
+}

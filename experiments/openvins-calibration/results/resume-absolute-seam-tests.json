@@ -1,0 +1,9 @@
+{
+  "scope": "Authored cache/lifecycle/absolute-path guard tests only; no compiler/native/public data",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_resume.py' -v",
+  "tests": 13,
+  "exit_code": 0,
+  "reported_wall_s": 1.305,
+  "log_path": "/tmp/walkthu-openvins-resume-absolute-seam-tests.log",
+  "log_sha256": "52269af44799f430a49f35e7bf55127663b63224995cab8414f4b3ea5e1ff563"
+}
