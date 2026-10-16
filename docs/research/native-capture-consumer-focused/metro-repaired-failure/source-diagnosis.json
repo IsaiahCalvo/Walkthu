@@ -1,0 +1,17 @@
+{
+  "kind": "Source-only diagnosis after actual failed export, not actual resolved-config execution",
+  "relative_import": {
+    "from": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "specifier": "../../../../../experiments/visual-features/tracker.js",
+    "resolved_filesystem_path": "/workspace/scratch/indoor-native-capture-consumer/experiments/visual-features/tracker.js",
+    "exists": true
+  },
+  "source_reference_sha256": {
+    "node_modules/@expo/metro-config/build/getWatchFolders.js": "a5e020b96556b5d80bdcf83955009f3b34641790c4ad6d2b5b0fb26c33d6c159",
+    "node_modules/@expo/metro-config/build/getModulesPaths.js": "8d8ed42721559b291d890d9be05ac0f3fa2861af47fc485b084ca9496c3c7ecd",
+    "node_modules/@expo/metro-config/build/ExpoMetroConfig.js": "2dbad9e887b4193cdf520bb0c0af9181377aa901793bfab4f53ed187c95caec8",
+    "node_modules/@expo/cli/build/src/start/server/metro/instantiateMetro.js": "2dab488fe07f1f56c90bda00713f52c9bdfaaf9f87a8905fee50bfe42f505200"
+  },
+  "finding": "Installed Expo getWatchFolders includes workspace-root/node_modules plus workspace package directories; experiments/visual-features is outside those declared package watch roots. Actual Metro resolved NetInfo after local dependency-layout repair, then failed to resolve canonical tracker even though file exists. This is consistent with unindexed frontend directory.",
+  "proposed_fix": "Minimal real mobile Metro config extending getDefaultConfig with only canonical experiments/visual-features watch root; no resolver aliases or numerical changes. Awaiting explicit path ownership; no config edited."
+}

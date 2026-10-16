@@ -1,0 +1,67 @@
+Bytecode makes the app startup faster, disabling bytecode is highly discouraged and should only be used for debugging purposes.
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android apps/mobile/index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.0% (10/48)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.0% ( 16/147)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.0% ( 50/188)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.0% ( 66/216)
+Android apps/mobile/index.js ▓░░░░░░░░░░░░░░░ 12.0% ( 75/235)
+Android apps/mobile/index.js ▓▓░░░░░░░░░░░░░░ 16.7% (106/260)
+Android apps/mobile/index.js ▓▓▓░░░░░░░░░░░░░ 23.1% (137/286)
+Android apps/mobile/index.js ▓▓▓░░░░░░░░░░░░░ 23.3% (144/302)
+Android apps/mobile/index.js ▓▓▓▓░░░░░░░░░░░░ 28.5% (198/371)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 32.0% (246/444)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 35.5% (296/506)
+Android apps/mobile/index.js ▓▓▓▓▓░░░░░░░░░░░ 35.7% (315/528)
+Android apps/mobile/index.js ▓▓▓▓▓▓░░░░░░░░░░ 40.3% (335/528)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 46.8% (377/551)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓░░░░░░░░░ 49.3% (398/567)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 57.7% (439/578)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 68.3% (496/603)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 68.8% (505/609)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 69.4% (538/649)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 74.4% (568/659)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 78.5% (590/666)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 79.0% (592/666)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 81.0% (603/670)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 86.7% (647/771)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 86.7% (688/807)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 86.7% (749/822)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 92.0% (797/833)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 94.9% (836/863)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.9% (852/870)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.5% (884/904)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.2% (905/918)
+Android apps/mobile/index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.4% (913/927)
+Android Bundling failed 127739ms apps/mobile/index.js (927 modules)
+
+Error: Unable to resolve module ../../../../../experiments/visual-features/tracker.js from /workspace/scratch/indoor-native-capture-consumer/apps/mobile/src/features/capture/indoor-capture-controller.ts: 
+
+None of these files exist:
+  * ../../experiments/visual-features/tracker.js(.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx|.android.mjs|.native.mjs|.mjs|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.cjs|.native.cjs|.cjs|.android.scss|.native.scss|.scss|.android.sass|.native.sass|.sass|.android.css|.native.css|.css)
+  * ../../experiments/visual-features/tracker.js
+[0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mVisualFeatureTracker[39m } [36mfrom[39m [32m"../../../../../experiments/visual-features/tracker.js"[39m[33m;[39m
+ [90m   |[39m                                       [31m[1m^[22m[39m
+ [90m 2 |[39m [36mimport[39m { [33mFeatureObservationAdapter[39m[33m,[39m type [33mFeatureObservationResult[39m } [36mfrom[39m [32m"../../../../../experiments/visual-features/feature-observations.js"[39m[33m;[39m
+ [90m 3 |[39m
+ [90m 4 |[39m [36mconst[39m [33mPROTOCOL[39m [33m=[39m [32m"walkthu-android-capture-v1"[39m[33m;[39m[0m
+
+Import stack:
+
+ apps/mobile/src/features/capture/indoor-capture-controller.ts
+ | import "../../../../../experiments/visual-features/tracker.js"
+
+ apps/mobile/src/features/capture/CaptureScreen.tsx
+ | import "./indoor-capture-controller"
+
+ apps/mobile/src/App.tsx
+ | import "@/features/capture/CaptureScreen"
+
+ apps/mobile/index.js
+ | import "./src/App"
+
+ 
+ | import "./apps/mobile/index"
+

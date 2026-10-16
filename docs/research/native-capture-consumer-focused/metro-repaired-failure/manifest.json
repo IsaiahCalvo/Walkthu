@@ -1,0 +1,29 @@
+{
+  "kind": "Actual repaired environment Metro failure; no bundle/native/hardware success",
+  "files": {
+    "metro.log": {
+      "sha256": "83eab41b0cce2d1e3fb847155bf6e4f7f82680fedd301f0cf3fef4cb7dc9294f",
+      "bytes": 5005
+    },
+    "plan.json": {
+      "sha256": "d2dc6921b7365e19c9905b791c2d8a0255dcaf2719b1665cd67311f5793e269f",
+      "bytes": 16093
+    },
+    "receipt.json": {
+      "sha256": "b90b195abfcea6f098d68ecb36eb5fc0e36570bfbe528483f69ea0c116da0966",
+      "bytes": 30149
+    },
+    "run.py": {
+      "sha256": "dcfc10fb08e99addd59b619871d598fe8ac85139f4c3a84635ea301f28fa3b77",
+      "bytes": 7076
+    },
+    "source-diagnosis.json": {
+      "sha256": "5821753be0d558c736ce82f3254145b10b7aed5df0f98c7a2685c67813d183a9",
+      "bytes": 1621
+    },
+    "supervisor.log": {
+      "sha256": "b90b195abfcea6f098d68ecb36eb5fc0e36570bfbe528483f69ea0c116da0966",
+      "bytes": 30149
+    }
+  }
+}
