@@ -1,0 +1,19 @@
+{
+  "scope": "Post-timeout process-group audit, no native/runtime execution",
+  "observed_at_utc": "2026-10-16T08:16:36.675077+00:00",
+  "group": 183918,
+  "members": [
+    {
+      "pid": 183919,
+      "state": "Z",
+      "ppid": 1,
+      "process_group": 183918,
+      "session": 183918,
+      "has_executable": false
+    }
+  ],
+  "live_non_zombie_members": 0,
+  "original_receipt_no_children_remaining": false,
+  "original_receipt_is_unchanged": true,
+  "limit": "A PID1-owned zombie cannot be reaped by this worker. It is retained as present by killpg(0);0liveCPU workers does not rewrite the original false no_children flag."
+}

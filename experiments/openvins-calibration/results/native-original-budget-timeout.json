@@ -1,0 +1,94 @@
+{
+  "attempt": "8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4",
+  "status": "failed",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "-S",
+        "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf",
+        "-B",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -g0",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DENABLE_ROS=OFF",
+        "-DENABLE_ARUCO_TAGS=OFF",
+        "-DOpenCV_DIR=/workspace/scratch/openvins-calibration-external/opencv-real-eight",
+        "-DCMAKE_PREFIX_PATH=/workspace/scratch/openvins-calibration-external/opencv-real-eight;/workspace/scratch/openvins-calibration-external/native-prefix/usr",
+        "-DCMAKE_IGNORE_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+        "-DCMAKE_LIBRARY_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu",
+        "-DCMAKE_MODULE_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/share/glog/cmake",
+        "-DCMAKE_PROJECT_ov_msckf_INCLUDE=/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/glog-preimport.cmake",
+        "-DCMAKE_BUILD_RPATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack;/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu"
+      ],
+      "status": "passed",
+      "log": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/process-0.log",
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 3.3073821629950544,
+      "log_sha256": "8049d4ebf8f93819da205ea42b1722d5b80841443ecc184cfeddbc1f42a66704",
+      "log_bytes": 5356,
+      "pid": 183753
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "--build",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "--target",
+        "walkthu_calibration_driver",
+        "--parallel",
+        "1"
+      ],
+      "status": "failed",
+      "log": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/process-1.log",
+      "failure": "Whole native-attempt deadline exceeded",
+      "started": true,
+      "exit_code": -15,
+      "timed_out": true,
+      "termination": {
+        "sigterm_sent": true,
+        "sigkill_sent": true,
+        "leader_exit_code": -15,
+        "original_process_group_still_present": true
+      },
+      "wall_s": 737.6044349639997,
+      "log_sha256": "447e9788712bfb91af901ebc348b4468a34b00c006cbe7ab113009b62e8eb890",
+      "log_bytes": 4311,
+      "pid": 183918
+    }
+  ],
+  "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+  "native_process_started": true,
+  "compiler_started": null,
+  "benchmark_started": false,
+  "native_qualified": false,
+  "freeze_sha256": "a1eadd3db099555c9554f1345bd12902507ae2e42ca808f2e6909b8704f5d3c1",
+  "tools": {
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake": "169f99a396ea0aee16600831edbed72ec198daca5f4ef10ae9418cab02d3dc99",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/usr/bin/x86_64-linux-gnu-g++-14": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+  },
+  "failure_type": "ProcessFailure",
+  "failure": "Whole native-attempt deadline exceeded",
+  "no_children_remaining": false,
+  "frozen_inputs_postcheck": {
+    "status": "passed"
+  },
+  "wall_s": 769.940313464991,
+  "execution_wall_s": 759.7722402390064,
+  "aggregate_remaining_wall_s": 41.116513895016396,
+  "checker_sha256": "46691e4247aa82d09d0f824e7c45258740c515178bdaa55e9e9f40f3eaa65b22"
+}
