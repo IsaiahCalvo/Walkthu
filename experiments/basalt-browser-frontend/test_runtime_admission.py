@@ -87,7 +87,7 @@ class AdmissionControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner.validate_aggregate('frontend_direct', 'disabled', data)
 
-    def execute_fixture(self, directory, fail_final=False, first_wall=.01, mismatch=False):
+    def execute_fixture(self, directory, fail_final=False, first_wall=.01, mismatch=False, unreturned_child=False):
         here = Path(directory) / 'repo'
         folder = Path(directory) / 'external/uuid'
         (here / 'results').mkdir(parents=True)
@@ -108,6 +108,8 @@ class AdmissionControls(unittest.TestCase):
                 if mismatch and target == 'frontend_scalar':
                     struct.pack_into('<f', data, 24, 1.)
                 Path(args[2]).write_bytes(data)
+            if unreturned_child:
+                raise RuntimeError('mocked possible after-spawn cleanup failure')
             return {'exit_code': 0, 'wall_s': first_wall if len(calls) == 1 else .01}
 
         state = {'passed': False, 'status': 'pending', 'runtime_child_wall_s_sum': 0,
@@ -138,6 +140,20 @@ class AdmissionControls(unittest.TestCase):
             self.assertFalse(state['passed'])
             self.assertFalse(state['all_six_full_ordered_outputs_identical'])
             self.assertEqual(len(calls), 7)
+
+    def test_unreturned_child_charges_elapsed_aborts_later_spawns_preserves_unknown(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(runner.time, 'monotonic', side_effect=[100., 102.5]):
+                state, calls = self.execute_fixture(directory, unreturned_child=True)
+            self.assertFalse(state['passed'])
+            self.assertEqual(len(calls), 1)
+            first = state['jobs']['frontend_threaded-default']
+            self.assertEqual(first['status'], 'launch-or-exit-unknown')
+            self.assertFalse(first['cleanup_proven'])
+            self.assertEqual(state['runtime_charged_wall_s_sum'], 2.5)
+            self.assertFalse(state['runtime_child_wall_s_sum_complete'])
+            self.assertTrue(state['further_spawns_aborted_on_unknown_outcome'])
+            self.assertEqual(sum(x['status'] == 'not-executed' for x in state['jobs'].values()), 6)
 
     def test_exhausted_budget_keeps_all_unexecuted_denominators(self):
         with tempfile.TemporaryDirectory() as directory:

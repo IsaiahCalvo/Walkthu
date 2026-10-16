@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "source-blocked-pending-exception-safe-child-budget-and-unknown-outcome-fix",
+  "recorded_utc": "2026-10-16T09:35:32.365193+00:00",
+  "initial_commit": "f6088a1",
+  "source_freeze_sha256": "ebb4c486ac0bd4f65d997f621a27d81478592be93a29d9f9440d0da1f4edd76f",
+  "continuation_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+  "runtime_admission_source_sha256": "5640c35f571122e40d4347a94a8fba2665af5e2634416fd00a8b00cfd91135f4",
+  "finding": {
+    "detail": "A command exception after possible spawn is classified not-executed, spent wall is uncharged and later jobs continue with original30s. Explicit unknown/failed provenance and exception-safe budget/no-further-spawn behavior required.",
+    "authored_probe": {
+      "scope": "authored mocked command only; no child/native/image/dataset execution",
+      "calls": 7,
+      "first_record_status": "not-executed",
+      "next_call_allowance": 30.0,
+      "charged_child_wall_s": 0.060000000000000005,
+      "passed": false
+    },
+    "probe_sha256": "08cb03ad1e4492ccb1b703ff83b67762acccab1c5aad32132bb610b7ebef754c",
+    "probe_command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python /tmp/probe_frontend_runtime_unreturned_child.py"
+  },
+  "limits": [
+    "Only temporary serialization fixtures and mocked command seam; no C++ compilation or target/runtime/browser/module/images/data.",
+    "No actual child was spawned by the independent probe. It reproduces the controller failure branch without claiming elapsed real native time."
+  ]
+}

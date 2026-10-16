@@ -1,0 +1,8 @@
+{
+  "scope": "authored mocked command only; no child/native/image/dataset execution",
+  "calls": 7,
+  "first_record_status": "not-executed",
+  "next_call_allowance": 30.0,
+  "charged_child_wall_s": 0.060000000000000005,
+  "passed": false
+}

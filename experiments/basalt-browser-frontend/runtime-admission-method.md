@@ -76,7 +76,19 @@ outputs stay external even if JSON, binary parsing or later admission fails.
 
 All native child wall times, including the original helper's4s-inside-budget
 cleanup allowance, share the unchanged30s cap. Remaining<=4s rejects before
-another spawn. Source/compiled fingerprints, dependency introspection, binary
+helper entry or another spawn. Every entered helper call is timed externally
+and conservatively charged max(controller elapsed, returned child wall) against
+that allowance; the original returned child wall sum is recorded separately.
+If the helper raises after entry, the controller charges observed elapsed time,
+records launch/exit unknown with cleanup unproven, marks the returned child sum
+incomplete, and aborts every later spawn. It cannot falsely call that entered
+command not-executed or reuse the old allowance. Unknown-outcome elapsed is a
+lower bound if a child survived; no success or CPU cleanup claim is possible,
+and independent owned-process inspection/cleanup is required before handoff.
+All seven denominators and partial external outputs remain. This mechanical
+fix is frozen before any real comparison outputs; the initial mocked source
+audit and original f6088 source freeze remain preserved.
+Source/compiled fingerprints, dependency introspection, binary
 validation and receipt IO are separate metadata work outside that child sum,
 as in the original frozen method; their overhead is not reported as native
 runtime or a strict30s whole-controller guarantee. No spent native runtime

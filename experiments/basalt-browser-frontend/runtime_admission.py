@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import time
 import uuid
 
 HERE = Path(__file__).resolve().parent
@@ -186,19 +187,42 @@ def persist(state, folder):
 def execute(state, folder):
     verify_admission()
     used = 0.0
+    returned_child_wall = 0.0
     for target, mode in JOBS:
         key = target + '-' + mode
         record = state['jobs'][key]
         output = folder / (key + '.bin')
+        unknown_outcome = False
         try:
             args = [continuation.BUILD / target]
             if target != 'detector_compare':
                 args += [original.CACHE / 'source/data/tumvi_512_ds_calib.json', output]
                 if mode == 'disabled':
                     args.append('disable-optimized')
-            record['child'] = original.command(args, folder / (key + '.log'), 30 - used)
-            used += record['child']['wall_s']
-            state['runtime_child_wall_s_sum'] = used
+            if 30 - used <= 4:
+                raise ValueError('Budget exhausted before helper entry;4s cleanup reservation required')
+            record['command_entered'] = True
+            call_started = time.monotonic()
+            try:
+                record['child'] = original.command(args, folder / (key + '.log'), 30 - used)
+                reported = record['child']['wall_s']
+                if type(reported) not in [int, float] or not math.isfinite(reported) or reported < 0:
+                    raise ValueError('Returned child wall time is invalid')
+            except Exception:
+                unknown_outcome = True
+                record.update(status='launch-or-exit-unknown', spawn_proven=False,
+                              launch_may_have_occurred=True, exit_code_known=False, cleanup_proven=False)
+                state['runtime_child_wall_s_sum_complete'] = False
+                state['further_spawns_aborted_on_unknown_outcome'] = True
+                raise
+            finally:
+                elapsed = time.monotonic() - call_started
+                record['controller_call_wall_s'] = elapsed
+                record['charged_wall_s'] = max(elapsed, record.get('child', {}).get('wall_s', 0)) if not unknown_outcome else elapsed
+                used += record['charged_wall_s']
+                state['runtime_charged_wall_s_sum'] = used
+            returned_child_wall += reported
+            state['runtime_child_wall_s_sum'] = returned_child_wall
             record['disk_after_child'] = original.disk_snapshot()
             original.enforce_disk(record['disk_after_child'])
             log = folder / (key + '.log')
@@ -210,12 +234,18 @@ def execute(state, folder):
                 record['binary_validation'] = inspect_binary(output)
             record['status'] = 'completed' if record['child']['exit_code'] == 0 else 'failed'
         except Exception as error:
-            record.update(status='failed-output' if 'child' in record else 'not-executed', error=str(error))
+            record.update(status=record['status'] if unknown_outcome else ('failed-output' if 'child' in record else 'not-executed'), error=str(error))
         finally:
             if output.exists():
                 record.update(binary_output_sha256=sha(output), binary_output_bytes=output.stat().st_size)
         persist(state, folder)
         original.enforce_disk()
+        if unknown_outcome:
+            state['further_spawns_aborted_on_unknown_outcome'] = True
+            # The helper may have raised after spawning or during cleanup. No
+            # later job can consume a fresh allowance; independent owned-process
+            # inspection/cleanup is required before CPU can be released.
+            break
     frontend = [state['jobs'][t + '-' + m] for t, m in JOBS if t != 'detector_compare']
     hashes = [x.get('binary_output_sha256') for x in frontend]
     cases = [x.get('aggregate', {}).get('cases') for x in frontend]
@@ -233,6 +263,7 @@ def run():
     folder = ROOT / 'admitted-native-runs' / identity
     state = {'run_id': identity, 'status': 'pending', 'passed': False,
              'runtime_child_wall_s_sum': 0, 'runtime_child_cap_s': 30,
+             'runtime_charged_wall_s_sum': 0, 'runtime_child_wall_s_sum_complete': True,
              'native_qualified_positions': 0, 'public_sensor_data_read': False,
              'jobs': {t + '-' + m: {'status': 'not-executed'} for t, m in JOBS}}
     previous = RESULTS / RESULT_NAME

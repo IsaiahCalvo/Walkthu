@@ -3,7 +3,7 @@
   "original_native_freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
   "prior_continuation_freeze_retained_sha256": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
   "current_continuation_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
-  "runtime_method_source_freeze_sha256": "ebb4c486ac0bd4f65d997f621a27d81478592be93a29d9f9440d0da1f4edd76f",
+  "runtime_method_source_freeze_sha256": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
   "additional_continuation_inputs": 2804,
   "cache_files": 19,
   "inherited_Git_metadata_timeout": "min(5s, remaining inclusive continuation deadline)",
@@ -15,9 +15,9 @@
       "command": "timeout 10s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_continuation.py'"
     },
     "runtime_temp_serialization_and_mocked_child_controls": {
-      "passed": 9,
+      "passed": 10,
       "failed": 0,
-      "test_wall_s": 0.488,
+      "test_wall_s": 0.577,
       "command": "timeout 10s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_runtime_admission.py'"
     },
     "continuation_freeze_verify_exit_codes": [
@@ -78,5 +78,14 @@
   "native_qualified_positions": 0,
   "public_rows_or_images_read": false,
   "original_failed_build_receipt_unchanged_sha256": "2dec6f91306823137de26c9b510a56787d65148e651ec8255403fd7cc28e4285",
-  "original_native_gate_unchanged_sha256": "7bb8d8760b69842465c8eb5d89873df706b80c618cfba25284cdda326aa645f0"
+  "original_native_gate_unchanged_sha256": "7bb8d8760b69842465c8eb5d89873df706b80c618cfba25284cdda326aa645f0",
+  "command_outcome_amendment": {
+    "initial_source_commit": "f6088a1",
+    "prior_runtime_method_freeze_retained_sha256": "ebb4c486ac0bd4f65d997f621a27d81478592be93a29d9f9440d0da1f4edd76f",
+    "initial_independent_audit_sha256": "cfb750f70f5b7b5006bb4cd406615bfa16c18cb8b5f198050bc4903c6c898f41",
+    "initial_serialization_only_probe_sha256": "08cb03ad1e4492ccb1b703ff83b67762acccab1c5aad32132bb610b7ebef754c",
+    "command_budget_charge": "max(controller elapsed, returned child wall); observed controller elapsed if helper raises",
+    "unknown_outcome_policy": "launch/exit unknown, cleanup unproven; abort all later spawns; returned child sum incomplete; preserve seven denominators and external outputs",
+    "new_after_helper_error_regression": "one mocked entered command;2.5s charged;6 later jobs not-executed; no actual child spawned"
+  }
 }
