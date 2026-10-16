@@ -385,3 +385,21 @@ and their exact budgets; inherited include/group-order errors were caught before
 execution. The same three failed cases and scoped lint then pass54.034s, no
 SQL/assertion/lock changes. See `indoor-db-integration-focused/summary.json` and
 its checksummed exact artifacts. Full V5 is prepared, not yet run.
+
+## Fixed native frontend parity and current metadata admission
+
+The original native build failures remain unchanged. The separate frontend
+post-compilation authority passed full artifact/source-closure review, then all
+seven mandatory jobs:160 FAST and56 grid comparisons pass; six whole ordered
+ID0/affine streams (48frames/1507observations each) are byte-identical. Its
+conservative charge is2.589705/30s. The independent115-check actual audit
+reconciles complete bytes, logs and receipts without a numerical rerun. See
+`experiments/basalt-browser-frontend/results/postbuild-runtime-report.md`. The
+large exact artifact audit is retained with GitHub generated-file folding.
+
+OpenVINS passes the separate12-control/current-metadata stage in11.008570/120s,
+including mandatory post-write timing and949 independent actual checks. Its old
+native stage remains failed and1508.860450s charged. The concrete six-case
+public runner is source-reviewed, with601/401/200 queries, first-later IMU
+availability and a read-only603-member reconciliation to the checksummed TAR.
+Its17 controls/public cases are not yet run. No hardware qualification follows.

@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 11:07 UTC
+## Current execution checkpoint — 2026-10-16 11:20 UTC
 
 The Goal remains active. The actual viewer has page linking, explicit physical
 level bindings and bounded device-local recording archives. Seven current
@@ -37,16 +37,24 @@ qualification or current full application gate pass is claimed.
   54.034 seconds; SQL/assertions and explicit case limits remain unchanged.
   Ordinary unit deadlines remain 5s/10s, DB fixtures use 30s/30s. Full V5 is
   prepared and unrun; focused passes do not replace it.
-- OpenVINS and native frontend stages produced real binaries but failed
-  dependency admission. Separate post-build metadata methods are source-reviewed;
-  OpenVINS now owns the separately released 12-control/current-metadata lease;
-  frontend artifact capture and public jobs remain held. Never rewrite the
-  original failed receipts as successes.
-- A separate causal 20 Hz activity adapter and camera metadata investigation are
-  separate lanes. The twelve still-prior decoder controls now pass, without
-  camera execution. Still EXIF cannot establish video intrinsics, native clocks
-  or camera/IMU extrinsics. A disjoint optional Android single-session native
-  capture module is being implemented, unbuilt. No phone walk or publish is needed.
+- Both original native build stages remain failed. Separately audited current
+  artifact authority now permits the next experiments: OpenVINS passed 12 controls
+  and its metadata-only stage in 11.009/120s (949 independent checks). Its fixed
+  six-case runner is source-reviewed, including actual consumed TAR-member
+  reconciliation, but its 17 controls/public cases remain unrun.
+- The frontend's eight controls and fresh four-ELF/953-path capture pass. All
+  seven fixed native jobs then pass: 160 FAST + 56 grid comparisons, six complete
+  ID0/affine streams byte-identical, conservative charge 2.590/30s. Independent
+  result audit passes 115 checks. Authored native samples are not public-image,
+  browser, phone or accuracy qualification; old failures stay charged.
+- The causal 20 Hz lane passed 24 authored tests/21 controls and now owns the
+  sole numerical CPU lease for its fixed four-subject HARTH known-regression
+  replay (240s cap). No private rows yet; native cadence/carry remain unqualified.
+- Twelve still-prior decoder controls pass without camera execution. Still EXIF
+  cannot establish video K, native clocks or camera/IMU extrinsics. The optional
+  Android single-session native module is source-reviewed at e6110c2, unbuilt and
+  unmounted. A bounded free compiler acquisition is separate from later tests.
+  No phone walk, paid build or lab/QR publication is a dependency.
 
 The sections below retain earlier checkpoints and their evidence limits; newer
 terminal receipts and the latest dated additions supersede earlier counts.
