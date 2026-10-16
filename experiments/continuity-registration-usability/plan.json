@@ -88,8 +88,8 @@
     "estimatorRerun": false,
     "automaticPhysicalFixes": false
   },
-  "analysis_additional_forecast_bytes": 671088640,
-  "resourceForecastMeaning": "512MiB V8 heap+128MiB helper estimate, not quota; root whole3GiB overforecast retained without RSS subtraction",
+  "analysis_additional_forecast_bytes": 805306368,
+  "resourceForecastMeaning": "Own768MiB estimate plus full Dense1.25GiB and retained extra root3GiB despite root-terminal, plus128MiB metadata; no RSS subtraction or hard quota.",
   "phase_caps_s": {
     "preflight": 20,
     "controls": 30,
@@ -355,8 +355,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/run.py",
-      "bytes": 9341,
-      "sha256": "cd76ae25df56423e001ab38eee805ed0e2325c5449b58d44ab6bc2e86733f70a"
+      "bytes": 9455,
+      "sha256": "0018edd71488e52380f1cd7e7ecdb33c004f99f31ef1fdecd93f93eeb0f30b99"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/cli.ts",
@@ -364,5 +364,6 @@
       "sha256": "7f93c12dce78d3d25a94841b4e0ff1314452ea1b78fb8a4d94d547539c73f58d"
     }
   ],
-  "startup_semantics": "Use independently sealed input target for every query; no missing/stale output target or consumed time becomes current. Actual emitted clocks/consumed/capture are required exact only when selected eligible. No source positions have been parsed before this amendment."
+  "startup_semantics": "Use independently sealed input target for every query; no missing/stale output target or consumed time becomes current. Actual emitted clocks/consumed/capture are required exact only when selected eligible. No source positions have been parsed before this amendment.",
+  "dense_additional_forecast_bytes": 1342177280
 }
