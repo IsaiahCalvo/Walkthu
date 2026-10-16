@@ -64,6 +64,36 @@ should exercise valid startup5 followed by marginalized3→3→3 with persistent
 current source/graph support, and still reject zero/unknown count, incomplete
 solver data, empty graph or any missing original visual gate.
 
+## Related solver-event semantics confirmed in the same source
+
+The bounded follow-up reads the actual optimizer loop, not raw output rows:
+
+- The outer loop at1228 starts with `it=0`, `terminated=false`, `converged=false`
+  and runs while `it <= vio_max_iterations && !terminated`. The inner LM loop
+  retries damping without relinearizing. Accepted attempts increment `it`
+  at1492; rejected attempts increment both `it` and `it_rejected` at1524–1525.
+  Source line numbers refer to the exact observed CPP hash in the table.
+- Thus maximum-iteration exhaustion can produce a complete `false/false`
+  finish, including `it_rejected == it` if every attempt was rejected. It is
+  nonconvergence, not malformed metadata. Startup should remain unknown and
+  reset its qualifying streak; an already conditional source must still lose.
+- Actual convergence sets both flags true after an accepted step. A converged
+  finish with terminationfalse or no accepted attempt remains malformed.
+- Linearization hooks occur at the start of each outer loop. Inner rejections
+  can advance `it` more than once before the next relinearization, so valid
+  labels can be0,2 rather than0,1,2. The actual collector requires first0 and
+  strict increase; it does not require contiguous indices. Every attempt
+  advances `it`, so the finish iteration counter must still exceed the last
+  linearization label. That original guard remains.
+
+The source correction therefore mirrors the actual boolean/counter/ordering
+contract while preserving numeric validation and requiring normal convergence
+for any candidate. It does not turn max-iteration exhaustion into tracking.
+Authored regressions cover all-rejected and partly accepted exhausted startup,
+post-candidate loss, sparse ordered relinearization, contradictory/nonboolean
+flags, impossible rejected counts and duplicate indices. No estimator equations,
+module bytes, calibration or support thresholds change.
+
 ## What the public failure does and does not show
 
 The saved first attempt planned184 transactions over121 unique source indices,
@@ -77,7 +107,7 @@ not establish eight mature landmarks or sustained eligibility.
 The third frame hit the unchanged1001ms transaction watchdog after its actual
 Worker/iframe/kernel work had completed; later diagnostic persistence/completion
 was not observed before the deadline. The cleanup/trace witness blocked the
-remaining181 dispatches. Therefore119 remaining nominal source indices, all60
+remaining181 dispatches. Therefore118 remaining nominal source indices, all60
 prefix pairs and all negative-control cases lack actual execution evidence in
 that attempt. Zero mature associations across these first3 warmup frames cannot
 be extrapolated to121 samples or called permanent graph failure. The active-state

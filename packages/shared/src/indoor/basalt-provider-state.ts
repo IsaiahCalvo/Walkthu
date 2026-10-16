@@ -170,19 +170,24 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
       let iteration = -1;
       for (const value of linearizations) {
         const row = record(value), next = count(own(row, "iteration"), 127), error = own(row, "linearization_error");
-        if (next !== iteration + 1 || own(row, "numerically_valid") !== true || typeof error !== "number" || !Number.isFinite(error)) throw Error("solver-linearization-invalid");
+        // Rejected inner LM attempts advance it without relinearizing.
+        if ((iteration < 0 && next !== 0) || next <= iteration || own(row, "numerically_valid") !== true || typeof error !== "number" || !Number.isFinite(error)) throw Error("solver-linearization-invalid");
         iteration = next;
       }
       const finish = record(own(packet, "optimizer_finish"));
-      flag(finish, "terminated", true); flag(finish, "reason_truncated", false);
+      const converged = own(finish, "converged"), terminated = own(finish, "terminated");
+      if (typeof converged !== "boolean" || typeof terminated !== "boolean") throw Error("solver-finish-flags-unknown");
+      flag(finish, "reason_truncated", false);
       const sourceReason = own(finish, "source_reason");
       // Actual Basalt convergence normally leaves its message empty.
       if (typeof sourceReason !== "string" || sourceReason.length > 512 || count(own(finish, "reason_bytes"), 512) !== new TextEncoder().encode(sourceReason).length) throw Error("solver-reason-shape");
       const iterations = count(own(finish, "iterations"), 128), rejected = count(own(finish, "rejected_iterations"), 128);
-      if (iterations <= iteration || rejected >= iterations || typeof own(finish, "converged") !== "boolean") throw Error("solver-finish-invalid");
+      // Exhausted iterations can be false/false with every attempt rejected.
+      // Actual convergence, however, requires termination and an accepted step.
+      if (iterations <= iteration || rejected > iterations || (converged && (!terminated || rejected === iterations))) throw Error("solver-finish-invalid");
       instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;
       if (!originalVisualSupport) return unsupported("original-current-visual-support-insufficient");
-      if (own(finish, "converged") !== true) return unsupported("optimizer-not-converged");
+      if (!converged) return unsupported("optimizer-not-converged");
       // Mature keys must exist before triangulation and survive after optimization.
       const mature = new Set([...before].filter(key => after.has(key)));
       const continuous = new Set([...mature].filter(key => previous.has(key)));

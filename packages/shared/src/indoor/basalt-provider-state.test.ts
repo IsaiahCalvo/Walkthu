@@ -139,6 +139,37 @@ describe("experimental actual Basalt observer conditional source boundary", () =
     }
     expect(state.snapshot().state).toBe("waiting");
   });
+  it.each([7, 8])("a complete exhausted solve with %i rejected attempts remains startup-unknown", rejected => {
+    const state = create(), exhausted = fixture(0);
+    exhausted.diagnosticOutput.source_support_observer.optimizer_finish = {
+      converged: false, terminated: false, iterations: 8, rejected_iterations: rejected,
+      source_reason: "", reason_bytes: 0, reason_truncated: false,
+    };
+    expect(state.accept(exhausted)).toMatchObject({ state: "waiting", candidate: null, reason: "optimizer-not-converged" });
+    for (let i = 1; i < 5; i++) {
+      const frame = fixture(i); frame.diagnosticOutput.source_support_observer.optimizer_begin.active_states = 3;
+      state.accept(frame);
+    }
+    expect(state.snapshot().state).toBe("conditional");
+  });
+  it("a complete exhausted all-rejected solve still loses an existing candidate", () => {
+    const state = ready(), exhausted = fixture(4);
+    Object.assign(exhausted.diagnosticOutput.source_support_observer.optimizer_finish,
+      { converged: false, terminated: false, iterations: 8, rejected_iterations: 8 });
+    expect(state.accept(exhausted)).toMatchObject({ state: "lost", candidate: null, reason: "optimizer-not-converged" });
+    expect(state.accept(fixture(5)).state).toBe("lost");
+  });
+  it("accepts strictly ordered sparse linearization indices after inner LM retries", () => {
+    const state = create();
+    for (let i = 0; i < 4; i++) {
+      const frame = fixture(i), packet = frame.diagnosticOutput.source_support_observer;
+      packet.optimizer_begin.active_states = i === 0 ? 5 : 3;
+      packet.linearizations.push({ iteration: 2, numerically_valid: true, linearization_error: -0.0005 });
+      packet.optimizer_finish.iterations = 3; packet.optimizer_finish.rejected_iterations = 1;
+      state.accept(frame);
+    }
+    expect(state.snapshot().state).toBe("conditional");
+  });
   it("a low-support startup frame resets the whole qualifying lineage streak", () => {
     const state = create(); for (let i = 0; i < 3; i++) state.accept(fixture(i));
     const low = fixture(3); low.diagnosticOutput.persistent_ids = 0; expect(state.accept(low).state).toBe("waiting");
@@ -211,6 +242,12 @@ describe("experimental actual Basalt observer conditional source boundary", () =
     ["zero attempted active states", v => { v.diagnosticOutput.source_support_observer.optimizer_begin.active_states = 0; }],
     ["missing attempted active states", v => { delete (v.diagnosticOutput.source_support_observer.optimizer_begin as Partial<typeof v.diagnosticOutput.source_support_observer.optimizer_begin>).active_states; }],
     ["attempted solve without linearizations", v => { v.diagnosticOutput.source_support_observer.linearizations = []; }],
+    ["convergence without termination", v => { v.diagnosticOutput.source_support_observer.optimizer_finish.terminated = false; }],
+    ["unknown termination", v => { (v.diagnosticOutput.source_support_observer.optimizer_finish as unknown as Record<string, unknown>).terminated = null; }],
+    ["unknown convergence", v => { (v.diagnosticOutput.source_support_observer.optimizer_finish as unknown as Record<string, unknown>).converged = null; }],
+    ["rejected count exceeds attempts", v => { v.diagnosticOutput.source_support_observer.optimizer_finish.rejected_iterations = 2; }],
+    ["convergence without accepted attempt", v => { v.diagnosticOutput.source_support_observer.optimizer_finish.rejected_iterations = 1; }],
+    ["duplicate linearization index", v => { v.diagnosticOutput.source_support_observer.linearizations.push({ ...v.diagnosticOutput.source_support_observer.linearizations[0] }); v.diagnosticOutput.source_support_observer.optimizer_finish.iterations = 2; }],
     ["warmup not success", v => { v.diagnosticOutput.source_support_observer.optimizer_begin.attempted = false; }],
     ["nonconvergence", v => { v.diagnosticOutput.source_support_observer.optimizer_finish.converged = false; }],
     ["nonfinite pose", v => { v.diagnosticOutput.position[0] = NaN; }],
