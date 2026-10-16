@@ -119,8 +119,15 @@ async function main(){
     const commands=parsed.commands;
     const modules=[new WebAssembly.Module(baseline),new WebAssembly.Module(candidate)];
     for(const field of ['imports','exports'])if(JSON.stringify(WebAssembly.Module[field](modules[0]))!==JSON.stringify(WebAssembly.Module[field](modules[1])))throw Error('module-'+field+'-changed');
-    globalThis.self=globalThis;vm.runInThisContext(host.toString('utf8'),{filename:'unchanged-observed-host.js'});
-    for(const bytes of [baseline,candidate])sessions.push(await globalThis.WalkthuBasaltReactor.create({module:bytes.toString('base64'),files:{'calibration.json':calibration,'config.json':config}}));
+    // The real host deliberately admits one reactor per Worker/global. Separate
+    // contexts retain that contract; WebAssembly/WASI math is never substituted.
+    for(const bytes of [baseline,candidate]) {
+      const context=vm.createContext({WebAssembly,TextEncoder,TextDecoder,ArrayBuffer,Uint8Array,DataView,performance,atob,btoa,console,
+        setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,crypto:globalThis.crypto});
+      vm.runInContext('globalThis.self=globalThis;',context);
+      vm.runInContext(host.toString('utf8'),context,{filename:'unchanged-observed-host.js'});
+      sessions.push(await context.WalkthuBasaltReactor.create({module:bytes.toString('base64'),files:{'calibration.json':calibration,'config.json':config}}));
+    }
     for(let ordinal=0;ordinal<commands.length;ordinal++) {
       if(performance.now()-started>600000)throw Error('backend-comparison-cap');
       const command=commands[ordinal];

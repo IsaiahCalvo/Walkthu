@@ -4,7 +4,7 @@
   "evidenceClass": "public-licensed",
   "expectedCommands": 2403,
   "expectedCameras": 201,
-  "comparatorSha256": "81cbf972332cf963b6e998f0d333076bba65e04b3956a49de2e65611bc898496",
+  "comparatorSha256": "093ef162c5a0dbcffdc1344a209afdebb7ec1cc3715e74a4938a153690e0e4d8",
   "baseline": {
     "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
     "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
@@ -50,5 +50,12 @@
   "no_ground_truth": true,
   "native_qualified": false,
   "physical_accuracy": null,
-  "latency_qualified": false
+  "latency_qualified": false,
+  "host_isolation": "One unchanged host bundle in each independent vm context, genuine WebAssembly/WASI APIs; one active reactor per host/global retained",
+  "prior_failed_paired_attempt": {
+    "manifest_sha256": "c11626d4c9a6b9f5c13d25824399249d2c3b04047758450764cfc4a87355f6ac",
+    "whole_wall_s": 2.2849581940099597,
+    "commands": 0,
+    "cause": "two sessions attempted in one host singleton"
+  }
 }
