@@ -1,0 +1,18 @@
+✔ copies exact pixels and preserves raw ID0/full affine/current translation (15.765381ms)
+✔ declared120square geometry accepts exact buffer without resampling (1.539612ms)
+✔ bad geometry fails before dispatch and cannot silently reset (6.998276ms)
+✔ scope change and clock rollback each require a fresh module (10.770967ms)
+✔ duplicate or fractional IDs reject without truncation or relabel (16.018465ms)
+✔ over512 current IDs reject without truncation (10.261514ms)
+✔ malformed affine and response owner poison the world (14.474132ms)
+✔ trapping dispatch never reenters even allocation cleanup ABI (14.12931ms)
+✔ memory growth uses current views and preserves copied pixels (3.662005ms)
+✔ finish count is exact and repeated disposal does not reenter (3.333027ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433.905927

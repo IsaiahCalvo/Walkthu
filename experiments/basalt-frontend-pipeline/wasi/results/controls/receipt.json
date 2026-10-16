@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "plan_sha256": "445b60a3443b6ebc17595565d1b87dba7aa0bc2ef9b0a305d65698744e743a94",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-controls-09b43312-2aa6-495e-897c-52ae19a8de5e",
+  "whole_cap_s": 120,
+  "numerical_execution": false,
+  "ground_truth_read": false,
+  "native_qualified": false,
+  "contention": "small pure source controls/leaf evaluation may share CPU2 with parent-authorized lint/types; no latency claim",
+  "expected_client_controls": 10,
+  "future_native_parity_packets_unrun": 48,
+  "actual_python_syntax_controls": 4,
+  "pre_guard_passed": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--experimental-strip-types",
+    "--test",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/client.test.mjs"
+  ],
+  "actual_affinity": [
+    2
+  ],
+  "child_status": "passed",
+  "pid": 286795,
+  "exit_code": 0,
+  "remaining_owned": [],
+  "group_absent": true,
+  "child_wall_s": 1.8271401489910204,
+  "final_owned": [],
+  "post_guard_passed": true,
+  "disk_bytes": 1868,
+  "retained_files": {
+    "stdout.txt": {
+      "bytes": 901,
+      "sha256": "a0aa29b202a08f71179a287cb07269d3a1ba959fc7e9506ff74f6e92585b1f6d"
+    }
+  },
+  "wall_s": 3.90016479397309
+}

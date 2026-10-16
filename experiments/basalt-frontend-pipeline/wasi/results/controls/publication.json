@@ -1,0 +1,18 @@
+{
+  "observation.json": {
+    "bytes": 1441,
+    "sha256": "bb785b0176639e6142baa137f12bb6ec6701ee67fe5526025aae14608da907ed"
+  },
+  "stdout.txt": {
+    "bytes": 901,
+    "sha256": "a0aa29b202a08f71179a287cb07269d3a1ba959fc7e9506ff74f6e92585b1f6d"
+  },
+  "outer-stdout.txt": {
+    "bytes": 162,
+    "sha256": "4de17514e8d42d4c85bd1891f3df076e5197bf410b2330f7f379823c551b37d4"
+  },
+  "receipt.json": {
+    "bytes": 1328,
+    "sha256": "f89ab326e28d57e49a9177ea850630ec45c17ff1b93d8eb35459871bea3b85df"
+  }
+}

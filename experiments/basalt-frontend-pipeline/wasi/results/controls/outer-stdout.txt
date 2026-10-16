@@ -1,0 +1,1 @@
+{"status": "passed", "wall_s": 3.9006234519765712, "output": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-controls-09b43312-2aa6-495e-897c-52ae19a8de5e"}
