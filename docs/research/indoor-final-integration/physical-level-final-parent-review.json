@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "reviewer": "/root/physical_level_review",
+  "reviewed_at_utc": "2026-10-16T09:54:42.788250+00:00",
+  "evidence_class": "read-only source delta and saved receipt/log identity reconciliation; no independent execution",
+  "reviewed_head": "3fe032c83d28431c6fbc8ea041d1365526017afc",
+  "executed_source_commit": "6a6346538342fe3fe130376efa5cbd6022a8a909",
+  "historical_source_audit": {
+    "path": "/tmp/walkthu-physical-level-independent-audit.json",
+    "sha256": "f09a898358c06c10a52926741ecf049c1772f4aded326762ed6bfe4f7999cc84",
+    "preserved": true
+  },
+  "saved_evidence": {
+    "path": "/tmp/walkthu-physical-level-checks/evidence.json",
+    "sha256": "199a5673422d6540f452a02d66fd151c2e201ea27999763376437bf484331786"
+  },
+  "checks": [
+    {
+      "name": "original historical audit unchanged",
+      "passed": true
+    },
+    {
+      "name": "saved aggregate evidence identity",
+      "passed": true
+    },
+    {
+      "name": "all 12 saved artifact hashes match",
+      "passed": true
+    },
+    {
+      "name": "all 18 amended source hashes match",
+      "passed": true
+    },
+    {
+      "name": "saved source commit and final report head",
+      "passed": true
+    },
+    {
+      "name": "current working tree clean",
+      "passed": true
+    },
+    {
+      "name": "source unchanged after executed source commit",
+      "passed": true
+    },
+    {
+      "name": "initial and final receipts reconcile aggregate",
+      "passed": true
+    },
+    {
+      "name": "all seven child logs match recorded hash",
+      "passed": true
+    },
+    {
+      "name": "retained initial failure has six actual TS18046 errors",
+      "passed": true
+    },
+    {
+      "name": "94-test initial saved output and correct file scope",
+      "passed": true
+    },
+    {
+      "name": "22-test amended saved output and correct file scope",
+      "passed": true
+    },
+    {
+      "name": "saved successful types and lint outputs empty",
+      "passed": true
+    },
+    {
+      "name": "lease interval below saved caps",
+      "passed": true
+    },
+    {
+      "name": "saved process scan retains original false positive and final zero live",
+      "passed": true
+    },
+    {
+      "name": "model delta only erased numeric assertion",
+      "passed": true
+    },
+    {
+      "name": "panel delta only authored event type assertions",
+      "passed": true
+    },
+    {
+      "name": "delta contains only reviewed source tests and report",
+      "passed": true
+    },
+    {
+      "name": "report scopes final rerun without relabelling 94 tests",
+      "passed": true
+    }
+  ],
+  "check_count": 19,
+  "source_ack": true,
+  "saved_evidence_reconciliation_ack": true,
+  "independent_runtime_execution": false,
+  "actual_indexeddb_or_browser_ack": false,
+  "release_ack": false,
+  "open_concrete_blockers": [],
+  "source_delta_findings": [
+    "fb116cd only makes the existing four storage error name/expected-status cases explicit.",
+    "6a63465 only adds a TypeScript number assertion after the unchanged Number.isSafeInteger runtime guard, and event type assertions on actual IndoorTrackingEngine.accept spy arguments. No production runtime condition, threshold, provider, engine, source-clock or physical-floor behavior changes.",
+    "Subsequent docs-only report preserves the initial six-error typecheck failure and correctly separates 94 initial tests from the 22 affected tests rerun after correction."
+  ],
+  "verified_saved_results": {
+    "initial_focused_files": 8,
+    "initial_focused_passed": 94,
+    "initial_web_types_exit": 2,
+    "retained_type_errors": 6,
+    "shared_types_exit": 0,
+    "initial_scoped_lint_files": 18,
+    "initial_scoped_lint_exit": 0,
+    "amended_web_types_exit": 0,
+    "amended_test_files": 2,
+    "amended_tests_passed": 22,
+    "amended_scoped_lint_files": 2,
+    "amended_scoped_lint_exit": 0,
+    "supervised_interval_s": 188.40723600800266,
+    "saved_process_scan_live_count": 0
+  },
+  "final_source_sha256": {
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx": "23a9c5a71bcc34e399f45b5b9ad2982f29feffc494fe3248a868d2faf0bc9475",
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "0720f594732bbebb708662eb039c34c77feb5c748cd48c801879dd3c846c5b41",
+    "apps/web/src/components/viewer/page-links/page-link-focus-view.test.tsx": "aafed3136221d636cc7a2255d5cb194cac4feffd3058062abcf9388163d8867d",
+    "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx": "e51413e33e58fbee37f7e28039c02ec6d8b1da1378cbc44de4e26dbb47178b48",
+    "apps/web/src/components/viewer/page-links/page-link-picker.tsx": "eb113eed01adbb70a97bc5640ca1e9381e57383fe4ad025fc0cc733e07c9f7c2",
+    "apps/web/src/components/viewer/page-links/use-viewer-page-links.test.tsx": "91069b9191141b0bba5098fa42ed1dbfc5ca914466c1e78e123388acd2a9423d",
+    "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045",
+    "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx": "c2cad7ad605686b6334f8af352ffb3aebcf6654c1a018f9086b13d28923adbd7",
+    "apps/web/src/components/viewer/physical-levels/level-select.test.tsx": "77cea81791e4d299c04edd7cfe985458480b35bbb110306bb170c190dc09b3e6",
+    "apps/web/src/components/viewer/physical-levels/level-select.tsx": "431ce5af40ac09eee4622fdd6d88eb2f838d4f97e256ab0ee96e64f1026f2ea5",
+    "apps/web/src/components/viewer/physical-levels/link-conflicts.test.ts": "b8e36a05f0097bf5d7f3ca6332d36969eb0f8b2018b40349a8e70209dc9e98f2",
+    "apps/web/src/components/viewer/physical-levels/link-conflicts.ts": "325194e64e475fbd456b3753b15aef791381ffea93af623fd203fe2d2caa4b6a",
+    "apps/web/src/components/viewer/physical-levels/local-store.test.ts": "2c2b98b11aa0f6371d778457a0418990f2993f6679493d827b27a5f492a402af",
+    "apps/web/src/components/viewer/physical-levels/local-store.ts": "b09b8cf57649a30892ad66190d71af806b8c859421ef62832e10af931bc9260d",
+    "apps/web/src/components/viewer/physical-levels/model.ts": "f0243e3e2e78842eef4bdc9fb29c40237b45a68beab55cae65d52811215d20c7",
+    "apps/web/src/components/viewer/physical-levels/use-physical-levels.test.tsx": "825a37e31a09914fade8c4059fb05ea58402438fc4e597e1e3452bc8beba2093",
+    "apps/web/src/components/viewer/physical-levels/use-physical-levels.ts": "d36995325b137a696041fbb943301b222fb93b60afd36e5d456432e224ac472a",
+    "apps/web/src/components/viewer/walkthrough-viewer.tsx": "af042b19f13f702da27b2b8613eff8952ded904fb7898fe4023d949c0a3c079f"
+  },
+  "final_report_sha256": "e0843b7b9de75aab97f1d73e7ad238ffd8b7237e23aa97c22eca2a91b2d6c15a",
+  "remaining_limits": [
+    "Checks were executed by writer; reviewer only read source, saved receipts/logs and computed hashes.",
+    "Store tests use serialized transaction doubles, so actual IndexedDB browser reload/CAS/abort/blocked/quota behavior remains unexecuted.",
+    "No actual viewer browser, hardware, datasets, native estimator, production build or deployment evidence follows.",
+    "No fresh combined full application gate is established by these focused saved receipts.",
+    "Saved zero-live scan is historical; this review did not run a fresh process scan or independently prove global lane exclusivity."
+  ]
+}
