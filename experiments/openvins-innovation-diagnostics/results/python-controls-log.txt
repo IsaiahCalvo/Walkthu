@@ -1,0 +1,26 @@
+test_absent_duplicate_reordered_and_inactive_columns_rejected (test_diagnostics.DiagnosticControls.test_absent_duplicate_reordered_and_inactive_columns_rejected) ... ok
+test_active_extrinsic_block_separate_from_fixed_prior (test_diagnostics.DiagnosticControls.test_active_extrinsic_block_separate_from_fixed_prior) ... ok
+test_actual_pinned_source_patch_only_adds_observer_hooks (test_diagnostics.DiagnosticControls.test_actual_pinned_source_patch_only_adds_observer_hooks) ... ok
+test_boolean_packet_context_and_header_footer_counters_rejected (test_diagnostics.DiagnosticControls.test_boolean_packet_context_and_header_footer_counters_rejected) ... ok
+test_calibration_direction_confounded_by_nuisance_is_removed (test_diagnostics.DiagnosticControls.test_calibration_direction_confounded_by_nuisance_is_removed) ... ok
+test_captured_packet_has_local_rank_without_seed_promotion (test_diagnostics.DiagnosticControls.test_captured_packet_has_local_rank_without_seed_promotion) ... ok
+test_changed_or_repeated_source_anchor_refuses_overlay (test_diagnostics.DiagnosticControls.test_changed_or_repeated_source_anchor_refuses_overlay) ... ok
+test_complete_source_context_and_zero_update_camera_stay_distinct (test_diagnostics.DiagnosticControls.test_complete_source_context_and_zero_update_camera_stay_distinct) ... ok
+test_deadline_and_oversized_line_bound (test_diagnostics.DiagnosticControls.test_deadline_and_oversized_line_bound) ... ok
+test_inconsistent_original_gate_and_counts_rejected (test_diagnostics.DiagnosticControls.test_inconsistent_original_gate_and_counts_rejected) ... ok
+test_interrupted_duplicate_footer_and_missing_update_count_rejected (test_diagnostics.DiagnosticControls.test_interrupted_duplicate_footer_and_missing_update_count_rejected) ... ok
+test_invalid_upstream_nis_is_unknown_not_an_observer_gate_fix (test_diagnostics.DiagnosticControls.test_invalid_upstream_nis_is_unknown_not_an_observer_gate_fix) ... ok
+test_noise_variance_and_orthogonal_measurement_rotation (test_diagnostics.DiagnosticControls.test_noise_variance_and_orthogonal_measurement_rotation) ... ok
+test_nonfinite_bad_noise_and_resource_bounds_rejected (test_diagnostics.DiagnosticControls.test_nonfinite_bad_noise_and_resource_bounds_rejected) ... ok
+test_nuisance_column_units_do_not_create_information (test_diagnostics.DiagnosticControls.test_nuisance_column_units_do_not_create_information) ... ok
+test_original_gate_scalar_and_drop_counters_conserve (test_diagnostics.DiagnosticControls.test_original_gate_scalar_and_drop_counters_conserve) ... ok
+test_orthogonal_unit_scaled_information_rank_eight (test_diagnostics.DiagnosticControls.test_orthogonal_unit_scaled_information_rank_eight) ... ok
+test_rank_tolerance_does_not_promote_tiny_or_confounded_residue (test_diagnostics.DiagnosticControls.test_rank_tolerance_does_not_promote_tiny_or_confounded_residue) ... ok
+test_stale_target_only_or_unknown_session_context_rejected (test_diagnostics.DiagnosticControls.test_stale_target_only_or_unknown_session_context_rejected) ... ok
+test_unavailable_jacobian_retains_unknown_rank (test_diagnostics.DiagnosticControls.test_unavailable_jacobian_retains_unknown_rank) ... ok
+test_zero_design_has_zero_local_information (test_diagnostics.DiagnosticControls.test_zero_design_has_zero_local_information) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.313s
+
+OK

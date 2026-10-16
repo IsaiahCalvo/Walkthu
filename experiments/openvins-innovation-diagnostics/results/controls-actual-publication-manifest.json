@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-openvins-innovation-controls-publication-v1",
+  "source_commit": "79b0fc4226893616c9fc4a73b78b04bfd9ff4560",
+  "source_freeze_sha256": "91df41de58be997e9204becd091addf3a6b2ff6488e650c913c3bd2b00b14202",
+  "python_controls_passed": 21,
+  "authored_cpp_compile_passed": true,
+  "authored_cpp_run_passed": true,
+  "openvins_variant_compiled": false,
+  "native_capture_executed": false,
+  "native_qualified_positions": 0,
+  "files": {
+    "experiments/openvins-innovation-diagnostics/results/python-controls-actual.json": {
+      "sha256": "5c03eb6cf2d9948abd542c0dc628935e48bdc8b5256d1475bafb7757bd1af75a",
+      "bytes": 1965
+    },
+    "experiments/openvins-innovation-diagnostics/results/python-controls-terminal.json": {
+      "sha256": "739e53c8989c13d97bd08c25a89358202e7ad16a4115d3341ba8a8f3c19b98b0",
+      "bytes": 441
+    },
+    "experiments/openvins-innovation-diagnostics/results/python-controls-log.txt": {
+      "sha256": "bc1926d7a092efd6ede7a0ebd52c92355686c7f338bd3d793118769b805e4392",
+      "bytes": 3404
+    },
+    "experiments/openvins-innovation-diagnostics/results/cpp-ownership-controls-actual.json": {
+      "sha256": "1013b72fbc3e89e7ff6027b946a30bf9fda63a5220b245ec4322aacdd2c0a894",
+      "bytes": 2626
+    },
+    "experiments/openvins-innovation-diagnostics/results/cpp-ownership-controls-terminal.json": {
+      "sha256": "88f68d56e0b2e6cdcfacbe6565da66924ae7f4ee0162954c1ad262964d8ae6ee",
+      "bytes": 660
+    },
+    "experiments/openvins-innovation-diagnostics/results/cpp-ownership-compile-log.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/openvins-innovation-diagnostics/results/cpp-ownership-execute-log.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "experiments/openvins-innovation-diagnostics/results/controls-final-process-audit.json": {
+      "sha256": "3fd99c43450631864483e107c17933d8a82c3bd63d6a13d371cf34af01d64896",
+      "bytes": 457
+    },
+    "docs/research/openvins-innovation-diagnostics-controls.md": {
+      "sha256": "787003456b575e9bd6d754997cb3aa6167cf3ef01f703bfc27c00fa84a8efbc7",
+      "bytes": 1998
+    }
+  }
+}

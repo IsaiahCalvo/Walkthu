@@ -1,0 +1,24 @@
+{
+  "receipt": "/workspace/scratch/openvins-innovation-external/cpp-ownership-controls/633d9df1-7480-4f9c-998f-4ce6bf08e302/receipt.json",
+  "receipt_sha256": "1013b72fbc3e89e7ff6027b946a30bf9fda63a5220b245ec4322aacdd2c0a894",
+  "status": "passed",
+  "actual_after_receipt_write_wall_s": 4.450306054000976,
+  "within20s": true,
+  "commands": [
+    {
+      "phase": "compile",
+      "exit_code": 0,
+      "pid": 217889,
+      "wall_s": 3.9578166889987187,
+      "group_absent": true
+    },
+    {
+      "phase": "execute",
+      "exit_code": 0,
+      "pid": 217898,
+      "wall_s": 0.020495125994784757,
+      "group_absent": true
+    }
+  ],
+  "failure": null
+}

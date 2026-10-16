@@ -1,0 +1,21 @@
+{
+  "scope": "Final21-Python and authored C++ compile/ownership-control process observation",
+  "observed_at": "2026-10-16T12:22:22.512302+00:00",
+  "owned_groups": [
+    {
+      "group": 217854,
+      "present": false
+    },
+    {
+      "group": 217889,
+      "present": false
+    },
+    {
+      "group": 217898,
+      "present": false
+    }
+  ],
+  "live_owned_workers": [],
+  "zero_live_owned_workers": true,
+  "native_estimator_compiled_or_run": false
+}

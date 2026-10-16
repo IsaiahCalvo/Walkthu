@@ -1,0 +1,10 @@
+{
+  "receipt": "/workspace/scratch/openvins-innovation-external/python-controls/0073dd60-848c-42d5-af9a-73a2cd499560/receipt.json",
+  "receipt_sha256": "5c03eb6cf2d9948abd542c0dc628935e48bdc8b5256d1475bafb7757bd1af75a",
+  "status": "passed",
+  "actual_after_receipt_write_wall_s": 5.036446872996748,
+  "within20s": true,
+  "exit_code": 0,
+  "pid": 217854,
+  "log_sha256": "bc1926d7a092efd6ede7a0ebd52c92355686c7f338bd3d793118769b805e4392"
+}
