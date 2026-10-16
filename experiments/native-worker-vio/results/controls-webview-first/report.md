@@ -1,0 +1,1 @@
+47 authored controls:46 passed,1 failed in7.477s/20. The actual WebView host emitted one late error after explicit owner retirement; Worker terminated and handlers detached. Source repair suppresses post-retirement native messages. No actual backend/phone/native server execution.

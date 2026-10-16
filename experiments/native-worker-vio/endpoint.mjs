@@ -1,10 +1,11 @@
 // Original MIT. Browser-only transport, one owned Worker, real receive-time deadlines.
 import { copyData, integer, freeze } from './data.mjs';
-export async function createNativeEndpoint({workerUrl,initialization,onPhase=()=>{}}) {
+export async function createNativeEndpoint({workerUrl,initialization,onPhase=()=>{},signal=null}) {
  const url=new URL(workerUrl,location.href);if(url.origin!==location.origin||url.pathname!=='/native-worker.js'||url.search||url.hash)throw Error('same-origin-native-worker-asset');
  const worker=new Worker(url.href);let pending=null,closed=false,lastClock=null,next=0;
  const now=()=>{const v=performance.now();if(!Number.isFinite(v)||v<0||lastClock!==null&&v<lastClock)throw Error('native-rpc-clock-reset');lastClock=v;return v;};
- function close(reason='native-worker-retired') {if(closed)return;closed=true;worker.onmessage=null;worker.onerror=null;worker.terminate();if(pending){clearTimeout(pending.timer);pending.reject(Error(reason));pending=null;}}
+ function close(reason='native-worker-retired') {if(closed)return;closed=true;signal?.removeEventListener('abort',abort);worker.onmessage=null;worker.onerror=null;worker.terminate();if(pending){clearTimeout(pending.timer);pending.reject(Error(reason));pending=null;}}
+ const abort=()=>close('native-worker-owner-aborted');
  worker.onerror=e=>close('native-worker-script-error:'+String(e.message||'unknown').slice(0,180));
  worker.onmessage=event=>{
   if(closed)return;
@@ -17,6 +18,7 @@ export async function createNativeEndpoint({workerUrl,initialization,onPhase=()=
    const result=copyData(d.result,131072),item=pending;pending=null;clearTimeout(item.timer);item.resolve(result);
   }catch(e){close(e.message);}
  };
+ signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
  function rpc(action,payload) {
   if(closed||pending)return Promise.reject(Error('native-rpc-closed-or-busy'));
   let owned;try{owned=copyData(payload,action==='process'?524288:262144);}catch(e){close(e.message);return Promise.reject(e);}

@@ -8,7 +8,7 @@ export function createNativeInputAdapter({profile,deriveProfile}) {
  return Object.freeze({
   acceptImu(batch) {
    if(closed)throw Error('native-adapter-closed');
-   try{const owned=copyData(batch,131072);if(own(owned,'sessionEpoch')!==profile.sessionEpoch||!Array.isArray(owned.samples)||owned.samples.length<1||owned.samples.length>32||records+owned.samples.length>64)throw Error('bounded-native-imu-buffer-no-drop');queued.push(owned);records+=owned.samples.length;return freeze({stage:'bounded-local-buffer-receipt-only',records:owned.samples.length,backendConsumed:false,metricPose:null});}catch(e){return retire(e.message);}
+   try{const owned=copyData(batch,131072);if(own(owned,'sessionEpoch')!==profile.sessionEpoch||!Array.isArray(owned.samples)||owned.samples.length<1||owned.samples.length>32||records+owned.samples.length>64)throw Error('bounded-native-imu-buffer-no-drop');queued.push(owned);records+=owned.samples.length;return freeze({stage:'bounded-local-buffer-receipt-only',records:owned.samples.length,ownedBatch:owned,backendConsumed:false,metricPose:null});}catch(e){return retire(e.message);}
   },
   prepareFrame(frame) {
    if(closed||pending)throw Error('native-frame-one-flight');

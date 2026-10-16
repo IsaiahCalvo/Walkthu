@@ -5,6 +5,7 @@ export type NativeProfile = Readonly<{
  cameraRestartKey:string; files:Readonly<Record<'calibration.json'|'config.json',string>>;
  registration:Readonly<{epoch:string;accelerometerId:string;gyroscopeId:string}>;
  interpolation:Readonly<{kind:string;maxSourceGapNs:string;maxFirstLaterLagNs:string}>;
+ declaration:Readonly<Record<string,unknown>>;cameraPrior:unknown;
  qualification:'unqualified-source';nativeQualified:false;metricPose:null;graphHealth:null;continuityQualified:null;
 }>;
 export function createNativeProfile(cameraPrior:unknown,declaration:unknown,configText:string):NativeProfile;

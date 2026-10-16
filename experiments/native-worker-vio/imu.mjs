@@ -54,5 +54,5 @@ export function createImuSynchronizer(profile) {
   let anchor=null;for(const a of accel)if(ns(a.timestampNs)<=end)anchor=a;
   accel=accel.filter(r=>r===anchor||ns(r.timestampNs)>end);const keep=new Set([...accel,...gyro].map(r=>r.observationOrdinal));raw=raw.filter(r=>keep.has(r.observationOrdinal));pending=null;return result;
  }
- return Object.freeze({ingest,prepare,commit,close(){closed=true;pending=null;raw=[];accel=[];gyro=[];submitted=[];},snapshot:()=>freeze({closed,ownedRecords:raw.length,unconsumedGrid:submitted.length,pending:pending!==null,lastGridNs:gridLast?.toString()??null})});
+ return Object.freeze({ingest,prepare,commit,hasInitialPastGrid(targetNs){const target=ns(targetNs);return gridLast!==null||accel.length>0&&gyro.some(g=>ns(g.timestampNs)>=ns(accel[0].timestampNs)&&ns(g.timestampNs)<=target);},close(){closed=true;pending=null;raw=[];accel=[];gyro=[];submitted=[];},snapshot:()=>freeze({closed,ownedRecords:raw.length,unconsumedGrid:submitted.length,pending:pending!==null,lastGridNs:gridLast?.toString()??null})});
 }

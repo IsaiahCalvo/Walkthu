@@ -1,0 +1,9 @@
+# Offline VIO asset owner
+
+Optional Expo local module. No server starts on import. `getVioAssetFactory()` returns null outside an APK containing this native module; `start(owner)` returns available only after every packaged static byte and the build-pinned manifest have been verified. A fixed seven-file GET whitelist is served on a random `127.0.0.1` port, with no upload, sensor, arbitrary-file or proxy route. One owner, one connection at a time, 4096-byte headers, 500ms read idle / 2s connection lifetime, 256 requests and 16MiB retained verified bytes are bounded independently. Invalid methods/paths/headers receive400. Destruction closes sockets; explicit stop additionally observes thread/timer termination for at most1s.
+
+Root APK configuration must supply `-PwalkthuVioAssetsDir=/absolute/external/apk-assets` or `WALKTHU_VIO_ASSETS_DIR`. That folder contains `walkthu-vio-assets/manifest.json` and exactly the seven manifest assets; no binary belongs in Git. Gradle embeds SHA256 of the manifest into BuildConfig; absent assets leave the module unavailable. Root separately owns scoped loopback cleartext permission, INTERNET permission and actual app mount. This module does not alter default app network policy.
+
+`experiments/native-worker-vio/OfflineNativeWorkerHost.tsx` exports the opt-in hook. Existing feature-only capture remains a supported fallback. The hook owns server start/stop and fresh WebView/Worker contexts, returns an `IndoorCaptureProcessor`, and uses explicit current Camera2 and developer sensor assumptions. Transport/native ACK is independent of backend-consumed IMU. Reported native clocks and unknown calibration retain their meaning.
+
+Native Kotlin/API/actual APK/physical WebView execution remains untested in this source checkpoint. JS authored lifecycle controls do not establish those results. License text closure and actual external asset materialization are separate required build evidence.

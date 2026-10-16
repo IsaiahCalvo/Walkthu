@@ -1,0 +1,3 @@
+export type NativeBridgeState=Readonly<{phase:string;reason?:string;context:string;nativeQualified:false;metricPose:null;closed?:boolean;oneOutstanding?:boolean;transportReceipt?:boolean|null}>;
+export type NativeBridgeClient={receive(text:string):void;attach(postText:(text:string)=>void):Promise<unknown>;initialize(payload:unknown):Promise<unknown>;process(packet:unknown):Promise<unknown>;dispose():Promise<unknown>;close(reason?:string):void;snapshot():NativeBridgeState};
+export function createNativeBridgeClient(options:{context:string;nowMs?:()=>number;onState?:(state:NativeBridgeState)=>void}):NativeBridgeClient;

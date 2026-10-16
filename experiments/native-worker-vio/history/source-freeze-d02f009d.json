@@ -1,0 +1,299 @@
+{
+  "status": "SOURCE-only30-controls/protocol/actual-worker implementation, no imports/tests/build/WASM/phone execution",
+  "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio",
+  "control_files": [
+    "profile.test.mjs",
+    "imu.test.mjs",
+    "adapter.test.mjs",
+    "endpoint.test.mjs",
+    "pipeline.test.mjs"
+  ],
+  "node_path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "control_inputs": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/README.md",
+      "bytes": 7467,
+      "sha256": "0a76481231958080ea9abb6fa2f4fdfc9f1f53af17c76e47b560d4f7ebb2963b",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/adapter.mjs",
+      "bytes": 4753,
+      "sha256": "913f36a9f7242be7cd53d4701d5b760d93deaef8524309c18a52babc33d4dfb2",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/adapter.test.mjs",
+      "bytes": 2541,
+      "sha256": "75fa6a22a0147fd0db31d4f7c80ec03dfe95d9e6ed747660218390f5ae9114d1",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/artifact.mjs",
+      "bytes": 748,
+      "sha256": "9dcf0f36d8c3fd604950a2bf8e3823377040b7508a9db6e6be29f68d8d81ab81",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/camera-prior-adapter.ts",
+      "bytes": 1146,
+      "sha256": "26f3170fdc6c9fe0dea5047af69160b783dfe763c6de5dc12934514f0c9cb490",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/controls.py",
+      "bytes": 4310,
+      "sha256": "3a7a146d94277bcc7b4b94ccccfe41a6d5b69f15bdeeb2919bc7752cd2778488",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/endpoint.mjs",
+      "bytes": 2960,
+      "sha256": "0681355990e9ef50a50002a67e6272cbc690fed397273aac02f114d21a432d1a",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/endpoint.test.mjs",
+      "bytes": 2409,
+      "sha256": "73b946a64b8b8084d44904e82972abef4e3d17d01d8eaf12def467a9ece1f1ac",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/fixtures.mjs",
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/imu.mjs",
+      "bytes": 6761,
+      "sha256": "a77d308f27a92db9b53323370945b4eba8201106d23ace80b496e246a2b58be3",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/imu.test.mjs",
+      "bytes": 4039,
+      "sha256": "7d3f3e6aa93f393edfbb1406eb44a903ebefbe588af6268cf1ec0eabd0167069",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/method.json",
+      "bytes": 2202,
+      "sha256": "be49025f47cf16840dbeb79912e9d4caf4d2ef52f7b7966b1465f9b67848db75",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/pipeline.mjs",
+      "bytes": 7226,
+      "sha256": "085eb5b0c787991cfc1f5a81a7ca41e7e5d17995412f17b5dbc3c506470cbf14",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/pipeline.test.mjs",
+      "bytes": 4208,
+      "sha256": "a7ac9b5275ed327212af38b9161a6f454bbf5ff2b5edb0bd55054a7126ef2d3a",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/profile.d.mts",
+      "bytes": 860,
+      "sha256": "00305c8c6502f445f2610ac6c9e4310485bc32f1839b54e67d516f9659db9989",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/profile.test.mjs",
+      "bytes": 2334,
+      "sha256": "5261a3f0a17e840e6106eb06c64930c468ca89f040f4e313ef7de0e4632e0f3d",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/source-static-checks.json",
+      "bytes": 626,
+      "sha256": "cae65baaf2f2f115392d6035b8a1e59fccd1832f5917651a8af8f7ab42935c6d",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/worker.mjs",
+      "bytes": 2201,
+      "sha256": "74e7eed13156f15e3cd8b786d3eafcd109bb7c34f0b1482b05c1193136b4dc04",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/package.json",
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/sources.json",
+      "bytes": 3189,
+      "sha256": "18ea6f6d17cd95f22bb12b2590f0394c95b189a825fb46eed16acf876fbd3697",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge/bridge.cjs",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-vio-runtime/contract.cjs",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/processes.py",
+      "bytes": 2700,
+      "sha256": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge/reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+      "role": "selected-source-input"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "role": "inherited-selected-tool-declaration-unverified-at-source-prep"
+    }
+  ],
+  "runtime_source_declarations": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/host-binary.ts",
+      "bytes": 8087,
+      "sha256": "1973ea1111856cf1eba56b65cff10dd8b2ec431d6b79ee7f3f16a8da3c2d44c4",
+      "role": "future-runtime-selected-source-only"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/module-loader.mjs",
+      "bytes": 2523,
+      "sha256": "856e671a46445f9b18275107880b1ba0aa6e10cd2dcba7ca3d8cc9922e7ee713",
+      "role": "future-runtime-selected-source-only"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-browser/host.ts",
+      "bytes": 5684,
+      "sha256": "171be39644f49df0ff540d4686a36123da2490c08f19b625edfdee2dd0f2e829",
+      "role": "future-runtime-selected-source-only"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/client.mjs",
+      "bytes": 9062,
+      "sha256": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+      "role": "future-runtime-selected-source-only"
+    }
+  ],
+  "reference_source_definitions": [
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "role": "read-only-reference-not-a-compiled-import-claim",
+      "reference_commit": "b41815e",
+      "required_actual_compiling_checkout_relative_path": "packages/shared/src/indoor/android-camera-calibration-prior.ts"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.test.ts",
+      "bytes": 14536,
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+      "role": "read-only-reference-not-a-compiled-import-claim",
+      "reference_commit": "b41815e",
+      "required_actual_compiling_checkout_relative_path": "packages/shared/src/indoor/android-camera-calibration-prior.test.ts"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 50373,
+      "sha256": "a86a6ffb9e5c6c4cbf30b367edb024972644baba4bd6b12ee2e3754522ac9468",
+      "role": "read-only-reference-not-a-compiled-import-claim",
+      "reference_commit": "e228eda",
+      "required_actual_compiling_checkout_relative_path": "apps/mobile/src/features/capture/indoor-capture-controller.ts"
+    }
+  ],
+  "future_actual_import_gate": "Before TS bundle, actual resolved packages/shared prior+transitives and controller contract must byte-match integrated declared commits. Reference worktree hash alone is NOT actual compiled import closure. No TS compilation/bundle claim exists. WASI+esbuild transitive source closure must be freshly checked from actual bundle metadata before runtime.",
+  "inherited_runtime_artifacts": [
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+      "bytes": 4388298,
+      "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+      "role": "module"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "config"
+    }
+  ],
+  "inherited_WASI_source_pin": "b068ec2c22d68581c48f2592f8cca1681bf71a98",
+  "tool_limit": "Selected Node/Python bytes inherited from6583; no fresh broad tool/native hash at source preparation or full ABI/OS proof",
+  "control_count": 30,
+  "no_public_input_or_GT": true,
+  "native_qualified_positions": 0,
+  "app_shared_contract_changed": false,
+  "old_public_freeze_sha256": "6583da221d6222c4b1ba3b511c10cba5216c88127400a644636fa03a700e18db",
+  "previous_source_freeze_sha256": "8fb033c0c455cd622975a263d81ba90395a106adc029d528fb2cddea8164675b"
+}

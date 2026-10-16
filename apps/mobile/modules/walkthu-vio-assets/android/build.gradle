@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'expo.modules.walkthuvioassets'
+version = '0.0.1'
+def externalAssets = providers.gradleProperty('walkthuVioAssetsDir')
+  .orElse(providers.gradleProperty('WALKTHU_VIO_ASSETS_DIR'))
+  .orElse(providers.environmentVariable('WALKTHU_VIO_ASSETS_DIR')).orNull
+def manifestHash = ''
+if (externalAssets) {
+  def manifest = new File(externalAssets, 'walkthu-vio-assets/manifest.json')
+  if (!manifest.isFile() || manifest.length() > 65536) throw new GradleException('VIO external asset manifest missing or oversized')
+  manifestHash = java.security.MessageDigest.getInstance('SHA-256').digest(manifest.bytes).encodeHex().toString()
+}
+android {
+  namespace 'expo.modules.walkthuvioassets'
+  buildFeatures { buildConfig true }
+  defaultConfig {
+    versionCode 1
+    versionName project.version.toString()
+    buildConfigField 'String', 'WALKTHU_VIO_ASSET_MANIFEST_SHA256', '"' + manifestHash + '"'
+  }
+  if (externalAssets) sourceSets.main.assets.srcDir(externalAssets)
+}
