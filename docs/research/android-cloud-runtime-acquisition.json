@@ -1,0 +1,297 @@
+{
+  "schema": "walkthu-android-cloud-runtime-acquisition-v1",
+  "status": "passed",
+  "scope": "Exactly3 reviewed official pinned software archives acquired and ZIP inventories inspected; no extraction, boot, binary execution, SDK/config/kernel/container mutation or paid service.",
+  "actual_outer_exit": 0,
+  "actual_terminal_after_receipt_lower_bound_s": 92.93451572401682,
+  "whole_acquisition_cap_s": 600,
+  "exact_exit_tail_unmeasured": true,
+  "network_cap_bytes": 1200000000,
+  "actual_network_bytes": 1141112381,
+  "source_options_sha256": "67035750eb7cb708e2ae929087ce49dbdce9a2d01647995f574f1255ea051334",
+  "acquisition_runner_sha256": "d0a64c2ba376b0f5deb464de0368630fc47951e27320f8dfd53af9f0d9e8b749",
+  "external_receipt": "/workspace/scratch/android-cloud-runtime/receipt.json",
+  "external_receipt_sha256": "14e7c990d5a129a411bfef6d132b044419ef55d226f4dd604f055129b4ab2764",
+  "no_children_spawned": true,
+  "pre_required_overlay_free_bytes": 1800000000,
+  "overlay_free_before_bytes": 3943944192,
+  "overlay_free_after_bytes": 2796716032,
+  "combined_uncompressed_bytes": 2703224655,
+  "within_previous4GiB_extraction_proposal": true,
+  "packages": [
+    {
+      "package": "platform-tools",
+      "revision": "37.0.1",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+      "license": "android-sdk-license",
+      "archive": "platform-tools_r37.0.1-linux.zip",
+      "compressed_bytes": 9054187,
+      "received_bytes": 9054187,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "477254aa5f903c15cf51001717bdf347fb6b53e0"
+      },
+      "sha1": "477254aa5f903c15cf51001717bdf347fb6b53e0",
+      "sha256": "d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1",
+      "publisher_verified": true,
+      "state": "verified-and-inventory-inspected",
+      "download_wall_s": 1.4600968710146844,
+      "inventory": {
+        "entries": 12,
+        "regular_files": 12,
+        "directories": 0,
+        "symlinks": [],
+        "unsafe_or_duplicate_or_special_names": [],
+        "encrypted_entries": 0,
+        "total_uncompressed_bytes": 22198160,
+        "selected_bodies": [
+          {
+            "name": "platform-tools/adb",
+            "uncompressed_bytes": 10642368,
+            "compressed_bytes": 4500499
+          }
+        ],
+        "all_file_bodies_crc_checked": false
+      },
+      "included_notices_and_metadata": [
+        {
+          "name": "platform-tools/NOTICE.txt",
+          "uncompressed_bytes": 1175837,
+          "read": false
+        },
+        {
+          "name": "platform-tools/source.properties",
+          "uncompressed_bytes": 38,
+          "read": true,
+          "sha256": "2dccd788c0234d8cf7f7457377e57f57527a86a629c6ed54feb8af0f549dac38"
+        }
+      ],
+      "source_properties": [
+        "Pkg.UserSrc=false\nPkg.Revision=37.0.1\n"
+      ]
+    },
+    {
+      "package": "emulator",
+      "revision": "37.2.12",
+      "url": "https://dl.google.com/android/repository/emulator-linux_x64-16428233.zip",
+      "license": "android-sdk-license",
+      "archive": "emulator-linux_x64-16428233.zip",
+      "compressed_bytes": 349654171,
+      "received_bytes": 349654171,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "cd7362ea55dfb86a418958138dc396e74165dd01"
+      },
+      "sha1": "cd7362ea55dfb86a418958138dc396e74165dd01",
+      "sha256": "b08fc43d8608d2955f607f1b287beb525041e730086bdca3af152accac3af9c1",
+      "publisher_verified": true,
+      "state": "verified-and-inventory-inspected",
+      "download_wall_s": 16.40691071600304,
+      "inventory": {
+        "entries": 451,
+        "regular_files": 398,
+        "directories": 53,
+        "symlinks": [],
+        "unsafe_or_duplicate_or_special_names": [],
+        "encrypted_entries": 0,
+        "total_uncompressed_bytes": 903291301,
+        "selected_bodies": [
+          {
+            "name": "emulator/",
+            "uncompressed_bytes": 0,
+            "compressed_bytes": 0
+          },
+          {
+            "name": "emulator/emulator",
+            "uncompressed_bytes": 10144264,
+            "compressed_bytes": 3794406
+          },
+          {
+            "name": "emulator/qemu/linux-x86_64/qemu-system-aarch64",
+            "uncompressed_bytes": 34148824,
+            "compressed_bytes": 14334394
+          },
+          {
+            "name": "emulator/qemu/linux-x86_64/qemu-system-x86_64",
+            "uncompressed_bytes": 32658088,
+            "compressed_bytes": 13819717
+          }
+        ],
+        "all_file_bodies_crc_checked": false
+      },
+      "included_notices_and_metadata": [
+        {
+          "name": "emulator/NOTICE.txt",
+          "uncompressed_bytes": 253871,
+          "read": true,
+          "sha256": "6610523aca90eb584743760c3d0791578f644c7d5a8a71c89439fefe1ee53657"
+        },
+        {
+          "name": "emulator/source.properties",
+          "uncompressed_bytes": 103,
+          "read": true,
+          "sha256": "ba13085f647fb8389a4d06a1de0e4104ac4e841733e50f67223ac230e1ce685a"
+        },
+        {
+          "name": "emulator/LICENSE",
+          "uncompressed_bytes": 524,
+          "read": true,
+          "sha256": "f2afd2180c83fc2b9faad741599dfe2095fd2557df2e479873bf87af62cf111d"
+        },
+        {
+          "name": "emulator/NOTICE.csv",
+          "uncompressed_bytes": 44361,
+          "read": true,
+          "sha256": "883d10e93ef118f8bfb5f9b36068bb59e2d72b042d00886d0e90e7c429b43dec"
+        }
+      ],
+      "source_properties": [
+        "Pkg.UserSrc=false\nPkg.Revision=37.2.12\nPkg.Path=emulator\nPkg.Desc=Android Emulator\nPkg.BuildId=16428233"
+      ]
+    },
+    {
+      "package": "system-images;android-35;default;x86_64",
+      "revision": "2.0.0",
+      "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+      "license": "android-sdk-license",
+      "archive": "x86_64-35_r02.zip",
+      "compressed_bytes": 782404023,
+      "received_bytes": 782404023,
+      "publisher_checksum": {
+        "algorithm": "sha1",
+        "value": "2d857d170c0d1b827149565da34b3383e5306f7f"
+      },
+      "sha1": "2d857d170c0d1b827149565da34b3383e5306f7f",
+      "sha256": "6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556",
+      "publisher_verified": true,
+      "state": "verified-and-inventory-inspected",
+      "download_wall_s": 74.87854534998769,
+      "inventory": {
+        "entries": 24,
+        "regular_files": 24,
+        "directories": 0,
+        "symlinks": [],
+        "unsafe_or_duplicate_or_special_names": [],
+        "encrypted_entries": 0,
+        "total_uncompressed_bytes": 1777735194,
+        "selected_bodies": [
+          {
+            "name": "x86_64/kernel-ranchu",
+            "uncompressed_bytes": 19137536,
+            "compressed_bytes": 16944224
+          },
+          {
+            "name": "x86_64/ramdisk.img",
+            "uncompressed_bytes": 2141835,
+            "compressed_bytes": 1939568
+          },
+          {
+            "name": "x86_64/system.img",
+            "uncompressed_bytes": 1622147072,
+            "compressed_bytes": 725256029
+          },
+          {
+            "name": "x86_64/vendor.img",
+            "uncompressed_bytes": 110100480,
+            "compressed_bytes": 37546297
+          }
+        ],
+        "all_file_bodies_crc_checked": false
+      },
+      "included_notices_and_metadata": [
+        {
+          "name": "x86_64/NOTICE.txt",
+          "uncompressed_bytes": 5269365,
+          "read": false
+        },
+        {
+          "name": "x86_64/source.properties",
+          "uncompressed_bytes": 320,
+          "read": true,
+          "sha256": "98d57aac1a56bdff21e948a44332774d7f2127dc28fa413a85ad96bfb81cb7cb"
+        }
+      ],
+      "source_properties": [
+        "Pkg.Desc=Android SDK System Image\nPkg.UserSrc=false\nPkg.Revision=2\nPkg.Dependencies=emulator#29.1.11\nAndroidVersion.ApiLevel=35\nAndroidVersion.ExtensionLevel=13\nAndroidVersion.IsBaseSdk=true\nSystemImage.Abi=x86_64\nSystemImage.GpuSupport=true\nSystemImage.TagId=default\nSystemImage.TagDisplay=Default Android System Image\n"
+      ]
+    }
+  ],
+  "memory_before": {
+    "current": 8427061248,
+    "max": 17179869184,
+    "stat": {
+      "anon": 293367808,
+      "file": 6197547008,
+      "shmem": 601305088,
+      "kernel": 1934712832,
+      "inactive_file": 1887920128,
+      "active_file": 3708334080,
+      "file_dirty": 360448,
+      "file_writeback": 0,
+      "slab_reclaimable": 1901306528,
+      "slab_unreclaimable": 24201760
+    }
+  },
+  "memory_after": {
+    "current": 9550499840,
+    "max": 17179869184,
+    "stat": {
+      "anon": 295538688,
+      "file": 7288074240,
+      "shmem": 601305088,
+      "kernel": 1965334528,
+      "inactive_file": 2285404160,
+      "active_file": 4401381376,
+      "file_dirty": 1131319296,
+      "file_writeback": 0,
+      "slab_reclaimable": 1931896432,
+      "slab_unreclaimable": 24235904
+    }
+  },
+  "memory_interpretation": "memory.current includes file cache and shmem. file minus shmem is file-backed cache; clean cache is potentially reclaimable. The post-download file_dirty1.131GB snapshot is not immediately clean/reclaimable. anon~296MB, shmem~601MB and kernel~1.965GB (of which slab_reclaimable~1.932GB) must be distinguished. Do not require the earlier blanket memory.current<=6GiB ceiling or assume all9.55GB current is mandatory RSS. Reassess anon/shmem/kernel/dirty+cleanfile with actual2.703GB extraction+boundedAVD+guest before future execution. No manual cache flush/kernel mutation.",
+  "safe_extraction_requirements": [
+    "WAIT for root public-replay CPU release; no extraction or boot performed by this stage.",
+    "Use a fresh isolated /tmp prefix, never mutate current SDK/caches or override HOME. All3 inspected archives have0symlinks/0encrypted/0unsafe duplicate/special names; reject such entries if inventory changes.",
+    "Reverify pinned archive digests before future extraction, preserve executable bits, keep all notices. Reject absolute/parent/backslash paths and parent symlinks; bound count and cumulative actual decoded bytes; normal ZIP reads validate per-entry CRC during that future operation.",
+    "Observed total2703224655B fits4GiB combined extraction cap; retain separate1GiB mutableAVD budget and actual-memory reserve. Current archives remain on overlay; no existing source/data/cache files deleted."
+  ],
+  "license_observations": {
+    "publisher_metadata_license_ids": [
+      "android-sdk-license"
+    ],
+    "emulator_own_LICENSE": {
+      "bytes": 524,
+      "sha256": "f2afd2180c83fc2b9faad741599dfe2095fd2557df2e479873bf87af62cf111d",
+      "observed_identifier": "Apache License Version2.0"
+    },
+    "emulator_NOTICE_csv": {
+      "bytes": 44361,
+      "sha256": "883d10e93ef118f8bfb5f9b36068bb59e2d72b042d00886d0e90e7c429b43dec",
+      "rows": 64,
+      "additional_bounded_read_after_receipt_bytes": 44361,
+      "observed_license_labels": [
+        "Apache-2",
+        "Apache-2.0",
+        "Apache=2.0",
+        "BSD",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD3",
+        "CC-PDDC OR UNKNOWN",
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "IJG",
+        "LGPL-2.0-or-later",
+        "LGPL-2.1-only",
+        "LGPL-3.0-only",
+        "LLVM-exception",
+        "MIT",
+        "curl",
+        "libpng"
+      ]
+    },
+    "limit": "Local free tooling only, not a complete legal/OS license attestation. Large platform-tools/system-image NOTICE bodies were inventoried but not read under256KiB per-text cap; preserve them at future extraction. Do not label SDK closure wholly permissive or bundle tool binaries into Walkthu."
+  },
+  "architecture_observation": "Actual Linux37.2.12 ZIP contains both qemu-system-x86_64 and qemu-system-aarch64 backends. That does not override the separately observed AOSP launcher guard rejecting ARM64API>=28 AVDs onx86_64. Direct backend compatibility is untested; proceed intentional x86_64 image+APK rather than assume ARM APK execution.",
+  "next_step": "After root release, bounded fresh/tmp extraction of exact3 archives, then inspect emulator/version/host dependencies/TCG opt-in and construct minimal x86_64 AVD. Boot/smoke remains separately authorized and requires a matching x86_64 APK; no physical phone/calibration/position accuracy follows."
+}
