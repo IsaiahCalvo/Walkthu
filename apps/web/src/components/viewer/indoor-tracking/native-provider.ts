@@ -1,3 +1,4 @@
+import { basaltViewerEvidence } from "./native-provider-basalt";
 import type { IndoorPose } from "@walkthrough/shared";
 import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA, nativeAddressMatches, nativeId, nativeJson, nativeRecord,
   nativeSourceEvent, type NativeSourceEvent, type NativeViewerAddress, type NativeViewerDescriptor, type NativeViewerScope } from "./native-provider-protocol";
@@ -30,7 +31,8 @@ export function createNativeViewerProvider(options: {
 }) {
   const env = options.environment ?? browserNativeViewerEnvironment();
   let current: { address: NativeViewerAddress; nativeSessionEpoch: string | null; lastSourceNs: bigint | null; lastOrdinal: bigint | null;
-    pull: { id: string; sequence: number; sent: number } | null; sequence: number; lastPose: IndoorPose | null } | null = null;
+    pull: { id: string; sequence: number; sent: number } | null; sequence: number; lastPose: IndoorPose | null;
+    basalt: { context: string; target: bigint; consumed: bigint; emission: bigint; captureId: string } | null } | null = null;
   let serial = 0; let disposed = false;
   function descriptor(): NativeViewerDescriptor | null {
     const d = nativeRecord(env.descriptor());
@@ -55,10 +57,10 @@ export function createNativeViewerProvider(options: {
     }
     options.onEvent({ ...envelope(null, sourceEvent, diagnostic), kind: "signal-status", signal: "vio", status: "unknown", reason });
   }
-  function stop(reason = "native-viewer-stopped") {
+  function stop(reason = "native-viewer-stopped", sourceEvent: NativeSourceEvent | null = null, diagnostic: Record<string, unknown> | null = null) {
     if (!current) return;
     const old = current;
-    loss(reason); current = null;
+    loss(reason, sourceEvent, diagnostic); current = null;
     try { env.send(JSON.stringify({ ...old.address, kind: "stop" })); } catch { /* Local retirement does not depend on native delivery. */ }
   }
   function pull() {
@@ -80,7 +82,10 @@ export function createNativeViewerProvider(options: {
     if (!row || !nativeAddressMatches(row, current.address)) return;
     if (row.kind === "ended") { stop(nativeId(row.reason) ? row.reason : "native-viewer-ended"); return; }
     if (row.kind === "loss") {
-      loss(nativeId(row.reason) ? row.reason : "native-viewer-source-lost", nativeSourceEvent(row.nativeEvent) ? row.nativeEvent : null, nativeRecord(row.diagnostic)); return;
+      const reason = nativeId(row.reason) ? row.reason : "native-viewer-source-lost";
+      const source = nativeSourceEvent(row.nativeEvent) ? row.nativeEvent : null, diagnostic = nativeRecord(row.diagnostic);
+      if (current.basalt) stop(reason, source, diagnostic); else loss(reason, source, diagnostic);
+      return;
     }
     if (row.kind === "ready") {
       if (row.state === "unsupported") {
@@ -97,23 +102,47 @@ export function createNativeViewerProvider(options: {
     current.nativeSessionEpoch = row.nativeSessionEpoch;
     const source = row.nativeEvent, diagnostic = nativeRecord(row.diagnostic);
     if (source.kind === "signal-status") {
-      if (source.status !== "available") loss(source.reason, source, diagnostic);
+      if (source.status !== "available") {
+        if (current.basalt) stop(source.reason, source, diagnostic); else loss(source.reason, source, diagnostic);
+      }
       return;
     }
-    if (source.pose.tracking !== "tracking") { loss("native-viewer-source-lost", source, diagnostic); return; }
-    const raw = nativeRecord(diagnostic?.raw), projection = nativeRecord(diagnostic?.projectionEvidence);
-    const decimal = (v: unknown): v is string => typeof v === "string" && /^(0|[1-9][0-9]{0,18})$/.test(v) && BigInt(v) <= BigInt("9223372036854775807");
-    if (source.pose.providerId !== "android-arcore-conditional" || diagnostic?.state !== "conditional" ||
-      raw?.source !== "walkthu-arcore-pose-v1" || raw.sessionEpoch !== current.nativeSessionEpoch ||
-      raw.estimatorAdmission !== false || raw.hardwareQualified !== false || raw.clockMapping !== null ||
-      projection?.basis !== "conditional-sdk-upward-plane-assumption" || projection.maximumHoldMs !== 500 ||
-      !decimal(raw.sourceTimestampNs) || !decimal(raw.validTrackedUpdateOrdinal)) { loss("native-viewer-conditional-evidence-unavailable", source, diagnostic); return; }
-    const stamp = BigInt(raw.sourceTimestampNs), ordinal = BigInt(raw.validTrackedUpdateOrdinal);
-    if (stamp <= BigInt(0) || ordinal <= BigInt(0) || (current.lastSourceNs !== null && stamp <= current.lastSourceNs) ||
-      (current.lastOrdinal !== null && ordinal <= current.lastOrdinal)) { loss("native-viewer-source-replayed", source, diagnostic); return; }
-    current.lastSourceNs = stamp; current.lastOrdinal = ordinal;
-    const pose: IndoorPose = { ...source.pose, frameEpoch: current.address.requestId, physicalFloorId: null,
-      correlationGroups: [...source.pose.correlationGroups] };
+    if (source.pose.tracking !== "tracking") {
+      if (current.basalt) stop("native-viewer-source-lost", source, diagnostic); else loss("native-viewer-source-lost", source, diagnostic);
+      return;
+    }
+    let pose: IndoorPose;
+    if (source.pose.providerId === "basalt-observer-conditional") {
+      const evidence = basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
+      if (!evidence) { if (current.basalt) stop("native-viewer-basalt-evidence-unavailable", source, diagnostic);
+        else loss("native-viewer-basalt-evidence-unavailable", source, diagnostic); return; }
+      const previous = current.basalt;
+      if (previous && previous.context !== evidence.context || current.lastPose && current.lastPose.providerId !== source.pose.providerId) {
+        stop("native-viewer-basalt-world-changed", source, diagnostic); return;
+      }
+      if (previous && (evidence.target <= previous.target || evidence.consumed <= previous.consumed || evidence.emission < previous.emission || evidence.captureId === previous.captureId)) {
+        stop("native-viewer-basalt-source-replayed", source, diagnostic); return;
+      }
+      current.basalt = evidence;
+      // The backend world is part of the source coordinate identity. A routing
+      // request ID must never hide a worker reset or restore an old registration.
+      pose = { ...source.pose, physicalFloorId: null, correlationGroups: [...source.pose.correlationGroups] };
+    } else {
+      if (current.basalt) { stop("native-viewer-provider-changed", source, diagnostic); return; }
+      const raw = nativeRecord(diagnostic?.raw), projection = nativeRecord(diagnostic?.projectionEvidence);
+      const decimal = (v: unknown): v is string => typeof v === "string" && /^(0|[1-9][0-9]{0,18})$/.test(v) && BigInt(v) <= BigInt("9223372036854775807");
+      if (source.pose.providerId !== "android-arcore-conditional" || diagnostic?.state !== "conditional" ||
+        raw?.source !== "walkthu-arcore-pose-v1" || raw.sessionEpoch !== current.nativeSessionEpoch ||
+        raw.estimatorAdmission !== false || raw.hardwareQualified !== false || raw.clockMapping !== null ||
+        projection?.basis !== "conditional-sdk-upward-plane-assumption" || projection.maximumHoldMs !== 500 ||
+        !decimal(raw.sourceTimestampNs) || !decimal(raw.validTrackedUpdateOrdinal)) { loss("native-viewer-conditional-evidence-unavailable", source, diagnostic); return; }
+      const stamp = BigInt(raw.sourceTimestampNs), ordinal = BigInt(raw.validTrackedUpdateOrdinal);
+      if (stamp <= BigInt(0) || ordinal <= BigInt(0) || (current.lastSourceNs !== null && stamp <= current.lastSourceNs) ||
+        (current.lastOrdinal !== null && ordinal <= current.lastOrdinal)) { loss("native-viewer-source-replayed", source, diagnostic); return; }
+      current.lastSourceNs = stamp; current.lastOrdinal = ordinal;
+      pose = { ...source.pose, frameEpoch: current.address.requestId, physicalFloorId: null,
+        correlationGroups: [...source.pose.correlationGroups] };
+    }
     current.lastPose = pose;
     options.onEvent({ ...envelope(at, source, diagnostic), kind: "provider-pose", pose });
   });
@@ -125,7 +154,7 @@ export function createNativeViewerProvider(options: {
       if (disposed || current || !d || !options.canReceive() || !env.visible()) return false;
       current = { address: { ...options.scope, schema: NATIVE_VIEWER_SCHEMA, navigationNonce: d.navigationNonce,
         requestId: env.id(), webSessionId: options.webSessionId }, nativeSessionEpoch: null, lastSourceNs: null,
-        lastOrdinal: null, pull: null, sequence: 0, lastPose: null };
+        lastOrdinal: null, pull: null, sequence: 0, lastPose: null, basalt: null };
       try { env.send(JSON.stringify({ ...current.address, kind: "start" })); pull(); return current !== null; }
       catch { stop("native-viewer-transport-failed"); return false; }
     },

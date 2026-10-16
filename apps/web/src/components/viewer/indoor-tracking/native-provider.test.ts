@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { IndoorTrackingEngine } from "@walkthrough/shared";
 import { createNativeViewerProvider, type NativeViewerEnvironment, type NativeViewerProviderEvent } from "./native-provider";
 import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA } from "./native-provider-protocol";
+import { basaltViewerFixture } from "./native-provider-basalt-fixture";
 import { nativeProviderFixture } from "./native-provider-fixture";
 
 function setup(overrides: Partial<NativeViewerEnvironment> = {}) {
@@ -65,5 +66,59 @@ describe("native viewer bridge (authored transport, no native qualification)", (
   });
   it.each([{ secureContext: false }, { origin: "http://viewer.test" }, { pathname: "/shared/public" }, { descriptor: () => null }])("does not start outside the current secure editable descriptor", async env => {
     const h=setup(env); expect(h.provider.available()).toBe(false); expect(await h.provider.start()).toBe(false); expect(h.sent).toHaveLength(0); h.provider.dispose();
+  });
+});
+
+describe("owned conditional Basalt output in the actual viewer provider", () => {
+  it("retains source world/frame/clock/actual consumption with an independent web receipt", async () => {
+    const h=setup();await h.provider.start();h.now(20);const source=basaltViewerFixture();h.receive(h.packet(source));
+    expect(h.events).toHaveLength(1);expect(h.events[0]).toMatchObject({kind:"provider-pose",pose:{providerId:"basalt-observer-conditional",frameEpoch:"backend-frame-one",physicalFloorId:null},clock:{semantics:"receipt-only",value:20,mappedSessionMs:null,mappingErrorMs:null}});
+    expect(h.events[0].nativeViewer.sourceEvent).toEqual(source.nativeEvent);expect(h.events[0].nativeViewer.diagnostic).toEqual(source.diagnostic);
+    expect(h.events[0].nativeViewer.diagnostic?.raw).toMatchObject({targetNs:"8100000000",consumedImuNs:"8100000001",clockEpoch:"native-session",worldEpoch:"backend-world-one"});
+    expect(h.events[0].nativeViewer.diagnostic?.sourceInput).toEqual(source.diagnostic.sourceInput);
+    expect(h.engine.snapshot(20).registrationProgress).toBe("needs-first-fix");expect(h.engine.snapshot(20).localPose).toBeNull();h.provider.dispose();
+  });
+  it("preserves an omitted native receipt timestampSource as unknown without inventing one",async()=>{
+    const h=setup();await h.provider.start();const source=basaltViewerFixture();Reflect.deleteProperty(source.diagnostic.sourceInput.rawCameraReceiptClock,"timestampSource");
+    h.receive(h.packet(source));expect(h.events).toHaveLength(1);expect(h.events[0].nativeViewer.diagnostic).toEqual(source.diagnostic);h.provider.dispose();
+  });
+  it.each(["worldEpoch","profileRestartKey","frameEpoch","observerInstanceEpoch","reactorHandle"])("retires same-native-session %s changes instead of collapsing backend resets into a request", async field => {
+    const h=setup();await h.provider.start();h.receive(h.packet(basaltViewerFixture()));h.now(30);h.tick();
+    const changed=basaltViewerFixture(2,2);Object.assign(changed.diagnostic.raw,{[field]:field==="reactorHandle"?2:field==="observerInstanceEpoch"?"2":"changed"});
+    changed.diagnostic.sourceInput.profileRestartKey=changed.diagnostic.raw.profileRestartKey;
+    if(field==="frameEpoch"&&changed.nativeEvent.kind==="provider-pose")changed.nativeEvent.pose.frameEpoch=changed.diagnostic.raw.frameEpoch;
+    h.receive(h.packet(changed));expect(h.provider.isRunning()).toBe(false);expect(h.engine.snapshot(30).pageEstimate).toBeNull();
+    expect(h.events.some(e=>e.kind==="provider-pose"&&e.pose.tracking==="lost")).toBe(true);h.provider.dispose();
+  });
+  it.each(["targetNs","consumedImuNs","captureId"] as const)("rejects replayed Basalt %s and clears a live registration", async field => {
+    const h=setup();await h.provider.start();const old=basaltViewerFixture();h.receive(h.packet(old));h.now(30);h.tick();
+    const next=basaltViewerFixture(2,2);Object.assign(next.diagnostic.raw,{[field]:old.diagnostic.raw[field]});
+    if(field==="consumedImuNs")next.diagnostic.raw.targetNs=old.diagnostic.raw.consumedImuNs;
+    Object.assign(next.diagnostic.sourceInput,{captureId:next.diagnostic.raw.captureId,actualBackendConsumedNs:next.diagnostic.raw.consumedImuNs});
+    next.diagnostic.sourceInput.rawCameraSourceClock.value=next.diagnostic.raw.targetNs;h.receive(h.packet(next));
+    expect(h.events.some(e=>e.kind==="signal-status"&&e.reason==="native-viewer-basalt-source-replayed")).toBe(true);expect(h.engine.snapshot(30).localPose).toBeNull();h.provider.dispose();
+  });
+  it.each(["reportedErrorM","physicalUp","visualObservability","sameWorldRecoveryQualified"])("rejects unsupported %s authority on Basalt output", async field => {
+    const h=setup();await h.provider.start();const source=basaltViewerFixture();Object.assign(source.diagnostic.raw,{[field]:true});h.receive(h.packet(source));
+    expect(h.events.every(e=>e.kind!=="provider-pose"||e.pose.tracking!=="tracking")).toBe(true);h.provider.dispose();
+  });
+  it.each(["captureId","actualBackendConsumedNs","profileRestartKey"])("requires sourceInput %s to match the exact candidate",async field=>{
+    const h=setup();await h.provider.start();const source=basaltViewerFixture();Object.assign(source.diagnostic.sourceInput,{[field]:"different"});h.receive(h.packet(source));
+    expect(h.events.every(e=>e.kind!=="provider-pose"||e.pose.tracking!=="tracking")).toBe(true);h.provider.dispose();
+  });
+  it("retains actual native provenance and retires an optical or IMU registration change",async()=>{
+    for(const change of ["optical","imu"]){
+      const h=setup();await h.provider.start();h.receive(h.packet(basaltViewerFixture()));h.now(30);h.tick();const source=basaltViewerFixture(2,2);
+      if(change==="optical")source.diagnostic.sourceInput.metadataScope.opticalEpoch="new-optical-context";
+      else source.diagnostic.sourceInput.contributingNativeSources[0].registrationEpoch="new-sensor-registration";
+      h.receive(h.packet(source));expect(h.provider.isRunning()).toBe(false);expect(h.events.at(-1)?.nativeViewer.diagnostic).toEqual(source.diagnostic);h.provider.dispose();
+    }
+  });
+  it("does not accept feature/count/convergence-only output, mismatched coordinates or noncanonical clocks",async()=>{
+    for(const mutate of [(f:ReturnType<typeof basaltViewerFixture>)=>{Object.assign(f.diagnostic.raw,{qualificationBasis:"optimizer-converged"});},
+      (f:ReturnType<typeof basaltViewerFixture>)=>{f.diagnostic.raw.xM=999;},(f:ReturnType<typeof basaltViewerFixture>)=>{f.diagnostic.raw.targetNs="08100000000";}]) {
+      const h=setup();await h.provider.start();const source=basaltViewerFixture();mutate(source);h.receive(h.packet(source));
+      expect(h.events.every(e=>e.kind!=="provider-pose"||e.pose.tracking!=="tracking")).toBe(true);h.provider.dispose();
+    }
   });
 });

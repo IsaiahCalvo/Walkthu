@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { uuid } from "expo-modules-core";
 import { WebView } from "react-native-webview";
-import { ArcoreIndoorSession } from "./ArcoreIndoorSession";
+import { NativeTrackingProvider } from "./NativeTrackingProvider";
 import { NativeViewerHostBridge, type NativeViewerProviderPortProps, type NativeViewerRequest } from "./NativeViewerHostBridge";
 
 export type NativeViewerHostProps = {
@@ -17,8 +17,7 @@ export type NativeViewerHostProps = {
 function defaultProvider({ request, onEvent, onClose }: NativeViewerProviderPortProps) {
   // The request is already bound to owner/walkthrough/navigation. A fresh native
   // mount uses the actual default broker; no caller token can start a camera.
-  return <ArcoreIndoorSession ownerScope={request.requestId} locationAuthority="external-viewer"
-    allowConditionalSdkPlane onEvent={onEvent} onClose={onClose} />;
+  return <NativeTrackingProvider request={request} onEvent={onEvent} onClose={onClose} />;
 }
 
 export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly = false, renderProvider }: NativeViewerHostProps) {

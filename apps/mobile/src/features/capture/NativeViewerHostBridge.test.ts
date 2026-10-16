@@ -1,6 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { createNativeViewerProvider, type NativeViewerProviderEvent } from "../../../../web/src/components/viewer/indoor-tracking/native-provider";
+import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture";
 import { nativeProviderFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-fixture";
 import { NativeViewerHostBridge, type NativeViewerRequest } from "./NativeViewerHostBridge";
 
@@ -30,6 +31,13 @@ describe("native WebView host (authored source/transport seam)",()=>{
     expect(h.events.at(-1)?.nativeViewer.diagnostic).toEqual(source.diagnostic);
     expect(h.events.at(-1)?.clock).toMatchObject({semantics:"receipt-only",mappedSessionMs:null,mappingErrorMs:null});
     expect(h.host.publish(request,nativeProviderFixture(2,2).nativeEvent,source.diagnostic)).toBe(false);
+    h.client.dispose();h.host.dispose();
+  });
+  it("forwards a pulled OSS candidate with exact native source provenance and backend world",async()=>{
+    const h=harness();await h.client.start();const request=h.requests.at(-1)!,source=basaltViewerFixture();
+    expect(h.host.publish(request,source.nativeEvent,source.diagnostic)).toBe(true);
+    expect(h.events.at(-1)?.nativeViewer.sourceEvent).toEqual(source.nativeEvent);expect(h.events.at(-1)?.nativeViewer.diagnostic).toEqual(source.diagnostic);
+    expect(h.events.at(-1)).toMatchObject({kind:"provider-pose",pose:{frameEpoch:"backend-frame-one",providerId:"basalt-observer-conditional"},clock:{semantics:"receipt-only",mappedSessionMs:null}});
     h.client.dispose();h.host.dispose();
   });
   it("never buffers a native pose without a current pull or invents a native lease",()=>{

@@ -23,6 +23,7 @@ vi.mock("react-native-webview",async()=>{
     React.useImperativeHandle(ref,()=>({injectJavaScript:(script:string)=>mock.scripts.push(script)}),[]);
     return React.createElement("div",{"data-testid":"real-host-webview-seam"});})};
 });
+vi.mock("./BasaltIndoorSession",()=>({BasaltIndoorSession:()=>null}));
 vi.mock("./ArcoreIndoorSession",async()=>{
   const React=await import("react");
   return {ArcoreIndoorSession:(props:ArcoreIndoorSessionProps)=>{mock.source=props;return React.createElement("div",{"data-testid":"native-source-seam"});}};
@@ -35,7 +36,11 @@ function load(target=url){act(()=>{mock.web!.onLoadStart!({nativeEvent:{url:targ
 function descriptor(){const raw=mock.scripts.findLast(s=>s.startsWith("window.__WALKTHU_NATIVE_VIEWER_V1__="))!;
   return JSON.parse(raw.slice("window.__WALKTHU_NATIVE_VIEWER_V1__=".length,-";true;".length)) as Record<string,unknown>|null;}
 function command(kind:string,extra:Record<string,unknown>={}){return{...descriptor(),kind,requestId:"current-web-request",webSessionId:"current-web-session",...extra};}
-function receive(data:unknown,target=url){act(()=>mock.web!.onMessage!({nativeEvent:{data:JSON.stringify(data),url:target}} as MessageEvent));}
+function receive(data:unknown,target=url){
+  act(()=>mock.web!.onMessage!({nativeEvent:{data:JSON.stringify(data),url:target}} as MessageEvent));
+  // Existing lifecycle controls choose ARCore explicitly; selection itself has a separate test.
+  const choose=screen.queryByRole("button",{name:"ARCore camera motion"});if(choose)fireEvent.click(choose);
+}
 
 describe("actual NativeViewerHost component (mock native rendering, real lifecycle/bridge)",()=>{
   it("mounts the real default source in external-viewer mode only after a current web request",()=>{

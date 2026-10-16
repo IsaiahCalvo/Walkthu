@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
+import { basaltViewerFixture } from "./native-provider-basalt-fixture";
 import { nativeProviderFixture } from "./native-provider-fixture";
 import type { NativeViewerEnvironment } from "./native-provider";
 
@@ -86,6 +87,22 @@ describe("actual viewer native provider integration (authored bridge, real engin
     expect(screen.getByRole("img",{name:"Movement estimate"})).toBeInTheDocument();
     act(()=>vi.advanceTimersByTime(1200));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
     deliver(response(6,5));deliver(response(7,6));expect(screen.queryByRole("img",{name:"Movement estimate"})).toBeNull();
+  });
+  it("registers conditional OSS translation on the real plan and loses registration on a worker-world reset",async()=>{
+    vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");render(<Host/>);geometry();await start();
+    const packet=(fixture:ReturnType<typeof basaltViewerFixture>)=>response(0,1,fixture);
+    deliver(packet(basaltViewerFixture(1,1)));expect(screen.getByText("Experimental native camera motion connected.")).toBeInTheDocument();
+    expect(accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).filter(e=>e.kind==="confirm-location")).toHaveLength(0);
+    tap(100);deliver(packet(basaltViewerFixture(3,2)));tap(300);deliver(packet(basaltViewerFixture(4,3)));
+    expect(parseFloat(screen.getByLabelText("Experimental estimated location").style.left)).toBeCloseTo(400,8);
+    const reset=basaltViewerFixture(5,4);reset.diagnostic.raw.worldEpoch="new-worker-world";reset.diagnostic.raw.frameEpoch="new-backend-frame";
+    if(reset.nativeEvent.kind!=="provider-pose")throw new Error("fixture");reset.nativeEvent.pose.frameEpoch="new-backend-frame";
+    deliver(packet(reset));expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
+    await act(async()=>fireEvent.click(screen.getByRole("button",{name:"Native camera"})));
+    const after=basaltViewerFixture(6,5);after.diagnostic.raw.worldEpoch="new-worker-world";after.diagnostic.raw.frameEpoch="new-backend-frame";
+    if(after.nativeEvent.kind!=="provider-pose")throw new Error("fixture");after.nativeEvent.pose.frameEpoch="new-backend-frame";
+    deliver(packet(after));expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
+    expect(screen.getByText("Confirm where you are to align camera motion.")).toBeInTheDocument();
   });
   it("pauses/stops native delivery and requires a fresh request after resume",async()=>{
     vi.useFakeTimers();render(<Host/>);geometry();await start();deliver(response(1,1));const old=response(2,2);

@@ -14,9 +14,12 @@ disables native transport. The URL must be HTTPS and point to the exact
 `/walkthroughs/[id]` path. Root owns the CaptureScreen entry and WebView13.16.0
 dependency; this leaf does not edit either.
 
-The default provider is the existing `ArcoreIndoorSession` in
-`locationAuthority="external-viewer"` mode, with its actual native broker factory.
-The native pane reports camera readiness/conditional signal only. It receives no
+The default provider offers one source choice per current web request:
+`BasaltIndoorSession` (open-source camera motion) or the existing
+`ArcoreIndoorSession` in `locationAuthority="external-viewer"` mode. Neither
+camera mounts before that choice. Closing the request unmounts its source;
+the native broker remains responsible for proving actual camera release before
+another source starts. The native pane reports source readiness only. It receives no
 plan dimensions or map-fix callback and constructs no duplicate location engine.
 Starting camera permissions/service still requires its explicit native controls
 and consent. No caller-supplied lease string bypasses the broker. An optional
@@ -54,8 +57,22 @@ broker remains responsible for actual camera close before a later start. Stop or
 resume does not silently restore an old registration. Unknown transport delivery
 is not a successful pose; full-packet cap and injection failures retain loss.
 
-The bridge admits only the existing conditional SDK-plane provider, with no
-reported accuracy or native-build qualification. Its physical up/clock accuracy
+The bridge admits the existing conditional ARCore SDK-plane source and the
+owned observer-backed Basalt conditional output, with no reported accuracy or
+native-build qualification. The Basalt producer performs the actual shared
+solver/graph-lineage admission. Browser checks validate its bounded output
+contract and current native input ownership; feature counts or convergence
+alone do not supply a browser pose. Basalt's configured gravity model is an
+explicit unmeasured assumption. Its source `frameEpoch` is retained, and a
+backend world/profile/reactor or native source-scope change stops the request
+and invalidates registration. It cannot disappear into a WebView request ID.
+Native camera frame/clock/metadata scope and consumed derived-grid dependencies
+remain in `diagnostic.sourceInput`, distinct from backend world identity.
+An absent receipt timestamp-source stays absent/unknown; no native IMU clock ID
+is fabricated. `actualBackendConsumedNs` describes consumed derived-grid
+provenance, not proof of raw ABI-pop equivalence or physical time mapping.
+
+The ARCore source's existing assumptions remain unchanged. Its physical up/clock accuracy
 remain unknown; native SDK plane evidence and any bounded hold stay in the raw
 diagnostics. Web receipt age is not acquisition age. All camera/IMU correlation
 groups remain intact. No pixels, customer plans or files are requested from the
@@ -69,10 +86,15 @@ physical clocks. Real APK/device and cloud viewer integration remain separate
 delivery checks. The preexisting full application CI is not a pass for this new
 source; root runs the combined gate after integration.
 
-Focused verification: 19 provider controls, 4 actual viewer-panel controls,
+Initial bridge verification, before the Basalt extension: 19 provider controls, 4 actual viewer-panel controls,
 13 existing panel controls, 13 host/transport controls and 8 host component
 controls pass (57 distinct tests). The final SPA amendment reran all 21 mobile
 host controls and all 17 panel controls. Full web/mobile TypeScript checks and
 scoped web ESLint pass. Earlier setup failures (wrong Vitest cwd, missing local
 dependency links), authored assertion/type errors and their corrected runs are
 retained in the accompanying check evidence. No engine equations were changed.
+
+The Basalt extension adds current input/context rejection, exact native provenance
+retention and an actual-panel two-fix/worker-reset path. Its focused results are
+recorded separately in `native-provider-basalt-checks/evidence.json`. These
+transport/rendering controls do not execute the native estimator on a device.
