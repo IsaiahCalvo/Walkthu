@@ -1,0 +1,159 @@
+{
+  "schema": "walkthu-geometric-policy-primary-source-review-v1",
+  "status": "source-reviewed-no-policy-change",
+  "sources": {
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp": {
+      "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564",
+      "bytes": 7151
+    },
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/vio_config.h": {
+      "sha256": "87495baed880c948df5f794c61658280a0f91f02c8a436172763c107c9c7ce8c",
+      "bytes": 3468
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp": {
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "bytes": 49655
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp": {
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+      "bytes": 20581
+    },
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h": {
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2",
+      "bytes": 6215
+    },
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/ba_utils.h": {
+      "sha256": "4dd7dd66a37e47d522b851cf650f3130a6569169f16a0b10107bdd87573e7acd",
+      "bytes": 5060
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_qr.cpp": {
+      "sha256": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e",
+      "bytes": 22975
+    },
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/linearization/landmark_block_abs_dynamic.hpp": {
+      "sha256": "5ed3a2082aa09ad41c22dd7ce36e4e904329b3d9ed446c84b106e57dc88e8927",
+      "bytes": 19639
+    },
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/linearization/landmark_block.hpp": {
+      "sha256": "491cbd5cb633f13923b8c440364e2b72db1ea8abf5b88c604a348367fa57115e",
+      "bytes": 4367
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/mapper.cpp": {
+      "sha256": "35bfa57f00b2a7762494738807a67cbecc3c3cb519b56902b527c678480e8c6f",
+      "bytes": 22512
+    },
+    "/workspace/scratch/basalt-runtime-external/source/LICENSE": {
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "bytes": 1537
+    }
+  },
+  "configured_case_config": {
+    "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "active_linearization": "ABS_QR",
+    "active_observation_stddev_px": 0.5,
+    "active_raw_huber_transition_px": 1.0,
+    "JSON_outlier_threshold_present_but_not_loaded": 3.0
+  },
+  "findings": [
+    {
+      "source": "src/utils/vio_config.cpp",
+      "lines": [
+        68,
+        69,
+        71,
+        179,
+        180,
+        183,
+        184
+      ],
+      "finding": "Noise and Huber are active; VIO outlier default and Cereal load commented out. Header member also commented at include/basalt/utils/vio_config.h67."
+    },
+    {
+      "source": "include/basalt/linearization/landmark_block_abs_dynamic.hpp",
+      "lines": [
+        158,
+        164,
+        168,
+        171,
+        173,
+        475,
+        481,
+        483,
+        485
+      ],
+      "finding": "Raw squared pixel Huber weight precedes sigma scaling; weight reduction is not hard rejection."
+    },
+    {
+      "source": "src/linearization/linearization_abs_qr.cpp",
+      "lines": [
+        208,
+        209,
+        213,
+        217,
+        218
+      ],
+      "finding": "Jacobians at linearization pose; current transform value recomputed when a pose is linearized. Diagnostic PRE/POST instant is not every iteration."
+    },
+    {
+      "source": "src/vi_estimator/ba_base.cpp",
+      "lines": [
+        183,
+        186,
+        188,
+        201,
+        270,
+        274,
+        288,
+        296,
+        301,
+        306
+      ],
+      "finding": "Optional raw-norm outlier map includes invalid projections; bad host or insufficient observations removes landmark, else removes selected observations."
+    },
+    {
+      "source": "src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "lines": [
+        484,
+        486,
+        492,
+        1061,
+        1274,
+        1286,
+        1290,
+        1405
+      ],
+      "finding": "Hard filtering remains TODO. LM acceptance uses mixed visual/inertial/bias/prior cost. State emitted after optimize_and_marg."
+    },
+    {
+      "source": "src/mapper.cpp",
+      "lines": [
+        138,
+        676,
+        677
+      ],
+      "finding": "Separate mapper UI invokes filter with UI threshold and min_num_obs4, not VIO."
+    },
+    {
+      "source": "include/basalt/utils/ba_utils.h",
+      "lines": [
+        101,
+        102,
+        121
+      ],
+      "finding": "Actual camera project validity and finite projected pixels precede stored pixel subtraction; observer checks finite residual afterward."
+    }
+  ],
+  "proposed_opt_in_inputs": [
+    "independently owned exact artifact/model/config/processing/engine/restart/target/capture/source-clock/frame identities",
+    "current admitted camera/internal-ID keysets; complete PRE and POST, zero drops",
+    "stored-current, finite/model-invalid/missing/nonfinite counts separated by camera and host age",
+    "raw pixel norms/moments and actual configured Huber/noise; not calibrated physical uncertainty",
+    "older-host temporal evidence; host-self zero alone unknown",
+    "immutable causal per-target states; explicit unknown/malformed/stale/order/reused-owner handling"
+  ],
+  "no_new_numeric_threshold_selected": true,
+  "no_estimator_or_default_gate_change": true,
+  "no_new_sensor_or_truth_rows_opened": true,
+  "statistical_inlier_or_covariance_or_observability_authority": false
+}
