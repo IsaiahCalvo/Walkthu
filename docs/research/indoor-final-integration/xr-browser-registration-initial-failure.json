@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-integrated-viewer-browser-attempt-v1",
+  "attempt": "4a4450c7-e9b6-4ec6-a9a4-1de6d3f6c29c",
+  "source_commit": "eb8ce3a54dfdaf21295c4ac1edd852f86aefb8ca",
+  "app_tree": "7a7c919f7aa23fc0366811921c71f3d24c6baa9a",
+  "script_sha256": "1be545e2f398528373e73686dc92e1e6aed3e0d2deb964536b2d230eec7844fd",
+  "elapsed_s": 45.37370208199718,
+  "browser_exit": 1,
+  "failure": "RuntimeError('check-indoor-runtime-browser.cjs exit 1')",
+  "server_readiness_cap_s": 120,
+  "browser_cap_s_per_command": 180,
+  "browser_commands": [
+    "check-indoor-runtime-browser.cjs"
+  ],
+  "external_artifact_directory": "/workspace/scratch/viewer-xr-browser-external/4a4450c7-e9b6-4ec6-a9a4-1de6d3f6c29c",
+  "evidence_limits": [
+    "Authored WebXR hardware and movement inputs; no sensor hardware, acquisition/calibration or phone accuracy qualification.",
+    "Actual viewer route, browser frame/motion sources, engine and local journal."
+  ],
+  "failure_classification": "Harness expected page marker to recover automatically after valid source frames; existing engine intentionally retires registration and ties on loss",
+  "app_change_after_failure": false,
+  "repair": "Harness now requires fresh local pose but no page estimate until two explicit physical fixes restore registration; same conservative engine contract",
+  "journal_sha256": "78044fab7eb67329a912614b22e56be5ce50d78964d382fecde033812ea866ca",
+  "cases_completed": 0
+}

@@ -209,6 +209,8 @@ async function metricScenario(browser, viewport) {
     assert.equal(before.snapshot.uncertainty, "unknown");
     assert.equal(before.snapshot.state, "estimated");
     await page.screenshot({ path: path.join(output, `synthetic-estimated-${viewport.width}.png`) });
+    let currentConfirmedFix = before.snapshot.lastConfirmedFix;
+    let confirmedFixCount = 2;
     for (const fault of ["unknown-emulation", "known-emulation", "unknown-visibility"]) {
       await page.evaluate(fault => {
         const fixture = window.__walkthuSyntheticXR;
@@ -221,7 +223,7 @@ async function metricScenario(browser, viewport) {
       const invalidated = await downloadJournal(page, `synthetic-${fault}-${viewport.width}`);
       assert.equal(invalidated.snapshot.localPose, null);
       assert.equal(invalidated.snapshot.pageEstimate, null);
-      assert.deepEqual(invalidated.snapshot.lastConfirmedFix, before.snapshot.lastConfirmedFix);
+      assert.deepEqual(invalidated.snapshot.lastConfirmedFix, currentConfirmedFix);
       const loss = journalEvents(invalidated).filter(event => event.kind === "provider-pose" && event.pose.tracking === "lost").at(-1);
       assert(loss, "Unknown or emulated frames must retire the previous tracked location");
       assert.equal(loss.clock.semantics, "receipt-only"); assert.equal(loss.clock.value, null);
@@ -229,7 +231,18 @@ async function metricScenario(browser, viewport) {
       await page.evaluate(() => { const fixture = window.__walkthuSyntheticXR;
         fixture.emulatedPosition = false; fixture.sessions.at(-1).visibilityState = "visible"; });
       await feedPose(page, 2);
-      await marker.waitFor({ timeout: 10000 });
+      const fresh = await downloadJournal(page, `synthetic-fresh-${fault}-${viewport.width}`);
+      assert(fresh.snapshot.localPose, "Fresh valid frames can restore only the local source pose");
+      assert.equal(fresh.snapshot.pageEstimate, null, "A retired map registration must not be silently reused");
+      assert.equal(await marker.count(), 0);
+      await feedPose(page, 0); await confirmOnPdf(page, 0.2);
+      await feedPose(page, 1); await confirmOnPdf(page, 0.4);
+      await feedPose(page, 2); await marker.waitFor({ timeout: 10000 });
+      const restored = await downloadJournal(page, `synthetic-reregistered-${fault}-${viewport.width}`);
+      confirmedFixCount += 2;
+      assert.equal(journalEvents(restored).filter(event => event.kind === "confirm-location").length, confirmedFixCount);
+      assert(restored.snapshot.pageEstimate);
+      currentConfirmedFix = restored.snapshot.lastConfirmedFix;
     }
 
     await page.getByRole("button", { name: "Link pages", exact: true }).click();
@@ -245,8 +258,8 @@ async function metricScenario(browser, viewport) {
     await page.getByRole("button", { name: "Done", exact: true }).click();
     const after = await downloadJournal(page, `synthetic-after-links-${viewport.width}`);
     const afterEvents = journalEvents(after);
-    assert.equal(afterEvents.filter(event => event.kind === "confirm-location").length, 2);
-    assert.deepEqual(after.snapshot.lastConfirmedFix, before.snapshot.lastConfirmedFix,
+    assert.equal(afterEvents.filter(event => event.kind === "confirm-location").length, confirmedFixCount);
+    assert.deepEqual(after.snapshot.lastConfirmedFix, currentConfirmedFix,
       "Page-link creation and browsing must never create or rewrite a physical fix");
     await page.evaluate(() => {
       const session = window.__walkthuSyntheticXR.sessions.at(-1);
@@ -265,7 +278,7 @@ async function metricScenario(browser, viewport) {
       physicalAccuracyQualified: false, setup, fix1, fix2, estimate,
       receiptOnlyUnknownTiming: true, pageBrowsingPreservedPhysicalFix: true,
       locationCardContained: true, compactSelectionUncovered: true,
-      unknownAndEmulatedPoseRetired: true, unknownVisibilityRetired: true, freshPoseRequiredForRecovery: true,
+      unknownAndEmulatedPoseRetired: true, unknownVisibilityRetired: true, freshPoseRequiredForRecovery: true, retiredRegistrationRequiresExplicitFixes: true, confirmedFixCount,
       hiddenPoseLost: true, stopCleanedSessionAndGL: true, pageErrors: errors };
   } catch (error) {
     await page.screenshot({ path: path.join(output, `failure-${viewport.width}.png`) }).catch(() => {});
