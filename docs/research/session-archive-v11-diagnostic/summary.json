@@ -1,0 +1,189 @@
+{
+  "schema": "walkthu-session-archive-v11-phase-diagnostic-results-v1",
+  "status": "passed-diagnostic-copy-only",
+  "selected": {
+    "passed": 1,
+    "skipped": 19,
+    "total_declared": 20,
+    "exit_code": 0,
+    "case_ms": 36850,
+    "original_case_limit_ms": 45000,
+    "whole_observed_after_receipt_write_s": 47.557232171006035,
+    "whole_cap_s": 120,
+    "execution_cap_s": 100,
+    "remaining_owned": []
+  },
+  "source_count": 1091,
+  "source_unchanged": true,
+  "canonical_test_changed": false,
+  "canonical_failed_attempt_still_failed": true,
+  "no_canonical_gate_promotion": true,
+  "phases": {
+    "generation-start": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "generation-start",
+      "elapsedMs": 0.049716999999873224,
+      "offered": 0,
+      "generationMs": 0,
+      "flushMs": 0,
+      "writer": {
+        "phase": "opening",
+        "reason": null,
+        "offeredThrough": 0,
+        "durableThrough": 0,
+        "queuedEntries": 0,
+        "queuedBytes": 0,
+        "durableRawRecords": 0,
+        "durableGapAttempts": 0
+      }
+    },
+    "generation-complete": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "generation-complete",
+      "elapsedMs": 25708.351763,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "recording",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 179968,
+        "queuedEntries": 32,
+        "queuedBytes": 19057,
+        "durableRawRecords": 179968,
+        "durableGapAttempts": 0
+      }
+    },
+    "close-start": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "close-start",
+      "elapsedMs": 25708.415122,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "recording",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 179968,
+        "queuedEntries": 32,
+        "queuedBytes": 19057,
+        "durableRawRecords": 179968,
+        "durableGapAttempts": 0
+      }
+    },
+    "close-complete": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "close-complete",
+      "elapsedMs": 25720.332324,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "closed",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 180000,
+        "queuedEntries": 0,
+        "queuedBytes": 0,
+        "durableRawRecords": 180000,
+        "durableGapAttempts": 0
+      },
+      "closeMs": 11.891738999998779,
+      "metadataRawRecords": 180000,
+      "metadataThroughSequence": 180000,
+      "metadataChunks": 2813
+    },
+    "prefix-verified": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "prefix-verified",
+      "elapsedMs": 25740.877537,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "closed",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 180000,
+        "queuedEntries": 0,
+        "queuedBytes": 0,
+        "durableRawRecords": 180000,
+        "durableGapAttempts": 0
+      }
+    },
+    "export-start": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "export-start",
+      "elapsedMs": 25741.31556,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "closed",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 180000,
+        "queuedEntries": 0,
+        "queuedBytes": 0,
+        "durableRawRecords": 180000,
+        "durableGapAttempts": 0
+      }
+    },
+    "export-complete": {
+      "diagnostic": "archive-stress-phase-v1",
+      "phase": "export-complete",
+      "elapsedMs": 36825.512734,
+      "offered": 180000,
+      "generationMs": 14042.631146000027,
+      "flushMs": 11520.259823000017,
+      "writer": {
+        "phase": "closed",
+        "reason": null,
+        "offeredThrough": 180000,
+        "durableThrough": 180000,
+        "queuedEntries": 0,
+        "queuedBytes": 0,
+        "durableRawRecords": 180000,
+        "durableGapAttempts": 0
+      },
+      "records": 180000,
+      "exportedChunks": 2813,
+      "exportMs": 11084.194723999997
+    }
+  },
+  "progress_samples": 532,
+  "timing_interpretation": {
+    "generation_segments_ms": 14042.631146000027,
+    "awaited_flush_ms": 11520.259823000017,
+    "export_ms": 11084.194723999997,
+    "includes": "phase-specific metadata/logging/event-loop overhead; no controlled causal comparison",
+    "source_acquisition_timestamps": "unchanged; diagnostic performance.now only",
+    "precise_external_outer_s": null
+  },
+  "actual_verified": {
+    "offered": 180000,
+    "durable_raw_records": 180000,
+    "export_records": 180000,
+    "chunks": 2813,
+    "gaps": 0,
+    "ring_retained_records": 8,
+    "ring_evictions": 179992,
+    "first_last_exact_serialized_records": "assertions passed",
+    "captured_prefix_complete": true,
+    "whole_session_complete": false
+  },
+  "resources": {
+    "samples": 83,
+    "min_overlay_free_bytes": 299008000,
+    "min_tmp_free_bytes": 2072064000,
+    "max_anon_shmem_kernel_bytes": 14228078592,
+    "oom_final": 0,
+    "oom_kill_final": 0,
+    "cache_delta_bytes": 0,
+    "reported_tmp_output_bytes_before_final_publication": 627834
+  },
+  "cpu2_released": true,
+  "owned_temporary_test_copy_removed": true
+}

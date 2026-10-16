@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-session-archive-v11-phase-diagnostic-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/README.md",
+      "bytes": 3350,
+      "sha256": "15a2c24bd0c2a9e07321a1cf644be5880753914ad2a0e3cbdfc2e9cb21da942f"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/diagnostic-source.test.ts",
+      "bytes": 18025,
+      "sha256": "6d555a4282087d696e332fe498dcb987251d63c360347890d1da386f7cd91c35"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/plan.json",
+      "bytes": 229658,
+      "sha256": "699e18ec71f15e0f91d3dfeef8276e6b838423d3e026872e3052f747715d52b4"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/receipt.json",
+      "bytes": 302807,
+      "sha256": "47e595e5d23b55410ae67c69d30076e930ac40f8458a5ce8764484194872c6ad"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/resource-watch.jsonl",
+      "bytes": 21195,
+      "sha256": "8bb877a3564109f43f5d7eb88a85db487319b3751a1737d73264c07d224c59c3"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/run.py",
+      "bytes": 6681,
+      "sha256": "4d4d5de68b18ba48bc39aa32b74763e7edbc3e56b8278ee5cdabc19465adbd4f"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/summary.json",
+      "bytes": 5584,
+      "sha256": "3eff8afd50c5c128ea7772aa6be8d91a14faf7e7d08f904e6b6124d0b90e1258"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/terminal.json",
+      "bytes": 205,
+      "sha256": "ec945a315a76dce92dee9f136fbc8a9a7c68aeed7b84535ac572707ffbdfa373"
+    },
+    {
+      "path": "docs/research/session-archive-v11-diagnostic/test.log",
+      "bytes": 200563,
+      "sha256": "9f79d9fffe71d0679e907d46109a2def7e8186eb62a3e50fb032c2b42ac3796d"
+    }
+  ]
+}
