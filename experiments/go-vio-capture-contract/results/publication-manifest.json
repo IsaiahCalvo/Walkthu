@@ -1,0 +1,83 @@
+{
+  "format": "go-vio-capture-contract-publication-v1",
+  "scope": "noncircular-source-and-software-conformance-evidence-only",
+  "audited_source_commit": "ad7dbf0",
+  "source_sha256": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28",
+  "files": [
+    {
+      "path": "experiments/go-vio-capture-contract/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/README.md",
+      "bytes": 3027,
+      "sha256": "abc8b5d6724419c5552b663e108a1270543e1d9c97d49e089aeddb2ea5e268bd"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/contract.cjs",
+      "bytes": 19484,
+      "sha256": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/contract.test.cjs",
+      "bytes": 19417,
+      "sha256": "fda2e6432e28e283107fd1eb5a60189d3aa9a8982bfb81bfee064a8a40c19559"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/protocol.md",
+      "bytes": 2387,
+      "sha256": "a21765440e6b7d787eaaf57ba11a4b00c78f40081d4caf7b1096c2d61ff5bd0b"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/independent-parent-oracle.json",
+      "bytes": 426,
+      "sha256": "e81ccbd2f7e8b0793153121f3045d273299bb5260bd7a2c7119bb958a0ba294d"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/independent-parent-tests.txt",
+      "bytes": 2895,
+      "sha256": "ad380018c98c17cc1a265c44de15a33fb6850ba07abfa3b1ad116622c6bcb037"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/node-tests-domain.txt",
+      "bytes": 2902,
+      "sha256": "8565d552cd472b00eb16136b6eeb75647b8f579e20079c8ef268f5e3acc1dcc7"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/node-tests-rounding.txt",
+      "bytes": 2793,
+      "sha256": "b62867cc57d9fd12b56f5d3661dfbf187fb77f7cdaa8dbdda455a721b5cec80b"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/node-tests.txt",
+      "bytes": 2568,
+      "sha256": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/validation-initial.json",
+      "bytes": 1838,
+      "sha256": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/validation-rounding.json",
+      "bytes": 2745,
+      "sha256": "db7b8c05e1062fb1e3a85912b9499a8b8d31c3a65654da0b9ee442c6c42ff285"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/results/validation.json",
+      "bytes": 4220,
+      "sha256": "cf2c8deb887a158e797336e1e98be66ffd412c1cc5bff13645383b3ef33e7417"
+    },
+    {
+      "path": "experiments/go-vio-capture-contract/source-pins.json",
+      "bytes": 11826,
+      "sha256": "9b0ac4c91ba2cf96908f4931b09c3da7c6940c1515152423893605d7bf65b187"
+    },
+    {
+      "path": "docs/research/go-vio-capture-contract.md",
+      "bytes": 17260,
+      "sha256": "d4241b697938768a6f3853e2ab49c2ceff9e38658f73a647ead43fac033bc222"
+    }
+  ]
+}

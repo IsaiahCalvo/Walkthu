@@ -1,0 +1,11 @@
+{
+  "scope": "independent Python Fraction/struct oracle over authored floating inputs; no sensor trace, pose, dataset, browser or native execution",
+  "seed": 504511520,
+  "conversion_cases": 505,
+  "receipt_cases": 500,
+  "receipt_accepted_cases": 357,
+  "checks_passed": 1005,
+  "all_pass": true,
+  "source_sha256": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28",
+  "wall_seconds": 0.19102171499980614
+}

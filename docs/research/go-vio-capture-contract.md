@@ -173,7 +173,14 @@ receipt/readback-order validation. Both were corrected with authored regressions
 rejected relabelling a native receipt as the DOM performance domain; the real
 native producer has no such domain claim. **21 final controls passed in
 6,835.634308 ms**. That cloud duration is a conformance result, not phone
-performance. Syntax and diff checks also passed. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
+performance. Syntax and diff checks also passed. Independent parent review
+reran all 21 tests (491.860714 ms) and checked 505 binary64 conversions plus
+500 receipt probes against a separate Python Fraction/struct oracle; 357 probes
+were admitted and **all 1,005 cases passed**, including exact source bits/ns,
+overflow and outward arithmetic enclosure. The [oracle aggregate][parentoracle]
+and [parent test log][parenttests] retain that software-only evidence. No sensor,
+dataset, physical capture or actual browser/native execution occurred in these
+independent checks. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
 values, context/geometry/optical changes, optional-clock disappearance/rollback,
 zero live media time, duplicate ordinals, stale/suspended probe replies, conditional
 offset arithmetic, no CoreMotion/clock extrapolation, int64 overflow, binary64
@@ -215,3 +222,5 @@ phone yaw never becomes pedestrian travel direction.
 [rnnow]: https://github.com/facebook/react-native/blob/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/nativemodule/webperformance/NativePerformance.cpp
 [rntime]: https://github.com/facebook/react-native/blob/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/ReactCommon/react/timing/primitives.h
 [rnutility]: https://github.com/facebook/react-native/blob/95cffbff2e071e278987c7d7cd51fbc970dd5622/packages/react-native/src/private/webapis/performance/internals/Utilities.js
+[parentoracle]: ../../experiments/go-vio-capture-contract/results/independent-parent-oracle.json
+[parenttests]: ../../experiments/go-vio-capture-contract/results/independent-parent-tests.txt

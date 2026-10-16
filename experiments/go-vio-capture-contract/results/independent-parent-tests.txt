@@ -1,0 +1,33 @@
+(node:176162) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/indoor-go-vio-capture-contract/apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/indoor-go-vio-capture-contract/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ browser metadata is copied with raw clocks, exact transform and all physical qualification unknown (8.997927ms)
+✔ optional browser captureTime is retained as source reported, not precise acquisition or IMU clock mapping (1.08197ms)
+✔ fallback mediaTime and composition ordinal never become native frame identity (1.885202ms)
+✔ native GL readback summary cannot become per-frame observations or source acquisition (2.731101ms)
+✔ malformed values, arrays/coercion, counters and wrong clock semantics fail closed (10.243506ms)
+✔ capture guard retains fixed-size clock watermarks across absent optional clocks (3.736545ms)
+✔ geometry/camera/frame changes and callback duplicates require fresh epoch/backend reset (12.036987ms)
+✔ live mediaTime may stay zero: equality is not freshness or stationary proof (1.098686ms)
+✔ four-clock receipt bounds use correct offset signs without choosing symmetric delay (1.619455ms)
+✔ receipt mapping cannot extrapolate, map CoreMotion, or pretend unknown drift/precision are zero (1.016832ms)
+✔ equal-rate assumption, nonnegative network delay and bounded turnaround are explicit gates (1.007619ms)
+✔ stale/replayed/suspend replies and rollback cannot establish new offset bounds (1.039719ms)
+✔ native iOS IMU preserves binary64 source seconds and asynchronous stream identity (1.641256ms)
+✔ actual existing browser capture controller feeds this metadata boundary under authored hardware (223.426276ms)
+✔ actual existing native GL controller summary feeds boundary without inventing frame metadata (8.109154ms)
+✔ optional Image Capture track settings retain source units without fabricating per-frame exposure/K (1.709905ms)
+✔ source seconds convert exactly through binary64 rational arithmetic without JS ns precision loss (1.01535ms)
+✔ mechanical ns conversion tie-to-even, subnormal, exact int64 overflow and invalid guards (1.06232ms)
+✔ adversarial large/cancelled receipt coordinates enclose exact rational offset and mapped bounds (2.234926ms)
+✔ native processing provenance rejects impossible completion/receipt ordering and mismatched epochs (0.931161ms)
+✔ native receipt provenance cannot claim the browser performance domain by relabelling (0.652489ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 491.860714

@@ -28,7 +28,20 @@
   },
   "actual_phone_or_browser_run": false,
   "live_app_QR_nativebuild_deployment_changed": false,
-  "independent_review": "parent-source-review-follow-up-pending",
+  "independent_review": {
+    "state": "pass",
+    "reviewed_source_commit": "ad7dbf0",
+    "reviewer": "root independent source/Node and Python Fraction/struct oracle",
+    "node_tests_passed": 21,
+    "node_tests_failed": 0,
+    "node_duration_ms": 491.860714,
+    "oracle_conversion_cases": 505,
+    "oracle_receipt_cases": 500,
+    "oracle_admitted_receipt_cases": 357,
+    "oracle_checks_passed": 1005,
+    "oracle_wall_s": 0.19102171499980614,
+    "no_sensor_dataset_native_or_browser_execution": true
+  },
   "files_sha256": {
     "experiments/go-vio-capture-contract/contract.cjs": "04cb078a0acaaabff5d51f48530b07b5247f361d8b50eeb7624fe4d2e80f9c28",
     "experiments/go-vio-capture-contract/contract.test.cjs": "fda2e6432e28e283107fd1eb5a60189d3aa9a8982bfb81bfee064a8a40c19559",
@@ -38,7 +51,9 @@
     "experiments/go-vio-capture-contract/results/node-tests-rounding.txt": "b62867cc57d9fd12b56f5d3661dfbf187fb77f7cdaa8dbdda455a721b5cec80b",
     "experiments/go-vio-capture-contract/results/node-tests-domain.txt": "8565d552cd472b00eb16136b6eeb75647b8f579e20079c8ef268f5e3acc1dcc7",
     "experiments/go-vio-capture-contract/results/validation-initial.json": "a5382112c23f7aaebcdf1c22e107b7311ba1b1191ec6c117916c8033fd32c4ce",
-    "experiments/go-vio-capture-contract/results/validation-rounding.json": "db7b8c05e1062fb1e3a85912b9499a8b8d31c3a65654da0b9ee442c6c42ff285"
+    "experiments/go-vio-capture-contract/results/validation-rounding.json": "db7b8c05e1062fb1e3a85912b9499a8b8d31c3a65654da0b9ee442c6c42ff285",
+    "experiments/go-vio-capture-contract/results/independent-parent-oracle.json": "e81ccbd2f7e8b0793153121f3045d273299bb5260bd7a2c7119bb958a0ba294d",
+    "experiments/go-vio-capture-contract/results/independent-parent-tests.txt": "ad380018c98c17cc1a265c44de15a33fb6850ba07abfa3b1ad116622c6bcb037"
   },
   "historical_initial_validation": {
     "path": "experiments/go-vio-capture-contract/results/validation-initial.json",
