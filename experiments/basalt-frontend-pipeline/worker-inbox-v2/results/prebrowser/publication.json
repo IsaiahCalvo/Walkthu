@@ -1,0 +1,26 @@
+{
+  "assets-manifest.json": {
+    "bytes": 6900,
+    "sha256": "cfc70972a4fcb1d6864e1f19c50e69bbc795ca8c38d848c65550cf4ae0132212"
+  },
+  "assets-observation.json": {
+    "bytes": 1452,
+    "sha256": "989dd5c1ad4c99c229609bef7548bcc223d4300550c47d200baffa8c692f953b"
+  },
+  "assets-receipt.json": {
+    "bytes": 1826,
+    "sha256": "9e59b977921b4124979c6cf0c3ce9a1f70a8515c10c0d7e85cb21f557ef3304a"
+  },
+  "controls-observation.json": {
+    "bytes": 1461,
+    "sha256": "b6f9b2add93ac06ebfb8bbc7e667e6c3a4837c6843c3019c7d21ca061451fe6f"
+  },
+  "controls-receipt.json": {
+    "bytes": 1827,
+    "sha256": "3b74bad04b1892aa4be73e55dd0d0541d3d007340e898c5d63d1e9453a01667b"
+  },
+  "controls-stdout.txt": {
+    "bytes": 4223,
+    "sha256": "20e69799b838d754981f786aea2e0248111e67185c3a090ed83c0b83f687b6f0"
+  }
+}

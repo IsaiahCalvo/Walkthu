@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: row/ordered trace become durable before next expectation admitted
+ok 1 - row/ordered trace become durable before next expectation admitted
+  ---
+  duration_ms: 775.433349
+  type: 'test'
+  ...
+# Subtest: same count changed source vector/header is rejected
+ok 2 - same count changed source vector/header is rejected
+  ---
+  duration_ms: 89.674262
+  type: 'test'
+  ...
+# Subtest: failure before footer retains full accepted row and unknown tail
+ok 3 - failure before footer retains full accepted row and unknown tail
+  ---
+  duration_ms: 168.94876
+  type: 'test'
+  ...
+# Subtest: wrong footer hash cannot make accepted data acknowledged
+ok 4 - wrong footer hash cannot make accepted data acknowledged
+  ---
+  duration_ms: 105.570848
+  type: 'test'
+  ...
+# Subtest: all sequential rows and trace/footer records survive ordered IO
+ok 5 - all sequential rows and trace/footer records survive ordered IO
+  ---
+  duration_ms: 371.355873
+  type: 'test'
+  ...
+# Subtest: aborted partial body is retired with explicit failed-body count
+ok 6 - aborted partial body is retired with explicit failed-body count
+  ---
+  duration_ms: 173.227022
+  type: 'test'
+  ...
+# Subtest: journal rejects external or ambiguous routes before fetch
+ok 7 - journal rejects external or ambiguous routes before fetch
+  ---
+  duration_ms: 10.222091
+  type: 'test'
+  ...
+# Subtest: hashed durable receipt exactly binds bytes and owned id
+ok 8 - hashed durable receipt exactly binds bytes and owned id
+  ---
+  duration_ms: 285.564108
+  type: 'test'
+  ...
+# Subtest: wrong stored digest retires rather than ACKing
+ok 9 - wrong stored digest retires rather than ACKing
+  ---
+  duration_ms: 46.076841
+  type: 'test'
+  ...
+# Subtest: no second journal queues behind an outstanding body
+ok 10 - no second journal queues behind an outstanding body
+  ---
+  duration_ms: 16.113176
+  type: 'test'
+  ...
+# Subtest: pixel field and oversized body fail before network
+ok 11 - pixel field and oversized body fail before network
+  ---
+  duration_ms: 44.335476
+  type: 'test'
+  ...
+# Subtest: close aborts only the owned outstanding research fetch
+ok 12 - close aborts only the owned outstanding research fetch
+  ---
+  duration_ms: 22.752061
+  type: 'test'
+  ...
+# Subtest: next frame is refused until exact durable tail consumed
+ok 13 - next frame is refused until exact durable tail consumed
+  ---
+  duration_ms: 107.23552
+  type: 'test'
+  ...
+# Subtest: late900ms result remains rejected before timer callback
+ok 14 - late900ms result remains rejected before timer callback
+  ---
+  duration_ms: 38.099931
+  type: 'test'
+  ...
+# Subtest: durable wait never relaxes frame1001watchdog
+ok 15 - durable wait never relaxes frame1001watchdog
+  ---
+  duration_ms: 32.11357
+  type: 'test'
+  ...
+# Subtest: research drain gap remains in unchanged wholeUI250gate
+ok 16 - research drain gap remains in unchanged wholeUI250gate
+  ---
+  duration_ms: 32.850399
+  type: 'test'
+  ...
+# Subtest: durable deadline retires and preserves unknown tail
+ok 17 - durable deadline retires and preserves unknown tail
+  ---
+  duration_ms: 31.904382
+  type: 'test'
+  ...
+# Subtest: trace routes to current frame and never old init closure
+ok 18 - trace routes to current frame and never old init closure
+  ---
+  duration_ms: 400.831735
+  type: 'test'
+  ...
+# Subtest: full raw row is journaled but absent bounded parent completion
+ok 19 - full raw row is journaled but absent bounded parent completion
+  ---
+  duration_ms: 30.752453
+  type: 'test'
+  ...
+# Subtest: journal failure after primary completion never publishes durable success
+ok 20 - journal failure after primary completion never publishes durable success
+  ---
+  duration_ms: 35.331233
+  type: 'test'
+  ...
+# Subtest: one flight persists through durable wait, no queued second packet
+ok 21 - one flight persists through durable wait, no queued second packet
+  ---
+  duration_ms: 30.337624
+  type: 'test'
+  ...
+# Subtest: overflowed owned stage batch cannot become a durable success
+ok 22 - overflowed owned stage batch cannot become a durable success
+  ---
+  duration_ms: 20.762933
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6694.019401

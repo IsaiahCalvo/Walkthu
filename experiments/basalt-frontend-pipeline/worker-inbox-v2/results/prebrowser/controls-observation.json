@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "source_commit": "a26e21a",
+  "plan_sha256": "579f6322f6cf27c5c8fe7b8cc4089b1f49e5f526cd3cf52244d38a2c363093e5",
+  "candidate_whole_cap_s": 120,
+  "safety_observer_cap_s": 135,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root post-web/mobile/types checks and realguest may overlap; CPU2 reserved; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-controls-a3bbbd99-5638-4a5e-adcc-61206d4c536e",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/stage.py",
+    "controls",
+    "--plan-sha256",
+    "579f6322f6cf27c5c8fe7b8cc4089b1f49e5f526cd3cf52244d38a2c363093e5"
+  ],
+  "started_utc": "2026-10-16T19:15:00Z",
+  "pid": 297014,
+  "exit_code": 0,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 176,
+    "sha256": "c3f09feee3b0f4c203c8741b6c153e89d61a4b2544595966c5c4b8dd6191bfda"
+  },
+  "complete_process_wall_s": 19.061946328001795
+}

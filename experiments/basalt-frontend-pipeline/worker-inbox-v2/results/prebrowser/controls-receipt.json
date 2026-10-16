@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "id": "worker-controls-fb603479-5388-4501-b33b-66c835114cd2",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-controls-fb603479-5388-4501-b33b-66c835114cd2",
+  "whole_cap_s": 120,
+  "plan_sha256": "579f6322f6cf27c5c8fe7b8cc4089b1f49e5f526cd3cf52244d38a2c363093e5",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/journal.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/inbox.test.cjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/runtime.test.mjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-inbox-v2/page.test.cjs"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 7.8659967900021,
+  "expected_controls": 22,
+  "all22_controls_passed": true,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "disk_bytes": 5717,
+  "stdout_sha256": "20e69799b838d754981f786aea2e0248111e67185c3a090ed83c0b83f687b6f0",
+  "elapsed_s": 17.355671295983484
+}
