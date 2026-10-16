@@ -89,6 +89,14 @@ def main():
             if sha(folder/'wasm-estimator.o')!=reused['object']['sha256'] or sha(folder/'wasm-estimator.d')!=reused['depfile']['sha256']:raise ValueError('copied-completed-estimator-identity')
             r['steps']['estimator-reuse']={'status':'passed','origin':reused['receipt'],'object':reused['object'],'depfile':reused['depfile'],'original_compiler_command':reused['original_compiler_command'],'new_estimator_compile':False,'retrospective_original_header_admission':reused['retrospective_admission']}
             r['dependency_evidence']['estimator-reuse']=reused['dependency_sha256'];save()
+        for reused in plan.get('reuse_bridges',[]):
+            name=reused['stage']+'-reuse';r['steps'][name]={'status':'pending'};save();watch.sample(name)
+            for path,digest in reused['dependency_sha256'].items():
+                if known.get(path)!=digest or sha(path)!=digest:raise ValueError('reused-bridge-compiled-input-drift')
+            for extension,key in [('.o','object'),('.d','depfile')]:
+                target=folder/(reused['basename']+extension);shutil.copyfile(reused[key]['path'],target)
+                if sha(target)!=reused[key]['sha256']:raise ValueError('copied-completed-bridge-identity')
+            r['steps'][name]={'status':'passed','origin':reused['receipt'],'object':reused['object'],'depfile':reused['depfile'],'original_compiler_command':reused['original_compiler_command'],'new_bridge_compile':False};r['dependency_evidence'][name]=reused['dependency_sha256'];save()
         for job in plan['commands']:
             argv=[v.replace('@BUILD@',str(folder))for v in job['command']];command(job['name'],argv,job['cap_s'])
             dep=job.get('depfile',job.get('excluded_header_depfile'))

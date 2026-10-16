@@ -187,3 +187,24 @@ contains zero estimator compiles and retains the same resource watchdog and
 finite 900s/840s phase bounds. Prior 27.030s and 242.942s failed phases remain
 separate measured costs. No numerical expression, gate, calibration, source data
 or provider/default policy changed. New actual artifact/replay remains pending.
+
+
+The zero-estimator continuation passed all remaining preflights and both bridge
+compiles. Its first context wrapper hit the inherited 90s compiler cap, with
+90.807797349s including owned cleanup; whole attempt failed at 181.156338759s.
+Source guards matched, OOM remained zero, all owned groups were absent. This
+partial wrapper is never reused. Receipt
+`535368fb0d7fd6a59914addf6a97e0a9350928a727c2fb1388a9ca72f5c1fcd2`
+and publication `4d657f2a048801e662b351471f0829196009a1106c005825c0ae6bd62c7c4d17`
+retain the actual resource failure and all unexecuted denominators.
+
+The next mechanical plan raises each wrapper allowance to180s within the same
+finite900s/840s phase, and verifies/reuses both complete bridge objects with
+successful actual commands, full depfiles/current hashes and failed receipt.
+The complete estimator also remains reused. There are zero estimator/bridge
+compiles in the new plan; only the two wrappers and links remain, with dependency
+preflights first and the same cgroup/OOM/disk guard. No numeric, algorithm,
+calibration, gate, scope, source data or default changes. Earlier failed phases
+remain separately charged and are not called artifact passes.
+
+Next plan: `/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-wrappers-v5.json`, SHA256 `d3b0d7162b3a0071d572d871d59fcc3fedf1284f7c6fca2f402f071b4562d5b0`.

@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "retained90s-wrapper-timeout-after-both-bridges-pass",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 1994226,
+      "sha256": "535368fb0d7fd6a59914addf6a97e0a9350928a727c2fb1388a9ca72f5c1fcd2"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 90940,
+      "sha256": "80ab75a77b42368667bc7d409f0f23a969d92b270f6634101e7b19dce5c4f28b"
+    },
+    {
+      "path": "tracking240-reactor.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "wasm-bridge.d",
+      "bytes": 114604,
+      "sha256": "bf6e05f53c63553dca2a5a47e39fd970b152adbdb8746790c7a5cca9239e85ae"
+    },
+    {
+      "path": "wasm-residual-bridge.d",
+      "bytes": 100530,
+      "sha256": "c54fa13bfdf2e24af49a69fea0d7d96d9221925906c1bc41d8e53faef5fe5095"
+    }
+  ]
+}
