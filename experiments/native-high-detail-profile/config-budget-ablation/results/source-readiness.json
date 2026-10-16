@@ -1,0 +1,21 @@
+{
+  "schema": "high-detail-config15-source-readiness/v1",
+  "planSha256": "4aaf41ffb5b191a2a11a9fbeaed4eb36fdb8c316f428aafbf9135a6a2fab044b",
+  "actualPreflightPins": 516,
+  "preflightSeconds": 1.0998680950142443,
+  "exactRuntimeSnapshots": 18,
+  "configVariantSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "sourceConfigSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "onlyConfigTokenDelta": true,
+  "calibrationUnchangedSha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+  "all401ImagePinsSame": true,
+  "bothCsvPinsSame": true,
+  "expectedAuthoredControls": 14,
+  "controlsStatus": "UNRUN",
+  "sourceBundleStatus": "UNRUN",
+  "public610Status": "UNRUN",
+  "resourceEstimateBytes": 2147483648,
+  "notHardQuotaOrReservation": true,
+  "sourceNodeOrWasmExecution": false,
+  "GTRead": false
+}

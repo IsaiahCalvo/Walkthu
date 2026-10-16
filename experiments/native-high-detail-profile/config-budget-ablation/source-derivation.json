@@ -1,0 +1,154 @@
+{
+  "schema": "high-detail-config15-snapshot-derivation/v1",
+  "baselineCommit": "daec19da",
+  "files": [
+    {
+      "file": "backend.mjs",
+      "baselineSha256": "e37a6447add16778c5b293e0579eb0e5390aa95cc9bea434125096c20cf78ce0",
+      "variantSha256": "e37a6447add16778c5b293e0579eb0e5390aa95cc9bea434125096c20cf78ce0",
+      "exact": true
+    },
+    {
+      "file": "client.mjs",
+      "baselineSha256": "26429646080eec5183f62dd58dfdd3e61860a450648a706083972223da2e3bcb",
+      "variantSha256": "26429646080eec5183f62dd58dfdd3e61860a450648a706083972223da2e3bcb",
+      "exact": true
+    },
+    {
+      "file": "contract.mjs",
+      "baselineSha256": "562d0a13eb6a8ffece4aa43387a20d69fd5264904860f868adb15aa3ea0d4937",
+      "variantSha256": "562d0a13eb6a8ffece4aa43387a20d69fd5264904860f868adb15aa3ea0d4937",
+      "exact": true
+    },
+    {
+      "file": "entry.mjs",
+      "baselineSha256": "a8f4689dfd4001360ebd4283fedba845dbcbbb2d27f3e8bcb359764ac7edfb54",
+      "variantSha256": "a8f4689dfd4001360ebd4283fedba845dbcbbb2d27f3e8bcb359764ac7edfb54",
+      "exact": true
+    },
+    {
+      "file": "inbox.cjs",
+      "baselineSha256": "c6475d0578b8873a8f043c1c70041d9c5d1123334f320579314fdaba4bdb4a3e",
+      "variantSha256": "c6475d0578b8873a8f043c1c70041d9c5d1123334f320579314fdaba4bdb4a3e",
+      "exact": true
+    },
+    {
+      "file": "journal.mjs",
+      "baselineSha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d",
+      "variantSha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d",
+      "exact": true
+    },
+    {
+      "file": "materialize.cjs",
+      "baselineSha256": "018b4cb3b9b630d06fb2fb9cd562bc6659582a7c93dbbd5ee951e3193cbdee4b",
+      "variantSha256": "018b4cb3b9b630d06fb2fb9cd562bc6659582a7c93dbbd5ee951e3193cbdee4b",
+      "exact": true
+    },
+    {
+      "file": "pipeline.mjs",
+      "baselineSha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e",
+      "variantSha256": "7d2df95254cca9cd2be2df991549f63f4152259ae2ce8f0fd231c88dde4f4b0e",
+      "exact": true
+    },
+    {
+      "file": "post.ts",
+      "baselineSha256": "f0e624bf4df6f0158470ba548294d7416818b963f651788a81f4a70a6a55b029",
+      "variantSha256": "f0e624bf4df6f0158470ba548294d7416818b963f651788a81f4a70a6a55b029",
+      "exact": true
+    },
+    {
+      "file": "producer-owner.cjs",
+      "baselineSha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1",
+      "variantSha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1",
+      "exact": true
+    },
+    {
+      "file": "producer.py",
+      "baselineSha256": "ea890b9ef58c3ec88d557bca6cb8421e9a404752d3e1a5f7c3a676299aae737d",
+      "variantSha256": "ea890b9ef58c3ec88d557bca6cb8421e9a404752d3e1a5f7c3a676299aae737d",
+      "exact": true
+    },
+    {
+      "file": "profile.mjs",
+      "baselineSha256": "0fcf357eceff41e973770194c597c764781d22cb1554943461a2d89efe04fb1b",
+      "variantSha256": "0fcf357eceff41e973770194c597c764781d22cb1554943461a2d89efe04fb1b",
+      "exact": true
+    },
+    {
+      "file": "retirement.mjs",
+      "baselineSha256": "3d25f383e84dfa55bde455a377051eeed0b4d08ade3b22e6661beee223cf9b62",
+      "variantSha256": "3d25f383e84dfa55bde455a377051eeed0b4d08ade3b22e6661beee223cf9b62",
+      "exact": true
+    },
+    {
+      "file": "run.mjs",
+      "baselineSha256": "a351b6ea68d40c8bb2f4211eb68a1c593d1593509657d8627849875180d1201a",
+      "variantSha256": "a351b6ea68d40c8bb2f4211eb68a1c593d1593509657d8627849875180d1201a",
+      "exact": true
+    },
+    {
+      "file": "runtime.mjs",
+      "baselineSha256": "89c9bf7dead05b8bf0c9000128ef1a6793180cdc9877956d43d080c5c38a64a4",
+      "variantSha256": "89c9bf7dead05b8bf0c9000128ef1a6793180cdc9877956d43d080c5c38a64a4",
+      "exact": true
+    },
+    {
+      "file": "seal-bundle.py",
+      "baselineSha256": "267182918a9e9cafde23ce9eb0bda430b452c2296a8a520c44beaa976d367da7",
+      "variantSha256": "267182918a9e9cafde23ce9eb0bda430b452c2296a8a520c44beaa976d367da7",
+      "exact": true
+    },
+    {
+      "file": "seal-output.py",
+      "baselineSha256": "3c5699eea15a8eaccfa36eaa45876cd401e8512e231394de787d0ce95b274032",
+      "variantSha256": "3c5699eea15a8eaccfa36eaa45876cd401e8512e231394de787d0ce95b274032",
+      "exact": true
+    },
+    {
+      "file": "stage.py",
+      "baselineSha256": "4ce421737fccb582ea1ecc0201c1afb30c6ccf693863ee5e522730c4c90564fb",
+      "variantSha256": "504e31c161ffb24ee862d030c6c740479b1e33c31309c9ca8e3cac113fdc03ef",
+      "exact": false
+    },
+    {
+      "file": "telemetry.mjs",
+      "baselineSha256": "40f7342baa229493dc7e8d5695592e9b65f5748bb8be94ba68c89025a9aaa690",
+      "variantSha256": "40f7342baa229493dc7e8d5695592e9b65f5748bb8be94ba68c89025a9aaa690",
+      "exact": true
+    },
+    {
+      "file": "source.test.mjs",
+      "baselineSha256": "310cd685235a70c3cbb7f83e6f84f8b99b304a51a44cb371c1ecb1f7cd141f46",
+      "variantSha256": "e81a526545bffad38d1b1832e58134707e87d1c37e8d186a46bc65839f99dd6b",
+      "exact": false
+    }
+  ],
+  "runtimeNumericalAlgorithmUnchanged": true,
+  "changedOrchestration": "distinct output prefix,14 controls; exact reviewed runtime thresholds and bounds unchanged",
+  "profileHelper": "unchanged baseline config7 source helper is retained for compatibility; actual generated immutable files are admitted by current actual generic model-context hashes",
+  "explicitChangedFiles": {
+    "stage.py": "distinct budget15 output prefix and expected14-control denominator only",
+    "source.test.mjs": "preserve9 compatibility controls, add5 config/baseline controls"
+  },
+  "exactRuntimeFiles": [
+    "backend.mjs",
+    "client.mjs",
+    "contract.mjs",
+    "entry.mjs",
+    "inbox.cjs",
+    "journal.mjs",
+    "materialize.cjs",
+    "pipeline.mjs",
+    "post.ts",
+    "producer-owner.cjs",
+    "producer.py",
+    "profile.mjs",
+    "retirement.mjs",
+    "run.mjs",
+    "runtime.mjs",
+    "seal-bundle.py",
+    "seal-output.py",
+    "telemetry.mjs"
+  ],
+  "noModuleOrDataExecution": true
+}

@@ -1,0 +1,6 @@
+// MIT. Provided public rig only; never Android API or acquired device evidence.
+export{boundedData}from'../worker/variant/experiments/basalt-generic-native-worker/native-worker-host/contract.mjs';
+export const PROTOCOL='walkthu-high-detail-provided-flow-runtime/v1',TRANSPORT='walkthu-high-detail-provided-flow-worker/v1',AUTHORITY='provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1',PROFILE='walkthu-high-detail-provided-flow-profile/v1',DURABLE='walkthu-high-detail-provided-flow-durable/v1';
+export const ARTIFACTS=Object.freeze({frontend:{sha256:'37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1',bytes:3277652},backend:{sha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',bytes:5295052},backendHost:{sha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',bytes:83508},lineagePolicy:'rolling-four-mature-sets-v1',numericalParity:'failed',geometricVerification:null});
+export const SOURCE=Object.freeze({source_clock:'TUMVI-author-common-nanoseconds',clock_epoch:'room1-author-export-1'});
+export const RATES=Object.freeze({source20Hz:{step:1,frame_epoch:'high-detail-public-source20Hz-world-v1'},authored10Hz:{step:2,frame_epoch:'high-detail-public-authored10Hz-world-v1'}});
