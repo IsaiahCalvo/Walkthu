@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-generic-apk-guard/v1",
+  "source_commit": "1af560aa",
+  "tests": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "experiments/android-local-apk",
+      "-p",
+      "test_*.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "actual_tests": 38,
+    "reported_elapsed_s": 0.776,
+    "exit_code": 0,
+    "log_artifact": "not separately saved; actual tool output retained in task"
+  },
+  "actual_external_directory_audit": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/assets-40e5ea05-ac58-43c1-8160-06dc5fe1e865/apk-assets",
+    "elapsed_s": 0.08231237501604483,
+    "manifest_sha256": "a60807d509f7e9a2e51428803007a84c38541393e2346f9830ce04e24c22c657",
+    "files": 9,
+    "total_bytes": 9140582,
+    "state": "historical pre128 source; final runtime/manifest pending"
+  },
+  "files": {
+    "experiments/android-local-apk/build.py": "6c369f4a50612d94079ea71f7f65460cd88efb2239b8d2d078ee8ab629c1cb0c",
+    "experiments/android-local-apk/inspect.py": "b25f95e0637b140529588ce71b7253999aa58e45fb354dbba659ceedf514a71c",
+    "experiments/android-local-apk/generic_flow_assets.py": "a1d15eb1b3140eeb85861a37e410e845026ddbb3e6182b11764f2cb2042c2744",
+    "experiments/android-local-apk/test_generic_flow_assets.py": "c6c0be9fd0c82e802bab80ca07b8f5a1d418504bf9f550d0ab3060bad4cf9a1e",
+    "experiments/android-local-apk/README.md": "62fd03b0ec1097235352edd11fcebcdac0d7e76382173cc91db05fa3f28d1b2a"
+  },
+  "apk_build": "not executed",
+  "apk_inspection": "not executed",
+  "runtime_execution": "unknown",
+  "physical_accuracy": "unknown",
+  "whole_application_gate": "pending"
+}
