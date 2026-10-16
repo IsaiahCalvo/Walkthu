@@ -79,9 +79,9 @@ test('live mediaTime may stay zero: equality is not freshness or stationary proo
 });
 test('four-clock receipt bounds use correct offset signs without choosing symmetric delay', () => {
   const b = bridge(), p = b.begin(10), r = b.finish(reply(p), 20, { equalRateClocksAttested: true });
-  assert.equal(r.accepted, true); assert.equal(r.mapping.lowerOffsetMs, 987); assert.equal(r.mapping.upperOffsetMs, 995);
+  assert.equal(r.accepted, true); assert.ok(r.mapping.lowerOffsetMs <= 987); assert.ok(r.mapping.upperOffsetMs >= 995);
   const mapped = b.mapReceipt({ id: 'rn-performance', epoch: 'rn-runtime', value: 15, unit: 'ms', semantics: 'receipt-only' });
-  assert.deepEqual([mapped.lowerDomMs, mapped.upperDomMs], [1002, 1010]); assert.equal(mapped.mappingErrorMs, null);
+  assert.ok(mapped.lowerDomMs <= 1002); assert.ok(mapped.upperDomMs >= 1010); assert.equal(mapped.mappingErrorMs, null);
   assert.equal(r.mapping.sourceAcquisitionMapping, null); assert.equal(r.mapping.timestampPrecisionErrorMs, null);
 });
 test('receipt mapping cannot extrapolate, map CoreMotion, or pretend unknown drift/precision are zero', () => {
@@ -177,4 +177,35 @@ test('mechanical ns conversion tie-to-even, subnormal, exact int64 overflow and 
   assert.equal(binary64SecondsToNanoseconds(0).integerNanoseconds, '0');
   assert.equal(binary64SecondsToNanoseconds(9223372036).integerNanoseconds, '9223372036000000000');
   for (const value of [-0, -1, NaN, Infinity, '1', 9223372037]) assert.throws(() => binary64SecondsToNanoseconds(value), TypeError);
+});
+
+// Independent exact oracle: scale every binary64 rational to a shared 2^-1074 lattice.
+function oracleUnits(value) {
+  const buf = Buffer.alloc(8); buf.writeDoubleBE(value); const bits = buf.readBigUInt64BE();
+  const negative = (bits >> 63n) !== 0n; const exponent = (bits >> 52n) & 2047n;
+  const fraction = bits & 0xfffffffffffffn;
+  const units = exponent === 0n ? fraction : (fraction + 0x10000000000000n) << (exponent - 1n);
+  return negative ? -units : units;
+}
+test('adversarial large/cancelled receipt coordinates enclose exact rational offset and mapped bounds', () => {
+  let initialInwardExamples = 0;
+  for (const base of [2 ** 40, 2 ** 50, 2 ** 52]) {
+    const a = .1, d = .6, b = base + .125, c = b + .25, v = .3;
+    const exactLower = oracleUnits(c) - oracleUnits(d), exactUpper = oracleUnits(b) - oracleUnits(a);
+    if (oracleUnits(c - d) > exactLower || oracleUnits(b - a) < exactUpper) initialInwardExamples++;
+    const mapper = bridge(), p = mapper.begin(a), result = mapper.finish(reply(p, b, c), d, { equalRateClocksAttested: true });
+    assert.equal(result.accepted, true); assert.ok(oracleUnits(result.mapping.lowerOffsetMs) <= exactLower);
+    assert.ok(oracleUnits(result.mapping.upperOffsetMs) >= exactUpper);
+    const mapped = mapper.mapReceipt({ id: 'rn-performance', epoch: 'rn-runtime', value: v, unit: 'ms', semantics: 'receipt-only' });
+    assert.ok(oracleUnits(mapped.lowerDomMs) <= oracleUnits(v) + exactLower);
+    assert.ok(oracleUnits(mapped.upperDomMs) >= oracleUnits(v) + exactUpper);
+    assert.equal(result.mapping.timestampPrecisionErrorMs, null); assert.equal(result.mapping.driftBoundPpm, null);
+  }
+  assert.ok(initialInwardExamples >= 2);
+});
+test('native processing provenance rejects impossible completion/receipt ordering and mismatched epochs', () => {
+  const early = native(); early.receiptClock.value = 101; assert.throws(() => summarizeNativeCamera(early), /receipt-precedes-readback/);
+  const wrongEpoch = native(); wrongEpoch.receiptClock.epoch = 'other'; assert.throws(() => summarizeNativeCamera(wrongEpoch), /invalid-native-receipt/);
+  const g = createCaptureEpochGuard({ route: 'expo-camera-gl-summary', epoch: 'camera-epoch' });
+  assert.equal(g.accept(early).accepted, false); assert.equal(g.accept(native(1)).accepted, false);
 });

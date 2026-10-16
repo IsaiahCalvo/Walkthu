@@ -27,7 +27,8 @@ node --check experiments/go-vio-capture-contract/contract.cjs
 - `createReceiptRoundTrip(context)`: `begin(nativeSendMs)` payload goes through
   existing Expo DOM RPC; reply adds `domReceiveMs/domSendMs`; `finish` checks the
   actual RN receipt. A conditional interval requires explicit equal-rate clocks
-  and exact-timestamp/nonnegative-delay assumptions. It maps only RN JS receipts
+  and exact-timestamp/nonnegative-delay assumptions. Bounds are rounded outward
+  in subtraction/addition; impossible-delay/cap comparisons use exact rationals. It maps only RN JS receipts
   *inside that probe window*. No source sensor mapping, extrapolation, drift,
   timestamp precision, camera freshness or exposure bound is supplied. `invalidate`
   clears pending/bounds on suspension, WebView navigation/process loss or reload.

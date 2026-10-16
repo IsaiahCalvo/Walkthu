@@ -1,0 +1,39 @@
+{
+  "format": "go-vio-capture-contract-validation-v1",
+  "evidence_class": "authored-software-source-conformance-no-physical-Go-WKWebView-accuracy",
+  "base_commit": "eb65de56b4091f41ca3a116c66fa875ef9c3ea18",
+  "protocol_commit": "edfc570",
+  "node_version": "v24.19.0",
+  "tests": {
+    "command": "timeout 30s node --test experiments/go-vio-capture-contract/contract.test.cjs",
+    "exit_code": 0,
+    "passed": 18,
+    "failed": 0,
+    "duration_ms": 522.770271,
+    "actual_controller_tests": "existing browser TS module and native GL controller executed in Node under authored camera/canvas/GL/tracker environments; no hardware or actual browser VIO"
+  },
+  "other_checks": [
+    {
+      "command": "node --check experiments/go-vio-capture-contract/contract.cjs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "full_app_verify": {
+    "ran": false,
+    "reason": "standalone new experiment; isolated worktree has no installed app dependencies and changes no app/shared code"
+  },
+  "actual_phone_or_browser_run": false,
+  "live_app_QR_nativebuild_deployment_changed": false,
+  "independent_review": "pending",
+  "files_sha256": {
+    "experiments/go-vio-capture-contract/contract.cjs": "9623d19fea439416a275d2e7764ae2d7afb50c4a7eaa7aa2899f28e4c2ec5196",
+    "experiments/go-vio-capture-contract/contract.test.cjs": "21169c26438ab6461a37337965e2158be90c4c8a787c08e556458b8699efb570",
+    "experiments/go-vio-capture-contract/protocol.md": "a21765440e6b7d787eaaf57ba11a4b00c78f40081d4caf7b1096c2d61ff5bd0b",
+    "experiments/go-vio-capture-contract/source-pins.json": "9b0ac4c91ba2cf96908f4931b09c3da7c6940c1515152423893605d7bf65b187",
+    "experiments/go-vio-capture-contract/results/node-tests.txt": "0649f7a14982229ad42ed6b9f160bb880129ec532b156607ea9db62e27804c4f"
+  }
+}

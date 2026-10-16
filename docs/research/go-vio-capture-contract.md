@@ -124,7 +124,13 @@ The helper implements a useful narrower four-timestamp receipt probe over the
 existing RPC: RN send `a`, DOM receive `b`, DOM reply send `c`, RN receive `d`.
 Under explicitly attested equal-rate clocks, exact probe timestamps and nonnegative
 transport delay, DOM-minus-RN receipt offset lies in **[c−d, b−a]**. It does not
-assume symmetric message delay. The result remains conditional: timestamp
+assume symmetric message delay. Subtraction and mapped-coordinate addition use
+nextDown/nextUp to enclose the exact arithmetic on received binary64 values;
+impossible negative-delay and roundtrip-cap checks use exact rational comparison.
+Adversarial large/cancelled coordinates are checked against an independent exact
+binary64 oracle, preserving the original inward-rounding examples as regressions.
+The native GL receipt must also occur at/after readback completion within the
+same source epoch. The result remains conditional: timestamp
 precision error and drift bounds are null. Only RN receipt coordinates inside
 the actual [a,d] probe window can be mapped; no extrapolation or sensor-source
 mapping is exposed. A source-clock value, media timestamp or capture callback
@@ -159,8 +165,11 @@ physical camera or actual browser accuracy is claimed. TypeScript controller
 import uses Node24's built-in type stripping; the typeless-package warning is
 retained in the test log, with no package configuration edit.
 
-All **18 controls passed in 522.770271 ms** on Node24.19.0; syntax and diff checks
-also passed. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
+The initial **18 controls passed in 522.770271 ms** on Node24.19.0; that
+source/log/validation snapshot is preserved at `1880af2`/`b27c253`. Parent review
+then found inward binary64 rounding in interval arithmetic and missing native
+receipt/readback-order validation. Both were corrected with authored regressions;
+**20 final controls passed**. Syntax and diff checks also passed. Controls cover mutation ownership, no image/device-ID copies, malformed/coerced
 values, context/geometry/optical changes, optional-clock disappearance/rollback,
 zero live media time, duplicate ordinals, stale/suspended probe replies, conditional
 offset arithmetic, no CoreMotion/clock extrapolation, int64 overflow, binary64

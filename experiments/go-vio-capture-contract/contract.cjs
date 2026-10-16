@@ -90,6 +90,7 @@ function summarizeNativeCamera(value) {
     !value.readbackPerformance || !finite(value.readbackPerformance.beforeMs) ||
     !finite(value.readbackPerformance.afterMs) || value.readbackPerformance.afterMs < value.readbackPerformance.beforeMs) throw TypeError('invalid-native-readback');
   out.receiptClock = clock(value.receiptClock, true);
+  if (out.receiptClock.value < value.readbackPerformance.afterMs) throw TypeError('receipt-precedes-readback-completion');
   if (out.receiptClock.id !== 'expo-js-performance' || out.receiptClock.epoch !== out.epoch || out.receiptClock.semantics !== 'receipt-only' || out.receiptClock.unit !== 'ms') throw TypeError('invalid-native-receipt');
   out.callbackClock = null; out.captureClock = null; out.presentationClock = null; out.mediaClock = null;
   out.expectedDisplayClock = null; out.receiveClock = null;
@@ -130,6 +131,21 @@ function createCaptureEpochGuard({ route, epoch }) {
   }
   return { accept, reset };
 }
+// Enclose arithmetic on the exact received binary64 values; native clock precision remains unknown.
+function nextUp(value) {
+  if (value === Infinity) return value;
+  if (value === 0) return Number.MIN_VALUE;
+  const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, false);
+  const bits = view.getBigUint64(0, false); view.setBigUint64(0, value > 0 ? bits + 1n : bits - 1n, false);
+  return view.getFloat64(0, false);
+}
+const nextDown = value => -nextUp(-value);
+function exactNonnegativeFloatUnits(value) {
+  const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, false);
+  const bits = view.getBigUint64(0, false), exponent = Number((bits >> 52n) & 2047n);
+  const significand = (bits & ((1n << 52n) - 1n)) + (exponent === 0 ? 0n : 1n << 52n);
+  return significand << BigInt(exponent === 0 ? 0 : exponent - 1);
+}
 /** Reuse Expo DOM RPC for this four-timestamp probe; this helper is not a transport or source-clock mapper. */
 function createReceiptRoundTrip({ nativeClockId, nativeEpoch, domClockId, domEpoch, maxRoundTripMs = 250 }) {
   if (![nativeClockId, nativeEpoch, domClockId, domEpoch].every(text) || !finite(maxRoundTripMs) || maxRoundTripMs <= 0 || maxRoundTripMs > 1000) throw TypeError('invalid-receipt-context');
@@ -149,17 +165,19 @@ function createReceiptRoundTrip({ nativeClockId, nativeEpoch, domClockId, domEpo
       !finite(nativeReceiveMs) || nativeReceiveMs < p.nativeSendMs || !finite(reply.domReceiveMs) || !finite(reply.domSendMs) ||
       reply.domSendMs < reply.domReceiveMs || (lastDom !== null && reply.domReceiveMs < lastDom)) { invalidate(); return freeze({ accepted: false, reason: 'invalid-or-stale-receipt-probe', mapping: null }); }
     lastNative = nativeReceiveMs; lastDom = reply.domSendMs;
-    const lowerOffsetMs = reply.domSendMs - nativeReceiveMs, upperOffsetMs = reply.domReceiveMs - p.nativeSendMs;
-    if (nativeReceiveMs - p.nativeSendMs > maxRoundTripMs || lowerOffsetMs > upperOffsetMs || equalRateClocksAttested !== true) return freeze({ accepted: false, reason: equalRateClocksAttested === true ? 'receipt-probe-outside-bounds' : 'equal-rate-clock-assumption-unattested', mapping: null });
+    const lowerOffsetMs = nextDown(reply.domSendMs - nativeReceiveMs), upperOffsetMs = nextUp(reply.domReceiveMs - p.nativeSendMs);
+    const impossibleDelay = exactNonnegativeFloatUnits(reply.domSendMs) - exactNonnegativeFloatUnits(reply.domReceiveMs) >
+      exactNonnegativeFloatUnits(nativeReceiveMs) - exactNonnegativeFloatUnits(p.nativeSendMs);
+    if (exactNonnegativeFloatUnits(nativeReceiveMs) - exactNonnegativeFloatUnits(p.nativeSendMs) > exactNonnegativeFloatUnits(maxRoundTripMs) || impossibleDelay || equalRateClocksAttested !== true) return freeze({ accepted: false, reason: equalRateClocksAttested === true ? 'receipt-probe-outside-bounds' : 'equal-rate-clock-assumption-unattested', mapping: null });
     bound = freeze({ nativeClockId, nativeEpoch, domClockId, domEpoch, generation,
       lowerOffsetMs, upperOffsetMs, nativeSendMs: p.nativeSendMs, nativeReceiveMs,
-      semantics: 'conditional-receipt-offset-interval', assumptions: 'equal-rate-clocks-nonnegative-transport-delay-exact-probe-timestamps',
+      semantics: 'conditional-receipt-offset-interval', arithmetic: 'outward-rounded-binary64-subtraction-and-addition', assumptions: 'equal-rate-clocks-nonnegative-transport-delay-exact-probe-timestamps',
       timestampPrecisionErrorMs: null, driftBoundPpm: null, sourceAcquisitionMapping: null, acquisitionQualified: false });
     return freeze({ accepted: true, reason: 'conditional-receipt-offset-only', mapping: bound });
   }
   function mapReceipt({ id, epoch, value, unit, semantics }) {
     if (!bound || id !== nativeClockId || epoch !== nativeEpoch || unit !== 'ms' || semantics !== 'receipt-only' || !finite(value) || value < bound.nativeSendMs || value > bound.nativeReceiveMs) return null;
-    return freeze({ lowerDomMs: value + bound.lowerOffsetMs, upperDomMs: value + bound.upperOffsetMs,
+    return freeze({ lowerDomMs: nextDown(value + bound.lowerOffsetMs), upperDomMs: nextUp(value + bound.upperOffsetMs),
       semantics: 'conditional-receipt-coordinate-not-acquisition', acquisitionQualified: false, mappingErrorMs: null });
   }
   return { begin, finish, mapReceipt, invalidate };
