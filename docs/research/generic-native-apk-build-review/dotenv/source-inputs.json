@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-apk-dotenv-source-inputs/v1",
+  "inputs": {
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/env/build/index.js": {
+      "sha256": "c608489ef3bb913168f95157510a83521c35f1dd122529dadb22c4682d1cfcaf",
+      "bytes": 10560,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/getenv/index.js": {
+      "sha256": "43881311ec3c1600b4b6d32228dd9bc033c857eb8d6f92ae807c96780523b34d",
+      "bytes": 3736,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/cli/build/src/utils/nodeEnv.js": {
+      "sha256": "b6cb3279850d154d2989f4ec50f6e5ef89240dda13db018cef0402682c380f3a",
+      "bytes": 5159,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/cli/build/src/prebuild/prebuildAsync.js": {
+      "sha256": "45d6b269fcf3bda239540b7dc7245342f70b7d3010f224dd18677c3c44811356",
+      "bytes": 8614,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/cli/build/src/config/configAsync.js": {
+      "sha256": "da9c3fee2e538e330ca1065871971fa74068d65ed8e4c995e4158eba082b3d8c",
+      "bytes": 5967,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js": {
+      "sha256": "bb3ef27cf9db0c13668e5a996ff3fa9ba33d22082d4cded231877295f37f4f92",
+      "bytes": 1997,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintForBuildAsync.js": {
+      "sha256": "e881401c5a39702de1153b110beacaecc174a307ce82b05c2a99502efbb0ccee",
+      "bytes": 2622,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintAsync.js": {
+      "sha256": "3c151996df7ba0603e51491c17c5e21301a9a041e1dc63b6beff7b44dac06c11",
+      "bytes": 2176,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/fingerprint/build/ExpoConfig.js": {
+      "sha256": "b344704d3ac959da3da6bdd73475249df4d768cfe599fb63570e77e606ad6022",
+      "bytes": 2310,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/fingerprint/build/ExpoConfigLoader.js": {
+      "sha256": "809ec41f0faa39045d07cfc6401a2cc19b5aa39dc5e54187245070191d9da1cc",
+      "bytes": 5135,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/@expo/fingerprint/build/utils/SpawnIPC.js": {
+      "sha256": "39d78aeb91f077a3df3d2b2451c133181dee4792280fb7dd639aba4a8720d228",
+      "bytes": 1116,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/expo-updates-gradle-plugin/src/main/kotlin/expo/modules/updates/ExpoUpdatesPlugin.kt": {
+      "sha256": "c3586e464aab87f6e7a3d6425df4fd1ae4eb2b0b5808a69c1832f6b062fd1f9c",
+      "bytes": 5292,
+      "scope": "Installed source only; not executed"
+    },
+    "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py": {
+      "sha256": "57efe0d9e9734330236a6ce1b390ea428e51a83e9ae96473ba3f6b0ce7ed1c01",
+      "bytes": 22103,
+      "scope": "Installed source only; not executed"
+    }
+  },
+  "dotenv_values_read": false,
+  "sdk_executed": false
+}

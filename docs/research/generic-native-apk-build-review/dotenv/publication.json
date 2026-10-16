@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-apk-dotenv-review-publication/v1",
+  "source_commit": "f8f4baaa1b2280650950d8db29c08623325923ff",
+  "files": {
+    "docs/research/generic-native-apk-build/run.py": {
+      "sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81",
+      "bytes": 16379
+    },
+    "docs/research/generic-native-apk-build-review/dotenv/README.md": {
+      "sha256": "11549400e18d3037dfc2655ce7f3527abcc580921fa5a07b817fd0d8a901738b",
+      "bytes": 1570
+    },
+    "docs/research/generic-native-apk-build-review/dotenv/controls.py": {
+      "sha256": "42ce8fe452f086cc30f50a6be84ff634ab7ea3bf8c23fb32769e25ca9197d17d",
+      "bytes": 2166
+    },
+    "docs/research/generic-native-apk-build-review/dotenv/result.json": {
+      "sha256": "116b9769c2e34a13bce7b12cedc6adccdb5a2af11eeea4b3f616d8d934d2c81f",
+      "bytes": 1153
+    },
+    "docs/research/generic-native-apk-build-review/dotenv/source-inputs.json": {
+      "sha256": "9142f7c7bcbf914bf96862a6df4ed54259586b2d6f0297f8320f2691e7dd934c",
+      "bytes": 3617
+    },
+    "docs/research/generic-native-apk-build-review/fix_controls.py": {
+      "sha256": "183e5970b9bf947324ca43423f133d2d2a14757d737dd3fc5fceeaa8d8af365a",
+      "bytes": 7945
+    }
+  },
+  "old_evidence_unchanged": true,
+  "execution_scope": "19 authored/read-only Git controls only"
+}

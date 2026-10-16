@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-apk-dotenv-source-check/v1",
+  "source_commit": "f8f4baaa1b2280650950d8db29c08623325923ff",
+  "wrapper_sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81",
+  "command": [
+    "timeout",
+    "20s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "docs/research/generic-native-apk-build-review/dotenv/controls.py"
+  ],
+  "cwd": "/workspace/scratch/indoor-final-gate-v12",
+  "actual_exit_code": 0,
+  "tool_reported_wall_s": 0.262935531,
+  "helper_monotonic_wall_s": 0.27057922500534914,
+  "prior15_controls_wall_s": 0.2067039129906334,
+  "outer_cap_s": 20,
+  "passed_controls": 19,
+  "prior_control_definitions_unchanged": true,
+  "additional_controls": [
+    "default-forced",
+    "inherited0-cannot-enable-dotenv",
+    "declared0-cannot-enable-dotenv",
+    "both0-cannot-enable-dotenv"
+  ],
+  "dotenv_values_read": false,
+  "wrapper_main_executed": false,
+  "sdk_or_build_or_guest_executed": false,
+  "actual_native_checkout_modified": false,
+  "meaning": "Source-supported prospective environment pin and authored controls; no actual APK/fingerprint result"
+}
