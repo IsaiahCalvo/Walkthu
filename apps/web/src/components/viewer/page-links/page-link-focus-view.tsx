@@ -12,12 +12,12 @@ import "./page-link-focus.css";
 
 /** Preview-only leaf: never registers duplicate PDF canvases or consumes physical pose. */
 export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLinksChange,
-  getPageSize, renderPreview, onExit, entryPageRect, changeNotice }: {
+  getPageSize, renderPreview, onExit, entryPageRect, changeNotice, contextControls }: {
   pages: readonly LinkPage[]; links: readonly PageLink[]; currentKey: string;
   onNavigate: (key: string) => void; onLinksChange: (links: PageLink[]) => void; onExit: () => void;
   getPageSize: (page: LinkPage) => { width: number; height: number };
   renderPreview: (page: LinkPage, thumbnail: boolean) => ReactNode;
-  entryPageRect?: FocusRect; changeNotice?: string;
+  entryPageRect?: FocusRect; changeNotice?: string; contextControls?: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -67,6 +67,10 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
   </section>;
   const rect = (r: { x: number; y: number; width: number; height: number }) => ({ left: r.x, top: r.y, width: r.width, height: r.height });
   return <section className="plf-focus" ref={rootRef} tabIndex={-1} data-arrived={arrived} aria-label={`Link pages around Page ${current.sheetNumber}`}>
+    {contextControls && <div data-page-link-context-controls hidden={side !== null} inert={side !== null}
+      aria-hidden={side !== null} style={{ display: side !== null ? "none" : undefined }}>
+      {contextControls}
+    </div>}
     <div className="plf-plan" style={rect(!arrived && entryPageRect ? entryPageRect : layout.page)}>{renderPreview(current, false)}</div>
     {PAGE_SIDES.map(edge => {
       const control = layout.controls[edge];

@@ -40,13 +40,13 @@ export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate
       {persistence.status === "stale-assets" ? <>Plans were replaced. Old connections were not applied. <button type="button" onClick={persistence.resetStale}>Discard links for replaced plans</button></> :
         <>Device links could not be loaded or changed ({persistence.status}). <button type="button" onClick={persistence.reload}>Reload saved links</button></>}
     </div>}
-    {physicalLevels && <div className="pointer-events-auto absolute left-3 top-12 z-[11] w-64 max-w-[calc(100%-24px)] rounded-lg border border-white/10 bg-[var(--bg-elev-1)] p-2">
-      <LevelSelect catalog={physicalLevels} value={physicalLevels.bindings[currentKey]?.id ?? ""} allowUnassigned createForSheet={currentKey}
-        label="Sheet level" onChange={id => { void physicalLevels.bindSheet(currentKey, id || null); }} />
-    </div>}
     <div className="plh-link-content" inert={persistence ? !persistence.editable : false} aria-busy={persistence?.status === "loading" || persistence?.status === "saving"}>
     <SheetPageLinkFocus changeNotice="Connection change requested." physicalFloors={physicalLevels?.bindings} sheets={sheets} activeAssetIds={assetIds} currentKey={currentKey} onNavigate={onNavigate}
       links={links} onLinksChange={onLinksChange} onExit={onExit} entryPageRect={entryPageRect}
+      contextControls={physicalLevels && <div className="pointer-events-auto absolute left-3 top-12 z-[11] w-64 max-w-[calc(100%-24px)] rounded-lg border border-white/10 bg-[var(--bg-elev-1)] p-2">
+      <LevelSelect catalog={physicalLevels} value={physicalLevels.bindings[currentKey]?.id ?? ""} allowUnassigned createForSheet={currentKey}
+        label="Sheet level" onChange={id => { void physicalLevels.bindSheet(currentKey, id || null); }} />
+    </div>}
       getPageSize={sheet => sizes[sheet.key] ?? { width: entryPageRect?.width || 612, height: entryPageRect?.height || 792 }}
       renderPreview={(sheet, thumbnail) => <SheetPreview key={`${assetIds[sheet.floorId]}:${sheet.key}:${thumbnail}`}
         sheet={sheet} assetId={assetIds[sheet.floorId]} thumbnail={thumbnail} session={session} onSize={onSize} />} />
