@@ -1,0 +1,17 @@
+{
+  "status": "independent-source-clearance-only-heavy-execution-held",
+  "audited_commit": "c0152b9",
+  "current_continuation_source_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+  "runtime_method_source_freeze_sha256": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
+  "independent_source_audit_sha256": "e6fdb2a21f443268aec16d69ca1f81514a06184d70284fe76e95b3bff46e84f0",
+  "audited_source_manifest_preserved_sha256": "22e9e8204da5d04de3f18297944844d239d9123c48b3fc5d258f6e1c0d4d6852",
+  "actual_binary_seal_exists": false,
+  "claims_exist": {
+    "native-continuation.claim": false,
+    "native-admitted-runtime.claim": false,
+    "native-runtime.claim": false
+  },
+  "complete_four_binary_independent_closure_audit_still_required": true,
+  "parent_CPU_release_still_required": true,
+  "native_qualified_positions": 0
+}

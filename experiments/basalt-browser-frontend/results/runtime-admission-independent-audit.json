@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T09:38:33.849615+00:00",
+  "status": "source-only-pass; actual compiled audit/seal and parent CPU release still required",
+  "reviewed_commit": "c0152b9",
+  "worktree": "/workspace/scratch/indoor-basalt-browser-frontend",
+  "runtime_method_freeze_sha256": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
+  "continuation_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+  "initial_source_audit_sha256": "cfb750f70f5b7b5006bb4cd406615bfa16c18cb8b5f198050bc4903c6c898f41",
+  "checked_scopes": [
+    {
+      "scope": "runtime_method",
+      "hashes_checked": 5,
+      "failures": 0
+    },
+    {
+      "scope": "continuation_additional",
+      "hashes_checked": 2804,
+      "failures": 0
+    },
+    {
+      "scope": "existing_cache",
+      "hashes_checked": 19,
+      "failures": 0
+    },
+    {
+      "scope": "original_source",
+      "hashes_checked": 4837,
+      "failures": 0
+    },
+    {
+      "scope": "public_runtime",
+      "hashes_checked": 207,
+      "failures": 0
+    }
+  ],
+  "initial_blocker_resolved": "Unreturned command attempts now charge observed elapsed, preserve launch/exit/cleanup unknown, mark returned child wall incomplete and abort all later spawns.",
+  "independent_fixed_mock_probe": {
+    "path": "/tmp/walkthu-frontend-runtime-unreturned-child-fixed-probe.json",
+    "sha256": "76c463b99df842c6b38d5a4ef7d03ef373180c1498487d0230a4f14a57f51779",
+    "aggregate": {
+      "scope": "authored mocked command only; no child/native/image/dataset execution",
+      "calls": 1,
+      "first_record_status": "launch-or-exit-unknown",
+      "next_call_allowance": null,
+      "returned_child_wall_s": 0,
+      "charged_observed_wall_s": 0.00032680798904038966,
+      "returned_wall_complete": false,
+      "later_spawns_aborted": true,
+      "passed": false
+    }
+  },
+  "commands": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 timeout 10 /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_runtime_admission.py'",
+      "tests": 10,
+      "exit_code": 0,
+      "reported_unittest_wall_s": 0.339
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 timeout 10 /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_continuation.py'",
+      "tests": 6,
+      "exit_code": 0,
+      "reported_unittest_wall_s": 0.02
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python /tmp/probe_frontend_runtime_unreturned_child_fixed.py",
+      "scope": "Serialization-only mocked helper exception; no actual child executed"
+    },
+    {
+      "command": "python3 /tmp/audit_frontend_runtime_admission.py",
+      "scope": "Current frozen hashes/AST/absence/history only; no compiler/native/query/data"
+    }
+  ],
+  "reviewed_guards": [
+    "Complete passed180s continuation receipt, exact four target hashes and full actual dependency manifest must match independent compiled-admission schema before seal",
+    "One-time actual runtime seal deferred; source/receipt/audit/binaries/current loaded/compiled closure revalidated before execution",
+    "Original failed build/gate and prior4568 continuation freeze retained; no fabricated success or predicted binary seal",
+    "All seven fixed jobs and fresh UUID pending/history survive preflight failures; no hidden runtime retry",
+    "Six complete ordered48-frame binary streams compare exact SHA; no sorting/ID offset/tolerance/coordinate normalization",
+    "Original int64 synthetic clocks, rawuint64 ID0, strict ordered IDs and all six finite affine fields preserved; empty stays empty and no trailing/truncated bytes",
+    "All three16-frame case aggregates must match across six jobs; detector matrix requires160FAST and56grid comparisons/no failures",
+    "Shared30s conservative charged helper budget max(observed,returned),4s cleanup reservation; uncertain command outcome aborts later spawns and prohibits cleanup claim",
+    "Continuation inherited Git waits bounded by remaining inclusive deadline via temporary subprocess facade restored finally",
+    "Original32MiB child file/128MiB observed aggregate guards retained; transient overage explicitly qualified"
+  ],
+  "deferred_files_absent": [
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/runtime-binaries-freeze.json",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/continuation-compiled-independent-audit.json",
+    "/workspace/scratch/basalt-browser-frontend-external/native-admitted-runtime.claim",
+    "/workspace/scratch/basalt-browser-frontend-external/native-runtime.claim",
+    "/workspace/scratch/basalt-browser-frontend-external/native-continuation.claim"
+  ],
+  "findings": [],
+  "limits": [
+    "Temporary serialization/mocked commands only; no C++ compilation, actual target, authored images, public sensor/reference/pose rows, WASM/browser/module or detector/frontend execution.",
+    "No actual completed four-binary receipt, independent compiled audit, binary seal or real runtime claim exists. All seven jobs remain blocked until those later audited inputs and parent release.",
+    "Thirty seconds limits charged child-helper time; source verification, introspection, parsing and publication are separately accounted metadata, not a strict whole-controller30second claim.",
+    "On uncertain helper outcome elapsed is only an observed lower bound if a descendant survives; independent process inspection/cleanup is required and no CPU-clean claim is inferred.",
+    "Inherited normal timeout exit124 is synthetic; exact signal return status is not supplied by that old helper.",
+    "Absolute selected paths bind this exact isolated checkout; this source audit does not attest relocated source, all OS bytes, historical compiled headers, universal frontend equivalence, WASM portability, phone performance or physical tracking.",
+    "Full runtime comparison is authored sample parity only. Native/physical qualification remains zero."
+  ]
+}

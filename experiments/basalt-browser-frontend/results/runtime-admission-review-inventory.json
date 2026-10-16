@@ -1,0 +1,8 @@
+{
+  "status": "additive-noncircular-source-review-publication",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/results/runtime-admission-independent-audit.json": "e6fdb2a21f443268aec16d69ca1f81514a06184d70284fe76e95b3bff46e84f0",
+    "experiments/basalt-browser-frontend/results/runtime-admission-review-completion.json": "55029b1a8eebac24cb1c0f5c412aaa5dd431770de1bfaf18bc289df861825bea",
+    "experiments/basalt-browser-frontend/results/runtime-admission-source-manifest.json": "22e9e8204da5d04de3f18297944844d239d9123c48b3fc5d258f6e1c0d4d6852"
+  }
+}
