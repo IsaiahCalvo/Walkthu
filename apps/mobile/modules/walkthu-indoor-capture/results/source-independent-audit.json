@@ -1,0 +1,315 @@
+{
+  "schema": "walkthu-android-capture-independent-source-audit-v1",
+  "scope": "SOURCE ONLY; no module import/test/compiler/download/browser/device/API execution by auditor",
+  "source_commit": "e6110c2cea58d2c2ee481c582d1c3186d172d44d",
+  "state": "pass-with-required-compile-validation",
+  "blocking_findings": [],
+  "checks": [
+    {
+      "check": "immutable source commit",
+      "passed": true
+    },
+    {
+      "check": "clean worktree",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/LICENSE",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/README.md",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/package.json",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/source-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes apps/mobile/modules/walkthu-indoor-capture/toolchain-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes docs/research/android-indoor-capture-source.md",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-camera/android/build.gradle",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-modules-core/src/NativeViewManagerAdapter.native.tsx",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/commands/autolinkingOptions.ts",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/expo-modules-autolinking/src/dependencies/scanning.ts",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /workspace/scratch/indoor-runtime/node_modules/react-native/gradle/libs.versions.toml",
+      "passed": true
+    },
+    {
+      "check": "hash and bytes /usr/lib/jvm/java-21-openjdk-amd64/release",
+      "passed": true
+    },
+    {
+      "check": "Maven body camera-core-1.5.1-sources.jar",
+      "passed": true
+    },
+    {
+      "check": "Maven body camera-core-1.5.1-sources.jar.sha256",
+      "passed": true
+    },
+    {
+      "check": "Maven body camera-camera2-1.5.1-sources.jar",
+      "passed": true
+    },
+    {
+      "check": "Maven body camera-camera2-1.5.1-sources.jar.sha256",
+      "passed": true
+    },
+    {
+      "check": "published checksum camera-core-1.5.1-sources.jar",
+      "passed": true
+    },
+    {
+      "check": "published checksum camera-camera2-1.5.1-sources.jar",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/core/ImageAnalysisAbstractAnalyzer.java",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/core/ImageAnalysis.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/core/ImageAnalysis.java",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/core/ImageInfo.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/core/ImageInfo.java",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/core/ImageAnalysisNonBlockingAnalyzer.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/core/ImageAnalysisNonBlockingAnalyzer.java",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/camera2/interop/Camera2Interop.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/camera2/interop/Camera2Interop.java",
+      "passed": true
+    },
+    {
+      "check": "original ZIP member androidx/camera/camera2/interop/Camera2CameraInfo.java",
+      "passed": true
+    },
+    {
+      "check": "Apache source notice androidx/camera/camera2/interop/Camera2CameraInfo.java",
+      "passed": true
+    },
+    {
+      "check": "bounded mailbox before worker posting",
+      "passed": true
+    },
+    {
+      "check": "bounded mailbox storage",
+      "passed": true
+    },
+    {
+      "check": "mailbox count publication",
+      "passed": true
+    },
+    {
+      "check": "failed analyzer post rejects",
+      "passed": true
+    },
+    {
+      "check": "borrowed frame always closed",
+      "passed": true
+    },
+    {
+      "check": "no global camera unbind",
+      "passed": true
+    },
+    {
+      "check": "single frame main dispatch",
+      "passed": true
+    },
+    {
+      "check": "stable session transport ACK",
+      "passed": true
+    },
+    {
+      "check": "stale unpublished withdrawal",
+      "passed": true
+    },
+    {
+      "check": "queued pixel optout honored",
+      "passed": true
+    },
+    {
+      "check": "geometry stale callback guard",
+      "passed": true
+    },
+    {
+      "check": "exact optical attribution",
+      "passed": true
+    },
+    {
+      "check": "API28 distortion guard",
+      "passed": true
+    },
+    {
+      "check": "API28 optical guard",
+      "passed": true
+    },
+    {
+      "check": "unknown sensor-manager status",
+      "passed": true
+    },
+    {
+      "check": "permission check is not denial inference",
+      "passed": true
+    },
+    {
+      "check": "not visible capture prohibited",
+      "passed": true
+    },
+    {
+      "check": "native frame identity unknown",
+      "passed": true
+    },
+    {
+      "check": "camera IMU mapping unknown",
+      "passed": true
+    },
+    {
+      "check": "K and extrinsics remain unknown",
+      "passed": true
+    },
+    {
+      "check": "pose heading authority absent",
+      "passed": true
+    },
+    {
+      "check": "not calibrated provider",
+      "passed": true
+    },
+    {
+      "check": "raw image clock string",
+      "passed": true
+    },
+    {
+      "check": "raw IMU clock string",
+      "passed": true
+    },
+    {
+      "check": "raw physical camera IDs not emitted",
+      "passed": true
+    },
+    {
+      "check": "lazy Android native check",
+      "passed": true
+    },
+    {
+      "check": "actual authored ns controls prepared",
+      "passed": true
+    }
+  ],
+  "check_count": 71,
+  "source_evidence_sha256": "89a361bd0102ba2408fed5e0a6b338fdf3be11d8bfc64d416b2243310b196b0c",
+  "reviewed_report_sha256": "c70c2c9552e14ed04f9c5e77260f03de4f8b315e0618a216ddaf0c87ab4dad35",
+  "manual_review": [
+    "Expo core55.0.25 actual ViewDefinitionBuilder forces view AsyncFunctions to MAIN and exports used View/Prop/Events/OnViewDestroys interfaces; EventDispatcher generic map supported. ExpoCamera55.0.20 pins exact CameraX1.5.1. Local modules default autolinking path verified.",
+    "Exact original Camera2Interop1.5.1 callback and Camera2CameraInfo nullable characteristic signatures corroborate usage. ImageAnalysis exact executor invocation is wrapped by CallbackToFutureAdapter; NonBlockingAnalyzer closes newPostedImage on failed future. Rejected Handler.post now propagates instead of silently leaking dispatch.",
+    "Activity/view visibility/pause/detach/destroy/stop invalidate current generation, unregister owned sensors, clear analyzer, unbind only own use cases, request draining worker quit. Current-session and failure latch suppress stale callbacks. Main publication/metadata mailbox and ACK ownership bound application queues.",
+    "Raw Long source and receipt clocks stay separate decimal ns; receipt is not acquisition or calibrated camera-IMU mapping. Raw Android K/distortion/crop metadata remain untransformed candidates; optical identifiers are internal, native frame/build authority remain null. No disk/network or journal/upload implementation.",
+    "Original grayscale sampling validates dimensions/crop/strides/rotation/buffer bounds, copies <=160x120 unrotated Y samples and records exact pixel transform. Incoming source frame storage remains borrowed and closed in finally.",
+    "Earlier mutable draft findings led to pre-post mailbox, executor rejection and main pixel revocation fixes. Startup failure cleanup/API28 key guard existed in later draft; initial unguarded observations must not be represented as remaining immutable-source defects."
+  ],
+  "remaining_executable_tasks": [
+    "Under explicit root CPU/tool lease, verify/download frozen free Kotlin closure and compile/run actual pure helper controls; no Android qualification from pure JVM success.",
+    "Freeze compatible exact SDK55/RN0.83.6/CameraX1.5.1 Gradle/Android/JDK compile closure, then compile actual native view/module and run lifecycle/executor/image ownership controls with real dependencies. Resolution strategy/Preview/provider/Android platform symbols have not been compiler-qualified.",
+    "Only after actual native/API validation, mount this optional Android source mutually exclusively with existing CameraCapture and connect bounded local consumer. No current app mount/usable live backend/native-binary/Go update or physical tracking claim."
+  ],
+  "limitations": [
+    "This is static source correctness and artifact identity evidence, not Kotlin syntax/type/native build or hardware lifecycle proof.",
+    "No CameraX/platform callback or permission request executed. Helper controls are authored and unexecuted at this commit. Android platform API-version guards require future real platform-stub compilation.",
+    "Installed-source API agreement does not prove device availability, intrinsic/video calibration, clock alignment, extrinsics, IMU cadence, observability, metric pose, walking direction or physical accuracy.",
+    "No javac/SDK discovered is a current environment inventory result, not proof that free cloud compilation is impossible. Toolchain protocols remain proposed until root execution grant."
+  ]
+}
