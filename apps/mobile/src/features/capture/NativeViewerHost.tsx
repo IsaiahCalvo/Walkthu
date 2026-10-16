@@ -62,6 +62,11 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
         if (!allowed) model.fail();
         return allowed;
       }}
+      onNavigationStateChange={state => {
+        if (current.current !== model) return;
+        try { const script = model.navigationChanged(state.url, state.loading); if (script) web.current?.injectJavaScript(script); }
+        catch { model.fail(); setUnavailable(true); }
+      }}
       onLoadStart={event => { if (current.current !== model) return; try { if (!model.beginNavigation(event.nativeEvent.url)) setUnavailable(true); } catch { model.fail(); setUnavailable(true); } }}
       onLoadEnd={event => { if (current.current !== model) return; try { const script = model.loaded(event.nativeEvent.url); if (script) { web.current?.injectJavaScript(script); setUnavailable(false); } } catch { model.fail(); setUnavailable(true); } }}
       onMessage={event => { if (current.current === model) model.receive(event.nativeEvent.data, event.nativeEvent.url); }}

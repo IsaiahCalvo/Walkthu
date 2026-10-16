@@ -6,10 +6,10 @@ import { NativeViewerHostBridge, type NativeViewerRequest } from "./NativeViewer
 
 const url="https://viewer.test/walkthroughs/walk";
 function harness(readOnly=false, providerPortAvailable=true) {
-  let nonce=0, now=20, listener: (data: unknown,origin: string)=>void=()=>{}, tick=()=>{};
+  let nonce=0, now=20, fault=false, listener: (data: unknown,origin: string)=>void=()=>{}, tick=()=>{};
   const requests: (NativeViewerRequest|null)[]=[], events:NativeViewerProviderEvent[]=[], scripts:string[]=[];
   const nativeWindow: Record<string,unknown>={ dispatchEvent:(event:{data:unknown;origin:string})=>listener(event.data,event.origin) };
-  function inject(script:string) { scripts.push(script); runInNewContext(script,{window:nativeWindow,MessageEvent:class {constructor(_type:string,props:unknown){Object.assign(this,props);}}}); }
+  function inject(script:string) { if(fault)throw new Error("authored WebView transport failure");scripts.push(script); runInNewContext(script,{window:nativeWindow,MessageEvent:class {constructor(_type:string,props:unknown){Object.assign(this,props);}}}); }
   const host=new NativeViewerHostBridge({viewerUrl:url,ownerId:"owner",walkthroughId:"walk",readOnly,providerPortAvailable,
     nonce:()=>`native-navigation-000000000000000000000-${++nonce}`,inject,onRequest:r=>requests.push(r)});
   host.beginNavigation(url); inject(host.loaded(url)!);
@@ -18,7 +18,7 @@ function harness(readOnly=false, providerPortAvailable=true) {
     onEvent:e=>events.push(e),environment:{origin:"https://viewer.test",pathname:"/walkthroughs/walk",secureContext:true,
       descriptor:()=>nativeWindow.__WALKTHU_NATIVE_VIEWER_V1__,visible:()=>true,id:()=>`web-id-${++nonce}`,
       send:text=>{sent.push(JSON.parse(text));host.receive(text,url);},listen:fn=>{listener=fn;return()=>{listener=()=>{};};},repeat:fn=>{tick=fn;return()=>{};}}});
-  return {host,client,requests,events,scripts,sent,nativeWindow,inject,tick:()=>tick(),now:(n:number)=>{now=n;}};
+  return {host,client,requests,events,scripts,sent,nativeWindow,inject,tick:()=>tick(),now:(n:number)=>{now=n;},fault:()=>{fault=true;}};
 }
 
 describe("native WebView host (authored source/transport seam)",()=>{
@@ -82,5 +82,16 @@ describe("native WebView host (authored source/transport seam)",()=>{
   it("reports unavailable provider capability without mounting a substitute",async()=>{
     const h=harness(false,false);await h.client.start();expect(h.requests.every(r=>r===null)).toBe(true);
     expect(h.client.isRunning()).toBe(false);expect(h.events.every(e=>e.kind!=="provider-pose")).toBe(true);h.host.dispose();h.client.dispose();
+  });
+  it("counts the whole addressed packet cap and never reports an oversized delivery as successful",async()=>{
+    const h=harness();await h.client.start();const source=nativeProviderFixture(),request=h.requests.at(-1)!;
+    const padding="x".repeat(32768-JSON.stringify({event:source.nativeEvent,diagnostic:source.diagnostic}).length-32);
+    expect(h.host.publish(request,source.nativeEvent,{...source.diagnostic,padding})).toBe(false);
+    expect(h.events.every(e=>e.kind!=="provider-pose")).toBe(true);h.client.dispose();h.host.dispose();
+  });
+  it("retires the mounted provider when WebView injection fails, preserving unknown delivery",async()=>{
+    const h=harness();await h.client.start();const source=nativeProviderFixture(),request=h.requests.at(-1)!;h.fault();
+    expect(()=>h.host.publish(request,source.nativeEvent,source.diagnostic)).not.toThrow();
+    expect(h.requests.at(-1)).toBeNull();expect(h.events).toHaveLength(0);h.host.dispose();h.client.dispose();
   });
 });

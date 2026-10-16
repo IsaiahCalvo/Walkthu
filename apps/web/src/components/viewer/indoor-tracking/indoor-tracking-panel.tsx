@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
 import { createNativeViewerProvider } from "./native-provider";
@@ -63,7 +63,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const sequence = useRef(0);
   const mounted = useRef(false);
   const receiving = useRef({ enabled, suspended, readOnly: archiveScope?.readOnly !== false });
-  useEffect(() => { receiving.current = { enabled, suspended, readOnly: archiveScope?.readOnly !== false }; }, [enabled, suspended, archiveScope?.readOnly]);
+  // Retire ingress at commit, before a queued native message can reach a readonly/hidden scope.
+  useLayoutEffect(() => { receiving.current = { enabled, suspended, readOnly: archiveScope?.readOnly !== false }; }, [enabled, suspended, archiveScope?.readOnly]);
   const currentAssets = useRef(assetIds);
   useEffect(() => { currentAssets.current = assetIds; }, [assetIds]);
   const now = () => Math.max(0, performance.now() - session.origin);
@@ -91,7 +92,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     return () => { mounted.current = false; window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
   }, [session, viewportRef]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
     if (!enabled || suspended || !ownerId || !walkthroughId || archiveScope?.readOnly !== false) return;
     const native = createNativeViewerProvider({ scope: { ownerId, walkthroughId }, webSessionId: session.id,
@@ -182,6 +183,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }
 
   const activeFixing = fixing && enabled && !suspended;
+  const nativePoseAvailable = snapshot.availableProviderIds.includes("android-arcore-conditional");
   const instruction = snapshot.state === "awaiting-registration" || snapshot.state === "no-fix" ?
     snapshot.registrationProgress === "needs-first-fix" ? "Confirm where you are to align camera motion." :
       snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
@@ -220,8 +222,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         <SessionArchiveControls archive={archive} fallbackTail={saveLocalSession} />
         {snapshot.signalStatus.vio?.status !== "unsupported" && <p className="text-[var(--text-muted)]">Experimental camera motion. Images stay on this device.</p>}
         {snapshot.localPose?.timeBasis === "receipt-only" && <p className="text-[var(--text-muted)]">Source timing unavailable; receipt age only.</p>}
-        {snapshot.signalStatus.vio && <p className="text-[var(--text-muted)]">{snapshot.signalStatus.vio.status === "unsupported" ? nativeHostAvailable ? "Native camera is unavailable in this build." : "Camera motion is unavailable on this browser." : snapshot.signalStatus.vio.status === "denied" ? "Camera permission was denied." : snapshot.signalStatus.vio.status === "failed" ? "Camera motion failed. Confirm your position manually." : snapshot.signalStatus.vio.status === "available" ? "Camera motion connected." : "Camera position is currently unknown."}</p>}
-        {snapshot.signalStatus.vio?.status === "unsupported" && <div className="space-y-1 border-t border-white/10 pt-2">
+        {nativePoseAvailable ? <p className="text-[var(--text-muted)]">Experimental native camera motion connected.</p> : snapshot.signalStatus.vio && <p className="text-[var(--text-muted)]">{snapshot.signalStatus.vio.status === "unsupported" ? nativeHostAvailable ? "Native camera is unavailable in this build." : "Camera motion is unavailable on this browser." : snapshot.signalStatus.vio.status === "denied" ? "Camera permission was denied." : snapshot.signalStatus.vio.status === "failed" ? "Camera motion failed. Confirm your position manually." : snapshot.signalStatus.vio.status === "available" ? "Camera motion connected." : "Camera position is currently unknown."}</p>}
+        {snapshot.signalStatus.vio?.status === "unsupported" && !nativeHostAvailable && <div className="space-y-1 border-t border-white/10 pt-2">
           <button type="button" disabled={observationsStarting || snapshot.mode !== "tracking"}
             className="min-h-10 w-full rounded-lg border border-white/15 px-2 disabled:opacity-50"
             onClick={() => { if (observationsRunning || motionRunning) { latestFeatures.current = null; void observations.current?.stop(); motion.current?.stop(); }

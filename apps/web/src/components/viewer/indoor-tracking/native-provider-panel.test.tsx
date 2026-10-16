@@ -42,6 +42,7 @@ describe("actual viewer native provider integration (authored bridge, real engin
   it("uses real PDF geometry and two explicit taps; incoming native poses never confirm a location",async()=>{
     vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");render(<Host/>);geometry();await start();
     deliver(response(1,1));expect(transport.webXR).not.toHaveBeenCalled();
+    expect(screen.getByText("Experimental native camera motion connected.")).toBeInTheDocument();
     const fixes=()=>accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).filter(event=>event.kind==="confirm-location");
     expect(fixes()).toHaveLength(0);tap(100);expect(fixes()).toHaveLength(1);
     expect(fixes()[0]).toMatchObject({page:{documentId:"upload",assetId:"asset",width:1000,height:500,xPct:.1,yPct:.5}});

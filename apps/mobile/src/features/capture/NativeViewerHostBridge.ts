@@ -68,6 +68,19 @@ export class NativeViewerHostBridge {
     this.nonce = nonce;
     return true;
   }
+  /** History API changes may not produce load events. Query/hash/page browsing
+   * within the current URL scope preserves the native request and registration. */
+  navigationChanged(url: string, loading: boolean): string | null {
+    if (this.disposed) return null;
+    let next: URL;
+    try { next = new URL(url); } catch { this.fail(); return null; }
+    const previous = new URL(this.currentUrl);
+    if (!this.allowedNavigation(url)) { this.fail(); this.currentUrl = next.href; return null; }
+    if (next.origin !== previous.origin || next.pathname !== previous.pathname) {
+      if (!this.beginNavigation(url)) return null;
+    } else this.currentUrl = next.href;
+    return loading ? null : this.loaded(url);
+  }
   loaded(url: string): string | null {
     if (this.disposed || new URL(url).href !== this.currentUrl || !this.allowedNavigation(url)) return null;
     this.ready = true;
@@ -80,18 +93,28 @@ export class NativeViewerHostBridge {
     return `window.__WALKTHU_NATIVE_VIEWER_V1__=${literal(descriptor)};true;`;
   }
   private send(packet: NativeViewerPacket) {
-    if (!this.ready || this.disposed || new URL(this.currentUrl).pathname !== this.target.pathname) return;
+    if (!this.ready || this.disposed || new URL(this.currentUrl).pathname !== this.target.pathname) return false;
     const text = encoded(packet);
-    if (text === null) return;
-    this.options.inject(`window.dispatchEvent(new MessageEvent("message",{data:${literal(text)},origin:${literal(this.target.origin)},source:window}));true;`);
+    if (text === null) return false;
+    try {
+      this.options.inject(`window.dispatchEvent(new MessageEvent("message",{data:${literal(text)},origin:${literal(this.target.origin)},source:window}));true;`);
+      return true;
+    } catch { this.ready = false; return false; }
   }
   private matches(row: Record<string, unknown>, request: NativeViewerRequest) {
     return row.schema === SCHEMA && row.ownerId === request.ownerId && row.walkthroughId === request.walkthroughId &&
       row.navigationNonce === request.navigationNonce && row.requestId === request.requestId && row.webSessionId === request.webSessionId;
   }
   receive(data: string, url: string) {
-    if (this.disposed || !this.ready || !this.active || this.options.readOnly || !this.nonce || !this.allowedNavigation(url) ||
-      new URL(url).href !== this.currentUrl || new URL(url).pathname !== this.target.pathname || data.length > 4096) return;
+    if (this.disposed) return;
+    // A SPA may send its retiring web request before a navigation callback.
+    // Retire the camera rather than silently ignoring a foreign document URL.
+    let source: URL;
+    try { source = new URL(url); } catch { this.fail(); return; }
+    if (!this.allowedNavigation(url) || source.pathname !== this.target.pathname) { this.fail(); return; }
+    if (!this.ready || !this.active || this.options.readOnly || !this.nonce ||
+      new URL(this.currentUrl).pathname !== this.target.pathname || data.length > 4096) return;
+    this.currentUrl = source.href;
     let row: Record<string, unknown> | null;
     try { row = object(JSON.parse(data)); } catch { return; }
     if (!row || row.schema !== SCHEMA || row.ownerId !== this.options.ownerId || row.walkthroughId !== this.options.walkthroughId ||
@@ -102,8 +125,10 @@ export class NativeViewerHostBridge {
       this.request = Object.freeze({ schema: SCHEMA, ownerId: this.options.ownerId, walkthroughId: this.options.walkthroughId,
         navigationNonce: this.nonce, requestId: row.requestId, webSessionId: row.webSessionId });
       this.lastPull = 0; this.sourceEpoch = null;
-      this.send({ ...this.request, kind: "ready", state: this.options.providerPortAvailable ? "unknown" : "unsupported",
-        reason: this.options.providerPortAvailable ? "awaiting-explicit-native-start" : "native-provider-port-unavailable" });
+      if (!this.send({ ...this.request, kind: "ready", state: this.options.providerPortAvailable ? "unknown" : "unsupported",
+        reason: this.options.providerPortAvailable ? "awaiting-explicit-native-start" : "native-provider-port-unavailable" })) {
+        this.retire("native-viewer-transport-unavailable"); return;
+      }
       if (this.options.providerPortAvailable) this.options.onRequest(this.request);
       else this.retire("native-provider-port-unavailable");
       return;
@@ -118,21 +143,30 @@ export class NativeViewerHostBridge {
     if (this.disposed || this.request !== request || !this.ready || !this.active || this.options.readOnly ||
       (event.kind !== "provider-pose" && !(event.kind === "signal-status" && event.signal === "vio"))) return false;
     const copied = encoded({ event, diagnostic });
-    if (copied === null) { this.send({ ...request, kind: "loss", reason: "native-viewer-packet-over-cap" }); return false; }
+    if (copied === null) {
+      this.send({ ...request, kind: "loss", reason: "native-viewer-packet-over-cap" });
+      if (!this.ready) this.retire("native-viewer-transport-unavailable");
+      return false;
+    }
     const owned = JSON.parse(copied) as { event: NativeSourceEvent; diagnostic: Record<string, unknown> | null };
     if ((event.kind === "provider-pose" && event.pose.tracking !== "tracking") || (event.kind === "signal-status" && event.status !== "available")) {
       this.grant = null;
-      this.send({ ...request, kind: "loss", reason: "native-viewer-source-lost", nativeEvent: owned.event, diagnostic: owned.diagnostic });
-      return true;
+      const delivered = this.send({ ...request, kind: "loss", reason: "native-viewer-source-lost", nativeEvent: owned.event, diagnostic: owned.diagnostic });
+      if (!delivered && !this.ready) this.retire("native-viewer-transport-unavailable");
+      return delivered;
     }
     const raw = object(object(diagnostic)?.raw), epoch = raw?.sessionEpoch;
     if (!this.grant || !id(epoch)) return false;
     if (this.sourceEpoch !== null && epoch !== this.sourceEpoch) { this.retire("native-viewer-source-session-changed"); return false; }
     this.sourceEpoch = epoch;
     const grant = this.grant; this.grant = null;
-    this.send({ ...request, kind: "event", pullId: grant.id, pullSequence: grant.sequence, nativeSessionEpoch: epoch,
+    const delivered = this.send({ ...request, kind: "event", pullId: grant.id, pullSequence: grant.sequence, nativeSessionEpoch: epoch,
       nativeEvent: owned.event, diagnostic: owned.diagnostic });
-    return true;
+    if (!delivered) {
+      this.send({ ...request, kind: "loss", reason: "native-viewer-event-undelivered" });
+      if (!this.ready) this.retire("native-viewer-transport-unavailable");
+    }
+    return delivered;
   }
   close(request: NativeViewerRequest) { if (request === this.request) this.retire("native-viewer-native-closed"); }
   private retire(reason: string) {
@@ -155,6 +189,6 @@ export class NativeViewerHostBridge {
     }
     const script = this.descriptorScript(); if (script) this.options.inject(script);
   }
-  fail() { this.retire("native-viewer-document-unavailable"); this.ready = false; }
+  fail() { this.retire("native-viewer-document-unavailable"); this.ready = false; this.nonce = null; }
   dispose() { this.retire("native-viewer-host-disposed"); this.disposed = true; this.ready = false; }
 }
