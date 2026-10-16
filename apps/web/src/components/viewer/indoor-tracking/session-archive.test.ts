@@ -50,6 +50,47 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     expect(lines.at(-1).archiveFooter).toMatchObject({ archiveClosed: false, wholeSessionComplete: false }); await w.dispose();
   });
 
+  it("drains an explicitly flushed tail immediately after the in-flight commit", async () => {
+    const db = await openSessionArchive(new IDBFactory());
+    let releaseFirst!: () => void, markFirstStarted!: () => void;
+    const firstReleased = new Promise<void>(resolve => { releaseFirst = resolve; });
+    const firstStarted = new Promise<void>(resolve => { markFirstStarted = resolve; });
+    const deferred: ArchiveStore = { ...db, commit: async (archiveKey, writer, chunk) => {
+      if (chunk.index === 0) { markFirstStarted(); await firstReleased; }
+      return db.commit(archiveKey, writer, chunk);
+    } };
+    const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(deferred));
+    const journal = new IndoorSessionJournal(key.sessionId);
+    try {
+      await w.flush();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      offer(w, journal, 1); const firstFlush = w.flush();
+      await firstStarted;
+      offer(w, journal, 2); const fullFlush = w.flush();
+      releaseFirst(); await firstFlush;
+      expect(w.snapshot().queuedEntries).toBe(0);
+      expect(await fullFlush).toMatchObject({ lastSequence: 2, rawRecords: 2, gapAttempts: 0 });
+    } finally {
+      releaseFirst(); vi.useRealTimers(); await w.dispose();
+    }
+  });
+
+  it("batches an idle partial chunk until its normal200ms timer", async () => {
+    const db = await openSessionArchive(new IDBFactory());
+    const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
+    try {
+      await w.flush();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      offer(w, new IndoorSessionJournal(key.sessionId), 1);
+      expect(w.snapshot()).toMatchObject({ queuedEntries: 1, durableThrough: 0 });
+      vi.advanceTimersByTime(200);
+      expect(w.snapshot().queuedEntries).toBe(0);
+      expect(await w.flush()).toMatchObject({ lastSequence: 1, rawRecords: 1, gapAttempts: 0 });
+    } finally {
+      vi.useRealTimers(); await w.dispose();
+    }
+  });
+
   it("detects absent/corrupt segments, never emits a success footer or a successful partial download", async () => {
     const db = await openSessionArchive(new IDBFactory()); const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(db));
     offer(w, new IndoorSessionJournal(key.sessionId), 1); await w.close();
