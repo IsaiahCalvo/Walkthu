@@ -5,7 +5,7 @@ import { createBasaltProviderState } from '../basalt-frontend-pipeline/rolling/p
 import { createBasaltRetainedIterateState, BASALT_RETAINED_ITERATE_POLICY } from './provider';
 import { context, diagnostic } from './fixtures';
 const CONFIG='3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d' as const;
-const declaration={...context.declaration,optimizerAdmissionPolicy:BASALT_RETAINED_ITERATE_POLICY,configMaxIterations:7 as const,configSha256:CONFIG};
+const declaration={...context.declaration,optimizerAdmissionPolicy:BASALT_RETAINED_ITERATE_POLICY,configMaxIterations:7 as const,configSha256:CONFIG} as const;
 const create=()=>createBasaltRetainedIterateState(context.owner,declaration);
 const input=(index:number)=>{const d=diagnostic(index);return{diagnosticOutput:d,expectedCaptureId:d.capture_id,expectedTargetNs:d.target_ns};};
 const budget=(index:number,rejected=1)=>{const value=input(index);Object.assign(value.diagnosticOutput.source_support_observer.optimizer_finish,{converged:false,terminated:false,iterations:8,rejected_iterations:rejected});value.diagnosticOutput.source_support_observer.linearizations=Array.from({length:Math.max(1,8-rejected)},(_,i)=>({iteration:i===0?0:i+rejected,numerically_valid:true,linearization_error:-.001-i*.001}));return value;};

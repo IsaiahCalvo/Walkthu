@@ -47,11 +47,11 @@
     },
     "experiments/basalt-retained-iterate/plan.json": {
       "bytes": 8245,
-      "sha256": "a1b8b4ed0034816ba6a87443a492df17dd2e662dd066439a49ff7bcbbc7394e1"
+      "sha256": "77449eab5d046975228dee46f315c6c1bebec13e057fedd821f9d26edd5da909"
     },
     "experiments/basalt-retained-iterate/provider.test.ts": {
-      "bytes": 12766,
-      "sha256": "4ae96e19b5a08d34da57be66196cabf0bebf1b73d9825d02c3c8d8297fd5e529"
+      "bytes": 12775,
+      "sha256": "2f7e6a36d0e3fccb828b2b193a85b986e83469fecd403bb137b681accb34532b"
     },
     "experiments/basalt-retained-iterate/provider.ts": {
       "bytes": 21397,
@@ -82,7 +82,7 @@
       "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
     }
   },
-  "plan_sha256": "a1b8b4ed0034816ba6a87443a492df17dd2e662dd066439a49ff7bcbbc7394e1",
+  "plan_sha256": "77449eab5d046975228dee46f315c6c1bebec13e057fedd821f9d26edd5da909",
   "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
   "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
   "tsc": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
