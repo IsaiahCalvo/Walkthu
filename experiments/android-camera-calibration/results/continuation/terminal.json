@@ -1,0 +1,13 @@
+{
+  "provenance": "verbatim observed stdout values from completed exec session90760, outer actual process exit0",
+  "launch_source_commit": "0f0af1e8d5627ebc84e043e1f17825ff157b00a0",
+  "outer_actual_exit_code": 0,
+  "stdout": {
+    "status": "complete",
+    "passed": true,
+    "post_publication_wall_lower_bound_s": 12.636866298009409,
+    "cumulative_wall_lower_bound_s": 20.059445841005072,
+    "no_child_running": true
+  },
+  "limits": "Post-publication observed elapsed is a lower bound. Final stdout/return/interpreter exit tail is not measured. Prior failed7.422579542995663 is retained, not reset."
+}

@@ -1,0 +1,155 @@
+{
+  "status": "complete",
+  "passed": true,
+  "authored_cases_expected": 55,
+  "new_stage_cap_s": 52.57742045700434,
+  "prior_spent_lower_bound_s": 7.422579542995663,
+  "cumulative_routine_cap_s": 60,
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-android-camera-calibration/experiments/android-camera-calibration/calibration.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/workspace/scratch/android-camera-calibration-checks/calibration.continuation.test.cjs"
+      ],
+      "label": "bundle",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 1.2026992909959517,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1447,
+        "files": 3,
+        "free_bytes": 11178471424
+      },
+      "declared_inclusive_command_cap_s": 45.784875700002885,
+      "pid": 222047,
+      "process_group": 222047,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          222047,
+          12582894
+        ]
+      ],
+      "log_sha256": "0cf223391928825d57249c11cc49ba724e3859d21d6ad1a4ccc6ea2abf491bba",
+      "artifacts_after": {
+        "bytes": 31862,
+        "files": 5,
+        "free_bytes": 11178434560
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "/workspace/scratch/android-camera-calibration-checks/calibration.continuation.test.cjs"
+      ],
+      "label": "tests",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.066653094996582,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 34557,
+        "files": 5,
+        "free_bytes": 11178434560
+      },
+      "declared_inclusive_command_cap_s": 44.084402260996285,
+      "pid": 222059,
+      "process_group": 222059,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 2,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          222059,
+          12583056
+        ],
+        [
+          222065,
+          12583068
+        ]
+      ],
+      "log_sha256": "143db07b1e07e4a69850188ecbe134782aacfa3a54baa4a35215a6b43fea3abe",
+      "artifacts_after": {
+        "bytes": 44716,
+        "files": 6,
+        "free_bytes": 11178295296
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "/workspace/scratch/indoor-android-camera-calibration/experiments/android-camera-calibration/tsconfig.json"
+      ],
+      "label": "types",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 4.014237529001548,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 47350,
+        "files": 6,
+        "free_bytes": 11177738240
+      },
+      "declared_inclusive_command_cap_s": 39.797116665999056,
+      "pid": 222117,
+      "process_group": 222117,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          222117,
+          12583505
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 47607,
+        "files": 7,
+        "free_bytes": 11177738240
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "native_hardware_qualification": null,
+  "physical_position_qualification": null,
+  "source_freeze_sha256": "735201c0e7310c960873f0eb4d13bdd5796e0767809b7adc405bd7302b8f508f",
+  "actual_tests": 55,
+  "bundle_sha256": "daecf3af3d2dface9d60f58bc712ce58903c83956138c544d6398c0f1e7e8f66",
+  "source_unchanged": true,
+  "new_wall_lower_bound_s": 12.634875742995064,
+  "cumulative_wall_lower_bound_s": 20.057455285990727,
+  "within_budget": true,
+  "no_child_running": true,
+  "ledger_sha256": "9ac7714192252325bbd0974a0119f091f023396dedec5ffc5da7ca81e39e0c1a"
+}

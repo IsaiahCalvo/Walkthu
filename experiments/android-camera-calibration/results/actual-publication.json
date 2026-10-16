@@ -1,0 +1,16 @@
+{
+  "status": "actual55controls-types-passed-no-hardware-qualification",
+  "launch_source_commit": "0f0af1e8d5627ebc84e043e1f17825ff157b00a0",
+  "source_freeze_sha256": "735201c0e7310c960873f0eb4d13bdd5796e0767809b7adc405bd7302b8f508f",
+  "prior_failed_cost_s": 7.422579542995663,
+  "files_sha256": {
+    "docs/research/android-camera-calibration.md": "1bed1c578239d0d8f1c16f69ecab7c4b31f2bbc7d9a0a72a7688f0e3703970c8",
+    "experiments/android-camera-calibration/results/continuation/budget.json": "9ac7714192252325bbd0974a0119f091f023396dedec5ffc5da7ca81e39e0c1a",
+    "experiments/android-camera-calibration/results/continuation/bundle.log": "0cf223391928825d57249c11cc49ba724e3859d21d6ad1a4ccc6ea2abf491bba",
+    "experiments/android-camera-calibration/results/continuation/execution.json": "b2b9dd48446689747504b5076c3c6c15b9c288a15a2c103af4f144dfa195b337",
+    "experiments/android-camera-calibration/results/continuation/terminal.json": "06453905c519f01321ca81076e97df64dcb2babd0ecd89f30ab771161fa33c55",
+    "experiments/android-camera-calibration/results/continuation/tests.log": "143db07b1e07e4a69850188ecbe134782aacfa3a54baa4a35215a6b43fea3abe",
+    "experiments/android-camera-calibration/results/continuation/types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/android-camera-calibration/results/history/pre-continuation-report.md": "1fa15e710c26fcb98d0bdadbc4a5a6323a2a9f420f463cdfe719f454ce64914e"
+  }
+}

@@ -1,0 +1,340 @@
+TAP version 13
+# Subtest: non-square crop uses Android edge-center convention and raw ns unchanged
+ok 1 - non-square crop uses Android edge-center convention and raw ns unchanged
+  ---
+  duration_ms: 14.829592
+  type: 'test'
+  ...
+# Subtest: nonidentity CameraX center-crop map composes before actual nearest sampling
+ok 2 - nonidentity CameraX center-crop map composes before actual nearest sampling
+  ---
+  duration_ms: 2.905829
+  type: 'test'
+  ...
+# Subtest: identity labelled concrete still rejects contradicted source/buffer dimensions
+ok 3 - identity labelled concrete still rejects contradicted source/buffer dimensions
+  ---
+  duration_ms: 5.079899
+  type: 'test'
+  ...
+# Subtest: small-scale relative error cannot hide under an absolute epsilon floor
+ok 4 - small-scale relative error cannot hide under an absolute epsilon floor
+  ---
+  duration_ms: 5.645968
+  type: 'test'
+  ...
+# Subtest: accepted metadata arithmetic roundoff is preserved rather than snapped
+ok 5 - accepted metadata arithmetic roundoff is preserved rather than snapped
+  ---
+  duration_ms: 7.761219
+  type: 'test'
+  ...
+# Subtest: even-factor floor sampling retains the extra half-source-pixel offset
+ok 6 - even-factor floor sampling retains the extra half-source-pixel offset
+  ---
+  duration_ms: 1.442205
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation0, mirrorfalse preserve camera ray
+ok 7 - anisotropic integer raster, actual rotation0, mirrorfalse preserve camera ray
+  ---
+  duration_ms: 3.118964
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation0, mirrortrue preserve camera ray
+ok 8 - anisotropic integer raster, actual rotation0, mirrortrue preserve camera ray
+  ---
+  duration_ms: 0.372954
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation90, mirrorfalse preserve camera ray
+ok 9 - anisotropic integer raster, actual rotation90, mirrorfalse preserve camera ray
+  ---
+  duration_ms: 1.348724
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation90, mirrortrue preserve camera ray
+ok 10 - anisotropic integer raster, actual rotation90, mirrortrue preserve camera ray
+  ---
+  duration_ms: 2.073664
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation180, mirrorfalse preserve camera ray
+ok 11 - anisotropic integer raster, actual rotation180, mirrorfalse preserve camera ray
+  ---
+  duration_ms: 0.427551
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation180, mirrortrue preserve camera ray
+ok 12 - anisotropic integer raster, actual rotation180, mirrortrue preserve camera ray
+  ---
+  duration_ms: 0.691322
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation270, mirrorfalse preserve camera ray
+ok 13 - anisotropic integer raster, actual rotation270, mirrorfalse preserve camera ray
+  ---
+  duration_ms: 1.791555
+  type: 'test'
+  ...
+# Subtest: anisotropic integer raster, actual rotation270, mirrortrue preserve camera ray
+ok 14 - anisotropic integer raster, actual rotation270, mirrortrue preserve camera ray
+  ---
+  duration_ms: 1.357608
+  type: 'test'
+  ...
+# Subtest: upright rotation metadata alone never rotates already unrotated pixels
+ok 15 - upright rotation metadata alone never rotates already unrotated pixels
+  ---
+  duration_ms: 12.124715
+  type: 'test'
+  ...
+# Subtest: nonzero radial model is preserved, never promoted as undistorted pinhole or guessed inverse
+ok 16 - nonzero radial model is preserved, never promoted as undistorted pinhole or guessed inverse
+  ---
+  duration_ms: 3.783539
+  type: 'test'
+  ...
+# Subtest: tangential coefficient order follows Android k1,k2,k3,p1,p2
+ok 17 - tangential coefficient order follows Android k1,k2,k3,p1,p2
+  ---
+  duration_ms: 0.562907
+  type: 'test'
+  ...
+# Subtest: ACTIVE/PRE mismatch remains unknown
+ok 18 - ACTIVE/PRE mismatch remains unknown
+  ---
+  duration_ms: 1.496877
+  type: 'test'
+  ...
+# Subtest: nonzero sensor rectangle origin has no implicit local/absolute bridge remains unknown
+ok 19 - nonzero sensor rectangle origin has no implicit local/absolute bridge remains unknown
+  ---
+  duration_ms: 0.406526
+  type: 'test'
+  ...
+# Subtest: default identity is not supplied mapping remains unknown
+ok 20 - default identity is not supplied mapping remains unknown
+  ---
+  duration_ms: 0.175249
+  type: 'test'
+  ...
+# Subtest: FAST correction cannot be equated to raw intrinsics remains unknown
+ok 21 - FAST correction cannot be equated to raw intrinsics remains unknown
+  ---
+  duration_ms: 0.966914
+  type: 'test'
+  ...
+# Subtest: digital crop remains unknown
+ok 22 - digital crop remains unknown
+  ---
+  duration_ms: 1.91277
+  type: 'test'
+  ...
+# Subtest: zoom remains unknown
+ok 23 - zoom remains unknown
+  ---
+  duration_ms: 0.51192
+  type: 'test'
+  ...
+# Subtest: maximum pixel mode remains unknown
+ok 24 - maximum pixel mode remains unknown
+  ---
+  duration_ms: 0.308913
+  type: 'test'
+  ...
+# Subtest: rotate-and-crop remains unknown
+ok 25 - rotate-and-crop remains unknown
+  ---
+  duration_ms: 1.003222
+  type: 'test'
+  ...
+# Subtest: EIS remains unknown
+ok 26 - EIS remains unknown
+  ---
+  duration_ms: 1.001132
+  type: 'test'
+  ...
+# Subtest: OIS remains unknown
+ok 27 - OIS remains unknown
+  ---
+  duration_ms: 1.030475
+  type: 'test'
+  ...
+# Subtest: extension remains unknown
+ok 28 - extension remains unknown
+  ---
+  duration_ms: 0.296727
+  type: 'test'
+  ...
+# Subtest: already rotated buffer remains unknown
+ok 29 - already rotated buffer remains unknown
+  ---
+  duration_ms: 1.023586
+  type: 'test'
+  ...
+# Subtest: unknown source mirror remains unknown
+ok 30 - unknown source mirror remains unknown
+  ---
+  duration_ms: 2.490475
+  type: 'test'
+  ...
+# Subtest: projective matrix remains unknown
+ok 31 - projective matrix remains unknown
+  ---
+  duration_ms: 0.235063
+  type: 'test'
+  ...
+# Subtest: implicit sensor reflection remains unknown
+ok 32 - implicit sensor reflection remains unknown
+  ---
+  duration_ms: 0.197162
+  type: 'test'
+  ...
+# Subtest: noninteger nearest raster remains unknown
+ok 33 - noninteger nearest raster remains unknown
+  ---
+  duration_ms: 0.380505
+  type: 'test'
+  ...
+# Subtest: unknown resampler remains unknown
+ok 34 - unknown resampler remains unknown
+  ---
+  duration_ms: 3.818871
+  type: 'test'
+  ...
+# Subtest: physical optical mismatch remains unknown
+ok 35 - physical optical mismatch remains unknown
+  ---
+  duration_ms: 0.217792
+  type: 'test'
+  ...
+# Subtest: result timestamp mismatch remains unknown
+ok 36 - result timestamp mismatch remains unknown
+  ---
+  duration_ms: 0.158763
+  type: 'test'
+  ...
+# Subtest: result frame mismatch remains unknown
+ok 37 - result frame mismatch remains unknown
+  ---
+  duration_ms: 1.096524
+  type: 'test'
+  ...
+# Subtest: missing current lifecycle and legacy current capture events stay unknown
+ok 38 - missing current lifecycle and legacy current capture events stay unknown
+  ---
+  duration_ms: 1.006462
+  type: 'test'
+  ...
+# Subtest: lens pose referencePRIMARY_CAMERA cannot authorize camera-IMU extrinsics
+ok 39 - lens pose referencePRIMARY_CAMERA cannot authorize camera-IMU extrinsics
+  ---
+  duration_ms: 0.714925
+  type: 'test'
+  ...
+# Subtest: lens pose referenceUNDEFINED cannot authorize camera-IMU extrinsics
+ok 40 - lens pose referenceUNDEFINED cannot authorize camera-IMU extrinsics
+  ---
+  duration_ms: 1.017317
+  type: 'test'
+  ...
+# Subtest: lens pose referenceAUTOMOTIVE cannot authorize camera-IMU extrinsics
+ok 41 - lens pose referenceAUTOMOTIVE cannot authorize camera-IMU extrinsics
+  ---
+  duration_ms: 0.492604
+  type: 'test'
+  ...
+# Subtest: lens pose referenceGYROSCOPE cannot authorize camera-IMU extrinsics
+ok 42 - lens pose referenceGYROSCOPE cannot authorize camera-IMU extrinsics
+  ---
+  duration_ms: 0.436008
+  type: 'test'
+  ...
+# Subtest: lens pose referenceunrecognised cannot authorize camera-IMU extrinsics
+ok 43 - lens pose referenceunrecognised cannot authorize camera-IMU extrinsics
+  ---
+  duration_ms: 0.219989
+  type: 'test'
+  ...
+# Subtest: supplied numeric native pose-reference enum stays raw and uninterpreted
+ok 44 - supplied numeric native pose-reference enum stays raw and uninterpreted
+  ---
+  duration_ms: 0.53902
+  type: 'test'
+  ...
+# Subtest: nonfinite focal fails closed
+ok 45 - nonfinite focal fails closed
+  ---
+  duration_ms: 0.466284
+  type: 'test'
+  ...
+# Subtest: negative focal fails closed
+ok 46 - negative focal fails closed
+  ---
+  duration_ms: 0.609164
+  type: 'test'
+  ...
+# Subtest: invalid source ns fails closed
+ok 47 - invalid source ns fails closed
+  ---
+  duration_ms: 0.182617
+  type: 'test'
+  ...
+# Subtest: short K fails closed
+ok 48 - short K fails closed
+  ---
+  duration_ms: 0.41728
+  type: 'test'
+  ...
+# Subtest: empty crop fails closed
+ok 49 - empty crop fails closed
+  ---
+  duration_ms: 0.127846
+  type: 'test'
+  ...
+# Subtest: oversized dimension fails closed
+ok 50 - oversized dimension fails closed
+  ---
+  duration_ms: 1.26013
+  type: 'test'
+  ...
+# Subtest: overflow projection fails closed
+ok 51 - overflow projection fails closed
+  ---
+  duration_ms: 0.712716
+  type: 'test'
+  ...
+# Subtest: non-data mode fails closed
+ok 52 - non-data mode fails closed
+  ---
+  duration_ms: 0.578263
+  type: 'test'
+  ...
+# Subtest: getter metadata fails closed
+ok 53 - getter metadata fails closed
+  ---
+  duration_ms: 0.466046
+  type: 'test'
+  ...
+# Subtest: caller mutation and cyclic extras cannot change frozen owned provenance
+ok 54 - caller mutation and cyclic extras cannot change frozen owned provenance
+  ---
+  duration_ms: 2.320464
+  type: 'test'
+  ...
+# Subtest: nonfinite ray/pixel or projective overflow cannot yield plausible geometry
+ok 55 - nonfinite ray/pixel or projective overflow cannot yield plausible geometry
+  ---
+  duration_ms: 0.482241
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.671307

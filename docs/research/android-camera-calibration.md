@@ -1,10 +1,10 @@
 # Android camera metadata-to-video geometry boundary
 
-SOURCE IMPLEMENTED;55 authored numerical/negative controls remain UNEXECUTED.
-Base23dac12. No native module/app/controller/shared files changed; no phone,
-Android class/compiler, JS import, test or estimator run has occurred in this lane.
-Root owns the serialized CPU queue. This is a pure leaf ready for review and a
-later bounded numerical lease, not a claim of delivered Android metric tracking.
+IMPLEMENTED AND CHECKED:55/55 authored geometry/negative controls and narrow
+TypeScript checks passed. Base23dac12. No native module/app/controller/shared
+files changed, and no phone/Android class/compiler/real-frame/estimator hardware
+run occurred in this lane. The executed pure leaf is ready for capture-adapter
+integration; it is not a claim of delivered Android metric tracking.
 
 The code in experiments/android-camera-calibration/calibration.ts returns owned
 frozen source metadata plus a conditional video geometry candidate only for a
@@ -79,8 +79,8 @@ are in source-evidence.json. Original leaf/tests are MIT, upstream sources remai
 Apache2 and are not vendored/relicensed. No binaries/datasets/customer material,
 paid SDK/service/AI, new owner walk or mandatory separate survey was introduced.
 
-Next: independently review the frozen pure source, then allocate one routine
-<=60s serial lease for exactly55 authored tests plus narrow typecheck. Controls
+Independent source review passed before execution, followed by the actual
+routine outcomes below. Controls
 cover known ray invariance, center offsets, all rotations/reflections, non-square
 sampling, raw scopes and exact timestamps, stale/default/unsupported metadata,
 distortion/pose reference separation, overflow/getter/mutation failure. No Android
@@ -95,7 +95,7 @@ Source20dc76c/freeze0522a4ea was executed once under the reviewed60s routine
 lease. The bundle child exited1 because the installed esbuild/bin/esbuild entry
 is ELF, while the prepared command incorrectly passed it to Node. Node's actual
 SyntaxError is retained. This was a launcher assumption error, not a calibration
-algorithm/test failure. All55 authored controls and typecheck remain UNRUN.
+algorithm/test failure. At that first failure all55 authored controls and typecheck were UNRUN.
 
 Actual bundle wall2.548391103s; ledger-close lower bound7.420025720s, terminal
 post-publication lower bound7.422579543s; outer exit1, no child/group remained.
@@ -110,3 +110,40 @@ bytes are unchanged. The one-shot continuation uses fresh output/receipt/ledger
 paths and at most52.577420457 new seconds, adding prior observed7.422579543s to
 the original60s cumulative routine allowance. No new source-audit loop, tests,
 native/frame/customer/private data or retries occurred during this preparation.
+
+## Actual corrected geometry controls
+
+Parent separately authorized the exact committed0f0af1e correction and new
+freeze735201c0/plan8a5c75e3. Direct pinned ELF bundling exited0, the explicit TAP
+run passed55/55 tests with zero failed/cancelled/skipped, and narrow TypeScript
+checking exited0. Geometry, test cases and numerical protocol are byte-identical
+to the independently reviewed source20dc76c. Existing source/tool guards stayed
+unchanged; no extra retry, fixture or numeric-threshold change occurred.
+
+Bundle/test/type inclusive child durations were1.202699291s/2.066653095s/
+4.014237529s. Continuation ledger-close lower bound12.634875743s and terminal
+post-publication lower bound12.636866298s remain distinct. Adding the retained
+failed7.422579543s gives terminal-observed20.059445841s of the original60s
+cumulative routine cap. Actual outer exit0 and all tracked groups/owned children
+were absent after cleanup. These are honest same-process elapsed lower bounds;
+the final stdout/return/interpreter exit tail is not claimed measured. Original
+failed receipt/ledger/log remain untouched alongside this separate continuation.
+
+Controls actually exercise identity and nonidentity CameraX map composition,
+odd/even integer sampling and anisotropic/non-square crops, all quarter rotations
+and mirror combinations, Brown-Conrady radial/tangential order and the explicit
+nonzero-distortion inverse abstention. Stale/source/result/optical scope, missing
+modes, ACTIVE/PRE mismatch, default/contradictory maps, small-scale consistency
+bounds, unknown pose references, malicious accessors, nonfinite overflow, mutation
+and no-movement-authority cases passed. These authored cases validate software
+math/guards, not lens accuracy or an installed native API/binary.
+
+The external compiled test bundle SHA256 is
+daecf3af3d2dface9d60f58bc712ce58903c83956138c544d6398c0f1e7e8f66.
+Only source, controlled TAP/type logs, receipts/hashes and derived metadata enter
+Git. No binary, camera image, private trace or raw customer material is published.
+Current Android capture events still remain UNKNOWN for this boundary until the
+separate native owner supplies the required matched raw metadata/provenance.
+The next implementation is that additive capture metadata slice and a scoped
+consumer call retaining raw Camera2 enum values/event provenance; corrected K
+alone does not grant camera–IMU, capture timing, metric pose or walking authority.
