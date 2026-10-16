@@ -1,0 +1,562 @@
+{
+  "scope": "source-only, no source imports/test discovery/execution/types/config validation; cause pending actual V4 terminal errors",
+  "base": "b83bd12284b81c4f8eff6dc240794d93af7fdf6a",
+  "protected_v4_source_commit": "084a98d554b4641c35f51d455f5cc6fe6c584016",
+  "files": [
+    {
+      "path": "apps/web/src/lib/annotation-mutation-postgres.test.ts",
+      "bytes": 46155,
+      "sha256": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0",
+      "literal_it_declarations": 22,
+      "it_each_declarations": 2,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 5000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [
+        {
+          "line": 43,
+          "text": "}, 30_000);"
+        },
+        {
+          "line": 375,
+          "text": "}, 60_000);"
+        },
+        {
+          "line": 610,
+          "text": "20_000,"
+        },
+        {
+          "line": 922,
+          "text": "}, 30_000);"
+        },
+        {
+          "line": 947,
+          "text": "}, 30_000);"
+        }
+      ],
+      "has_explicit_wasm_ready_beforeEach": true,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "8912cce62acdbdda7fe564cf5c0b8cd410656d3d032a8f1fc47857f7a261a4c2",
+        "39ce76a": "20ed059ea6d38c9792b2499bb750f69fa125019b169faead6be9d1e262dfcfff",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "0f55c6d1cfc93fd5b4e998611fd133d608370791d3841c5985b6246ff436d1b0"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/audio-rollout-postgres.test.ts",
+      "bytes": 40883,
+      "sha256": "283d93a6acf6ee07299ba71096d9b658d9db6a417d1d0346e38f3f39849e89d7",
+      "literal_it_declarations": 18,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 15000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [],
+      "has_explicit_wasm_ready_beforeEach": false,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "4408e3824ef9b90c5c2d7fcc5f21d84d38123d1ca933658399cdf2c7d5901ff5",
+        "39ce76a": "283d93a6acf6ee07299ba71096d9b658d9db6a417d1d0346e38f3f39849e89d7",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "283d93a6acf6ee07299ba71096d9b658d9db6a417d1d0346e38f3f39849e89d7"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts",
+      "bytes": 74157,
+      "sha256": "8c1b05538e02199a26288fd889d4d6deff6acd32601c24e0b457ef5d889ec0e9",
+      "literal_it_declarations": 24,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 15000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [
+        {
+          "line": 109,
+          "text": "}, 30_000);"
+        }
+      ],
+      "has_explicit_wasm_ready_beforeEach": true,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "e82f344f33a59d938a8ed1155a614f8fa62c10964b29844d5306a3ebc19b72a6",
+        "39ce76a": "8c1b05538e02199a26288fd889d4d6deff6acd32601c24e0b457ef5d889ec0e9",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "8c1b05538e02199a26288fd889d4d6deff6acd32601c24e0b457ef5d889ec0e9"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/composite-database-rollback-postgres.test.ts",
+      "bytes": 46916,
+      "sha256": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+      "literal_it_declarations": 11,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 15000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [
+        {
+          "line": 290,
+          "text": "}, 30_000);"
+        }
+      ],
+      "has_explicit_wasm_ready_beforeEach": false,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "8389438e02fee57dfd1a64b3705bc077ceec3accc5eec730a1bb87fa3e218886",
+        "39ce76a": "8389438e02fee57dfd1a64b3705bc077ceec3accc5eec730a1bb87fa3e218886",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+      "bytes": 52207,
+      "sha256": "150737e7b2af98d93edc5f85570c2a06011ca42fae70876183470ff967b3b797",
+      "literal_it_declarations": 22,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 15000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [],
+      "has_explicit_wasm_ready_beforeEach": false,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "150737e7b2af98d93edc5f85570c2a06011ca42fae70876183470ff967b3b797",
+        "39ce76a": "150737e7b2af98d93edc5f85570c2a06011ca42fae70876183470ff967b3b797",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "150737e7b2af98d93edc5f85570c2a06011ca42fae70876183470ff967b3b797"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts",
+      "bytes": 62770,
+      "sha256": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+      "literal_it_declarations": 25,
+      "it_each_declarations": 1,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 20000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [],
+      "has_explicit_wasm_ready_beforeEach": false,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+        "39ce76a": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/transcript-cleanup-postgres.test.ts",
+      "bytes": 37230,
+      "sha256": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+      "literal_it_declarations": 10,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 5000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [],
+      "has_explicit_wasm_ready_beforeEach": false,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+        "39ce76a": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9"
+      }
+    },
+    {
+      "path": "apps/web/src/lib/walkthrough-authorization-postgres.test.ts",
+      "bytes": 70937,
+      "sha256": "59ac6d206af64bbeb99dc7ee9db495d493b1b7ee014140ecf858bbbabc807398",
+      "literal_it_declarations": 12,
+      "it_each_declarations": 0,
+      "runtime_expanded_count_not_collected": true,
+      "current_default_test_timeout_ms": 5000,
+      "current_default_hook_timeout_ms": 10000,
+      "explicit_timeout_source_lines": [
+        {
+          "line": 102,
+          "text": "}, 30_000);"
+        }
+      ],
+      "has_explicit_wasm_ready_beforeEach": true,
+      "baseline_hashes": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": "8143c93c730872619942b861e73ed1fb5229be0efb0b15acf4752c18f6118c6f",
+        "39ce76a": "59ac6d206af64bbeb99dc7ee9db495d493b1b7ee014140ecf858bbbabc807398",
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": "59ac6d206af64bbeb99dc7ee9db495d493b1b7ee014140ecf858bbbabc807398"
+      }
+    }
+  ],
+  "sql_and_config_inputs": [
+    {
+      "path": "apps/web/vitest.config.ts",
+      "sha256": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1",
+      "bytes": 900,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/web-storage.ts",
+      "sha256": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+      "bytes": 901,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/annotation-mutation-postgres-baseline.sql",
+      "sha256": "b1db62c2ab12092a2043c29c394270e3c552587df41be59ed4a17fb5c25ce2a0",
+      "bytes": 7869,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/audio-rollout-postgres-baseline.sql",
+      "sha256": "1ca737eeb039c06a44a1ec04710df611cdb83caca33c50d329cbc21c75adf97d",
+      "bytes": 8119,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/imported-pdf-annotation-edit-postgres-baseline.sql",
+      "sha256": "772144f24da2854a5d69900c391c9835e7005d419e7ab3eb436b8f303d28d5ab",
+      "bytes": 8816,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/pdf-first-page-preview-postgres-baseline.sql",
+      "sha256": "408934a8240b524f64d37749e8eb5b09853d57beebbd3d3a4e950d67f8b157e0",
+      "bytes": 9129,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "apps/web/src/test/walkthrough-authorization-postgres-baseline.sql",
+      "sha256": "5173f71e640c68a99c96e9a378ca6ee1ae18dd111496da5868809b844ceb4b9b",
+      "bytes": 12968,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260712023000_server_validated_audio_finalization.sql",
+      "sha256": "9f13901523f2157d1402496623bc4b86dc6c9a829ad653f290d825865fe89fad",
+      "bytes": 22791,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260712024000_rollback_server_validated_audio_finalization.sql",
+      "sha256": "ee0e4aab0bcfeb66108fe3362c2a5fa3f172d53e306cd42551a86efcb2d7833b",
+      "bytes": 4479,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260714194500_rollback_kal_321_187_326_351_352.sql",
+      "sha256": "f9aa5a4a14bcf00eff65b99e74270077fd3bb0681b18a274752ea39b36198781",
+      "bytes": 13450,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260714194700_restore_kal_187_after_reforward.sql",
+      "sha256": "3294eb049a0505cfeb8429182caa014e28dd82ccaac459ba17a84a3bd5c65b0b",
+      "bytes": 6666,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260714195000_restore_kal_351_352_after_reforward.sql",
+      "sha256": "0b032e97cc69325aa7345e32b65cb08e7025a837334d04e41ed3921f0ed9eb05",
+      "bytes": 7278,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260715072000_restore_kal_362_after_reforward.sql",
+      "sha256": "5fceb468e902c42e0375cdd7d1cd7cad30fcc3befddea090eaa0e0af75bf7adc",
+      "bytes": 19058,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260715190859_rollback_kal_362_pending_scaffold_auth_cascade.sql",
+      "sha256": "f0169957e27528b341f7cf4752629e9e4e2fda0fd2fa7ec07d9fc139b4cad933",
+      "bytes": 5562,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/contract/20260715201000_rollback_kal_362_storage_generated_column_noop.sql",
+      "sha256": "991cd86e9d746b6acf61dadabc4fd0d2aacfa3fb7f828d57a8227b74d31ae8b0",
+      "bytes": 3009,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+      "sha256": "16d7bcf20216e04f562f051d936ea6a5ecd395919c6a1a312914be3f1751fba2",
+      "bytes": 88947,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+      "sha256": "db67aa07a6705bd8de8e1b5ccb0c272282e8122f9816cc59d73d38e832fd91fe",
+      "bytes": 78618,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714134000_kal_37_transcript_cleanup_profiles.sql",
+      "sha256": "282e2a357549680e81a9d4e69899bcbd8ecb5aff5deb0bb0dd0c58169d979c4f",
+      "bytes": 27020,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714150933_kal_326_consolidate_rls_performance_policies.sql",
+      "sha256": "d4c457015907ae77872a3a34edf904de9305cc8ae28ef703ca0bd1a88f83f762",
+      "bytes": 10389,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714153411_kal_351_annotation_mutation_contract.sql",
+      "sha256": "9e47c4714b2dd7987774f245273a737694888df4ecfcad6725369019ee8276ba",
+      "bytes": 19502,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714171157_kal_352_annotation_create_restore_contract.sql",
+      "sha256": "a9566db38ec730d2c65a3d9b6e406ffdc2d464195c7072bdb529c99a6a3ee2f5",
+      "bytes": 23968,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql",
+      "sha256": "999951961a10cda5ca905469df8e672a18baf6d0e2e11cce9f3fd81d0a871277",
+      "bytes": 38191,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714214602_kal_357_remove_redundant_walkthrough_policies.sql",
+      "sha256": "d78873c072721dd6c9dbfeae89c296a06a3d841eeac6baa250a5e8dbcefcc70b",
+      "bytes": 3332,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714221610_kal_358_rpc_invoker_entrypoint.sql",
+      "sha256": "fdbaeae2e4ed1e2d62026f00576a25a07f4a65b621e4d6d615e92fcf72691f82",
+      "bytes": 7054,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260714233000_kal_359_imported_pdf_annotation_rpc_invoker.sql",
+      "sha256": "5196f11dbcb254599b138461d608ea28473a9219a5ef772de1f68de27f710192",
+      "bytes": 8858,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+      "sha256": "f6d333bc0bb6f48ac092ff6e16be38f73639d90dab3b65c25304ffa3188a14b8",
+      "bytes": 96956,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715062638_kal_362_auth_account_delete_cascade.sql",
+      "sha256": "784ebd86bcc5b4f615cdf76ab32fb76aede3e7a410e3d0a9d6dbd6fae0bd2f97",
+      "bytes": 9842,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715070404_kal_362_account_deletion_orchestration.sql",
+      "sha256": "a1061b2f7bccdb279d5cd88792c6af990217c1ce248dc471a0906f905d50cbfe",
+      "bytes": 44966,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715151831_kal_360_preview_attestation_version_token.sql",
+      "sha256": "a22533e428c82a6da265d6476030a5716f0ab32bf6d91b8ec8aed9efb2984373",
+      "bytes": 13556,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715182639_kal_362_allow_storage_reconcile_noop.sql",
+      "sha256": "61f54c40ca57c9f2ec1ac99e0dd863f4bc8c840a134ec8e93e3d18c4b654c6a2",
+      "bytes": 3156,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715190859_kal_362_allow_prepared_auth_pending_scaffold_cascade.sql",
+      "sha256": "64356343fc84a3b3bac0b3999f4a3aa87504097d04346b10eaa63eb8bfb5b3d7",
+      "bytes": 5638,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715201000_kal_362_allow_storage_reconcile_with_generated_path_tokens.sql",
+      "sha256": "05f7d06beb9be67d19a646762cf644a2aa5e7b13d4bf0d9b87dd02d32a061f15",
+      "bytes": 4378,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    },
+    {
+      "path": "supabase/migrations/20260715225557_kal_363_aspect_truthful_imported_pdf_bounds.sql",
+      "sha256": "3d2a38665d08134de83b35d0fed789c62aff9540d330f180b25f0438b658c424",
+      "bytes": 8964,
+      "same_as_baseline": {
+        "4a4d72e0f16940b7f9acc778131f97b7079477a6": true,
+        "39ce76a": true,
+        "b83bd12284b81c4f8eff6dc240794d93af7fdf6a": true
+      }
+    }
+  ],
+  "installed_vitest_primary_sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/package.json",
+      "sha256": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34",
+      "bytes": 5932
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/chunks/reporters.d.DtoKVV2s.d.ts",
+      "sha256": "7fa6fdc6eeeb3850e6b3166836f8c9199594c4f4bed3cee02cac0ca33d71894d",
+      "bytes": 113407
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/chunks/coverage.DM_a_rWm.js",
+      "sha256": "e509f3cc1bd81ae6426265253fa926cbde02be5cebfe35b1df422017bffdca31",
+      "bytes": 54974
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js",
+      "sha256": "a2d629ec07fbaf58055bca9858076c6c13763042d97196272c45ccfdb727f498",
+      "bytes": 495252
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js",
+      "sha256": "c10a7a80fca65fb42e27eabf7655c5ce5ecf36e8aaeb1811499efd063df62556",
+      "bytes": 119048
+    }
+  ],
+  "observed_failed_case_cold_database_counts": [
+    {
+      "file": "imported-pdf-annotation-edits-postgres.test.ts",
+      "title": "fails closed before mutation when KAL-353 or KAL-358 catalog state drifts",
+      "cold_factories_in_test_body": 4,
+      "current_test_limit_ms": 15000,
+      "observed_case_wall_ms": 19160
+    },
+    {
+      "file": "audio-rollout-postgres.test.ts",
+      "title": "refuses live ledger identities orphaned from parents and tombstones",
+      "cold_factories_in_test_body": 2,
+      "current_test_limit_ms": 15000,
+      "observed_case_wall_ms": 26766
+    },
+    {
+      "file": "transcript-cleanup-postgres.test.ts",
+      "title": "keeps one SQL built-in manifest in exact parity with the runtime",
+      "cold_factories_in_test_body": 1,
+      "current_test_limit_ms": 5000,
+      "observed_case_wall_ms": 9782
+    }
+  ],
+  "checks_executed": []
+}

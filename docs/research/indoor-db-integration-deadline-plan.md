@@ -1,0 +1,68 @@
+# PostgreSQL integration gate: source-only diagnosis and unapplied proposal
+
+Status: **CAUSE UNKNOWN; NO FIX APPLIED OR EXECUTED.** Root V4 remains running. This isolated worktree is based on `b83bd12284b81c4f8eff6dc240794d93af7fdf6a`; the protected V4 receipt identifies execution commit `084a98d554b4641c35f51d455f5cc6fe6c584016` and app tree `122f822e9be49eeb340c9fb94e23a83ec61ddaa2`. No root file, app source/configuration, SQL, dependency or lockfile was edited by this audit. The candidate patch below is a text artifact only. It must not be applied or integrated until actual complete V4 errors establish an applicable cause.
+
+## Observed failures and exact fixture scope
+
+The live V4 log currently reports the following. Wall duration exceeding a configured limit is not by itself the final error message; an assertion or SQL rejection could have occurred. No timeout/SQL/resource cause is asserted here.
+
+| File / observed failed title | Actual file/case wall ms | Current test budget | Cold databases constructed inside that case body |
+| --- | ---: | ---: | ---: |
+| `imported-pdf-annotation-edits-postgres.test.ts` / “fails closed before mutation when KAL-353 or KAL-358 catalog state drifts” |119704 /19160|15000|4 |
+| `audio-rollout-postgres.test.ts` / “refuses live ledger identities orphaned from parents and tombstones” |80046 /26766|15000|2 |
+| `transcript-cleanup-postgres.test.ts` / “keeps one SQL built-in manifest in exact parity with the runtime” |40362 /9782|5000|1 |
+
+Imported drift creates four independent `deployedDatabase({applyKal359:false})` instances, each with baseline SQL, seed SQL, KAL-353 migration and the KAL-358 boundary fixture, then separately changes the function/ACL catalog and verifies each expected migration rejection. Audio creates two independent baseline+seed databases, applies expand SQL twice, and tests distinct walkthrough/recording orphan branches. Transcript creates a baseline+migration+seed database before querying and comparing the exact built-in rule manifest. All three instantiate inside the timed test callback, not a separate startup hook. Their `afterEach` concurrently closes that case's registered databases under the current default10000ms hook budget.
+
+## Complete current direct-PGlite suite inventory
+
+The eight direct PGlite imports match exactly the eight `src/**/*-postgres.test.ts` files today. Counts below are source declarations, **not imported/collected runtime case counts**; parameterized declarations can expand to more cases.
+
+| File prefix (`-postgres.test.ts`) | Literal `it` declarations | `it.each` declarations | Current default test ms | Explicit limits preserved |
+| --- | ---: | ---: | ---: | --- |
+| annotation-mutation |22|2|5000|beforeEach30000; one case60000; one parameterized declaration20000; two cases30000 |
+| audio-rollout |18|0|15000|none |
+| auth-account-delete-cascade |24|0|15000|beforeEach30000 |
+| composite-database-rollback |11|0|15000|one case30000 |
+| imported-pdf-annotation-edits |22|0|15000|none |
+| pdf-first-page-preview |25|1|20000|none |
+| transcript-cleanup |10|0|5000|none |
+| walkthrough-authorization |12|0|5000|beforeEach30000 |
+
+All eight use default10000ms `afterEach` cleanup. Three suites already move one fresh `waitReady` into an explicit30000ms `beforeEach`; this does not prewarm every additional database in multi-database test bodies. There are three explicit30000ms case declarations, one60000ms case, one parameterized20000ms declaration and three30000ms startup hooks. These numbers must remain unchanged. Source search found no `performance.now`, `Date.now` or elapsed-wall latency assertion in these eight files; `toBeLessThan` checks concern payload bytes and SQL lock/source ordering, which remain untouched. This is not an audit of performance requirements elsewhere in the application.
+
+## Baseline and installed-primary-source evidence
+
+`indoor-db-integration-source-inventory.json` pins all eight fixtures,31 referenced SQL files, web Vitest configuration/setup and five installed Vitest/runner primary-source files. Every referenced SQL/config/setup input is byte-identical at both `4a4d72e0f16940b7f9acc778131f97b7079477a6` and `39ce76a`. Imported PDF and transcript fixtures themselves are byte-identical at both baselines; audio differs from4a4d only by its `vi` import and file-level15000ms budget/comment, and is unchanged from39ce. The other five fixture comparisons are recorded individually, including earlier startup-budget edits; they are not claimed unchanged.
+
+Installed Vitest is4.1.10 (MIT). Its generated JSDoc/config types and runner source are primary documentation for this exact installation:
+
+- `vitest/dist/chunks/reporters.d.DtoKVV2s.d.ts:2895/2901` documents node defaults5000ms test /10000ms hook; line3614 supports inline projects with `extends:true`, inheriting root configuration. Lines2849–2854 document `fileParallelism:false` overriding maxWorkers to1.
+- `vitest/dist/chunks/coverage.DM_a_rWm.js:538/539` implements those node defaults, distinct from the browser runner's defaults.
+- `@vitest/runner/dist/chunk-artifact.js:1734` selects an explicit case timeout ahead of the configured default. Hook registrations at724/752 similarly preserve explicit hook limits.
+- `chunk-artifact.js:2261–2316` checks wall time again after callback resolution because long synchronous/microtask work can delay timers. A report above the configured deadline is therefore possible without prompt timer delivery. `makeTimeoutError` at2404 constructs the actual Test/Hook timeout message while optionally replacing its stack with a saved sentinel. This explains why a stack sentinel is insufficient classification; the terminal error message is still required.
+- The wrapper rejects/aborts a test context on timeout; it does not itself terminate the underlying PGlite Promise. A timed-out callback may remain pending. This is a reason to preserve all terminal errors/cleanup evidence, not proof that this happened in V4.
+
+No installed module or test source was imported/executed for this audit. No web fetch or new dependency was acquired. The parent's3.597s current host sample cannot establish resource conditions at the earlier failures and is not used as a causal explanation.
+
+## Conditional coherent proposal: one DB integration budget
+
+**Only if terminal errors confirm Test/Hook timeout,** the unapplied `indoor-db-integration-unapplied.patch` proposes two inherited Vitest projects:
+
+1. `unit`: existing include/environment/aliases/setup retained, excludes only the PostgreSQL glob, default test5000ms and hook10000ms; ordinary unit deadlines and explicit case limits remain intact.
+2. `postgres-integration`: only the eight currently matched PostgreSQL files, functional test/fixture budget30000ms and cleanup hook30000ms, files serial via `fileParallelism:false`, separate sequence group after unit files. Existing explicit20000/30000/60000ms cases and30000ms startup hooks are untouched.
+
+The30000ms allowance follows the repository's existing DB startup/case convention and covers a consistently classified resource boundary; it is not derived by scaling individual observed durations. Five local `vi.setConfig` overrides (four15000ms and one20000ms) would be removed together because they otherwise mask the shared project default. Their otherwise-unused `vi` imports and the obsolete audio timeout comment are the only fixture lines removed. No factory, seed, migration, SQL text, security/rollback assertion, concurrency assertion, payload bound, production code or estimator equation changes. Fresh per-case database ownership and cleanup remain as written; there is no reuse of database state across cases.
+
+This intentionally changes the **DB functional test harness allowance**. A functionally correct DB case taking between its old budget and30000ms could then pass. That is not a performance equivalence or latency qualification claim. SQL lock/statement timeout declarations and every explicit per-case deadline remain unchanged. The normal unit/default5000ms gate is not raised. Increasing a shared allowance cannot repair SQL/assertion failures; those must receive a separate source-backed diagnosis if terminal errors reveal them.
+
+Static path partition is294existing web test files =286unit +8PostgreSQL, with no overlap/omission by source paths. Actual Vitest project inheritance/discovery has **not** run; the partition artifact is a static manifest rather than collection proof. In particular, the long logical archive fixture remains a unit test with its own existing45000ms case override; it is not silently reclassified as a PostgreSQL integration.
+
+## Next bounded executable step, after V4 terminal and parent CPU release
+
+1. Preserve final V4 command exit, complete actual error names/messages, test/hook classification and ownership cleanup. Keep its original run/input hashes and failures; do not rewrite a running matrix or infer a pass from partial output.
+2. If errors are SQL/assertion failures, leave the patch unapplied and diagnose that exact branch. If they are confirmed timer failures at the recorded limits, review/apply this one DB-only change in isolation.
+3. Before another whole15-minute gate, perform one source-bound serial DB project run covering all eight files with verbose +JSON reporters, retaining test case counts, complete errors and cleanup. A proposed external process ceiling is1200s with per-case/project limits above, no retry/deadline reset; parent must grant the actual execution slot. If finer readiness/migration/close phase instrumentation is necessary, freeze an explicitly observation-only wrapper before running and never count its changed observation budget as a release-gate pass.
+4. Verify actual collected path union/no duplicate/no missing files, normal unit5000ms defaults, explicit20000/30000/60000ms preservation, scoped types/lint and the final complete `verify:lint` matrix. Record every failure; no skip, `.only`, assertion weakening or production SQL/RLS mutation is authorized by this proposal.
+
+Current checks: source reads, SHA256 comparisons, text-only candidate diff and static path enumeration only. **No tests, test collection, configuration imports, SQL/PGlite execution, typecheck, lint, package operation, build or browser ran.** The patch was not applied to this isolated app/config source, and no file under root's protected checkout was changed.

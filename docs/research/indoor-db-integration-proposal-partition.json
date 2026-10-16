@@ -1,0 +1,50 @@
+{
+  "scope": "static path partition only; no Vitest import/config execution or test collection",
+  "original_test_files": 294,
+  "proposed_unit_files": 286,
+  "proposed_postgres_files": 8,
+  "overlap": [],
+  "omitted": [],
+  "postgres_manifest": [
+    "src/lib/annotation-mutation-postgres.test.ts",
+    "src/lib/audio-rollout-postgres.test.ts",
+    "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "src/lib/composite-database-rollback-postgres.test.ts",
+    "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+    "src/lib/pdf-first-page-preview-postgres.test.ts",
+    "src/lib/transcript-cleanup-postgres.test.ts",
+    "src/lib/walkthrough-authorization-postgres.test.ts"
+  ],
+  "candidate_inputs": [
+    {
+      "path": "apps/web/vitest.config.ts",
+      "old_sha256": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1",
+      "candidate_sha256": "d24e7949b6f82adb97d6f35488551b1a108bcf7f7c2e827ef398b39535f3382e"
+    },
+    {
+      "path": "apps/web/src/lib/audio-rollout-postgres.test.ts",
+      "old_sha256": "283d93a6acf6ee07299ba71096d9b658d9db6a417d1d0346e38f3f39849e89d7",
+      "candidate_sha256": "1d8530b6f7396af3bb7c98f499dd8f40bb168e1ebeeeaa2d9a27c5732e4ed962"
+    },
+    {
+      "path": "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts",
+      "old_sha256": "8c1b05538e02199a26288fd889d4d6deff6acd32601c24e0b457ef5d889ec0e9",
+      "candidate_sha256": "eec17a39ec5641a5ffe26119e23ef1ca79f3f8afb11be85cd584128ba01d5b99"
+    },
+    {
+      "path": "apps/web/src/lib/composite-database-rollback-postgres.test.ts",
+      "old_sha256": "6ed41dfa452598dc2c0081adee1bba7b880897d8bff88ef518945e8e6cb182c8",
+      "candidate_sha256": "a660e6bb766dc388d5428dfb9e28a5526854e6acc89c35ccbd0336b5b4f8eed3"
+    },
+    {
+      "path": "apps/web/src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+      "old_sha256": "150737e7b2af98d93edc5f85570c2a06011ca42fae70876183470ff967b3b797",
+      "candidate_sha256": "f5217e639fa46928b3b0de40bb65bb25b48e32f0c539ca290ef47d32c4e17205"
+    },
+    {
+      "path": "apps/web/src/lib/pdf-first-page-preview-postgres.test.ts",
+      "old_sha256": "fc4835b304f87929f667be198fb505411341495b791268835b0f99a065fe50dc",
+      "candidate_sha256": "a4c2f80ba9358c3294eb797aa5e983ac7e6d029b158c49f2a9b502732b9dfb87"
+    }
+  ]
+}
