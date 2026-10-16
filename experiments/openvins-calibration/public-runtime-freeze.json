@@ -3,13 +3,14 @@
   "scope": "SOURCE ONLY concrete executable fixed six-case method; no entry controls/public rows/native jobs executed",
   "parent_evidence_commit": "6aff115b094c1191049a00b7fef88f995fcd1ce5",
   "owned_files": {
-    "public_runtime_contract.py": "59188889ee352d3fa501a461c60726e5cb4c041e7135f5a2216e1195ced05f87",
-    "public_replay.py": "38222e1783a950c09cecbbd16d193644fbba0528072fb05f9e525d9c969296f9",
+    "public_runtime_contract.py": "9ea948194836b3dce72645699bb2f70304305105a8919429f02f6737d31ca11a",
+    "public_replay.py": "5954aa5fe7440546252b6bc970f022d81a1871f2360365a495725145a693e7a6",
     "public_scoring.py": "bb5f909417a039cb46b5df91a6e476a91c66488346db186766ed755b519f9c32",
-    "test_public_runtime.py": "04f026b828b21ca08044161de00ddb74a770c34d6d51321c6f542b50d75d40f9",
-    "public-runtime-protocol.md": "f442d83eb96e84e36f6b304571d6b750e1cfe0f231d79efc8bd14d5281fda5b0"
+    "test_public_runtime.py": "bbca60f27559fb62cfb80de446c1a7155faa805093069acc72970326d7093d10",
+    "public-runtime-protocol.md": "aeb1341ba6f7bd23f189e5bd7c28c10fcb0e507eb322ecbb34e7d1970a88ad8b",
+    "public_archive.py": "76295629bf82d17d2d4b8a181374fd6799518cd924ad203b8f405645a01bcf9a"
   },
-  "unreleased_binding_example_sha256": "796775f908622e4f95cbb2732e4b560caf532d8e750329fbb2f5a5f6f99aa7ea",
+  "unreleased_binding_example_sha256": "deff5d44e6aa4940562b6aae9d94f14029fc81650828f3af0ff5db2434f62951",
   "command": [
     "/workspace/scratch/rgbd-odometry-venv/bin/python",
     "experiments/openvins-calibration/public_replay.py",
@@ -37,7 +38,7 @@
     "-v"
   ],
   "controls_outer_cap_s": 20,
-  "authored_controls": 12,
+  "authored_controls": 16,
   "controls_executed": false,
   "caps_seconds": {
     "inclusive_whole_stage": 1080,
@@ -96,5 +97,24 @@
   "historical_raw_alias_chain_attestation": false,
   "source_to_session_clock_mapping": null,
   "publication_availability": "first raw IMU strictly after each camera target; camera target is not causal publication time",
-  "math": "unchanged original stage/run_candidate/metrics.audit; post-candidate-only reference/K; no fit/scale/GT input"
+  "math": "unchanged original stage/run_candidate/metrics.audit; post-candidate-only reference/K; no fit/scale/GT input",
+  "previous_public_source_method": {
+    "commit": "07aa57e534714ba679b65ff7d94a0014496e51c0",
+    "freeze_snapshot": "results/public-runtime-freeze-before-member-reconciliation.json",
+    "freeze_sha256": "6d8468e2d9ad0dbf1be000bb6078d5194416229d18796e4a3aeb3184992fc548",
+    "status": "historical source-only; superseded before controls or data execution"
+  },
+  "consumed_member_provenance": {
+    "helper": "public_archive.py",
+    "selected_bodies": 603,
+    "csv_bodies": 2,
+    "camera0_image_bodies": 601,
+    "unselected_bodies_opened": 0,
+    "extraction": false,
+    "combined_sensor_phase_cap_s": 180,
+    "combined_phase_deadline_anchored_before_original_stage": true,
+    "same_deadline_passed_to_reconciliation": true,
+    "prior_basalt_per_member_ledger": "absent; prior extraction controlflow/wholearchive identity only"
+  },
+  "completion_semantics": "completed-diagnostics means fixed experiment completion; all_native_commands_succeeded separately reported; failed cases cannot recover"
 }

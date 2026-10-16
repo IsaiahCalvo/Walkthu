@@ -141,5 +141,107 @@ class PublicRuntimeControls(unittest.TestCase):
         self.assertFalse(terminal["whole_stage_within_budget"])
 
 
+class PublicArchiveControls(unittest.TestCase):
+    def fixture(self, root, mode=None):
+        import hashlib
+        import io
+        import json
+        import tarfile
+        dataset = root / "dataset-room1_512_16"
+        stage = root / "stage"
+        (stage / "images").mkdir(parents=True)
+        bodies = {"mav0/cam0/data.csv": b"authored camera index\n", "mav0/imu0/data.csv": b"authored inertial index\n"}
+        images = []
+        for i in range(601):
+            name = str(i) + ".png"
+            body = ("authored image " + str(i)).encode()
+            bodies["mav0/cam0/data/" + name] = body
+            images.append({"filename": name, "source_ns": str(i), "sha256": hashlib.sha256(body).hexdigest()})
+        for name, body in bodies.items():
+            path = dataset / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        for row in images:
+            (stage / "images" / row["filename"]).symlink_to(dataset / "mav0/cam0/data" / row["filename"])
+        manifest = stage / "source-images.json"
+        manifest.write_text(json.dumps(images))
+        staged = {"source_images_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                  "camera_source_targets_ns": [str(i) for i in range(601)],
+                  "camera_index_sha256": hashlib.sha256(bodies["mav0/cam0/data.csv"]).hexdigest(),
+                  "source_imu_index_sha256": hashlib.sha256(bodies["mav0/imu0/data.csv"]).hexdigest()}
+        archive_path = root / "fixture.tar"
+        with tarfile.open(archive_path, "w:") as archive:
+            for name, body in bodies.items():
+                info = tarfile.TarInfo(dataset.name + "/" + name)
+                if mode == "member-mismatch" and name.endswith("/0.png"):
+                    body = b"different archive image"
+                if mode == "selected-symlink" and name.endswith("/0.png"):
+                    info.type, info.linkname = tarfile.SYMTYPE, "other.png"
+                    archive.addfile(info)
+                else:
+                    info.size = len(body)
+                    archive.addfile(info, io.BytesIO(body))
+                if mode == "duplicate" and name.endswith("/0.png"):
+                    archive.addfile(info, io.BytesIO(body))
+            excluded = tarfile.TarInfo(dataset.name + "/mav0/mocap0/data.csv")
+            excluded_body = b"excluded authored sentinel!\n"
+            excluded.size = len(excluded_body)
+            archive.addfile(excluded, io.BytesIO(excluded_body))
+        return archive_path, dataset, stage, staged
+
+    def reconcile(self, root, mode=None):
+        import time
+        from public_archive import archive_identity, reconcile_members
+        values = self.fixture(root, mode)
+        return reconcile_members(*values, time.monotonic() + 10, archive_identity(values[0]))
+
+    def test_exact603_bodies_match_and_excluded_body_never_opened(self):
+        import tarfile
+        import tempfile
+        original = tarfile.TarFile.extractfile
+        opened = []
+
+        def selected_only(archive, info):
+            opened.append(info.name)
+            self.assertNotIn("mocap0", info.name)
+            return original(archive, info)
+
+        with tempfile.TemporaryDirectory() as root, patch.object(tarfile.TarFile, "extractfile", autospec=True,
+                                                               side_effect=selected_only):
+            result = self.reconcile(Path(root))
+        self.assertEqual(result["selected_member_bodies_hashed"], 603)
+        self.assertEqual(len(opened), 603)
+        self.assertEqual(result["unselected_bodies_opened"], 0)
+        self.assertFalse(result["extraction_performed"])
+
+    def test_same_tar_does_not_admit_modified_extracted_csv(self):
+        import tempfile
+        import time
+        from public_archive import archive_identity, reconcile_members
+        with tempfile.TemporaryDirectory() as root:
+            values = self.fixture(Path(root))
+            (values[1] / "mav0/imu0/data.csv").write_bytes(b"altered extracted CSV\n")
+            with self.assertRaises(ValueError):
+                reconcile_members(*values, time.monotonic() + 10, archive_identity(values[0]))
+
+    def test_duplicate_special_and_different_tar_member_rejected(self):
+        import tempfile
+        for mode in ("duplicate", "selected-symlink", "member-mismatch"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as root, self.assertRaises(ValueError):
+                self.reconcile(Path(root), mode)
+
+    def test_archive_drift_after_checksum_identity_rejected(self):
+        import tempfile
+        import time
+        from public_archive import archive_identity, reconcile_members
+        with tempfile.TemporaryDirectory() as root:
+            values = self.fixture(Path(root))
+            before = archive_identity(values[0])
+            with values[0].open("ab") as stream:
+                stream.write(b"changed after checksum")
+            with self.assertRaises(ValueError):
+                reconcile_members(*values, time.monotonic() + 10, before)
+
+
 if __name__ == "__main__":
     unittest.main()

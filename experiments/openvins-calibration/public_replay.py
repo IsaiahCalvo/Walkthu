@@ -13,6 +13,7 @@ import uuid
 
 from attest_driver_metadata import attempt_receipts, read_json
 from posthoc_runtime_contract import check_deadline, digest, runtime_pins
+from public_archive import archive_identity, reconcile_members
 from public_runtime_contract import (BINARY_SHA256, CASES, LIBRARY_SHA256,
                                      ORIGINAL_NATIVE_RECEIPT_SHA256, PUBLIC_SOURCE_FILES,
                                      QUERY_COUNT, SUFFIX_COUNT, WARMUP_COUNT,
@@ -120,7 +121,9 @@ def publish_terminal(path, result, started):
     terminal = {"receipt": str(path), "status": result["status"], "whole_stage_wall_s": wall,
                 "whole_stage_within_budget": wall <= WHOLE_SECONDS,
                 "after_all_terminal_durable_writes": True,
-                "original_native_stage_status": "failed", "native_qualified_positions": 0}
+                "original_native_stage_status": "failed", "native_qualified_positions": 0,
+                "all_native_commands_succeeded": result.get("all_native_commands_succeeded"),
+                "completion_semantics": "completed-diagnostics means fixed experiment completed; individual native commands may have failed"}
     print(json.dumps(terminal, allow_nan=False))
     return terminal
 
@@ -147,6 +150,8 @@ def main():
               "archive_identity_access_started": False, "sensor_access_started": False, "sensors_opened": False,
               "reference_access_started": False, "ground_truth_opened_after_all_candidates": False,
               "no_children_remaining": True, "native_qualified_positions": 0,
+              "all_native_commands_succeeded": None,
+              "completion_semantics": "completed-diagnostics means fixed experiment completed; individual native commands may have failed",
               "source_acquisition_to_host_or_session_mapping": None}
     for row in result["cases"]:
         row["warmup_queries"] = WARMUP_COUNT
@@ -181,20 +186,42 @@ def main():
                 verify(Path(row["directory"]) / name, expected, preflight_deadline)
         result["archive_identity_access_started"] = True
         durable_json(result_path, result)
+        archive_stat = archive_identity(ARCHIVE)
         verify(ARCHIVE, ARCHIVE_SHA256, preflight_deadline)
+        if archive_identity(ARCHIVE) != archive_stat:
+            raise ValueError("Original archive changed during checksum verification")
         if time.monotonic() + 180 + CANDIDATE_SECONDS + SCORING_SECONDS + FINAL_RESERVE > deadline:
             raise ValueError("Original staging/candidate/scorer reservations unavailable")
         result.update(sensor_access_started=True, sensors_opened=None)
         durable_json(result_path, result)
         stage_root = root / "candidate-input"
+        sensor_phase_started = time.monotonic()
+        sensor_phase_deadline = min(sensor_phase_started + 180, deadline - CANDIDATE_SECONDS - SCORING_SECONDS - FINAL_RESERVE)
+        result["sensor_phase"] = {"started_host_monotonic_s": sensor_phase_started,
+                                  "ended_host_monotonic_s": None, "wall_s": None,
+                                  "cap_s": 180, "within_budget": None}
+        durable_json(result_path, result)
         staged = stage(DATASET, stage_root)
+        check_deadline(sensor_phase_deadline)
         if staged["queries"] != QUERY_COUNT:
             raise ValueError("Original601query stage changed")
         staged["stage_receipt_sha256"] = digest(stage_root / "stage.json", deadline)
+        reconciliation = reconcile_members(ARCHIVE, DATASET, stage_root, staged, sensor_phase_deadline, archive_stat)
+        durable_json(root / "archive-member-reconciliation.json", reconciliation)
+        check_deadline(sensor_phase_deadline)
         result.update(sensors_opened=True, stage_receipt_sha256=staged["stage_receipt_sha256"],
+                      source_member_reconciliation={key: value for key, value in reconciliation.items() if key != "matched_members"},
+                      source_member_reconciliation_sha256=digest(root / "archive-member-reconciliation.json", sensor_phase_deadline),
                       source_epoch_ns=staged["source_epoch_ns"], query_denominator=QUERY_COUNT,
                       warmup_denominator=WARMUP_COUNT, suffix_denominator=SUFFIX_COUNT)
         durable_json(result_path, result)
+        sensor_phase_ended = time.monotonic()
+        result["sensor_phase"] = {"started_host_monotonic_s": sensor_phase_started,
+                                  "ended_host_monotonic_s": sensor_phase_ended,
+                                  "wall_s": sensor_phase_ended - sensor_phase_started,
+                                  "cap_s": 180, "within_budget": sensor_phase_ended <= sensor_phase_deadline,
+                                  "completion_observed_after_stage_reconciliation_receipt_write": True}
+        check_deadline(sensor_phase_deadline)
         library_dir = external / "native-prefix/usr/lib/x86_64-linux-gnu"
         env = os.environ.copy()
         env["LD_LIBRARY_PATH"] = ":".join(map(str, [library_dir / "blas", library_dir / "lapack", library_dir])) + ":/usr/lib/x86_64-linux-gnu"
@@ -229,6 +256,7 @@ def main():
             if not execution["no_children_remaining"]:
                 raise ValueError("Candidate child remains; reference inputs stay blocked")
         result["candidate_execution_wall_s"] = time.monotonic() - execution_started
+        result["all_native_commands_succeeded"] = all(row["execution"]["status"] == "exited" for row in result["cases"])
         result["candidate_batch_within_budget"] = result["candidate_execution_wall_s"] <= CANDIDATE_SECONDS
         if not groups_terminal(result["cases"]):
             raise ValueError("Reference access before all six terminal process receipts")
@@ -268,6 +296,8 @@ def main():
         verify(binary, BINARY_SHA256, deadline)
         verify(binary.parent / "libov_msckf_lib.so", LIBRARY_SHA256, deadline)
         verify(args.binding, args.binding_sha256, deadline)
+        if archive_identity(ARCHIVE) != archive_stat:
+            raise ValueError("Original archive changed after member reconciliation")
         if tree_bytes(root) > MAX_DERIVATIVE_BYTES:
             raise ValueError("Combined original derivative cap exceeded")
         integrity = execution_integrity(result["cases"], result["candidate_batch_within_budget"])
@@ -280,6 +310,12 @@ def main():
                       execution_integrity=integrity,
                       reference_sha256=digest(truth_path, deadline), derivative_bytes=tree_bytes(root))
     except Exception as error:
+        if result.get("sensor_phase", {}).get("ended_host_monotonic_s") is None and "sensor_phase" in result:
+            ended = time.monotonic()
+            result["sensor_phase"].update(ended_host_monotonic_s=ended,
+                                         wall_s=ended - sensor_phase_started,
+                                         within_budget=ended <= sensor_phase_deadline,
+                                         phase_completed=False)
         result.update(status="failed", failure_type=type(error).__name__, failure=str(error), execution_integrity=False)
     finally:
         terminal = publish_terminal(result_path, result, started)

@@ -12,7 +12,7 @@ ORIGINAL_NATIVE_RECEIPT_SHA256 = "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b9
 METADATA_METHOD_SHA256 = "2af9e0cbcc6dac47d4480966e88323f1955b8dfc3b945f8e5369099af092fdfb"
 BINARY_SHA256 = "7496a530618fc5093dc49045621a554e6a25b77f004307f1494cfafbb27aaab3"
 LIBRARY_SHA256 = "21b27f3e6e867eb103c0aeb555b7a6a06c50d9da21945a581f71e4d932213520"
-PUBLIC_SOURCE_FILES = frozenset(("public_runtime_contract.py", "public_replay.py", "public_scoring.py",
+PUBLIC_SOURCE_FILES = frozenset(("public_runtime_contract.py", "public_replay.py", "public_scoring.py", "public_archive.py",
                                  "test_public_runtime.py", "public-runtime-protocol.md"))
 
 
