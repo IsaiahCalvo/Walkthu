@@ -72,7 +72,7 @@ def source_inputs():
                    'experiments/original-flow-native-runtime', 'experiments/basalt-frontend-pipeline',
                    'experiments/public-worker-vio', 'experiments/go-webview-vio-bridge',
                    'experiments/native-auxiliary-adapter', 'experiments/basalt-generic-context',
-                   'experiments/basalt-generic-native-worker']:
+                   'experiments/basalt-generic-native-worker', 'experiments/basalt-native-quality']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
                   if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
                   and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs', '.mjs', '.js'}
