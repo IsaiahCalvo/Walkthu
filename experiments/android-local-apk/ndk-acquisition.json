@@ -1,0 +1,15 @@
+{
+  "status": "verified-acquired-not-extracted",
+  "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip",
+  "expected_bytes": 663976775,
+  "publisher_checksum_type": "sha1",
+  "publisher_checksum": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+  "whole_cap_s": 180,
+  "extraction_started": false,
+  "sdk_mutated": false,
+  "application_built": false,
+  "received_bytes": 663976775,
+  "sha256": "33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1",
+  "publisher_checksum_verified": true,
+  "wall_s_before_receipt_write": 18.727280883002095
+}

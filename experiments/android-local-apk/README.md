@@ -1,0 +1,43 @@
+# Free cloud Android build path
+
+The installed Expo55 template (`node_modules/expo/template.tgz`) already includes
+an Android application, Gradle9.0.0 and a development signing configuration.
+Its exact SHA256 is
+`a9de54d6e80a2d64c1312300111e0665dbe711dcde8ad3702fa9f7e323386588`.
+Installed React Native0.83.6 requires NDK27.1.12297006 in its own
+`gradle/libs.versions.toml`. The real ExpoCore native build uses CMake; the passing
+Kotlin/Java API check deliberately excluded that native build and is not an APK.
+
+The official Android repository metadata was actually read on2026-10-16:
+`https://dl.google.com/android/repository/repository2-3.xml`,421568 bytes,
+SHA256`237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6`.
+It identifies `android-ndk-r27b-linux.zip`,663976775 bytes, publisher
+SHA1`6fc476b2e57d7c01ac0c95817746b927035b9749`, under android-sdk-license
+whose extracted text SHA256 is
+`1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16`.
+Metadata/license/archives stay external. Android SDK terms apply to Google's
+toolchain distribution; Walkthu's acquisition script is MIT. No paid build,
+account login, EAS job, Apple membership or credentials are needed for this path.
+
+`acquire-ndk.py` only acquires/checks that exact archive into its dedicated external
+prefix, with a180s whole cap, exact byte cap, no retries, exclusive creation and
+a6GiB free-space prerequisite. It does not extract, alter the existing SDK/cache,
+compile, sign, install or publish. Actual acquisition passes:663976775 bytes in18.727s/180s, publisherSHA1
+verified; computed SHA256
+`33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1`.
+See ndk-acquisition.json. The archive has9277 entries/2053781127 declared
+unpacked bytes, including35 symlinks. `extract-ndk.py` is prepared but unrun;
+it checks exact archive/inventory, paths, link chains, CRCs and revision, uses
+a fresh external prefix and reserves4GiB after extraction. Extraction is held
+until the separate API check releases its8GiB workspace reserve. A subsequent
+isolated Expo prebuild/native build will use one ABI and local development signing.
+The workspace has no `/dev/kvm`; neither emulator execution nor phone success is
+claimed. Existing tools/Gradle dependencies can be reused read-only where sound;
+new native build output must have its own prefix and provenance.
+
+Preserve the stable Expo Go lab/QR. A native Android test artifact cannot add new
+native modules to stock Go or install on iPhone. No owner source installation,
+Mac switch, new walk, production merge or customer-document upload is required
+for cloud compilation. Eventual distribution must be explicit about native
+installation, updates and platform support; an acquired SDK is not delivered
+tracking. Complete the capture/estimator integration in parallel.

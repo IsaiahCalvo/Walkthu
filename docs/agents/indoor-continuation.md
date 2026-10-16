@@ -13,7 +13,61 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 13:22 UTC
+## Current execution checkpoint — 2026-10-16 13:44 UTC
+
+The Goal remains active. Actual-viewer links are implemented; the automatic
+tracking pipeline is still being built. Continue from live owners rather than
+waiting for another walk or treating source-only modules as delivered tracking.
+
+- Full `verify:lint` now also passes on exact integrated application source
+  c848447f31a7739b70d36787ebd099609432ce0a: run38907284938/job116993938980,
+  581s. All six application/dependency/workflow object comparisons match.
+  Exact proof is `docs/research/indoor-final-integration/ci-38907284938/`.
+  Later optional native modules/source changes require their own checks.
+- The actual public TUM-VI Worker run completes40 nominal and20 independent
+  prefix frames through the real frontend/kernel. A separate post-result task
+  verifies20/20 exact source-IMU/image/feature/logical-state pairs. The whole
+  original run remains FAILED: nominal startup heartbeat604.5ms exceeds250ms,
+  and poisoned-host cleanup initially re-entered an invalid ABI. The new
+  retirement adapter fixes that cleanup on actual empty input; its four controls
+  pass, but the subsequent negative-only run still fails responsiveness585.7ms
+  and leaves two frozen frames unexecuted. Source diagnosis/fixes continue in
+  the JS owner; no threshold/warmup exclusion or phone-accuracy claim.
+- Hooked OpenVINS artifacts now pass current post-only dependency, loader,
+  six-smoke and eight-malformed-input checks, with four parser fixtures and
+  all4219 prerequisite occurrences retained. Original five compiler actions
+  already exited0; their stage remains failed due its former dependency parser.
+  Separate postchecks consume43.546s; combined original method187.854/300s,
+  no owned children. Actual proof0832910 and
+  `docs/research/openvins-innovation-hook-post-only-actual.md` retain that
+  distinction. The six-case GT-free observer capture adapter is source-ready,
+  not yet run or authorized to select calibration from ground truth.
+- Native raw camera/sensor metadata, independent pressure/magnetic channel and
+  real view-clock getter source512f8ca pass81 actual Kotlin helper controls.
+  Dense's exact source audit binds9750cda1. The tenth real Android API attempt
+  is executing on463 pins/freeze09b083f8; prior API9 success remains separate.
+  Keep its8GiB workspace reserve and589860224B remaining Maven allowance.
+- Optional ARCore wrapper source includes bounded pose/status ACKs and hidden-
+  view retirement. Its exact official1.57.0 artifact is acquired, but the queued
+  63-control/API/type stage has NOT run. It is a free optional proprietary
+  platform signal; the OSS estimator remains necessary. Its source/consumer
+  owners are implementing native camera-release ownership and real engine UI;
+  caller-supplied lease strings alone do not prove CameraX/Expo release.
+- Root acquired the free required Android NDK27.1 archive,663976775 bytes,
+  publisher checksum verified and SHA25633e16af1…; no extraction/APK yet.
+  `experiments/android-local-apk/` records exact template, metadata, receipt and
+  prepared bounded extraction. Keep extraction held until the current API
+  releases its8GiB reserve. This advances actual cloud native build delivery;
+  it neither changes stock Go nor claims iPhone native installation.
+
+Next: API-qualified metadata/getter consumer wiring and checked shared normalizer;
+actual ARCore API check/native release broker; Worker binary ingress/startup fix;
+fixed GT-free observer replay; isolated native APK compilation. Inspect actual
+CPU release receipts before heavy jobs. Stable lab/QR/inbox remain unchanged;
+raw data/images/poses/binaries stay external. No paid dependency, required AI,
+mandatory survey, new owner walk, hourly reminder or production merge.
+
+## Earlier execution checkpoint — 2026-10-16 13:22 UTC
 
 The Goal remains active. Actual-viewer page links are delivered; automatic
 cross-device tracking is unfinished. Continue code and public-data validation

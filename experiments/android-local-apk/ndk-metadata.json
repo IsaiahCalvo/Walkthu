@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "url": "https://dl.google.com/android/repository/repository2-3.xml",
+    "bytes": 421568,
+    "sha256": "237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6"
+  },
+  "package": "ndk;27.1.12297006",
+  "archives": [
+    {
+      "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip",
+      "bytes": 663976775,
+      "checksum": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+      "checksum_type": "sha1"
+    }
+  ],
+  "license_ref": "android-sdk-license",
+  "license_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16"
+}
