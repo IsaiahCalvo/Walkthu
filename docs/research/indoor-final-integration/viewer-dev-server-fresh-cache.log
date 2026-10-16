@@ -1,0 +1,38 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://127.0.0.1:3048
+- Network:       http://127.0.0.1:3048
+✓ Ready in 868ms
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+⨯ Error [EnvValidationError]: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required for Supabase middleware client. Set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in apps/web/.env.local or the deployment environment.
+    at requireEnvValue (src/lib/env.ts:26:11)
+    at getPublicSupabaseEnv (src/lib/env.ts:106:21)
+    at updateSession (src/utils/supabase/middleware.ts:10:55)
+    at proxy (src/proxy.ts:24:23)
+  24 |
+  25 |   if (!trimmed) {
+> 26 |     throw new EnvValidationError(
+     |           ^
+  27 |       envName,
+  28 |       `${envName} is required for ${options.context}. Set ${envName} in apps/web/.env.loca...
+  29 |     ); {
+  envName: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'
+}
+○ Compiling /_error ...
+ GET /dev/indoor-page-links/host 404 in 12.4s (next.js: -2939812µs, proxy.ts: 12.4s, application-code: 3.0s)
+○ Compiling /_not-found/page ...
+[browser] Uncaught EnvValidationError: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required for Supabase middleware client. Set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in apps/web/.env.local or the deployment environment.
+    at requireEnvValue (src/lib/env.ts:26:11)
+    at getPublicSupabaseEnv (src/lib/env.ts:106:21)
+    at updateSession (src/utils/supabase/middleware.ts:10:55)
+    at proxy (src/proxy.ts:24:23)
+  24 |
+  25 |   if (!trimmed) {
+> 26 |     throw new EnvValidationError(
+     |           ^
+  27 |       envName,
+  28 |       `${envName} is required for ${options.context}. Set ${envName} in apps/web/.env.loca...
+  29 |     );
+[?25h

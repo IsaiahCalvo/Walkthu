@@ -1,0 +1,18 @@
+✔ fresh identity replaces preexisting success before work and publishes owned output hashes (266.035132ms)
+✔ nonzero child exit preserves exact exit rather than prior success (112.261483ms)
+✔ missing, malformed, and validator-rejected output fail closed (305.659425ms)
+✔ subprocess deadline kills child and publishes124 with no stale success (69.267748ms)
+✔ copied bounded inputs retain source identity and caller input is not deleted (93.400197ms)
+✔ symlink output cannot supply success (98.528274ms)
+✔ external SIGTERM leaves failed143; external SIGKILL leaves fresh pending (301.01799ms)
+✔ spawn error remains a failed run (7.701796ms)
+✔ async validators are explicitly rejected without late success or unhandled rejection (148.441685ms)
+✔ receipt.json is reserved for both input and output (3.805592ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1711.688664

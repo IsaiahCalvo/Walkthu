@@ -75,9 +75,32 @@ async function scenario(browser, viewport) {
     const observations = camera.filter(event => event.cameraObservation.features !== null);
     const tracked = observations.filter(event => event.cameraObservation.features.state === "tracked");
     assert(tracked.length > 0, "Actual browser camera frames must reach actual JSfeat tracking");
+    const identified = observations.filter(event => event.cameraObservation.featureObservations?.state === "observed");
+    assert(identified.length > 0, "Actual viewer journal must contain current feature identities");
     assert.equal(journal.snapshot.localPose, null); assert.equal(journal.snapshot.pageEstimate, null);
     assert.equal(journal.events.filter(record => record.event.kind === "provider-pose").length, 0);
     for (const event of observations) {
+      const features = event.cameraObservation.features;
+      const current = event.cameraObservation.featureObservations;
+      assert(current, "Every frontend result must reach its identity adapter");
+      assert.equal(current.protocol, "visual-feature-observations-v1");
+      assert.equal(current.inputReadAttempt, features.readAttempt);
+      assert.equal(current.coordinateUnit, "pixels");
+      assert.equal(current.metricPose, null); assert.equal(current.walkingHeadingRad, null);
+      assert.equal(current.cameraCalibration, null); assert.equal(current.cameraImuExtrinsics, null);
+      assert.equal(event.cameraObservation.backendConsumedObservationWatermark, null);
+      assert.equal(event.cameraObservation.vioWorldFrameId, null);
+      assert(current.observations.length <= 80);
+      assert.equal(new Set(current.observations.map(point => point.featureId)).size, current.observations.length);
+      for (const point of current.observations) {
+        assert(Number.isSafeInteger(point.featureId) && point.featureId > 0);
+        assert(features.tracks.some(track => track.to.x === point.x && track.to.y === point.y),
+          "Identity observations must be current frontend pixels, never a previous-frame backfill");
+      }
+      if (current.state === "observed") {
+        assert.equal(current.observationWatermark.inputReadAttempt, features.readAttempt);
+        assert.deepEqual(current.observationWatermark.provenance, features.provenance);
+      }
       assert.equal(event.cameraObservation.metricPose, null);
       assert.equal(event.cameraObservation.walkingHeadingRad, null);
       assert.equal(event.cameraObservation.features.provenance.nativeFrameId, null);
@@ -94,6 +117,8 @@ async function scenario(browser, viewport) {
     return { viewport, evidenceTier: "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
       physicalAccuracyQualified: false, source, observedFeatureFrames: observations.length,
       trackedFeatureFrames: tracked.length, missingCaptureClockFrames: captureMissing,
+      identifiedFeatureFrames: identified.length, currentIdentityProvenanceChecked: true,
+      backendConsumptionAndWorldFrameUnknown: true,
       rawPixelsJournaled: false, inventedPose: false, locationCardContained: true, locationControlsUnobscured: true,
       journalSha256: crypto.createHash("sha256").update(fs.readFileSync(localJournal)).digest("hex"), pageErrors: errors };
   } catch (error) {

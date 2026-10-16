@@ -1,0 +1,70 @@
+{
+  "review": "completed independent read-only browser camera feature-observation audit",
+  "result_path": "/tmp/walkthu-current-feature-browser-correct-env/results.json",
+  "result_sha256": "0e7fc30fb67a02549bcdeee1ea0a8861f51e7651d1c91403170e75c280ffcfbb",
+  "source_sha256": {
+    "scripts/check-camera-observations-browser.cjs": "d995004fe647f7d5eaca3ba100694519aee2caa535b52a243d2664a9932c4620",
+    "apps/web/src/components/viewer/indoor-tracking/camera-observations.ts": "b5797eed2aac2de366e7ce929ea9a345238264e827c4670df486dca17bcac9fc",
+    "experiments/visual-features/feature-observations.js": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "experiments/visual-features/feature-observations.d.ts": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297"
+  },
+  "executed_script_hash_matches_source": true,
+  "browser_version": "147.0.7727.15",
+  "actual_scenarios": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "frontend_frames": 7,
+      "tracked_frames": 3,
+      "software_identified_frames": 3,
+      "missing_capture_clock_frames": 7,
+      "source_requests": 1,
+      "stop_calls": 1,
+      "authored_generated_frames": 10,
+      "page_error_count": 0,
+      "physical_accuracy_qualified": false,
+      "backend_consumption_and_world_frame_unknown": true,
+      "raw_pixels_journaled": false,
+      "invented_pose": false
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "frontend_frames": 7,
+      "tracked_frames": 3,
+      "software_identified_frames": 3,
+      "missing_capture_clock_frames": 7,
+      "source_requests": 1,
+      "stop_calls": 1,
+      "authored_generated_frames": 10,
+      "page_error_count": 0,
+      "physical_accuracy_qualified": false,
+      "backend_consumption_and_world_frame_unknown": true,
+      "raw_pixels_journaled": false,
+      "invented_pose": false
+    }
+  ],
+  "checked_scope": [
+    "Executed script/result identity and current consumer source",
+    "Every delivered frontend result has an adapter result with matching software read ordinal",
+    "Feature IDs are positive safe integers, unique per current packet, at most80",
+    "Emitted points belong to current frontend track.to pixels; observed source watermark/provenance matches current frontend",
+    "Backend-consumed observation watermark and VIO world-frame ID remain null",
+    "Metric pose/calibration/extrinsics/walking heading remain null; engine local/page pose absent",
+    "Aggregate output includes counts/dimensions/constraints/flags/hash only; no pixels or per-feature coordinates"
+  ],
+  "limits": [
+    "Read-only source/completed aggregate review; no additional browser/compile/test execution",
+    "No raw journal, image, private trace or customer-document reads",
+    "Current-point membership check does not prove a full one-to-one correspondence",
+    "This browser run does not independently establish cross-frame feature-ID continuity",
+    "IDs are software lineage, not native captured-frame identity or physically verified scene-feature identity",
+    "Adapter ingestion is not backend consumption; no VIO backend was qualified",
+    "Authored Canvas stream on cloud Chromium only; no hardware permission, physical phone, calibration, acquisition alignment or tracking accuracy qualification"
+  ],
+  "conclusion": "No blocking discrepancy found within the declared browser-check scope; no rerun required"
+}

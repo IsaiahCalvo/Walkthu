@@ -28,8 +28,11 @@ The 2,771,440-byte external artifact has SHA-256
 `3a692acc6a722969f10feba73bf4792507abe011d5067ea8c49579b93e7cd391`.
 Its observed 16 MiB linear memory is not an enforced maximum. The original
 successful checker has a documented stale-result risk after external termination;
-a separately versioned checked-runner repair is under independent review. The
-frozen successful run and its evidence are retained rather than overwritten.
+the separately versioned checked-runner repair is now independently reviewed
+and integrated. The frozen successful run and its evidence remain unchanged.
+A fresh owned pending receipt precedes work; output/hash/validator failures
+cannot exit 0. Parent reran all 10 orchestration controls. One active runner per
+output prefix remains required; SIGKILL can require supervisor child cleanup.
 
 Parent integration verified all 43 entries in the authored-estimator and WASM
 source/result manifests. Their manifest SHA-256 values are respectively
@@ -62,6 +65,24 @@ The broad test snapshot predates the new viewer identity consumer. Its three
 affected suites were rerun after integration: all 40 tests passed in 4.08 seconds.
 This is a scoped follow-up, not a second complete 1,975-test invocation. Logs and
 their hashes are retained under `indoor-final-integration/`.
+
+Two newer actual browser camera cases (desktop/mobile) execute current IDs in
+the viewer journal: each has seven frontend packets, three tracked/identified
+packets and seven unknown acquisition clocks. Current pixel membership and
+provenance are checked; backend consumption and world frame remain null.
+The browser does not independently establish one-to-one/cross-frame identity
+correctness; the separate 26/40 authored controls cover software continuity.
+No physical identity, odometry or phone accuracy is inferred. The independently
+reviewed aggregate contains counts and hashes, no image or feature coordinates.
+
+The page-link picker now exposes existing links, occupied edges and pending
+floor through stable accessible descriptions. Twelve affected tests pass in
+the parent. Two actual desktop/mobile host scenarios also pass persistence,
+restoration, readonly and revision actions. However, the server log records a
+React hydration transform mismatch on reload, not captured by the old harness's
+`pageerror` listener. That warning is retained explicitly; source investigation
+and a console-error regression are underway. This is not a clean-console claim.
+All browser images and journals are authored synthetic fixtures and remain local.
 
 ## Work continuing without an owner walk
 

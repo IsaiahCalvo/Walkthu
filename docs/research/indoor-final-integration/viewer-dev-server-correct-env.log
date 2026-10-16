@@ -1,0 +1,65 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://127.0.0.1:3048
+- Network:       http://127.0.0.1:3048
+✓ Ready in 1472ms
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+○ Compiling /dev/indoor-page-links/host ...
+ GET /dev/indoor-page-links/host 200 in 22.8s (next.js: 21.3s, proxy.ts: 477ms, application-code: 989ms)
+ GET /dev/indoor-page-links/host 200 in 129ms (next.js: 8ms, proxy.ts: 7ms, application-code: 114ms)
+ GET /dev/indoor-page-links/host 200 in 1086ms (next.js: 661ms, proxy.ts: 149ms, application-code: 276ms)
+ GET /dev/indoor-page-links/host 200 in 229ms (next.js: 23ms, proxy.ts: 20ms, application-code: 186ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <SegmentViewNode type="page" pagePath="dev/indoor...">
+      <SegmentTrieNode>
+      <PageLinkHostFixturePage>
+        <PageLinkHostFixture>
+          ...
+            <WalkthroughViewer initialData={{id:"synthe...", ...}} mode="edit">
+              <div data-testid="walkthroug..." data-mode="edit" data-linking={false} className="plh-host v..." ...>
+                <ViewerToolbar>
+                <div data-popup-portal={true} className="relative f...">
+                  <FloorRail>
+                  <div className="relative f..." style={{...}}>
+                    <div>
+                    <div className="relative m...">
+                      <div ref={{current:null}} data-testid="viewer-vie..." data-linking={false} inert={false} ...>
+                        <WalkthroughViewerCanvasLayer initialData={{id:"synthe...", ...}} isActive={true} ...>
+                          <ImportedPdfAnnotationEditProvider walkthroughId="synthetic-..." floors={[...]} ...>
+                            <div
+                              ref={{current:null}}
+                              style={{
++                               position: "absolute"
+-                               position: "absolute"
++                               top: 0
+-                               top: "0px"
++                               left: 0
+-                               left: "0px"
++                               transform: "translate(208px, 0px) scale(1)"
+-                               transform: "translate(0px, 0px) scale(1)"
++                               transformOrigin: "0 0"
++                               willChange: "transform"
+-                               transform-origin: "0px 0px"
+-                               will-change: "transform"
+                              }}
+                            >
+                      ...
+                    ...
+ 
+ GET /dev/indoor-page-links/host 200 in 153ms (next.js: 9ms, proxy.ts: 9ms, application-code: 134ms)
+ GET /dev/indoor-page-links/host 200 in 169ms (next.js: 13ms, proxy.ts: 16ms, application-code: 140ms)
+[?25h

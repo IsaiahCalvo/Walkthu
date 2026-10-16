@@ -1,0 +1,18 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://127.0.0.1:3048
+- Network:       http://127.0.0.1:3048
+✓ Ready in 971ms
+⚠ Slow filesystem detected. The benchmark took 240ms. If /workspace/scratch/indoor-runtime/apps/web/.next/dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+○ Compiling proxy ...
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+⨯ TypeError: adapterFn is not a function
+    at ignore-listed frames
+○ Compiling /_error ...
+ GET /dev/indoor-page-links/host 404 in 24.2s (next.js: -295291µs, proxy.ts: 24.2s, application-code: 314ms)
+[browser] Uncaught TypeError: adapterFn is not a function
+○ Compiling /_not-found/page ...
+[?25h

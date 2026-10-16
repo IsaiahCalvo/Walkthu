@@ -40,18 +40,49 @@
     "static_pages": 18
   },
   "files": {
+    "page-link-host-current.log": "0d4f89f41ed40fcda1647bdc13a8efa38aaeefd94895472363451c4deadc9131",
     "verify-lint-fixture-fix.log": "5a45993828c138c493a2a21f03fa2ffbfc1cae97d2a4528fd0d3e11217379b84",
+    "current-feature-browser.json": "0e7fc30fb67a02549bcdeee1ea0a8861f51e7651d1c91403170e75c280ffcfbb",
     "viewer-feature-focused.log": "51976d17cadcd714535a03138e7313b97fbfe95602e61749286c4c924287c6f6",
     "build-local-dependencies.log": "7b705f8d115ff9085f5d130bebc38022ec433631c2965186948d99ad46e3e3be",
     "basalt-authored-controls.log": "765b77714b5f2d0437ba10c3f4ad18946e555a83717e7a1b72f4e8638691e7b2",
+    "viewer-dev-server-correct-env.log": "22db31eb3d1c087435e2775c783c72d69a0b563ddc00a26f7f25f1d87073f22b",
     "client-bundle-audit.log": "41f258dc3c339ec02a846aa4228c7031266569e2aeb7ab96de043335b50c7886",
+    "page-link-host-current.json": "c786b79626313e6cf8fc8edc0ceae460dfe33458112f43ecc46cd17aab9eed8c",
+    "current-feature-browser-independent-audit.json": "dfc34287fbb7c44aec739adaa08c5477109304bcb7e829a91b119e93cd07a68c",
+    "page-link-accessible-parent.log": "ca94a0b1272d4e073691ed3b97f8812e32dc6d3abfacf436a9962f73f11cdeed",
+    "checked-runner-parent.log": "950e163e004dcb65e5de71fb802fca78cbe918c4f71f3d7e1269da9fee178998",
     "local-dependencies.json": "e4873b51d0e2faffef69c20c10797837cd139bb2bd7bef2b6bbce8868b338927",
-    "feature-adapter.log": "a7f5f699846524ee51e59360f66f9abf0c349e7285ad53e7502e557ebd2d498c"
+    "feature-adapter.log": "a7f5f699846524ee51e59360f66f9abf0c349e7285ad53e7502e557ebd2d498c",
+    "current-feature-browser-correct-env.log": "65f918afdbbe2dd6db75157212bd41792b01a3b72b444ef4390f5cb6189e14f9",
+    "viewer-dev-server-fresh-cache.log": "d27eb5cf4bb9c4ddfb1576d629dcf82bfb1a45dbde39be6c64e16977ad6ee72b",
+    ".gitattributes": "5fa85cf355d19712ee18b111269fdca7fd5e4926c699207da54f6d655d1b8a84",
+    "viewer-dev-server.log": "0adf1c59f54f4354b352605c4346e743e6fc29d29e9c861dd7e3b1e3ce652619"
   },
   "production_client_bundle_audit": {
     "exit": 0,
     "routes": 4,
     "heavy_entry_markers": "none",
     "no_single_command_full_gate_pass_claimed": true
+  },
+  "followup_browser": {
+    "source_snapshot": "eb7be8fb7ad92e8615ec621ab9c89c237cd30082",
+    "camera_script_sha256": "d995004fe647f7d5eaca3ba100694519aee2caa535b52a243d2664a9932c4620",
+    "camera_cases_passed": 2,
+    "page_link_host_cases_passed": 2,
+    "hardware": "authored Canvas video and synthetic PDF/image fixtures, cloud Chromium 147",
+    "physical_identity_or_position": "not qualified",
+    "console_warning": "React hydration transform mismatch observed on page-link reload; pageerror-only host harness did not fail. Follow-up source repair and console assertion required.",
+    "server_setup": "Existing .next/dev cache gave adapterFn error; moving transient dev cache resolved it. An initial legacy ANON_KEY name failed current PUBLISHABLE_KEY validation. Successful server used loopback URL and nonfunctional synthetic public key in process env only; no credential/config/env file edits."
+  },
+  "followup_accessibility": {
+    "parent_tests_passed": 12,
+    "full_types_and_lint": "passed in isolated author worktree",
+    "source_sha256": "4d577bf54ae5cab6c3597d75dd3570278df7d455630bb41db58463b04f262519"
+  },
+  "checked_runner_parent": {
+    "tests_passed": 10,
+    "duration_ms": 1711.688664,
+    "original_numeric_browser_not_repeated": true
   }
 }
