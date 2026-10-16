@@ -1,0 +1,264 @@
+{
+  "schema": "walkthu-viewer-smoke-whole10case+lint-v1",
+  "source_commit": "0acfb82e5d88195d24bafd36265abe931c58bf11",
+  "actual_outer_exit": 1,
+  "receipt": {
+    "status": "failed",
+    "cap_seconds": 120,
+    "source_before": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "e34f1e9976e3ba9619dbefcbdffd7c067cafc783fb963c5f94b48c054a785508"
+    },
+    "reaping_helper_sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+    "contention": "CheckCPU1; rootPhysicalCPU0, ScoreCPU2/JS2later, ActivityO3CPU3. Memory shared; functional result, not latency qualification.",
+    "commands": [
+      {
+        "label": "tests",
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/components/viewer/pin-layer/page-wrapper-portal.test.tsx",
+          "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--reporter=verbose",
+          "--reporter=json",
+          "--outputFile.json=/workspace/scratch/viewer-smoke-hygiene-check/tests.json"
+        ],
+        "state": "terminal",
+        "pid": 272656,
+        "exit": 1,
+        "actual_terminal_exit": 1,
+        "cleanup": {
+          "reaped": [],
+          "signalled": [],
+          "remaining_owned_children": [],
+          "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+        },
+        "wall_seconds": 51.026518530998146,
+        "log_sha256": "fdef8e94f6556de4e45e7dab536e371d1ae3d1d69274f7a8983cf20bad530aa3"
+      },
+      {
+        "label": "lint",
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+          "src/components/viewer/pin-layer/page-wrapper-portal.tsx",
+          "src/components/viewer/pin-layer/page-wrapper-portal.test.tsx",
+          "src/components/viewer/walkthrough-viewer.smoke.test.tsx"
+        ],
+        "state": "terminal",
+        "pid": 273073,
+        "exit": 0,
+        "actual_terminal_exit": 0,
+        "cleanup": {
+          "reaped": [],
+          "signalled": [],
+          "remaining_owned_children": [],
+          "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+        },
+        "wall_seconds": 9.870589733996894,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "ownership": {
+      "linux_child_subreaper": true,
+      "owner_pid": 272652,
+      "historical_pid1_zombies_claimed": false
+    },
+    "node_version": "v22.23.3",
+    "source_after": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "e34f1e9976e3ba9619dbefcbdffd7c067cafc783fb963c5f94b48c054a785508"
+    },
+    "source_unchanged": true,
+    "wall_seconds": 60.952058110997314,
+    "within_cap": true
+  },
+  "vitest_json": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 9,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1792171924592,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders a walkthrough-like viewer and opens a pin notes workflow",
+            "status": "passed",
+            "title": "renders a walkthrough-like viewer and opens a pin notes workflow",
+            "duration": 3315.213115999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders image floor pages as positioning targets for selection overlays",
+            "status": "passed",
+            "title": "renders image floor pages as positioning targets for selection overlays",
+            "duration": 537.1960209999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "status": "failed",
+            "title": "runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "duration": 5564.045823999997,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx:468:3\n    at file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "status": "passed",
+            "title": "exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "duration": 2645.1322199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1792171951726,
+        "endTime": 1792171963788.1323,
+        "status": "failed",
+        "message": "",
+        "name": "/workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper mounts into an already committed page without waiting for a visual frame",
+            "status": "passed",
+            "title": "mounts into an already committed page without waiting for a visual frame",
+            "duration": 773.289452,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper finds a page appended after mount using the real frame scheduler",
+            "status": "passed",
+            "title": "finds a page appended after mount using the real frame scheduler",
+            "duration": 62.89186400000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper withdraws content when its page disappears",
+            "status": "passed",
+            "title": "withdraws content when its page disappears",
+            "duration": 89.85043300000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper reanchors after a wrapper is replaced without duplicating the pin",
+            "status": "passed",
+            "title": "reanchors after a wrapper is replaced without duplicating the pin",
+            "duration": 77.43883900000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper moves only to the exact new floor/page scope",
+            "status": "passed",
+            "title": "moves only to the exact new floor/page scope",
+            "duration": 71.24661099999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PortalToPageWrapper"
+            ],
+            "fullName": "PortalToPageWrapper cancels its actual outstanding frame and removes content on unmount",
+            "status": "passed",
+            "title": "cancels its actual outstanding frame and removes content on unmount",
+            "duration": 71.1309140000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1792171970506,
+        "endTime": 1792171971652.1309,
+        "status": "passed",
+        "message": "",
+        "name": "/workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx"
+      }
+    ]
+  },
+  "logs": {
+    "tests.log": {
+      "sha256": "fdef8e94f6556de4e45e7dab536e371d1ae3d1d69274f7a8983cf20bad530aa3",
+      "text": "\n RUN  v4.1.10 /workspace/scratch/viewer-smoke-timeout/apps/web\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders image floor pages as positioning targets for selection overlays\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders image floor pages as positioning targets for selection overlays\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n\n \u2713 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow 3315ms\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-2:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'\n}\n\n \u2713 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders image floor pages as positioning targets for selection overlays 537ms\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n[draw:canvas:tool-active] { tool: 'pen' }\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-2:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'\n}\n\n \u00d7 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view 5564ms\n   \u2192 Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n \u2713 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases 2645ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > mounts into an already committed page without waiting for a visual frame 773ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > finds a page appended after mount using the real frame scheduler 63ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > withdraws content when its page disappears 90ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > reanchors after a wrapper is replaced without duplicating the pin 77ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > moves only to the exact new floor/page scope 71ms\n \u2713 |unit| src/components/viewer/pin-layer/page-wrapper-portal.test.tsx > PortalToPageWrapper > cancels its actual outstanding frame and removes content on unmount 71ms\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n\n FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n \u276f src/components/viewer/walkthrough-viewer.smoke.test.tsx:468:3\n    466|   }\n    467|\n    468|   it(\"runs page linking in the real host while preserving the mounted \u2026\n       |   ^\n    469|     vi.spyOn(HTMLElement.prototype, \"clientWidth\", \"get\").mockReturnVa\u2026\n    470|     vi.spyOn(HTMLElement.prototype, \"clientHeight\", \"get\").mockReturnV\u2026\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af\n\n\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 9 passed (10)\n   Start at  17:32:04\n   Duration  46.88s (transform 14.38s, setup 330ms, import 19.53s, tests 13.22s, environment 12.07s)\n\nJSON report written to /workspace/scratch/viewer-smoke-hygiene-check/tests.json\n"
+    },
+    "lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    }
+  },
+  "tool_version_qualification": "This run actually attested v22.23.3. Older provider-path runs did not attest a version at execution; current provider binary reports v24.19.0, so do not treat those as controlled Node22 comparisons.",
+  "interpretation": "Portal6pass+smoke3pass/1linkoriginal5s timeout; scopedlint0. Functional evidence only, not latency qualification or sole-change comparison."
+}

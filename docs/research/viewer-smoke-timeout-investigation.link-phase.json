@@ -1,0 +1,241 @@
+{
+  "schema": "walkthu-viewer-smoke-link-only-phase-v1",
+  "source_commit": "0acfb82e5d88195d24bafd36265abe931c58bf11",
+  "actual_outer_exit": 1,
+  "receipt": {
+    "status": "failed",
+    "cap_seconds": 50,
+    "prior_check_seconds": 60.952058110997314,
+    "source_before": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "c4b6fad253098ba96de26a8727c5665b8d0cfe881e535d13c158d9d5362be495"
+    },
+    "reaping_helper_sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+    "contention": "CheckCPU1; rootPhysicalCPU0, ScoreCPU2/JS2later, ActivityO3CPU3. Memory shared; functional result, not latency qualification.",
+    "commands": [
+      {
+        "label": "tests",
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--testNamePattern",
+          "runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+          "--reporter=verbose",
+          "--reporter=json",
+          "--outputFile.json=/workspace/scratch/viewer-link-phase/tests.json"
+        ],
+        "state": "terminal",
+        "pid": 273205,
+        "exit": 1,
+        "actual_terminal_exit": 1,
+        "cleanup": {
+          "reaped": [],
+          "signalled": [],
+          "remaining_owned_children": [],
+          "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+        },
+        "wall_seconds": 35.35183759001666,
+        "log_sha256": "4a67ba51dc3b36f36600e7b1950aa8f6c66da30f21be97da6cf559e0ea746812"
+      }
+    ],
+    "ownership": {
+      "linux_child_subreaper": true,
+      "owner_pid": 273201,
+      "historical_pid1_zombies_claimed": false
+    },
+    "node_version": "v22.23.3",
+    "source_after": {
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx": "228deb25b271778422a6c7f4d8c5ece12183f95aefbbb07787b88702810ecd24",
+      "apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx": "7583df743b13cf58c4f9d09cf14129007a64ceebfe02218db8d56d0b3409b402",
+      "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": "c4b6fad253098ba96de26a8727c5665b8d0cfe881e535d13c158d9d5362be495"
+    },
+    "source_unchanged": true,
+    "wall_seconds": 35.45884909998858,
+    "within_cap": true,
+    "original_smoke_restored": true,
+    "cumulative_check_plus_phase_seconds": 96.4109072109859
+  },
+  "vitest_json": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 4,
+    "numPassedTests": 0,
+    "numFailedTests": 1,
+    "numPendingTests": 3,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1792172026795,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders a walkthrough-like viewer and opens a pin notes workflow",
+            "status": "skipped",
+            "title": "renders a walkthrough-like viewer and opens a pin notes workflow",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke renders image floor pages as positioning targets for selection overlays",
+            "status": "skipped",
+            "title": "renders image floor pages as positioning targets for selection overlays",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "status": "failed",
+            "title": "runs page linking in the real host while preserving the mounted canvas, annotation selection and view",
+            "duration": 6636.765421,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx:468:3\n    at file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///workspace/scratch/indoor-runtime/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Walkthrough viewer smoke"
+            ],
+            "fullName": "Walkthrough viewer smoke exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "status": "skipped",
+            "title": "exits on another tool, readonly transition and asset replacement without duplicating canvases",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1792172050916,
+        "endTime": 1792172057552.7654,
+        "status": "failed",
+        "message": "",
+        "name": "/workspace/scratch/viewer-smoke-timeout/apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx"
+      }
+    ]
+  },
+  "logs": {
+    "tests.log": {
+      "sha256": "4a67ba51dc3b36f36600e7b1950aa8f6c66da30f21be97da6cf559e0ea746812",
+      "text": "\n RUN  v4.1.10 /workspace/scratch/viewer-smoke-timeout/apps/web\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[link-phase] test-enter 0.033707000002323184\n[link-phase] before-render 5.1462310000024445\n[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }\n[link-phase] after-render 1055.752722000001\n[link-phase] before-pin 1099.738193000001\n\nstderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-1:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'\n}\n[draw:canvas:annotations-load-failed] {\n  pageKey: 'floor-2:0',\n  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'\n}\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[link-phase] pin-available 1935.128778000002\n[link-phase] after-doubleclick 2598.7771439999997\n\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders image floor pages as positioning targets for selection overlays\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[link-phase] overlay-opened 3582.583141000003\n[link-phase] before-connect 3599.855286000002\n[link-phase] after-connect 3821.7042820000024\n[link-phase] after-pick 3980.2373880000014\n[link-phase] after-continue 4188.569499000001\n[link-phase] after-pending 4463.886342000002\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\n[link-phase] after-manage 5097.333794000002\n[link-phase] after-navigate 5459.029905000003\n[link-phase] before-done 5558.347485000002\n[link-phase] after-done 5764.188778\n[link-phase] before-session-wait 5814.522151000001\n\nstdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx\n[link-phase] after-session-wait 6660.829532\n\n \u00d7 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view 6637ms\n   \u2192 Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n \u2193 |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > exits on another tool, readonly transition and asset replacement without duplicating canvases\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n\n FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n \u276f src/components/viewer/walkthrough-viewer.smoke.test.tsx:468:3\n    466|   }\n    467|\n    468|   it(\"runs page linking in the real host while preserving the mounted \u2026\n       |   ^\n    469|     const __phaseStart=performance.now();\n    470|     console.log(\"[link-phase]\", \"test-enter\", performance.now() - __ph\u2026\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 3 skipped (4)\n   Start at  17:33:47\n   Duration  30.60s (transform 12.87s, setup 125ms, import 18.14s, tests 6.70s, environment 4.56s)\n\nJSON report written to /workspace/scratch/viewer-link-phase/tests.json\n"
+    }
+  },
+  "tool_version_qualification": "This run actually attested v22.23.3. Older provider-path runs did not attest a version at execution; current provider binary reports v24.19.0, so do not treat those as controlled Node22 comparisons.",
+  "phases": [
+    {
+      "label": "test-enter",
+      "elapsed_ms": 0.033707000002323184
+    },
+    {
+      "label": "before-render",
+      "elapsed_ms": 5.1462310000024445
+    },
+    {
+      "label": "after-render",
+      "elapsed_ms": 1055.752722000001
+    },
+    {
+      "label": "before-pin",
+      "elapsed_ms": 1099.738193000001
+    },
+    {
+      "label": "pin-available",
+      "elapsed_ms": 1935.128778000002
+    },
+    {
+      "label": "after-doubleclick",
+      "elapsed_ms": 2598.7771439999997
+    },
+    {
+      "label": "overlay-opened",
+      "elapsed_ms": 3582.583141000003
+    },
+    {
+      "label": "before-connect",
+      "elapsed_ms": 3599.855286000002
+    },
+    {
+      "label": "after-connect",
+      "elapsed_ms": 3821.7042820000024
+    },
+    {
+      "label": "after-pick",
+      "elapsed_ms": 3980.2373880000014
+    },
+    {
+      "label": "after-continue",
+      "elapsed_ms": 4188.569499000001
+    },
+    {
+      "label": "after-pending",
+      "elapsed_ms": 4463.886342000002
+    },
+    {
+      "label": "after-manage",
+      "elapsed_ms": 5097.333794000002
+    },
+    {
+      "label": "after-navigate",
+      "elapsed_ms": 5459.029905000003
+    },
+    {
+      "label": "before-done",
+      "elapsed_ms": 5558.347485000002
+    },
+    {
+      "label": "after-done",
+      "elapsed_ms": 5764.188778
+    },
+    {
+      "label": "before-session-wait",
+      "elapsed_ms": 5814.522151000001
+    },
+    {
+      "label": "after-session-wait",
+      "elapsed_ms": 6660.829532
+    }
+  ],
+  "marker_patch": {
+    "sha256": "4184a111958561116e025e6f98d7afbcb505f4a69a12392849552d97348746f0",
+    "text": "--- original-smoke\n+++ link-phase-only-smoke\n@@ -466,43 +466,63 @@\n   }\n \n   it(\"runs page linking in the real host while preserving the mounted canvas, annotation selection and view\", async () => {\n+    const __phaseStart=performance.now();\n+    console.log(\"[link-phase]\", \"test-enter\", performance.now() - __phaseStart);\n     vi.spyOn(HTMLElement.prototype, \"clientWidth\", \"get\").mockReturnValue(1280);\n     vi.spyOn(HTMLElement.prototype, \"clientHeight\", \"get\").mockReturnValue(800);\n     const data = linkedFixture();\n     window.sessionStorage.setItem(`walkthrough.viewerSession.v1:${data.id}`, JSON.stringify({\n       activeTool: \"select\", activePageKey: \"floor-1:0\", zoomMode: \"custom\", transform: { tx: 120, ty: -400, scale: 1.6 },\n     }));\n+    console.log(\"[link-phase]\", \"before-render\", performance.now() - __phaseStart);\n     render(<WalkthroughViewer initialData={data} />);\n+    console.log(\"[link-phase]\", \"after-render\", performance.now() - __phaseStart);\n     const viewport = screen.getByTestId(\"viewer-viewport\");\n     const canvasShell = viewport.parentElement!.parentElement!;\n     canvasShell.scrollLeft = 83;\n     const originalPage = document.querySelector<HTMLElement>('[data-page-key=\"floor-1:0\"]')!;\n     const originalImages = screen.getAllByTestId(\"image-renderer\");\n+    console.log(\"[link-phase]\", \"before-pin\", performance.now() - __phaseStart);\n     const pin = await within(originalPage).findByRole(\"button\", { name: \"Pin Kitchen sink note\" });\n+    console.log(\"[link-phase]\", \"pin-available\", performance.now() - __phaseStart);\n     fireEvent.doubleClick(pin);\n+    console.log(\"[link-phase]\", \"after-doubleclick\", performance.now() - __phaseStart);\n     const popup = await screen.findByTestId(\"pin-popup\");\n     fireEvent.click(viewerToolbar().getByRole(\"button\", { name: \"Link pages\" }));\n+    console.log(\"[link-phase]\", \"overlay-opened\", performance.now() - __phaseStart);\n     expect(viewport).toHaveAttribute(\"inert\");\n     expect(viewport).toHaveAttribute(\"aria-hidden\", \"true\");\n     expect(screen.getByTestId(\"viewer-page-link-overlay\")).toBeInTheDocument();\n     canvasShell.scrollLeft = 404; // even programmatic scroll must not leak into the original view\n+    console.log(\"[link-phase]\", \"before-connect\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Connect page right\" }));\n+    console.log(\"[link-phase]\", \"after-connect\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: /^Page 2,/ }));\n+    console.log(\"[link-phase]\", \"after-pick\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Continue\" }));\n+    console.log(\"[link-phase]\", \"after-continue\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Add pending connection\" }));\n+    console.log(\"[link-phase]\", \"after-pending\", performance.now() - __phaseStart);\n     fireEvent.click(await pageLinkOverlay().findByRole(\"button\", { name: \"Manage right connection to Page 2\" }));\n+    console.log(\"[link-phase]\", \"after-manage\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Open Page 2\" }));\n+    console.log(\"[link-phase]\", \"after-navigate\", performance.now() - __phaseStart);\n     expect(pageLinkOverlay().getByRole(\"button\", { name: \"Manage left connection to Page 1\" })).toBeInTheDocument();\n+    console.log(\"[link-phase]\", \"before-done\", performance.now() - __phaseStart);\n     fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Done\" }));\n+    console.log(\"[link-phase]\", \"after-done\", performance.now() - __phaseStart);\n     expect(viewport).not.toHaveAttribute(\"inert\");\n     expect(canvasShell.scrollLeft).toBe(83);\n     expect(document.querySelector('[data-page-key=\"floor-1:0\"]')).toBe(originalPage);\n     expect(screen.getAllByTestId(\"image-renderer\")[0]).toBe(originalImages[0]);\n     expect(screen.getByTestId(\"pin-popup\")).toBe(popup);\n+    console.log(\"[link-phase]\", \"before-session-wait\", performance.now() - __phaseStart);\n     await waitFor(() => expect(window.sessionStorage.getItem(`walkthrough.viewerSession.v1:${data.id}`)).toContain('\"scale\":1.6'));\n+    console.log(\"[link-phase]\", \"after-session-wait\", performance.now() - __phaseStart);\n     expect(mocks.createAnnotationAction).not.toHaveBeenCalled();\n     expect(mocks.updateNodeAction).not.toHaveBeenCalled();\n     fireEvent.click(viewerToolbar().getByRole(\"button\", { name: \"Link pages\" }));\n+    console.log(\"[link-phase]\", \"reopened\", performance.now() - __phaseStart);\n     expect(pageLinkOverlay().getByRole(\"button\", { name: \"Manage right connection to Page 2\" })).toBeInTheDocument();\n   });\n \n",
+    "primitive_insertion_only": true
+  },
+  "runner": {
+    "sha256": "9aac91ceb877d10c7e7fc924c82676c1456c7efffe0aab7bcdc6587c02b6f24a",
+    "source": "import importlib.util,json,os,pathlib,subprocess,time,signal,hashlib,sys\nroot=pathlib.Path('/workspace/scratch/viewer-smoke-timeout'); out=pathlib.Path('/workspace/scratch/viewer-link-phase'); started=time.monotonic(); deadline=started+50\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nhelper=root/'experiments/go-webview-vio-bridge/reaping.py'; spec=importlib.util.spec_from_file_location('reaping',helper); reap=importlib.util.module_from_spec(spec);spec.loader.exec_module(reap)\nsmoke=root/'apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx'\noriginal=smoke.read_bytes(); original_sha=sha(smoke); original_text=original.decode()\nstart=original_text.index('  it(\"runs page linking in the real host')\nend=original_text.index('  it(\"exits on another tool',start)\nbody=original_text[start:end]\nsteps=[\n('    vi.spyOn(HTMLElement.prototype, \"clientWidth\"','test-enter'),\n('    render(<WalkthroughViewer initialData={data} />);','before-render'),\n('    const viewport =','after-render'),\n('    const pin = await','before-pin'),\n('    fireEvent.doubleClick(pin);','pin-available'),\n('    const popup = await','after-doubleclick'),\n('    expect(viewport).toHaveAttribute(\"inert\");','overlay-opened'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Connect page right\" }));','before-connect'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: /^Page 2,/ }));','after-connect'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Continue\" }));','after-pick'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Add pending connection\" }));','after-continue'),\n('    fireEvent.click(await pageLinkOverlay().findByRole','after-pending'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Open Page 2\" }));','after-manage'),\n('    expect(pageLinkOverlay().getByRole(\"button\", { name: \"Manage left connection to Page 1\" }))','after-navigate'),\n('    fireEvent.click(pageLinkOverlay().getByRole(\"button\", { name: \"Done\" }));','before-done'),\n('    expect(viewport).not.toHaveAttribute(\"inert\");','after-done'),\n('    await waitFor(() => expect(window.sessionStorage','before-session-wait'),\n('    expect(mocks.createAnnotationAction)','after-session-wait'),\n('    expect(pageLinkOverlay().getByRole(\"button\", { name: \"Manage right connection to Page 2\" }))','reopened')]\nfor needle,label in steps:\n if body.count(needle)!=1: raise ValueError('Ambiguous phase:'+label)\n marker='    console.log(\"[link-phase]\", \"'+label+'\", performance.now() - __phaseStart);\\n'\n if label=='test-enter': marker='    const __phaseStart=performance.now();\\n'+marker\n body=body.replace(needle,marker+needle,1)\npatched=original_text[:start]+body+original_text[end:]\nimport difflib\n(out/'markers.diff').write_text(''.join(difflib.unified_diff(original_text.splitlines(True),patched.splitlines(True),fromfile='original-smoke',tofile='link-phase-only-smoke')))\n(out/'original.sha256').write_text(original_sha+'\\n')\nsmoke.write_text(patched)\npaths=['apps/web/src/components/viewer/pin-layer/page-wrapper-portal.tsx','apps/web/src/components/viewer/pin-layer/page-wrapper-portal.test.tsx','apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx']; before={p:sha(root/p) for p in paths}; result={'status':'pending','cap_seconds':50, 'prior_check_seconds':60.952058110997314,'source_before':before,'reaping_helper_sha256':sha(helper),'contention':'CheckCPU1; rootPhysicalCPU0, ScoreCPU2/JS2later, ActivityO3CPU3. Memory shared; functional result, not latency qualification.','commands':[],'ownership':reap.enable_subreaper()}\nnode='/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node'; cmds=[('tests',[node,'/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs','run','src/components/viewer/walkthrough-viewer.smoke.test.tsx','--maxWorkers=1','--no-file-parallelism','--testNamePattern','runs page linking in the real host while preserving the mounted canvas, annotation selection and view','--reporter=verbose','--reporter=json','--outputFile.json='+str(out/'tests.json')])]\nresult['node_version']=subprocess.check_output([node,'--version'],text=True,timeout=5).strip()\ndef save(): (out/'receipt.json').write_text(json.dumps(result,indent=2)+'\\n')\nsave()\ntry:\n for label,argv in cmds:\n  row={'label':label,'argv':argv,'state':'started'};result['commands'].append(row);save();began=time.monotonic(); p=None\n  try:\n   with (out/(label+'.log')).open('w') as log:\n    p=subprocess.Popen(argv,cwd=root/'apps/web',env={**os.environ,'VITEST_MAX_WORKERS':'1'},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)\n    row['pid']=p.pid;p.wait(timeout=max(1,deadline-time.monotonic()-5));row['exit']=p.returncode\n  except subprocess.TimeoutExpired:\n   row['timed_out']=True\n  finally:\n   if p:\n    for sig in [signal.SIGTERM,signal.SIGKILL]:\n     try: os.killpg(p.pid,sig)\n     except ProcessLookupError: pass\n    p.wait(timeout=3);row['actual_terminal_exit']=p.returncode;row['cleanup']=reap.cleanup_adopted()\n   row['wall_seconds']=time.monotonic()-began;row['state']='terminal';row['log_sha256']=sha(out/(label+'.log'));save()\n  if time.monotonic()>=deadline-5: break\n result['source_after']={p:sha(root/p) for p in paths};result['source_unchanged']=before==result['source_after'];result['wall_seconds']=time.monotonic()-started;result['within_cap']=result['wall_seconds']+60.952058110997314<=120\n result['status']='passed' if len(result['commands'])==1 and all(c.get('exit')==0 and not c.get('timed_out') and not c['cleanup']['remaining_owned_children'] for c in result['commands']) and result['source_unchanged'] and result['within_cap'] else 'failed'\nexcept BaseException as e: result.update(status='failed',error=repr(e),wall_seconds=time.monotonic()-started)\nfinally:\n smoke.write_bytes(original)\n result['original_smoke_restored']=sha(smoke)==original_sha\n result['cumulative_check_plus_phase_seconds']=result.get('wall_seconds',0)+60.952058110997314\n save();print(json.dumps(result),flush=True)\nsys.exit(0 if result['status']=='passed' else 1)\n"
+  },
+  "interpretation": "Real action sequence crossed the global5s deadline during managed connection/navigation. Session wait completed around6661ms; no reopen-complete marker. Asynchronous continuation outlived case timeout. No stuck-gate or completed wholeworkflow claim."
+}
