@@ -1,5 +1,5 @@
 import { correctIndoorTranslation, indoorFinite, indoorId, projectIndoorPose,
-  registerIndoorTiePoints, validIndoorPage, type IndoorTiePoint } from "./registration";
+  registerIndoorTiePoints, sameIndoorPage, validIndoorPage, type IndoorTiePoint } from "./registration";
 import type { IndoorClock, IndoorDecision, IndoorEnvelope, IndoorFix, IndoorPose,
   IndoorRegistration, IndoorSignal, IndoorTrackingEvent, IndoorTrackingSnapshot } from "./types";
 
@@ -365,6 +365,7 @@ export class IndoorTrackingEngine {
     const base: IndoorTrackingSnapshot = {
       sessionId: this.sessionId, atSessionMs: indoorFinite(nowMs) ? nowMs : this.lastReceiptMs,
       mode: this.mode, state: this.fix ? "awaiting-provider" : "no-fix", reason: this.reason,
+      registrationProgress: "source-unavailable",
       lastConfirmedFix: this.fix ? copy(this.fix) : null, physicalFloorId: null, floorStatus: "unknown",
       localPose: null, pageEstimate: null, pressureHint, uncertainty: "unknown",
       signalStatus: copy(this.signals), availableProviderIds: available.map(sample => sample.pose.providerId),
@@ -372,8 +373,12 @@ export class IndoorTrackingEngine {
     };
     if (!indoorFinite(nowMs) || nowMs < this.lastReceiptMs) return { ...base, state: "lost", reason: "invalid-live-query-time" };
     if (this.mode !== "tracking") return { ...base, state: "lost", reason: `tracking-${this.mode}` };
-    if (!this.fix) return base;
-    if (this.floorLost) return { ...base, state: "lost", reason: "physical-floor-reconfirmation-needed" };
+    const registerable = available.filter(sample => sample.pose.horizontalHandedness !== "unknown" &&
+      (sample.pose.physicalFloorId || sample.pose.upM !== null));
+    const firstFixProgress = registerable.length ? "needs-first-fix" : "source-unavailable";
+    if (!this.fix) return { ...base, registrationProgress: firstFixProgress };
+    if (this.floorLost) return { ...base, state: "lost", reason: "physical-floor-reconfirmation-needed",
+      registrationProgress: firstFixProgress };
     if (nowMs - this.fix.atSessionMs <= this.settings.maxPoseAgeMs) {
       base.physicalFloorId = this.fix.physicalFloorId; base.floorStatus = "confirmed-at-fix";
     }
@@ -392,7 +397,19 @@ export class IndoorTrackingEngine {
         [{ sample, registration, point }] : [];
     });
     const selected = candidates[0];
-    if (!selected) return { ...base, state: "awaiting-registration", reason: "two-current-location-fixes-and-floor-continuity-required" };
+    if (!selected) {
+      const fix = this.fix;
+      const currentTie = registerable.some(sample => {
+        const tie = this.ties.get(sample.key);
+        return tie && tie.fixEventId === fix.eventId && tie.providerKey === sample.key &&
+          sameIndoorPage(tie.page, fix.page) && indoorId(tie.physicalFloorId) &&
+          tie.physicalFloorId === fix.physicalFloorId && this.currentAssets.get(tie.page.documentId) === tie.page.assetId &&
+          (sample.pose.physicalFloorId ? sample.pose.physicalFloorId === tie.physicalFloorId :
+            sample.pose.upM !== null && sample.upAtFixM !== null);
+      });
+      return { ...base, state: "awaiting-registration", reason: "two-current-location-fixes-and-floor-continuity-required",
+        registrationProgress: currentTie ? "needs-separated-fix" : firstFixProgress };
+    }
     base.localPose = { ...copy(selected.sample.pose), eventId: selected.sample.envelope.eventId,
       atSessionMs: selected.sample.envelope.clock.mappedSessionMs ?? selected.sample.envelope.receivedSessionMs,
       timeBasis: selected.sample.envelope.clock.semantics as "acquisition" | "prediction" | "receipt-only", clock: copy(selected.sample.envelope.clock) };
@@ -413,6 +430,7 @@ export class IndoorTrackingEngine {
     base.uncertainty = selected.sample.pose.reportedErrorM === null ? "unknown" : "provider-reported-not-calibrated";
     const { inside, ...point } = selected.point;
     return { ...base, state: inside ? "estimated" : "outside-sheet", reason: "conditional-two-fix-plan-registration",
+      registrationProgress: "registered",
       pageEstimate: { ...point, registration: copy(selected.registration),
         reportedProviderErrorM: selected.sample.pose.reportedErrorM } };
   }

@@ -90,6 +90,8 @@ export type IndoorTrackingSnapshot = {
   atSessionMs: number;
   mode: "tracking" | "paused" | "stopped";
   state: "no-fix" | "awaiting-provider" | "awaiting-registration" | "estimated" | "outside-sheet" | "lost";
+  /** Current eligible source/tie state; a saved manual fix alone is never a source anchor. */
+  registrationProgress: "source-unavailable" | "needs-first-fix" | "needs-separated-fix" | "registered";
   reason: string;
   lastConfirmedFix: IndoorFix | null;
   physicalFloorId: string | null;

@@ -11,7 +11,6 @@ import { trackingMarkerInViewport, trackingPageAtPoint, type TrackingAssetIds } 
 const messages: Record<string, string> = {
   "no-location-fix": "Confirm where you are on the plan.",
   "no-fresh-qualified-provider-pose": "Position unavailable. Your last confirmation is saved.",
-  "two-current-location-fixes-and-floor-continuity-required": "Confirm a second position on this page after moving to align camera motion.",
   "physical-floor-reconfirmation-needed": "Level uncertain. Confirm where you are again.",
   "conditional-two-fix-plan-registration": "Experimental camera estimate · accuracy unknown",
   "current-location-reconfirmation-needed": "Confirm where you are before continuing.",
@@ -139,6 +138,10 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }
 
   const activeFixing = fixing && enabled && !suspended;
+  const instruction = snapshot.state === "awaiting-registration" || snapshot.state === "no-fix" ?
+    snapshot.registrationProgress === "needs-first-fix" ? "Confirm where you are to align camera motion." :
+      snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
+        snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
   if (!enabled || suspended) return null;
   return <>
     {marker && snapshot.pageEstimate && assetIds[snapshot.pageEstimate.documentId] === snapshot.pageEstimate.assetId && <div aria-label="Experimental estimated location" className="pointer-events-none absolute z-30 h-5 w-5 rounded-full border-2 border-dashed border-white bg-blue-500 shadow-lg"
@@ -158,7 +161,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         <button type="button" className="min-h-8 underline" onClick={() => { setFixing(false); setDifferentLevel(false); }}>Cancel selection</button>
       </div>}
       {expanded && !activeFixing && <div className="mt-2 space-y-2 text-xs">
-        <p role="status">{messages[snapshot.reason] ?? (snapshot.lastConfirmedFix ? "Location confirmed. Motion estimate unavailable." : "Confirm where you are on the plan.")}</p>
+        <p role="status">{instruction ?? messages[snapshot.reason] ?? (snapshot.lastConfirmedFix ? "Location confirmed. Motion estimate unavailable." : "Confirm where you are on the plan.")}</p>
         <button type="button" className="min-h-10 w-full rounded-lg bg-[var(--accent)] px-3 text-white"
           disabled={snapshot.mode !== "tracking"} onClick={() => { setDifferentLevel(false); setFixing(!fixing); }}>{activeFixing ? "Cancel location selection" : "I am here"}</button>
         <div className="flex gap-2">

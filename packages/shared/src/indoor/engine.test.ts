@@ -34,6 +34,80 @@ function calibrated(changes: Partial<IndoorPose> = {}) {
 }
 
 describe("causal indoor tracking pipeline", () => {
+  it("counts source-backed ties rather than manual fixes made before source startup", () => {
+    const engine = new IndoorTrackingEngine("registration-progress");
+    const initial = fix(0, 0.1); engine.accept(initial);
+    expect(engine.snapshot().registrationProgress).toBe("source-unavailable");
+    engine.accept(pose(10, 0));
+    expect(engine.snapshot().registrationProgress).toBe("needs-first-fix");
+    expect(engine.snapshot().lastConfirmedFix?.eventId).toBe(initial.eventId);
+    engine.accept(fix(10, 0.1));
+    expect(engine.snapshot().registrationProgress).toBe("needs-separated-fix");
+    engine.accept(fix(20, 0.1));
+    expect(engine.snapshot().registrationProgress).toBe("needs-separated-fix");
+    expect(engine.snapshot().pageEstimate).toBeNull();
+    engine.accept(pose(30, 0.1)); engine.accept(fix(30, 0.2));
+    expect(engine.snapshot().registrationProgress).toBe("needs-separated-fix");
+    engine.accept(pose(40, 1.1)); engine.accept(fix(40, 0.3));
+    expect(engine.snapshot()).toMatchObject({ state: "estimated", registrationProgress: "registered" });
+  });
+
+  it("requires a current source capable of page handedness and floor continuity", () => {
+    const engine = new IndoorTrackingEngine("before-first-fix"); engine.accept(pose(0, 0));
+    expect(engine.snapshot()).toMatchObject({ lastConfirmedFix: null, registrationProgress: "needs-first-fix" });
+    for (const changes of [{ horizontalHandedness: "unknown" as const }, { upM: null, physicalFloorId: null }]) {
+      const unknown = new IndoorTrackingEngine("unknown-registration-frame"); unknown.accept(pose(0, 0, 0, changes)); unknown.accept(fix(0, 0.1));
+      expect(unknown.snapshot().registrationProgress).toBe("source-unavailable");
+    }
+    const unknownFloor = new IndoorTrackingEngine("unknown-physical-floor");
+    unknownFloor.accept(pose(0, 0)); unknownFloor.accept(fix(0, 0.1, {}, null));
+    expect(unknownFloor.snapshot().registrationProgress).toBe("needs-first-fix");
+    const strict = new IndoorTrackingEngine("unqualified-source"); strict.accept(pose(0, 0, 0, { qualification: "conditional" }));
+    expect(strict.snapshot().registrationProgress).toBe("source-unavailable");
+  });
+
+  it("does not report a stale, paused or invalid-query source as registered", () => {
+    const engine = calibrated();
+    expect(engine.snapshot(1101).registrationProgress).toBe("source-unavailable");
+    expect(engine.snapshot(99).registrationProgress).toBe("source-unavailable");
+    engine.accept({ ...envelope(1200), kind: "tracking-control", action: "pause" });
+    engine.accept(pose(1201, 2));
+    expect(engine.snapshot().registrationProgress).toBe("source-unavailable");
+    engine.accept({ ...envelope(1202), kind: "tracking-control", action: "resume" });
+    expect(engine.snapshot().registrationProgress).toBe("source-unavailable");
+    engine.accept(pose(1203, 3));
+    expect(engine.snapshot().registrationProgress).toBe("needs-first-fix");
+  });
+
+  it("requires new source-backed anchors after loss and incompatible frame, asset or floor contexts", () => {
+    const lost = calibrated(); lost.accept(pose(200, 2, 0, { tracking: "lost" }));
+    expect(lost.snapshot().registrationProgress).toBe("source-unavailable");
+    lost.accept(pose(300, 3));
+    expect(lost.snapshot().registrationProgress).toBe("needs-first-fix");
+    lost.accept(fix(300, 0.3));
+    expect(lost.snapshot().registrationProgress).toBe("needs-separated-fix");
+    lost.accept(pose(400, 4, 0, { frameEpoch: "new-frame" }));
+    expect(lost.snapshot().registrationProgress).toBe("needs-first-fix");
+    const revision = calibrated(); revision.accept({ ...envelope(200), kind: "plan-asset-current", documentId: "document", assetId: "new-asset" });
+    expect(revision.snapshot().registrationProgress).toBe("needs-first-fix");
+    const floor = calibrated(); floor.accept(pose(200, 2, 0, { upM: 3 }));
+    expect(floor.snapshot()).toMatchObject({ reason: "physical-floor-reconfirmation-needed", registrationProgress: "needs-first-fix" });
+  });
+
+  it("never combines separate providers' single ties into a registration", () => {
+    const engine = new IndoorTrackingEngine("separate-provider-ties");
+    engine.accept(pose(0, 0, 0, { providerId: "a" })); engine.accept(pose(0, 0, 0, { providerId: "b" })); engine.accept(fix(0, 0.1));
+    expect(engine.snapshot().registrationProgress).toBe("needs-separated-fix");
+    expect(engine.snapshot().pageEstimate).toBeNull();
+    for (const t of [100, 200]) {
+      engine.accept(pose(t, t / 100, 0, { providerId: "a" })); engine.accept(pose(t, t / 100, 0, { providerId: "b" }));
+      if (t === 100) engine.accept(fix(t, 0.2));
+    }
+    expect(engine.snapshot().registrationProgress).toBe("registered");
+    engine.accept(pose(300, 3, 0, { providerId: "a" })); engine.accept(pose(300, 30, 0, { providerId: "b" }));
+    expect(engine.snapshot()).toMatchObject({ reason: "registered-providers-disagree", registrationProgress: "source-unavailable" });
+  });
+
   it("keeps camera-pixel availability separate from VIO and from physical position", () => {
     const engine = new IndoorTrackingEngine("camera-observations-only");
     expect(engine.accept({ ...envelope(0), kind: "signal-status", signal: "camera", status: "available",
