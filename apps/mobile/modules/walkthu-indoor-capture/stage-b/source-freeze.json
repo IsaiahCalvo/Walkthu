@@ -1,0 +1,85 @@
+{
+  "state": "prepared-not-executed",
+  "owned_inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
+      "bytes": 4884,
+      "sha256": "28d904f4bbea54e26cc65e008338af19472b251188dea90cc66628ab43b2a21c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
+      "bytes": 772,
+      "sha256": "ee53657557727966363f41558b55d2a876628e54b664607cef51bff1e7b5932f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
+      "bytes": 1523,
+      "sha256": "3119d3c0736829b791447925b7635bdc464f9d9a042c5fb5ae9242e89ac3266f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
+      "bytes": 2770,
+      "sha256": "e53aec8bb7ce82b3ffd9ea76edded1ed581568f9b639c707c5198f7416aadcc0"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
+      "bytes": 1795,
+      "sha256": "033c1cc2f0aaef9d4c9b8c968e3d87494a1c294aa1d665e0306f18b2df799416"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle",
+      "bytes": 557,
+      "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
+      "bytes": 4180,
+      "sha256": "f010bee2676ce6c432867b8825ce201099cd38a8a97d021a32009c21778a0fc6"
+    }
+  ],
+  "actual_installed_references": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/build.gradle",
+      "bytes": 9966,
+      "sha256": "f0b2e4f50f1b330425b80148644398d1233ff4fee10f67687169006fab2fe6dc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/build.gradle.kts",
+      "bytes": 1954,
+      "sha256": "a1b2217c4b47d0232afd26d7bcb4bf62cd73ca06c1e6983bd5559b61ded0bb0b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ProjectConfiguration.kt",
+      "bytes": 3717,
+      "sha256": "58ff714daecca31154d83ae9da5a4a3085e568df3b876244325ee9e6ae34ce87"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/gradle/ExpoGradleHelperExtension.kt",
+      "bytes": 2343,
+      "sha256": "a01f7923182868fef4e6d22e5e3e1257084fabefe95601ae7d01cd3b9d6b6cbc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts",
+      "bytes": 2265,
+      "sha256": "b45b3f39996d9db2b54c68cca073063c605d313aae548f633b6a00fc6df556b0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml",
+      "bytes": 856,
+      "sha256": "eea932505dd9efd2d660d8d10efddbe84b74ed47456d995099af7ab5d97d6802"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo/template.tgz",
+      "bytes": 368788,
+      "sha256": "a9de54d6e80a2d64c1312300111e0665dbe711dcde8ad3702fa9f7e323386588"
+    }
+  ],
+  "not_claimed": [
+    "Gradle execution",
+    "SDK or JDK binary acquisition/extraction",
+    "Android API compile",
+    "complete transitive dependency closure",
+    "SDK license acceptance",
+    "hard network cap implementation"
+  ]
+}

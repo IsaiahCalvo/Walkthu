@@ -1,0 +1,13 @@
+pluginManagement {
+  includeBuild('plugins/react-native')
+  includeBuild('plugins/expo-module')
+  repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+rootProject.name = 'WalkthuIndoorCaptureApiCompile'
+includeBuild('plugins/react-native')
+include ':expo-modules-core', ':walkthu-indoor-capture'
+project(':expo-modules-core').projectDir = file('core-api')
+project(':walkthu-indoor-capture').projectDir = file(providers.gradleProperty('walkthuCaptureSource').get())
+dependencyResolutionManagement {
+  repositories { google(); mavenCentral() }
+}

@@ -1,0 +1,102 @@
+{
+  "state": "metadata-and-preparation-only-not-downloaded",
+  "tools": [
+    {
+      "name": "gradle-9.0.0-bin.zip",
+      "url": "https://github.com/gradle/gradle-distributions/releases/download/v9.0.0/gradle-9.0.0-bin.zip",
+      "bytes": 134491514,
+      "publisher_sha256": "8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b",
+      "license_candidate": "Apache2; verify retained archive notices before execution"
+    },
+    {
+      "name": "OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+      "bytes": 193252603,
+      "publisher_sha256": "3808d1d15e3ec6bd5b84057fb5d84c33d8a1536a258146bcea2e603fc726e08e",
+      "release_tag": "jdk-17.0.20.1+1",
+      "license_candidate": "OpenJDK GPL2+Classpath Exception; verify retained binary legal notices before execution"
+    },
+    {
+      "name": "platform-36_r02.zip",
+      "sdk_package": "platforms;android-36",
+      "url": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "bytes": 65878410,
+      "publisher_sha1": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "license_id": "android-sdk-license",
+      "license_accepted": false,
+      "identity_limit": "published SHA1 only; record observed SHA256 after TLS acquisition"
+    },
+    {
+      "name": "build-tools_r36_linux.zip",
+      "sdk_package": "build-tools;36.0.0",
+      "url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip",
+      "bytes": 63737259,
+      "publisher_sha1": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+      "license_id": "android-sdk-license",
+      "license_accepted": false,
+      "identity_limit": "published SHA1 only; record observed SHA256 after TLS acquisition"
+    }
+  ],
+  "fixed_tool_archive_bytes": 457359786,
+  "android_license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+  "android_license_accepted": false,
+  "metadata": {
+    "requests": 6,
+    "bytes": 914852,
+    "sources": [
+      {
+        "url": "https://downloads.gradle.org/distributions/gradle-9.0.0-bin.zip.sha256",
+        "method": "GET",
+        "name": "gradle9-sha256",
+        "content_length": "64",
+        "state": "fetched",
+        "bytes": 64,
+        "sha256": "6b00383e037779569f56571efa032d9e871e2deb7dff90bbfa814f176279ac35"
+      },
+      {
+        "url": "https://downloads.gradle.org/distributions/gradle-9.0.0-bin.zip",
+        "method": "HEAD",
+        "name": "gradle9-length",
+        "state": "failed",
+        "error": "HTTP Error 307: Temporary Redirect"
+      },
+      {
+        "url": "https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse",
+        "method": "GET",
+        "name": "jdk17.json",
+        "state": "failed",
+        "error": "HTTP Error 403: Forbidden"
+      },
+      {
+        "url": "https://dl.google.com/android/repository/repository2-3.xml",
+        "method": "GET",
+        "name": "android-repository.xml",
+        "content_length": "421568",
+        "state": "fetched",
+        "bytes": 421568,
+        "sha256": "237eefe28e55619d3e63d730f8994cc1ae6d9c171096f07a6c147297145787e6"
+      },
+      {
+        "name": "temurin17-release.json",
+        "url": "https://api.github.com/repos/adoptium/temurin17-binaries/releases/latest",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 484752,
+        "sha256": "feb7f59aeff12ed085ba4a6faf4f789a2b00ca7db7f135a6213a48c956e09976"
+      },
+      {
+        "name": "gradle9-release.json",
+        "url": "https://api.github.com/repos/gradle/gradle-distributions/releases/tags/v9.0.0",
+        "method": "GET",
+        "state": "fetched",
+        "bytes": 8468,
+        "sha256": "b0bc0fa6f139412aab1eec346416d04f28766f19f29a1b8f1961d6e3bcb0b08a"
+      }
+    ]
+  },
+  "maven_transitive_closure": "unresolved; needs separately bounded/metered actual resolution, not included as a closed artifact list",
+  "preserved_failures": [
+    "Gradle direct HEAD307 with redirects disabled",
+    "Adoptium API403; publisher GitHub metadata used instead"
+  ]
+}

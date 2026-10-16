@@ -1,0 +1,24 @@
+# B0 real Android API compile harness — PREPARED, NOT EXECUTED
+
+This setup compiles the actual module, not Android/Expo stubs. It is deliberately an external **library/API compile**: all installed ExpoModulesCore55.0.25 Java/Kotlin/withoutCompose source is referenced unchanged with its real manifest/resources and BuildConfig. Its dependencies follow the installed original build. Actual cached Expo Gradle plugin and RN0.83.6 plugin sources are copied unchanged into the external harness. Only Core's CMake/prefab/IDE-PCH/native packaging is excluded by an explicit external Gradle wrapper; this does not establish JNI linkage, app/Go delivery or runtime lifecycle. Main native view, module and helpers are unchanged from e6110c2.
+
+No setup, Gradle/Node build command, SDK/JDK/Gradle binary download, tool extraction or license acceptance has occurred. StageA's51 actual Kotlin helper checks are separate evidence. APIs still UNBUILT. Full generated app/assemble and optional actual Android binary remain future tasks.
+
+Exact metadata now identifies four official archives totaling **457,359,786 bytes**: Gradle9.0.0, Temurin JDK17.0.20.1+1, Android platform36 revision2 and Linux build-tools36.0.0. tool-artifacts.json has canonical URLs, lengths and publisher digests. Gradle's official sidecar agrees with the GitHub publisher release digest. Google SDK has published SHA1 only and a retained source-license hash; no SDK license is accepted. Metadata six requests914,852B; Gradle HEAD307 and Adoptium API403 are retained, with separate publisher GitHub metadata as fallback. No repeated request bypassed a failure.
+
+The Java17 toolchain is concrete: actual RN Gradle plugin declares `jvmToolchain(17)`. The prior Java21 helper result does not satisfy that version automatically. Installed ReactNative source/template choose AGP8.12.0/Kotlin2.1.20/Gradle9.0.0. Additional AGP/Gradle/Maven transitives are **not yet a closed, verified list**. Do not claim the four tool archives are the whole build closure, nor call a cache-size bound a hard network-transfer bound.
+
+Once the parent separately authorizes metered acquisition/extraction and execution, the exact setup is:
+
+1. Acquire only the four pinned official archives externally; verify published digests/declared lengths and record observed SHA256 for every artifact. Bounded archive extraction must reject traversal/symlinks/oversize, preserve notices and fail before execution on unaccepted licenses. This README itself authorizes neither SDK license acceptance nor extraction. Provision SDK `platforms/android-36` and `build-tools/36.0.0`, verified JDK17 and Gradle9; do not install command-line tools, platform-tools/emulator or NDK merely to compile this library.
+2. Run `python apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py`. It refuses to overwrite an old attempt, copies only <=16MiB plugin source and writes `/workspace/scratch/walkthu-android-api-compile`. No source app/root manifest/lock/node_modules file is changed. All generated module output is redirected into that external harness. Source-copy receipt records exact copied bytes/hashes.
+3. Set `JAVA_HOME` to the verified JDK17, `ANDROID_HOME`/`ANDROID_SDK_ROOT` to that external SDK and `GRADLE_USER_HOME` to the externally bounded cache. Disable automatic JDK/SDK downloads globally as well as prepared project properties. Resolve dependencies only through a separately bounded/metered official Maven/Gradle transport stage; preserve actual artifact hashes and any unsupported version/network/license failure. Acquisition capped<=1.5GiB overall, tool+Maven disk<=4GiB, generated output<=1GiB, free-space reserve8GiB. A global cache-size poll alone does not implement a hard network cap; the future runner must meter transport or freeze a complete offline dependency closure before that claim is valid.
+4. Run under a fresh pending/final supervisor, execution<=600s, one worker/no parallel/no daemon:
+
+```
+<verified-gradle9>/bin/gradle --project-dir /workspace/scratch/walkthu-android-api-compile --no-daemon --max-workers=1 :walkthu-indoor-capture:compileDebugKotlin :walkthu-indoor-capture:compileDebugJavaWithJavac
+```
+
+Require actual `IndoorCaptureView.class`, `WalkthuIndoorCaptureModule.class` and helper classes under external outputs plus successful actual Core compile. Record resolved artifact/tool/source hashes, true child statuses/durations and final process cleanup. Preserve failures; do not replace unresolved classes with stubs or silently compile a truncated helper-only set. No CMake/NDK/APK/owner phone test is part of B0.
+
+If API compilation passes, source/compiled proof can unblock mutual-exclusion UI integration and a later real generated-app/JNI build. It cannot qualify capture time, native Go identity, learned calibration, physical accuracy or metric-provider eligibility. iPhone lab/QR/audio are unaffected.
