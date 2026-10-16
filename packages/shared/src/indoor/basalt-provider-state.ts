@@ -164,7 +164,9 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
         instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;
         return unsupported("optimizer-warmup");
       }
-      if (count(own(begin, "active_states")) < 5 || !linearizations.length) throw Error("solver-window-incomplete");
+      // The source's attempted flag persists after initialization. Its rolling
+      // window legitimately shrinks below five through marginalization.
+      if (count(own(begin, "active_states")) < 1 || !linearizations.length) throw Error("solver-window-incomplete");
       let iteration = -1;
       for (const value of linearizations) {
         const row = record(value), next = count(own(row, "iteration"), 127), error = own(row, "linearization_error");

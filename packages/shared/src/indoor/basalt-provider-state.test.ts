@@ -113,6 +113,32 @@ describe("experimental actual Basalt observer conditional source boundary", () =
     }
     expect(state.snapshot().state).toBe("conditional");
   });
+  it("accepts the actual five-state startup followed by three-state marginalized solves", () => {
+    const state = create();
+    for (let i = 0; i < 4; i++) {
+      const warmup = fixture(i);
+      warmup.diagnosticOutput.source_support_observer.optimizer_begin = { attempted: false, active_states: i + 1 };
+      warmup.diagnosticOutput.source_support_observer.linearizations = [];
+      (warmup.diagnosticOutput.source_support_observer as unknown as Record<string, unknown>).optimizer_finish = null;
+      expect(state.accept(warmup)).toMatchObject({ state: "waiting", reason: "optimizer-warmup" });
+    }
+    for (let i = 4; i < 8; i++) {
+      const frame = fixture(i);
+      frame.diagnosticOutput.source_support_observer.optimizer_begin.active_states = i === 4 ? 5 : 3;
+      const output = state.accept(frame);
+      expect(output.state).toBe(i < 7 ? "waiting" : "conditional");
+    }
+    expect(state.snapshot().candidate).toMatchObject({ continuousLandmarks: 8, consecutiveSupportedEmissions: 3,
+      nativeQualified: false, visualObservability: null, physicalUp: null, reportedErrorM: null });
+  });
+  it("a valid attempted three-state solve cannot replace missing graph lineage", () => {
+    const state = create();
+    for (let i = 0; i < 8; i++) {
+      const frame = fixture(i, []); frame.diagnosticOutput.source_support_observer.optimizer_begin.active_states = i === 0 ? 5 : 3;
+      expect(state.accept(frame).candidate).toBeNull();
+    }
+    expect(state.snapshot().state).toBe("waiting");
+  });
   it("a low-support startup frame resets the whole qualifying lineage streak", () => {
     const state = create(); for (let i = 0; i < 3; i++) state.accept(fixture(i));
     const low = fixture(3); low.diagnosticOutput.persistent_ids = 0; expect(state.accept(low).state).toBe("waiting");
@@ -182,6 +208,9 @@ describe("experimental actual Basalt observer conditional source boundary", () =
     ["future landmark host", v => { v.diagnosticOutput.source_support_observer.graph_before.observation_keys[0].host_source_ns = (BigInt(v.expectedTargetNs) + BigInt(1)).toString(); }],
     ["invalid solver", v => { v.diagnosticOutput.source_support_observer.linearizations[0].numerically_valid = false; }],
     ["solver sequence", v => { v.diagnosticOutput.source_support_observer.linearizations[0].iteration = 1; }],
+    ["zero attempted active states", v => { v.diagnosticOutput.source_support_observer.optimizer_begin.active_states = 0; }],
+    ["missing attempted active states", v => { delete (v.diagnosticOutput.source_support_observer.optimizer_begin as Partial<typeof v.diagnosticOutput.source_support_observer.optimizer_begin>).active_states; }],
+    ["attempted solve without linearizations", v => { v.diagnosticOutput.source_support_observer.linearizations = []; }],
     ["warmup not success", v => { v.diagnosticOutput.source_support_observer.optimizer_begin.attempted = false; }],
     ["nonconvergence", v => { v.diagnosticOutput.source_support_observer.optimizer_finish.converged = false; }],
     ["nonfinite pose", v => { v.diagnosticOutput.position[0] = NaN; }],
