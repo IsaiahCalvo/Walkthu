@@ -1,0 +1,107 @@
+{
+  "schema": "walkthu-causal-solver-initial-independent-source-review/v1",
+  "source_commit": "1629a2d40eb75e090bfe0bad4bec0647a6c74c41",
+  "scope": "Read-only source/primary convention review; no module imports, controls, vectors, GT rows, runtime or artifacts parsed",
+  "inputs": {
+    "experiments/causal-solver-accuracy/PROTOCOL.md": {
+      "git_blob": "a2c7a8dad3420e6863b3dad84843245cf7f3010e",
+      "sha256": "060197b356345c3ef36f32bc466f03b0ffb4c967d9266c83e4875bdd75bdb52e",
+      "bytes": 5253
+    },
+    "experiments/causal-solver-accuracy/plan.json": {
+      "git_blob": "d0164f14de3fa6411718de523ecfe33bcbb3d312",
+      "sha256": "7ec71442e00b550d3f5115ced3903c55065f372cb2cae88c8f4b060cb089a024",
+      "bytes": 15965
+    },
+    "experiments/causal-solver-accuracy/source-proof.json": {
+      "git_blob": "2b46edee131015a1368e58a02003f4969ec26a42",
+      "sha256": "ab8a37b03139cc46ae4e8ff578687ae9c2fee9a5e31d5b19d8b0f5f0f969f6aa",
+      "bytes": 9767
+    },
+    "experiments/causal-solver-accuracy/adapter.py": {
+      "git_blob": "8858d33bb5e5fcc41351a0bae4b80ffbd06b86d6",
+      "sha256": "7669d36d23355b7cbc5e166bae6edb3c1bfe800fa4612c0a7a8c25ec247a92c2",
+      "bytes": 5731
+    },
+    "experiments/causal-solver-accuracy/evaluator.py": {
+      "git_blob": "510494ca1873c84fcd2a1f0efc3e94571d7da511",
+      "sha256": "89180ea4b0a5150ed1361befe5f7277c4db3000e6e1c862c4ff8381d0fcd9f8c",
+      "bytes": 6734
+    },
+    "experiments/causal-solver-accuracy/run.py": {
+      "git_blob": "0ffee1bf604ae5a6b996764bbae81534ebd1c5f0",
+      "sha256": "f60a95832ab09418d1a0c88c9a28b2428de5456a84041e20299e03e9909eafaa",
+      "bytes": 8427
+    },
+    "experiments/causal-solver-accuracy/cli.py": {
+      "git_blob": "f861296a1a4f3b5a0db6669e6ca54e3174c335f7",
+      "sha256": "4accd50991508a3b7feba259a1a05bda3d9dba33ae70d2b3ad082819abbc3317",
+      "bytes": 2535
+    },
+    "experiments/causal-solver-accuracy/test_adapter.py": {
+      "git_blob": "7999693fb40c0dccb7f20bf73dbe1b91ff28e808",
+      "sha256": "58ecc354dce90240a4cf9ef09c8abffd43f182dcff3adb237223388001ca094a",
+      "bytes": 5147
+    },
+    "experiments/causal-solver-accuracy/test_evaluator.py": {
+      "git_blob": "7b5b60ff5b26205eaf8a402e42be62ed52731a75",
+      "sha256": "fd9f65cde469698245a9d69aae03ab8a81c919ed5a189099544b7f65549a417b",
+      "bytes": 6305
+    },
+    "experiments/public-device-translation-score/assess.py": {
+      "git_blob": "c629aeeb25746b4287d36297cfd88cea965ed006",
+      "sha256": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd",
+      "bytes": 11101
+    },
+    "experiments/basalt-optimizer-admission/classify.py": {
+      "git_blob": "d9e55b4fb4d96d4fce80c9cc5a9cd27c9f1d7057",
+      "sha256": "17f29ae0acac80464a78c657395aeadab2a3457dfdd01d8c9b362999cbacb828",
+      "bytes": 4833
+    }
+  },
+  "supported_conclusions": [
+    "Actual321a source serializes T_w_i metres/WXYZ and enforces state target equals pending original camera target",
+    "Primary TUMVI processed-data text explicitly states consistent timestamps and GT already in IMU frame; original dataset loader reads integer ns and WXYZ",
+    "Fixed first source-initialized finite pose SE3/scale1 is mathematically correct; no reseeding when its reference unavailable",
+    "Closed <=20ms reference association, quaternion shortest arc, relative-start-IMU RPE and two-endpoint group rules are consistent with protocol",
+    "Full201/source-window denominators and first101 trace comparison preserve predeclared extents; no estimator/health-gate promotion"
+  ],
+  "findings": [
+    {
+      "id": "post-resource-admission",
+      "file": "experiments/causal-solver-accuracy/run.py",
+      "line": 103,
+      "finding": "Final mem appended without evaluating thresholds or final output bound; command-loop watch may miss the terminal transition",
+      "minimal_fix": "Evaluate final resource/output observation before pass; preserve original caps"
+    },
+    {
+      "id": "postpublication-terminal",
+      "file": "experiments/causal-solver-accuracy/run.py",
+      "line": 104,
+      "finding": "Whole/post timings precede save and stdout; no mandatory true postpublication terminal/return admission",
+      "minimal_fix": "Durable receipt plus postwrite terminal/status/cap, final resources and owned cleanup required together; no cap extension"
+    },
+    {
+      "id": "nonboolean-registration",
+      "file": "experiments/causal-solver-accuracy/adapter.py",
+      "line": 29,
+      "finding": "Equality admits False as zero registration counters and True as initialization_count1/handle1; analogous source index/revision predicates",
+      "minimal_fix": "Exact nonboolean integer admission and authored malformed-bool regression; no claim actual sealed rows contain booleans"
+    },
+    {
+      "id": "same-plan-bytes",
+      "file": "experiments/causal-solver-accuracy/run.py",
+      "line": 4,
+      "finding": "Parsed plan bytes and later hash read are separate; CLI repeats this pattern at17-18",
+      "minimal_fix": "Hash and parse same bytes; retain later drift checks"
+    }
+  ],
+  "output_binding_note": "Runner only inventories top-level outputs; aggregate hash captured before cleanup. Recheck the known final aggregate after cleanup or inventory expected nested analysis file, without adding a generalized artifact framework.",
+  "nonblocker": "Unused ROOT=HERE.parents[2] is off by one in run.py; evaluator ROOT is correct. Removing unused constant is sufficient.",
+  "limits": [
+    "No actual-control or numerical pass claimed",
+    "No independent compiled closure audit or input-body hash replay",
+    "No raw input/vector/GT contents opened",
+    "Initial findings remain historical; final source amendment needs compact delta review"
+  ]
+}
