@@ -13,67 +13,76 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 12:57 UTC
+## Current execution checkpoint — 2026-10-16 13:22 UTC
 
-The Goal remains active. Actual-viewer page links and physical-location controls
-are implemented and browser tested. Automatic cross-device tracking is unfinished;
-continue implementation without a new owner walk, production merge or reminder.
+The Goal remains active. Actual-viewer page links are delivered; automatic
+cross-device tracking is unfinished. Continue code and public-data validation
+without a new owner walk, production merge, paid dependency or hourly reminder.
 
-- Full application `verify:lint` passes in GitHub run38900058149 on2eeef44,
-  job552s. Its exact application/dependency/check-entrypoint source matches
-  pre-mobile integrationc66c203. See `docs/research/indoor-final-integration/ci-38900058149/`.
-  Later native/mobile source integrated here needs a fresh full gate. The failed
-  BigInt-literal run, equivalent28-constructor repair and passing19 cue/shared/web
-  type checks remain retained; deliberate redundant-run cancellation is not a pass.
-- Actual native Android source and CaptureScreen composition are now integrated.
-  Camera ownership, committed-scope retirement and original-scope media completion
-  pass46 focused tests plus full mobile types,27.360s. Offline Metro exports932
-  modules successfully after a minimal local dependency-layout repair and the
-  production canonical-frontend watch-folder configuration. Hermes compiles that
-  exact bundle to HBC96 in9.627s with actual positive/negative compile controls;
-  npm compiler version0.14.1 and reported release0.12.0 are separately retained.
-  Bytecode compilation does not execute native hardware or prove runtime semantics.
-  Source and sanitized proof: `docs/research/native-capture-consumer-focused/`.
-- Actual Android API compilation remains pending. Six bounded attempts preserve
-  all failures, cumulative1621.858s, final owned processes zero. Both real RN/Expo
-  plugins compile. The latest harness failed requesting unspecified Build Tools35
-  despite verified36 being installed; it added exactly3 SDK resolver metadata
-  files and changed no existing SDK file. The new source explicitly selects36
-  and admits only those exact3 additions before strict SDK equality resumes.
-  Remaining cumulative Maven/preflight TLS allowance841,493,415B; no reset or
-  new tool archive. Next18 controls and same-harness API compile are queued.
-  Pure Kotlin/51 helper checks do not substitute for actual API classes/APK/JNI.
-- Camera geometry code now passes55 authored controls plus narrow types. The
-  exact half-pixel/sampling/Camera2-vs-CameraX conventions and unsupported modes
-  are checked; camera-to-IMU, timing, hardware and pose authority remain unknown.
-  See `docs/research/android-camera-calibration.md`. Production shared promotion
-  is active; current native events still lack the required raw metadata.
-- Worker frontend now completes all3 nominal real Chromium/WASM estimator
-  transactions inside unchanged900/1000ms bounds. The attempt still fails its
-  UI heartbeat gate; exact violating gap/cause was not retained and stays unknown.
-  Six planned frames retain3 completed/3 unexecuted; negative cases were not run.
-  All25 controls pass separately, actual cleanup leaves zero owned processes.
-  Exact proof: `experiments/go-webview-vio-bridge/results/worker-56ef38aa/`.
-  New source records initial/every/final heartbeat and fixture phases and allows
-  independent fixed cases only after strict cleanup. Its11 controls/browser run
-  remain separate pending checks. Authored K/extrinsics never become phone metadata.
-- GT-free OpenVINS observer passes21 Python and separately compiled/executed
-  C++ ownership controls,5.036s and4.450s. Its hooked upstream build/public capture
-  are not yet executed. A reviewed bounded bootstrap continuation fixes missing
-  sibling include paths, import-before-guard timing and unknown launched-case
-  outcomes;18 new controls precede the separate300s build and fixed6-case capture.
-  Numerical methods, priors, gates and601/401/200 split stay unchanged. Do not
-  select a seed from ground truth or call conditional rank a global certificate.
-- Existing private trace/public-prefix checks pass all6 phases and8 controls:
-  1,613 bit-preserving acceleration samples, conditional20Hz cadence and2,182
-  matching decisions; max feature delta1.01e-14. Raw trace remains external.
-  Periodicity, counts and low variation do not authorize walking/ZUPT/heading/pose.
+- **Real Android capture API compilation passes** on494f37d/f71bcbeda:
+  actual ExpoCore Kotlin/Java and module CameraX1.5.1/Expo55 sources compile,
+  with all5 required class hashes verified. The ninth attempt passes187.477s,
+  all453 source/tool/harness guards unchanged and final owned processes0.
+  All8 earlier failures remain; cumulative2374.714s, remaining589,860,224B
+  Maven/preflight allowance. The final missing lifecycle dependency is declared
+  directly at actual Core's2.6.2 version. Source/proof9358ccb and
+  `apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-*`
+  retain exact inputs, class hashes and logs. This is not JNI/APK/device evidence.
+- **Full application CI passes with the integrated capture baseline**:
+  run38904192201 onfa24ccf, job592s. Exact API/workflow/source boundaries are in
+  `docs/research/indoor-final-integration/ci-38904192201/`. Later shared exports,
+  mobile diagnostics and lifecycle dependency are newer than that CI source;
+  fresh full verification must cover the final integration. Earlier passes,
+  ES2017 BigInt failure and exact constructor repair are retained separately.
+- Mobile now preserves immutable exact native loss counters, request-vs-observed
+  cadence, sensor availability and raw failure reasons through processor handoff.
+  Missing stays unknown; failed stays failed. All39 controller/composition tests
+  and full mobile types pass45.260s. Earlier38/39 failure exposed a fixture that
+  awaited DOM presence before its passive native-host effect; a precise warming
+  barrier fixes the fixture without changing product diagnostics or assertions.
+  The earlier46 baseline tests,932-module Metro export and exact Hermes HBC96
+  compile remain source-specific evidence, not phone accuracy. See
+  `docs/research/native-capture-consumer-integration.md`.
+- Production shared camera geometry passes55 controls/types. New camera–IMU
+  binding and clock-bracket helpers pass49 additional cases (31+18), full shared
+  types and the complete ES2017 public barrel in53.489s/60s measured lower bound.
+  All groups absent/source unchanged. Exact proof:
+  `docs/research/native-clock-bracket-checks/`. Camera2 reference/origin, CameraX
+  raster conventions, raw ns, actual read brackets, explicit rate bounds and
+  owner epochs stay separate. Missing primary-gyro identity does not yield a
+  full transform; physical acquisition errors/pose authority remain unknown.
+- **Actual worker integration now passes all3 cases and6 frame transactions**:
+  nominal, empty and frozen under unchanged900/1000ms transaction and250ms
+  heartbeat gates; maxima166.6/160.9/133.7ms.11 amendment controls pass separately;
+  zero owned processes, exact source and runtime guards. Proof:
+  `experiments/go-webview-vio-bridge/results/worker-408b0e98/`. Earlier timeout/
+  heartbeat/cleanup failures remain. This is authored cloud Chromium evidence,
+  not installed Go/WKWebView or native metric qualification.
+- The next real-data Worker experiment is source-prepared on the already cached
+  TUM-VI room1:40+20 causal-prefix+1 empty+2 frozen=63 frames, provided calibration,
+  unqualified-source role, exact first-later IMU availability and input hashes.
+  Its explicit v2 transport retains64 records; v1 stays16. This fixes a concrete
+  capacity mismatch: real200Hz paired IMU needs18–20 records per20Hz image.
+ 41 compatibility/parser/prefix controls and one120s replay are now queued/running
+  in the isolated owner; do not claim results before actual terminal receipts.
+- The GT-free hooked OpenVINS continuation executes all5 compile/link actions
+  successfully, then fails emitted dependency admission before loader/smokes.
+  Whole144.307s/300s, no owned children/public input. Preserve that failure;
+  inspect the exact duplicate dependency before a separately admitted post-only
+  continuation. Original observer21 Python/C++ controls and all6 public
+  calibration-recovery failures remain source-specific, never a GT seed selector.
 
-Next executable work: finish actual native API compile; promote tested camera
-geometry and capture missing raw metadata; run amended worker negative controls;
-compile/capture the reviewed GT-free observer. Inspect live owners and explicit
-CPU-release receipts before heavy jobs. Preserve the stable phone lab/QR/inbox.
-The chronological sections below retain earlier source-specific results/failures.
+Active next implementation: complete raw camera/sensor metadata, optional typed
+pressure/magnetic inputs and a view-scoped actual native-clock getter; wire the
+checked shared boundaries after source review. An optional free ARCore platform
+source is being implemented separately, with its proprietary runtime distinction,
+unknown physical-up/error, one-anchor range limit and capability/ownership gates
+explicit. It is not a mandatory SDK or claimed phone test. Continue the OSS
+estimator/public-prefix path in parallel. Existing private trace/public-prefix
+checks preserve1,613 raw sample identities and match2,182 decisions; activity,
+features and converged states do not prove walking, heading, floor or position.
+Inspect live owners and terminal CPU-release receipts before heavy jobs. Preserve
+stable phone lab/QR/inbox. The following checkpoints retain historical evidence.
 
 ## Earlier execution checkpoint — 2026-10-16 12:04 UTC
 

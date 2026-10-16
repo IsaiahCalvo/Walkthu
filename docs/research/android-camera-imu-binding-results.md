@@ -1,6 +1,6 @@
-# Shared Android camera–IMU binding leaf — source checkpoint
+# Shared Android camera–IMU binding leaf — checked production export
 
-`packages/shared/src/indoor/android-camera-imu-binding.ts` implements the [primary-source contract](android-camera-imu-binding.md) as a pure synchronous function. No native producer, barrel export, existing module or application file is changed. Root now executes all31 cases successfully with full shared and ES2017 public-barrel typechecks; see [actual proof](native-clock-bracket-checks/report.md). Runtime integration remains separate. No hardware or capture result follows from this source checkpoint.
+`packages/shared/src/indoor/android-camera-imu-binding.ts` implements the [primary-source contract](android-camera-imu-binding.md) as a pure synchronous function. The original leaf adds no native producer or application behavior; root separately exports it through the shared barrel. Root now executes all31 cases successfully with full shared and ES2017 public-barrel typechecks; see [actual proof](native-clock-bracket-checks/report.md). Runtime integration remains separate. No hardware or capture result follows from this source checkpoint.
 
 `deriveCameraImuBinding(snapshot, current)` takes bounded plain data plus an independently supplied active-owner scope. The scope includes session/camera/optical/frame/sensor-registration epochs, exact native image nanoseconds and an observation ordinal. The result independently reports device→camera rotation, camera position relative to the primary gyro, each selected sensor's device-axis position, common API clock family and the full camera→accelerometer-centred-body operation. Unknown components remain null while other supported components remain useful. A top-level `candidate` means at least one conditional metadata component exists, not complete calibration or estimator eligibility.
 
@@ -18,7 +18,7 @@ Optional raw names/vendor/getId and evidence references are local caller-supplie
 
 The new Vitest file has31 authored cases (27 direct tests plus four owner-scope parameter cases) covering the ten research rejection cases and mathematical direction/origin checks: 90° quaternion inversion, sign equivalence, mm→m locations, retained raw rounding, explicit primary-gyro versus selected-sensor join, unchanged vectors under nonidentity placement, per-component unknowns, complete/current batch requirements, callback ordering, wrong physical/composite/dynamic sensors, exact ns scope joins, declared priors, invalid/reflected/overflowing inputs, bounded/getter-safe reads and frozen owned copies. These are authored metadata tests, not a numerical backend stub or phone calibration proof. No old assertions or test inventory is edited.
 
-After root integrates into the checkout with its existing dependencies, propose one serial **60-second cumulative** lease, retaining per-command exit/logs and source hashes before/after:
+The original source checkpoint proposed the following narrow commands. Root subsequently ran the31 cases together with18 clock cases, full shared types and the complete ES2017 barrel; the linked actual proof supersedes this unexecuted command proposal:
 
 ```sh
 # Working directory: packages/shared (its config includes src/**/*.test.ts).
@@ -27,6 +27,6 @@ node ../../node_modules/vitest/vitest.mjs run --config vitest.config.ts src/indo
 node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --module ESNext --moduleResolution Bundler packages/shared/src/indoor/android-camera-imu-binding.ts
 ```
 
-Run under the already reviewed owned-process supervisor with one60s deadline and cleanup/publication reserve, not two fresh60s timeouts. The narrow ES2017 source check avoids introducing another shared-barrel bigint-literal incompatibility. If dependency resolution in an isolated worktree needs the existing cached dependency binding, record it explicitly; no install or lockfile change is proposed. Root can export the leaf separately after integration. No check command above has been executed at this checkpoint.
+Run under the already reviewed owned-process supervisor with one60s deadline and cleanup/publication reserve, not two fresh60s timeouts. The narrow ES2017 source check avoids introducing another shared-barrel bigint-literal incompatibility. If dependency resolution in an isolated worktree needs the existing cached dependency binding, record it explicitly; no install or lockfile change is proposed. The current production barrel export is covered by root's actual checks; no separate repetition of this original command proposal is needed.
 
 The scoped MIT license covers only the new original implementation and its test. Framework/CameraX bodies remain external under their Apache-2.0 terms, pinned and linked in the research document; none is redistributed by this leaf.

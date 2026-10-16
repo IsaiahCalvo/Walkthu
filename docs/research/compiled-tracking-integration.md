@@ -7,43 +7,44 @@ component executes in WebAssembly in Chromium. These are implemented pieces of
 the tracking pipeline; they do not yet form a qualified live phone position
 provider. Physical pose/floor remains separate from browsing and page links.
 
-## Current integration result — 2026-10-16 12:57 UTC
+## Current integration result — 2026-10-16 13:22 UTC
 
-Actual CaptureScreen native capture/controller integration is now in this branch,
-with46 focused tests and mobile types passing. Its canonical frontend exports
-through Metro (932 modules), and the exact exported bundle compiles to Hermes
-HBC96. The compiler's npm package0.14.1 and actual release0.12.0 remain distinct;
-no hardware/runtime semantics are inferred. [Exact evidence](native-capture-consumer-integration.md)
-retains the two preceding export failures and minimal repairs.
+The actual Android capture module now compiles against real Expo55/CameraX1.5.1
+APIs. All5 required Core/module classes are hashed; the passing ninth attempt is
+187.477s with453 unchanged inputs and zero owned processes. All8 prior failures
+remain, cumulative2374.714s. This is API compilation, not JNI/APK/phone execution.
+[Exact source and results](android-indoor-capture-source.md) retain dependency,
+transport, tool and class identities without stubs.
 
-Android real API compilation is still pending after six preserved harness/tool
-configuration failures, cumulative1621.858s and zero final owned processes. Both
-actual Gradle plugins compile; explicit installed Build Tools36 selection and
-exact admission of three SDK-generated metadata files precede the next API run.
-Pure Kotlin controls, JS tests and exports do not qualify Android classes/JNI/APK.
+CaptureScreen's baseline full application CI now passes onfa24ccf in592s:
+[run38904192201 evidence](indoor-final-integration/ci-38904192201/report.md).
+Later native diagnostics pass39 tests/full mobile types45.260s, preserving the
+initial38/39 fixture timing failure. Exact losses, raw failures and missing sensor
+states survive handoff. Metro/Hermes proofs remain source-bound. New shared
+geometry/binding/clock exports require fresh whole-application verification.
 
-The [camera geometry leaf](android-camera-calibration.md) passes55 controls/types,
-including exact raster conventions and rejection of unsupported calibration.
-It still emits no camera-to-IMU, timing, hardware or pose authority. Production
-shared reuse and native raw-metadata completion are the next integration steps.
+The shared geometry code passes55 controls/types. Camera–IMU binding and actual
+native-read bracket mapping pass49 further authored controls, full shared types
+and complete ES2017 public-barrel types53.489s/60s. [Actual proof](native-clock-bracket-checks/report.md)
+retains exact scope/rate/origin and unknown-acquisition limits; no native-clock
+getter or full calibration is invented by a pure function.
 
-The [worker bridge actual attempt](../../experiments/go-webview-vio-bridge/results/worker-56ef38aa/report.md)
-completes all3 nominal estimator transactions within unchanged bounds but fails
-UI responsiveness. Its violating gap/cause remain unknown;3 negative frames
-were unexecuted.25 controls pass separately and cleanup leaves zero descendants.
-An amended real-timing/independent-case source is reviewed but not yet executed.
+[The real worker bridge now passes all3 authored cases/6 frames](../../experiments/go-webview-vio-bridge/results/worker-408b0e98/report.md),
+including empty/frozen negatives and unchanged responsiveness/transaction gates.
+Its earlier failures remain. The next fixed public63-frame causal replay is
+source-prepared with explicit v2 capacity; the old16-record limit cannot carry
+the real18–20 paired-IMU records per20Hz image. Runtime evidence is still pending.
 
-Full application CI38900058149 passes on2eeef44 in552s, matching pre-mobile
-integrationc66c203 application/dependency/check-entrypoint objects. [Source-bound evidence](indoor-final-integration/ci-38900058149/report.md)
-retains prior ES2017 failure and equivalent BigInt repair. New mobile integration
-requires a fresh full gate. Existing private/public-prefix comparisons preserve
-all1,613 raw acceleration identities and match2,182 decisions without a new walk;
-activity remains diagnostic. The GT-free observer's actual upstream build/capture
-is separate pending work after its reviewed controls.
+The hooked GT-free observer's5 native compile/link commands exit0, but dependency
+admission fails before loader/smokes; preserve the actual144.307s failure and
+zero-child cleanup. It has no new public capture result yet. Camera metadata,
+optional pressure/magnetic capture and an optional free platform ARCore source
+are active disjoint work; neither replaces the open-source estimator lane.
 
-The usable automatic cross-device Goal remains active. Actual-viewer page links
-are delivered; camera features or converged states are not proof of live indoor
-tracking. Continue from `docs/agents/indoor-continuation.md`.
+Automatic cross-device tracking remains unfinished. Actual-viewer page links are
+delivered. Raw traces/images/poses stay external; preserve physical/editor
+independence, stable lab/QR and no paid/new-walk/production-merge constraints.
+Continue from `docs/agents/indoor-continuation.md`.
 
 ## Earlier result — 2026-10-16 11:43 UTC
 
