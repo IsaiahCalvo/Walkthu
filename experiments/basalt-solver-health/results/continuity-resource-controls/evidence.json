@@ -1,0 +1,35 @@
+{
+  "schema": "authored-resource-watchdog-controls-v1",
+  "status": "passed",
+  "authored_assertions": 9,
+  "commands": [
+    "taskset -c 3 timeout --kill-after=2s 20s python -B experiments/basalt-solver-health/continuity/test_resource_watch.py",
+    "python -B standardlib AST parse of all seven continuity Python files"
+  ],
+  "tool_exit_code": 0,
+  "observed_tool_shell_wall_s": 0.232208972,
+  "controls_no_subprocesses": true,
+  "estimator_or_public_inputs_executed": false,
+  "limits": [
+    "authored read/threshold controls, not OS memory reservation or guaranteed OOM prevention",
+    "existing owned-group cleanup unchanged; no global process termination"
+  ],
+  "sources": [
+    {
+      "path": "experiments/basalt-solver-health/continuity/resource_watch.py",
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/test_resource_watch.py",
+      "sha256": "19e37814c47e4214a1e33b09c6cd4bbcc9acc2ff3e01a83ef16d77f62e9ad203"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/build.py",
+      "sha256": "89a62904a16fbabb8d7ec768f30d80707e09ac1a77752249962eba92793cbab6"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/plan_build.py",
+      "sha256": "674e50e63dbea5a956733a361bebac1c90f8ce4cc282b37c4359d07685bc2143"
+    }
+  ]
+}

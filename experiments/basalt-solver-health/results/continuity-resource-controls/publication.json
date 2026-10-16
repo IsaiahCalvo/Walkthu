@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "resource-controls9-passed-before-heavy-build",
+  "files": [
+    {
+      "path": "build-plan.json",
+      "bytes": 310155,
+      "sha256": "78a9faf9cf72c16330127dc783cc0a183a7ef01ec001aa77c61e2f8256b45d6e"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 1382,
+      "sha256": "cc3b36e7220bbe669998ee252a1b8efb60b334922417160a6287f433a3763860"
+    }
+  ]
+}

@@ -110,3 +110,28 @@ The output must be a fresh direct child; replace `FRESH_UUID` once before launch
 Replay cannot start from this prospective plan: it requires the actual successful
 build receipt SHA and a newly sealed replay plan. The source-plan publication
 SHA256 is `49f96962f2064c48fece51f3df6e843ecf76514ad0ac36694b5d3aa8b808af06`.
+
+
+Parent's post-native-build resource grant requires an additional owned watchdog.
+The prospective plan above is retained and superseded for execution by resource
+plan `78a9faf9cf72c16330127dc783cc0a183a7ef01ec001aa77c61e2f8256b45d6e` at
+`/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-resource-v2.json`.
+Its builder samples cgroup `anon + shmem + kernel`, memory.current, OOM counters
+and output-filesystem free space before each launch, every 0.5s while waiting,
+and at stage completion. More than 15GiB conservative sum, any OOM counter
+change, missing/malformed observations or less than 512MiB free fails the
+attempt and cleans up only its owned child/group. This is a sampled threshold,
+not an OS quota or guarantee against a faster OOM. The 6GiB compiler virtual
+address ceiling is retained and is not interpreted as RSS.
+
+Nine authored watchdog assertions passed with no compiler/public data execution:
+exact boundary admission, excess memory, OOM change, disk reserve, malformed and
+missing observations, recovery sampling and retained failed samples. Seven
+Python files parsed; the final policy-annotated plan generator also executed
+successfully. The original changed-collector check and all old failed/source-only
+snapshots remain published. Resource-control publication is
+`38a44caed9ee403d4d84b37d727a1a36324d5f5d65180f4692400bdd40dd9457`.
+For the next actual build use the same command above, replacing the plan filename
+with `continuity-build-plan-resource-v2.json` and its SHA with `78a9faf9...b45d6e`.
+No numeric/source/case/timing budget or provider rule changes accompany the
+resource guard. Actual build/replay outcomes remain pending.

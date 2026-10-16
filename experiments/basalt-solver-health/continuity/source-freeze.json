@@ -1,5 +1,5 @@
 {
-  "status": "prospective-artifact-and-data-unexecuted; changed-collector38-and-syntax-passed",
+  "status": "artifact-and-public-replay-unexecuted; collector38-syntax-and-resource9-controls-passed",
   "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/build.py",
-      "bytes": 7823,
-      "sha256": "3e34e8bb37c6e10595e5ca613577a8746ff488885d0a62941b3dfbcd392cc05f"
+      "bytes": 8539,
+      "sha256": "89a62904a16fbabb8d7ec768f30d80707e09ac1a77752249962eba92793cbab6"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
@@ -29,8 +29,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_build.py",
-      "bytes": 8027,
-      "sha256": "5ebdc01b88e631c848de45c0df7a34c882dfb6c264c2e8994d1f488695d98c33"
+      "bytes": 8269,
+      "sha256": "674e50e63dbea5a956733a361bebac1c90f8ce4cc282b37c4359d07685bc2143"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
@@ -53,6 +53,11 @@
       "sha256": "23daaa258f351bf759409c6773ca94727a8aad6ddb395046391bd23b3c4de752"
     },
     {
+      "path": "experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
       "path": "experiments/basalt-solver-health/continuity/run_replay.py",
       "bytes": 5930,
       "sha256": "e54a57d1a5f32dacbbb26b98b1a6a28594ea12055150bd0d13891d8ad84b30ff"
@@ -71,6 +76,11 @@
       "path": "experiments/basalt-solver-health/continuity/test_core.cc",
       "bytes": 3596,
       "sha256": "149777f8c267aab47f5f6eb24d3553c2daed166ba68d531decbc2b3fd464c7ee"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/test_resource_watch.py",
+      "bytes": 1603,
+      "sha256": "19e37814c47e4214a1e33b09c6cd4bbcc9acc2ff3e01a83ef16d77f62e9ad203"
     }
   ],
   "final_collector_controls": {
@@ -80,5 +90,10 @@
     "source_unchanged": true,
     "remaining_groups": [],
     "original_core28_not_repeated": true
+  },
+  "resource_watch_controls": {
+    "authored_assertions": 9,
+    "tool_exit_code": 0,
+    "estimator_run": false
   }
 }

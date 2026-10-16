@@ -5,6 +5,7 @@ import argparse,ctypes,hashlib,json,math,os,resource,shlex,signal,subprocess,tim
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from run_trace import cleanup,children
+from resource_watch import ResourceWatch
 HERE=Path(__file__).resolve().parent
 
 def main():
@@ -12,7 +13,7 @@ def main():
     folder=a.output.resolve();base=Path('/tmp/walkthu-basalt-solver-health-external')
     if folder.parent!=base or folder.exists()or any(p.is_symlink()for p in [base,*base.parents]):raise ValueError('fresh-output')
     folder.mkdir(parents=True)
-    r={'status':'pending','passed':False,'whole_cap_s':900,'execution_cap_s':840,'steps':{},'GT_read':False,'new_equations':False,'artifact_promotion':False};child=None;plan=None
+    r={'status':'pending','passed':False,'whole_cap_s':900,'execution_cap_s':840,'steps':{},'GT_read':False,'new_equations':False,'artifact_promotion':False};child=None;plan=None;watch=None
     save=lambda:(folder/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
     save()
     def sha(path):
@@ -40,20 +41,29 @@ def main():
         row=r['steps'][name];row.update(status='pending',command=argv);save();t=time.monotonic()
         remaining=840-(t-start)
         if remaining<=4:raise TimeoutError('no-stage-budget')
-        if os.statvfs(folder).f_bavail*os.statvfs(folder).f_frsize<512*1024**2:raise ValueError('disk-reserve')
+        watch.sample(name+'-before-launch');r['resource_guard']=watch.summary;save()
         with(folder/(name+'.txt')).open('x')as log:
             def limits():
                 resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(128*1024**2,128*1024**2))
                 if argv[0].endswith(('clang++','c++')):resource.setrlimit(resource.RLIMIT_AS,(6*1024**3,6*1024**3))
             child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'});row['pid']=child.pid;save()
-            try:row['exit_code']=child.wait(timeout=min(cap,remaining-4))
-            except subprocess.TimeoutExpired:row['timed_out']=True
+            try:
+                stage_deadline=t+min(cap,remaining-4)
+                while True:
+                    watch.sample(name);r['resource_guard']=watch.summary
+                    left=stage_deadline-time.monotonic()
+                    if left<=0:row['timed_out']=True;break
+                    try:row['exit_code']=child.wait(timeout=min(.5,left));break
+                    except subprocess.TimeoutExpired:pass
+                watch.sample(name+'-terminal')
+            except BaseException as error:
+                row['resource_or_control_error']=type(error).__name__;row['resource_or_control_reason']=str(error);raise
             finally:
                 row['remaining_owned']=cleanup(child)
                 try:os.killpg(child.pid,0);row['group_absent']=False
                 except ProcessLookupError:row['group_absent']=True
                 row['wall_s']=time.monotonic()-t
-                row['status']='passed'if row.get('exit_code')==0 and not row.get('timed_out')and not row['remaining_owned']and row['group_absent']else'failed'
+                row['status']='passed'if row.get('exit_code')==0 and not row.get('timed_out')and not row.get('resource_or_control_error')and not row['remaining_owned']and row['group_absent']else'failed'
                 child=None;save()
         if row['status']!='passed':raise RuntimeError('step-failed')
     try:
@@ -64,7 +74,7 @@ def main():
         if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or children():raise ValueError('fresh-subreaper')
         if sha(a.plan)!=a.sha256:raise ValueError('caller-plan')
         plan=json.loads(a.plan.read_text());r['plan_sha256']=a.sha256;r['actual_affinity']=sorted(os.sched_getaffinity(0))
-        r['steps']={x['name']:{'status':'not-executed'}for x in plan['commands']};r['steps']['sdk-verify']={'status':'not-executed'};r['source_before']=verify();save()
+        r['steps']={x['name']:{'status':'not-executed'}for x in plan['commands']};r['steps']['sdk-verify']={'status':'not-executed'};r['source_before']=verify();watch=ResourceWatch(folder);watch.sample('preflight');r['resource_guard']=watch.summary;save()
         for name in ['baseline','tracking240','exploratory480']:(folder/name).mkdir()
         command('sdk-verify',plan['sdk_command'],90)
         known={**plan['known_sha256'],**{p['path']:p['sha256']for p in plan['sources']}}
@@ -91,6 +101,7 @@ def main():
     except BaseException as e:r.update(status='failed',passed=False,error_type=type(e).__name__,failure_reason=str(e)if str(e).replace('-','').isalnum()and len(str(e))<100 else'external-details-only')
     finally:
         signal.alarm(0);r['remaining_owned']=cleanup(child)
+        if watch is not None:r['resource_guard']=watch.summary
         try:
             if plan is None or time.monotonic()-start>=900:raise TimeoutError('postguard-cap')
             signal.alarm(max(1,math.ceil(900-(time.monotonic()-start))));r['source_after']=verify();r['source_unchanged']=r.get('source_before')==r['source_after']
