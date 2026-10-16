@@ -1,0 +1,60 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-db-integration-plan/apps/web
+
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > is a bounded additive transaction with an invoker-only public entrypoint
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > keeps the exact public signature and body behavior behind a private definer
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > grants only authenticated execution and leaves no exposed authenticated definer
+ ✓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > fails closed before mutation when KAL-353 or KAL-358 catalog state drifts 11925ms
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-363 aspect-truthful imported PDF annotation bounds > is a bounded focused migration that removes the square-coordinate checks
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-363 aspect-truthful imported PDF annotation bounds > changes only the false table constraint and internal validation
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-363 aspect-truthful imported PDF annotation bounds > persists landscape and portrait per-axis geometry unchanged
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-363 aspect-truthful imported PDF annotation bounds > keeps finite axis bounds and the invoker-only RPC access boundary
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > deploys as one additive transaction with minimum explicit grants
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > commits atomically for collaborators, replays exact response loss, and returns complete conflicts
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > enforces authenticated edit-row RLS for owner, collaborator, and outsider
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > isolates identical source ids across PDF pages
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > rejects cross-scope, malformed, non-finite, oversized, and axis-overflow inputs
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > serializes concurrent same-revision contenders into one commit and one complete conflict
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > isolates stale source generations and decrements quota on asset cascade
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > enforces the walkthrough quota in the table trigger
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > enforces the per-page quota before creating another overlay row
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > keeps only the newest 512 completed receipts per actor and walkthrough
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > replays the oldest retained mutation without evicting its receipt
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > rejects a different payload for the oldest retained mutation key
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > does not evict a completed receipt when a new mutation conflicts
+ ↓ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-353 imported PDF annotation edit migration > hydrates only exact live token-bound edits through the existing service bundle
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > wraps top-level table locks in one explicit migration transaction
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > executes the complete expand migration and preserves legacy client mutations
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > backfills exact counters without charging an organization for poisoned paths
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > rejects every tombstoned recording object name before and after purge identity loss
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > serializes quota reservations and finalization claims through executable functions
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > atomically schedules, claims, and completes recording deletion and purge
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > refuses contract enforcement for each incomplete deletion cleanup invariant
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > detects classified tenant poison before contract enforcement
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > revalidates object-name resurrection against the new object creation time
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > does not let a removed organization creator bypass membership time
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > reconciles exact references created after their Storage object
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > rejects conflicting exact references without rejecting identical duplicates
+ ✓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > refuses live ledger identities orphaned from parents and tombstones 8923ms
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > refuses completed deletion tombstones that retain live Storage bytes
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > refuses Storage byte and workspace counter drift
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > allows rolled-back Storage permission probes but rejects committed invalid bytes
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > rolls back every contract change when a late statement fails
+ ↓ |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > enforces the contract and the tested rollback restores legacy behavior
+ ✓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > keeps one SQL built-in manifest in exact parity with the runtime 4684ms
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > indexes every application foreign key used for tenant and cascade lookups
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > enforces actor integrity and removes owner-scoped cleanup data with the user
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > isolates personal rules while sharing organization rules with active members
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > persists only cleaned transcript corrections and rejects rule chains
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > enforces the 200-rule effective budget including built-ins transactionally
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > validates every rule that a save reactivates from a disabled personal profile
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > locks one actor before graph validation and rejects serialized chains
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > aligns SQL source and replacement validation for personal and org writes
+ ↓ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > publishes transcript rows and bounded application traces in one RPC
+
+ Test Files  3 passed (3)
+      Tests  3 passed | 47 skipped (50)
+   Start at  11:02:57
+   Duration  28.99s (transform 674ms, setup 121ms, import 1.07s, tests 25.54s, environment 1ms)
+
+JSON report written to /workspace/scratch/db-integration-focused/9517806a-3fb6-408e-bc62-ddbac2d44378/selected-three.json
