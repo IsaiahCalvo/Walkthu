@@ -9,6 +9,8 @@ import time
 import xml.etree.ElementTree as ET
 from authored_flow import PREFIX as AUTHORED_FLOW_PREFIX, parse as authored_flow_status, Evidence as AuthoredFlowEvidence
 
+from generic_flow import PREFIX as GENERIC_FLOW_PREFIX, parse as generic_flow_status, Evidence as GenericFlowEvidence
+
 MAX_XML = 1024 * 1024
 MAX_COUNT = 9007199254740991
 WORKER_PREFIX = 'WALKTHU_WORKER_STATUS '
@@ -240,6 +242,7 @@ class Snapshot:
         authored = []
         original_flow = []
         authored_flow = []
+        generic_flow = []
         for label in self.texts:
             match = CAPTURE.fullmatch(label)
             if match:
@@ -255,6 +258,10 @@ class Snapshot:
                 original_flow.append(original_flow_status(label))
             if label.startswith(AUTHORED_FLOW_PREFIX):
                 authored_flow.append(authored_flow_status(label))
+            if label.startswith(GENERIC_FLOW_PREFIX):
+                generic_flow.append(generic_flow_status(label))
+        if len(generic_flow) > 1:
+            raise ValueError('Ambiguous generic authored diagnostics')
         if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1 or len(original_flow) > 1 or len(authored_flow) > 1:
             raise ValueError('Ambiguous self-test diagnostics')
         self.capture = next(iter(captures), None)
@@ -265,6 +272,7 @@ class Snapshot:
         self.authored = authored[0] if authored else None
         self.original_flow = original_flow[0] if original_flow else None
         self.authored_flow = authored_flow[0] if authored_flow else None
+        self.generic_flow = generic_flow[0] if generic_flow else None
         self.is_selftest = 'Indoor cloud self-test' in self.texts
         self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
             'Camera source' in self.texts and bool(self.texts & {'failed', 'denied'}))
@@ -368,13 +376,13 @@ def collection_outcome(statuses, complete):
     return 'unknown'
 
 
-def collect(command, device, package, publish, include_original_flow=False, include_authored_original_flow=False):
+def collect(command, device, package, publish, include_original_flow=False, include_authored_original_flow=False, generic_binding=None):
     """Runs under caller's smoke deadline and command/group cleanup, with fresh UI dumps.
 
     No APK fixture or adb process exit can manufacture a completed result. Partial states
     are published before each risky operation and retained when the smoke budget ends.
     """
-    result = {'protocol': 'walkthu-cloud-selftest-collection/v5' if include_authored_original_flow else 'walkthu-cloud-selftest-collection/v4' if include_original_flow else 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v6' if generic_binding is not None else 'walkthu-cloud-selftest-collection/v5' if include_authored_original_flow else 'walkthu-cloud-selftest-collection/v4' if include_original_flow else 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
               'capture_ack': 'unknown', 'worker': 'unknown', 'authored_worker': 'unknown', 'capture_stopped': 'unknown',
               'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
               'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
@@ -382,11 +390,15 @@ def collect(command, device, package, publish, include_original_flow=False, incl
         result['original_flow'] = 'unknown'
     if include_authored_original_flow:
         result['authored_original_flow'] = 'unknown'
+    generic_evidence = GenericFlowEvidence(generic_binding) if generic_binding is not None else None
+    if generic_evidence is not None:
+        result['authored_generic_flow'] = 'unknown'
+        result['generic_expected_binding'] = dict(generic_binding)
     authored_flow_evidence = AuthoredFlowEvidence()
     evidence = Evidence()
     authored_evidence = AuthoredEvidence()
     original_flow_evidence = OriginalFlowEvidence()
-    stage = {'authored': False, 'original_flow': False, 'authored_flow': False}
+    stage = {'authored': False, 'original_flow': False, 'authored_flow': False, 'generic_flow': False}
     publish(dict(result))
 
     def observe():
@@ -423,6 +435,10 @@ def collect(command, device, package, publish, include_original_flow=False, incl
             result['authored_original_flow'] = authored_flow_evidence.accept(snapshot.authored_flow if snapshot.is_selftest else None)
             if snapshot.authored_flow is not None:
                 result['authored_original_flow_diagnostic'] = snapshot.authored_flow
+        if stage['generic_flow']:
+            result['authored_generic_flow'] = generic_evidence.accept(snapshot.generic_flow if snapshot.is_selftest else None)
+            if snapshot.generic_flow is not None:
+                result['authored_generic_flow_diagnostic'] = snapshot.generic_flow
         publish(dict(result))
         return snapshot
 
@@ -528,18 +544,34 @@ def collect(command, device, package, publish, include_original_flow=False, incl
                 result['authored_original_flow_outcome'] = result['authored_original_flow']
                 stage['authored_flow'] = False
                 tap(current, 'Close')
-                wait(lambda s: s.target('Open capture diagnostics') is not None, 'authored-original-flow-returned-menu')
+                menu = wait(lambda s: s.target('Open capture diagnostics') is not None, 'authored-original-flow-returned-menu')
+        if generic_evidence is not None:
+            if menu.target('Run authored generic Worker check') is None:
+                result['authored_generic_flow_outcome'] = 'unknown-route-not-present'
+            else:
+                stage['generic_flow'] = True
+                tap(menu, 'Run authored generic Worker check')
+                current = wait(lambda s: s.generic_flow is not None and s.generic_flow['phase'] in
+                               ('completed', 'failed', 'cancelled'), 'authored-generic-flow-wire-result')
+                result['authored_generic_flow_outcome'] = result['authored_generic_flow']
+                stage['generic_flow'] = False
+                tap(current, 'Close')
+                wait(lambda s: s.target('Open capture diagnostics') is not None, 'authored-generic-flow-returned-menu')
         statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
         if include_original_flow:
             statuses += (result['original_flow'],)
         if include_authored_original_flow:
             statuses += ('passed' if result['authored_original_flow'] == 'passed-authored-wire-only' else result['authored_original_flow'],)
+        if generic_evidence is not None:
+            statuses += ('passed' if result['authored_generic_flow'] == 'passed-authored-generic-wire-only' else result['authored_generic_flow'],)
         result['status'] = collection_outcome(statuses, complete=True)
         result['step'] = 'complete'
     except TimeoutError:
         statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
         if include_authored_original_flow:
             statuses += ('passed' if result['authored_original_flow'] == 'passed-authored-wire-only' else result['authored_original_flow'],)
+        if generic_evidence is not None:
+            statuses += ('passed' if result['authored_generic_flow'] == 'passed-authored-generic-wire-only' else result['authored_generic_flow'],)
         result['status'] = collection_outcome(statuses + ((result['original_flow'],) if include_original_flow else ()), complete=False)
         result['reason'] = 'bounded-observation-ended-without-complete-evidence'
         raise

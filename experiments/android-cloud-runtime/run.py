@@ -41,7 +41,7 @@ def digest(path):
 
 def source_hashes():
     return {name: digest(Path(__file__).with_name(name))
-            for name in ('run.py', 'selftest.py', 'authored_flow.py', 'stopped_avd.py',
+            for name in ('run.py', 'selftest.py', 'authored_flow.py', 'generic_flow.py', 'stopped_avd.py',
                          'slow_guest.py', 'namespace_lease.py', 'quarantine_avd.py',
                          'reuse_avd.py', 'package_readiness.py')}
 
@@ -239,6 +239,8 @@ def parser():
                    help='Collect the separate new OriginalFlow menu/marker lane; missing capability stays unknown')
     p.add_argument('--authored-original-flow-selftest', action='store_true',
                    help='Collect separately authored four-frame OriginalFlow wire result; never native camera qualification')
+    p.add_argument('--authored-generic-flow-manifest-sha256', help='Enable separate generic321a authored lane using exact inspected APK asset manifest')
+    p.add_argument('--authored-generic-flow-processing-sha256', help='Exact packaged generic processing implementation identity; required with manifest')
     p.add_argument('--smoke-seconds', type=int, default=120,
                    help='Declared software-guest app-smoke allowance,1..900s; default120 preserved')
     p.add_argument('--reuse-quarantine', type=Path,
@@ -259,6 +261,12 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    generic_binding = None
+    if args.authored_generic_flow_manifest_sha256 is not None or args.authored_generic_flow_processing_sha256 is not None:
+        from generic_flow import expected_binding
+        generic_binding = expected_binding(args.authored_generic_flow_manifest_sha256, args.authored_generic_flow_processing_sha256)
+        if args.apk is None or args.activity is None:
+            raise ValueError('Generic authored collection requires exact APK/activity')
     if not 1 <= args.smoke_seconds <= 900:
         raise ValueError('Smoke allowance must be in [1,900] seconds')
     if (args.reuse_quarantine is None) != (args.reuse_manifest_sha256 is None):
@@ -681,7 +689,8 @@ def main():
                 save()
             app_result = collect_selftest(command, device, package, publish_selftest,
                                          include_original_flow=args.original_flow_selftest,
-                                         include_authored_original_flow=args.authored_original_flow_selftest)
+                                         include_authored_original_flow=args.authored_original_flow_selftest,
+                                         generic_binding=generic_binding)
             command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
             receipt['app_smoke'] = 'separate acquired-input and authored-Worker observations; consult per-lane statuses; physical accuracy unknown'
         else:
