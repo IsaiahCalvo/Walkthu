@@ -335,8 +335,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/evaluator.ts",
-      "bytes": 6778,
-      "sha256": "73043bfb76b359b20c8ba8458dc84d0e8fc8f69345d575b1f811d97cdd21cb36"
+      "bytes": 6829,
+      "sha256": "96a62c9ac637b0e43679badb6f8d24035c347301af9959f10455f0f00dec3236"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/LICENSE",
@@ -365,5 +365,6 @@
     }
   ],
   "startup_semantics": "Use independently sealed input target for every query; no missing/stale output target or consumed time becomes current. Actual emitted clocks/consumed/capture are required exact only when selected eligible. No source positions have been parsed before this amendment.",
-  "dense_additional_forecast_bytes": 1342177280
+  "dense_additional_forecast_bytes": 1342177280,
+  "withdrawal_clock_correction": "Lost is a withdrawal of the previous sample, not a new acquisition; its authored receipt clock value is explicitly null. New current sample retains logical timestamp. No epoch or acquisition clock fabricated."
 }

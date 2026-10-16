@@ -1,0 +1,155 @@
+TAP version 13
+# Subtest: startup waiting creates no fabricated first tie
+ok 1 - startup waiting creates no fabricated first tie
+  ---
+  duration_ms: 15.45646
+  type: 'test'
+  ...
+# Subtest: prepose entrance fix cannot replace two current ready fixes
+ok 2 - prepose entrance fix cannot replace two current ready fixes
+  ---
+  duration_ms: 3.641987
+  type: 'test'
+  ...
+# Subtest: exact half metre chord qualifies with actual current explicit tap
+ok 3 - exact half metre chord qualifies with actual current explicit tap
+  ---
+  duration_ms: 1.666113
+  type: 'test'
+  ...
+# Subtest: prospective one metre policy has independent tap burden
+ok 4 - prospective one metre policy has independent tap burden
+  ---
+  duration_ms: 2.260742
+  type: 'test'
+  ...
+# Subtest: stationary or phone yaw absent translation cannot invent separated fix
+ok 5 - stationary or phone yaw absent translation cannot invent separated fix
+  ---
+  duration_ms: 3.559547
+  type: 'test'
+  ...
+# Subtest: eligible loss erases registration and requires TWO new taps
+ok 6 - eligible loss erases registration and requires TWO new taps
+  ---
+  duration_ms: 5.108538
+  type: 'test'
+  ...
+# Subtest: reentry keeps actual epoch and still cannot borrow old ties
+ok 7 - reentry keeps actual epoch and still cannot borrow old ties
+  ---
+  duration_ms: 2.404345
+  type: 'test'
+  ...
+# Subtest: actual owner change loses old registration even without waiting row
+not ok 8 - actual owner change loses old registration even without waiting row
+  ---
+  duration_ms: 2.083554
+  type: 'test'
+  location: '/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs:799:27'
+  failureType: 'testCodeFailure'
+  error: 'nonincreasing-provider-source-time'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    send (/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs:585:31)
+    pose (/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs:589:5)
+    evaluate (/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs:621:7)
+    TestContext.<anonymous> (/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs:802:13)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: missing second fix cannot create map estimate
+ok 9 - missing second fix cannot create map estimate
+  ---
+  duration_ms: 1.159711
+  type: 'test'
+  ...
+# Subtest: late second fix uses stale source and cannot retroregister
+ok 10 - late second fix uses stale source and cannot retroregister
+  ---
+  duration_ms: 1.21344
+  type: 'test'
+  ...
+# Subtest: erroneous coincident page fix fails existing ten pixel separation
+ok 11 - erroneous coincident page fix fails existing ten pixel separation
+  ---
+  duration_ms: 1.032264
+  type: 'test'
+  ...
+# Subtest: plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+ok 12 - plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+  ---
+  duration_ms: 0.786758
+  type: 'test'
+  ...
+# Subtest: browsing another page does not create fixes or change registration
+ok 13 - browsing another page does not create fixes or change registration
+  ---
+  duration_ms: 1.901356
+  type: 'test'
+  ...
+# Subtest: physical level label cannot invent movement
+ok 14 - physical level label cannot invent movement
+  ---
+  duration_ms: 1.80319
+  type: 'test'
+  ...
+# Subtest: fresh prefix records equal complete-run prefix without future tap selection
+ok 15 - fresh prefix records equal complete-run prefix without future tap selection
+  ---
+  duration_ms: 1.973579
+  type: 'test'
+  ...
+# Subtest: unknown source clock order cannot be manufactured
+ok 16 - unknown source clock order cannot be manufactured
+  ---
+  duration_ms: 1.063474
+  type: 'test'
+  ...
+# Subtest: future or empty pose cannot be borrowed for eligibility
+ok 17 - future or empty pose cannot be borrowed for eligibility
+  ---
+  duration_ms: 0.612871
+  type: 'test'
+  ...
+# Subtest: under-threshold interval reports missing second tap and all rows
+ok 18 - under-threshold interval reports missing second tap and all rows
+  ---
+  duration_ms: 1.231108
+  type: 'test'
+  ...
+# Subtest: unchanged PRECALL pixel evidence enters the actual adapter
+ok 19 - unchanged PRECALL pixel evidence enters the actual adapter
+  ---
+  duration_ms: 1.319276
+  type: 'test'
+  ...
+# Subtest: changed incoming pixel fails actual PRECALL/raw source equality
+ok 20 - changed incoming pixel fails actual PRECALL/raw source equality
+  ---
+  duration_ms: 0.554852
+  type: 'test'
+  ...
+# Subtest: changed incoming feature ID also fails actual source equality
+ok 21 - changed incoming feature ID also fails actual source equality
+  ---
+  duration_ms: 1.160967
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 20
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.079584

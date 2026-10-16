@@ -1,0 +1,161 @@
+{
+  "schema": "walkthu-readiness-registration-execution-v1",
+  "status": "failed",
+  "plan_sha256": "41e2b67cc95fb4f423c8fb9592ebbc862045ef104db8fcf73659ab8a1d9db646",
+  "uuid": "1962f197f0d6436a8468355f6464b4ac",
+  "binding_path": "/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/binding.json",
+  "analysis_output": "/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/analysis",
+  "stages": [
+    {
+      "name": "bundle-authored-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/evaluator.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--log-level=warning",
+        "--format=cjs",
+        "--target=node22",
+        "--outfile=/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 353836,
+      "exit_code": 0,
+      "wall_s": 0.5070477570116054,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-engine-and-input-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/tmp/walkthu-continuity-registration/1962f197f0d6436a8468355f6464b4ac/controls.cjs"
+      ],
+      "cap_s": 30,
+      "status": "failed-or-interrupted",
+      "pid": 353839,
+      "exit_code": 1,
+      "wall_s": 0.5076916600228287,
+      "log_sha256": "29410706cf63e8cc6f9a1368f1b94e2f2a975b20f692ea434fd8f718cd7462a8"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.8547421820112504,
+      "conservative_bytes": 10415132672,
+      "memory_current_bytes": 12398002176,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945541120
+    },
+    {
+      "at_s": 0.8551419080176856,
+      "conservative_bytes": 10415132672,
+      "memory_current_bytes": 12398002176,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945541120
+    },
+    {
+      "at_s": 1.2017337979923468,
+      "conservative_bytes": 10439684096,
+      "memory_current_bytes": 12422578176,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945541120
+    },
+    {
+      "at_s": 1.208592523005791,
+      "conservative_bytes": 10439938048,
+      "memory_current_bytes": 12422692864,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945541120
+    },
+    {
+      "at_s": 1.9217842090001795,
+      "conservative_bytes": 10501054464,
+      "memory_current_bytes": 12422832128,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945487872
+    },
+    {
+      "at_s": 1.9295045009930618,
+      "conservative_bytes": 10501054464,
+      "memory_current_bytes": 12422893568,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945487872
+    },
+    {
+      "at_s": 2.927548214996932,
+      "conservative_bytes": 10501054464,
+      "memory_current_bytes": 12424052736,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 945479680
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "controls": 30,
+    "types": 60,
+    "bundles_each": 20,
+    "analysis": 60,
+    "all_sequential_work_shared": 150,
+    "cleanup": 10,
+    "postcheck": 20,
+    "whole": 180
+  },
+  "whole_cap_s": 180,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; root typecheck reserves a separate full3GiB forecast; terminated guest must remain absent. No runtime-performance qualification.",
+  "actual_affinity": [
+    4
+  ],
+  "admission": {
+    "guest_state": "terminal-absent",
+    "dense_additional_forecast_bytes": 1342177280,
+    "root_typecheck_forecast_bytes": 3221225472,
+    "root_typecheck_RSS_subtracted": false,
+    "observed_guest_rss_bytes": 0,
+    "remaining_guest_forecast_bytes": 0,
+    "analysis_additional_forecast_bytes": 805306368,
+    "root_metadata_forecast_bytes": 134217728,
+    "conservative_plus_forecast_bytes": 15918059520,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 56404,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:authored-engine-and-input-controls"
+  },
+  "work_elapsed_s": 2.4311327430186793,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.27269058499950916,
+  "outputs": {
+    "authored-engine-and-input-controls.txt": {
+      "bytes": 5217,
+      "sha256": "29410706cf63e8cc6f9a1368f1b94e2f2a975b20f692ea434fd8f718cd7462a8"
+    },
+    "controls.cjs": {
+      "bytes": 52724,
+      "sha256": "188236e73998cf518cbb6f1f84003fb79b76e8a952d79170478e9f3ca996c746"
+    },
+    "bundle-authored-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "post_elapsed_s": 0.2239507189951837,
+  "whole_elapsed_s": 2.927856038993923
+}
