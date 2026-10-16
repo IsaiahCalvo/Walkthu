@@ -22,7 +22,7 @@ const DEFAULTS: Settings = { allowConditionalProviders: false, allowPredictedPro
   maxPredictionLeadMs: 100, maxPoseAgeMs: 1000,
   maxClockErrorMs: 100, maxPressureAgeMs: 3000, verticalChangeM: 1.5, disagreementM: 5 };
 const SIGNALS: readonly IndoorSignal[] = ["acceleration", "gyroscope", "magnetic", "pressure", "steps",
-  "location", "wifi", "ble", "ranging", "vio", "depth"];
+  "location", "wifi", "ble", "ranging", "camera", "vio", "depth"];
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const clockCopy = (clock: IndoorClock): IndoorClock => ({ id: clock.id, epoch: clock.epoch,
   value: clock.value, unit: clock.unit, semantics: clock.semantics,

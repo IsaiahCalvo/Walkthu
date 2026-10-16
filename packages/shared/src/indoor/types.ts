@@ -47,7 +47,7 @@ export type IndoorPose = {
 };
 
 export type IndoorSignal = "acceleration" | "gyroscope" | "magnetic" | "pressure" |
-  "steps" | "location" | "wifi" | "ble" | "ranging" | "vio" | "depth";
+  "steps" | "location" | "wifi" | "ble" | "ranging" | "camera" | "vio" | "depth";
 
 export type IndoorTrackingEvent = IndoorEnvelope & (
   | { kind: "confirm-location"; physicalFloorId: string | null; page: IndoorPagePoint }

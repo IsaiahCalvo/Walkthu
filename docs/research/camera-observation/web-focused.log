@@ -1,0 +1,13 @@
+
+> @walkthrough/web@0.1.0 test
+> vitest run src/components/viewer/indoor-tracking src/components/viewer/page-link-host src/components/viewer/page-link-focus src/components/viewer/page-links
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+
+ Test Files  11 passed (11)
+      Tests  141 passed (141)
+   Start at  04:34:12
+   Duration  11.85s (transform 3.22s, setup 343ms, import 5.83s, tests 7.58s, environment 15.29s)
+

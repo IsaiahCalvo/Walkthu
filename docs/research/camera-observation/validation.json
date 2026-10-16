@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "evaluatedBaseCommit": "5bcd3bab0aa077af4cb5805b6696087888f0f52a",
+  "sourceIdentity": "Exact uncommitted source hashes below; final commit recorded in continuation/Linear after publication.",
+  "checks": {
+    "shared": {
+      "passed": 179,
+      "files": 18,
+      "exit": 0
+    },
+    "webFocused": {
+      "passed": 141,
+      "files": 11,
+      "exit": 0
+    },
+    "visualFrontend": {
+      "passed": 20,
+      "exit": 0
+    },
+    "rgbdIndependentRerun": {
+      "passed": 16,
+      "exit": 0
+    },
+    "vendorBytes": {
+      "exit": 0,
+      "bundleBytes": 85279
+    },
+    "types": {
+      "shared": 0,
+      "web": 0,
+      "mobile": 0
+    },
+    "sharedBuild": {
+      "exit": 0
+    },
+    "lint": {
+      "exit": 0,
+      "evidence": "npm run verify:lint reached its nested verify stage. Default-worker nested verify then stopped by owned process group and replaced with the bounded run."
+    },
+    "requiredVerify": {
+      "command": "VITEST_MAX_WORKERS=2 timeout --signal=TERM 300s npm run verify",
+      "exit": 124,
+      "sharedPassed": 179,
+      "observedWebFailures": 7,
+      "observedUnchangedSuites": [
+        "walkthrough-authorization-postgres.test.ts",
+        "auth-account-delete-cascade-postgres.test.ts",
+        "annotation-mutation-postgres.test.ts"
+      ],
+      "limits": "Web suite did not complete. No full failure-stack diagnosis, downstream mobile tests/bundle gates/production build or full-app pass claimed."
+    },
+    "browserCamera": {
+      "passed": 2,
+      "actualViewerVideoCanvasFrontend": true,
+      "cameraHardware": "authored Canvas stream",
+      "physicalAccuracyQualified": false,
+      "controlsUnobscured": true
+    },
+    "browserXrManual": {
+      "passed": 3,
+      "hardware": "simulated WebXR or absent",
+      "physicalAccuracyQualified": false
+    },
+    "localReplay": {
+      "desktopMatching": 24,
+      "desktopTotal": 24,
+      "mobileMatching": 28,
+      "mobileTotal": 28,
+      "bothSnapshotsEqual": true
+    }
+  },
+  "evidenceLimits": [
+    "No physical phone permissions/camera/Go binary or timing qualification",
+    "Feature availability is not camera pose, pedestrian heading, floor or metric displacement",
+    "Public RGBD v1 freezes/segment losses remain unqualified; no estimator promoted into live app",
+    "No private raw trace, customer document, new owner walk or camera image uploaded/committed",
+    "Phone lab/QR unchanged during this browser slice; native optional implementation separately committed, not yet deployed"
+  ],
+  "sourceSha256": {
+    "apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.ts": "f657702ed22c41ba9ccb855dc3182e0e0238c31be1cb0e84ba636aea0cac5860",
+    "apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.test.ts": "2b1a9b63d383591e3444103d0e97ba8e57c1570408c32058e1f90e70b0468d9b",
+    "apps/web/src/components/viewer/indoor-tracking/camera-observations.test.ts": "8d9a8af35b9fefee039a7b1fbc737114a61ff179149a4d37df448febe240c40c",
+    "apps/web/src/components/viewer/indoor-tracking/camera-observations.ts": "607a92251a293e9399abe6cf3484ae1c2490e07431b44f1d3b18386cabf67788",
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "4a72ab3f1d4351cd363d191b1ce67735eb78c643cb462366eb88fb934486ae6a",
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx": "d85e00316187aa0dfc116d1c4a8e036dba85bbf5d2636db67e6628f33f71698a",
+    "packages/shared/src/indoor/types.ts": "770feb84e4d5dd76030c86710b78660d9bee1df2add975d5673117be2e425e4f",
+    "packages/shared/src/indoor/engine.ts": "fe2c8bf22e84f692ec9b6997fcc99902e3e28e074bdb0d5604eba7f538f350b4",
+    "packages/shared/src/indoor/engine.test.ts": "0eb58c637db58c53a7c254f4d6bea243d468b9ba9b4b182299c3651a63ed8261",
+    "experiments/visual-features/tracker.js": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "experiments/visual-features/tracker.d.ts": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d",
+    "experiments/visual-features/protocol.md": "aaa77d1e6bd5f0913c7f8e75d1bf9389249b15c7e16089847fa21dbff2445435",
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+    "scripts/check-camera-observations-browser.cjs": "4d460fdf506dd4c11aa3294fe64924290f75b95d43efe1262057bcf86d25d42b",
+    "scripts/INDOOR-CAMERA-LICENSE": "758f2989e0f4f9e8336581606b0ff8f21033a76b93858503add6992de529d6f1"
+  },
+  "artifactSha256": {
+    "browser-results.json": "bb5e579e140b32ac03754fd9212ca7194d90dba032b41ca22eb7a371c6f0df25",
+    "camera-check-mobile.png": "07abf8b2dad5efe5704b36db5081021cf758802a7f1140a88c1dd752490aaef7",
+    "lint-and-aborted-default-verify.log": "f959b5010a6bc792254786a46e8b2c15c1628126f9bf5fb7f397c1085fe5df9f",
+    "replay-desktop.json": "8db3103dd3d5260044cbc33ebf6cd983e2c69590bc831664db3378f22b040a0e",
+    "replay-mobile.json": "834b40dcda235718544b214fa8b248dd5fe8cb78e4b25d3c7e02ae20136f0a28",
+    "rgbd-tests.log": "05f08f55af13569c91c01a638666cd4c88a3622ad82ef2362abe651f4350e5a3",
+    "shared-build.log": "b4d5ccf7cbc1d806a275e3059f17b76ac5636961eade9a8a5e6d6bd8755c84d9",
+    "shared.log": "09e075f7aae22ee8ce2eea54ef101fbb36e7b75b9cc3208affff5d1d1f324f0f",
+    "types.log": "6f23c767b3a2e617007b69c6d12992ecf9d5a3708fe323279fafe2c8f1542ea4",
+    "vendor.log": "dc04dd100001c7b4081a987f97097ef4deafa7b79c749e34a1e58e103841b8dc",
+    "verify.log": "ece833ddfed14def496462ffa568f728f83372de47b216d5e1d80bcb0f071bc9",
+    "visual-features.log": "3705f9289fc546e086caaacd6717ed91fab336631077428e82f4d4f281a92c03",
+    "web-focused.log": "4e5484ebdd01df96601a1991ce6cdf8d4fb4f2c38213c2574796bee6639ea1b0"
+  }
+}

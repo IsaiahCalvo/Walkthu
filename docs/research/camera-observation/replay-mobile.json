@@ -1,0 +1,21 @@
+{
+  "evidence": "causal software replay; hardware/source acquisition and physical accuracy remain unqualified",
+  "input_sha256": "eed8f30d4e83f73bd3da9577af21d9dfd671ec1db222fcd8a09bfcc9b7304fad",
+  "source_sha256": {
+    "engine": "fe2c8bf22e84f692ec9b6997fcc99902e3e28e074bdb0d5604eba7f538f350b4",
+    "registration": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+  },
+  "retained_events": 28,
+  "original_dropped_events": 0,
+  "complete_retained_history": true,
+  "matching_decisions": 28,
+  "decision_reasons": {
+    "accepted": 28
+  },
+  "final_snapshot_equal": true,
+  "differing_snapshot_fields": [],
+  "strict_default_page_estimate_available": false,
+  "experimental_final_state": "lost",
+  "strict_final_state": "lost",
+  "claim": "exact replay comparable"
+}

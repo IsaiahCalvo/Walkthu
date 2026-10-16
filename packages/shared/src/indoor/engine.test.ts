@@ -34,6 +34,17 @@ function calibrated(changes: Partial<IndoorPose> = {}) {
 }
 
 describe("causal indoor tracking pipeline", () => {
+  it("keeps camera-pixel availability separate from VIO and from physical position", () => {
+    const engine = new IndoorTrackingEngine("camera-observations-only");
+    expect(engine.accept({ ...envelope(0), kind: "signal-status", signal: "camera", status: "available",
+      reason: "pixel-correspondences-only" }).accepted).toBe(true);
+    const snapshot = engine.snapshot();
+    expect(snapshot.signalStatus.camera?.status).toBe("available");
+    expect(snapshot.signalStatus.vio).toBeUndefined();
+    expect(snapshot.availableProviderIds).toEqual([]);
+    expect(snapshot.localPose).toBeNull(); expect(snapshot.pageEstimate).toBeNull();
+    expect(snapshot.physicalFloorId).toBeNull();
+  });
   it("uses real provider translation with two explicit fixes; one pin cannot determine scale/direction", () => {
     const engine = new IndoorTrackingEngine("session");
     engine.accept(pose(0, 0)); engine.accept(fix(0, 0.1));

@@ -1,0 +1,28 @@
+✔ fixed protocol hash and actual upstream functions, not mocked feature calls (2.880383ms)
+✔ textured translation uses actual FAST and forward/backward LK, with unknown acquisition and no pose (233.282831ms)
+✔ rotation and exposure controls report actual retention without promoting image change to walking (103.531641ms)
+✔ same pixels without native identity cannot establish a fresh captured frame (12.997949ms)
+✔ static textured pixels with distinct source-reported native IDs yield zero flow, not stationary truth (7.822841ms)
+✔ callback identities are retained as observations, not coordinate-frame or native-capture identities (35.525029ms)
+✔ duplicate source-reported native ID invalidates tracks even if pixels change (7.696036ms)
+✔ RGBA and padded rows use actual grayscale conversion and owned image storage (39.978972ms)
+✔ textureless frames fail unknown and quality loss clears all features before reseeding (40.377828ms)
+✔ source epoch/frame/transform/dimension and clock context changes reseed instead of crossing frames (53.377652ms)
+✔ gap, clock rollback and malformed input clear history while preserving time watermarks (30.421384ms)
+✔ receipt gap boundary and rollback watermark are enforced without padding frames (21.839179ms)
+✔ optional media, presentation and source-reported capture clocks are distinct and cannot rewind (63.16319ms)
+✔ unknown optional clock values cannot bridge a numeric rollback (34.274509ms)
+✔ disappearing optional clock identity reseeds but cannot erase its numeric watermark (29.887282ms)
+✔ valid receipt time advances even when a malformed pixel buffer is rejected (12.796098ms)
+✔ causal prefixes/snapshots and clock provenance do not mutate after future frames or caller changes (34.307343ms)
+✔ invalid identities/dimensions/formats/buffers reject before upstream code (72.670397ms)
+✔ prior upstream scratch contents cannot change a newly seeded causal prefix (18.825586ms)
+✔ bounded retained state has one image/pyramid and at most eighty points, reset discards it (152.597951ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1596.855648

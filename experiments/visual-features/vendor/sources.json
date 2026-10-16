@@ -1,0 +1,65 @@
+{
+  "revision": "4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3",
+  "files": [
+    {
+      "path": "experiments/visual-features/vendor/jsfeat.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat.js",
+      "bytes": 127,
+      "sha256": "9a5935c62394287e7d0a9bb4eb9c38e373740d6397bd8aafddb2141224522538"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_struct.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_struct.js",
+      "bytes": 7245,
+      "sha256": "91f74a2c323811c9a98a0b0927799b37ebfe704e9e02c0e783774c37560d8c5a"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_cache.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_cache.js",
+      "bytes": 2479,
+      "sha256": "1756bd112e5367b45506356bc3eedd2d6920a62108a5ca8d5577c6ba23cb3d4a"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_imgproc.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_imgproc.js",
+      "bytes": 53802,
+      "sha256": "67359f010458ab08c9fe0a55ee466fa32c3963202addc2507c7cc76d6484b65f"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_fast_corners.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_fast_corners.js",
+      "bytes": 10464,
+      "sha256": "5765381b23a3fb84905346e3e28583ca2976af20c0db29c1f1c6fc59ab8f4508"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_optical_flow_lk.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_optical_flow_lk.js",
+      "bytes": 10735,
+      "sha256": "32ec74fa3bbb384a1edb54f2a0f61de488761cc771bed80b5e62c0de98300289"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat_export.js.txt",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_export.js",
+      "bytes": 421,
+      "sha256": "148a6c2806b49935f4675646a79bb8802a0fa09b79b317e360f29fa2f22f477b"
+    },
+    {
+      "path": "experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "url": "https://raw.githubusercontent.com/inspirit/jsfeat/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/2.4.13.7/LICENSE",
+      "bytes": 1772,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/2.4.13.7/modules/video/src/lkpyramid.cpp",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    }
+  ]
+}

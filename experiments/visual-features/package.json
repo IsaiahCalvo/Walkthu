@@ -1,0 +1,1 @@
+{"name":"walkthu-visual-features-experiment","private":true,"type":"module","scripts":{"test":"node --test test-tracker.js","verify-sources":"node verify-sources.js"}}

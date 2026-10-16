@@ -1,0 +1,78 @@
+{
+  "protocolSha256": "aaa77d1e6bd5f0913c7f8e75d1bf9389249b15c7e16089847fa21dbff2445435",
+  "controls": [
+    {
+      "name": "translation_3_2_pixels",
+      "state": "tracked",
+      "reason": "pixel-correspondences-only",
+      "quality": {
+        "seeded": 0,
+        "previous": 45,
+        "forwardAccepted": 45,
+        "retained": 45,
+        "retainedRatio": 1
+      },
+      "medianAuthoredPixelResidual": 0.00023254014059643816
+    },
+    {
+      "name": "rotation_0.03_rad",
+      "state": "tracked",
+      "reason": "pixel-correspondences-only",
+      "quality": {
+        "seeded": 0,
+        "previous": 45,
+        "forwardAccepted": 45,
+        "retained": 41,
+        "retainedRatio": 0.9111111111111111
+      }
+    },
+    {
+      "name": "exposure_plus_20",
+      "state": "tracked",
+      "reason": "pixel-correspondences-only",
+      "quality": {
+        "seeded": 0,
+        "previous": 45,
+        "forwardAccepted": 45,
+        "retained": 39,
+        "retainedRatio": 0.8666666666666667
+      }
+    },
+    {
+      "name": "same_pixels_native_identity_unknown",
+      "state": "unknown",
+      "reason": "repeated-pixels-capture-freshness-unknown",
+      "quality": {
+        "seeded": 0,
+        "previous": 0,
+        "forwardAccepted": 0,
+        "retained": 0,
+        "retainedRatio": null
+      }
+    },
+    {
+      "name": "reported_distinct_native_frames_static_pixels",
+      "state": "tracked",
+      "reason": "pixel-correspondences-only",
+      "quality": {
+        "seeded": 0,
+        "previous": 45,
+        "forwardAccepted": 45,
+        "retained": 45,
+        "retainedRatio": 1
+      }
+    },
+    {
+      "name": "texture_removed",
+      "state": "unknown",
+      "reason": "insufficient-consistent-tracks",
+      "quality": {
+        "seeded": 0,
+        "previous": 45,
+        "forwardAccepted": 39,
+        "retained": 0,
+        "retainedRatio": 0
+      }
+    }
+  ]
+}

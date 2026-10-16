@@ -1,0 +1,98 @@
+{
+  "url": "http://localhost:3031/dev/indoor-page-links/host",
+  "browserVersion": "147.0.7727.15",
+  "scriptSha256": "4d460fdf506dd4c11aa3294fe64924290f75b95d43efe1262057bcf86d25d42b",
+  "evidenceLimits": [
+    "Canvas-generated synthetic camera; no hardware permission or physical phone qualification",
+    "Actual viewer, browser video, Canvas readback, frame callbacks, JSfeat, engine and local journal execute",
+    "Pixel correspondences are not odometry, walking direction or position"
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1504,
+        "height": 1046
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 12
+      },
+      "observedFeatureFrames": 8,
+      "trackedFeatureFrames": 3,
+      "missingCaptureClockFrames": 8,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "a61dbb03d024b7f1f1d4e80a814b9dff631710ed2fd23cc11c98e6a4b046d7ee",
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "evidenceTier": "authored-canvas-stream-actual-browser-video-readback-and-jsfeat",
+      "physicalAccuracyQualified": false,
+      "source": {
+        "requests": [
+          {
+            "audio": false,
+            "video": {
+              "facingMode": {
+                "ideal": "environment"
+              },
+              "width": {
+                "ideal": 640,
+                "max": 640
+              },
+              "height": {
+                "ideal": 480,
+                "max": 480
+              },
+              "frameRate": {
+                "ideal": 15,
+                "max": 15
+              }
+            }
+          }
+        ],
+        "stopCalls": 1,
+        "generatedFrames": 16
+      },
+      "observedFeatureFrames": 10,
+      "trackedFeatureFrames": 6,
+      "missingCaptureClockFrames": 10,
+      "rawPixelsJournaled": false,
+      "inventedPose": false,
+      "locationCardContained": true,
+      "locationControlsUnobscured": true,
+      "journalSha256": "eed8f30d4e83f73bd3da9577af21d9dfd671ec1db222fcd8a09bfcc9b7304fad",
+      "pageErrors": []
+    }
+  ]
+}

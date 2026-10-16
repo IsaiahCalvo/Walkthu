@@ -176,6 +176,66 @@ failures under the indoor feature without justification.
   `docs/research/motion-activity-results.md` and
   `docs/research/indoor-runtime-integration.md`. Earlier axis thresholds are unchanged.
 
+## Camera observations and executed causal estimators
+
+Read [the actual-viewer camera integration](../research/camera-observation-integration.md)
+and its `camera-observation/validation.json` manifest, then the
+[executed RGB-D odometry](../research/rgbd-odometry-results.md). The actual viewer
+now offers a separate opt-in camera observation check after WebXR is unsupported:
+real video/Canvas/frame callbacks feed genuine pinned JSfeat FAST/LK and the
+bounded local journal. `camera` feature availability is separate from `vio` pose
+availability. No image bytes or device settings are journaled/uploaded; raw
+clock/frame/transform metadata and bounded pixel correspondences are retained.
+No metres, walking heading, physical floor or pose are inferred from image flow.
+
+Stable coordinate-frame IDs are separate from callback IDs. Repeated pixels,
+unknown native capture identity, bad clocks, gaps, source loss and feature loss
+remain unknown. Integration review fixed numeric watermarks erased by missing
+clocks, recycled upstream scratch nondeterminism, old-epoch asynchronous status
+and raw-frame availability overwriting feature-unknown states. Original code is
+MIT; pinned dependency notices remain intact.
+
+Current camera-slice checks: 179 shared / 141 focused web / 20 frontend / 16
+independently rerun RGB-D tests pass; shared/web/mobile types, shared build and
+lint pass. Two actual browser video/frontend cases and three XR/manual viewer
+regressions pass with synthetic hardware and no physical-accuracy claim. Local
+camera journals replay all 24/24 and 28/28 decisions plus snapshots exactly.
+Required full verify was bounded at 300 seconds: 179 shared pass, seven failures
+observed in three unchanged PostgreSQL suites, then timeout124 before completion.
+No full-app/downstream build or complete failure-stack diagnosis is claimed.
+
+The actual v1 RGB-D KLT/past-depth/PnP estimator runs on checksummed public TUM
+desk and planar recordings (CC BY 4.0). Its desk first segment is 0.0805 m RMSE
+over 179 queries/5.936 s, **not** whole-route accuracy. Reinitialization repeatedly
+changes local origins. Frozen RGB falsely tracks on 594/613 desk queries with
+1.3976 m first-origin RMSE. Planar first-origin scoring stays unknown because no
+eligible past ground-truth origin exists. Later segment-by-segment oracle
+anchors are diagnostic only. Do not promote v1 into a live provider.
+
+Additional isolated lanes are active at this checkpoint: conservative RGB-D v2
+with stable-origin/loss handling and untouched xyz test; RGB-only essential/
+triangulation/PnP with severe observed drift and false translation during raster
+rotation controls; a speed/reversal magnetic candidate with aliases; and optional
+stock-Go camera capture. Inspect current agents/branch before changing their files.
+Read their final reports/commits rather than treating an in-flight result as final.
+
+The optional native capture implementation is already reviewable in
+`experiments/iphone-motion-check/camera-observations` and
+[its implementation report](../research/expo-camera-implementation.md). It is
+default off, lazily loads bundled Camera/GL only on an explicit action, records
+1 Hz quality/provenance summaries without images/tracks, and releases capture
+on background/Stop/unmount. Its 19 existing + 12 new tests, SDK range checks and
+plain-JS iPhone export pass; physical Go execution is unknown. Camera acquisition
+time, frame ID, raw dimensions, intrinsics/extrinsics and physical rotation stay
+null. It has not been published at this checkpoint; preserve the stable phone
+site/QR and use STATIC-PHONE.md for any reviewed compatible publication.
+
+Finish/audit those lanes, retain negative controls, then qualify a defensible
+visual frame/gravity/scale adapter. Arbitrary monocular units must never be put
+in `xM`; page adjacency supplies no metric transform. Lack of WebXR is not proof
+that free camera capture is unavailable, and missing implementation is not a
+genuine blocker. The reliable cross-device Goal remains unfinished.
+
 ## Current implementation and remaining critical dependency
 
 Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)
