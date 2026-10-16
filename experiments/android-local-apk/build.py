@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """MIT. Free local one-ABI build; artifacts and Gradle writes stay external/ignored."""
+import argparse
 import datetime
 import hashlib
 import json
@@ -50,9 +51,12 @@ def source_inputs():
 
 
 def main():
-    if sys.argv[1:] not in [['help'], ['assembleRelease']]:
-        raise SystemExit('Specify help or assembleRelease')
-    action = sys.argv[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['help', 'assembleRelease'])
+    parser.add_argument('--abi', choices=['arm64-v8a', 'x86_64'], default='arm64-v8a',
+                        help='One Android ABI; x86_64 is for a separate cloud emulator build.')
+    args = parser.parse_args()
+    action = args.action
     cap = 900 if action == 'help' else 1200
     started = time.monotonic()
     folder = BASE/'builds'/str(uuid.uuid4())
@@ -60,7 +64,7 @@ def main():
     receipt = {'status': 'running', 'action': action, 'cap_s': cap,
                'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'paid_build_service': False, 'device_execution': False,
-               'abi': 'arm64-v8a', 'apk': None,
+               'abi': args.abi, 'apk': None,
                'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
@@ -147,7 +151,8 @@ def main():
             '-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+
             ' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.*')
         command = [str(gradle), '--project-dir', str(android), '--no-daemon', '--max-workers=1',
-                   '--console=plain', '--info', '--init-script', str(init), '-PreactNativeArchitectures=arm64-v8a',
+                   '--console=plain', '--info', '--init-script', str(init),
+                   '-PreactNativeArchitectures='+args.abi,
                    '-Pandroid.builder.sdkDownload=false', ':app:assembleRelease' if action == 'assembleRelease' else action]
         receipt['command'] = command
         receipt['source_before'] = source_inputs()

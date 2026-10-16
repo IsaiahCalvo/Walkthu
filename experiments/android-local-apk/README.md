@@ -50,7 +50,13 @@ fingerprint and a separate self-hosted manifest path; no hosted EAS build/update
 service is invoked. The manifest is not published yet.
 
 `build.py help` resolves/configures the real application; `build.py assembleRelease`
-builds a single arm64-v8a APK using the template's development signing key. Both
+builds a single arm64-v8a APK using the template's development signing key.
+`build.py assembleRelease --abi x86_64` explicitly selects a separate emulator
+build; the receipt and Gradle argument retain the selected ABI. Android35 ARM64
+images cannot run on this x86_64 cloud host. The source-backed free software
+emulation route and its memory/download limits are in
+[`android-cloud-runtime-options.md`](../../docs/research/android-cloud-runtime-options.md).
+No emulator or x86_64 APK execution is established by adding this build option. Both
 use dedicated Gradle writes, the old dependency cache through Gradle's read-only
 cache facility, verified local NDK/JDK/Gradle/CMake and existing system TLS trust.
 Native downloads use the managed proxy with a1GiB per-attempt transport bound.
