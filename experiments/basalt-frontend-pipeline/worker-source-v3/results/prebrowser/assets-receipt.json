@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "action": "assets",
+  "id": "worker-assets-e2da3313-5f34-43c1-ae9b-6ccbdb9bcac4",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e2da3313-5f34-43c1-ae9b-6ccbdb9bcac4",
+  "whole_cap_s": 60,
+  "plan_sha256": "f34ad70172c73996440e7c1d16ff63863c9072b9796d7d68c7a7fb07a04dcff7",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-source-v3/materialize.cjs",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/receipt.json",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e2da3313-5f34-43c1-ae9b-6ccbdb9bcac4/assets"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 0.4736280780052766,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "assetManifest": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e2da3313-5f34-43c1-ae9b-6ccbdb9bcac4/assets/manifest.json",
+    "bytes": 7162,
+    "sha256": "6b4c323193e7c0bc42a4659c9300ab2e3ddfc09cfca8bae9d7decc8c6b9ae2a8"
+  },
+  "disk_bytes": 8172986,
+  "stdout_sha256": "5e958bc06f46ae5118576c97398e4f813d24bb7d37e0423a8916c7072a5853dd",
+  "elapsed_s": 3.1707037650048733
+}

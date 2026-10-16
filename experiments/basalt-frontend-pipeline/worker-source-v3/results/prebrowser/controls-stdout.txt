@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: next frame is refused until exact durable tail consumed
+ok 1 - next frame is refused until exact durable tail consumed
+  ---
+  duration_ms: 11.422517
+  type: 'test'
+  ...
+# Subtest: late900ms result remains rejected before timer callback
+ok 2 - late900ms result remains rejected before timer callback
+  ---
+  duration_ms: 4.14203
+  type: 'test'
+  ...
+# Subtest: durable wait never relaxes frame1001watchdog
+ok 3 - durable wait never relaxes frame1001watchdog
+  ---
+  duration_ms: 4.143978
+  type: 'test'
+  ...
+# Subtest: research drain gap remains in unchanged wholeUI250gate
+ok 4 - research drain gap remains in unchanged wholeUI250gate
+  ---
+  duration_ms: 3.854384
+  type: 'test'
+  ...
+# Subtest: durable deadline retires and preserves unknown tail
+ok 5 - durable deadline retires and preserves unknown tail
+  ---
+  duration_ms: 2.917112
+  type: 'test'
+  ...
+# Subtest: trace routes to current frame and never old init closure
+ok 6 - trace routes to current frame and never old init closure
+  ---
+  duration_ms: 114.159615
+  type: 'test'
+  ...
+# Subtest: full raw row is journaled but absent bounded parent completion
+ok 7 - full raw row is journaled but absent bounded parent completion
+  ---
+  duration_ms: 23.614869
+  type: 'test'
+  ...
+# Subtest: journal failure after primary completion never publishes durable success
+ok 8 - journal failure after primary completion never publishes durable success
+  ---
+  duration_ms: 9.310959
+  type: 'test'
+  ...
+# Subtest: one flight persists through durable wait, no queued second packet
+ok 9 - one flight persists through durable wait, no queued second packet
+  ---
+  duration_ms: 9.921178
+  type: 'test'
+  ...
+# Subtest: overflowed owned stage batch cannot become a durable success
+ok 10 - overflowed owned stage batch cannot become a durable success
+  ---
+  duration_ms: 8.880335
+  type: 'test'
+  ...
+# Subtest: exact raw clocks, IMU values/ordinal and every pixel survive Worker decode
+ok 11 - exact raw clocks, IMU values/ordinal and every pixel survive Worker decode
+  ---
+  duration_ms: 105.64835
+  type: 'test'
+  ...
+# Subtest: external route, query, extra field and oversize rejected before fetch
+ok 12 - external route, query, extra field and oversize rejected before fetch
+  ---
+  duration_ms: 2.94876
+  type: 'test'
+  ...
+# Subtest: same size changed pixel fails exact content hash
+ok 13 - same size changed pixel fails exact content hash
+  ---
+  duration_ms: 21.501488
+  type: 'test'
+  ...
+# Subtest: wrong MIME and claimed or streamed size fail closed
+ok 14 - wrong MIME and claimed or streamed size fail closed
+  ---
+  duration_ms: 8.250156
+  type: 'test'
+  ...
+# Subtest: different source index rejected even with fresh valid hash
+ok 15 - different source index rejected even with fresh valid hash
+  ---
+  duration_ms: 8.078369
+  type: 'test'
+  ...
+# Subtest: owned request aborts and cancels stream on success or parse failure
+ok 16 - owned request aborts and cancels stream on success or parse failure
+  ---
+  duration_ms: 12.7819
+  type: 'test'
+  ...
+# Subtest: one outstanding packet rejects replacement until exact finish
+ok 17 - one outstanding packet rejects replacement until exact finish
+  ---
+  duration_ms: 7.863894
+  type: 'test'
+  ...
+# Subtest: no POST, duplicate GET, unknown route or close-induced fake completion
+ok 18 - no POST, duplicate GET, unknown route or close-induced fake completion
+  ---
+  duration_ms: 1.845519
+  type: 'test'
+  ...
+# Subtest: large headers and wrong pixel shape cannot allocate published packet
+ok 19 - large headers and wrong pixel shape cannot allocate published packet
+  ---
+  duration_ms: 1.084319
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1195.668543

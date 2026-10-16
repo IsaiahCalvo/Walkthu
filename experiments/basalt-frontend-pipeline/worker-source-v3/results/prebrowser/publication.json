@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/assets-manifest.json",
+      "bytes": 7162,
+      "sha256": "6b4c323193e7c0bc42a4659c9300ab2e3ddfc09cfca8bae9d7decc8c6b9ae2a8"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/assets-observation.json",
+      "bytes": 1453,
+      "sha256": "21f7c53205a752b9b84e8ded867b837b66c88707ba6f80d3be11c3acf311a6d8"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/assets-receipt.json",
+      "bytes": 1828,
+      "sha256": "cb64271a661f268c056cb388536b832d59f50d5738763519b0e0abe90f72c4fb"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/controls-observation.json",
+      "bytes": 1462,
+      "sha256": "9c231fa671ed251010b78b0855415a874cafc4f7ed71a9d61f73a8dae25c1e6c"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/controls-receipt.json",
+      "bytes": 1846,
+      "sha256": "8c6807d49d53dd9a5a6d3462b701f897cadfa096250f12c0fafa07aedbe16069"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/results/prebrowser/controls-stdout.txt",
+      "bytes": 3765,
+      "sha256": "34b406c2f0b3f6e5ddc97dd9cc05087b187df4fcb10d7a8518927433680cecf2"
+    }
+  ]
+}
