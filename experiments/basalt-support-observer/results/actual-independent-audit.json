@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checks": 170,
+  "failures": [],
+  "scope": "Independent actualsupportobserver savedaggregate/source/report review; no rawrows/replay",
+  "hashes": {
+    "replay": "3ad2077d1cb8a09a3e15d1ac44ce1cdf99265fd7ced79543dd5412d8804afe41",
+    "report": "4a53314521ed60bb4620f5c41b8548d71271b76840c79a3b2a8b7d31ddd3a845",
+    "runtime_freeze": "e03d955d1575ca35582cc25c3f5e4e107bd39e1badc3a9c7ad51debf64d49ead",
+    "method_freeze": "1d7a5c055e59ca2d9584881edea8f6a4e1266888264f4fff69c310526bae4f9c",
+    "auditor_script": "81ec2a544534e5a719c4226459369af26ffa785b40643f89b2e76880c726fcef"
+  },
+  "actual_totals": {
+    "queries": 726,
+    "finite": 726,
+    "metadata_complete": 726,
+    "converged": 542,
+    "known_not_converged": 160,
+    "warmup": 24,
+    "legacy_point_latch_diagnostics": 357
+  },
+  "actual_phase_wall_s": {
+    "native_children": 33.04806758197083,
+    "full_inclusive_attempt": 48.18016156600788
+  },
+  "originalgroups_independently_absent_now": 23,
+  "method": [
+    "Rehashed declared source/method/runtime inputs andactualinput/output filebytes without event/pose/graph rowparsing",
+    "Independently recomputed6case counts/bands/optimizerpartitions/warmup/metadata/oldlatch totals andactual12childwall sum fromsavedaggregate receipts",
+    "Read-only signal0 checked23originalbuild/runtimegroups absent, without signalling orreplaying numericalcode",
+    "Reviewed finalreport against actualcounts/sourcecounterexamples andunchangedlatchedconfidencebehavior"
+  ],
+  "supported_findings": [
+    "Emptyvisualgraph0 throughout yet100convergedand121finite states demonstrates convergence alone notvisualhealth",
+    "Nominalmono first40 havegraph0 yet19converged; oldpointcountnotcurrent triangulatedmap support",
+    "Recycledlater71bandmedian189softwareIDs and7converged is aggregateband evidence, NOT claimtheseoccuronsamequery",
+    "Completeobservermetadata includesknownfailures/unknowns; geometry/observability/recovery unavailable/native0"
+  ],
+  "limits": [
+    "No compiler/preprocessor/collector/generator/nativecandidate/scorer/ldd replay by auditor",
+    "No raw image/IMU/feature/pose/reference/graphrows parsed, no residuals orsource-rowcounts independentlyrecomputed; source/aggregates/bytes only",
+    "Actual math/source no newtracking/recoverygate; sourcegraphs/optimizerstatusnotphysicalinliers/health certificate",
+    "Ideal6sauthoredcalibration/IDs/sharedclock/gravity only;2.5ms delayedpasttargetatobservedconsumedwatermark, notqualifiedcurrentacquisitionpose",
+    "Groupabsence is postexit observedoriginalgroups only, not universalcontainer/orphan proof",
+    "No public/customer/phone recording downloaded/read, no native carry/walkingheading/floor/mapregistration qualification",
+    "Publicationmanifest still needs separate noncircularhash proof afterownerpersistsaudit"
+  ]
+}

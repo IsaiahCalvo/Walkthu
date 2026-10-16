@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "Read-only final observer publication identity consistency, following separate actual170check audit",
+  "root": "/workspace/scratch/indoor-basalt-support-observer",
+  "method": "Python stdlib SHA256 of all80 manifest-relative artifacts; manifest/actual-audit/report exact declared identities; no code import, test, compiler, candidate, generation, raw event or pose parsing",
+  "command": "python heredoc stdlib publication identity verifier",
+  "manifest_sha256": "2afd711849135e9271da4cbf0ff5af4129e7ae9af1efc3743dd32ceff758af42",
+  "verified_files": 80,
+  "report_sha256": "4a53314521ed60bb4620f5c41b8548d71271b76840c79a3b2a8b7d31ddd3a845",
+  "actual_independent_audit_sha256": "c0c289a54a9a07eb9f32d645f090a927e1c19770cd1add0d05baa056ac5c2a3f",
+  "noncircular_manifest": true,
+  "native_qualified_positions": 0,
+  "limits": [
+    "Publication hashes verify exact bytes; independent actual source/aggregate audit remains separate and unchanged.",
+    "No trajectory/graph/IMU/image/reference row interpretation or residual recomputation.",
+    "No phone timing, physical tracking qualification, observability, or convergence-based recovery proof."
+  ]
+}

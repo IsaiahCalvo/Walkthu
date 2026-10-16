@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "checks": 1099,
+  "failures": [],
+  "scope": "Independent actualnativebuild/header/runtimefreeze pre-data audit; fixed authoredgeneration not yet executed",
+  "hashes": {
+    "build": "9f95d41a3d76554651ac7a4a6eb218184c3c49d4c53f3ac6be898d654777072b",
+    "runtime_freeze": "e03d955d1575ca35582cc25c3f5e4e107bd39e1badc3a9c7ad51debf64d49ead",
+    "binary": "122702d98b5f257c5022fad63ba2d48496c64fc0f100d0873fd09038966e13aa",
+    "header_closure": "d7d94d808c406608e0db75c1aed717a1c2928c353491213ca2dd049ba90c8580",
+    "collector_log": "6d15b4aea0c8b7ea724dc4d347064c29a93c256e1c601d9671100edbbf9ef228",
+    "auditor_script": "aee0e4b9ed3b20a74f5a4709393dea3dbfe0130895a77ae4edc919ca0489535d"
+  },
+  "actual": {
+    "build_wall_s": 203.83130157999403,
+    "compileddependency_files": 987,
+    "archive_members": 14,
+    "unchanged_original_math_members": 13,
+    "native_collector_authored_checks": 56,
+    "runtime_leaves": 11,
+    "dynamic_libraries": 6,
+    "native_qualified_positions": 0
+  },
+  "method": [
+    "Rehashed actual11runtimeleaves/currentmethod+component/987compilerdiscovereddependencies/compiler/actualbinary/archive",
+    "Read-only ar memberbytes verified13unchanged originalmathobjects againstactualoriginalarchive",
+    "Actual11step exits/timeouts/cleanup and56standalonecollectorchecks reconciled from savednontrajectory summaries"
+  ],
+  "clearance": [
+    "ParentCPUrelease and actualsuccessful boundedbuild now satisfied for thislane; fixed sixdeclared authoredcases+fouradmissionprobes may proceed under separately frozen60s inclusivebudget",
+    "Runtime/source/method freezes must remain unchanged and actualmetadata outputs still need finalaudit; no support/recovery confidencepromotion"
+  ],
+  "limits": [
+    "No compiler/preprocessor/collector/nativegenerator/candidate/ldd rerun by auditor",
+    "No event/IMU/pose/image/GT/reference rows generated or parsed by auditor",
+    "Standalone56collectorchecks onlymetadata lifecycle, not actualVIOdata support",
+    "Actual sourceobserver math remainspreviously reviewed exactoriginalexceptmetadata hooks; generatedcases/scorerresults notyetestablished",
+    "No publicsensor/private/customer/phone data acquired; no calibrated/native tracking/physicalheading/floor qualification"
+  ]
+}

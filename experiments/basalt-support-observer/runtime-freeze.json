@@ -1,0 +1,29 @@
+{
+  "kind": "compiled-runtime-before-authored-event-generation",
+  "files_sha256": {
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+    "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14": "2a86790dd68863af0da537ee5d2f70aa2818f39e70b9f1e45ee3dbfac24f38f0",
+    "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate": "122702d98b5f257c5022fad63ba2d48496c64fc0f100d0873fd09038966e13aa",
+    "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/libbasalt_support_observer.a": "63ac36c2d081a5032d36508f381466e180dee07f9d647c51f363456f186fc7cd",
+    "/workspace/scratch/indoor-basalt-support-observer/experiments/basalt-support-observer/method-freeze.json": "1d7a5c055e59ca2d9584881edea8f6a4e1266888264f4fff69c310526bae4f9c",
+    "/workspace/scratch/indoor-basalt-support-observer/experiments/basalt-support-observer/results/build.json": "9f95d41a3d76554651ac7a4a6eb218184c3c49d4c53f3ac6be898d654777072b",
+    "/workspace/scratch/indoor-basalt-support-observer/experiments/basalt-support-observer/source-freeze.json": "e9b479cfd0d4ea7d6bcc76573ace50f4b6aea7cec3808cb50972cc5bb26ee922"
+  },
+  "method_freeze_sha256": "1d7a5c055e59ca2d9584881edea8f6a4e1266888264f4fff69c310526bae4f9c",
+  "binary_sha256": "122702d98b5f257c5022fad63ba2d48496c64fc0f100d0873fd09038966e13aa",
+  "dynamic_library_paths": [
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6",
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+    "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14"
+  ],
+  "no_OpenCV_dependency_observed": true,
+  "source_sensor_reference_rows_read": false,
+  "native_qualified_positions": 0
+}

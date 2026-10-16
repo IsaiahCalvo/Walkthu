@@ -1,0 +1,1271 @@
+{
+  "run_id": "28e53b6c37354ed98f016c51246dca31",
+  "status": "complete",
+  "execution_integrity_ok": true,
+  "cases": {
+    "nominal-stereo": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/nominal-stereo-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/nominal-stereo-poses.jsonl"
+      ],
+      "label": "nominal-stereo",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.9028957190021174,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 5713566,
+        "files": 7,
+        "free_bytes": 15777624064
+      },
+      "pid": 181877,
+      "process_group": 181877,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 13265652,
+        "files": 9,
+        "free_bytes": 15770062848
+      },
+      "external_runtime_log_sha256": "70c75f64ec348597276109ce4225657721293a75a566d153047903ba6330cd7e",
+      "input_sha256": "1a41f2a2f2baf134cd60204c82517a68453b544032fb8e1567813d5362bf4a29",
+      "output_sha256": "8cc6b925fd061c7abed16f104e2d96052860e9cf72fdf478ba193f3c8e7780e4",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "stereo",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 120
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 120,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 189,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 189
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 106,
+        "optimizer_known_not_converged": 11,
+        "linearization_error_diagnostic_only": {
+          "count": 117,
+          "unknown_count": 0,
+          "min": -0.015282045789811132,
+          "median": -0.0018510545981884107,
+          "max": 3.451760383307685e-06
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189.0,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189.0,
+              "max": 189
+            },
+            "optimizer_converged": 25
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189.0,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189.0,
+              "max": 189
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189,
+              "max": 189
+            },
+            "optimizer_converged": 71
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    },
+    "nominal-mono": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/nominal-mono-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/nominal-mono-poses.jsonl"
+      ],
+      "label": "nominal-mono",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.524230857990915,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 14542660,
+        "files": 10,
+        "free_bytes": 15768784896
+      },
+      "pid": 181916,
+      "process_group": 181916,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 17215398,
+        "files": 12,
+        "free_bytes": 15766110208
+      },
+      "external_runtime_log_sha256": "1a0aef5554caf180234e71362fe37972cf62bd5572213658c5066700308b1f57",
+      "input_sha256": "581a9a2ce1f589fdd1bd7bbd5012ea43fc9728443fc629d59565d157a74dc36f",
+      "output_sha256": "bfa89e5abbec6fd3b5d776a23d4bbd264fea276f8f4a243b455d2213448bc692",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 120
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 120,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 189
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 100,
+        "optimizer_known_not_converged": 17,
+        "linearization_error_diagnostic_only": {
+          "count": 141,
+          "unknown_count": 0,
+          "min": -0.34740976281800323,
+          "median": -0.10287488420446078,
+          "max": 0.024115298335039385
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 19
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189.0,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189.0,
+              "max": 189
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189,
+              "max": 189
+            },
+            "optimizer_converged": 71
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    },
+    "mono-empty": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-empty-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-empty-poses.jsonl"
+      ],
+      "label": "mono-empty",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.3899529949994758,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 17454044,
+        "files": 13,
+        "free_bytes": 15765860352
+      },
+      "pid": 181919,
+      "process_group": 181919,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 17763391,
+        "files": 15,
+        "free_bytes": 15765549056
+      },
+      "external_runtime_log_sha256": "d58290e1211aba3e5a03046e36e4ddb01a43446a630b966db4a6bce1d3f00ad5",
+      "input_sha256": "4321430419b17f91efb7ee1b3d7e3ef38e291cf56dfdd191e03fb14a9374a94f",
+      "output_sha256": "28e231c0d387e4b716e15181490bd07dcb041a6d3723bc8aa2555647cd5afdde",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 0
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 0,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 100,
+        "optimizer_known_not_converged": 17,
+        "linearization_error_diagnostic_only": {
+          "count": 117,
+          "unknown_count": 0,
+          "min": 0.0,
+          "median": 1.9411135495473551e-25,
+          "max": 6.734768444708724e-24
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 19
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0,
+              "max": 0
+            },
+            "optimizer_converged": 71
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    },
+    "mono-drop": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-drop-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-drop-poses.jsonl"
+      ],
+      "label": "mono-drop",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.9990339640062302,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 18954598,
+        "files": 16,
+        "free_bytes": 15764357120
+      },
+      "pid": 181922,
+      "process_group": 181922,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 21387384,
+        "files": 18,
+        "free_bytes": 15761920000
+      },
+      "external_runtime_log_sha256": "dbde0e5536a8d507f809084b6f4f8d8226ef0be61d8638d4ed0624fe48a34359",
+      "input_sha256": "86c7857a1be1b88c75f4025cc972319c061da90e06fc48c2d4ef12af3e47ffd6",
+      "output_sha256": "858e9ee0304fd1335e26960635016e8a058e572cac8df87ddd4d2d6bb9bcc3f2",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 39
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 39,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 189
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 100,
+        "optimizer_known_not_converged": 17,
+        "linearization_error_diagnostic_only": {
+          "count": 153,
+          "unknown_count": 0,
+          "min": -0.4370463400441864,
+          "median": -0.17638770595435932,
+          "max": 0.06542612401851013
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 19
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 189,
+              "median": 189,
+              "max": 189
+            },
+            "optimizer_converged": 71
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    },
+    "mono-disjoint": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-disjoint-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-disjoint-poses.jsonl"
+      ],
+      "label": "mono-disjoint",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 2.98339619699982,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 22640085,
+        "files": 19,
+        "free_bytes": 15760662528
+      },
+      "pid": 181941,
+      "process_group": 181941,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 24975116,
+        "files": 21,
+        "free_bytes": 15758311424
+      },
+      "external_runtime_log_sha256": "dbde0e5536a8d507f809084b6f4f8d8226ef0be61d8638d4ed0624fe48a34359",
+      "input_sha256": "15110a36dc1115585cc8b34bf429d29139876abe6255bf55a57ae588c400cf5c",
+      "output_sha256": "80b013f7969efb4d8a65674ed1274e53fb6bec0f3055ea2cd9006329498b419a",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 39
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 39,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 189
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 100,
+        "optimizer_known_not_converged": 17,
+        "linearization_error_diagnostic_only": {
+          "count": 182,
+          "unknown_count": 0,
+          "min": -13.416393650048382,
+          "median": -2.646824883226871,
+          "max": 0.005645492369890927
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 19
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189,
+              "max": 189
+            },
+            "optimizer_converged": 71
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    },
+    "mono-recycled": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-recycled-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-recycled-poses.jsonl"
+      ],
+      "label": "mono-recycled",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 19.99662665798678,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 26166331,
+        "files": 22,
+        "free_bytes": 15757115392
+      },
+      "pid": 181957,
+      "process_group": 181957,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 28393759,
+        "files": 24,
+        "free_bytes": 15754883072
+      },
+      "external_runtime_log_sha256": "dbde0e5536a8d507f809084b6f4f8d8226ef0be61d8638d4ed0624fe48a34359",
+      "input_sha256": "6a4e84afabd0dd4394d905fd695854c2067fc3f7f233ecca42b05995411f04f6",
+      "output_sha256": "eb00876a48b9d8fedc462a76d182bc3f4a8708a58de31f6711546bb148f33306",
+      "source_camera_queries": 121,
+      "source_imu_events": 1202,
+      "candidate_summary": {
+        "camera_events": 121,
+        "ground_truth_read": false,
+        "imu_events": 1202,
+        "mode": "mono",
+        "native_qualified_positions": 0,
+        "observer_callback_faults": 0,
+        "observer_geometric_verification_available": false,
+        "observer_instance_retired": true,
+        "outputs": 121,
+        "synthetic_support_eligible": 39
+      },
+      "unprocessed_source_camera_queries": 0,
+      "malformed_output_rows": 0,
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "unexpected_output_queries": 0,
+        "duplicate_target_outputs": 0,
+        "exact_ordered_target_coverage": true,
+        "legacy_raw_point_latch_supported": 39,
+        "observer_available": 121,
+        "metadata_complete": 121,
+        "metadata_missing_or_incomplete": 0,
+        "observer_graph_phase_missing": 0,
+        "local_instance_epoch_count": 1,
+        "observer_emission_revised_or_unknown": 0,
+        "observer_legacy_clock_conflicts": 0,
+        "pretriangulation_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_unique_associated_software_ids": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 189,
+          "max": 189
+        },
+        "postoptimization_ids_absent_from_pre_graph": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 0,
+          "median": 0,
+          "max": 189
+        },
+        "optimizer_attempted": 117,
+        "optimizer_warmup_skipped": 4,
+        "optimizer_finished": 117,
+        "optimizer_converged": 36,
+        "optimizer_known_not_converged": 81,
+        "linearization_error_diagnostic_only": {
+          "count": 184,
+          "unknown_count": 0,
+          "min": -1355146.2421494233,
+          "median": -609856.5459998705,
+          "max": 688266.1609629707
+        },
+        "consumed_source_lookahead_ms": {
+          "count": 121,
+          "unknown_count": 0,
+          "min": 2.5,
+          "median": 2.5,
+          "max": 2.5
+        },
+        "source_clock_frame_or_qualification_violations": 0,
+        "bands": {
+          "before-index40": {
+            "source_queries": 40,
+            "emitted_states": 40,
+            "metadata_complete": 40,
+            "before_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 40,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 19
+          },
+          "indices40-through49": {
+            "source_queries": 10,
+            "emitted_states": 10,
+            "metadata_complete": 10,
+            "before_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "after_associated_ids": {
+              "count": 10,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 0.0,
+              "max": 0
+            },
+            "optimizer_converged": 10
+          },
+          "index50-and-later": {
+            "source_queries": 71,
+            "emitted_states": 71,
+            "metadata_complete": 71,
+            "before_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189,
+              "max": 189
+            },
+            "after_associated_ids": {
+              "count": 71,
+              "unknown_count": 0,
+              "min": 0,
+              "median": 189,
+              "max": 189
+            },
+            "optimizer_converged": 7
+          }
+        },
+        "geometric_inlier_verification_available": false,
+        "visual_observability_qualification_available": false,
+        "same_world_recovery_qualification_available": false,
+        "reported_native_qualification_claims": 0,
+        "native_qualified_positions": 0,
+        "scope": "authored-source-diagnostics-no-trajectory-error-or-reference-read-no-new-tracking-gate"
+      }
+    }
+  },
+  "admission_probes": {
+    "id-overflow": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/id-overflow-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/id-overflow-poses.jsonl"
+      ],
+      "label": "id-overflow",
+      "exit_code": -6,
+      "actual_exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.22317364800255746,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 29670781,
+        "files": 25,
+        "free_bytes": 15753601024
+      },
+      "pid": 182022,
+      "process_group": 182022,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 29670892,
+        "files": 26,
+        "free_bytes": 15753596928
+      },
+      "external_runtime_log_sha256": "5c77468760fc7f3f04a5308d897dbcf86b4d25e81d0af73d7485cd981a62c052",
+      "input_sha256": "599c4874bbb9c11f5892428ccd99888195db44988f7fece732f2c042725c2fcb",
+      "emitted_rows": 0,
+      "malformed_rows": 0,
+      "expected_preconstruction_rejection": true
+    },
+    "negative-id": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/negative-id-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/negative-id-poses.jsonl"
+      ],
+      "label": "negative-id",
+      "exit_code": -6,
+      "actual_exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.1520530459965812,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 30947906,
+        "files": 27,
+        "free_bytes": 15752314880
+      },
+      "pid": 182023,
+      "process_group": 182023,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 30948017,
+        "files": 28,
+        "free_bytes": 15752310784
+      },
+      "external_runtime_log_sha256": "5c77468760fc7f3f04a5308d897dbcf86b4d25e81d0af73d7485cd981a62c052",
+      "input_sha256": "c462ad92fbcf904eb491405ae25b99af5633e64daa1637094c9790f27c7cc3ab",
+      "emitted_rows": 0,
+      "malformed_rows": 0,
+      "expected_preconstruction_rejection": true
+    },
+    "fractional-clock": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/fractional-clock-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/fractional-clock-poses.jsonl"
+      ],
+      "label": "fractional-clock",
+      "exit_code": -6,
+      "actual_exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.15990732199861668,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 32225038,
+        "files": 29,
+        "free_bytes": 15751032832
+      },
+      "pid": 182024,
+      "process_group": 182024,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 32225166,
+        "files": 30,
+        "free_bytes": 15751028736
+      },
+      "external_runtime_log_sha256": "309969aceb051c64cbc3cb6d5791f6492b64f6259bd5244ad79152b80742be7e",
+      "input_sha256": "46eb6276d1dcd807987f6aadce77ce33eaf31deddff1294d746552ba326e9df3",
+      "emitted_rows": 0,
+      "malformed_rows": 0,
+      "expected_preconstruction_rejection": true
+    },
+    "clock-overflow": {
+      "command": [
+        "/workspace/scratch/basalt-support-observer-external/build-ed8ef8823949444d9d46376bde28604e/basalt_support_estimate",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/clock-overflow-events.jsonl",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/clock-overflow-poses.jsonl"
+      ],
+      "label": "clock-overflow",
+      "exit_code": -6,
+      "actual_exit_code": -6,
+      "timed_out": false,
+      "wall_s": 0.19377328899281565,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 33502191,
+        "files": 31,
+        "free_bytes": 15749746688
+      },
+      "pid": 182025,
+      "process_group": 182025,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 33502319,
+        "files": 32,
+        "free_bytes": 15749742592
+      },
+      "external_runtime_log_sha256": "309969aceb051c64cbc3cb6d5791f6492b64f6259bd5244ad79152b80742be7e",
+      "input_sha256": "719447635d8276f22c6781a58f252635f5e575e4335b7e8939b64f24613e330e",
+      "emitted_rows": 0,
+      "malformed_rows": 0,
+      "expected_preconstruction_rejection": true
+    }
+  },
+  "new_sensor_download_bytes": 0,
+  "native_run_budget_s": 60,
+  "reference_read_by_candidate_or_analysis": false,
+  "new_tracking_or_recovery_gate": false,
+  "native_qualified_positions": 0,
+  "runtime_freeze_sha256": "e03d955d1575ca35582cc25c3f5e4e107bd39e1badc3a9c7ad51debf64d49ead",
+  "attempt_id": "d3f70307ec0843f18bf056631da71292",
+  "prior_attempt_wall_s": 0,
+  "file_cap_bytes": 134217728,
+  "artifact_tree_cap_bytes": 1073741824,
+  "free_disk_reserve_bytes": 2147483648,
+  "generators": {
+    "stereo": {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_generate",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "stereo",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/stereo-base-events.jsonl",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/stereo-reference-not-read.jsonl"
+      ],
+      "label": "stereo-generate",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.31904384499648586,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 0,
+        "files": 0,
+        "free_bytes": 15783358464
+      },
+      "pid": 181855,
+      "process_group": 181855,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 2184006,
+        "files": 3,
+        "free_bytes": 15781167104
+      },
+      "external_runtime_log_sha256": "f90cefd91aaf7ad43c87ebbd091002dbf8ccd7f9cf04a86d6df2e18c77d49d89",
+      "event_file_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4"
+    },
+    "mono": {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_generate",
+        "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "mono",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-base-events.jsonl",
+        "/workspace/scratch/basalt-support-observer-external/run-28e53b6c37354ed98f016c51246dca31/mono-reference-not-read.jsonl"
+      ],
+      "label": "mono-generate",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.20398004099843092,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 2184006,
+        "files": 3,
+        "free_bytes": 15781167104
+      },
+      "pid": 181856,
+      "process_group": 181856,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "artifacts_after": {
+        "bytes": 3396357,
+        "files": 6,
+        "free_bytes": 15779946496
+      },
+      "external_runtime_log_sha256": "d5b243d14e615652080c9b0cf756b91d8af72a03e60ed5cd367f6dd4ec400668",
+      "event_file_sha256": "9db4a71ff9b8cc58534a6ea05b5e76bfdab72d2ff8a907567765e039a808d004"
+    }
+  },
+  "all_candidates_exited_before_analysis": true,
+  "native_run_wall_s": 33.04806758197083,
+  "attempt_wall_before_finalization_s": 47.396761677999166,
+  "cumulative_wall_before_finalization_s": 47.396761677999166,
+  "files_unchanged": true,
+  "cumulative_attempt_wall_s": 48.18016156600788,
+  "no_child_running": true
+}

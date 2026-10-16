@@ -1,0 +1,7 @@
+{
+  "owned_process_groups_checked": 23,
+  "owned_process_groups_present": 0,
+  "all_process_groups_absent": true,
+  "phase": "after build and all six candidates/four probes returned; before result audit",
+  "raw_sensor_reference_rows_in_this_check": false
+}
