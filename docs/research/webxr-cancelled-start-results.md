@@ -77,3 +77,52 @@ Exact owner check receipt `/tmp/walkthu-webxr-cancel-checks-1.json`, SHA256 `f28
   }
 }
 ```
+
+
+## Independent source-only review completion
+
+The reviewer approved committed source `b2f5d9f10253b144208bd81622eb9eccc7b9c623` with 26 checks. It independently verified source/test/report/receipt/log hashes, the synchronous native gesture call, cancellation/lifecycle ownership, unchanged raw metadata/loss helper bodies and preservation of the original 49 tests. It inspected owner results and ran no duplicate tests, browser or heavy CPU work. No blocking finding remained. This append-only publication retains the earlier report hash as the reviewed historical snapshot; it changes no source, test or execution evidence.
+
+Audit `/tmp/walkthu-webxr-start-cancel-independent-audit.json`, SHA256 `799812ff91439c896bfaf5c39850a07f0d193e170fc450770168f3e6a4db5e82`, preserved verbatim:
+
+```json
+{
+  "passed": true,
+  "scope": "Independent source-only WebXR cancelled-start ownership/lifecycle review; no new test/browser/engine/device execution",
+  "checks": 26,
+  "commit": "b2f5d9f10253b144208bd81622eb9eccc7b9c623",
+  "source_sha256": {
+    "apps/web/src/components/viewer/indoor-tracking/webxr-provider.ts": "2c19209de26cbe51a92a8cfba46c6cd2b123439a7c7cecaa7391dde592c3f576",
+    "apps/web/src/components/viewer/indoor-tracking/webxr-provider.test.ts": "d3c729a2f40ebc4e94cc3cd47e065159d913e2bd8c40f2805e9424f91845ee3f",
+    "docs/research/webxr-cancelled-start-results.md": "fbe05b09125c65b2faff4f77c2dde1c78f2ed29d912964dfe8943f00440613f5"
+  },
+  "owner_check_receipt_sha256": "f28ba30b90dc19db342da213465a94e1420752123407da29293cdf3ae5b8ed28",
+  "independent_tests_run": 0,
+  "owner_executed_evidence": {
+    "authored_provider_tests_passed": 57,
+    "original_quality_lifecycle_tests_preserved": 49,
+    "new_deferred_start_controls": 8,
+    "scoped_lint_exit_code": 0,
+    "whole_check_wall_s": 12.298177197997575,
+    "source_bound_logs_verified": true,
+    "reported_post_exit_matching_processes": []
+  },
+  "review": [
+    "Stop advances generation and synchronously clears/cancels the specific pending owner before awaiting native end; the cancelled start caller races to false even with unresolved requestSession/GL/reference.",
+    "initialize() is invoked synchronously inside start before its first await, so direct requestSession remains within the original user gesture; no awaited probe added.",
+    "Late cancelled permission success retires only that newly acquired old session once, without installing listeners/frame callbacks; late permission rejection is caught and generation/cancel guard suppresses stale status.",
+    "After acquired session disposal, old GL/reference success returns before layer/listener/RAF scheduling; late rejection endSession is idempotent via disposed/endRequested and cannot end newer session.",
+    "Dispose cancels only the start whose identity still equals that attempt. Old finally similarly clears admission only by object identity, preserving newer pending/active owners.",
+    "Natural browser end sets endRequested before loss/dispose, immediately settles a pending start without redundant end(). Pending native end cleanup does not hold start admission; resolving it later does not mutate newer active state.",
+    "Raw source/receipt/prediction/frame/reference provenance, conditional qualification, unknown/lost/emulated handling and event geometry helper bodies compare byte-identical to parent source; existing49tests are unchanged,100added testlines only.",
+    "Only provider/test/additive report changed; engine/panel/lab/QR/registration source untouched."
+  ],
+  "findings": [],
+  "limitations": [
+    "No Vitest/lint/typecheck/build, browser/native XR/device session or new numerical/recording data executed/read by auditor; owner57authored fake-browser tests and scoped lint logs were identity-checked only.",
+    "Caller cancellation cannot cancel the browser/platform permission UI or guarantee native session.end completes; stop cleanup itself may stay pending, accurately documented.",
+    "No physical position accuracy, native sensor qualification, device support matrix or hardware timing guarantee follows from authored deferred-promise controls.",
+    "Parent integrated panel/progress consumers/typecheck/full build remain separate checks under their assigned owner."
+  ]
+}
+```
