@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:05:15.006787+00:00",
+  "status": "source-only-pass-for-frozen-viewer-wiring; all executable checks NOT RUN",
+  "reviewed_commit": "f54a4688dce970e3b0c863113baedb4fd743f3a3",
+  "worktree": "/workspace/scratch/indoor-session-archive",
+  "source_inventory": {
+    "path": "/tmp/walkthu-session-archive-viewer-source-freeze.json",
+    "sha256": "5ff7fdd8291839363cbd5cb8c217b948dc18ddd437deaf3acc74268ca0e81e5f",
+    "files_checked_from_immutable_git_snapshot": 19
+  },
+  "source_files": [
+    {
+      "path": "apps/web/package.json",
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40",
+      "bytes": 2934
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad",
+      "bytes": 17017
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+      "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831",
+      "bytes": 1951
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+      "sha256": "f9b1b15260ce4b5ebc500dfef4b82b3d6a204fc17db1effc4413952b5e57d923",
+      "bytes": 4944
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+      "sha256": "dde8be9eb8676ea92dc9a7899d678759631d532b6ada3b5d9d63a5a1e9b840ca",
+      "bytes": 8010
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+      "sha256": "9c973f07ef57639847f9567b89938def98be29504da39c23b239f56a11a085a6",
+      "bytes": 4306
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+      "sha256": "e9fb593a5e9bd5eaf7a8fc46f1fa0b978c83073ca10adcb7f8a4739b756c42ef",
+      "bytes": 3399
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+      "sha256": "89a8a508f1525fbfda4346fc9616577cf2979685ea8ded80a8ecace8c4ce8212",
+      "bytes": 10922
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+      "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff",
+      "bytes": 11669
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+      "sha256": "e3cdd94d2b09b66a34b97840250e6e6cea5a452f20613aea014d5e5cfe321503",
+      "bytes": 15618
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+      "sha256": "620cc196f67d00478a1b3323117e06349fac4575b21b6ff6d4cd9e2136dd23cd",
+      "bytes": 6542
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+      "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3",
+      "bytes": 20075
+    },
+    {
+      "path": "docs/research/indoor-session-archive-results.md",
+      "sha256": "0e07860afacd6a404ea8a59bf287dd47941e2db7e957beb6ad1f96d63c51b1fc",
+      "bytes": 26328
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+      "bytes": 684740
+    },
+    {
+      "path": "packages/shared/src/indoor/journal.test.ts",
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+      "bytes": 12056
+    },
+    {
+      "path": "packages/shared/src/indoor/journal.ts",
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+      "bytes": 11555
+    },
+    {
+      "path": "scripts/check-camera-observations-browser.cjs",
+      "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c",
+      "bytes": 16762
+    },
+    {
+      "path": "scripts/check-indoor-runtime-browser.cjs",
+      "sha256": "ff88e2a739b4bbb5806be1d5bd33fd7342b5fd53f4f0a990551b21fd9cff9a11",
+      "bytes": 25701
+    },
+    {
+      "path": "scripts/session-archive-browser-reader.cjs",
+      "sha256": "5972568c927817e7e55159efa4cfa2d7c5f9d7c43d2013018341ba58a703e907",
+      "bytes": 5377
+    }
+  ],
+  "previous_library_ack": {
+    "commit": "7a428a31bd49c4fc0259fdd549035e5d2f339e1d",
+    "audit_sha256": "48fc5088c413ea37230092b981a09af23f2b18ab45b43211fa92728c0defb3fc",
+    "scope": "Historical library review only; new wiring and diagnostics reviewed independently here"
+  },
+  "retracted_draft_observation": {
+    "detail": "Auditor initially compared frozen panel effect against an earlier draft hook and reported unstable append. Frozen f54 already has useCallback([journal,writer]); no actual frozen-source defect exists. Retraction sent promptly to owner/root.",
+    "product_change_required": false
+  },
+  "actual_source_invariants": [
+    "BOTH actual panel event producers (send and asset effect) call archive.append; no direct session.journal.append remains and one SessionArchiveControls replaces prior save button",
+    "append is stable useCallback over stable journal/writer; asset effect dependency does not change merely due snapshot/status rendering",
+    "Click captures journal latest attempted sequence M, actual performance-relative query time and actual synchronous session.engine.snapshot(query time) before first await or native picker",
+    "Snapshot metadata uses original no-getters bounded serializer16KiB; failures remain callback/serialization/record-limit unknown, never a manufactured snapshot",
+    "flushThrough(M) captures a finite target and resolves a durable prefix>=M rather than waiting for future producer EOF",
+    "archiveLines reads one metadata snapshot N/chunkcount and only immutable chunks in that range, verifies index/sequence/bytes/digest/counts and may include rows after M without retargeting or claiming future suffix",
+    "Footer explicitly marks observed diagnostic unavailable/outsideprefix/gapped/contiguous; wholeSessionComplete=false and sourceSuffixCoverage=unknown always",
+    "Fixture reader requires actual serialized captured diagnostic, matching source session/query time, M<=N and no gaps through M before scenario assertions; rows>M are excluded from scenario view but counted explicitly",
+    "Historical archive selection never reconstructs a live pose; saved archive without actual click diagnostic cannot satisfy strict actual-snapshot fixture assertions",
+    "Actual viewer passes owner_id/walkthrough/readOnly and remounts panel on owner/walkthrough/mode, separating old live engine/journal ownership; teardown aborts export and guards async stale UI/fallback",
+    "Optional gzip/NDJSON fixture reader checks32MiBinput/16MiBexpanded/30000rows/256KiBrecord bounds and explicit legacy partial-tail mode, not a general256MiB archive importer",
+    "Both delegated actual-browser harnesses require real archive-ndjson path, force capability-gated Blob/gzip export explicitly, and preserve every old scenario assertion line",
+    "Physical-level inputs/selected-level UI provider retained; this source patch does not equate browsed sheets with physical level or restore archived positions"
+  ],
+  "old_scenario_assertions": [
+    {
+      "path": "scripts/check-indoor-runtime-browser.cjs",
+      "deleted_assertion_lines": 0,
+      "removed_non_assertion_lines": [
+        "  return JSON.parse(fs.readFileSync(filename, \"utf8\"));"
+      ]
+    },
+    {
+      "path": "scripts/check-camera-observations-browser.cjs",
+      "deleted_assertion_lines": 0,
+      "removed_non_assertion_lines": [
+        "    const journal = JSON.parse(fs.readFileSync(localJournal, \"utf8\"));"
+      ]
+    }
+  ],
+  "findings": [],
+  "commands_scope": [
+    "Read-only rg/sed/cat and git show/diff/status of source; Python hash/byte/text consistency only",
+    "python3 /tmp/audit_session_archive_viewer_source.py"
+  ],
+  "not_executed": [
+    "tests including authored fake-IDB/React/panel/reader and180000eventfixture",
+    "typecheck/lint/npm/install/lock verification",
+    "build/compiler/preprocessor/module/browser/native",
+    "actual storage capture/reload/download/compression or consumer scenario",
+    "sensor/image/IMU/pose/reference/customer data"
+  ],
+  "limits": [
+    "This source ACK is scoped to immutable f54; owner is separately adding parent-requested broader browser-only scenario coverage, which requires a new source inventory/review and execution after CPU release.",
+    "Actual adapter/browser capture, both append paths, synchronous diagnostic behavior, runtime quota/cancellation, logical30minute fixture and existing scenario assertions remain NOT RUN.",
+    "Native sink close/write already in progress cannot be undone with certainty; abort and stale-result suppression are source intentions, not actual browser cancellation proof.",
+    "Fixture reader materializes bounded decoded output;16MiB expansion/30000rows are explicit fixture limits and do not promise full-session import or bounded total JS/codec heap.",
+    "Saved exports without an actual historical snapshot must remain explicit snapshot-absent/partial; new structural reader mode must not weaken strict current-snapshot scenario assertions.",
+    "No pipeline accuracy, physical qualification, real-device performance or full MVP completion is inferred from this source handoff."
+  ]
+}
