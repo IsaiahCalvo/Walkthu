@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
+import { createNativeViewerProvider } from "./native-provider";
 import { createCameraObservations } from "./camera-observations";
 import { createBrowserMotionObservations } from "./browser-motion-observations";
 import type { VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
@@ -52,13 +53,17 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [observationsStarting, setObservationsStarting] = useState(false);
   const [featureSummary, setFeatureSummary] = useState<{ state: string; count: number } | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
-  const provider = useRef<ReturnType<typeof createWebXRProvider> | null>(null);
+  const provider = useRef<ReturnType<typeof createWebXRProvider> | ReturnType<typeof createNativeViewerProvider> | null>(null);
+  const nativeProvider = useRef<ReturnType<typeof createNativeViewerProvider> | null>(null);
+  const [nativeHostAvailable, setNativeHostAvailable] = useState(false);
   const observations = useRef<ReturnType<typeof createCameraObservations> | null>(null);
   const motion = useRef<ReturnType<typeof createBrowserMotionObservations> | null>(null);
   const latestFeatures = useRef<VisualFeatureResult | null>(null);
   const level = useRef<string | null>(null);
   const sequence = useRef(0);
   const mounted = useRef(false);
+  const receiving = useRef({ enabled, suspended, readOnly: archiveScope?.readOnly !== false });
+  useEffect(() => { receiving.current = { enabled, suspended, readOnly: archiveScope?.readOnly !== false }; }, [enabled, suspended, archiveScope?.readOnly]);
   const currentAssets = useRef(assetIds);
   useEffect(() => { currentAssets.current = assetIds; }, [assetIds]);
   const now = () => Math.max(0, performance.now() - session.origin);
@@ -74,6 +79,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       const next = session.engine.snapshot(Math.max(0, performance.now() - session.origin));
       setSnapshot(next);
       setCameraRunning(provider.current?.isRunning() ?? false);
+      setNativeHostAvailable(nativeProvider.current?.available() ?? false);
       setObservationsRunning(observations.current?.isRunning() ?? false);
       setMotionRunning(motion.current?.isRunning() ?? false);
       const features = latestFeatures.current;
@@ -84,6 +90,19 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     }, 200);
     return () => { mounted.current = false; window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
   }, [session, viewportRef]);
+
+  useEffect(() => {
+    const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
+    if (!enabled || suspended || !ownerId || !walkthroughId || archiveScope?.readOnly !== false) return;
+    const native = createNativeViewerProvider({ scope: { ownerId, walkthroughId }, webSessionId: session.id,
+      nowSessionMs: () => Math.max(0, performance.now()-session.origin),
+      canReceive: () => mounted.current && receiving.current.enabled && !receiving.current.suspended && !receiving.current.readOnly &&
+        session.engine.snapshot(Math.max(0, performance.now()-session.origin)).mode === "tracking",
+      onEvent: event => { if (mounted.current) appendRecording(event, session.engine.accept(event)); } });
+    nativeProvider.current = native;
+    return () => { native.dispose(); if (nativeProvider.current === native) nativeProvider.current = null;
+      if (provider.current === native) provider.current = null; };
+  }, [enabled, suspended, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, appendRecording]);
 
   useEffect(() => {
     if (!enabled || suspended) onFixingChange(false);
@@ -101,11 +120,18 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }, [assetIds, session, appendRecording]);
 
   useEffect(() => {
-    if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; }
-  }, [enabled]);
+    if (!enabled || suspended || archiveScope?.readOnly) {
+      void nativeProvider.current?.stop();
+      if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; }
+    }
+  }, [enabled, suspended, archiveScope?.readOnly]);
 
   async function startCamera() {
     if (!enabled || suspended || cameraStarting || snapshot.mode !== "tracking") return;
+    if (nativeProvider.current?.available()) {
+      if (provider.current && provider.current !== nativeProvider.current) await provider.current.stop();
+      provider.current = nativeProvider.current;
+    }
     if (!provider.current) provider.current = createWebXRProvider({ nowSessionMs: now,
       timeOriginPerformanceMs: session.origin, overlayRoot: viewportRef.current?.closest<HTMLElement>('[data-testid="walkthrough-viewer"]') ?? viewportRef.current ?? undefined,
       onEvent: event => { if (mounted.current) send(event); } });
@@ -187,14 +213,14 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
           disabled={snapshot.mode !== "tracking"} onClick={() => { setDifferentLevel(false); setSelectedLevel(physicalLevels?.levels.some(l => l.id === level.current) ? level.current! : ""); setFixNotice(null); setFixing(!fixing); }}>{activeFixing ? "Cancel location selection" : "I am here"}</button>
         <div className="flex gap-2">
           <button type="button" disabled={cameraStarting || cameraRunning || snapshot.mode !== "tracking"} onClick={() => void startCamera()}
-            className="min-h-10 flex-1 rounded-lg border border-white/15 px-2 disabled:opacity-50">{cameraStarting ? "Starting…" : "Camera motion"}</button>
+            className="min-h-10 flex-1 rounded-lg border border-white/15 px-2 disabled:opacity-50">{cameraStarting ? "Starting…" : nativeHostAvailable ? "Native camera" : "Camera motion"}</button>
           <button type="button" onClick={() => { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; setFixing(false); send({ ...envelope(), kind: "tracking-control", action: snapshot.mode === "paused" ? "resume" : "pause" }); }}
             className="min-h-10 rounded-lg border border-white/15 px-2">{snapshot.mode === "paused" ? "Resume" : "Pause"}</button>
         </div>
         <SessionArchiveControls archive={archive} fallbackTail={saveLocalSession} />
         {snapshot.signalStatus.vio?.status !== "unsupported" && <p className="text-[var(--text-muted)]">Experimental camera motion. Images stay on this device.</p>}
         {snapshot.localPose?.timeBasis === "receipt-only" && <p className="text-[var(--text-muted)]">Source timing unavailable; receipt age only.</p>}
-        {snapshot.signalStatus.vio && <p className="text-[var(--text-muted)]">{snapshot.signalStatus.vio.status === "unsupported" ? "Camera motion is unavailable on this browser." : snapshot.signalStatus.vio.status === "denied" ? "Camera permission was denied." : snapshot.signalStatus.vio.status === "failed" ? "Camera motion failed. Confirm your position manually." : snapshot.signalStatus.vio.status === "available" ? "Camera motion connected." : "Camera position is currently unknown."}</p>}
+        {snapshot.signalStatus.vio && <p className="text-[var(--text-muted)]">{snapshot.signalStatus.vio.status === "unsupported" ? nativeHostAvailable ? "Native camera is unavailable in this build." : "Camera motion is unavailable on this browser." : snapshot.signalStatus.vio.status === "denied" ? "Camera permission was denied." : snapshot.signalStatus.vio.status === "failed" ? "Camera motion failed. Confirm your position manually." : snapshot.signalStatus.vio.status === "available" ? "Camera motion connected." : "Camera position is currently unknown."}</p>}
         {snapshot.signalStatus.vio?.status === "unsupported" && <div className="space-y-1 border-t border-white/10 pt-2">
           <button type="button" disabled={observationsStarting || snapshot.mode !== "tracking"}
             className="min-h-10 w-full rounded-lg border border-white/15 px-2 disabled:opacity-50"

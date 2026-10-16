@@ -1,0 +1,136 @@
+import type { IndoorPose } from "@walkthrough/shared";
+import { NATIVE_VIEWER_PULL_MS, NATIVE_VIEWER_SCHEMA, nativeAddressMatches, nativeId, nativeJson, nativeRecord,
+  nativeSourceEvent, type NativeSourceEvent, type NativeViewerAddress, type NativeViewerDescriptor, type NativeViewerScope } from "./native-provider-protocol";
+
+export type NativeViewerProviderEvent = NativeSourceEvent & { nativeViewer: {
+  navigationNonce: string; requestId: string; nativeSessionEpoch: string | null;
+  sourceEvent: NativeSourceEvent | null; diagnostic: Record<string, unknown> | null;
+  webReceiptSessionMs: number; timeBasis: "web-receipt-only-native-clock-unmapped";
+} };
+export type NativeViewerEnvironment = {
+  origin: string; pathname: string; secureContext: boolean;
+  descriptor(): unknown; visible(): boolean; id(): string;
+  send(text: string): void;
+  listen(callback: (data: unknown, origin: string) => void): () => void;
+  repeat(callback: () => void): () => void;
+};
+export function browserNativeViewerEnvironment(): NativeViewerEnvironment {
+  const nativeWindow = window as Window & { ReactNativeWebView?: { postMessage(text: string): void }; __WALKTHU_NATIVE_VIEWER_V1__?: unknown };
+  return { origin: location.origin, pathname: location.pathname, secureContext: window.isSecureContext,
+    descriptor: () => nativeWindow.ReactNativeWebView ? nativeWindow.__WALKTHU_NATIVE_VIEWER_V1__ : null,
+    visible: () => document.visibilityState === "visible", id: () => crypto.randomUUID(),
+    send: text => nativeWindow.ReactNativeWebView?.postMessage(text),
+    listen: callback => { const handler = (event: MessageEvent) => { if (event.source === window) callback(event.data, event.origin); };
+      window.addEventListener("message", handler); return () => window.removeEventListener("message", handler); },
+    repeat: callback => { const timer = window.setInterval(callback, 100); return () => window.clearInterval(timer); } };
+}
+export function createNativeViewerProvider(options: {
+  scope: NativeViewerScope; webSessionId: string; nowSessionMs(): number; canReceive(): boolean;
+  onEvent(event: NativeViewerProviderEvent): void; environment?: NativeViewerEnvironment;
+}) {
+  const env = options.environment ?? browserNativeViewerEnvironment();
+  let current: { address: NativeViewerAddress; nativeSessionEpoch: string | null; lastSourceNs: bigint | null; lastOrdinal: bigint | null;
+    pull: { id: string; sequence: number; sent: number } | null; sequence: number; lastPose: IndoorPose | null } | null = null;
+  let serial = 0; let disposed = false;
+  function descriptor(): NativeViewerDescriptor | null {
+    const d = nativeRecord(env.descriptor());
+    return env.secureContext && env.origin.startsWith("https://") && env.pathname === `/walkthroughs/${encodeURIComponent(options.scope.walkthroughId)}` &&
+      d?.schema === NATIVE_VIEWER_SCHEMA && d.origin === env.origin && d.ownerId === options.scope.ownerId &&
+      d.walkthroughId === options.scope.walkthroughId && nativeId(d.navigationNonce) ? d as NativeViewerDescriptor : null;
+  }
+  function envelope(value: number | null, sourceEvent: NativeSourceEvent | null = null, diagnostic: Record<string, unknown> | null = null) {
+    const at = options.nowSessionMs();
+    return { eventId: `${options.webSessionId}:native:${++serial}`, receivedSessionMs: at,
+      clock: { id: "native-viewer-web-receipt", epoch: options.webSessionId, value, unit: "ms" as const,
+        semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null },
+      nativeViewer: { navigationNonce: current?.address.navigationNonce ?? "retired", requestId: current?.address.requestId ?? "retired",
+        nativeSessionEpoch: current?.nativeSessionEpoch ?? null, sourceEvent, diagnostic, webReceiptSessionMs: at,
+        timeBasis: "web-receipt-only-native-clock-unmapped" as const } };
+  }
+  function loss(reason: string, sourceEvent: NativeSourceEvent | null = null, diagnostic: Record<string, unknown> | null = null) {
+    if (current?.lastPose) {
+      options.onEvent({ ...envelope(null, sourceEvent, diagnostic), kind: "provider-pose",
+        pose: { ...current.lastPose, tracking: "lost", qualification: "unknown", horizontalHandedness: "unknown" } });
+      current.lastPose = null;
+    }
+    options.onEvent({ ...envelope(null, sourceEvent, diagnostic), kind: "signal-status", signal: "vio", status: "unknown", reason });
+  }
+  function stop(reason = "native-viewer-stopped") {
+    if (!current) return;
+    const old = current;
+    loss(reason); current = null;
+    try { env.send(JSON.stringify({ ...old.address, kind: "stop" })); } catch { /* Local retirement does not depend on native delivery. */ }
+  }
+  function pull() {
+    if (!current || disposed) return;
+    const d = descriptor();
+    if (!options.canReceive() || !env.visible() || d?.navigationNonce !== current.address.navigationNonce) { stop("native-viewer-scope-inactive"); return; }
+    const at = options.nowSessionMs();
+    if (current.pull && at-current.pull.sent <= NATIVE_VIEWER_PULL_MS && at >= current.pull.sent) return;
+    if (current.pull) loss("native-viewer-pull-expired");
+    if (current.sequence === Number.MAX_SAFE_INTEGER) { stop("native-viewer-sequence-exhausted"); return; }
+    current.pull = { id: env.id(), sequence: ++current.sequence, sent: at };
+    try { env.send(JSON.stringify({ ...current.address, kind: "pull", pullId: current.pull.id, pullSequence: current.pull.sequence })); }
+    catch { stop("native-viewer-transport-failed"); }
+  }
+  const unlisten = env.listen((data, origin) => {
+    if (!current || disposed || origin !== env.origin || !options.canReceive() || !env.visible()) return;
+    if (descriptor()?.navigationNonce !== current.address.navigationNonce) { stop("native-viewer-navigation-retired"); return; }
+    const row = nativeJson(data);
+    if (!row || !nativeAddressMatches(row, current.address)) return;
+    if (row.kind === "ended") { stop(nativeId(row.reason) ? row.reason : "native-viewer-ended"); return; }
+    if (row.kind === "loss") {
+      loss(nativeId(row.reason) ? row.reason : "native-viewer-source-lost", nativeSourceEvent(row.nativeEvent) ? row.nativeEvent : null, nativeRecord(row.diagnostic)); return;
+    }
+    if (row.kind === "ready") {
+      if (row.state === "unsupported") {
+        stop("native-viewer-provider-unavailable");
+        options.onEvent({ ...envelope(null), kind: "signal-status", signal: "vio", status: "unsupported", reason: "native-viewer-provider-unavailable" });
+      }
+      return;
+    }
+    const at = options.nowSessionMs(), grant = current.pull;
+    if (row.kind !== "event" || !grant || row.pullId !== grant.id || row.pullSequence !== grant.sequence ||
+      at < grant.sent || at-grant.sent > NATIVE_VIEWER_PULL_MS || !nativeId(row.nativeSessionEpoch) || !nativeSourceEvent(row.nativeEvent)) return;
+    current.pull = null;
+    if (current.nativeSessionEpoch !== null && current.nativeSessionEpoch !== row.nativeSessionEpoch) { stop("native-viewer-source-session-changed"); return; }
+    current.nativeSessionEpoch = row.nativeSessionEpoch;
+    const source = row.nativeEvent, diagnostic = nativeRecord(row.diagnostic);
+    if (source.kind === "signal-status") {
+      if (source.status !== "available") loss(source.reason, source, diagnostic);
+      return;
+    }
+    if (source.pose.tracking !== "tracking") { loss("native-viewer-source-lost", source, diagnostic); return; }
+    const raw = nativeRecord(diagnostic?.raw), projection = nativeRecord(diagnostic?.projectionEvidence);
+    const decimal = (v: unknown): v is string => typeof v === "string" && /^(0|[1-9][0-9]{0,18})$/.test(v) && BigInt(v) <= BigInt("9223372036854775807");
+    if (source.pose.providerId !== "android-arcore-conditional" || diagnostic?.state !== "conditional" ||
+      raw?.source !== "walkthu-arcore-pose-v1" || raw.sessionEpoch !== current.nativeSessionEpoch ||
+      raw.estimatorAdmission !== false || raw.hardwareQualified !== false || raw.clockMapping !== null ||
+      projection?.basis !== "conditional-sdk-upward-plane-assumption" || projection.maximumHoldMs !== 500 ||
+      !decimal(raw.sourceTimestampNs) || !decimal(raw.validTrackedUpdateOrdinal)) { loss("native-viewer-conditional-evidence-unavailable", source, diagnostic); return; }
+    const stamp = BigInt(raw.sourceTimestampNs), ordinal = BigInt(raw.validTrackedUpdateOrdinal);
+    if (stamp <= BigInt(0) || ordinal <= BigInt(0) || (current.lastSourceNs !== null && stamp <= current.lastSourceNs) ||
+      (current.lastOrdinal !== null && ordinal <= current.lastOrdinal)) { loss("native-viewer-source-replayed", source, diagnostic); return; }
+    current.lastSourceNs = stamp; current.lastOrdinal = ordinal;
+    const pose: IndoorPose = { ...source.pose, frameEpoch: current.address.requestId, physicalFloorId: null,
+      correlationGroups: [...source.pose.correlationGroups] };
+    current.lastPose = pose;
+    options.onEvent({ ...envelope(at, source, diagnostic), kind: "provider-pose", pose });
+  });
+  const unrecur = env.repeat(pull);
+  return {
+    available: () => !disposed && descriptor() !== null,
+    async start() {
+      const d = descriptor();
+      if (disposed || current || !d || !options.canReceive() || !env.visible()) return false;
+      current = { address: { ...options.scope, schema: NATIVE_VIEWER_SCHEMA, navigationNonce: d.navigationNonce,
+        requestId: env.id(), webSessionId: options.webSessionId }, nativeSessionEpoch: null, lastSourceNs: null,
+        lastOrdinal: null, pull: null, sequence: 0, lastPose: null };
+      try { env.send(JSON.stringify({ ...current.address, kind: "start" })); pull(); return current !== null; }
+      catch { stop("native-viewer-transport-failed"); return false; }
+    },
+    async stop() { stop(); },
+    isRunning: () => current !== null && !disposed,
+    dispose() { stop("native-viewer-disposed"); disposed = true; unlisten(); unrecur(); },
+  };
+}
