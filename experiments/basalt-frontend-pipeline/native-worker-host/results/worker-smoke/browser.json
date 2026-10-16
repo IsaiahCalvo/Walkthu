@@ -1,0 +1,686 @@
+{
+  "status": "passed",
+  "expectedFrames": 4,
+  "cases": [
+    {
+      "resolution": [
+        160,
+        120
+      ],
+      "status": "passed",
+      "expected": 2,
+      "completed": 2,
+      "startedUtc": "2026-10-16T19:36:06.225Z",
+      "pageErrors": [],
+      "fixture": {
+        "fixtureGenerationMs": 66.5,
+        "resolution": [
+          160,
+          120
+        ],
+        "physicalEvidence": "authored-wire-only",
+        "nativeQualified": false
+      },
+      "initialization": {
+        "ready": true,
+        "initMs": 633.3000000119209
+      },
+      "frames": [
+        {
+          "index": 0,
+          "resolution": [
+            null,
+            null
+          ],
+          "sourceNs": "1000000000133456789",
+          "actualConsumedNs": "1000000000135456789",
+          "observations": 12,
+          "candidate": false,
+          "frameWallMs": 212.19999998807907,
+          "nativeQualified": false,
+          "geometricVerification": null,
+          "numericalParity": "failed"
+        },
+        {
+          "index": 1,
+          "resolution": [
+            null,
+            null
+          ],
+          "sourceNs": "1000000000143456789",
+          "actualConsumedNs": "1000000000145456789",
+          "observations": 12,
+          "candidate": false,
+          "frameWallMs": 61.80000001192093,
+          "nativeQualified": false,
+          "geometricVerification": null,
+          "numericalParity": "failed"
+        }
+      ],
+      "shutdown": {
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "error": null,
+        "heartbeat": {
+          "startMs": 345.90000000596046,
+          "lastMs": 1301.800000011921,
+          "maximumGapMs": 58.19999998807907,
+          "samples": 45,
+          "gaps": [
+            {
+              "gapMs": 21,
+              "monotonicMs": 366.90000000596046,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.900000005960464,
+              "monotonicMs": 387.80000001192093,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 18.400000005960464,
+              "monotonicMs": 406.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.799999982118607,
+              "monotonicMs": 427,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.100000023841858,
+              "monotonicMs": 446.10000002384186,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 21.099999994039536,
+              "monotonicMs": 467.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 51.599999994039536,
+              "monotonicMs": 518.8000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 8.099999994039536,
+              "monotonicMs": 526.9000000059605,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.30000001192093,
+              "monotonicMs": 546.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 566.3000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 586.7000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.799999982118607,
+              "monotonicMs": 606.5,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 29.200000017881393,
+              "monotonicMs": 635.7000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 10.699999988079071,
+              "monotonicMs": 646.4000000059605,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.700000017881393,
+              "monotonicMs": 667.1000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.19999998807907,
+              "monotonicMs": 686.3000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 706.4000000059605,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 726.3000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 746.3000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.80000001192093,
+              "monotonicMs": 766.1000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.19999998807907,
+              "monotonicMs": 786.3000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.900000005960464,
+              "monotonicMs": 806.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.5,
+              "monotonicMs": 826.7000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.900000005960464,
+              "monotonicMs": 847.6000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 21,
+              "monotonicMs": 868.6000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 17.5,
+              "monotonicMs": 886.1000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 21.399999976158142,
+              "monotonicMs": 907.5,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.100000023841858,
+              "monotonicMs": 926.6000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 946.6000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.599999994039536,
+              "monotonicMs": 966.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "init"
+            },
+            {
+              "gapMs": 22.599999994039536,
+              "monotonicMs": 988.8000000119209,
+              "timeOrigin": 1792179367541.2,
+              "phase": "ready"
+            },
+            {
+              "gapMs": 58.19999998807907,
+              "monotonicMs": 1047,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20.80000001192093,
+              "monotonicMs": 1067.800000011921,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 18.900000005960464,
+              "monotonicMs": 1086.7000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 19.799999982118607,
+              "monotonicMs": 1106.5,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 1126.5,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 19.700000017881393,
+              "monotonicMs": 1146.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 1166.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 1186.6000000238419,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 19.899999976158142,
+              "monotonicMs": 1206.5,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 25.700000017881393,
+              "monotonicMs": 1232.2000000178814,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 17.19999998807907,
+              "monotonicMs": 1249.4000000059605,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 21.400000005960464,
+              "monotonicMs": 1270.800000011921,
+              "timeOrigin": 1792179367541.2,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 15.599999994039536,
+              "monotonicMs": 1286.4000000059605,
+              "timeOrigin": 1792179367541.2,
+              "phase": "ready"
+            },
+            {
+              "gapMs": 15.400000005960464,
+              "monotonicMs": 1301.800000011921,
+              "timeOrigin": 1792179367541.2,
+              "phase": "dispose"
+            }
+          ]
+        },
+        "uiGatePassed": true,
+        "nativeQualified": false
+      },
+      "browserClosed": true,
+      "strictLocalCleanup": true,
+      "wholeWallMs": 2812.977604999999,
+      "missing": 0
+    },
+    {
+      "resolution": [
+        240,
+        240
+      ],
+      "status": "passed",
+      "expected": 2,
+      "completed": 2,
+      "startedUtc": "2026-10-16T19:36:14.540Z",
+      "pageErrors": [],
+      "fixture": {
+        "fixtureGenerationMs": 65.89999997615814,
+        "resolution": [
+          240,
+          240
+        ],
+        "physicalEvidence": "authored-wire-only",
+        "nativeQualified": false
+      },
+      "initialization": {
+        "ready": true,
+        "initMs": 498.69999998807907
+      },
+      "frames": [
+        {
+          "index": 0,
+          "resolution": [
+            null,
+            null
+          ],
+          "sourceNs": "1000000000133456789",
+          "actualConsumedNs": "1000000000135456789",
+          "observations": 36,
+          "candidate": false,
+          "frameWallMs": 179.40000000596046,
+          "nativeQualified": false,
+          "geometricVerification": null,
+          "numericalParity": "failed"
+        },
+        {
+          "index": 1,
+          "resolution": [
+            null,
+            null
+          ],
+          "sourceNs": "1000000000143456789",
+          "actualConsumedNs": "1000000000145456789",
+          "observations": 36,
+          "candidate": false,
+          "frameWallMs": 65.59999999403954,
+          "nativeQualified": false,
+          "geometricVerification": null,
+          "numericalParity": "failed"
+        }
+      ],
+      "shutdown": {
+        "disposal": {
+          "disposed": true,
+          "frontendRetirement": {
+            "before": "active",
+            "after": "disposed",
+            "noPoisonedAbiReentry": true
+          },
+          "hostRetirement": {
+            "beforeState": "active",
+            "afterState": "disposed",
+            "reason": null,
+            "activeFinished": true,
+            "poisonedAbiReentry": false,
+            "workerTerminationRequired": true,
+            "nativeQualified": false
+          },
+          "nativeQualified": false,
+          "workerTerminationRequested": true
+        },
+        "error": null,
+        "heartbeat": {
+          "startMs": 230.90000000596046,
+          "lastMs": 1002,
+          "maximumGapMs": 63,
+          "samples": 37,
+          "gaps": [
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 251.30000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 271.7000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.299999982118607,
+              "monotonicMs": 292,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.30000001192093,
+              "monotonicMs": 311.30000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 331.30000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 28.5,
+              "monotonicMs": 359.80000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 11.5,
+              "monotonicMs": 371.30000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 391.40000000596046,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 22.400000005960464,
+              "monotonicMs": 413.80000001192093,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 17.400000005960464,
+              "monotonicMs": 431.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.299999982118607,
+              "monotonicMs": 451.5,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.700000017881393,
+              "monotonicMs": 471.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 491.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 511.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.799999982118607,
+              "monotonicMs": 531,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 551.0999999940395,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.400000005960464,
+              "monotonicMs": 571.5,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.80000001192093,
+              "monotonicMs": 591.3000000119209,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.099999994039536,
+              "monotonicMs": 611.4000000059605,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 19.80000001192093,
+              "monotonicMs": 631.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20.19999998807907,
+              "monotonicMs": 651.4000000059605,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 28.900000005960464,
+              "monotonicMs": 680.3000000119209,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 10.900000005960464,
+              "monotonicMs": 691.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 711.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "init"
+            },
+            {
+              "gapMs": 63,
+              "monotonicMs": 774.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 17,
+              "monotonicMs": 791.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20,
+              "monotonicMs": 811.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 23.799999982118607,
+              "monotonicMs": 835,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 19,
+              "monotonicMs": 854,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 23.200000017881393,
+              "monotonicMs": 877.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 14.199999988079071,
+              "monotonicMs": 891.4000000059605,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 20.599999994039536,
+              "monotonicMs": 912,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 22.599999994039536,
+              "monotonicMs": 934.5999999940395,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 19.600000023841858,
+              "monotonicMs": 954.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 17,
+              "monotonicMs": 971.2000000178814,
+              "timeOrigin": 1792179375219.1,
+              "phase": "processing"
+            },
+            {
+              "gapMs": 24.799999982118607,
+              "monotonicMs": 996,
+              "timeOrigin": 1792179375219.1,
+              "phase": "ready"
+            },
+            {
+              "gapMs": 6,
+              "monotonicMs": 1002,
+              "timeOrigin": 1792179375219.1,
+              "phase": "dispose"
+            }
+          ]
+        },
+        "uiGatePassed": true,
+        "nativeQualified": false
+      },
+      "browserClosed": true,
+      "strictLocalCleanup": true,
+      "wholeWallMs": 1826.693577,
+      "missing": 0
+    }
+  ],
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "fixtureAuthority": "authored-wire-only-not-phone-API-observation"
+}

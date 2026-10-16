@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-d339a2e7-886a-433a-b8bd-429cff50820d/stdout.txt",
+    "bytes": 11395,
+    "sha256": "214848f408671b1cdaad39705a0c7552f2101bafe1cc29ff3d098a3b265ee0ef"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-d339a2e7-886a-433a-b8bd-429cff50820d/receipt.json",
+    "bytes": 23684,
+    "sha256": "23e72eff439a95a57ba9c07ddcb98cea30b837defd183fdf7122e5840af5d4de"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-d339a2e7-886a-433a-b8bd-429cff50820d/browser/browser.json",
+    "bytes": 20761,
+    "sha256": "0579a5d861ccb191a91e940af726c3e6ece33fea5878ae712bb098e5ab4a1099"
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/assets-manifest.json",
+      "bytes": 9949,
+      "sha256": "b8be8802e795c9ac63ffe56898fe0072a762957ff44c4940a2afc4d75033caeb"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/assets-observation.json",
+      "bytes": 1475,
+      "sha256": "e209662b53c4239ef1c3889884fe0aebb5f7112fa8f7b1fd9f167229791019cd"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/assets-receipt.json",
+      "bytes": 1566,
+      "sha256": "3b4a0e4164dd5be2e322adac462a18ac175779a57d862c6893d77b8fee632755"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/browser-observation.json",
+      "bytes": 2226,
+      "sha256": "3d2b5013b33873d50221d34f6a2263cd718b1de1857e9f4a6a11d96a959fc5e8"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/browser-receipt.json",
+      "bytes": 1539,
+      "sha256": "82e300f8e7c0df53da8fae83f8c958dfe1eabe590adf99f078072044354541ec"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/browser.json",
+      "bytes": 20761,
+      "sha256": "0579a5d861ccb191a91e940af726c3e6ece33fea5878ae712bb098e5ab4a1099"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/controls-observation.json",
+      "bytes": 1482,
+      "sha256": "3d47351324123ae0b086732ff3322665310ccefb80a364cd472eef086790f069"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/controls-receipt.json",
+      "bytes": 1590,
+      "sha256": "399c533c919c305c1d79e51b95e5843363317b1d4f2b600ddf6aa4e6614309d5"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/controls-stdout.txt",
+      "bytes": 2526,
+      "sha256": "e15fd173d9cdd2878f9ed3f17ed32a0290f473631b96ffb83983ec143adb8ccc"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/worker-smoke/external-inventory.json",
+      "bytes": 720,
+      "sha256": "d5af11cade59863f1ccc99eaa58853a591364370d24e61aa8f3cf3ad7d96f2bd"
+    }
+  ]
+}
