@@ -1,0 +1,46 @@
+{
+  "status": "source-only-unrun-no-replay-authorization",
+  "long_plan_sha256": "d107ae3ee5b98f5710765e5cb0cab6b75c5a5ba9c67c97f71b83426744e37494",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-case.mjs",
+      "bytes": 15818,
+      "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-contract.test.mjs",
+      "bytes": 2805,
+      "sha256": "698ce24f0d06ce6bf2951edfbedd9e7f4467f98f7f457f2d55df8fd6089ab13c"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-plan.json",
+      "bytes": 13454,
+      "sha256": "d107ae3ee5b98f5710765e5cb0cab6b75c5a5ba9c67c97f71b83426744e37494"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-producer.py",
+      "bytes": 3594,
+      "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-protocol.md",
+      "bytes": 7642,
+      "sha256": "a6146ced2635a905f5c0152c2f53c215d9bd63c7a7836cfff978fa3d09fd774c"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-run.py",
+      "bytes": 11909,
+      "sha256": "135c8f06e3c50d1cdfafb4ee751fc1e7430d8ebf0c83c6917b2fa63623cd2aab"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/test_long_run.py",
+      "bytes": 2207,
+      "sha256": "ee70e444cb8074e481a9edf3010556c112c558d776cea6614d485aed9dfb8cda"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-source-review.md",
+      "bytes": 3394,
+      "sha256": "14a2c4f2451490dc7449655d02c5903b5e4a88c09ed634a5da025f5271ad153f"
+    }
+  ]
+}
