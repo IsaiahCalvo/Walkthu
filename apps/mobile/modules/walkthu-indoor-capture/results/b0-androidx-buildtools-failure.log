@@ -1,0 +1,275 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33991 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=33991 -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false
+Initialized native services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+Initialized jansi services in: /workspace/scratch/walkthu-android-stage-b/gradle-home/native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0 Command: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -Xmx1536m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -cp /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-daemon-main-9.0.0.jar -javaagent:/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-gradle-9/gradle-9.0.0/lib/agents/gradle-instrumentation-agent-9.0.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.0.0
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 4.895 secs.
+The client will now receive all logging from the daemon (pid: 221448). The daemon log file: /workspace/scratch/walkthu-android-stage-b/gradle-home/daemon/9.0.0/daemon-221448.out.log
+Daemon will be stopped at the end of the build 
+Using 1 worker leases.
+Received JVM installation metadata from '/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1': {JAVA_HOME=/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1, JAVA_VERSION=17.0.20.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.20.1+1, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.20.1+1, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness since the file system is not supported
+File system watching is active
+Starting Build
+Settings evaluated using settings file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/settings.gradle'.
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native since the file system is not supported
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '0.5.0']
+Not watching /workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module since the file system is not supported
+Projects loaded. Root project using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+Included projects: [root project 'WalkthuIndoorCaptureApiCompile', project ':expo-modules-core', project ':walkthu-indoor-capture']
+
+> Configure project :react-native
+Evaluating project ':react-native' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :react-native:react-native-gradle-plugin
+Evaluating project ':react-native:react-native-gradle-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/react-native-gradle-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 3f156dd4-1b26-4b20-9935-89b31443dcbe is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:settings-plugin
+Evaluating project ':react-native:settings-plugin' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/settings-plugin/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared
+Evaluating project ':react-native:shared' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :react-native:shared-testutil
+Evaluating project ':react-native:shared-testutil' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/react-native/shared-testutil/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':react-native' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':react-native:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':react-native:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':react-native:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':react-native:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+
+> Configure project :
+Evaluating root project 'WalkthuIndoorCaptureApiCompile' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build.gradle'.
+
+> Configure project :expo-module
+Evaluating project ':expo-module' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/plugins/expo-module/build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.1.20']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 2ecdc8b3-a845-4257-99b5-34fbd7c80ae2 is started
+Using Kotlin Gradle Plugin gradle85 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :
+Resolved plugin [id: 'com.android.library', version: '8.12.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.20', apply: false]
+Starting process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''. Working directory: /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/tmp-jvm13540341776619896761probe Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command '/usr/lib/jvm/java-21-openjdk-amd64/bin/java''
+Received JVM installation metadata from '/usr/lib/jvm/java-21-openjdk-amd64': {JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64, JAVA_VERSION=21.0.12.1, JAVA_VENDOR=Debian, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=21.0.12.1+1-1-deb13u1-Debian, VM_VENDOR=Debian, OS_ARCH=amd64}
+
+> Task :expo-module:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file '/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/core-api/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Resolve mutations for :expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+:expo-module:checkKotlinGradlePluginConfigurationErrors (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+:expo-module:pluginDescriptors (Thread[included builds,5,main]) started.
+
+> Task :expo-module:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module:processResources UP-TO-DATE
+Caching disabled for task ':expo-module:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :react-native:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:shared:compileKotlin' as it is up-to-date.
+
+> Task :react-native:shared:compileJava NO-SOURCE
+Skipping task ':react-native:shared:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:shared:processResources NO-SOURCE
+Skipping task ':react-native:shared:processResources' as it has no source files and no previous output files.
+
+> Task :react-native:shared:classes UP-TO-DATE
+Skipping task ':react-native:shared:classes' as it has no actions.
+
+> Task :react-native:shared:jar UP-TO-DATE
+Caching disabled for task ':react-native:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:shared:jar' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':react-native:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':react-native:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :react-native:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :react-native:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':react-native:react-native-gradle-plugin:classes' as it has no actions.
+
+> Task :react-native:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':react-native:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-module:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module:compileKotlin' as it is up-to-date.
+
+> Task :expo-module:compileJava NO-SOURCE
+Skipping task ':expo-module:compileJava' as it has no source files and no previous output files.
+
+> Task :expo-module:classes UP-TO-DATE
+Skipping task ':expo-module:classes' as it has no actions.
+
+> Task :expo-module:jar UP-TO-DATE
+Caching disabled for task ':expo-module:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module:jar' as it is up-to-date.
+
+> Configure project :expo-modules-core
+Resolve mutations for :expo-module:processResources (Thread[included builds,5,main]) started.
+:expo-module:processResources (Thread[included builds,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:checkKotlinGradlePluginConfigurationErrors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:shared:jar (Thread[included builds Thread 2,5,main]) started.
+work action resolve shared.jar (project :react-native:shared) (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:compileJava (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:pluginDescriptors (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:processResources (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:classes (Thread[included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+:react-native:react-native-gradle-plugin:jar (Thread[included builds Thread 2,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileJava (Thread[included builds,5,main]) started.
+other build task :react-native:react-native-gradle-plugin:compileKotlin (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+work action resolve main (project :react-native:react-native-gradle-plugin) (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileKotlin (Thread[included builds,5,main]) started.
+:expo-module:compileKotlin (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:compileJava (Thread[included builds,5,main]) started.
+:expo-module:compileJava (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:classes (Thread[included builds,5,main]) started.
+:expo-module:classes (Thread[included builds,5,main]) started.
+Resolve mutations for :expo-module:jar (Thread[included builds,5,main]) started.
+:expo-module:jar (Thread[included builds,5,main]) started.
+Using default execution profile
+Build c081ad5d-c2e5-4796-98f8-eec8531db25b is started
+Using Kotlin Gradle Plugin gradle85 variant
+
+> Configure project :walkthu-indoor-capture
+Evaluating project ':walkthu-indoor-capture' using build file '/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Found project 'project :react-native:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle85 variant
+All projects evaluated.
+Task path ':walkthu-indoor-capture:compileDebugKotlin' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugKotlin'
+Task path ':walkthu-indoor-capture:compileDebugJavaWithJavac' matched project ':walkthu-indoor-capture'
+Task name matched 'compileDebugJavaWithJavac'
+Selected primary task 'compileDebugKotlin' from project :walkthu-indoor-capture
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.17.0/core-ktx-1.17.0.pom to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download17688203522887732068bin
+Downloading https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.17.0/core-ktx-1.17.0.module to /workspace/scratch/walkthu-android-stage-b/gradle-home/.tmp/gradle_download12852077826491330813bin
+Parsing legacy package: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/build-tools/36.0.0
+Parsing legacy package: /workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/sdk/platforms/android-36
+SDK Manager found the following installed packages: build-tools;36.0.0 platforms;android-36
+Build 2ecdc8b3-a845-4257-99b5-34fbd7c80ae2 is closed
+Build 3f156dd4-1b26-4b20-9935-89b31443dcbe is closed
+Build c081ad5d-c2e5-4796-98f8-eec8531db25b is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':walkthu-indoor-capture:compileDebugKotlin'.
+> Failed to find Build Tools revision 35.0.0
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 52s
+10 actionable tasks: 10 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.

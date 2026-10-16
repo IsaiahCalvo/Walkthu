@@ -1,0 +1,84 @@
+{
+  "state": "AndroidX gate passed; AGP default BuildTools35 missing while verified36 installed; strict SDK guard also failed on3newresolvermetadata records only",
+  "source_commit": "03d48bd",
+  "source_freeze": "a1fdc04cc084bfa30dea85c1e55bdd2bef8084e09b325b12c6b2bd387a56bf68",
+  "true_gradle_exit": 1,
+  "wrapper_exit": 1,
+  "core_module_api_qualification": false,
+  "controls_passed": 17,
+  "controls_s": 8.162581438999041,
+  "execution_s": 80.73208366699691,
+  "cleanup_s": 0.6407239200052572,
+  "postcheck_s": 13.847531559993513,
+  "total_s": 95.22074417000113,
+  "cumulative_b0_wall_s": 1621.8579496689927,
+  "source_jdk_gradle_harness_unchanged": true,
+  "sdk_unchanged": false,
+  "sdk_delta": {
+    "added": [
+      {
+        "path": ".knownPackages",
+        "bytes": 16,
+        "sha256": "de961b0f33c48876cad7236c3b2a6568307831adfff327014ab82dc6026c12f3"
+      },
+      {
+        "path": "build-tools/36.0.0/package.xml",
+        "bytes": 1433,
+        "sha256": "bb75816b1a74a840a9c226db0845796f1d2739510152a38aa8b7122e285192de"
+      },
+      {
+        "path": "platforms/android-36/package.xml",
+        "bytes": 1657,
+        "sha256": "1ff2e2de02a168a24fdb8a8be7147fedce61f9d92cb6857d6dfacf71b1fd36ca"
+      }
+    ],
+    "removed": [],
+    "changed": [],
+    "known_packages_hex": "d59b6c50a24d08c2d5ab21fedc7b5fd4"
+  },
+  "final_owned": [],
+  "current_tls_bytes": 7057,
+  "cumulative_maven_preflight_tls_bytes": 232248409,
+  "remaining_maven_tls_bytes": 841493415,
+  "stage_b_accounted_bytes": 690523047,
+  "a1_b_tool_metadata_tls_accounted_bytes": 754738743,
+  "wire_bytes_claim": false,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json",
+      "bytes": 7906589,
+      "sha256": "0a84cffb8722179bb27125e1d6f32efcc4ea040fd796b2af8354886bdc9f2f76"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.log",
+      "bytes": 22383,
+      "sha256": "955cf8f57edf7595f5eaf16dae5707537a2170978e6cde1af17c1d3f5b103f94"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/androidx-seventeen-controls.json",
+      "bytes": 769,
+      "sha256": "1f0ae184fd099a2e1af6ff6405333ecc86b211bbd4f93eb013991875f832512c"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/androidx-seventeen-controls.log",
+      "bytes": 2271,
+      "sha256": "48893152253e22151dc2362c35ab3b7a5cdc68af7463fab3e84edac1e41c12c4"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/androidx-seventeen-controls-runner.py",
+      "bytes": 2624,
+      "sha256": "6f19aec935196f423ef21d40e42f51440b81921d9eb34c38d8a2f5884dde6ec0"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/build-tools-36.0.0-package.xml",
+      "bytes": 1433,
+      "sha256": "bb75816b1a74a840a9c226db0845796f1d2739510152a38aa8b7122e285192de"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/platforms-android-36-package.xml",
+      "bytes": 1657,
+      "sha256": "1ff2e2de02a168a24fdb8a8be7147fedce61f9d92cb6857d6dfacf71b1fd36ca"
+    }
+  ],
+  "next": "explicit installed36 via real Android library DSL, preserve original SDKguardfailure; new SDK admission must exactly reconcile oldbinary manifest+3known generatedmetadata, then strictpre/post; no genericwaiver/tool35download"
+}
