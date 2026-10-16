@@ -1,0 +1,1 @@
+{"status": "sealed-actual-metadata-only", "binding_sha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570", "elapsed_s_lower_bound": 1.5813261010043789, "actual_consumer_or_estimator_execution": false}

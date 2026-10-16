@@ -1,0 +1,205 @@
+{
+  "schema": "walkthu-continuity-saved-consumer-outer-v1",
+  "status": "failed",
+  "plan_sha256": "43053335937f5b745c7e0c0f1e1bb1b784a3fbfa4e59d7309ec1d9e0052f99b9",
+  "uuid": "02107bc2b90f47ccbbdf22373505ecf2",
+  "binding_path": "/tmp/walkthu-certified-continuity-binding-02107bc2b90f47ccbbdf22373505ecf2.json",
+  "analysis_output": "/tmp/walkthu-certified-continuity-analysis-02107bc2b90f47ccbbdf22373505ecf2",
+  "stages": [
+    {
+      "name": "metadata-seal",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/seal_binding.py",
+        "--source-plan-sha256",
+        "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+        "--build-plan",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+        "--build-plan-sha256",
+        "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+        "--build-receipt",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+        "--build-receipt-sha256",
+        "b5380c90301ee69f10b7e6305d2c0b7ea6aca1fd79bb0b340bd90883af5813c9",
+        "--replay-plan",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-b892d247.json",
+        "--replay-plan-sha256",
+        "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+        "--replay-receipt",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+        "--replay-receipt-sha256",
+        "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4",
+        "--independent-review",
+        "/tmp/walkthu-continuity-compiled-review/a4c280a6521a4ace924cf7b6d1836620/independent-review.json",
+        "--independent-review-sha256",
+        "ff1fe621d58d1e8b92c902ba404412131da2833819def1977eb0da1e74e35fa4",
+        "--output",
+        "/tmp/walkthu-certified-continuity-binding-02107bc2b90f47ccbbdf22373505ecf2.json"
+      ],
+      "cap_s": 120,
+      "status": "passed",
+      "pid": 347726,
+      "exit_code": 0,
+      "wall_s": 1.6804093979881145,
+      "log_sha256": "91753be47ed2f71ee63fd873a1d960fc0e774c4c11c6afc4125864b2172361c8"
+    },
+    {
+      "name": "saved-consumer",
+      "argv": [
+        "taskset",
+        "-c",
+        "2",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/run_saved.py",
+        "--source-plan-sha256",
+        "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+        "--binding",
+        "/tmp/walkthu-certified-continuity-binding-02107bc2b90f47ccbbdf22373505ecf2.json",
+        "--binding-sha256",
+        "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+        "--output",
+        "/tmp/walkthu-certified-continuity-analysis-02107bc2b90f47ccbbdf22373505ecf2"
+      ],
+      "cap_s": 300,
+      "status": "failed-or-interrupted",
+      "pid": 347727,
+      "exit_code": 1,
+      "wall_s": 1.053736821981147,
+      "log_sha256": "e5e79124a18c74c679c258e6de8bc69109805a20d5577c3df6759a49af64685d"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.053837719024159014,
+      "conservative_bytes": 13437218816,
+      "memory_current_bytes": 16422899712,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 0.05451496600289829,
+      "conservative_bytes": 13437218816,
+      "memory_current_bytes": 16422899712,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 0.0752511750033591,
+      "conservative_bytes": 13438488576,
+      "memory_current_bytes": 16424210432,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 0.08638707900536247,
+      "conservative_bytes": 13438758912,
+      "memory_current_bytes": 16424349696,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 0.6557146970008034,
+      "conservative_bytes": 13450915840,
+      "memory_current_bytes": 16436649984,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 1.2508111119968817,
+      "conservative_bytes": 13450915840,
+      "memory_current_bytes": 16436649984,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721462784
+    },
+    {
+      "at_s": 1.7934401390084531,
+      "conservative_bytes": 13437886464,
+      "memory_current_bytes": 16423374848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721438208
+    },
+    {
+      "at_s": 1.8072694500151556,
+      "conservative_bytes": 13438177280,
+      "memory_current_bytes": 16424030208,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721438208
+    },
+    {
+      "at_s": 2.3316158420057036,
+      "conservative_bytes": 13442379776,
+      "memory_current_bytes": 16428146688,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721438208
+    },
+    {
+      "at_s": 3.8347538670059294,
+      "conservative_bytes": 13438337024,
+      "memory_current_bytes": 16424058880,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721425920
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "metadata_seal": 120,
+    "saved_consumer": 300,
+    "postcheck": 20,
+    "cleanup": 20,
+    "planned_work_phases_total": 460,
+    "whole": 480
+  },
+  "whole_cap_s": 480,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; guest boot and separately assigned source/check lanes. No runtime-performance qualification.",
+  "admission": {
+    "observed_guest_rss_bytes": 3004878848,
+    "remaining_guest_forecast_bytes": 753217536,
+    "analysis_additional_forecast_bytes": 1342177280,
+    "conservative_plus_forecast_bytes": 15532613632,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 16721,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "binding_sha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:saved-consumer"
+  },
+  "work_elapsed_s": 2.8503862020152155,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.8726823889883235,
+  "outputs": {
+    "saved-consumer.txt": {
+      "bytes": 152,
+      "sha256": "e5e79124a18c74c679c258e6de8bc69109805a20d5577c3df6759a49af64685d"
+    },
+    "metadata-seal.txt": {
+      "bytes": 222,
+      "sha256": "91753be47ed2f71ee63fd873a1d960fc0e774c4c11c6afc4125864b2172361c8"
+    }
+  },
+  "post_elapsed_s": 0.11857146400143392,
+  "whole_elapsed_s": 3.8417570290039293
+}

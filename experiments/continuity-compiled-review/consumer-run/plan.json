@@ -6,8 +6,8 @@
   "pins": [
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/consumer-run/run.py",
-      "bytes": 8607,
-      "sha256": "f419a839d13e88d66146b63bc14ea69f748e4cfe7aa38dacc0ba4ada8296f626"
+      "bytes": 8609,
+      "sha256": "fdd55e1e842a31e1f0f6d829b601c02680411552525ea30270365376997407c3"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/source-plan.json",
@@ -227,5 +227,7 @@
   "sample_period_s": 0.5,
   "sanitized_output_bytes": 67108864,
   "no_GT_or_estimator": true,
-  "no_old_consumer_edits": true
+  "no_old_consumer_edits": true,
+  "inherited_per_file_hard_limit_bytes": 134217728,
+  "output_enforcement_scope": "old helper128MiB per-file inherited hard cap; unchanged consumer64MiB final aggregate and outer sampled0.5s64MiB aggregate stop; overshoot must be recorded, not called hard aggregate quota"
 }

@@ -52,7 +52,7 @@ def send(row,sig):
 def command(name,argv,cap,as_limit=None):
  pins();watch();stage={'name':name,'argv':argv,'cap_s':cap,'status':'pending'};r['stages'].append(stage);save();at=time.monotonic();log=OUT/(name+'.txt');p=None
  def limits():
-  resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(64*1024**2,64*1024**2))
+  resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(128*1024**2,128*1024**2))
   if as_limit is not None:resource.setrlimit(resource.RLIMIT_AS,(as_limit,as_limit))
  try:
   env={k:v for k,v in os.environ.items()if k not in ['NODE_OPTIONS','NODE_PATH','LD_PRELOAD']};env['PYTHONDONTWRITEBYTECODE']='1';r['removed_ambient_variable_names']=sorted(set(os.environ)&{'NODE_OPTIONS','NODE_PATH','LD_PRELOAD'})
