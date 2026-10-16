@@ -92,6 +92,15 @@ describe("explicit build configuration and lazy native root selection", () => {
   });
 });
 describe("actual capture and Basalt composition with mocked native/worker boundaries", () => {
+  it("exposes the accessible versioned Worker marker without inventing startup success", () => {
+    render(React.createElement(IndoorCloudSelfTest)); expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open offline Basalt" }));
+    const text = screen.getByText(/^WALKTHU_WORKER_STATUS /).textContent!;
+    expect(JSON.parse(text.slice("WALKTHU_WORKER_STATUS ".length))).toMatchObject({ protocol: "walkthu-cloud-worker-status/v2",
+      phase: "idle", generation: null, completedFrames: null, kernelReadyObserved: false, transportAckSuccesses: null, imuAbiCommandCount: null, nativeQualified: false, metricPose: null });
+    expect(native.workerCalls).toBe(0); expect(native.permission).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Close" })); expect(screen.queryByText(/^WALKTHU_WORKER_STATUS /)).toBeNull();
+  });
   it("requests no camera or Worker on the initial local menu", () => {
     render(React.createElement(IndoorCloudSelfTest)); expect(native.permission).not.toHaveBeenCalled(); expect(native.workerCalls).toBe(0); expect(native.mounts).toBe(0);
     expect(screen.getByText(/Events 0 · candidates 0 · losses 0/)).toBeTruthy();
@@ -171,7 +180,7 @@ describe("actual accepted-frame/awaited-ACK diagnostics without raw-event exposu
     await act(async () => { native.props?.onFrame({ nativeEvent: rawFrame() }); });
     expect(summaries.at(-1)).toMatchObject({ counterScope: "controller-instance-lifetime", framesAccepted: 1, transportAckSuccesses: 1, transportAckFailures: 0 });
     expect(Object.isFrozen(summaries.at(-1))).toBe(true);
-    expect(Object.keys(summaries.at(-1)!)).toEqual(["counterScope", "generation", "phase", "active", "framesAccepted", "imuBatchesAccepted", "imuSamplesAccepted", "auxiliaryBatchesAccepted", "transportAckSuccesses", "transportAckFailures"]);
+    expect(Object.keys(summaries.at(-1)!)).toEqual(["counterScope", "generation", "phase", "active", "framesAccepted", "imuBatchesAccepted", "imuSamplesAccepted", "auxiliaryBatchesAccepted", "transportAckSuccesses", "transportAckFailures", "frameAckSuccesses", "imuAckSuccesses", "auxiliaryAckSuccesses"]);
     expect(native.mounts).toBe(1);
   });
 });

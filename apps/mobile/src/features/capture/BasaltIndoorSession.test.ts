@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NativeCaptureFrame } from "./indoor-capture-controller";
 import { BASALT_OBSERVED_MODULE_SHA256 } from "../../../../../packages/shared/src/indoor/basalt-provider-state";
 import type { BasaltConditionalCandidate } from "../../../../../packages/shared/src/indoor/basalt-provider-state";
+import type { NativeWorkerState } from "../../../../../experiments/native-worker-vio/processor.mjs";
+import type { CloudWorkerStatus } from "./cloud-worker-status";
 const host = vi.hoisted(() => ({
   active: "active", assets: true, native: true, listeners: new Set<(state: string) => void>(), back: null as null | (() => boolean),
   hookCalls: 0, options: null as null | { onCandidate(c: BasaltConditionalCandidate | null, source: unknown): void; onState(s: unknown): void },
@@ -75,8 +77,8 @@ function frame(index = 1): Record<string, unknown> {
     pixelsBase64: Buffer.from(new Uint8Array(160 * 120)).toString("base64"), captureResultMatched: false, captureResult: null, captureResultFrameNumber: null,
     mappingErrorNs: null, intrinsics: null, extrinsics: null, mirroring: "unknown", acquisitionQualification: "unknown", backendCalibrationEligible: false };
 }
-const view = (events: IndoorTrackingEvent[] = [], diagnostics: BasaltSessionDiagnostic[] = [], scope = "owner/walk", close = vi.fn()) =>
-  React.createElement(BasaltIndoorSession, { ownerScope: scope, onClose: close, onEvent: (event, diagnostic) => { events.push(event); diagnostics.push(diagnostic); } });
+const view = (events: IndoorTrackingEvent[] = [], diagnostics: BasaltSessionDiagnostic[] = [], scope = "owner/walk", close = vi.fn(), onWorkerDiagnostics?: (status: CloudWorkerStatus) => void) =>
+  React.createElement(BasaltIndoorSession, { ownerScope: scope, onClose: close, onWorkerDiagnostics, onEvent: (event, diagnostic) => { events.push(event); diagnostics.push(diagnostic); } });
 async function open() {
   fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(await screen.findByRole("button", { name: "Start camera" }));
   await screen.findByTestId("authored-native-camera");
@@ -89,6 +91,55 @@ beforeEach(() => {
   host.frame.mockReset().mockImplementation(async (packet: NativeCaptureFrame) => {
     if (host.emit) { const c = candidate(packet); host.mutation?.(c); host.options?.onCandidate(c, evidence(packet, c)); }
     return { state: "observed", featureCount: 12, reason: "authored-fake-worker-output" };
+  });
+});
+const workerState = (patch: Partial<NativeWorkerState> = {}): NativeWorkerState => ({ phase: "ready", reason: "actual-worker-ready-awaiting-bracketed-source",
+  generation: 0, startupFramesNotAdmitted: 1, startupImuRecordsUnknown: 7, completedFrames: 0, nativeQualified: false,
+  metricPose: null, graphHealth: null, continuityQualified: null, conditionalEligible: false, lastBackend: null, ...patch });
+describe("optional actual-controller/Worker diagnostic projection with authored native/Worker seams", () => {
+  it("reports Worker completion and actual native ACK fulfillment separately", async () => {
+    let complete!: () => void, acknowledge!: (value: boolean) => void;
+    const work = new Promise<void>(resolve => { complete = resolve; });
+    const ack = new Promise<boolean>(resolve => { acknowledge = resolve; });
+    const markers: CloudWorkerStatus[] = []; host.emit = false; host.frameAck.mockReturnValueOnce(ack);
+    host.frame.mockImplementationOnce(async () => {
+      const owner = host.options; owner?.onState(workerState()); await work;
+      owner?.onState(workerState({ completedFrames: 1, lastBackend: { actualConsumedNs: "12", backendConsumedGridTimes: ["2", "7", "12"], raw: "must-not-export" } }));
+      return { state: "seeded", featureCount: 0, reason: "authored-worker-contract" };
+    });
+    render(view([], [], "owner/walk", vi.fn(), value => markers.push(value))); await open(); await send();
+    expect(markers.at(-1)).toMatchObject({ phase: "ready", completedFrames: 0, kernelReadyObserved: true, transportAckSuccesses: 0 });
+    await act(async () => { complete(); });
+    expect(markers.at(-1)).toMatchObject({ completedFrames: 1, lastConsumedDerivedGridRecords: 3, transportAckSuccesses: 0 });
+    await act(async () => { acknowledge(true); });
+    await waitFor(() => expect(markers.at(-1)?.frameAckSuccesses).toBe(1));
+    expect(markers.at(-1)?.imuAckSuccesses).toBe(0);
+    expect(JSON.stringify(markers)).not.toMatch(/must-not-export|pixelsBase64|actualConsumedNs|targetNs|quaternion/);
+  });
+  it("commits a replacement diagnostics observer without restarting the active source", async () => {
+    const first: CloudWorkerStatus[] = [], second: CloudWorkerStatus[] = [];
+    const ui = render(view([], [], "owner/walk", vi.fn(), value => first.push(value)));
+    await open(); const owner = host.options, resetCount = host.reset.mock.calls.length;
+    ui.rerender(view([], [], "owner/walk", vi.fn(), value => second.push(value)));
+    const oldCount = first.length;
+    act(() => owner?.onState(workerState()));
+    expect(first).toHaveLength(oldCount); expect(second.at(-1)).toMatchObject({ phase: "ready", kernelReadyObserved: true });
+    expect(host.reset).toHaveBeenCalledTimes(resetCount); expect(host.permission).toHaveBeenCalledOnce();
+    expect(screen.getByTestId("authored-native-camera")).toBeTruthy();
+  });
+  it("scope replacement ignores old Worker callbacks without reviving readiness", async () => {
+    const markers: CloudWorkerStatus[] = []; const ui = render(view([], [], "first", vi.fn(), value => markers.push(value)));
+    await open(); const old = host.options; act(() => old?.onState(workerState()));
+    ui.rerender(view([], [], "second", vi.fn(), value => markers.push(value)));
+    const count = markers.length; act(() => old?.onState(workerState({ completedFrames: 999 })));
+    expect(markers).toHaveLength(count); expect(markers.at(-1)).toMatchObject({ phase: "retired", kernelReadyObserved: false });
+    fireEvent.click(screen.getByRole("checkbox")); expect(markers.at(-1)).toMatchObject({ phase: "idle", completedFrames: null, kernelReadyObserved: false });
+  });
+  it("keeps a genuine Worker failure visible after camera retirement", async () => {
+    const markers: CloudWorkerStatus[] = []; render(view([], [], "owner/walk", vi.fn(), value => markers.push(value))); await open();
+    act(() => host.options?.onState(workerState({ phase: "failed", reason: "native-processor-total-frame-deadline" })));
+    expect(markers.at(-1)).toMatchObject({ phase: "failed", reason: "native-processor-total-frame-deadline", kernelReadyObserved: false, transportAckSuccesses: null });
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("false");
   });
 });
 afterEach(cleanup);

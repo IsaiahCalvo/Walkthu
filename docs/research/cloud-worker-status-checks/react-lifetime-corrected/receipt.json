@@ -1,0 +1,68 @@
+{
+  "state": "failed",
+  "cpu": 1,
+  "whole_cap_s": 120,
+  "contention": "Concurrent full verification CPU1, native APK0/3 and JS lifecycle CPU2; functional checks only, no latency or hardware qualification",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "e44e6ee59718cf50bacf14dbbf5c6340226b46b4900bed03ea5d92af9ed91e9b",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "0e7c796cb6fdbba9059c59735a92d999ebb6c00a6aba7a77a8fcbd9d2738dc2b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "6893dbd5bab9360f19060bb01d972164cf2a9ceb9b8bb1b4e3e4217a914c5555",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf",
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": "f0ad09f2a54e17759440fc3983daa29458dd2b684682b81895f806dacb659557"
+  },
+  "source_change": "Actual React ref lifetime ownership and commit-time origin; replacement observer regression",
+  "stages": [
+    {
+      "label": "tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/BasaltIndoorSession.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile",
+      "cap_s": 55,
+      "state": "passed",
+      "pid": 283013,
+      "exit_code": 0,
+      "wall_s": 45.970562582981074,
+      "final_owned_group": [],
+      "log_sha256": "66b6c830a7b4999ffec99e6b3cfeb1214e86c91027ee532e0413d244309be0c0"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.test.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "cap_s": 60,
+      "state": "failed",
+      "pid": 283238,
+      "timed_out": true,
+      "exit_code": -15,
+      "wall_s": 60.38845127800596,
+      "final_owned_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 106.63382336401264,
+  "cumulative_check_wall_s": 233.68245456399745
+}

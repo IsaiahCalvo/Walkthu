@@ -6,8 +6,9 @@ import { BASALT_OBSERVED_MODULE_SHA256 } from "../../../../../packages/shared/sr
 import type { BasaltConditionalCandidate } from "../../../../../packages/shared/src/indoor/basalt-provider-state";
 import { useOfflineNativeWorkerProcessor } from "../../../../../experiments/native-worker-vio/OfflineNativeWorkerHost";
 import type { NativeWorkerState, NativeWorkerSourceEvidence } from "../../../../../experiments/native-worker-vio/processor.mjs";
-import { IndoorCaptureSession } from "./IndoorCaptureSession";
+import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
 import type { IndoorCaptureProcessor, NativeCaptureFrame } from "./indoor-capture-controller";
+import { createCloudWorkerStatus, type CloudWorkerStatus } from "./cloud-worker-status";
 
 export type BasaltSessionDiagnostic = Readonly<{
   state: "waiting" | "conditional" | "lost"; reason: string;
@@ -20,6 +21,8 @@ export type BasaltIndoorSessionProps = {
   ownerScope: string;
   onEvent(event: IndoorTrackingEvent, diagnostic: BasaltSessionDiagnostic): void;
   onClose(): void;
+  /** Optional primitive diagnostics only; never a candidate or raw sensor sink. */
+  onWorkerDiagnostics?(status: CloudWorkerStatus): void;
 };
 const id = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 256;
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -35,7 +38,8 @@ function BasaltOwner(props: BasaltIndoorSessionProps) {
   const [allowExperimentalModel, setAllowExperimentalModel] = useState(false);
   const [appActive, setAppActive] = useState(AppState.currentState === "active");
   const [message, setMessage] = useState("Enable experimental tracking to start.");
-  const latest = useRef(props); latest.current = props;
+  const latest = useRef(props);
+  useLayoutEffect(() => { latest.current = props; }, [props]);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
       setAppActive(state === "active");
@@ -69,16 +73,25 @@ function rawCandidate(c: BasaltConditionalCandidate): NonNullable<BasaltSessionD
     captureId: c.captureId, continuousLandmarks: c.continuousLandmarks, consecutiveSupportedEmissions: c.consecutiveSupportedEmissions });
 }
 function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
-  const latest = useRef(props); latest.current = props;
+  const latest = useRef(props);
+  useLayoutEffect(() => { latest.current = props; }, [props]);
   const [status, setStatus] = useState("Preparing offline tracking.");
-  const resources = useMemo(() => {
-    if (++instances > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-instance-overflow");
-    return { epoch: "basalt-session-" + instances, origin: performance.now(), mounted: false, retired: false,
-      serial: 0, receipt: 0, context: null as string | null, target: null as bigint | null,
-      lastRaw: null as BasaltSessionDiagnostic["raw"], sourceInput: null as NativeWorkerSourceEvidence | null,
-      pendingFrame: null as NativeCaptureFrame | null };
+  // Mutable ownership belongs to this ref, not to a memoized render value.
+  // Receipt origin and software instance identity are established only on commit.
+  const resourcesRef = useRef({ epoch: "", origin: 0, mounted: false, retired: false,
+    serial: 0, receipt: 0, context: null as string | null, target: null as bigint | null,
+    lastRaw: null as BasaltSessionDiagnostic["raw"], sourceInput: null as NativeWorkerSourceEvidence | null,
+    pendingFrame: null as NativeCaptureFrame | null, workerDiagnostics: createCloudWorkerStatus() });
+  const publishWorkerDiagnostics = useCallback((value: CloudWorkerStatus) => {
+    try { latest.current.onWorkerDiagnostics?.(value); } catch { /* Diagnostics cannot reject an ABI call or native ACK. */ }
   }, []);
+  const onCaptureDiagnostics = useCallback((value: IndoorCaptureDiagnostics) => {
+    const resources = resourcesRef.current;
+    if (!resources.mounted || resources.retired || !latest.current.onWorkerDiagnostics) return;
+    publishWorkerDiagnostics(resources.workerDiagnostics.capture(value));
+  }, [publishWorkerDiagnostics]);
   const emit = useCallback((candidate: BasaltConditionalCandidate | null, reason: string) => {
+    const resources = resourcesRef.current;
     let receipt = performance.now() - resources.origin;
     if (!finite(receipt) || receipt < resources.receipt) { if (candidate) return false; receipt = resources.receipt; }
     resources.receipt = receipt;
@@ -101,14 +114,17 @@ function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
     if (candidate) resources.lastRaw = raw;
     latest.current.onEvent(event, diagnostic);
     return true;
-  }, [resources]);
+  }, []);
   const retire = useCallback((reason: string) => {
+    const resources = resourcesRef.current;
     if (resources.retired) return;
     resources.retired = true; resources.pendingFrame = null;
+    if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.retire(reason));
     try { emit(null, reason); }
     finally { latest.current.onRetire(); }
-  }, [resources, emit]);
+  }, [emit, publishWorkerDiagnostics]);
   const onCandidate = useCallback((candidate: BasaltConditionalCandidate | null, sourceInput: NativeWorkerSourceEvidence | null) => {
+    const resources = resourcesRef.current;
     if (!resources.mounted || resources.retired) return;
     try {
     if (candidate === null) {
@@ -144,15 +160,18 @@ function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
     if (!emit(candidate, "observer-backed-conditional-unmeasured-model")) { retire("basalt-receipt-clock-invalid"); return; }
     setStatus("Conditional camera signal active.");
     } catch { retire("basalt-candidate-presentation-invalid"); }
-  }, [resources, retire, emit]);
+  }, [retire, emit]);
   const onState = useCallback((state: NativeWorkerState) => {
+    const resources = resourcesRef.current;
     if (!resources.mounted || resources.retired) return;
+    if (latest.current.onWorkerDiagnostics) publishWorkerDiagnostics(resources.workerDiagnostics.worker(state));
     if (state.phase === "failed") { retire("basalt-worker-failed"); return; }
     if (!resources.lastRaw) setStatus(state.phase === "waiting-model" ? "Camera model unavailable." : "Looking for a tracking signal.");
-  }, [resources, retire]);
+  }, [retire, publishWorkerDiagnostics]);
   const runtime = useOfflineNativeWorkerProcessor({ enabled: true, onState, onCandidate });
   const processor = useMemo<IndoorCaptureProcessor | undefined>(() => runtime.processor ? {
     async processFrame(frame) {
+      const resources = resourcesRef.current;
       if (resources.retired) throw Error("basalt-run-retired");
       resources.pendingFrame = frame;
       try { return await runtime.processor!.processFrame(frame); }
@@ -161,15 +180,27 @@ function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
     processImu: batch => runtime.processor!.processImu?.(batch),
     processAuxiliary: batch => runtime.processor!.processAuxiliary?.(batch),
     reset() { retire("basalt-camera-stopped"); runtime.processor!.reset(); },
-  } : undefined, [runtime.processor, retire, resources]);
+  } : undefined, [runtime.processor, retire]);
   useLayoutEffect(() => {
+    const resources = resourcesRef.current;
+    if (!resources.epoch) {
+      if (++instances > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-instance-overflow");
+      resources.epoch = "basalt-session-" + instances;
+      resources.origin = performance.now();
+    }
     resources.mounted = true;
+    publishWorkerDiagnostics(resources.workerDiagnostics.snapshot());
     return () => { resources.mounted = false; retire("basalt-session-retired"); };
-  }, [resources, retire]);
+  }, [retire, publishWorkerDiagnostics]);
+  useEffect(() => {
+    const resources = resourcesRef.current;
+    if (resources.mounted && !resources.retired && runtime.availability?.status === "unavailable")
+      publishWorkerDiagnostics(resources.workerDiagnostics.unavailable());
+  }, [runtime.availability?.status, publishWorkerDiagnostics]);
   return <View style={styles.container}>
     {runtime.host}
     <Text style={styles.status}>{runtime.availability?.status === "unavailable" ? "Offline tracking unavailable in this build." : status}</Text>
-    {processor ? <IndoorCaptureSession presentation="source-only" processor={processor}
+    {processor ? <IndoorCaptureSession presentation="source-only" processor={processor} onDiagnostics={props.onWorkerDiagnostics ? onCaptureDiagnostics : undefined}
       onClose={() => { retire("basalt-session-closed"); latest.current.onClose(); }} /> :
       <Pressable accessibilityRole="button" onPress={() => { retire("basalt-session-closed"); latest.current.onClose(); }}><Text style={styles.text}>Close</Text></Pressable>}
   </View>;

@@ -22,6 +22,7 @@ export type IndoorCaptureDiagnostics = Readonly<{
   generation: number; phase: IndoorCaptureSnapshot["phase"]; active: boolean;
   framesAccepted: number; imuBatchesAccepted: number; imuSamplesAccepted: number; auxiliaryBatchesAccepted: number;
   transportAckSuccesses: number; transportAckFailures: number;
+  frameAckSuccesses: number; imuAckSuccesses: number; auxiliaryAckSuccesses: number;
 }>;
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
@@ -50,8 +51,10 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
     framesAccepted: snapshot.framesReceived, imuBatchesAccepted: snapshot.imuBatchesReceived, imuSamplesAccepted: snapshot.imuSamplesReceived,
     auxiliaryBatchesAccepted: snapshot.auxiliaryBatchesReceived, transportAckSuccesses: snapshot.transportAcks, transportAckFailures: snapshot.transportAckFailures,
+    frameAckSuccesses: snapshot.frameAckSuccesses, imuAckSuccesses: snapshot.imuAckSuccesses, auxiliaryAckSuccesses: snapshot.auxiliaryAckSuccesses,
   }), [snapshot.generation, snapshot.phase, snapshot.active, snapshot.framesReceived, snapshot.imuBatchesReceived, snapshot.imuSamplesReceived,
-    snapshot.auxiliaryBatchesReceived, snapshot.transportAcks, snapshot.transportAckFailures]);
+    snapshot.auxiliaryBatchesReceived, snapshot.transportAcks, snapshot.transportAckFailures,
+    snapshot.frameAckSuccesses, snapshot.imuAckSuccesses, snapshot.auxiliaryAckSuccesses]);
   useEffect(() => {
     try { diagnosticsCallback.current?.(summary); } catch { /* Presentation failure cannot change native ACK or camera ownership. */ }
   }, [summary]);

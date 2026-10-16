@@ -153,6 +153,7 @@ export type IndoorCaptureSnapshot = Readonly<{
   imuBatchesReceived: number; imuSamplesReceived: number; imuBatchesProcessed: number;
   auxiliaryBatchesReceived: number; auxiliarySamplesReceived: number; auxiliaryBatchesProcessed: number;
   transportAcks: number; transportAckFailures: number;
+  frameAckSuccesses: number; imuAckSuccesses: number; auxiliaryAckSuccesses: number;
   featureState: FrameProcessing["state"]; featureCount: number; nativeDiagnostics: NativeCaptureDiagnostics;
   nativeClockRead: NativeClockReadDiagnostic | null; frameMetadata: AndroidCaptureQualification | null;
   /** Implementation/history report only. Neither value is an actual native CLOSED acknowledgement. */
@@ -282,6 +283,7 @@ export class IndoorCaptureController {
   private state: IndoorCaptureSnapshot = { phase: "idle", reason: "not-started", generation: 0, active: false, pixelsEnabled: false,
     framesReceived: 0, framesProcessed: 0, framesSkipped: 0, imuBatchesReceived: 0, imuSamplesReceived: 0, imuBatchesProcessed: 0,
     transportAcks: 0, transportAckFailures: 0, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(),
+    frameAckSuccesses: 0, imuAckSuccesses: 0, auxiliaryAckSuccesses: 0,
     auxiliaryBatchesReceived: 0, auxiliarySamplesReceived: 0, auxiliaryBatchesProcessed: 0, nativeClockRead: null, frameMetadata: null,
     cameraHandoffHistory: Object.freeze({ state: "unknown", value: null, reason: "camera-not-started" }),
     backendConsumedWatermark: null, cameraCalibration: null, cameraImuExtrinsics: null, metricPose: null, walkingHeadingRad: null };
@@ -444,8 +446,10 @@ export class IndoorCaptureController {
       if (kind === "auxiliary" && !handle.acknowledgeAuxiliary) throw new Error("auxiliary-ack-unavailable");
       const okay = await (kind === "frame" ? handle.acknowledgeFrame(token) : kind === "imu" ? handle.acknowledgeImu(token) : handle.acknowledgeAuxiliary!(token));
       if (!this.owns(ticket) || this.transport !== handle) return;
-      if (!okay) throw new Error("ack-rejected");
-      this.update({ transportAcks: count(this.state.transportAcks) });
+      if (okay !== true) throw new Error("ack-rejected");
+      const channel = kind === "frame" ? { frameAckSuccesses: count(this.state.frameAckSuccesses) } :
+        kind === "imu" ? { imuAckSuccesses: count(this.state.imuAckSuccesses) } : { auxiliaryAckSuccesses: count(this.state.auxiliaryAckSuccesses) };
+      this.update({ transportAcks: count(this.state.transportAcks), ...channel });
     } catch { if (this.owns(ticket) && this.transport === handle) { this.stop("transport-ack-failed"); this.update({ phase: "failed", transportAckFailures: count(this.state.transportAckFailures) }); } }
   }
   async receiveFrame(ticket: number, raw: unknown): Promise<void> {

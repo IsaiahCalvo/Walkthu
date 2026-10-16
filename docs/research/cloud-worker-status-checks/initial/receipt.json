@@ -1,0 +1,69 @@
+{
+  "state": "failed",
+  "cpu": 2,
+  "whole_cap_s": 180,
+  "source_sha256": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "064a71930e622cb0560bc42cb960b32b3b201653a17283380475a7af78a944d0",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "e825c9bdebe3e64c9bbe8f36474c47045d2ee57d4941b7a82334aa681c67aab3",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": "0e7c796cb6fdbba9059c59735a92d999ebb6c00a6aba7a77a8fcbd9d2738dc2b",
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": "6893dbd5bab9360f19060bb01d972164cf2a9ceb9b8bb1b4e3e4217a914c5555",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "84a4e94bbae6320058c7f5b712b2a05f121e0868b6bdf1731d7d33aa95e42c8f",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "056025b32abb50075c472b557cefd5811548c4e10f07a42e80b70b88d36813a3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "9681b1fd6ac524113ca0c88b48e5a352b39d36091a2ee255a12e741353cc5a62",
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf",
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": "9d791c9bad1e96cddd35f0db1932df0af50e1b8d543cae0fc4a8748da1b91355"
+  },
+  "contention": "Concurrent native APK0/3 and full verification1; unit functional only, no phone/performance qualification",
+  "stages": [
+    {
+      "label": "tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/BasaltIndoorSession.test.ts",
+        "src/features/capture/IndoorCloudSelfTest.test.ts",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "src/features/capture/cloud-worker-status.test.ts",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile",
+      "cap_s": 120,
+      "state": "failed",
+      "pid": 280579,
+      "exit_code": 1,
+      "wall_s": 50.02142928901594,
+      "final_owned_group": [],
+      "log_sha256": "1e4e9ffbd7cdfc6b25f0d0b8bfbfa6502e262284466216f00f3bad7cd9bc5057"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+        "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+        "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.ts",
+        "apps/mobile/src/features/capture/cloud-worker-status.test.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "cap_s": 40,
+      "state": "failed",
+      "pid": 280963,
+      "timed_out": true,
+      "exit_code": -15,
+      "wall_s": 40.137228497012984,
+      "final_owned_group": [],
+      "log_sha256": "9482d0e3c809e157653579737a9afa47bbb7330c642682c43fd6b2ac00bc2da8"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 91.17113596899435
+}

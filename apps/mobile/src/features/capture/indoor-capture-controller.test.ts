@@ -33,6 +33,38 @@ async function running(processor?: IndoorCaptureProcessor) {
   controller.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "warming" });
   return { controller, ticket, acknowledgements };
 }
+describe("per-channel native ACK completion", () => {
+  it("counts IMU fulfillment without inventing a pending frame ACK", async () => {
+    const pending = deferred<boolean>(); const { controller: c, ticket, acknowledgements: ack } = await running();
+    ack.acknowledgeFrame.mockReturnValueOnce(pending.promise);
+    const frame = c.receiveFrame(ticket, event()); await c.receiveImu(ticket, imuEvent());
+    expect(c.snapshot()).toMatchObject({ transportAcks: 1, frameAckSuccesses: 0, imuAckSuccesses: 1, auxiliaryAckSuccesses: 0 });
+    pending.resolve(true); await frame;
+    expect(c.snapshot()).toMatchObject({ transportAcks: 2, frameAckSuccesses: 1, imuAckSuccesses: 1, transportAckFailures: 0 }); c.stop();
+  });
+  it.each(["frame", "imu"] as const)("does not count rejected or truthy-nonboolean %s acknowledgements", async kind => {
+    for (const rejected of [false, 1 as unknown as boolean]) {
+      const { controller: c, ticket, acknowledgements: ack } = await running();
+      (kind === "frame" ? ack.acknowledgeFrame : ack.acknowledgeImu).mockResolvedValueOnce(rejected);
+      await (kind === "frame" ? c.receiveFrame(ticket, event()) : c.receiveImu(ticket, imuEvent()));
+      expect(c.snapshot()).toMatchObject({ phase: "failed", transportAcks: 0, frameAckSuccesses: 0, imuAckSuccesses: 0, transportAckFailures: 1 });
+    }
+  });
+  it.each(["frame", "imu"] as const)("ignores successful stale %s ACK after stop/restart", async kind => {
+    const pending = deferred<boolean>(); const { controller: c, ticket, acknowledgements: ack } = await running();
+    (kind === "frame" ? ack.acknowledgeFrame : ack.acknowledgeImu).mockReturnValueOnce(pending.promise);
+    const work = kind === "frame" ? c.receiveFrame(ticket, event()) : c.receiveImu(ticket, imuEvent());
+    c.stop(); await c.start(); pending.resolve(true); await work;
+    expect(c.snapshot()).toMatchObject({ transportAcks: 0, frameAckSuccesses: 0, imuAckSuccesses: 0 }); c.stop();
+  });
+  it("requires the exact transport handle even when generation is unchanged", async () => {
+    const pending = deferred<boolean>(); const { controller: c, ticket, acknowledgements: ack } = await running();
+    ack.acknowledgeFrame.mockReturnValueOnce(pending.promise); const work = c.receiveFrame(ticket, event());
+    c.setTransport(ticket, { acknowledgeFrame: async () => true, acknowledgeImu: async () => true });
+    pending.resolve(true); await work;
+    expect(c.snapshot()).toMatchObject({ transportAcks: 0, frameAckSuccesses: 0, imuAckSuccesses: 0 }); c.stop();
+  });
+});
 function texture(dx = 0): Uint8Array {
   const source = new Uint8Array(160 * 120); let seed = 504;
   for (let i = 0; i < source.length; i++) { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; source[i] = seed & 255; }
