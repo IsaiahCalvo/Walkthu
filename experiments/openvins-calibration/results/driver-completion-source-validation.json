@@ -1,0 +1,41 @@
+{
+  "scope": "Authored source guards and Python child supervisor controls only; no compiler/loader/estimator/public dataset",
+  "source_commit": "571d2c4",
+  "source_freeze_sha256": "ebe44744253fe25281a3b23cd57a6899f892cc1c4e588d9bea767b5419b2e665",
+  "syntax_files": 4,
+  "current_freeze_owned_hashes_verified": 119,
+  "prior600_freeze_owned_hashes_unchanged": 100,
+  "driver_only_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_driver_completion.py' -v",
+    "passed": 12,
+    "failed": 0,
+    "wall_s": 0.367
+  },
+  "shared_supervisor_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_resume.py' -v",
+    "passed": 16,
+    "failed": 0,
+    "wall_s": 0.816
+  },
+  "initial_authored_assertion_failure": "An unknown-header test modified a cached record first and expected the later unpinned-input error. The cached-record guard correctly rejected it. The test now modifies only the new driver record; production guards unchanged by this correction.",
+  "logs": {
+    "initial_driver_authored_failure": {
+      "path": "/tmp/walkthu-openvins-driver-only-authored-initial-failure.log",
+      "sha256": "a3c3cccec014b3828f606ac4d1921721f74bdce587b1f1772b546e5e1766163e"
+    },
+    "final_driver_authored": {
+      "path": "/tmp/walkthu-openvins-driver-only-final-authored.log",
+      "sha256": "c26e69248ad0af3721efde153b1355777bf9442b20328cdf12760ff16c8fb707"
+    },
+    "frozen_shared_supervisor_authored": {
+      "path": "/tmp/walkthu-openvins-driver-shared-supervisor-authored.log",
+      "sha256": "6c63a1ed6b15223431c1306f7a18b97fe51ba3386cde872ada28d4235c93e4d7"
+    }
+  },
+  "public_sensor_image_reference_access": false,
+  "actual_driver_executed": false,
+  "calibration_recovery": null,
+  "independent_review": "pending",
+  "parent_CPU_release": "not_received",
+  "native_stage_launched": false
+}
