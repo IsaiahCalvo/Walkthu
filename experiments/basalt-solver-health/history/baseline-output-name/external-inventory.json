@@ -1,0 +1,27 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-a3899e19-34bb-45bb-8355-566c9586f40e/baseline.wasm",
+    "bytes": 4658685,
+    "sha256": "e6a6b5278b46643ced3128ecbcff368fb6aa84aac4700ee56673615ee6a2e348"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-a3899e19-34bb-45bb-8355-566c9586f40e/original659-exact-relink.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-a3899e19-34bb-45bb-8355-566c9586f40e/pure-source-controls.txt",
+    "bytes": 988,
+    "sha256": "faec62549975b585cf2fbdf26216758e2d9c5e70637a0a09d3df449b6bd1a216"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-a3899e19-34bb-45bb-8355-566c9586f40e/receipt.json",
+    "bytes": 479408,
+    "sha256": "a729e12af2eaf450df629573716995b42b7dfe10870535f39f4fb0cac923e85a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-solver-health-external/build-a3899e19-34bb-45bb-8355-566c9586f40e/sdk-verify.txt",
+    "bytes": 649,
+    "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+  }
+]

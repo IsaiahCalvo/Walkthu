@@ -23,8 +23,8 @@
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/build_debug.py",
       "realpath": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/build_debug.py",
-      "bytes": 7274,
-      "sha256": "81b33411e5b7330ba977fce5594746da5ad2826fb2238ffc8d4d23b3a355a4ba"
+      "bytes": 7312,
+      "sha256": "44112f27137af2bbb47ed5f83d3a2ee14de310d53f4fec9b83a7c654d384d4cf"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/debug-artifact-protocol.md",
@@ -59,8 +59,8 @@
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/prepare_debug_plan.py",
       "realpath": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/prepare_debug_plan.py",
-      "bytes": 4504,
-      "sha256": "6cc47d2b4bc0058dfcd42e5745acd3dcf34426628ba277b8e35d34314115ef77"
+      "bytes": 4512,
+      "sha256": "29dd538439ba502ebcb92ae6d6aa37316801c3733c3a6a55484bdf10c5e3a60c"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/protocol.md",
@@ -204,7 +204,7 @@
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace-template.json",
       "realpath": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace-template.json",
       "bytes": 14663,
-      "sha256": "088d4eafb098c002813855641b5e0ee020d85f3705e0f1bb2f53772ff4b511a1"
+      "sha256": "15c4f680dcdfb4a444b5331d8c3fb0eaef157b8bdd51448fdd4347313b2b847c"
     }
   ],
   "known_sha256": {
@@ -1445,7 +1445,7 @@
     "-Wl,-z,stack-size=8388608",
     "-Wl,--allow-undefined-file=/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/exception-imports.txt",
     "-o",
-    "@FOLDER@/baseline.wasm",
+    "@FOLDER@/baseline/reactor.wasm",
     "/workspace/scratch/basalt-incremental-support-external/build/wasm-bridge.o",
     "-mexec-model=reactor",
     "-Wl,--export=walkthu_alloc",

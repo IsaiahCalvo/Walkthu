@@ -1,0 +1,17 @@
+✔ only debug flag changes; grid40/16attempt constraints preserved (8.53018ms)
+✔ actual formatter order preserves rejected then accepted backtracking and diagnostic-only tiny step (2.007598ms)
+✔ nonfinite debug metric remains explicit null/failed evidence, never zero (9.853296ms)
+✔ missing result, duplicated or noncontiguous iteration cannot masquerade as complete (0.933157ms)
+✔ parity excludes only real host time, preserves source clock/solver/numeric evidence (1.402449ms)
+✔ sealed original601 denominator+contiguous original calls; no reconstruction of missing rows (23.552675ms)
+✔ unsuccessful source footer or source_validfalse cannot become nominal trace (14.449434ms)
+✔ early prefix finish uses actual scope/handle but no create-only fields (0.772729ms)
+✔ persistedJSON signedzero normalization never tolerates a nonzero difference (1.910456ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 526.081276

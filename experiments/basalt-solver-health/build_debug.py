@@ -53,8 +53,9 @@ def main():
   replace=lambda cmd:[v.replace('@FOLDER@',str(folder))for v in cmd]
   command('pure-source-controls',[plan['node']['path'],'--test',str(HERE/'test_trace.mjs')],45)
   command('sdk-verify',plan['sdk_command'],90)
+  (folder/'baseline').mkdir()
   command('original659-exact-relink',replace(plan['baseline_link']),60)
-  if sha(folder/'baseline.wasm')!=plan['baseline_module']['sha256']:raise ValueError('baseline659-byte-difference')
+  if sha(folder/'baseline/reactor.wasm')!=plan['baseline_module']['sha256']:raise ValueError('baseline659-byte-difference')
   r['original659_byte_exact_relink']=True;save()
   command('debug-wrapper-compile',replace(plan['compile']),300)
   known={**plan['known_sha256'],**{p['path']:p['sha256']for p in plan['sources']}};known.update({str(Path(p).resolve()):v for p,v in list(known.items())});r['actual_compile_dependencies']={}

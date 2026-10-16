@@ -1,0 +1,17 @@
+{
+  "status": "failed-retained",
+  "actual_exec_tool_exit_code": 1,
+  "elapsed_s": 22.612801312992815,
+  "source_unchanged": true,
+  "SDK_verified_files": 12158,
+  "source_controls_passed": 9,
+  "new_compile_executed": false,
+  "baseline_link_exit_code": 0,
+  "baseline_byte_guard_passed": false,
+  "section_diagnosis": "observedonlycustomname section difference: originalmoduleName reactor.wasm versusbaseline.wasm",
+  "original_bytes": 4658684,
+  "linked_bytes": 4658685,
+  "corrective_change": "preserveoriginaloutputbasename in fresh nestedbaseline/reactor.wasm; wholebytehash guardunchanged",
+  "remaining_owned": [],
+  "no_math_or_policy_or_tolerance_change": true
+}
