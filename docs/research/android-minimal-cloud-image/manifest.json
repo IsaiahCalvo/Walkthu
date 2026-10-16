@@ -1,0 +1,119 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8236,
+      "sha256": "23cf63fca3f0b66b7a6970c2ecf30cd3a8ef1674505f23148ae9c38a885337c6"
+    },
+    {
+      "path": "SOURCE-NOTICES.md",
+      "bytes": 562,
+      "sha256": "e4fae28c29ed8c64949429505c47b7f88b777374a57d27321612e59d07ab8c82"
+    },
+    {
+      "path": "acquisition.json",
+      "bytes": 24849,
+      "sha256": "1c88ca2bf1881d7ab2be21ad3f0a847def6e2fed1db511d646ebafd7017475b8"
+    },
+    {
+      "path": "findings.json",
+      "bytes": 4492,
+      "sha256": "a869792a1417cfb4d8420885e1043885fbee7b67bc939c846573cc5f14acdbab"
+    },
+    {
+      "path": "packages.json",
+      "bytes": 10437,
+      "sha256": "b63e2176f107b4b88d909c2cc8e57113dd91bedcfcc08689e8e11d04c002d036"
+    },
+    {
+      "path": "sources/android-sdk-license.txt",
+      "bytes": 16962,
+      "sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16"
+    },
+    {
+      "path": "sources/atd-source-props.txt",
+      "bytes": 392,
+      "sha256": "05f91f65e6caba1b1d00173a7b3b76441b2ff2e4f38438f5e23d3eedabdadee4"
+    },
+    {
+      "path": "sources/board-cpu.txt",
+      "bytes": 862,
+      "sha256": "265b3de40e6c057622cee3d38c78c619c90cfe69e84dbdefecdc67720979029b"
+    },
+    {
+      "path": "sources/disable-hardware.txt",
+      "bytes": 768,
+      "sha256": "3a51115a3ee2ecdeef272051f7f3f83d95e2bb698423b6320092c2f7bd46b2c9"
+    },
+    {
+      "path": "sources/fake-system-app-blueprint.txt",
+      "bytes": 597,
+      "sha256": "b31231d04dbf808a50e04f81d9f2f9f485a1bafed8adad8e0c3594244aac6011"
+    },
+    {
+      "path": "sources/goldfish-slim64.txt",
+      "bytes": 1565,
+      "sha256": "0c978c24d0a5e1d57897bbb415ea79975ebc2b984b8b4694eb8fa662d5ad230d"
+    },
+    {
+      "path": "sources/managed-device-doc-excerpts.html",
+      "bytes": 9138,
+      "sha256": "e0c993ed33d11288776584290f04e76db4adc5916613fdac7e9e68435cd0c81c"
+    },
+    {
+      "path": "sources/media-product.txt",
+      "bytes": 939,
+      "sha256": "177915a6883678c1cdfe101f9e06c14af7fdb6be47f285e238e44624b6f5a18b"
+    },
+    {
+      "path": "sources/ndk-abi-doc-excerpts.html",
+      "bytes": 1862,
+      "sha256": "5e1e74b42a43019e5bec15c36af6b6ffa50cfeb5b5aeb78358a012fb09916cc9"
+    },
+    {
+      "path": "sources/slim-handheld.txt",
+      "bytes": 1404,
+      "sha256": "72e2b94be014d53e305981019a6ba9d4d5e8567a3f1ae9147ae31384a728b623"
+    },
+    {
+      "path": "sources/slim-hardware.txt",
+      "bytes": 5611,
+      "sha256": "c73d66656f1e5c74c8a3782fc7fc619341f2f44a2a9639d9f224b6ad16a0fb45"
+    },
+    {
+      "path": "sources/slim-readme.txt",
+      "bytes": 48,
+      "sha256": "ab0883684d05ff14cc75db0d38cf596c5396ed83f562bccef2d84a3991d99586"
+    },
+    {
+      "path": "sources/slim-vendor.txt",
+      "bytes": 1155,
+      "sha256": "ce120d024731944361e1618ef50664ce15f88011d8e34c1e21158ea496e41c51"
+    },
+    {
+      "path": "sources/soong-x8664.txt",
+      "bytes": 5076,
+      "sha256": "76128216dce3f81997b3040bef0bb3184c98e7306b8190f25de0f6a3e1397bba"
+    },
+    {
+      "path": "sources/webview-blueprint.txt",
+      "bytes": 1690,
+      "sha256": "9ca81bdd1dd2c164469e279209c954ec884d86017cede5f0e12cee4410ca4920"
+    },
+    {
+      "path": "sources/webview-metadata.txt",
+      "bytes": 381,
+      "sha256": "7150d3c5317bcf7e5b35e26d72cb6bc942e0eea75c692f3869aaaf80a171f9cf"
+    },
+    {
+      "path": "sources/webview-provider-config.txt",
+      "bytes": 889,
+      "sha256": "0e622fc5bbc810020c5f11d5877ce34489213480bfe21272f9858759498842cf"
+    },
+    {
+      "path": "sources/webview-readme.txt",
+      "bytes": 955,
+      "sha256": "ea22b1d82299a261ea579cbc9d8584f72bc11ed2bc5ed8e889a0dbd1f02ea8d9"
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "cap_bytes": 4194304,
+  "observed_body_bytes": 1246923,
+  "records": [
+    {
+      "name": "atd.xml",
+      "url": "https://dl.google.com/android/repository/sys-img/android-atd/sys-img2-3.xml",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "google-atd.xml",
+      "url": "https://dl.google.com/android/repository/sys-img/google_atd/sys-img2-3.xml",
+      "final_url": "https://dl.google.com/android/repository/sys-img/google_atd/sys-img2-3.xml",
+      "status": 200,
+      "bytes": 150371,
+      "sha256": "4bfef651a7b322d5d66206b8a1844df6fc8bfc24ef05d8414a65b5fea638882b"
+    },
+    {
+      "name": "aosp.xml",
+      "url": "https://dl.google.com/android/repository/sys-img/android/sys-img2-3.xml",
+      "final_url": "https://dl.google.com/android/repository/sys-img/android/sys-img2-3.xml",
+      "status": 200,
+      "bytes": 186852,
+      "sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad"
+    },
+    {
+      "name": "goldfish-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "status": 200,
+      "bytes": 7053,
+      "sha256": "6ede1d819e8a1cb39b6c00c4edb32702466ee08c19037044ca031eeb011821ba"
+    },
+    {
+      "name": "products-tree.json",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/?format=JSON",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/?format=JSON",
+      "status": 200,
+      "bytes": 15915,
+      "sha256": "905aeb278bbd72593180942fe6b79051b214ec55404d6d84f8272d7ea995c131"
+    },
+    {
+      "name": "atd-doc.html",
+      "url": "https://developer.android.com/studio/test/gradle-managed-devices?hl=en",
+      "final_url": "https://developer.android.com/studio/test/managed-devices?hl=en",
+      "status": 200,
+      "bytes": 352176,
+      "sha256": "09fc55a4232b987b72e5a301ded20c7aa1b087918046c029eb418b4b4164b68b"
+    },
+    {
+      "name": "aosp-atd.xml",
+      "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/sys-img2-3.xml",
+      "final_url": "https://dl.google.com/android/repository/sys-img/aosp_atd/sys-img2-3.xml",
+      "status": 200,
+      "bytes": 150103,
+      "sha256": "da11e56cdce144eb7e13c50493f6c2726b9927e077cdad917e1b4bcaf5627de8"
+    },
+    {
+      "name": "goldfish-product-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/?format=JSON",
+      "status": 200,
+      "bytes": 1345,
+      "sha256": "3093270b336a10eba5b309627bc463921fdf9c2a55fd44dbaf501c11ae2bdfd1"
+    },
+    {
+      "name": "goldfish-build-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/build/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/build/?format=JSON",
+      "status": 200,
+      "bytes": 213,
+      "sha256": "97e5f43a2fa8e7bded248f17a70b6ca4c16cb5374b3092378245898db5027817"
+    },
+    {
+      "name": "goldfish-androidproducts.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/AndroidProducts.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/AndroidProducts.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1000,
+      "sha256": "75f9a7d7d7edb3f192b10a281d3a348f38b54a03992c7872396d3b15723ab0c0",
+      "decoded_bytes": 748,
+      "decoded_sha256": "28be4551395bdade9c2bb6338bff1ea732ec8a37280e5d422cfb20de628ddadd"
+    },
+    {
+      "name": "generic-system.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/generic_system.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/generic_system.mk?format=TEXT",
+      "status": 200,
+      "bytes": 6112,
+      "sha256": "dedf12f6ab9efd028c3468bab324bdc59be0fb0a5f0b72f549e4fe83b247b51d",
+      "decoded_bytes": 4583,
+      "decoded_sha256": "42b001b3de1d5d9fc74cd20eddd421eeb562c49fe0485e8bd387522b9b6bb11e"
+    },
+    {
+      "name": "aosp-x8664.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/aosp_x86_64.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/aosp_x86_64.mk?format=TEXT",
+      "status": 200,
+      "bytes": 3420,
+      "sha256": "92f953972de59f2afd6ae8286b5501886cae0fb81cf72683b6c86dab0a7226ba",
+      "decoded_bytes": 2565,
+      "decoded_sha256": "250757bf5378e95c9a483204fb0eb603cb2a86c86c07883c24d117d0edfe3267"
+    },
+    {
+      "name": "qemu-cpu-config.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/BoardConfigCommon.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/BoardConfigCommon.mk?format=TEXT",
+      "status": 200,
+      "bytes": 4388,
+      "sha256": "e88087621879a0c2553d9c3c7981a08c8947f86eff150c8b48fcc35c84ff7057",
+      "decoded_bytes": 3291,
+      "decoded_sha256": "6ac7f92a9c34043bf6046de0ef444a9a1102d4cfa24d15e16c0d141ebe685b5c"
+    },
+    {
+      "name": "slim-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/?format=JSON",
+      "status": 200,
+      "bytes": 898,
+      "sha256": "d7a95cc3a1401b0960a3c6d14123ec8a9784cfd753a9518ef261138b9c750d48"
+    },
+    {
+      "name": "atd-repo-tree.json",
+      "url": "https://android.googlesource.com/platform/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "goldfish-12-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-12.0.0_r1/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-12.0.0_r1/?format=JSON",
+      "status": 200,
+      "bytes": 10946,
+      "sha256": "9b5c7b66df3511d6a92e3b9dc21b8576abf7b7d6c704fbdf6b000b779bac4032"
+    },
+    {
+      "name": "goldfish-main-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/heads/main/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/heads/main/?format=JSON",
+      "status": 200,
+      "bytes": 5968,
+      "sha256": "56acc1a801d61105612f5b1c1bd415ed4de9aa426a952220cad2d854ebc213a2"
+    },
+    {
+      "name": "goldfish-slim64.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/64bitonly/product/sdk_slim_x86_64.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/64bitonly/product/sdk_slim_x86_64.mk?format=TEXT",
+      "status": 200,
+      "bytes": 2088,
+      "sha256": "af146e64c538c6af34d5cc3985c805658fd5831068c41f0f06998e5833c6b634",
+      "decoded_bytes": 1565,
+      "decoded_sha256": "0c978c24d0a5e1d57897bbb415ea79975ebc2b984b8b4694eb8fa662d5ad230d"
+    },
+    {
+      "name": "handheld-system.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/handheld_system.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/handheld_system.mk?format=TEXT",
+      "status": 200,
+      "bytes": 4812,
+      "sha256": "6f524e4360acb3da27811f5d67c7a406c45665162b350894ea12f3b90ef03de4",
+      "decoded_bytes": 3608,
+      "decoded_sha256": "8060cfb9fbe8f9b7a30470fd7585fa08240535efc87b5d42067eff39777db8a5"
+    },
+    {
+      "name": "handheld-product.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/handheld_product.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/handheld_product.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1668,
+      "sha256": "d1ab2af6816770dda4b41021e5b8ce2970b85113ab562a0bb6ef2f7dbcdbb315",
+      "decoded_bytes": 1249,
+      "decoded_sha256": "a450148917a5d5affd30d7b75f1bffb56a6b78678ba6bd4ed4472fae9da21c7a"
+    },
+    {
+      "name": "goldfish-board64.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/64bitonly/board/BoardConfig_x86_64.mk?format=TEXT",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "emulator-cpu.xml",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/android-emu/android/avd/hardware-properties.ini?format=TEXT",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "slim-readme.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/README?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/README?format=TEXT",
+      "status": 200,
+      "bytes": 64,
+      "sha256": "82ea67adb1f609cae280c675fbc7f4e23c4828d41af880fe3708fdfe73d534e3",
+      "decoded_bytes": 48,
+      "decoded_sha256": "ab0883684d05ff14cc75db0d38cf596c5396ed83f562bccef2d84a3991d99586"
+    },
+    {
+      "name": "slim-vendor.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/vendor.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/vendor.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1540,
+      "sha256": "a3b93be59b4ac42b4dee8c74d82ef6abb5ec2b31beb4c861624a9fb03f4d4d05",
+      "decoded_bytes": 1155,
+      "decoded_sha256": "ce120d024731944361e1618ef50664ce15f88011d8e34c1e21158ea496e41c51"
+    },
+    {
+      "name": "slim-handheld.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/slim_handheld.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/slim_handheld.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1872,
+      "sha256": "9ae7edff10f6d944f7ebf3ce160d9fcff51481bdd4d2f9cb9244df65c85a2a5c",
+      "decoded_bytes": 1404,
+      "decoded_sha256": "72e2b94be014d53e305981019a6ba9d4d5e8567a3f1ae9147ae31384a728b623"
+    },
+    {
+      "name": "goldfish-emu64-details.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/details.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/details.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1776,
+      "sha256": "46c275f40bd2ed973eeaad0eda84547c18b264f0fa9749997486ef5aaccd4391",
+      "decoded_bytes": 1330,
+      "decoded_sha256": "7e2181bb7989b1158368dda7484d74907da047e8774f96b08c3bb2242a07b08f"
+    },
+    {
+      "name": "atd-source-props.b64",
+      "url": "https://android.googlesource.com/platform/development/+/refs/tags/android-15.0.0_r1/sys-img/images_atd_source.prop_template?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/development/+/refs/tags/android-15.0.0_r1/sys-img/images_atd_source.prop_template?format=TEXT",
+      "status": 200,
+      "bytes": 524,
+      "sha256": "137567d49c28031307e45c0794b9bd34a5cd02a2f01ad84ea49133ca2180400e",
+      "decoded_bytes": 392,
+      "decoded_sha256": "05f91f65e6caba1b1d00173a7b3b76441b2ff2e4f38438f5e23d3eedabdadee4"
+    },
+    {
+      "name": "webview-chromium.b64",
+      "url": "https://android.googlesource.com/platform/frameworks/webview/+/refs/tags/android-15.0.0_r1/chromium/chromium.mk?format=TEXT",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "sdk-phone64.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/64bitonly/product/sdk_phone64_x86_64.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/64bitonly/product/sdk_phone64_x86_64.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1904,
+      "sha256": "0b87a8627ea800f1747d9d70a8207380dec9ca418bf52a5ed9550bd2299f924b",
+      "decoded_bytes": 1428,
+      "decoded_sha256": "eabf23dd481c8a49ce2046d7fedc6a9717f88244e9de96bd3aa5b87384ccaff1"
+    },
+    {
+      "name": "media-product.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/media_product.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/media_product.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1252,
+      "sha256": "d9478f7bfe3b5737fb632fc48cdb0166bafc36d7b28222aced91d8946fe4813c",
+      "decoded_bytes": 939,
+      "decoded_sha256": "177915a6883678c1cdfe101f9e06c14af7fdb6be47f285e238e44624b6f5a18b"
+    },
+    {
+      "name": "base-handheld.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/base_handheld.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/product/base_handheld.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1272,
+      "sha256": "71414b2e9998affd6bd7bca7b1b5959c020a955c6a62b53402c582e1475dc649",
+      "decoded_bytes": 952,
+      "decoded_sha256": "1483e75342e63dce93692518a2435761d08c3a546310cfd2747448ba2123d65d"
+    },
+    {
+      "name": "slim-hardware.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/data/etc/slim_handheld_core_hardware.xml?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/data/etc/slim_handheld_core_hardware.xml?format=TEXT",
+      "status": 200,
+      "bytes": 7484,
+      "sha256": "9022fa604c108160f92a78d8d8956ebd71c04149ca8d14f60bb5cf3fd3da2f8b",
+      "decoded_bytes": 5611,
+      "decoded_sha256": "c73d66656f1e5c74c8a3782fc7fc619341f2f44a2a9639d9f224b6ad16a0fb45"
+    },
+    {
+      "name": "disable-hardware.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/data/etc/android.hardware.disable.xml?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/data/etc/android.hardware.disable.xml?format=TEXT",
+      "status": 200,
+      "bytes": 1024,
+      "sha256": "1916ade7e4b905cc9f4eb193534ce7afbc7046779930041beaf8525d726be6cf",
+      "decoded_bytes": 768,
+      "decoded_sha256": "3a51115a3ee2ecdeef272051f7f3f83d95e2bb698423b6320092c2f7bd46b2c9"
+    },
+    {
+      "name": "emu64-board-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/?format=JSON",
+      "status": 200,
+      "bytes": 647,
+      "sha256": "fce5e41fe4200846570aae0cda85533ae5791aaf1d26124a4528b3d8aa279c31"
+    },
+    {
+      "name": "base-generic-board.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/board/generic_x86_64/BoardConfig.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/board/generic_x86_64/BoardConfig.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1412,
+      "sha256": "b0e655fd15447fcfbee87c060ebfe897a334ee1633207ae9479f2b9acb58230d",
+      "decoded_bytes": 1059,
+      "decoded_sha256": "1692996544d8ae5045e4cb83711d33ba22a14c784f21a0da26aad3943fd28a19"
+    },
+    {
+      "name": "board-cpu.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/BoardConfig.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/emu64x/BoardConfig.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1152,
+      "sha256": "036095cfb34aeb2db14901ff866b532b38ccda6c132d4f8e36e49176dc93cd4e",
+      "decoded_bytes": 862,
+      "decoded_sha256": "265b3de40e6c057622cee3d38c78c619c90cfe69e84dbdefecdc67720979029b"
+    },
+    {
+      "name": "ndk-abis.html",
+      "url": "https://developer.android.com/ndk/guides/abis?hl=en",
+      "final_url": "https://developer.android.com/ndk/guides/abis?hl=en",
+      "status": 200,
+      "bytes": 298389,
+      "sha256": "da7c6324093f02b682de3d9c6db0fc15ecf1b99dcd4e79f4cfd68029544854ca"
+    },
+    {
+      "name": "soong-x8664.b64",
+      "url": "https://android.googlesource.com/platform/build/soong/+/refs/tags/android-15.0.0_r1/cc/config/x86_64_device.go?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/soong/+/refs/tags/android-15.0.0_r1/cc/config/x86_64_device.go?format=TEXT",
+      "status": 200,
+      "bytes": 6768,
+      "sha256": "0c0ab7112a3aaa8b29d2c597bf69713327e77ef02b2dfb2781b6f10ae456bb77",
+      "decoded_bytes": 5076,
+      "decoded_sha256": "76128216dce3f81997b3040bef0bb3184c98e7306b8190f25de0f6a3e1397bba"
+    },
+    {
+      "name": "webview-prebuilt-tree.json",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "status": 200,
+      "bytes": 912,
+      "sha256": "f9ccacd7b33a24bc71bafec9200fb73e9ace1cab281e7f3eb71a5ae5066fce0b"
+    },
+    {
+      "name": "webview-framework-tree.json",
+      "url": "https://android.googlesource.com/platform/frameworks/webview/+/refs/tags/android-15.0.0_r1/?format=JSON",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "webview-provider-config.b64",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/core/res/res/xml/config_webview_packages.xml?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/core/res/res/xml/config_webview_packages.xml?format=TEXT",
+      "status": 200,
+      "bytes": 1188,
+      "sha256": "b8bcee894a1da5239e3eb83bce71f459acf133e18d6c1b121981e2290587cf00",
+      "decoded_bytes": 889,
+      "decoded_sha256": "0e622fc5bbc810020c5f11d5877ce34489213480bfe21272f9858759498842cf"
+    },
+    {
+      "name": "board-common.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/BoardConfigCommon.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/board/BoardConfigCommon.mk?format=TEXT",
+      "status": 200,
+      "bytes": 4388,
+      "sha256": "e88087621879a0c2553d9c3c7981a08c8947f86eff150c8b48fcc35c84ff7057",
+      "decoded_bytes": 3291,
+      "decoded_sha256": "6ac7f92a9c34043bf6046de0ef444a9a1102d4cfa24d15e16c0d141ebe685b5c"
+    },
+    {
+      "name": "webview-readme.b64",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/README.md?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/README.md?format=TEXT",
+      "status": 200,
+      "bytes": 1276,
+      "sha256": "aa5af95aac197bfeb17a0426c10654bef0ae79658fb1d3edaf99a6ddf02bc1a0",
+      "decoded_bytes": 955,
+      "decoded_sha256": "ea22b1d82299a261ea579cbc9d8584f72bc11ed2bc5ed8e889a0dbd1f02ea8d9"
+    },
+    {
+      "name": "webview-metadata.b64",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/METADATA?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/METADATA?format=TEXT",
+      "status": 200,
+      "bytes": 508,
+      "sha256": "6dfc53f23602dff8f6a6e3d0c49a722d58227b814db9212d53a21b143bd38cbb",
+      "decoded_bytes": 381,
+      "decoded_sha256": "7150d3c5317bcf7e5b35e26d72cb6bc942e0eea75c692f3869aaaf80a171f9cf"
+    },
+    {
+      "name": "webview-blueprint.b64",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/Android.bp?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/Android.bp?format=TEXT",
+      "status": 200,
+      "bytes": 2256,
+      "sha256": "12f5996fc5b56da16887d2d7af7552d3090e7d792af4161e545c3e030fcdfe65",
+      "decoded_bytes": 1690,
+      "decoded_sha256": "9ca81bdd1dd2c164469e279209c954ec884d86017cede5f0e12cee4410ca4920"
+    },
+    {
+      "name": "webview-prebuilt-subtree.json",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/prebuilt/?format=JSON",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/prebuilt/?format=JSON",
+      "status": 200,
+      "bytes": 612,
+      "sha256": "7f0a2605f93777301d2d6617d5c3c314dc38100f8d032e2dc89c9c2aa910c7cd"
+    },
+    {
+      "name": "base-product.b64",
+      "url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/base_product.mk?format=TEXT",
+      "final_url": "https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/target/product/base_product.mk?format=TEXT",
+      "status": 200,
+      "bytes": 1232,
+      "sha256": "b15af2d798718d0c629dbf23f66edec05726cb8d2ce513e4e28b5588041299cb",
+      "decoded_bytes": 923,
+      "decoded_sha256": "17c1bdba2ff4c7c8db4d3eb9dd11381997863a44badceffb199430df3b78dfa4"
+    },
+    {
+      "name": "v8-wasm-exceptions.html",
+      "url": "https://v8.dev/features/wasm-exceptions",
+      "error": "HTTPError:HTTP Error 404: Not Found"
+    },
+    {
+      "name": "fake-system-app-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/FakeSystemApp/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/FakeSystemApp/?format=JSON",
+      "status": 200,
+      "bytes": 630,
+      "sha256": "35915b2da6c60fc231fb0dcbb1e681c0541e0ad57556e05ef4101e45491266b3"
+    },
+    {
+      "name": "fake-system-app-blueprint.b64",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/FakeSystemApp/Android.bp?format=TEXT",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/FakeSystemApp/Android.bp?format=TEXT",
+      "status": 200,
+      "bytes": 796,
+      "sha256": "1dc2457f32760fe75d6d3dfb3277bed4232f68435f478e7a70f861661bd02853",
+      "decoded_bytes": 597,
+      "decoded_sha256": "b31231d04dbf808a50e04f81d9f2f9f485a1bafed8adad8e0c3594244aac6011"
+    },
+    {
+      "name": "slim-overlay-tree.json",
+      "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/overlay/?format=JSON",
+      "final_url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/slim/overlay/?format=JSON",
+      "status": 200,
+      "bytes": 498,
+      "sha256": "2c0981c6817be83c401dfdea4b990c25346cd3480bb44e87c89440f21eb28fe6"
+    },
+    {
+      "name": "webview-system-integration.json",
+      "url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/prebuilt/x86_64/?format=JSON",
+      "final_url": "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/android-15.0.0_r1/prebuilt/x86_64/?format=JSON",
+      "status": 200,
+      "bytes": 219,
+      "sha256": "6b58b25a115953bf8634de427f1dc4ea4f2b5af923617aec83db928645ab7302"
+    }
+  ]
+}

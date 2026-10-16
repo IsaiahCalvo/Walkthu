@@ -1,0 +1,35 @@
+Programming Guide</a></li>
+<li><a href="http://www.sco.com/developers/devspecs/abi386-4.pdf">System V Application Binary
+Interface: Intel386 Processor Architecture Supplement</a></li>
+</ul>
+
+<p>This ABI uses a 64-bit <code translate="no" dir="ltr">long double</code> (<a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">IEEE binary64</a> the same as <code translate="no" dir="ltr">double</code>, and not the more
+common 80-bit Intel-only <code translate="no" dir="ltr">long double</code>).</p>
+
+<h3 id="86-64" data-text="x86_64" tabindex="-1">x86_64</h3>
+
+<p>This ABI is for CPUs supporting the instruction set commonly referred to as
+&quot;x86-64-v2&quot;.</p>
+
+<p>Android's ABI includes the base instruction set plus
+<a href="https://en.wikipedia.org/wiki/MMX_%28instruction_set%29">MMX</a>,
+<a href="https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions">SSE</a>,
+<a href="https://en.wikipedia.org/wiki/SSE2">SSE2</a>,
+<a href="https://en.wikipedia.org/wiki/SSE3">SSE3</a>,
+<a href="https://en.wikipedia.org/wiki/SSSE3">SSSE3</a>,
+<a href="https://en.wikipedia.org/wiki/SSE4#SSE4.1">SSE4.1</a>,
+<a href="https://en.wikipedia.org/wiki/SSE4#SSE4.2">SSE4.2</a>, and
+the POPCNT instruction.</p>
+
+<p>The ABI does not include any other optional x86-64 instruction set
+extensions such as MOVBE, SHA, or any variant of AVX.
+You can still use these extensions, as long as you use runtime feature probing to
+enable them, and provide fallbacks for devices that do not support them.</p>
+
+<p>Refer to the following documents for more details:</p>
+
+<ul>
+<li><a href="http://www.agner.org/optimize/calling_conventions.pdf">Calling conventions for
+different C++ compilers and operating systems</a></li>
+<li>
+<a href="http://www.intel.com/content/www/us/en/processors/architectures-software-developer-manuals.html?iid=tech_vt_tech+64-32_manuals">

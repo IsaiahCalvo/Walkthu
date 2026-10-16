@@ -1,0 +1,149 @@
+<h2 id="gmd-atd" data-text="Use Automated Test Devices" tabindex="-1">Use Automated Test Devices</h2>
+
+<p>Build-managed devices support a type of emulator device called the Automated
+Test Device (ATD), which is optimized to reduce CPU and memory resources when
+running your instrumented tests. ATDs improve runtime performance in a few ways:</p>
+
+<ul>
+<li>Remove pre-installed apps that are typically not useful for testing your app</li>
+<li>Disable certain background services that are typically not useful for
+testing your app</li>
+<li>Disable hardware rendering</li>
+</ul>
+<aside class="warning"><strong>Warning:</strong><span> Screenshot tests that depend on hardware rendering currently aren&#39;t
+supported when using ATDs.</span></aside>
+<p>Before getting started, make sure you
+<a href="/studio/releases/emulator">update the Android Emulator</a> to the latest
+available version. Then, specify an &quot;-atd&quot; image when defining a build-managed
+device in your module-level build file, as shown below:</p>
+
+<div>
+<div class="ds-selector-tabs"><section><h3 class="two-line-tab" tab-label="build.gradle.kts" id="kts" data-text="Kotlin" tabindex="-1">Kotlin</h3>
+<div></div><devsite-code><pre class="devsite-click-to-copy" translate="no" dir="ltr" is-upgraded syntax="Kotlin"><span class="devsite-syntax-n">android</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-p">{</span>
+<span class="devsite-syntax-w">  </span><span class="devsite-syntax-n">testOptions</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-p">{</span>
+<span class="devsite-syntax-w">    </span><span class="devsite-syntax-n">managedDevices</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-p">{</span>
+<span class="devsite-syntax-w">      </span><span class="devsite-syntax-n">localDevices</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-p">{</span>
+<span class="devsite-syntax-w">        </span><span class="devsite-syntax-n">create</span><span class="devsite-syntax-p">(</span><span class="devsite-syntax-s">"pixel2api30"</span><span class="devsite-syntax-p">)</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-p">{</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// Use device profiles you typically see in Android Studio.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">device</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-s">"Pixel 2"</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// ATDs currently support only API level 30.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">apiLevel</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-m">30</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// You can also specify "google-atd" if you require Google Play Services.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">systemImageSource</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-s">"aosp-atd"</span>
+<span class="devsite-syntax-w">        </span><span class="devsite-syntax-p">}</span>
+<span class="devsite-syntax-w">      </span><span class="devsite-syntax-p">}</span>
+<span class="devsite-syntax-w">    </span><span class="devsite-syntax-p">}</span>
+<span class="devsite-syntax-w">  </span><span class="devsite-syntax-p">}</span>
+<span class="devsite-syntax-p">}</span></pre></devsite-code>
+</section><section><h3 class="two-line-tab" tab-label="build.gradle" id="groovy" data-text="Groovy" tabindex="-1">Groovy</h3>
+<div></div><devsite-code><pre class="devsite-click-to-copy" translate="no" dir="ltr" is-upgraded syntax="Groovy"><span class="devsite-syntax-n">android</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">{</span>
+<span class="devsite-syntax-w">  </span><span class="devsite-syntax-n">testOptions</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">{</span>
+<span class="devsite-syntax-w">    </span><span class="devsite-syntax-n">managedDevices</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">{</span>
+<span class="devsite-syntax-w">      </span><span class="devsite-syntax-n">localDevices</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">{</span>
+<span class="devsite-syntax-w">        </span><span class="devsite-syntax-n">pixel2api30</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">{</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// Use device profiles you typically see in Android Studio.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">device</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-s2">"Pixel 2"</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// ATDs currently support only API level 30.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">apiLevel</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-mi">30</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-c1">// You can also specify "google-atd" if you require Google Play Services.</span>
+<span class="devsite-syntax-w">          </span><span class="devsite-syntax-n">systemImageSource</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-o">=</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-s2">"aosp-atd"</span>
+<span class="devsite-syntax-w">        </span><span class="devsite-syntax-o">}</span>
+<span class="devsite-syntax-w">      </span><span class="devsite-syntax-o">}</span>
+<span class="devsite-syntax-w">    </span><span class="devsite-syntax-o">}</span>
+<span class="devsite-syntax-w">  </span><span class="devsite-syntax-o">}</span>
+<span class="devsite-syntax-o">}</span></pre></devsite-code>
+</section></div>
+</div>
+
+<p>You can also <a href="#define-groups">create device groups</a> as you can with other
+build-managed devices. To further leverage the performance improvements, you
+can also use ATDs with <a href="#test-sharding">test sharding</a> to reduce the total test
+execution time of your test suite.</p>
+
+<h3 id="atd-optimizations" data-text="What's removed from ATD images?" tabindex="-1">What's removed from ATD images?</h3>
+
+<p>In addition to operating in a headless mode, ATDs also optimize performance by
+removing or disabling apps and services that are typically not required for
+testing your app&#39;s code. The table below provides an overview of the components
+we&#39;ve removed or disabled in ATD images and descriptions of why they might not
+be useful.</p>
+
+<table>
+  <tr>
+   <th>What's removed in ATD images
+   </th>
+   <th>Why you might not need this when running automated tests
+   </th>
+  </tr>
+  <tr>
+   <td>Google product apps:<ul>
+
+<li>Mail
+<li>Maps
+<li>Chrome
+<li>Messages
+<li>Play Store, and others</li></ul>
+
+   </td>
+   <td>Your automated tests should focus on your own app's logic while assuming
+     that other apps or the platform will function correctly.
+<p>
+With <a href="/training/testing/espresso/intents">Espresso-Intents</a>,
+  you can match and validate your outgoing intents or even provide stub
+  responses in place of actual intent responses.
+   </td>
+  </tr>
+  <tr>
+   <td rowspan="2">Settings apps and services:<ul>
+
+<li>CarrierConfig
+<li>EmergencyInfo
+<li>OneTimeInitializer
+<li>PhotoTable (screensavers)
+<li>Provision
+<li>Settings app
+<li>StorageManager
+<li>Telephony APN Configuration
+<li>WallpaperCropper
+<li>WallpaperPicker</li></ul>
+
+   </td>
+   <td rowspan="2">These apps present a GUI for end-users to change platform
+     settings, set up their device, or manage device storage. This is typically
+     outside the scope of app-level automated testing.
+<p><br>
+<b>Note:</b> <a href="/reference/android/provider/Settings">Settings provider</a>
+  is still available in the ATD image.
+   </td>
+  </tr>
+  <tr>
+  </tr>
+  <tr>
+   <td>SystemUI
+   </td>
+   <td>Your automated tests should focus on your own app's logic while assuming
+     that other apps or the platform will function correctly.
+   </td>
+  </tr>
+  <tr>
+   <td>AOSP apps and services:<ul>
+
+<li>Browser2
+<li>Calendar
+<li>Camera2
+<li>Contacts
+<li>Dialer
+<li>DeskClock
+<li>Gallery2
+<li>LatinIME
+<li>Launcher3QuickStep
+<li>Music
+<li>QuickSearchBox
+<li>SettingsIntelligence</li></ul>
+
+   </td>
+   <td>These apps and services are typically outside the scope of automated
+     tests for your app's code.
+   </td>
+  </tr>
+</table>

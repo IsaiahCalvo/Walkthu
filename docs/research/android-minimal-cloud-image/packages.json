@@ -1,0 +1,290 @@
+[
+  {
+    "package": "system-images;android-36;aosp_atd;x86_64",
+    "revision": "1",
+    "display_name": "AOSP ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/x86_64-36_r01.zip",
+    "compressed_bytes": 745532480,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "abfa4db989684e3f72b4a48644a7f8190295b49e"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp-atd.xml",
+    "repository_sha256": "da11e56cdce144eb7e13c50493f6c2726b9927e077cdad917e1b4bcaf5627de8",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "35.4.9"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-35;aosp_atd;x86_64",
+    "revision": "1",
+    "display_name": "AOSP ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/x86_64-35_r01.zip",
+    "compressed_bytes": 690340274,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "e150a7d402da4248f2901989dc856a9caf42a35d"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp-atd.xml",
+    "repository_sha256": "da11e56cdce144eb7e13c50493f6c2726b9927e077cdad917e1b4bcaf5627de8",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "30.9.2"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-31;aosp_atd;x86_64",
+    "revision": "2",
+    "display_name": "AOSP ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/x86_64-31_r01.zip",
+    "compressed_bytes": 549545452,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "fbb32895e57df097fa94bafbbefb57dc0024014e"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp-atd.xml",
+    "repository_sha256": "da11e56cdce144eb7e13c50493f6c2726b9927e077cdad917e1b4bcaf5627de8",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "30.9.2"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-34;aosp_atd;x86_64",
+    "revision": "2",
+    "display_name": "AOSP ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/aosp_atd/x86_64-34_r02.zip",
+    "compressed_bytes": 614898904,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "9ce4068934b26fa99ca104ffe6d10dec22abb317"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp-atd.xml",
+    "repository_sha256": "da11e56cdce144eb7e13c50493f6c2726b9927e077cdad917e1b4bcaf5627de8",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "30.9.2"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-36;google_atd;x86_64",
+    "revision": "1",
+    "display_name": "Google APIs ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/google_atd/x86_64-36_r01.zip",
+    "compressed_bytes": 859633861,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "6f0315d73c433993eb7aae7269c533ec32f35cfb"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "google-atd.xml",
+    "repository_sha256": "4bfef651a7b322d5d66206b8a1844df6fc8bfc24ef05d8414a65b5fea638882b",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "35.4.9"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-35;google_atd;x86_64",
+    "revision": "1",
+    "display_name": "Google APIs ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/google_atd/x86_64-35_r01.zip",
+    "compressed_bytes": 813411228,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "e7fb65c5bc6c6fc81487be0834345b276d7b6951"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "google-atd.xml",
+    "repository_sha256": "4bfef651a7b322d5d66206b8a1844df6fc8bfc24ef05d8414a65b5fea638882b",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "32.1.8"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-34;google_atd;x86_64",
+    "revision": "1",
+    "display_name": "Google APIs ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/google_atd/x86_64-34_r01.zip",
+    "compressed_bytes": 699686864,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "523082c66dd17bddeacdce42b32d5b38a7348b9f"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "google-atd.xml",
+    "repository_sha256": "4bfef651a7b322d5d66206b8a1844df6fc8bfc24ef05d8414a65b5fea638882b",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "32.1.8"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-31;google_atd;x86_64",
+    "revision": "2",
+    "display_name": "Google APIs ATD Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/google_atd/x86_64-31_r01.zip",
+    "compressed_bytes": 653599363,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "feb32019317f4b71396db03d22e0f6a833f4e6fb"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "google-atd.xml",
+    "repository_sha256": "4bfef651a7b322d5d66206b8a1844df6fc8bfc24ef05d8414a65b5fea638882b",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "30.9.2"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-36;default;x86_64",
+    "revision": "2",
+    "display_name": "Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-36_r02.zip",
+    "compressed_bytes": 844217077,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "829c076e8ff448a336097ae25a355b495ba36e2c"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp.xml",
+    "repository_sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "35.4.9"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-35;default;x86_64",
+    "revision": "2",
+    "display_name": "Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+    "compressed_bytes": 782404023,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "2d857d170c0d1b827149565da34b3383e5306f7f"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp.xml",
+    "repository_sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "29.1.11"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-31;default;x86_64",
+    "revision": "5",
+    "display_name": "Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-31_r05.zip",
+    "compressed_bytes": 657246510,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "58bff3cb182c79bbfe3980fe77b87b51b9f7ad71"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp.xml",
+    "repository_sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "31.2.7"
+      }
+    ],
+    "channel": "channel-0"
+  },
+  {
+    "package": "system-images;android-34;default;x86_64",
+    "revision": "4",
+    "display_name": "Intel x86_64 Atom System Image",
+    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-34_r04.zip",
+    "compressed_bytes": 720747116,
+    "publisher_checksum": {
+      "algorithm": "sha1",
+      "value": "5f6a249f9bc3b1b4c459b13ce2eb646c9680bed1"
+    },
+    "license_id": "android-sdk-license",
+    "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+    "repository_source": "aosp.xml",
+    "repository_sha256": "ab70efed53b5c289035fb6b3b552b22ad6e04eeab2d58e0e6edcc9ce3640bfad",
+    "archive_acquired": false,
+    "uncompressed_bytes": null,
+    "dependencies": [
+      {
+        "package": "emulator",
+        "minimum_revision": "29.1.11"
+      }
+    ],
+    "channel": "channel-0"
+  }
+]

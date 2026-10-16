@@ -1,0 +1,87 @@
+{
+  "root_source_base": "fcb718a4d38d4d3cbb187cc1a921d2467bba4b28",
+  "scope": "Primary source/repository metadata only. No image/APK acquisition, install, emulator, system-image parse, compiler, test or native runtime.",
+  "read_existing": [
+    {
+      "path": "docs/research/android-cloud-runtime-options.md",
+      "sha256": "277719e9b93886c911245964121823012dc057ba7610d96894082206ce272f1b"
+    },
+    {
+      "path": "docs/research/android-cloud-runtime-options.json",
+      "sha256": "67035750eb7cb708e2ae929087ce49dbdce9a2d01647995f574f1255ea051334"
+    },
+    {
+      "path": "docs/research/android-cloud-runtime-acquisition.md",
+      "sha256": "4ded5ab899fc3e910082b6c9288823d68d5822c3bb8cc380b9100ee477cd2be4"
+    }
+  ],
+  "candidate": {
+    "package": "system-images;android-35;aosp_atd;x86_64",
+    "compressed_bytes": 690340274,
+    "uncompressed_bytes": null,
+    "source_product": "sdk_slim_x86_64",
+    "source_tag": "android-15.0.0_r1",
+    "sdk_binary_contents_attested": false,
+    "boot_speed_measured": false
+  },
+  "source_findings": [
+    {
+      "claim": "ATD includes a real WebView product package in Android15 source",
+      "evidence": [
+        "sdk_slim_x86_64 inherits slim_handheld",
+        "slim_handheld explicitly includes media_product to include webview",
+        "media_product PRODUCT_PACKAGES += webview",
+        "chromium-webview Android.bp imports prebuilt/x86_64/webview.apk; METADATA version124.0.6367.219",
+        "default provider XML com.android.webview availableByDefault=true"
+      ],
+      "qualification": "Source closure, not selectedSDK archive inspection/runtime API proof"
+    },
+    {
+      "claim": "Hardware drawing disabled; system UI substituted",
+      "evidence": [
+        "slim/vendor.mk debug.hwui.drawing_enabled=0",
+        "slim_handheld includes FakeSystemApp and slim overlay",
+        "official docs disallow hardware-rendering screenshot tests"
+      ],
+      "qualification": "No claim hiddenWebView JS/Worker necessarily disabled or operational; actual samecollector smoke required"
+    },
+    {
+      "claim": "Camera and accel/gyro remain feature-declared",
+      "evidence": [
+        "slim_handheld_core_hardware.xml lists camera, accelerometer, gyroscope, compass, barometer"
+      ],
+      "qualification": "Camera2 removed in docs refers to the app; not proof Camera2 API/HAL removed. No callbacks/K/timestamp behavior/hardware attestation proved"
+    },
+    {
+      "claim": "No source-backed API35 mandate for AVX or AVX2 was established",
+      "evidence": [
+        "Android x86_64 ABI docs include SSE4.1/SSE4.2/POPCNT but exclude optional AVX/MOVBE/SHA",
+        "Android15 emu64x BoardConfig TARGET_ARCH_VARIANT=x86_64",
+        "actual guestCPUID/binary instruction closure not inspected"
+      ],
+      "qualification": "Not a diagnosis of current boot stall and not a claim every host/emulator binary meets requirements"
+    },
+    {
+      "claim": "Docs API30-only code example is stale relative to current repo",
+      "evidence": [
+        "managed-device docs comment ATDs currently support only API30",
+        "officialAOSP_ATD XML contains stable APIs31-36 including35r01"
+      ],
+      "qualification": "Use repository package identity for availability, not old example comment"
+    }
+  ],
+  "new_acquisition": {
+    "metadata_cap_bytes": 4194304,
+    "successful_response_body_bytes": 1246923,
+    "body_not_wire_accounting": true,
+    "large_archives_acquired": false,
+    "failed_primary_paths_retained": true
+  },
+  "next_finite_task": {
+    "not_executed": true,
+    "download_one_package_only": "AOSP_ATD35x86_64r01 exact690340274B; suggested future cap750MiB includes overhead headroom, publisherSHA1 before use and observedSHA256",
+    "extract": "Archive inventory before extraction; expanded size currentlyunknown; require safe existingextractor and explicit measured disk/memory allowance, no blindfit claim",
+    "runtime": "Reuse actual existing x86_64 selftestAPK and official emulator in freshisolatedAVD. Same existingwatchdog/retention/TCG parameters; no gate/time/flag relaxation from this report. First record actualCPUfeatures/WebViewversion and realcapability hello, then separate authoredOriginalFlow Worker4frame init/process/dispose marker; nativecameraACK remains independent",
+    "success_claim": "Only actualsoftwaretransport/ABI completion; no phone throughput/calibration/position/walkingaccuracy; boot and runtime latency unmeasured until executed"
+  }
+}
