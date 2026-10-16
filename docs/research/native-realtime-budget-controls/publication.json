@@ -1,0 +1,30 @@
+{
+  "schema": "native-realtime-budget-pure-controls-publication/v1",
+  "files": [
+    {
+      "path": "disk-preflight.json",
+      "bytes": 65,
+      "sha256": "94ff06a9fa104e955925d95d0aaea3797b3a0a9fd22d0ee08827f35acdf5034c"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 91172,
+      "sha256": "f2e495ddd198f2d756290c08c6b5f48696fa9fe3d4d32b5042bc6f11afec701c"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1303,
+      "sha256": "b1f6f580b81a429becc8da6e32346a113138cbc009e92db828bc8a64dad0a062"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 632,
+      "sha256": "be5b8fe8c15df3767a070a21e1123b1a94e9aca0e81af120fbce7734dab01362"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 762,
+      "sha256": "f4bfbe947ea9775e4d852a9b8c8a3f3e53df8cac676e583a94461e8987db2d2d"
+    }
+  ]
+}

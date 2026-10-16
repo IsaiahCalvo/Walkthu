@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "f2e495ddd198f2d756290c08c6b5f48696fa9fe3d4d32b5042bc6f11afec701c",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/producer.test.mjs"
+  ],
+  "pid": 369853,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 5.954835387994535,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10917732352,
+    "peak_memory_current_bytes": 13552795648,
+    "minimum_disk_free_bytes": 989474816,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 533336064,
+      "shmem": 8476651520,
+      "kernel": 1907744768,
+      "memory_current": 13552795648,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 989474816,
+      "conservative_bytes": 10917732352,
+      "stage": "running",
+      "monotonic_s": 164685.083846498,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

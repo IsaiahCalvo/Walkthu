@@ -1,0 +1,13 @@
+✔ late callbacks retain actual source delta and do not fabricate catch-up IMU or camera frames (2.720455ms)
+✔ exact frame token ACK gates one pending frame, real source gap remains450ms (0.479889ms)
+✔ native-like25ms flush preserves ordered pairs and counts every unpublished ACK-loss record (22.618975ms)
+✔ source period100ms is a maximum rate, never a promise of50 actual delivered images (0.723404ms)
+✔ retirement never counts a late ACK as consumption or clears the abandoned token witness (0.883199ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.283578

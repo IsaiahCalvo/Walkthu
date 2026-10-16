@@ -1,0 +1,19 @@
+{
+  "schema": "native-realtime-budget-pure-controls-actual/v1",
+  "status": "passed",
+  "controls": 5,
+  "wholeElapsedSeconds": 5.954835387994535,
+  "sourceUnchanged": true,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "sourcePlanSha256": "f2e495ddd198f2d756290c08c6b5f48696fa9fe3d4d32b5042bc6f11afec701c",
+  "runtimePlanSha256": "39bf8510d8038a51fe4907713de16979ebae43fcaf740a13fee4ffb218708213",
+  "runtimeStatus": "unexecuted-held",
+  "overlayReserve": "128MiB pre/post only; resource watcher continuously samples tmp512MiB, conservative memory and OOM",
+  "overlayPostFreeBytes": 272072704,
+  "maximumConservativeBytes": 10917732352,
+  "actualBrowserExecuted": false,
+  "actualWasmExecuted": false,
+  "acquiredSamples": 0,
+  "nativeQualified": false
+}
