@@ -136,20 +136,43 @@ def compact(cue, current, legacy=False):
             'a':str(current['ns'])if legacy and current['ns']is not None else provenance.get('source_domain_available_ns'),'ae':provenance.get('adapter_epoch')}
 
 
+def observe_interval(histogram, value):
+    if type(value)is not int or value<0:
+        raise ValueError('Invalid source-domain interval')
+    key=str(value)
+    histogram[key if key in histogram or len(histogram)<16 else 'other']+=1
+
+
 def predict(path, folder, original_type, artifact_budget):
     methods = {'original50':original_type(),'timebin50':MotionActivityAdmissionPipeline(50),
                'retained20':MotionActivityAdmissionPipeline(20,derived_from_50hz=True)}
     handles = {name:(folder/(name+'.jsonl')).open('x')for name in METHODS}
     size = Counter();totals={name:Counter()for name in METHODS};reasons={name:Counter()for name in METHODS}
     raw_rows = invalid = 0
+    previous_raw = previous_selected = None
+    raw_intervals=Counter();selected_intervals=Counter();selection_schedule_lag=Counter();selection_raw_age=Counter()
     try:
         for event, current, _ in rows(path,labels=False):
             raw_rows += 1;invalid += current['invalid']
+            if current['ns']is not None:
+                if previous_raw is not None and previous_raw[0]==current['source_segment']:
+                    observe_interval(raw_intervals,current['ns']-previous_raw[1])
+                previous_raw=(current['source_segment'],current['ns'])
             legacy = {'source_clock':event['source_clock'],'frame_id':event['frame_id'],'epoch':event['epoch'],
                       'sample_index':event['sample_index'],'timestamp_ms':current['ns']/1e6 if current['ns']is not None else None,
                       'acceleration_unit':'g','gravity_included':True,'acceleration_g':event['acceleration_g']}
             for name, candidate in methods.items():
-                value = candidate.accept(legacy)if name=='original50'else candidate.accept(event)['cue']
+                if name=='original50':
+                    value=candidate.accept(legacy)
+                else:
+                    packet=candidate.accept(event);value=packet['cue'];selected=packet.get('selection')
+                    if selected is not None:
+                        raw_ns=int(selected['timestamp_ns']);available=int(selected['source_domain_available_ns']);target=int(selected['derived_schedule_target_ns'])
+                        if previous_selected is not None and previous_selected[0]==selected['adapter_epoch']:
+                            observe_interval(selected_intervals,raw_ns-previous_selected[1])
+                        previous_selected=(selected['adapter_epoch'],raw_ns)
+                        observe_interval(selection_schedule_lag,available-target)
+                        observe_interval(selection_raw_age,available-raw_ns)
                 if value is None:
                     continue
                 result = compact(value,current,legacy=name=='original50')
@@ -166,6 +189,10 @@ def predict(path, folder, original_type, artifact_budget):
         for handle in handles.values():
             handle.close()
     return {'raw_rows':raw_rows,'invalid_source_rows':invalid,
+            'observed_source_intervals_ns':dict(raw_intervals),
+            'retained20_observed_raw_intervals_ns':dict(selected_intervals),
+            'retained20_available_minus_schedule_ns':dict(selection_schedule_lag),
+            'retained20_available_minus_selected_raw_ns':dict(selection_raw_age),
             'methods':{name:{'outputs':sum(totals[name].values()),'all_output_states':dict(totals[name]),
                              'all_reasons':dict(reasons[name]),'file_bytes':size[name],
                              'sha256':sha(folder/(name+'.jsonl'))}for name in METHODS}}
