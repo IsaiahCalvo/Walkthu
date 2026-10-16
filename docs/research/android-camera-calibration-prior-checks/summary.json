@@ -1,0 +1,22 @@
+{
+  "state": "actual-focused-checks-passed",
+  "source_commit": "08e2aa08b0ec759057d6c8b99dc82801ac256b68",
+  "prior_implementation_commit": "b41815e1990c1bd2193486f5b67b5bfcd903593d",
+  "tests_passed": 33,
+  "tests_failed": 0,
+  "full_shared_types": true,
+  "public_barrel_es2017": true,
+  "whole_cap_s": 60,
+  "post_receipt_wall_s": 15.681117290994735,
+  "receipt_sha256": "6912b549d8a8fbb01bd7ebe65a0d7ceded4f29e29a3eca9393b914367ee7ff89",
+  "source_and_tools_unchanged": true,
+  "owned_groups_absent": true,
+  "terminal_evidence": "exact stdout captured in tool result; post-receipt observation is a lower bound on process completion",
+  "native_backend_instantiation_or_phone_execution": false,
+  "qualified_intrinsics": false,
+  "camera_to_imu_or_clock_mapping_authority": false,
+  "external_vitest_json": {
+    "path": "/workspace/scratch/android-camera-calibration-prior-checks/c8c9c8bf-d036-4877-a5ee-ed8a5a3b11f2/tests.json",
+    "sha256": "052e5312412c655531d1e9ebcfa2ecfeea740a99b7aa102bd2f4d218d30a2edd"
+  }
+}

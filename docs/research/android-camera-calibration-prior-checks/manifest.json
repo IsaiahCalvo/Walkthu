@@ -1,0 +1,29 @@
+{
+  "excludes_self": true,
+  "files": {
+    "docs/research/android-camera-calibration-prior-checks/public-es2017.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/android-camera-calibration-prior-checks/receipt.json": {
+      "bytes": 6872,
+      "sha256": "6912b549d8a8fbb01bd7ebe65a0d7ceded4f29e29a3eca9393b914367ee7ff89"
+    },
+    "docs/research/android-camera-calibration-prior-checks/runner.py.source": {
+      "bytes": 6134,
+      "sha256": "13c1e10ebcfda29244b3b55d21494d6e82ada000514788889332ef518db8546c"
+    },
+    "docs/research/android-camera-calibration-prior-checks/shared-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/android-camera-calibration-prior-checks/summary.json": {
+      "bytes": 1023,
+      "sha256": "0e2adeb8755915e7013680f242efcb4be3ac6ab4f99ec916d0c4824f64157bfd"
+    },
+    "docs/research/android-camera-calibration-prior-checks/tests.log": {
+      "bytes": 462,
+      "sha256": "b51d96f4d961921029a172fcda38948afc26c14e7361e16b1a47625d41e22e81"
+    }
+  }
+}

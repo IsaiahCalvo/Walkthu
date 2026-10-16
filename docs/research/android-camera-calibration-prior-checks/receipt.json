@@ -1,0 +1,116 @@
+{
+  "schema": "walkthu-android-camera-calibration-prior-focused-checks-v1",
+  "source_commit": "08e2aa08b0ec759057d6c8b99dc82801ac256b68",
+  "whole_cap_s": 60,
+  "passed": true,
+  "commands": [
+    {
+      "name": "declared-prior-33-tests",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "vitest.config.ts",
+        "src/indoor/android-camera-calibration-prior.test.ts",
+        "--maxWorkers",
+        "1",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/workspace/scratch/android-camera-calibration-prior-checks/c8c9c8bf-d036-4877-a5ee-ed8a5a3b11f2/tests.json"
+      ],
+      "cwd": "/workspace/scratch/indoor-android-capture-qualification/packages/shared",
+      "state": "completed",
+      "pid": 234883,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 2.3205785780010046,
+      "log_sha256": "b51d96f4d961921029a172fcda38948afc26c14e7361e16b1a47625d41e22e81"
+    },
+    {
+      "name": "full-shared-types",
+      "argv": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "packages/shared/tsconfig.json"
+      ],
+      "cwd": "/workspace/scratch/indoor-android-capture-qualification",
+      "state": "completed",
+      "pid": 234967,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 7.576437791009084,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "public-prior-barrel-es2017",
+      "argv": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2017",
+        "--lib",
+        "esnext,dom",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "/workspace/scratch/android-camera-calibration-prior-checks/c8c9c8bf-d036-4877-a5ee-ed8a5a3b11f2/public-entry.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-android-capture-qualification",
+      "state": "completed",
+      "pid": 235132,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 4.702904699006467,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_before": {
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.ts": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.test.ts": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.LICENSE": "e3513b217426630afdcc35734462df1529893762ad4c53a6caefed49de45ca6a",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-capture-qualification.ts": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-video-calibration.ts": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-imu-binding.ts": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/index.ts": "513cd87481e9ca795fdb71be89b67953e1ffda967cc8ff903e596cc8d8622db3",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/tsconfig.json": "e5e7f83c5c9096c9d110804e28ebf74aa53c2dfdaf15e0b93e26542f2f42e2e7",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/vitest.config.ts": "4f49d01f0120eff8b5bac0c9abc9bf6263c8da9834d288ff884c1e397436209f",
+    "/workspace/scratch/indoor-android-capture-qualification/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-android-capture-qualification/node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+    "/workspace/scratch/android-camera-calibration-prior-checks/run.py": "13c1e10ebcfda29244b3b55d21494d6e82ada000514788889332ef518db8546c"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.ts": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.test.ts": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-calibration-prior.LICENSE": "e3513b217426630afdcc35734462df1529893762ad4c53a6caefed49de45ca6a",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-capture-qualification.ts": "95c570aa22c27caf817b7ffd888f1bb73b561df8e219f4a7e50b049c6881a89a",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-video-calibration.ts": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/indoor/android-camera-imu-binding.ts": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/src/index.ts": "513cd87481e9ca795fdb71be89b67953e1ffda967cc8ff903e596cc8d8622db3",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/tsconfig.json": "e5e7f83c5c9096c9d110804e28ebf74aa53c2dfdaf15e0b93e26542f2f42e2e7",
+    "/workspace/scratch/indoor-android-capture-qualification/packages/shared/vitest.config.ts": "4f49d01f0120eff8b5bac0c9abc9bf6263c8da9834d288ff884c1e397436209f",
+    "/workspace/scratch/indoor-android-capture-qualification/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-android-capture-qualification/node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+    "/workspace/scratch/android-camera-calibration-prior-checks/run.py": "13c1e10ebcfda29244b3b55d21494d6e82ada000514788889332ef518db8546c"
+  },
+  "source_unchanged": true,
+  "remaining_groups": {
+    "234883": [],
+    "234967": [],
+    "235132": []
+  },
+  "no_children_remaining": true,
+  "elapsed_before_receipt_s": 15.21919131699542,
+  "final_groups": {
+    "234883": [],
+    "234967": [],
+    "235132": []
+  },
+  "elapsed_before_final_write_s": 15.671026226002141
+}

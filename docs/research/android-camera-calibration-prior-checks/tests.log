@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-android-capture-qualification/packages/shared
+
+ ✓ src/indoor/android-camera-calibration-prior.test.ts (33 tests) 124ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  14:13:57
+   Duration  1.12s (transform 338ms, setup 0ms, import 421ms, tests 124ms, environment 0ms)
+
+JSON report written to /workspace/scratch/android-camera-calibration-prior-checks/c8c9c8bf-d036-4877-a5ee-ed8a5a3b11f2/tests.json
