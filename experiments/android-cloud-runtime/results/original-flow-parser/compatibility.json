@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-original-flow-collector-source-compatibility/v1",
+  "producer_source_sha256": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+  "producer_source_unchanged": true,
+  "producer_path_suffix": "apps/mobile/src/features/capture/original-flow-worker-status.ts",
+  "actual_initializer_execution_only": true,
+  "actual_guest_or_native_Worker_execution": false,
+  "exact_marker_fields": 20,
+  "initial_phase": "checking",
+  "initial_ready": false,
+  "exit": 0,
+  "wall_seconds": 0.95651985402219,
+  "collector_fixture_controls": {
+    "unittest_discovery_tests": 68,
+    "unittest_seconds": 7.382,
+    "exit": 0,
+    "scope": "authored UI/primitive fixtures plus real sparse IO/owned child cleanup; no Android boot success"
+  },
+  "collector_source_sha256": "5c5164bd7616e909f0ac1640424c9e57a3b0c7b7b5f68e3c733f84349108d921"
+}

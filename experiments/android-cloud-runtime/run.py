@@ -21,6 +21,7 @@ import zipfile
 
 from selftest import collect as collect_selftest
 from stopped_avd import retain_stopped_avd
+from slow_guest import prepare_timeout
 
 SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
 ROOT = SDK.parent / 'boot-runs'
@@ -38,7 +39,7 @@ def digest(path):
 
 def source_hashes():
     return {name: digest(Path(__file__).with_name(name))
-            for name in ('run.py', 'selftest.py', 'stopped_avd.py')}
+            for name in ('run.py', 'selftest.py', 'stopped_avd.py', 'slow_guest.py')}
 
 
 def memory():
@@ -166,6 +167,12 @@ def parser():
     p.add_argument('--apk', type=Path)
     p.add_argument('--apk-sha256')
     p.add_argument('--activity', help='Exact package/activity, required with APK')
+    p.add_argument('--original-flow-selftest', action='store_true',
+                   help='Collect the separate new OriginalFlow menu/marker lane; missing capability stays unknown')
+    p.add_argument('--smoke-seconds', type=int, default=120,
+                   help='Declared software-guest app-smoke allowance,1..900s; default120 preserved')
+    p.add_argument('--slow-guest-timeout-multiplier', type=int,
+                   help='Optional fixed2..100 userdebug-only previously-unset property preparation before app; denied/unknown fails honestly')
     p.add_argument('--retain-stopped-avd', action='store_true',
                    help='After owned cleanup only, retain sparse disk files under a separate120s/1GiB cap; not a VM snapshot')
     return p
@@ -173,6 +180,10 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if not 1 <= args.smoke_seconds <= 900:
+        raise ValueError('Smoke allowance must be in [1,900] seconds')
+    if args.slow_guest_timeout_multiplier is not None and not 2 <= args.slow_guest_timeout_multiplier <= 100:
+        raise ValueError('Fixed engineering multiplier must be2..100')
     remaining_boot = boot_remaining(args.boot_seconds, args.prior_boot_seconds)
     root = ROOT / args.run_id
     if root.parent != ROOT or not args.run_id or '/' in args.run_id or args.run_id in ('.', '..'):
@@ -201,7 +212,7 @@ def main():
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 outer['namespace'] = 'started'
                 outer_path.write_text(json.dumps(outer, indent=2) + '\n')
-                child.wait(timeout=remaining_boot + 140 + (120 if args.retain_stopped_avd else 0))
+                child.wait(timeout=remaining_boot + args.smoke_seconds + 20 + (120 if args.retain_stopped_avd else 0))
             outer.update(status='passed' if child.returncode == 0 else 'failed', exit=child.returncode)
         except BaseException as exc:
             outer.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
@@ -227,7 +238,7 @@ def main():
                'app_selftest': {'status': 'not-executed'},
                'guest_pose_or_hardware_qualification': 'unknown',
                'budgets_seconds': {'boot_cumulative': args.boot_seconds, 'boot_prior_actual': args.prior_boot_seconds,
-                                   'boot_remaining': remaining_boot, 'smoke': 120, 'cleanup': 15,
+                                   'boot_remaining': remaining_boot, 'smoke': args.smoke_seconds, 'cleanup': 15,
                                    'optional_stopped_avd_retention': 120 if args.retain_stopped_avd else 0},
                'network': 'owned network namespace; loopback only; no external interface',
                'clock_note': 'Host monotonic observations and raw guest outputs are distinct; no mapping asserted.'}
@@ -362,6 +373,7 @@ def main():
         start(emu, 'emulator')
         n = 0
         diagnostic_due = [300, 900]
+        timeout_prepared = False
         while True:
             guard()
             n += 1
@@ -370,6 +382,18 @@ def main():
                             'boot-property-%d' % n, True, timeout_seconds=30)
             if ready == '1':
                 break
+            if (args.slow_guest_timeout_multiplier is not None and not timeout_prepared
+                    and receipt['commands'][-1].get('exit') == 0):
+                receipt['slow_guest_timeout'] = {'status': 'started', 'native_qualified': False}
+                save()
+                prepared = prepare_timeout(command, adb + ['-s', '127.0.0.1:5555'],
+                                           args.slow_guest_timeout_multiplier)
+                receipt['slow_guest_timeout'] = prepared
+                save()
+                if prepared['status'] not in ('conditional-override-observed', 'existing-requested-multiplier-observed'):
+                    raise RuntimeError('Software guest timeout configuration remains ' + prepared['status'])
+                timeout_prepared = True
+                continue  # The old boot-property observation predates intentional zygote restart.
             if (diagnostic_due and time.monotonic() - boot_start >= diagnostic_due[0]
                     and receipt['commands'][-1].get('exit') == 0):
                 due = diagnostic_due.pop(0)
@@ -386,7 +410,7 @@ def main():
         receipt['boot'] = 'passed'
         receipt['boot_wall_seconds'] = time.monotonic() - boot_start
         receipt['smoke'] = 'started'
-        phase_deadline = time.monotonic() + 120
+        phase_deadline = time.monotonic() + args.smoke_seconds
         save()
         device = adb + ['-s', '127.0.0.1:5555']
         for label, cmd in [('guest-abi', ['getprop', 'ro.product.cpu.abilist']),
@@ -408,7 +432,8 @@ def main():
             def publish_selftest(value):
                 receipt['app_selftest'] = value
                 save()
-            app_result = collect_selftest(command, device, package, publish_selftest)
+            app_result = collect_selftest(command, device, package, publish_selftest,
+                                         include_original_flow=args.original_flow_selftest)
             command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
             receipt['app_smoke'] = 'separate acquired-input and authored-Worker observations; consult per-lane statuses; physical accuracy unknown'
         else:
@@ -473,6 +498,9 @@ def main():
                     error_type=type(failure).__name__, error=str(failure))
                 receipt['status'] = 'failed'
             receipt['stopped_avd_retention']['elapsed_seconds_lower_bound'] = time.monotonic() - retained_at
+        receipt['sources_unchanged'] = source_hashes() == receipt['sources_sha256']
+        if not receipt['sources_unchanged']:
+            receipt['status'] = 'failed'
         receipt['memory_after'] = memory()
         receipt['owned_allocated_bytes'] = allocated(root)
         receipt['log_hashes'] = {p.name: digest(p) for p in root.glob('*.log')}

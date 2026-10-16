@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-next-guest-functional-method/v1",
+  "status": "source-and-authored-controls-ready-no-new-guest",
+  "original_flow_producer_revision": "f615620f",
+  "original_flow_producer_sha256": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+  "exact_fields": 20,
+  "new_optional_cli": [
+    "--original-flow-selftest",
+    "--smoke-seconds 600",
+    "--slow-guest-timeout-multiplier 20",
+    "--retain-stopped-avd"
+  ],
+  "old_cli_defaults_preserved": {
+    "smoke_seconds": 120,
+    "original_flow": false,
+    "slow_guest_timeout": null,
+    "retention": false
+  },
+  "proposed_next_bounds": {
+    "boot_seconds": 1800,
+    "smoke_seconds": 600,
+    "owned_cleanup_seconds": 15,
+    "optional_stopped_avd_seconds": 120,
+    "outer_total_child_wait_bound_seconds": 2540,
+    "note": "newdeclaredfunctionaltrial, previous600/1800 failures remain failed; no app responsiveness/estimator gate changes"
+  },
+  "conditional_property_execution": "not-executed-on-Android",
+  "conditional_property_admission": "actual requested immutable property alreadyobserved OR actualroot+userdebug+absentproperty+confirmedstoppedzygote+exactset/readback+confirmednewzygote; anydenial/race/unconfirmedrestart staysunknown/failed",
+  "no_system_or_native_false_qualification": true,
+  "controls": {
+    "tests_reported": 75,
+    "unittest_seconds": 1.899,
+    "unittest_footer": "OK",
+    "outer_shell_tool_exit": 0,
+    "separate_unittest_child_exit_not_saved": true,
+    "log_sha256": "b2d1369cfbc819608e02bb7e1bd0e192bdf66351d5eb32dc3cb4bbfba0401088"
+  },
+  "actual_helper_initializers": [
+    {
+      "source_sha256": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+      "first_wall_seconds": 0.95651985402219,
+      "latest_wall_seconds": 0.26347678297315724,
+      "latest_exit": 0,
+      "scope": "purehelper only"
+    }
+  ],
+  "source_sha256": {
+    "run.py": "86d003751ab5dbc551492ce871322bd8a9605ab45829aa13f63f11467b175cea",
+    "selftest.py": "5c5164bd7616e909f0ac1640424c9e57a3b0c7b7b5f68e3c733f84349108d921",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "test_slow_guest.py": "a2d76ffac0c1e79d0052f2c92b4a1f7a9bcb4d86f2b3785477f1f0f6efff9d71",
+    "test_original_flow.py": "3978dc836540b8544165fe6a980c9a448e8592fdc13972e3df68e5848c13a804",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+  },
+  "next_APK_identity": "root supplies exact newly built/inspected APK; no oldAPK blind retry",
+  "physical_pose_floor_heading_camera_IMU_mapping": "unknown"
+}

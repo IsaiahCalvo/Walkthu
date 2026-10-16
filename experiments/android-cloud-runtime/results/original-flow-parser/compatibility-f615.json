@@ -1,0 +1,22 @@
+{
+  "producer_source_sha256": "3d7e3d56164c9449692a9e041cc0cf4108a166c5546add3bc57de404626e3c36",
+  "producer_source_unchanged": true,
+  "producer_source_revision": "f615620f-source-reason-allowlist-amendment",
+  "actual_initializer_exit": 0,
+  "actual_initializer_wall_seconds": 0.26347678297315724,
+  "exact_fields": 20,
+  "scope": "actual pure helper initializer, not Android/Worker/acquired source",
+  "old_proof_preserved": "compatibility.json",
+  "all_current_controls": {
+    "tests_reported": 75,
+    "unittest_seconds": 1.899,
+    "unittest_footer": "OK",
+    "outer_shell_tool_exit": 0,
+    "separate_unittest_child_exit_not_saved": true,
+    "log_sha256": "b2d1369cfbc819608e02bb7e1bd0e192bdf66351d5eb32dc3cb4bbfba0401088"
+  },
+  "initial_stdout_identical_to_first_observation": true,
+  "actual_producer_checkout_observed": "6c8ff32bc455931351a254e1f4ccc1066d1ffd32",
+  "6799_source_sha256": "c46fe896839074036363387c88a92aae0e68babbcdc253b5b38b277d36cefb90",
+  "first_observation_source_attribution": "ActualSHA was already f615-equivalent; earlier message calling it6799 was incorrect. The original hash proof was accurate and unchanged."
+}

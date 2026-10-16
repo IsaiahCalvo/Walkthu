@@ -14,6 +14,7 @@ WORKER_PREFIX = 'WALKTHU_WORKER_STATUS '
 PROTOCOL = 'walkthu-cloud-worker-status/v2'
 LEGACY_PROTOCOL = 'walkthu-cloud-worker-status/v1'
 AUTHORED_PREFIX = 'WALKTHU_AUTHORED_WORKER_V1 '
+ORIGINAL_FLOW_PREFIX = 'WALKTHU_ORIGINAL_FLOW_STATUS '
 CAPTURE = re.compile(r'^Frames accepted (0|[1-9][0-9]*) · ACK successes \(all channels\) (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
 CHANNELS = re.compile(r'^Frame ACK successes (0|[1-9][0-9]*) · IMU ACK successes (0|[1-9][0-9]*) · failures (0|[1-9][0-9]*)$')
 SOURCE_PHASE = re.compile(r'^(idle|permission|starting|capturing|unsupported|denied|failed) · [0-9]+ features · [0-9]+ IMU samples received$')
@@ -109,6 +110,92 @@ def authored_status(text):
     return value
 
 
+def original_flow_status(text):
+    if not text.startswith(ORIGINAL_FLOW_PREFIX):
+        return None
+    if len(text) > 8192:
+        raise ValueError('OriginalFlow marker exceeds primitive bound')
+    def unique(items):
+        value = {}
+        for key, field in items:
+            if key in value:
+                raise ValueError('Duplicate OriginalFlow field')
+            value[key] = field
+        return value
+    value = json.loads(text[len(ORIGINAL_FLOW_PREFIX):], object_pairs_hook=unique)
+    required = {'protocol', 'phase', 'reason', 'generation', 'completedFrames', 'observations',
+                'kernelReadyObserved', 'lastConsumedDerivedGridRecords', 'startupFramesNotAdmitted',
+                'startupImuRecordsUnknown', 'retirements', 'captureCounterScope', 'captureGeneration',
+                'transportAckSuccesses', 'transportAckFailures', 'frameAckSuccesses', 'imuAckSuccesses',
+                'auxiliaryAckSuccesses', 'nativeQualified', 'metricPose'}
+    if type(value) is not dict or set(value) != required or value['protocol'] != 'walkthu-cloud-original-flow-status/v1':
+        raise ValueError('Unexpected OriginalFlow schema')
+    if value['phase'] not in ('checking', 'waiting-model', 'initializing', 'ready', 'retiring', 'retired', 'failed', 'unavailable'):
+        raise ValueError('Unexpected OriginalFlow phase')
+    if type(value['reason']) is not str or re.fullmatch(r'[a-z0-9-]{1,96}', value['reason']) is None:
+        raise ValueError('Unbounded OriginalFlow reason')
+    for key in ('completedFrames', 'startupFramesNotAdmitted', 'startupImuRecordsUnknown', 'retirements'):
+        count(value[key])
+    for key in ('generation', 'observations', 'lastConsumedDerivedGridRecords', 'captureGeneration',
+                'transportAckSuccesses', 'transportAckFailures', 'frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'):
+        if value[key] is not None:
+            count(value[key])
+    if value['observations'] is not None and value['observations'] > 512:
+        raise ValueError('OriginalFlow observation source bound')
+    if value['lastConsumedDerivedGridRecords'] is not None and value['lastConsumedDerivedGridRecords'] > 64:
+        raise ValueError('OriginalFlow grid source bound')
+    capture_keys = ('captureGeneration', 'transportAckSuccesses', 'transportAckFailures',
+                    'frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses')
+    if value['captureCounterScope'] is None:
+        if any(value[key] is not None for key in capture_keys):
+            raise ValueError('Capture counts without scope')
+    elif value['captureCounterScope'] == 'controller-instance-lifetime':
+        if any(value[key] is None for key in capture_keys) or sum(value[key] for key in
+                ('frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses')) != value['transportAckSuccesses']:
+            raise ValueError('OriginalFlow capture ACK scope/total mismatch')
+    else:
+        raise ValueError('Unexpected capture lifetime scope')
+    if type(value['kernelReadyObserved']) is not bool or value['nativeQualified'] is not False or value['metricPose'] is not None:
+        raise ValueError('OriginalFlow marker cannot confer physical pose authority')
+    return value
+
+
+class OriginalFlowEvidence:
+    """Actual callback transport evidence only; observations/convergence never prove pose."""
+    def __init__(self):
+        self.previous = None
+
+    def accept(self, snapshot):
+        if snapshot.is_selftest and snapshot.source_failed:
+            return 'failed'
+        value = snapshot.original_flow if snapshot.is_selftest else None
+        if value is None:
+            return 'pending'
+        old = self.previous
+        if old:
+            for scope in ('generation', 'captureGeneration'):
+                # Initial checking generation0 may legitimately advance once to initialization.
+                if old[scope] is not None and old[scope] > 0 and value[scope] != old[scope]:
+                    raise ValueError('OriginalFlow active generation changed')
+            for key in ('completedFrames', 'startupFramesNotAdmitted', 'startupImuRecordsUnknown',
+                        'retirements', 'transportAckSuccesses', 'transportAckFailures',
+                        'frameAckSuccesses', 'imuAckSuccesses', 'auxiliaryAckSuccesses'):
+                if old[key] is not None and (value[key] is None or value[key] < old[key]):
+                    raise ValueError('OriginalFlow callback count rewind')
+        self.previous = value
+        if snapshot.source_failed or value['phase'] in ('retiring', 'retired', 'failed') or value['retirements'] > 0 or (value['transportAckFailures'] or 0) > 0:
+            return 'failed'
+        if value['phase'] == 'ready' and value['kernelReadyObserved'] and value['captureCounterScope'] == 'controller-instance-lifetime' and value['transportAckFailures'] == 0 and all(
+                value[key] is not None and value[key] > 0 for key in
+                ('generation', 'captureGeneration', 'completedFrames', 'lastConsumedDerivedGridRecords', 'frameAckSuccesses', 'imuAckSuccesses')):
+            return 'passed'
+        if value['phase'] == 'waiting-model' and value['startupFramesNotAdmitted'] > 0:
+            return 'unknown-model'
+        if value['phase'] == 'unavailable':
+            return 'unknown-unavailable'
+        return 'pending'
+
+
 class AuthoredEvidence:
     def __init__(self):
         self.previous = None
@@ -150,6 +237,7 @@ class Snapshot:
         channels = set()
         workers = []
         authored = []
+        original_flow = []
         for label in self.texts:
             match = CAPTURE.fullmatch(label)
             if match:
@@ -161,7 +249,9 @@ class Snapshot:
                 workers.append(worker_status(label))
             if label.startswith(AUTHORED_PREFIX):
                 authored.append(authored_status(label))
-        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1:
+            if label.startswith(ORIGINAL_FLOW_PREFIX):
+                original_flow.append(original_flow_status(label))
+        if len(captures) > 1 or len(workers) > 1 or len(channels) > 1 or len(authored) > 1 or len(original_flow) > 1:
             raise ValueError('Ambiguous self-test diagnostics')
         self.capture = next(iter(captures), None)
         self.channels = next(iter(channels), None)
@@ -169,6 +259,7 @@ class Snapshot:
             raise ValueError('Capture channel/total ACK diagnostics inconsistent')
         self.worker = workers[0] if workers else None
         self.authored = authored[0] if authored else None
+        self.original_flow = original_flow[0] if original_flow else None
         self.is_selftest = 'Indoor cloud self-test' in self.texts
         self.source_failed = any((SOURCE_PHASE.fullmatch(label) and label.split(' · ', 1)[0] in ('failed', 'denied')) for label in self.texts) or (
             'Camera source' in self.texts and bool(self.texts & {'failed', 'denied'}))
@@ -272,19 +363,22 @@ def collection_outcome(statuses, complete):
     return 'unknown'
 
 
-def collect(command, device, package, publish):
+def collect(command, device, package, publish, include_original_flow=False):
     """Runs under caller's smoke deadline and command/group cleanup, with fresh UI dumps.
 
     No APK fixture or adb process exit can manufacture a completed result. Partial states
     are published before each risky operation and retained when the smoke budget ends.
     """
-    result = {'protocol': 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
+    result = {'protocol': 'walkthu-cloud-selftest-collection/v4' if include_original_flow else 'walkthu-cloud-selftest-collection/v3', 'status': 'pending',
               'capture_ack': 'unknown', 'worker': 'unknown', 'authored_worker': 'unknown', 'capture_stopped': 'unknown',
               'worker_stopped': 'unknown', 'returned_to_menu': 'unknown', 'snapshots': 0,
               'physical_accuracy': None, 'native_qualified': False, 'step': 'selftest-menu'}
+    if include_original_flow:
+        result['original_flow'] = 'unknown'
     evidence = Evidence()
     authored_evidence = AuthoredEvidence()
-    stage = {'authored': False}
+    original_flow_evidence = OriginalFlowEvidence()
+    stage = {'authored': False, 'original_flow': False}
     publish(dict(result))
 
     def observe():
@@ -312,6 +406,11 @@ def collect(command, device, package, publish):
             result['authored_worker'] = snapshot.authored_evaluation
             if snapshot.authored is not None:
                 result['authored_worker_diagnostic'] = snapshot.authored
+        if stage['original_flow']:
+            snapshot.original_flow_evaluation = original_flow_evidence.accept(snapshot)
+            if snapshot.original_flow is not None:
+                result['original_flow_diagnostic'] = snapshot.original_flow
+            result['original_flow'] = snapshot.original_flow_evaluation if snapshot.original_flow_evaluation in ('passed', 'failed') else 'unknown'
         publish(dict(result))
         return snapshot
 
@@ -380,13 +479,40 @@ def collect(command, device, package, publish):
         result['authored_worker'] = authored.authored_evaluation
         stage['authored'] = False  # Completed authored evidence cannot be overwritten by the later menu.
         tap(authored, 'Close')
-        wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'returned-to-menu')
+        menu = wait(lambda s: s.target('Open capture diagnostics') is not None and s.target('Open offline Basalt') is not None, 'returned-to-menu')
         result['returned_to_menu'] = 'observed'
+        if include_original_flow:
+            if menu.target('Experimental camera tracking') is None:
+                result['original_flow_outcome'] = 'unknown-route-not-present'
+            else:
+                tap(menu, 'Experimental camera tracking')
+                stage['original_flow'] = True
+                optin = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'original-flow-explicit-opt-in')
+                tap(optin, '☐ Use experimental camera tracking')
+                current = wait(lambda s: s.target('Start camera') is not None or s.original_flow_evaluation in
+                               ('unknown-unavailable', 'failed'), 'original-flow-start-control')
+                if current.target('Start camera') is not None:
+                    if current.original_flow and current.original_flow['completedFrames'] > 0:
+                        raise ValueError('OriginalFlow completion before explicit capture start')
+                    tap(current, 'Start camera')
+                    current = wait(lambda s: s.original_flow_evaluation != 'pending', 'original-flow-actual-result-or-unknown')
+                result['original_flow_outcome'] = current.original_flow_evaluation
+                result['original_flow'] = current.original_flow_evaluation if current.original_flow_evaluation in ('passed', 'failed') else 'unknown'
+                stage['original_flow'] = False
+                if current.target('Stop camera') is not None:
+                    tap(current, 'Stop camera')
+                    current = wait(lambda s: s.target('☐ Use experimental camera tracking') is not None, 'original-flow-stop-withdrawn')
+                    result['original_flow_stopped'] = 'observed-ui-withdrawn-not-native-closed-proof'
+                tap(current, 'Close')
+                wait(lambda s: s.target('Open capture diagnostics') is not None, 'original-flow-returned-menu')
         statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
+        if include_original_flow:
+            statuses += (result['original_flow'],)
         result['status'] = collection_outcome(statuses, complete=True)
         result['step'] = 'complete'
     except TimeoutError:
-        result['status'] = collection_outcome((result['capture_ack'], result['worker'], result['authored_worker']), complete=False)
+        statuses = (result['capture_ack'], result['worker'], result['authored_worker'])
+        result['status'] = collection_outcome(statuses + ((result['original_flow'],) if include_original_flow else ()), complete=False)
         result['reason'] = 'bounded-observation-ended-without-complete-evidence'
         raise
     except BaseException:
