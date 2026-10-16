@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 import{createNativeBridgeClient}from'../../native-worker-vio/bridge-client.mjs';
+import{PROGRESS,RETIREMENT,progressRecord}from'./telemetry.mjs';
 import{PROTOCOL,AUTHORITY,ARTIFACTS,TRANSPORT,boundedData}from'./contract.mjs';
-export function createOriginalFlowBridgeBinding({context,nowMs,onState=()=>{}}){
- let verified=false;
+export function createOriginalFlowBridgeBinding({context,nowMs,onState=()=>{},onProgress=()=>{}}){
+ let verified=false,witness=null,resolveRetirement=null;const retirementPromise=new Promise(resolve=>{resolveRetirement=resolve;});let progressCount=0,currentRequestId=null;
  const inner=createNativeBridgeClient({context,nowMs,onState:state=>{if(state.phase!=='capable'||verified)onState(state);}});
  const binding={...inner,
-  async attach(postText){const r=await inner.attach(postText);if(r.workerTransport!==TRANSPORT||r.factoryProtocol!==PROTOCOL||JSON.stringify(r.artifacts)!==JSON.stringify(ARTIFACTS)){inner.close('original-flow-host-artifact-mismatch');throw Error('original-flow-host-artifact-mismatch');}verified=true;onState(inner.snapshot());return r;},
+  receive(raw){try{if(typeof raw==='string'&&raw.length<=16384){const value=JSON.parse(raw);if(value.kind===PROGRESS){if(value.context!==context||value.id!==currentRequestId||inner.snapshot().closed||progressCount++>=512)throw Error('original-flow-progress-context-or-cap');const progress=progressRecord(value.progress);try{onProgress(progress);}catch{}return;}if(value.kind===RETIREMENT){if(value.context!==context||value.witness?.protocol!==RETIREMENT||typeof value.witness.workerTerminationRequested!=='boolean'||typeof value.witness.abiDisposalConfirmed!=='boolean'||value.witness.nativeQualified!==false)throw Error('original-flow-retirement-contract');witness=Object.freeze({...value.witness});resolveRetirement(witness);return;}}}catch(error){inner.close(String(error.message));return;}inner.receive(raw);},
+  async retirement(){if(witness)return witness;let timer;try{return await Promise.race([retirementPromise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('original-flow-retirement-witness-timeout')),1000);})]);}finally{clearTimeout(timer);}},
+  async attach(postText){const r=await inner.attach(text=>{const message=JSON.parse(text);if(message.kind==='native-worker-request/v1')currentRequestId=message.id;return postText(text);});if(r.workerTransport!==TRANSPORT||r.factoryProtocol!==PROTOCOL||JSON.stringify(r.artifacts)!==JSON.stringify(ARTIFACTS)){inner.close('original-flow-host-artifact-mismatch');throw Error('original-flow-host-artifact-mismatch');}verified=true;onState(inner.snapshot());return r;},
   verifiedCapability:()=>verified&&!inner.snapshot().closed,
  };
  return Object.freeze(binding);

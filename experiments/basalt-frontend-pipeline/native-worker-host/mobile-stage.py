@@ -50,9 +50,9 @@ def main():
    if manifest['protocol']!='walkthu-original-flow-native-worker-assets/v1':raise ValueError('separate-experimental-artifact-authority')
   verify();disk();r['pre_guard_passed']=True;save()
   command=[plan['runtime']['node']['path'],str(HERE/('mobile-materialize.cjs'if args.action=='assets'else'mobile-browser.cjs'))]
-  if args.action=='controls':command=[plan['runtime']['node']['path'],'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/name)for name in ['owner.test.mjs','webview-host.test.mjs','bridge-factory.test.mjs']]]
+  if args.action=='controls':command=[plan['runtime']['node']['path'],'--test','--test-reporter=tap','--test-concurrency=1',*[str(HERE/name)for name in ['owner.test.mjs','webview-host.test.mjs','bridge-factory.test.mjs','client.test.mjs','runtime.test.mjs','telemetry.test.mjs']]]
   if args.action=='assets':command +=[str(folder/'assets')]
-  elif args.action=='browser':command +=[str(Path(args.assets_manifest).parent),str(folder/'browser'),str(planFile)]
+  elif args.action=='browser':command +=[str(Path(args.assets_manifest).parent),str(folder/'browser'),str(planFile),args.assets_sha256]
   r['command']=command;r['child_status']='started';save();before=time.monotonic()
   def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
   with(folder/'stdout.txt').open('xb')as log:
@@ -61,8 +61,8 @@ def main():
    finally:r['child_wall_s']=time.monotonic()-before
   r['child_status']='exited';r['status']='passed'if r['exit_code']==0 else'failed'
   if args.action=='controls':
-   report=(folder/'stdout.txt').read_text();r['expected_controls']=11;r['all11_mobile_controls_passed']=('# tests 11\n'in report and '# pass 11\n'in report and '# fail 0\n'in report)
-   if not r['all11_mobile_controls_passed']:raise ValueError('all-control-denominators-required')
+   report=(folder/'stdout.txt').read_text();r['expected_controls']=26;r['all26_mobile_controls_passed']=('# tests 26\n'in report and '# pass 26\n'in report and '# fail 0\n'in report)
+   if not r['all26_mobile_controls_passed']:raise ValueError('all-control-denominators-required')
  except BaseException as error:r.update(status='failed',error_type=type(error).__name__,reason=str(error)[:300])
  finally:
   signal.alarm(0)
