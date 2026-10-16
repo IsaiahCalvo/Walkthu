@@ -1,0 +1,55 @@
+{
+  "schema": "rolling-postseal-direction-source-freeze/v1",
+  "sources": [
+    {
+      "path": "assess_direction.py",
+      "bytes": 6481,
+      "sha256": "f73f7bb721a4b060f9323a79c9fc5200f9afbf3d410f2c4207c8f52de78ef368"
+    },
+    {
+      "path": "test_direction.py",
+      "bytes": 3393,
+      "sha256": "8d39a6f2b9c127f285ec0638af9761d3136286d9a6be9a7097c3812ccb830a47"
+    },
+    {
+      "path": "run.py",
+      "bytes": 7081,
+      "sha256": "713b3a8119d37edde78f1dccdd07501384a54601a4b86f84458f463c5baf864e"
+    },
+    {
+      "path": "protocol.md",
+      "bytes": 3500,
+      "sha256": "9d34ff6dc972b50d99d1862469d3eac935f28750d312ac1f99acfdc9c5939637"
+    },
+    {
+      "path": "../inputs.json",
+      "bytes": 5295,
+      "sha256": "ff25182dd03dafffd382fc562be2b5ea006ffaf1eba9f909002ca8b55d9c40de"
+    },
+    {
+      "path": "../score.py",
+      "bytes": 6615,
+      "sha256": "83527dfea3460032c8317ec776e6ab11abb56b4e52253549611f04a00642ccfc"
+    },
+    {
+      "path": "../freeze.json",
+      "bytes": 1485,
+      "sha256": "4cb8d35db1c97c71ef5a94a646d88e1dba87a5a1017a0bc15c83c22112cc0acb"
+    },
+    {
+      "path": "../results/completed/receipt.json",
+      "bytes": 8024,
+      "sha256": "e5b54afe41f9b5eb7ee121147fae8cee8c82677b8afc539f55920433fa26d9d3"
+    },
+    {
+      "path": "../../public-device-translation-score/assess.py",
+      "bytes": 11101,
+      "sha256": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd"
+    },
+    {
+      "path": "../../iteration-translation-score/score.py",
+      "bytes": 6227,
+      "sha256": "f5640e6832b3e0210e1bc971a07a47da9d36bb2a8541501fead1f3d04ccb8d65"
+    }
+  ]
+}
