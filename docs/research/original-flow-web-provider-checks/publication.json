@@ -1,0 +1,74 @@
+{
+  "schema": "walkthu-original-flow-web-publication/v1",
+  "source_commit": "2c41e7b954a7b9a176820d154f4a21774f6d9a3f",
+  "sources": {
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": {
+      "git_blob": "8b6c4c6d3dfac53122d0f6315e5f429ee4f87484",
+      "sha256": "8d5c9d96b0861e3814c6c060ca1b12a2ae29598c1647fa3368fc84526dd17011"
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": {
+      "git_blob": "e1f461322ee3397f65197407a0b8bfbcf61ab38e",
+      "sha256": "b2b0feab3c231bc9d4e7076bbf275dd9ea0f454c55311296fd8ec480d6ee0fd9"
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": {
+      "git_blob": "249008b80b399e425ccb0dd7f015b813c4dc8bb6",
+      "sha256": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55"
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts": {
+      "git_blob": "fb45948d8455d17c1d9cd0e4f10157386e855918",
+      "sha256": "15974dde4210da63df95ad6341cb2a2e2407b2a98d5cd0bb6c2531e0331bead6"
+    }
+  },
+  "files": {
+    "README.md": {
+      "sha256": "e08bb5a5d1e764bbf1240b6cb99a7a803a8258c34f17e9ce1e2c17bf22512985",
+      "bytes": 3776
+    },
+    "final.json": {
+      "sha256": "60155b496642c53367aafe0ee7a0c0c1a8031a64ba967628c73a2927317733b7",
+      "bytes": 5694
+    },
+    "initial.json": {
+      "sha256": "ffc7adba4cbf97bed215931e5bd986d61e3341ef9d3d8d4b779b16f8bece76ba",
+      "bytes": 4695
+    },
+    "lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "lint-initial.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "terminal-scan.json": {
+      "sha256": "69aacfae5856c97f87225c7d7ff5f06e642e44bcc5cb78019b1e77b73abf36e4",
+      "bytes": 184
+    },
+    "tests-final.log": {
+      "sha256": "165a7ef3e4197d4706f6a321ad0b785aca8030e97dbc1ba9eae74986f8f9f053",
+      "bytes": 242
+    },
+    "tests-initial.log": {
+      "sha256": "1752ff2aff154b7b0dca4307bec22be5aba230c86b727f2cc17358a9fa33d62b",
+      "bytes": 241
+    },
+    "types-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "types-measured-budget.json": {
+      "sha256": "eb04990b7290c1f13c0ab7e49b24b62ae28daeab18583387abbc9029cc5c6ebe",
+      "bytes": 4082
+    },
+    "types-measured-budget.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "status": "focused-tests-lint-and-separate-full-web-types-pass",
+  "earlier_type_attempt": "preserved-120-second-timeout",
+  "remaining_owned_node_commands": [],
+  "hardware_qualified": false,
+  "browser_or_native_execution": false,
+  "full_verify_or_build_performed": false
+}

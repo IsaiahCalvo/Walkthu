@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-original-flow-web/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  75 passed (75)
+   Start at  19:38:45
+   Duration  7.11s (transform 3.47s, setup 648ms, import 3.64s, tests 308ms, environment 1ms)
+

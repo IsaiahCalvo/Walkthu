@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-original-flow-web-checks/v1",
+  "source_before": {
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-fixture.ts": "1ee77cbb53981d5ca4682b07acc947dd7371102de14ae46c43bb2adae2f0bcb5",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts": "6697394bff99be471ed65c478b6eaaeeb2f5df16dd3b96a289be2838d7ad98c4",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": "224de5b19aa95c072b2633d62581ccbdf7683fb5df18d25e80d60402576f1566",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts": "79b85d095baa509e53e58c96c76f2dd45fb9f1adbeefe836ddce17eff9fa6cf0",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": "8d5c9d96b0861e3814c6c060ca1b12a2ae29598c1647fa3368fc84526dd17011"
+  },
+  "source_after": {
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-fixture.ts": "1ee77cbb53981d5ca4682b07acc947dd7371102de14ae46c43bb2adae2f0bcb5",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts": "e5583b6873c9af9df900cb070c6bad2df915d42eeb679fafcef50a36e19c4b55",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts": "6697394bff99be471ed65c478b6eaaeeb2f5df16dd3b96a289be2838d7ad98c4",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": "224de5b19aa95c072b2633d62581ccbdf7683fb5df18d25e80d60402576f1566",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts": "79b85d095baa509e53e58c96c76f2dd45fb9f1adbeefe836ddce17eff9fa6cf0",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": "8d5c9d96b0861e3814c6c060ca1b12a2ae29598c1647fa3368fc84526dd17011"
+  },
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3"
+  },
+  "commands": [
+    {
+      "name": "tests",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-web/node_modules/vitest/vitest.mjs",
+        "run",
+        "--maxWorkers=1",
+        "src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts",
+        "src/components/viewer/indoor-tracking/native-provider.test.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-web/apps/web",
+      "limit_s": 120,
+      "wall_s": 14.818304465996334,
+      "exit_code": 0,
+      "timed_out": false,
+      "process_group_absent": true
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-original-flow-web/node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/native-provider-original-flow.ts",
+        "src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts",
+        "src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts",
+        "src/components/viewer/indoor-tracking/native-provider.ts"
+      ],
+      "cwd": "/workspace/scratch/indoor-original-flow-web/apps/web",
+      "limit_s": 50,
+      "wall_s": 13.536489754013019,
+      "exit_code": 0,
+      "timed_out": false,
+      "process_group_absent": true
+    }
+  ],
+  "whole_wall_s": 28.4194266939885,
+  "whole_limit_s": 180,
+  "context": "CPU4 affinity; other agent jobs may run on other cores; no quiet-host or product-latency claim",
+  "all_sources_unchanged": true
+}
