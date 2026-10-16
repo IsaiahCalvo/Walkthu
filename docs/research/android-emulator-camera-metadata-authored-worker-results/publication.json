@@ -1,0 +1,61 @@
+{
+  "noncircular": true,
+  "files": {
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-component-controls.log": {
+      "sha256": "79e633a1f75a4b6419c64a39ba4a12d964721923ed8e29aa8325279258fd51d0",
+      "bytes": 1457
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-mobile-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-node-controls.log": {
+      "sha256": "e9e5c6bd70924b61570c2012f98f083a9b130ecc41599a5738eb8034a110d347",
+      "bytes": 4212
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-receipt.json": {
+      "sha256": "7a17a05e08b79237f5403b426be4188b2c19848a8d921d9cdacd75c4b4bd0156",
+      "bytes": 7956
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-scoped-lint.log": {
+      "sha256": "62b9b150be4b6058a45985d30984791403c4c93143e9799fb45a3fc3fe7428a6",
+      "bytes": 265
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/corrected-supervisor.py": {
+      "sha256": "24f0b9ca3b76977a92d9c55da4bd406c37128f1aaf9264e71b188d95a26010f0",
+      "bytes": 4226
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-component-controls.log": {
+      "sha256": "4d5cd84436813719486bf00c40a2117218b069e411865972677b51fb2639c5d9",
+      "bytes": 1300
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-mobile-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-node-controls.log": {
+      "sha256": "b416c076f9470b6be7a9a23b7d4a411fc70d1dc65d3aa4f142564bb9acf840d8",
+      "bytes": 4209
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-receipt.json": {
+      "sha256": "c375fa70f7cf01311dbc00fccd10cc7eb37b31f8821c268a5a39f0cf585eaa6a",
+      "bytes": 7736
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-scoped-lint.log": {
+      "sha256": "08548fa94f50e60777d6b7f181651eee9cfe4b55e583841d5cefb16d8385c00f",
+      "bytes": 3244
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/initial-supervisor.py": {
+      "sha256": "76432c13199971e303693f299bedf495d2ba90c9b4cbdab02d2b016140ee651a",
+      "bytes": 3995
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/source-label-correction.json": {
+      "sha256": "0d49a2af9233798938688fd3c289d3031281b8b0b8ae3f44d703e2fdb44ec746",
+      "bytes": 1402
+    },
+    "docs/research/android-emulator-camera-metadata-authored-worker-results/summary.json": {
+      "sha256": "6b3bd88231a6d5037262af009e0a528994361d010c5ea7bdc22ecea48201f142",
+      "bytes": 1270
+    }
+  }
+}

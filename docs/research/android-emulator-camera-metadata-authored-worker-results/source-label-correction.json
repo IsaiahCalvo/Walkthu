@@ -1,0 +1,23 @@
+{
+  "historical_receipt_sha256": "7a17a05e08b79237f5403b426be4188b2c19848a8d921d9cdacd75c4b4bd0156",
+  "recorded_source_commit": "fe51284",
+  "correct_source_commit": "40272f91ad656e574388f449cd7ee172e195dc6f",
+  "cause": "descriptive runner label copied before commit output; compiled/tested source pins and actual Git identity independently matched by file SHA256",
+  "all_frozen_files_match_actual_commit": true,
+  "checked_files": {
+    "apps/mobile/src/features/capture/authored-worker-fixture.d.mts": true,
+    "apps/mobile/src/features/capture/authored-worker-fixture.mjs": true,
+    "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs": true,
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx": true,
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts": true,
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": true,
+    "experiments/native-worker-vio/bridge-client.mjs": true,
+    "experiments/native-worker-vio/processor.mjs": true,
+    "experiments/native-worker-vio/fixtures.mjs": true,
+    "experiments/native-worker-vio/profile.mjs": true,
+    "experiments/native-worker-vio/imu.mjs": true,
+    "apps/mobile/modules/walkthu-vio-assets/index.ts": true,
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt": true,
+    "apps/mobile/vitest.config.ts": true
+  }
+}

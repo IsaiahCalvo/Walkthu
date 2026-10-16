@@ -1,0 +1,31 @@
+{
+  "source_commit": "40272f91ad656e574388f449cd7ee172e195dc6f",
+  "node_controls": {
+    "passed": 17,
+    "failed": 0
+  },
+  "component_controls": {
+    "passed": 8,
+    "failed": 0
+  },
+  "full_mobile_types": "passed",
+  "scoped_lint": "passed-exit0-generic-next-pages-notice",
+  "initial_phase_s": 60.38862618600251,
+  "corrected_phase_s": 55.21386372798588,
+  "execution_s_sum": 115.60248991398839,
+  "original_budget_s": 240,
+  "corrected_remaining_s_at_launch": 143.2652747631073,
+  "corrected_terminal_s_from_original_birth": 151.94858896487858,
+  "source_and_tool_guards_unchanged": true,
+  "owned_children": [],
+  "initial_failure_preserved": "17Node+7component+types passed; scopedlint failed preferconst/set-state-in-effect and unused clone warning",
+  "source_commit_label_correction": "source-label-correction.json",
+  "evidence_tier": "authored software ownership/unit/type/lint; mocked native/transport ports, real canonical processor/synchronizer",
+  "android_bridge_execution": false,
+  "guest_execution": false,
+  "camera_acquisition": false,
+  "native_qualified": false,
+  "metric_pose": null,
+  "network_install": false,
+  "contention": "root fullgate CPU1; Activity checks CPU2; native/observer CPU3; shared memory, no performance qualification"
+}

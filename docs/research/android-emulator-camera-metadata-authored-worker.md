@@ -1,8 +1,9 @@
 # Separate authored Worker check
 
-SOURCE CHECKPOINT ONLY. No Node/component tests, mobile types, lint, Android
-bridge, guest, compiler or physical measurement has run on this new leaf.
-The earlier camera-metadata source investigation remains separate evidence.
+The initial source-only checkpoint is preserved in the adjacent source inventory.
+Actual authored software checks below supersede its NOT RUN status; Android
+bridge/guest/physical execution remain untested. The earlier camera-metadata
+source investigation remains separate evidence.
 
 `IndoorCloudWorkerFixture` is mounted only from the explicitly selected
 **Run authored Worker check** menu action (the existing selftest entry is owned
@@ -46,17 +47,37 @@ reasons are static codes. Close is always enabled with accessible name **Close**
 The marker Text testID is indoor-authored-worker-result. All raw packets stay
 in memory and are not persisted/exported. Unsupported is unknown, not success.
 
-Prepared controls comprise17 Node controls (canonical processor/synchronizer with
-explicit mock transport) and7 actual React component ownership controls (mock
+Final controls comprise17 Node controls (canonical processor/synchronizer with
+explicit mock transport) and8 actual React component ownership controls (mock
 native/host/check ports). They cover pending initialization/process/dispose/stop,
 late success/rejection, deadline, clock rollback, real dependency validation,
 failed cleanup, no I/O on helper construction, exact schema/clocks, asset denial,
 late lease, background, StrictMode owners and malformed origin. These authored
 software seams are not Android/WebView/WASM execution proof. No silent skip.
 
-Proposed bounded next checks (pending root CPU release): Node22 --test this leaf's
+Executed bounded checks on CPU0: Node22 --test this leaf's
 .test.mjs; one-worker mobile Vitest only IndoorCloudWorkerFixture.test.ts;
 full mobile tsc --noEmit; scoped ESLint for the new TSX/TS/MJS leaf. Use existing
 installed dependency tree without package/lock changes, preserve any failed step,
 source hashes and cleanup. Actual guest requires a newly built APK including the
 separate explicit entry; no source conclusion here substitutes for that run.
+
+Actual corrected40272f9 result:17/17 Node +8/8 React controls, full mobile types
+and scoped lint all passed in55.213864s. Initial609b6d7 check60.388626s retained
+24 controls/types passing but lint failed2 errors (redundant synchronous effect
+state update and prefer-const) plus an unused helper warning.40272f9 removes those
+and explicitly preserves native unavailable lease as unsupported (+1 control).
+Both phases share the original240s wall anchor; terminal was150.045s from that
+anchor, including source correction time, not a new budget. All14 source and4
+tool pins were identical before/after the final execution, final owned children0.
+No additional runtime after CPU release. Source-only inventory is historical.
+
+The corrected receipt accidentally retained a copied descriptive commit label
+fe51284. It is preserved unchanged; a separate correction reconciles every
+frozen file against actual40272f91ad656e574388f449cd7ee172e195dc6f. Commands/logs,
+original failure, source/tool guards and supervisor source are in the adjacent
+results folder with a noncircular hash inventory. Lint emits the generic Next
+pages-directory notice while exiting0; no lint rule or test assertion was disabled.
+Shared CPU memory contention is recorded; durations are not responsiveness or
+Android execution qualification. Entry integration and actual guest run remain
+separate next checks, not inferred from mocked software ports.
