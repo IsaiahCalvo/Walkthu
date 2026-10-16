@@ -1,0 +1,53 @@
+{
+  "state": "paired-ABI-parity-passed-unqualified",
+  "planned_commands": 2403,
+  "completed_commands": 2403,
+  "planned_camera_targets": 201,
+  "completed_camera_targets": 201,
+  "emitted_diagnostic_responses_each": 201,
+  "emitted_is_not_qualified_position_count": true,
+  "optimizer_attempted_pumps_each": [
+    197,
+    197
+  ],
+  "parity": true,
+  "first_difference": null,
+  "tolerances": "Frozen exact source/consumed/IDs/graph/solver metadata; four host-time names omitted; position/quaternion/linearization-error tolerances only. Not byte-identical numeric-output claim.",
+  "numerical_estimator_exercised": true,
+  "backend_comparison_wall_ms": 22437.51935,
+  "wrapper_execution_wall_s": 23.09375915300916,
+  "wrapper_cleanup_wall_s": 0.13658102898625657,
+  "wrapper_whole_wall_s": 23.231598441983806,
+  "negative_cases_run": 0,
+  "optimizer_timing_bins": {
+    "original_O1": {
+      "calls": 197,
+      "medianMs": 17.750115000002552,
+      "p95Ms": 63.67113600000084,
+      "maxMs": 189.5363469999993
+    },
+    "mixed_estimator_O3_other_objects_O1": {
+      "calls": 197,
+      "medianMs": 17.885667000000467,
+      "p95Ms": 72.63200599999982,
+      "maxMs": 210.0313849999984
+    }
+  },
+  "single_run_does_not_demonstrate_speedup": true,
+  "timing_scope": "Backend only on CPU3 during concurrent root APK/full verification workloads; no statistical, frontend, phone or live latency qualification.",
+  "actual_failed_paired_attempt": {
+    "state": "failed-host-admission-before-first-command",
+    "whole_wall_s": 2.2849581940099597,
+    "commands": 0
+  },
+  "paired_attempts_total_observed_wall_s": 25.516556635993766,
+  "build_attempts_separate_wall_s": 361.5606055999815,
+  "inputs_unchanged": true,
+  "final_owned_group": [],
+  "both_sessions_disposed": true,
+  "candidate_sha256": "4c39b58f658cea648f9d9792314c22329510192fc9cc2fb628eedecb8be695dd",
+  "candidate_promoted": false,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "live_latency_qualified": false
+}

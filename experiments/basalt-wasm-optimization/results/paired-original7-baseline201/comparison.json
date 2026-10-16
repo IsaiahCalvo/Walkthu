@@ -1,0 +1,64 @@
+{
+  "state": "paired-ABI-parity-passed-unqualified",
+  "commands": 2403,
+  "cameras": 201,
+  "emitted": 201,
+  "parity": true,
+  "firstDifference": null,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "liveLatencyQualified": false,
+  "manifestSha256": "b184d4ccfb040a47842223d86ccf1823c98c0bd8cb5666c508ab3bffb50bae9c",
+  "inputEvidenceClass": "public-licensed",
+  "tapeSha256": "afdf6219a44239caf3cab7717f7ac0e7658d8b679a0cd5804a31269d1bdabc0a",
+  "tapeTerminalStatus": "completed-offline-source-comparison",
+  "tapeHostRetirementSha256": "6b70601651fa7206b8ffb62de18ba2c0912df4a72ade8f7b7cf3d30ebbddb5c1",
+  "disposal": [
+    "disposed",
+    "disposed"
+  ],
+  "wallMs": 22437.51935,
+  "callTimes": [
+    {
+      "calls": 2403,
+      "medianMs": 0.09964700000273297,
+      "p95Ms": 15.17288600000029,
+      "maxMs": 189.5363469999993
+    },
+    {
+      "calls": 2403,
+      "medianMs": 0.1038330000010319,
+      "p95Ms": 15.00461600000017,
+      "maxMs": 210.0313849999984
+    }
+  ],
+  "pumpTimes": [
+    {
+      "calls": 201,
+      "medianMs": 17.750115000002552,
+      "p95Ms": 63.60523699999976,
+      "maxMs": 189.5363469999993
+    },
+    {
+      "calls": 201,
+      "medianMs": 17.522390000001906,
+      "p95Ms": 72.57590800000071,
+      "maxMs": 210.0313849999984
+    }
+  ],
+  "optimizerAttemptedPumpTimes": [
+    {
+      "calls": 197,
+      "medianMs": 17.750115000002552,
+      "p95Ms": 63.67113600000084,
+      "maxMs": 189.5363469999993
+    },
+    {
+      "calls": 197,
+      "medianMs": 17.885667000000467,
+      "p95Ms": 72.63200599999982,
+      "maxMs": 210.0313849999984
+    }
+  ],
+  "numericalEstimatorExercised": true
+}

@@ -1,0 +1,61 @@
+{
+  "protocol": "walkthu-o3-paired-ABI/v1",
+  "state": "frozen-not-executed",
+  "evidenceClass": "public-licensed",
+  "expectedCommands": 2403,
+  "expectedCameras": 201,
+  "comparatorSha256": "093ef162c5a0dbcffdc1344a209afdebb7ec1cc3715e74a4938a153690e0e4d8",
+  "baseline": {
+    "path": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+    "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+  },
+  "candidate": {
+    "path": "/workspace/scratch/basalt-wasm-optimization-external/link-8afc3355bf644350a2aa3db0a3d21b0a/scalar-o3-estimator.wasm",
+    "sha256": "4c39b58f658cea648f9d9792314c22329510192fc9cc2fb628eedecb8be695dd"
+  },
+  "host": {
+    "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+    "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+  },
+  "buildReceipt": {
+    "path": "/workspace/scratch/basalt-wasm-optimization-external/link-8afc3355bf644350a2aa3db0a3d21b0a/receipt.json",
+    "sha256": "e608955f859a030711382db18133557dcf851f7fe51143303585915ff52641ec"
+  },
+  "buildPlanSha256": "d8f15bff38922ea6781efc7b6ecce059c6f5384c6a45780a42938e33b9f9b67a",
+  "calibration": {
+    "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/provided-calibration.json",
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  "config": {
+    "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/provided-config.json",
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "commands": {
+    "path": "/tmp/walkthu-basalt-iteration-budget-external/d3042135-8c46-4f7d-8cc3-7cbd7532a65b/baseline8-nominal/abi-tape.jsonl",
+    "sha256": "afdf6219a44239caf3cab7717f7ac0e7658d8b679a0cd5804a31269d1bdabc0a"
+  },
+  "source_publication": {
+    "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/results/public-first/publication.json",
+    "sha256": "306d58b079a1a03fba99f51417d31e756e64ab5fc270ffd4961dcd2c938b166c"
+  },
+  "inspection": {
+    "path": "/workspace/scratch/basalt-wasm-optimization-external/link-8afc3355bf644350a2aa3db0a3d21b0a/artifact-tape-inspection.json",
+    "sha256": "174530f260cae02bbcd86178c211a40ce088b8737c3042ebed066e42107a9550"
+  },
+  "execution_cap_s": 600,
+  "external_timeout_s": 620,
+  "external_kill_after_s": 5,
+  "required_exercise": "At least one real emission and optimizer-attempted pump in each module, plus all exact/tolerance parity gates",
+  "source_source_role": "TUMVI authored common timestamp public replay; not native phone acquisition qualification",
+  "no_ground_truth": true,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "latency_qualified": false,
+  "host_isolation": "One unchanged host bundle in each independent vm context, genuine WebAssembly/WASI APIs; one active reactor per host/global retained",
+  "prior_failed_paired_attempt": {
+    "manifest_sha256": "c11626d4c9a6b9f5c13d25824399249d2c3b04047758450764cfc4a87355f6ac",
+    "whole_wall_s": 2.2849581940099597,
+    "commands": 0,
+    "cause": "two sessions attempted in one host singleton"
+  }
+}
