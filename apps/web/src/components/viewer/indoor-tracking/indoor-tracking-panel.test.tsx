@@ -18,7 +18,7 @@ vi.mock("./webxr-provider", () => ({ createWebXRProvider: (options: WebXRProvide
   return { start: async () => { mock.running = true; return true; }, stop: mock.stop, isRunning: () => mock.running };
 } }));
 afterEach(() => { cleanup(); vi.useRealTimers(); mock.options = null; mock.running = false; mock.stop.mockClear();
-  camera.options = null; camera.running = false; camera.stop.mockClear(); camera.start.mockClear(); });
+  camera.options = null; camera.running = false; camera.stop.mockClear(); camera.start.mockClear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const assets = { upload: "asset" };
 function Host({ enabled = true, suspended = false }: { enabled?: boolean; suspended?: boolean }) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -42,6 +42,33 @@ function pose(x: number) {
       nativeBuildId: null, providerVersion: "fixture", correlationGroups: ["fixture"] },
     webXR: { providerInstanceId: "synthetic-provider", rawClock: "browser-performance-time-origin", animationFrameCallbackTimeMs: performance.now(), predictedDisplayTimeMs: null, receiptPerformanceMs: performance.now(), sessionSequence: 1, frameSequence: x,
       referenceSpace: "local-floor", referenceEpoch: 0, domOverlayType: "screen" } });
+}
+
+function motionBrowser(requestPermission = vi.fn(async () => "granted")) {
+  vi.stubGlobal("isSecureContext", true);
+  vi.stubGlobal("DeviceMotionEvent", { requestPermission });
+  return requestPermission;
+}
+function motionReading(timeStamp = 100) {
+  const event = new Event("devicemotion");
+  Object.defineProperty(event, "timeStamp", { value: timeStamp });
+  Object.assign(event, { interval: 20, acceleration: { x: 0, y: 1, z: 2 },
+    accelerationIncludingGravity: { x: 0, y: 9.81, z: 2 }, rotationRate: { alpha: 180, beta: 0, gamma: -90 } });
+  window.dispatchEvent(event);
+}
+async function showCameraCheck() {
+  fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Camera motion" })); });
+  act(() => {
+    const at = mock.options!.nowSessionMs();
+    mock.options!.onEvent({ eventId: "unsupported-motion-fixture", receivedSessionMs: at,
+      clock: { id: "fixture-status", epoch: "fixture", value: performance.now(), unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
+      kind: "signal-status", signal: "vio", status: "unsupported", reason: "webxr-api-unavailable",
+      webXR: { providerInstanceId: "fixture", rawClock: "browser-performance-time-origin", predictedDisplayTimeMs: null,
+        animationFrameCallbackTimeMs: null, receiptPerformanceMs: performance.now(), sessionSequence: 1,
+        frameSequence: null, referenceSpace: "local-floor", referenceEpoch: 0, domOverlayType: null } });
+    vi.advanceTimersByTime(200);
+  });
 }
 
 describe("actual-viewer location control", () => {
@@ -88,19 +115,82 @@ describe("actual-viewer location control", () => {
     });
     expect(camera.start).not.toHaveBeenCalled();
     expect(screen.getByText(/does not estimate position/)).toBeVisible();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera observations" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
     expect(camera.start).toHaveBeenCalledOnce();
     act(() => vi.advanceTimersByTime(200));
-    expect(screen.getByRole("button", { name: "Stop camera check" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Stop camera + motion check" })).toBeVisible();
     expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(camera.stop).toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(200));
-    expect(screen.getByRole("button", { name: "Check camera observations" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Check camera + motion" })).toBeDisabled();
   });
   it("stops camera observations when a live viewer becomes readonly", () => {
     const view = render(<Host />); view.rerender(<Host enabled={false} />);
     expect(camera.start).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /^Location/ })).toBeNull();
   });
+  it("starts real motion permission in the same explicit click and journals authored readings without a pose", async () => {
+    vi.useFakeTimers(); const permission = motionBrowser(); render(<Host />); geometry();
+    expect(permission).not.toHaveBeenCalled(); await showCameraCheck(); expect(permission).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+    expect(permission).toHaveBeenCalledOnce(); expect(permission.mock.invocationCallOrder[0]).toBeLessThan(camera.start.mock.invocationCallOrder[0]);
+    act(() => { motionReading(); vi.advanceTimersByTime(200); });
+    expect(screen.getByText("Motion readings received.")).toBeVisible();
+    expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
+    type SavedSession = { events: { event: { kind: string; motionObservation?: { sample?: unknown; backendInput: null } } }[]; snapshot: { localPose: null; pageEstimate: null } };
+    let payload: SavedSession | null = null;
+    const OriginalBlob = globalThis.Blob;
+    vi.stubGlobal("Blob", class extends OriginalBlob { constructor(parts: BlobPart[], options?: BlobPropertyBag) { super(parts, options); payload = JSON.parse(String(parts[0])); } });
+    const create = vi.fn(() => "blob:motion-fixture"); vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL: create, revokeObjectURL: vi.fn() }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    fireEvent.click(screen.getByRole("button", { name: "Save local session" }));
+    expect(create).toHaveBeenCalledOnce(); expect(payload).not.toBeNull();
+    const saved = payload as unknown as SavedSession;
+    const readings = saved.events.filter(e => e.event.motionObservation?.sample);
+    expect(readings).toHaveLength(2); expect(readings.every(e => e.event.kind === "signal-status" && e.event.motionObservation!.backendInput === null)).toBe(true);
+    expect(JSON.stringify(readings)).toContain('"alpha":180'); expect(JSON.stringify(readings)).toContain('"eventTimeStamp":100');
+    expect(saved.snapshot).toMatchObject({ localPose: null, pageEstimate: null });
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    act(() => { motionReading(200); vi.advanceTimersByTime(200); });
+    expect(screen.queryByText("Motion readings received.")).toBeNull();
+  });
+  it("keeps camera usable when motion permission is denied", async () => {
+    vi.useFakeTimers(); motionBrowser(vi.fn(async () => "denied")); render(<Host />); await showCameraCheck();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+    act(() => vi.advanceTimersByTime(200)); expect(camera.start).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Stop camera + motion check" })).toBeEnabled();
+    expect(screen.getByText("Motion permission denied.")).toBeVisible();
+  });
+  it("does not hold camera controls hostage to a pending motion permission and cancels late grants", async () => {
+    vi.useFakeTimers(); let resolve!: (value: string) => void;
+    motionBrowser(vi.fn(() => new Promise<string>(done => { resolve = done; })));
+    render(<Host />); await showCameraCheck();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+    act(() => vi.advanceTimersByTime(200)); expect(screen.getByRole("button", { name: "Stop camera + motion check" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Stop camera + motion check" }));
+    await act(async () => { resolve("granted"); });
+    act(() => { motionReading(); vi.advanceTimersByTime(200); });
+    expect(screen.queryByText("Motion readings received.")).toBeNull();
+  });
+  it("stops real motion callbacks when a viewer becomes readonly", async () => {
+    vi.useFakeTimers(); motionBrowser(); const view = render(<Host />); await showCameraCheck();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+    act(() => { motionReading(); vi.advanceTimersByTime(200); }); expect(screen.getByText("Motion readings received.")).toBeVisible();
+    view.rerender(<Host enabled={false} />); act(() => motionReading(200));
+    view.rerender(<Host />); act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByText("Motion readings received.")).toBeNull();
+  });
+
+  it("offers a stop control for motion even when camera startup returns unavailable", async () => {
+    vi.useFakeTimers(); motionBrowser(); camera.start.mockImplementationOnce(async () => false);
+    render(<Host />); await showCameraCheck();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+    act(() => { motionReading(); vi.advanceTimersByTime(200); });
+    expect(screen.getByRole("button", { name: "Stop camera + motion check" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Stop camera + motion check" }));
+    act(() => { motionReading(200); vi.advanceTimersByTime(200); });
+    expect(screen.queryByText("Motion readings received.")).toBeNull();
+  });
+
 });

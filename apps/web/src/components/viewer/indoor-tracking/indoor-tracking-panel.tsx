@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { IndoorSessionJournal, IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
 import { createCameraObservations } from "./camera-observations";
+import { createBrowserMotionObservations } from "./browser-motion-observations";
 import type { VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
 import { trackingMarkerInViewport, trackingPageAtPoint, type TrackingAssetIds } from "./page-location";
 
@@ -34,11 +35,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraRunning, setCameraRunning] = useState(false);
   const [observationsRunning, setObservationsRunning] = useState(false);
+  const [motionRunning, setMotionRunning] = useState(false);
   const [observationsStarting, setObservationsStarting] = useState(false);
   const [featureSummary, setFeatureSummary] = useState<{ state: string; count: number } | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
   const provider = useRef<ReturnType<typeof createWebXRProvider> | null>(null);
   const observations = useRef<ReturnType<typeof createCameraObservations> | null>(null);
+  const motion = useRef<ReturnType<typeof createBrowserMotionObservations> | null>(null);
   const latestFeatures = useRef<VisualFeatureResult | null>(null);
   const level = useRef<string | null>(null);
   const sequence = useRef(0);
@@ -59,13 +62,14 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       setSnapshot(next);
       setCameraRunning(provider.current?.isRunning() ?? false);
       setObservationsRunning(observations.current?.isRunning() ?? false);
+      setMotionRunning(motion.current?.isRunning() ?? false);
       const features = latestFeatures.current;
       setFeatureSummary(features ? { state: features.state,
         count: features.state === "seeded" ? features.quality.seeded : features.quality.retained } : null);
       setMarker(viewportRef.current && next.pageEstimate ?
         trackingMarkerInViewport(viewportRef.current, currentAssets.current, next.pageEstimate) : null);
     }, 200);
-    return () => { mounted.current = false; window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); };
+    return () => { mounted.current = false; window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
   }, [session, viewportRef]);
 
   useEffect(() => {
@@ -84,7 +88,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   }, [assetIds, session]);
 
   useEffect(() => {
-    if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); latestFeatures.current = null; }
+    if (!enabled) { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; }
   }, [enabled]);
 
   async function startCamera() {
@@ -106,8 +110,12 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         send(event);
       } },
       onFeatures: features => { if (mounted.current) latestFeatures.current = features; } });
+    if (!motion.current) motion.current = createBrowserMotionObservations({ nowSessionMs: now,
+      onEvent: event => { if (mounted.current) send(event); } });
     latestFeatures.current = null;
     setObservationsStarting(true);
+    // Both permission paths begin in the explicit click; motion failure never blocks camera.
+    void motion.current.start();
     try { await observations.current.start(); }
     finally { if (mounted.current) setObservationsStarting(false); }
   }
@@ -156,7 +164,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         <div className="flex gap-2">
           <button type="button" disabled={cameraStarting || cameraRunning || snapshot.mode !== "tracking"} onClick={() => void startCamera()}
             className="min-h-10 flex-1 rounded-lg border border-white/15 px-2 disabled:opacity-50">{cameraStarting ? "Starting…" : "Camera motion"}</button>
-          <button type="button" onClick={() => { void provider.current?.stop(); void observations.current?.stop(); latestFeatures.current = null; setFixing(false); send({ ...envelope(), kind: "tracking-control", action: snapshot.mode === "paused" ? "resume" : "pause" }); }}
+          <button type="button" onClick={() => { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; setFixing(false); send({ ...envelope(), kind: "tracking-control", action: snapshot.mode === "paused" ? "resume" : "pause" }); }}
             className="min-h-10 rounded-lg border border-white/15 px-2">{snapshot.mode === "paused" ? "Resume" : "Pause"}</button>
         </div>
         <button type="button" className="min-h-8 underline" onClick={saveLocalSession}>Save local session</button>
@@ -166,12 +174,17 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         {snapshot.signalStatus.vio?.status === "unsupported" && <div className="space-y-1 border-t border-white/10 pt-2">
           <button type="button" disabled={observationsStarting || snapshot.mode !== "tracking"}
             className="min-h-10 w-full rounded-lg border border-white/15 px-2 disabled:opacity-50"
-            onClick={() => { if (observationsRunning) { latestFeatures.current = null; void observations.current?.stop(); }
-              else void startObservations(); }}>{observationsStarting ? "Starting…" : observationsRunning ? "Stop camera check" : "Check camera observations"}</button>
+            onClick={() => { if (observationsRunning || motionRunning) { latestFeatures.current = null; void observations.current?.stop(); motion.current?.stop(); }
+              else void startObservations(); }}>{observationsStarting ? "Starting…" : observationsRunning || motionRunning ? "Stop camera + motion check" : "Check camera + motion"}</button>
           <p className="text-[var(--text-muted)]">{snapshot.signalStatus.camera?.status === "denied" ? "Camera permission was denied." :
             snapshot.signalStatus.camera?.status === "failed" || snapshot.signalStatus.camera?.status === "unsupported" ? "Camera observations are unavailable." :
             observationsRunning && featureSummary && featureSummary.state !== "unknown" ? `${featureSummary.count} image points ${featureSummary.state === "tracked" ? "tracked" : "found"}. Position remains unavailable.` :
             "Camera check does not estimate position. Images stay local."}</p>
+          {snapshot.signalStatus.acceleration && <p className="text-[var(--text-muted)]">{
+            snapshot.signalStatus.acceleration.status === "denied" ? "Motion permission denied." :
+            snapshot.signalStatus.acceleration.status === "unsupported" ? "Motion unavailable on this browser." :
+            snapshot.signalStatus.acceleration.status === "available" && snapshot.signalStatus.gyroscope?.status === "available" ? "Motion readings received." :
+            "Motion readings unavailable."}</p>}
         </div>}
       </div>}
     </section>
