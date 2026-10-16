@@ -1,0 +1,13 @@
+{
+  "status": "new-postbuild-source-method-frozen-static-review-pending-no-controls-or-runtime-hash",
+  "postbuild_method_source_freeze_sha256": "9af323677531efcb06f0eb59af89790dcaf2c8d8a61bedc36bfa1808f39a3ec2",
+  "source_and_saved_metadata_files": 10,
+  "actual_runtime_library_or_binary_bytes_hashed_by_this_source_freeze": false,
+  "postbuild_controls_executed": false,
+  "postbuild_full_artifact_capture_executed": false,
+  "postbuild_seal_executed": false,
+  "seven_target_jobs_executed": false,
+  "historically_fully_preattested_build": false,
+  "native_qualified_positions": 0,
+  "supersedes_only_source-freeze-pending-state_of_preparation_snapshot": true
+}

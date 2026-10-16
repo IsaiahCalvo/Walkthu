@@ -1,0 +1,58 @@
+{
+  "authority": "post-compilation-pinned-artifacts-and-current-runtime-only",
+  "historically_fully_preattested_build": false,
+  "files_sha256": {
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/continuation-freeze.json": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/native-freeze.json": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/postbuild-admission-method.md": "2c73485d607ecc8832fc7f9dc86094a26fee32f17583aae8d873ae3c966691b6",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/postbuild_admission.py": "f61fa81d70a69929824ff55207c0de212e5a25feb566d4f6331714f014465359",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json": "c0964cef0b2a3544cee8a6250234f053f6e0d7b11df5d3cf0cf4b2fdd978cf61",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/continuation-build.json": "6437ede01a96731f9c3dcc918151e5d21abddf59608a28206e1534f8fd5a25cf",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/continuation-execution-manifest.json": "35e7e41a6ced3c633a3186093831cca8745a91a01ba294d86b904ae1dbb29cb6",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/results/native-build.json": "2dec6f91306823137de26c9b510a56787d65148e651ec8255403fd7cc28e4285",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/runtime-method-freeze.json": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
+    "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/test_postbuild_admission.py": "4bb3258fa42fc6beac2db0318a46c6ae7a4d94b28ac4170ee3f72b20f861f206"
+  },
+  "history": {
+    "original_measured_child_wall_s": 176.67261951600085,
+    "continuation_inclusive_wall_s": 137.0446321519994,
+    "charged_historical_wall_s": 313.71725166800024,
+    "charged_scope": "original measured child sum plus separate continuation inclusive wall; original unmeasured metadata not subtracted",
+    "both_build_statuses_remain_failed": true
+  },
+  "new_postcompile_runtime_supplement": {
+    "/lib/x86_64-linux-gnu/libtbb.so.12": "134b73cd640bf9ae6b8b7e266332a421bd19f892ce428032b4c173eefeecde0c"
+  },
+  "unchanged_jobs": [
+    [
+      "frontend_threaded",
+      "default"
+    ],
+    [
+      "frontend_direct",
+      "default"
+    ],
+    [
+      "frontend_scalar",
+      "default"
+    ],
+    [
+      "frontend_threaded",
+      "disabled"
+    ],
+    [
+      "frontend_direct",
+      "disabled"
+    ],
+    [
+      "frontend_scalar",
+      "disabled"
+    ],
+    [
+      "detector_compare",
+      "matrix"
+    ]
+  ],
+  "runtime_charged_cap_s": 30,
+  "native_qualified_positions": 0
+}
