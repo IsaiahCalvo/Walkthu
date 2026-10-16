@@ -1,0 +1,23 @@
+{
+  "source_path": "node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/BundleHermesCTask.kt",
+  "sha256": "96d3095eb67ff73b709c8a0af672a0312ef727d78c9df0f871a2a2d5ce0436ff",
+  "actual_input_source_lines": {
+    "33": "  @get:Internal abstract val root: DirectoryProperty",
+    "34": "",
+    "35": "  @get:InputFiles",
+    "36": "  val sources: ConfigurableFileTree =",
+    "37": "      project.fileTree(root) { fileTree ->",
+    "38": "        fileTree.include(\"**/*.js\")",
+    "39": "        fileTree.include(\"**/*.jsx\")",
+    "40": "        fileTree.include(\"**/*.ts\")",
+    "41": "        fileTree.include(\"**/*.tsx\")",
+    "42": "        fileTree.exclude(\"**/android/**/*\")",
+    "43": "        fileTree.exclude(\"**/ios/**/*\")",
+    "44": "        fileTree.exclude(\"**/build/**/*\")",
+    "45": "        fileTree.exclude(\"**/node_modules/**/*\")",
+    "46": "      }"
+  },
+  "current_artifact_qualification": "Actual970-moduleMetroexecuted inc7; this is a source-derived future cache risk, not evidence c7 bundled staleJS.",
+  "local_fix": "Add SHA256 of same guarded source_inputs inventory as release bundle task input property, covering mjs/cjs/external workspace imports without dependency/app changes.",
+  "actual_Gradle_execution": "pending900smetadatarepackage; source AST only passed"
+}

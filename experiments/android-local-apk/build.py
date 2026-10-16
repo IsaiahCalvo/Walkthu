@@ -172,6 +172,12 @@ def main():
         (android/'local.properties').write_text('sdk.dir='+str(sdk)+'\ncmake.dir='+str(cmake)+'\n')
         # An init script supplies verified tools without changing generated or dependency source.
         init = folder/'tools.gradle'
+        # RNGP's default bundle inputs cover only js/jsx/ts/tsx below the app
+        # root. This app also imports mjs/cjs and reviewed workspace sources.
+        # Bind the same source inventory guarded before/after this local build.
+        bundle_source_hash = hashlib.sha256(json.dumps(
+            source_inputs(), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        receipt['bundle_source_inventory_sha256'] = bundle_source_hash
         init.write_text('gradle.beforeProject { p ->\n'
             '  p.ext.set("ndkPath", '+json.dumps(str(ndk))+')\n'
             '  p.ext.set("ndkVersion", "27.1.12297006")\n'
@@ -202,6 +208,9 @@ def main():
             '  if (updates == null) throw new GradleException("Required indoor Updates resource task missing")\n'
             '  updates.outputs.upToDateWhen { false }\n'
             '  updates.doFirst { println("WALKTHU_REFRESH_UPDATE_RESOURCES createReleaseUpdatesResources") }\n'
+            '  def bundle = app.tasks.findByName("createBundleReleaseJsAndAssets")\n'
+            '  if (bundle == null) throw new GradleException("Required indoor release bundle task missing")\n'
+            '  bundle.inputs.property("walkthuVerifiedSourceInventorySha256", '+json.dumps(bundle_source_hash)+')\n'
             '}\n')
         receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
             ndk/'source.properties', ndk/'toolchains/llvm/prebuilt/linux-x86_64/bin/clang',
