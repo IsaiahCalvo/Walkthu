@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "actual_exec_tool_exit_code": 0,
+  "remaining_owned": [],
+  "recorded_case_groups_absent": true,
+  "recorded_build_groups_absent": true,
+  "independent_exact_executable_or_script_and_output_scan": [],
+  "receipt_sha256": "4c68a156fca78554efbdb0788669eb5d3b6f3ea33b49c041460b69d3061acdb9",
+  "guarded_elapsed_s": 340.46335541197914,
+  "post_publication_checkpoint_s": 340.47676633897936,
+  "exact_independent_outer_wall_s": null,
+  "timing_limit": "actual tool exit observed; supervisor elapsed/postpublication checkpoint measured, no independent OS outer stopwatch",
+  "observed_utc": "2026-10-16T19:32:09Z",
+  "source_commit": "3a7709b",
+  "plan_sha256": "06498c0763b6dbbfc05296866240a800d272229591dd63fe057a4b9868b77351",
+  "public_queries": 1410,
+  "public_cases_completed": 8,
+  "source_unchanged": true,
+  "host_contention": "authorizedCPU3 only; other native/fullgate jobs on other cores, sharedcache/memory; not latencyqualification"
+}

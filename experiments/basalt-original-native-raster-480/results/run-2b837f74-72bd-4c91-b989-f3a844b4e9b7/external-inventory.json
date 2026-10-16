@@ -1,0 +1,617 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-0-affines.bin",
+    "bytes": 155136,
+    "sha256": "21dabdc00994ac219da9f6cffcce8b2fb5af7fef40ef7a1983199e434ac9282d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-1-affines.bin",
+    "bytes": 155136,
+    "sha256": "21dabdc00994ac219da9f6cffcce8b2fb5af7fef40ef7a1983199e434ac9282d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-authored-calibration.json",
+    "bytes": 2687,
+    "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/exploratory480-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/native-check-summary.json",
+    "bytes": 1068,
+    "sha256": "5c1c189399cf95aa8b24fe800fc6d193f16869518837adc59b3c683719c124bc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/reference320-0-affines.bin",
+    "bytes": 48992,
+    "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/reference320-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/reference320-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/reference320-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/reference320-authored-calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/rejected-grid20.json",
+    "bytes": 1880,
+    "sha256": "0c811503bd11f88498a73d28422db75c0fca56bfbbe57ad3281b7fc146534511"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-0-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-0-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-0-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-0-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-1-affines.bin",
+    "bytes": 36800,
+    "sha256": "618bd50d9293d168ab062e980fd123a363d0fded94fdbc64f3f05f8750a10d67"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-1-empty.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-1-frozen.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-1-nominal.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-authored-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-rollback.log",
+    "bytes": 38,
+    "sha256": "d69a8bb49fd958d4c61ba1141969f153d7b2636f15eca6a791cfd2015ccd1663"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored/tracking240-scope-reset.log",
+    "bytes": 56,
+    "sha256": "8d48d44382d9ca730ee01acc37999f63bcf54b986c0ce9e83e4c91f38bbe3dbf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/authored-native-check.txt",
+    "bytes": 2083,
+    "sha256": "0fc5a18e405af0fa68db62e68e33df971f8aea19276810365e9fffb18796d365"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/basalt_frontend_profiles",
+    "bytes": 538464,
+    "sha256": "8142f573503eff90fbd8adc0b27cce5af1fdf43153022453dbb7b834c47458f2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/compile-ingress.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/configuration/original-8-attempts.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/configuration/preparation.json",
+    "bytes": 966,
+    "sha256": "2a3df99ba5c661c756e586e09f2492d96f132deb28d550ec06862a61c8cf12ca"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/configuration/variant-16-attempts.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/abi-tape.jsonl",
+    "bytes": 8539,
+    "sha256": "0176b004fdb7a04bf15431e2616d0b15b3591a281154540c9d832406cfde8f42"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/host-init-phases.jsonl",
+    "bytes": 1809,
+    "sha256": "8d1a4a971c1e799f55b4291562caf737c953d16233f5fbf8cdb2bf07e7770dab"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/raw.jsonl",
+    "bytes": 2572,
+    "sha256": "1e14a7b61d12b953b122cf0107418503fd394dfdc62f2ca6f9322e28fdcbda20"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty/summary.json",
+    "bytes": 2394,
+    "sha256": "65bb37ca8566df3557278a43863bc6bd8f6b630bcd74d522cc79f33d99e9656c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-empty.log",
+    "bytes": 2593,
+    "sha256": "628e921a9a1c4d9035251f02d1d472234e9547447eeaa5df55dd58de347243aa"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/abi-tape.jsonl",
+    "bytes": 14594,
+    "sha256": "32b0b1d793e2e98cc1d478e89f8527604902a4ca557050daab80b70d0e711258"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/host-init-phases.jsonl",
+    "bytes": 1824,
+    "sha256": "e972b9a1655051e279913e7f039e6e59e61929ec61688ab94348b20abd9539cc"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/raw.jsonl",
+    "bytes": 18125,
+    "sha256": "3273e0c4444c589ca986295a38559c40b566f3f847a817748a9b68435e644564"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen/summary.json",
+    "bytes": 2491,
+    "sha256": "1214182f9fe7e65fbe9c009413053976fde7266414deba247841fe1b4a8ff4e0"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-frozen.log",
+    "bytes": 2668,
+    "sha256": "891e87e5836f98ade013596d4cd562e67de523a8b8facd5a587c1871bc32dd38"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/abi-tape.jsonl",
+    "bytes": 5242199,
+    "sha256": "3a09f9717d1667f1137a08f499d0535958787754db209f94832d6fa63fd16ec8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/host-init-phases.jsonl",
+    "bytes": 1810,
+    "sha256": "3e3056834eb331f2e678b6f442fdaf2b682591cece386ec7cfaaa0852d498c47"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/raw.jsonl",
+    "bytes": 21239415,
+    "sha256": "3c8e9669cd6573bb0d4fadcf1c540796178020c6c61628980fd4e28803d55022"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/summary.json",
+    "bytes": 2666,
+    "sha256": "f8e6c763fdfe65b6870722070626b5501885740181a14859c63dcc9434cd758b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal.log",
+    "bytes": 3012,
+    "sha256": "3672355bcef5e96aba39aad2ba4b3ff6af8ce1d066999a4fa8e136422d3349b3"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/abi-tape.jsonl",
+    "bytes": 848902,
+    "sha256": "9e50a94605d521c018deab38dc87e8e0bed86a730909b92daaa3d6e47c015372"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/host-init-phases.jsonl",
+    "bytes": 1816,
+    "sha256": "1350175713228f21505cd437b5e008331feffc61fedb86c61b0393150664e3ca"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/provided-calibration.json",
+    "bytes": 2687,
+    "sha256": "8d97b6030cb37713fca84bf1e6b39a29c4e78939788d98534356330943d0f2ac"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/raw.jsonl",
+    "bytes": 3019389,
+    "sha256": "78ad8e109e33bce2126c38a372a7c2ebd8456c3ceb48e7e6e67d3effeff4296a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix/summary.json",
+    "bytes": 2636,
+    "sha256": "21d88421c390e04597c619be2ca7523d148b6df23d9d4f374864c014ee9ac597"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-prefix.log",
+    "bytes": 2988,
+    "sha256": "d84606e88bb42f1b16696f6f75d91bdc2f884eac741cf50dcd039a587a0ca45e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/frontend.d",
+    "bytes": 72701,
+    "sha256": "6328d6ba6c5aec802fc3fe0c338258b92245de2521a8fd63c3ff3808e3e82d33"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/frontend.o",
+    "bytes": 875720,
+    "sha256": "a7b64f3ff13c40b61e3453b3e0b682f194457865dbcdf5c4a95a08cc7c275a0f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/ingress-selftest.txt",
+    "bytes": 78,
+    "sha256": "bf17a49bf2aff5e187814413c6f3ad88a95268afd5a0cc59be091951d81daac7"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/link.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/node-controls.txt",
+    "bytes": 2285,
+    "sha256": "38bbb7063df2228bdb0c1bd886dbf489dafef6caa6a3f75bb6157e1a375ebd3c"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/python-controls.txt",
+    "bytes": 1131,
+    "sha256": "93fdce983a377a52bf5ba1b019d40ef2e913e51ea52a2cab198121168a19b726"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/receipt.json",
+    "bytes": 210497,
+    "sha256": "4c68a156fca78554efbdb0788669eb5d3b6f3ea33b49c041460b69d3061acdb9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/terminal-observation.json",
+    "bytes": 972,
+    "sha256": "adbc8e4a63be0b820e33579ebd1a6d8c64017f878f269ae530070aaa4595f9a5"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/abi-tape.jsonl",
+    "bytes": 8517,
+    "sha256": "5b7927aa2b86d8b3855b36f10482b47ebf505a276ce1e8766f754ffa99650699"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/host-init-phases.jsonl",
+    "bytes": 1801,
+    "sha256": "d035a9a0a1d8cd79b96476d0cc31a74c0e1d2a9fe8dca269813c8b1425be2d8e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/raw.jsonl",
+    "bytes": 2545,
+    "sha256": "376f89827b074ac17d23ac056d6c28a412350b7f1b8c81a827dd18621ade9e49"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty/summary.json",
+    "bytes": 2366,
+    "sha256": "125e9232c55b6dab6142eeae68755a02a349448b20c490181bd4be86b33fb715"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-empty.log",
+    "bytes": 2565,
+    "sha256": "7a2ece20bddd265d9d6f819eea835bb2fc9aed36c1106a194904c2507c16c48e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/abi-tape.jsonl",
+    "bytes": 13205,
+    "sha256": "a598e92ccb68c34377ced064732e641423d841b69dce912ac6d90563efbf1a0d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/host-init-phases.jsonl",
+    "bytes": 1813,
+    "sha256": "70dce663bb727f997c6713c042632e1784dd2251dd987d4407e4ea30b74c3ad2"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/raw.jsonl",
+    "bytes": 12273,
+    "sha256": "a2a6f7a956d5c6649caa5df5d06cbd57c58386a4e6a265bb8c1bd900ede7881e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen/summary.json",
+    "bytes": 2464,
+    "sha256": "ecd8ee920aaa62d6416444d58e9b25b4aba53de2aad04a4c541ff7c009f4786e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-frozen.log",
+    "bytes": 2641,
+    "sha256": "cf0d114ff0d07907adfe3585cb147b21dd88afabdd66260c6b84a8016537ad2a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/abi-tape.jsonl",
+    "bytes": 3229857,
+    "sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/host-init-phases.jsonl",
+    "bytes": 1812,
+    "sha256": "96937c8de7a23305d970927fa0635de9e647300985e0191470b782a2e2fb8634"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/raw.jsonl",
+    "bytes": 9169926,
+    "sha256": "2ee2c0363ea315f00b9892058c8d8e1dacb54aed20bd5082c013d277f7daf01d"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/summary.json",
+    "bytes": 2602,
+    "sha256": "aa4ca2a33b7073010c09e9ed32efde2069cdeea990fcba53d2430058df521dd1"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal.log",
+    "bytes": 2761,
+    "sha256": "a19bbfbf748f9c852ab1431fd81f3e4af065a399ffaedce76bb0124f12e36ae0"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/abi-tape.jsonl",
+    "bytes": 528233,
+    "sha256": "d62079eacd8de574415dd467bab65cc36306e0ad329775e412939da58ea098dd"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/host-init-phases.jsonl",
+    "bytes": 1821,
+    "sha256": "0f7334c463df281905e170b2f3c8f796d6f72ba76cf71ea9801ac3da95b61779"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/native-frontend.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/producer.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/provided-calibration.json",
+    "bytes": 2686,
+    "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/provided-config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/raw.jsonl",
+    "bytes": 1334433,
+    "sha256": "c4dd74d7522ec7fbf4c5ab12627cea80bac0ea74e0a9da8bc71ce8ebb5b645a8"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix/summary.json",
+    "bytes": 2592,
+    "sha256": "a0fc1fe36a0bf21ce494a10b3b480e4ed230eb29a0cdbb4fe88290a1c4f65b06"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix-runtime-pins.json",
+    "bytes": 5589,
+    "sha256": "e446117fbe0dc61b942b128f343b019b933d6294fad57779e6fa07e53fa77f0b"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-prefix.log",
+    "bytes": 2751,
+    "sha256": "0e55386ab2a67488c4383f159434efad692ec389c42da89620cf7554b7353635"
+  }
+]

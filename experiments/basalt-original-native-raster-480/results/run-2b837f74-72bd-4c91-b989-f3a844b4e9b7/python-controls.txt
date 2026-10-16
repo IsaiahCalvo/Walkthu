@@ -1,0 +1,12 @@
+test_exact101prefix_and_future_tail_cannot_change_past (test_run.ComparisonControls.test_exact101prefix_and_future_tail_cannot_change_past) ... ok
+test_missing_extra_and_wrong_source_ordinal_fail_closed (test_run.ComparisonControls.test_missing_extra_and_wrong_source_ordinal_fail_closed) ... ok
+test_same_count_changed_IMU_vector_is_actual_prefix_difference (test_run.ComparisonControls.test_same_count_changed_IMU_vector_is_actual_prefix_difference) ... ok
+test_crop_no_upsampling_and_bad_geometry_rejected (test_sampler.RasterControls.test_crop_no_upsampling_and_bad_geometry_rejected) ... ok
+test_declared_centers_bound_quantization_not_exact_cameraK (test_sampler.RasterControls.test_declared_centers_bound_quantization_not_exact_cameraK) ... ok
+test_exact512floor_indices_and_same240_old_implementation (test_sampler.RasterControls.test_exact512floor_indices_and_same240_old_implementation) ... ok
+test_reject_dtype_shape_and_undeclared_factor (test_sampler.RasterControls.test_reject_dtype_shape_and_undeclared_factor) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.877s
+
+OK

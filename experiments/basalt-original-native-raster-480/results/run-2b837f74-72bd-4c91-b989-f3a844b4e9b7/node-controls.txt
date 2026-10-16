@@ -1,0 +1,30 @@
+(node:301238) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/rolling/provider.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/indoor-basalt-original-native-profile/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:301238) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ requires explicit versioned policy declaration (23.703449ms)
+✔ four mature sets are required; three alone cannot promote (10.49953ms)
+✔ healthy rolling overlap survives100emissions while all initial IDs leave (69.998178ms)
+✔ pairwise overlap cannot bridge disjoint four-set intersection (15.739912ms)
+✔ alternating disjoint sets never qualify (3.860823ms)
+✔ recycled numeric IDs with changing hosts never qualify (5.166082ms)
+✔ eligible window failure is sticky even if fresh good graph returns (85.361038ms)
+✔ startup lineage failure reseeds and requires all three fresh transitions (25.109766ms)
+✔ source gap is fatal before any eligibility and cannot bridge (6.356682ms)
+✔ raw current/shared/bbox gates stay inclusive and deficient raw support clears startup chain (12.26233ms)
+✔ fatal source/clock/diagnostic and missing lifecycle contract remain fatal (3.780902ms)
+✔ raw support drop after eligibility remains sticky loss (3.778872ms)
+✔ expected native frame/world/clock scopes are independent of a packet claiming another scope (0.860526ms)
+✔ rollback/equal exact target clocks cannot qualify and remain fatal after actual supported startup (3.304682ms)
+✔ native affine transport preserves zero ID and all six coefficients instead of fabricating new IDs (44.392838ms)
+✔ 480 exact native transport dimensions retain corner coordinates and reject outside bounds (2.657641ms)
+✔ declared raster calibration keeps mono extrinsic and DS parameters; nominal pixel centers only (4.459653ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1176.849738

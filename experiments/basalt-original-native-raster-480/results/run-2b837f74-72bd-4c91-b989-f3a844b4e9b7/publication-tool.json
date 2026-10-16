@@ -1,0 +1,22 @@
+{
+  "status": "postsealed-scalar-metadata-only",
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-native-raster-480/publication/publish.py",
+      "bytes": 4368,
+      "sha256": "a2298d48b44b5d9de72bf0613d2e68a3ace1eab3fcb35bd29cfe05be4cb69bc3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-original-native-raster-480/publication/projection.py",
+      "bytes": 3604,
+      "sha256": "6145d9f8b062cefae35e47b5ddd29da68d50a1c8273fc5c479ba5fbd90eaa576"
+    }
+  ],
+  "tool_exit_code": 0,
+  "exact_outer_tool_wall_s": null,
+  "tool_session": 47729,
+  "timing_limit": "initial call yielded at1.001s; later terminalexit observed without independent whole stopwatch",
+  "new_estimator_execution": false,
+  "new_GT_read": false,
+  "raw_copied_to_git": false
+}
