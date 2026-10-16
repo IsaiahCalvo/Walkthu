@@ -1,0 +1,51 @@
+{
+  "scope": "source/compiler/object identity audit, not numerical equivalence or independent audit",
+  "compiledTargetTUs": 3,
+  "actualCompileDependencies": 1093,
+  "frontendArtifact": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm",
+    "bytes": 3271389,
+    "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+  },
+  "nativeCompiler": "GNU14 x86_64 native reference",
+  "targetCompiler": "cached SDK27 Clang wasm32-wasi without SIMD flag",
+  "sameCachedFrontendSource": {
+    "path": "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+    "bytes": 12847,
+    "sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60"
+  },
+  "sameScalarDetectorSources": [
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "bytes": 15728,
+      "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "bytes": 5005,
+      "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/bounded_cv.hpp",
+      "bytes": 2542,
+      "sha256": "199de3cc39feba5f8e764002fcda39155ebe17ee970993005d4df04b3726d598"
+    }
+  ],
+  "equationChanges": false,
+  "newBackendCompile": false,
+  "sameProvidedCalibrationAndFrames": true,
+  "configurationObjectMappingCorrection": "UNITS[12] is zero-based unit-12.o; no math rebuild",
+  "actualLocalShimPathsWereHistoricallyMissing": 6,
+  "localShimBodiesEqualCorrespondingPredeclaredSources": true,
+  "originalFailuresProcessWallS": [
+    309.55403884500265,
+    109.1594913029985,
+    97.19547533898731
+  ],
+  "currentDiagnosticProcessWallS": 177.77684379398124,
+  "numericParity": "failed",
+  "roundingCause": "not proven; native/vectorized Eigen versus scalar WASI/compiler environment differs",
+  "universalEquivalenceClaim": false,
+  "nativeQualified": false
+}

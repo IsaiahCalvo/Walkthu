@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/frontend-check-summary.json",
+    "bytes": 786,
+    "sha256": "30c1df71b622a7f1788384c58c4d94c129dae1b4c3dd3788338fbd7851d5e4d9"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/job-1.txt",
+    "bytes": 649,
+    "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/job-2.txt",
+    "bytes": 883,
+    "sha256": "fa23740d6559161d75b1b509fe0a117ca79904555f626d9ac3273e548119235f"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/job-3.txt",
+    "bytes": 649,
+    "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/receipt.json",
+    "bytes": 232134,
+    "sha256": "a9ec08cfb1cbbcba218a00dacd93501cd3c6e1a34c24524fdf594c2c8b91a42e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/target-init-phases.json",
+    "bytes": 7290,
+    "sha256": "3cf33b51d463baea92d4078b2ea03d4aff0b0766974c93e8b2cbec2b35b6e084"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/wasi-authored.jsonl",
+    "bytes": 183089,
+    "sha256": "05c400f8adf477f8c5a040fdbf7104bd3ccb1baa7fe2dbde2b4bcaf717d5667a"
+  }
+]

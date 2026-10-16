@@ -1,0 +1,28 @@
+{
+  "status": "completed-diagnostic",
+  "passed": false,
+  "expectedParityPackets": 48,
+  "successfulPackets": 48,
+  "clientTerminalRejections": 2,
+  "geometryInlierVerification": null,
+  "nativeQualified": false,
+  "GTRead": false,
+  "toleranceFrozenBeforeOutputs": {
+    "translationAbsolutePx": 0.0001,
+    "linearAffineAbsolute": 0.000001
+  },
+  "comparisonFrames": 48,
+  "mismatchFrames": 25,
+  "countMismatchFrames": 0,
+  "idMismatchFrames": 0,
+  "clockMismatchFrames": 0,
+  "affineMismatchValues": 1781,
+  "maximumTranslationErrorPx": 0.0001220703125,
+  "maximumLinearAffineError": 0.000014404271496459842,
+  "diagnosticCompleted": true,
+  "parityPassed": false,
+  "zeroIdPreserved": true,
+  "criteriaUnchanged": true,
+  "realHighNsPackets": 2,
+  "negativeScopeSeedPackets": 1
+}

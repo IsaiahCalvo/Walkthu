@@ -1,0 +1,332 @@
+[
+  {
+    "kind": "nominal",
+    "stage": "encode-files-begin",
+    "monotonicMs": 1047.023506,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "encode-files-end",
+    "monotonicMs": 1048.842187,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 1049.917092,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 1050.840066,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "compile-begin",
+    "monotonicMs": 1055.562707,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "compile-end",
+    "monotonicMs": 1122.422498,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "instantiate-begin",
+    "monotonicMs": 1122.663846,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "instantiate-end",
+    "monotonicMs": 1157.060026,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 1157.666083,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 1161.797314,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "nominal",
+    "stage": "client-ready",
+    "monotonicMs": 1162.845802,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "encode-files-begin",
+    "monotonicMs": 1932.470819,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "encode-files-end",
+    "monotonicMs": 1932.624415,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 1932.797945,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 1932.847434,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "compile-begin",
+    "monotonicMs": 1934.173607,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "compile-end",
+    "monotonicMs": 1960.533971,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "instantiate-begin",
+    "monotonicMs": 1960.618294,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "instantiate-end",
+    "monotonicMs": 1971.694515,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 1971.791928,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 1972.20737,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "empty",
+    "stage": "client-ready",
+    "monotonicMs": 1972.283938,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "encode-files-begin",
+    "monotonicMs": 2214.189572,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "encode-files-end",
+    "monotonicMs": 2215.122084,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 2218.490065,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 2218.580706,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "compile-begin",
+    "monotonicMs": 2219.230417,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "compile-end",
+    "monotonicMs": 2239.392734,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "instantiate-begin",
+    "monotonicMs": 2239.48294,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "instantiate-end",
+    "monotonicMs": 2247.985778,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 2248.089796,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 2248.314017,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "frozen",
+    "stage": "client-ready",
+    "monotonicMs": 2248.414008,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "encode-files-begin",
+    "monotonicMs": 2732.629975,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "encode-files-end",
+    "monotonicMs": 2733.608148,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 2733.696215,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 2733.74565,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "compile-begin",
+    "monotonicMs": 2739.121376,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "compile-end",
+    "monotonicMs": 2766.487872,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "instantiate-begin",
+    "monotonicMs": 2767.029669,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "instantiate-end",
+    "monotonicMs": 2775.538003,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 2775.712508,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 2775.849183,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "int64-boundaries",
+    "stage": "client-ready",
+    "monotonicMs": 2776.432864,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "encode-files-begin",
+    "monotonicMs": 2935.031199,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "encode-files-end",
+    "monotonicMs": 2938.758212,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "binary-ingress-begin",
+    "monotonicMs": 2939.07473,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "binary-ingress-end",
+    "monotonicMs": 2939.127328,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "compile-begin",
+    "monotonicMs": 2939.495644,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "compile-end",
+    "monotonicMs": 2968.208127,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "instantiate-begin",
+    "monotonicMs": 2968.459801,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "instantiate-end",
+    "monotonicMs": 2978.150525,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "wasi-initialize-begin",
+    "monotonicMs": 2978.449963,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "wasi-initialize-end",
+    "monotonicMs": 2978.892695,
+    "realm": "target-check-node"
+  },
+  {
+    "kind": "scope-change",
+    "stage": "client-ready",
+    "monotonicMs": 2979.121661,
+    "realm": "target-check-node"
+  }
+]
