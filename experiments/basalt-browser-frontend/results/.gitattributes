@@ -1,0 +1,2 @@
+# Keep the exact independently consumed audit bytes, with generated checks collapsed in PRs.
+postbuild-artifacts-independent-audit.json linguist-generated=true
