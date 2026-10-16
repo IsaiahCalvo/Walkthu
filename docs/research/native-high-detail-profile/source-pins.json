@@ -1,0 +1,115 @@
+{
+  "scope": "source/report metadata only; no realpose/image/IMU/reference rows parsed",
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs",
+      "bytes": 11087,
+      "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/pipeline.mjs",
+      "bytes": 10384,
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/input.mjs",
+      "bytes": 7376,
+      "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/runtime.mjs",
+      "bytes": 3433,
+      "sha256": "5560554b36e37a04da6aa088b365f88f93a83aac3059720437b2bb8dba14a92b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/client.mjs",
+      "bytes": 4357,
+      "sha256": "956f8a1f9c3718e146e9bd009dc1d0bdca375089498da90d42ab1a8009b8dc1f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs",
+      "bytes": 2161,
+      "sha256": "4ea859a5cc0890d6e40619ac000c353d83a79d158c4d5985187b7d19da7e03fd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11348,
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40149,
+      "sha256": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts",
+      "bytes": 723,
+      "sha256": "c185d4c3a31cc517a97024112733e54823389a4d6d1ae1a429168435d1bd07ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 54616,
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-raster-480.md",
+      "bytes": 4304,
+      "sha256": "d220b067dedf11dfbf842e8a40e8d4564fce195f60f6ae4707b658da0f7fc6d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/continuity-compiled-review/consumer-run/results.md",
+      "bytes": 5421,
+      "sha256": "9ee986413644f3c49d905f6ced455fc1f25ee77c9fa7bedcb8e03e94f1175c8a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/plan.json",
+      "bytes": 17052,
+      "sha256": "177a446659b530d60005c89375ae2e9f6bdc44ab98997e0fa7986e59bf09f731"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/results/publication.json",
+      "bytes": 2587,
+      "sha256": "02546da491c02b0c5022f9a27b1b24edfe093065e7d3b99fd47a173817b5c893"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-registration-usability/results/actual/summary.json",
+      "bytes": 119536,
+      "sha256": "6f5d329e34969f99814af1d34fe08f9974874d9f2e91f4c7d2eaf1012e2d10bd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/continuity-registration-usability/actual-results.md",
+      "bytes": 3832,
+      "sha256": "bda25c09c859cf1c1323bd670b5c1a3bf35837ff7392e48fc0e3160eb71adc31"
+    }
+  ]
+}

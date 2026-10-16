@@ -1,0 +1,51 @@
+{
+  "protocol": "walkthu-high-detail-six-DTO-controls/v1",
+  "expected": 6,
+  "wholeSeconds": 60,
+  "childSeconds": 30,
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "bytes": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls.py",
+      "bytes": 3960,
+      "sha256": "7fe73a10187434d17a887969817f158a684546f29758ef3710ff5a4013e8a03d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.mjs",
+      "bytes": 2070,
+      "sha256": "2a2a47bf6c69c5eff669d1f40b2af37638f923af7483d36f5de7e79aede6c65c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.test.mjs",
+      "bytes": 3822,
+      "sha256": "86460c8dd0398faabf9c00ddbcdf02a924b4a91373b0d4e41afb4943b036c808"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    }
+  ],
+  "noModuleCompilerOrData": true
+}

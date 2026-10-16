@@ -1,0 +1,258 @@
+{
+  "schema": "walkthu-native-high-detail-frontend-source-plan/v1",
+  "status": "SOURCE-ONLY-UNBUILT",
+  "profile": "experimental-isotropic-cap480-square/v1",
+  "captureCap": [
+    480,
+    480
+  ],
+  "maximumPixels": 230400,
+  "sourceCropCases": {
+    "512square": [
+      480,
+      480
+    ],
+    "640x480": [
+      480,
+      360
+    ]
+  },
+  "frontendDetectionGrid": 40,
+  "nativeCurrentDefaultUntouched": true,
+  "backendCandidate": "already-built generic observed module321a2dda; exact final registry pins awaited from owner; no backend rebuild",
+  "algorithmChange": false,
+  "compileWholeSeconds": 600,
+  "compileChildSharedSeconds": 570,
+  "compilerPerProcessVirtualAddressCapBytes": 2147483648,
+  "helperEngineeringEstimateBytes": 268435456,
+  "ASIsNotAggregateRSSLimit": true,
+  "reusedObjectsMustByteVerify": [
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+      "bytes": 15471,
+      "sha256": "1d0fd93fdf9136241d174efebda928c62340ab9296bbb7dbcb0f2a4fa14ed622"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+      "bytes": 24950,
+      "sha256": "c27a12babcd8260db7fce461e39698ec3e61a2597e1ee4c511789ca92bac6582"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.d",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.d",
+      "bytes": 100005,
+      "sha256": "21efcf1bff5b0cf787114e158e6693333ac9739c606cf2428a486ba8232fb98f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.d",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.d",
+      "bytes": 137883,
+      "sha256": "89e217c8ea0416987bb5988615c5d506cd5e44493bfbd2488516fdd172e7f015"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+      "realpath": "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+      "bytes": 144644,
+      "sha256": "38a4078260523948b41fa7b0b24c2314c47f7c50a5a1261bd7bef645ae3829af"
+    }
+  ],
+  "compileCommands": [
+    {
+      "name": "SDK-before",
+      "argv": [
+        "@PYTHON@",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/sdk.py"
+      ]
+    },
+    {
+      "name": "compile-new-capacity-wrapper",
+      "argv": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim",
+        "-I/workspace/scratch/basalt-browser-frontend-external/port/include",
+        "-I/workspace/scratch/basalt-browser-frontend-external/detector-port",
+        "-I/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-runtime/authored",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-MD",
+        "-MF",
+        "@OUTPUT@/frontend.d",
+        "-c",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+        "-o",
+        "@OUTPUT@/frontend.o"
+      ]
+    },
+    {
+      "name": "link-cached-scalar-fast-grid-config",
+      "argv": [
+        "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+        "-std=c++17",
+        "-O1",
+        "-g0",
+        "-DNDEBUG",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-fwasm-exceptions",
+        "-fignore-exceptions",
+        "-I/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim",
+        "-I/workspace/scratch/basalt-browser-frontend-external/port/include",
+        "-I/workspace/scratch/basalt-browser-frontend-external/detector-port",
+        "-I/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-runtime/authored",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "@OUTPUT@/frontend.o",
+        "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/scalar-fast.o",
+        "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-build-8c444018-ae85-484c-8aca-fb78bd786766/grid-detect.o",
+        "/workspace/scratch/basalt-vio-wasm-external/unit-12.o",
+        "-mexec-model=reactor",
+        "-Wl,--initial-memory=67108864",
+        "-Wl,--max-memory=536870912",
+        "-Wl,-z,stack-size=8388608",
+        "-Wl,--export=walkthu_front_gray_ptr",
+        "-Wl,--export=walkthu_front_gray_len",
+        "-Wl,--export=walkthu_front_alloc",
+        "-Wl,--export=walkthu_front_free",
+        "-Wl,--export=walkthu_front_result_ptr",
+        "-Wl,--export=walkthu_front_result_len",
+        "-Wl,--export=walkthu_front_call",
+        "-Wl,--allow-undefined-file=/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/exception-imports.txt",
+        "-o",
+        "@OUTPUT@/frontend.wasm"
+      ]
+    },
+    {
+      "name": "SDK-after",
+      "argv": [
+        "@PYTHON@",
+        "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-incremental-support/sdk.py"
+      ]
+    }
+  ],
+  "priorCompleteActualHeaders": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/first/observed-headers.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/first/observed-headers.json",
+    "bytes": 470742,
+    "sha256": "5c53f5daeb3d5f1d2f65bad69e9b0ff10bc6be76d08f2e05347916fc0ee503b0"
+  },
+  "actualPreprocessorPathCount": 1101,
+  "actualPreprocessorRealpathCount": 1093,
+  "precompileAllRealHeaderNamespacesMustVerify": true,
+  "newActualDepfileMustMatchDeclaredSourceOrSDK": true,
+  "licensePins": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "bytes": 1633,
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "bytes": 1919,
+      "sha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "role": "owned-native-pipeline-source"
+    }
+  ],
+  "SDKnamespaceReference": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+    "bytes": 1612470,
+    "sha256": "3dc768237218c1c6102f61b3a000c1b510a90971e892b891ac43c092e6ca39d0"
+  },
+  "compiledArtifact": {
+    "sha256": null,
+    "bytes": null,
+    "baselineFd775AndGrid32MustBeRejected": true
+  },
+  "newHostAssetManifestRequired": true,
+  "futureRuntime": {
+    "status": "UNRUN-requires-parent-review-closure-and-resource-admission",
+    "providedRigCases": {
+      "nominal": 201,
+      "freshPrefix": 101,
+      "empty": 1,
+      "frozen": 2
+    },
+    "transactions": 305,
+    "source": "fixed first cached TUMVI room1 camera0 chronology, no segment choice",
+    "processing": "512square floor-center nearest to480square, uint16//256 gray8, originalFlowuint16gray*256",
+    "providedCalibration": "provided monoDS center-grid nominal rescale; xi/alpha/T_imu_cam preserved; quantization<=.5sourcepixel; no native authority",
+    "nativeModel": "separate independently current Camera2 prior/pinhole or radtan8; no provided TUM fallback",
+    "backendReferenceConfig": "originalgrid40/config15 (16inclusive attempts), matches sealed native480; no default policy change",
+    "positiveGatesUnchanged": [
+      30,
+      30,
+      0.05,
+      8,
+      3
+    ],
+    "wholeSeconds": 600,
+    "childSeconds": 570,
+    "initMs": 5000,
+    "RPCMs": 900,
+    "frameMs": 1000,
+    "watchdogMs": 1001,
+    "journalMs": 5000,
+    "UIheartbeatMs": 250,
+    "NodeScopeDoesNotMeasureUI": true,
+    "oneOutstandingFrame": true,
+    "allRowsAndCausal101Required": true,
+    "negativePoisonNoABIReentryAndActualExitRequired": true,
+    "GTRead": false,
+    "estimatorSeesReference": false,
+    "targetFrontendNativeAffineParity": "must report all48 ID/fullaffine diagnostic results; no tolerance tuning or borrowed equivalence",
+    "postsealedUsability": "all4predeclared current synthetic tap schedules, allstates/unknown tails; no oracle taps/no favorable scheduling; 201doesnotclaim601episodecoverage"
+  },
+  "buildOrModuleExecuted": false,
+  "sourceInputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "bytes": 23555,
+      "sha256": "1b739b541664199ffd487a5691312212a9ef8e181125902a94f8a06a0e30aafc"
+    }
+  ]
+}

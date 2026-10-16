@@ -1,0 +1,75 @@
+{
+  "scope": "capacity/explicit protocol only; no original solver/Flow/SE2/patch/FAST math edits",
+  "changes": [
+    {
+      "baseline": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+        "bytes": 6242,
+        "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+      },
+      "derived": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+        "bytes": 6405,
+        "sha256": "bcfaa8b31e32a4ba171ddd92a674027f8dd3363e0106dce7cc0af815b72d12c4"
+      },
+      "replacements": [
+        {
+          "before": "std::array<uint8_t,76800>",
+          "after": "std::array<uint8_t,230400>"
+        },
+        {
+          "before": "width<=320&&height>=64&&height<=240",
+          "after": "width<=480&&height>=64&&height<=480"
+        },
+        {
+          "before": "integer(header.at(\"width\"),320)==width&&integer(header.at(\"height\"),240)==height&&integer(header.at(\"bytes\"),76800)",
+          "after": "integer(header.at(\"width\"),480)==width&&integer(header.at(\"height\"),480)==height&&integer(header.at(\"bytes\"),230400)"
+        },
+        {
+          "before": "walkthu-basalt-wasi-frontend-v1",
+          "after": "walkthu-basalt-wasi-high-detail-frontend-v1"
+        },
+        {
+          "before": "{\"id_zero_preserved\",true}",
+          "after": "{\"capacity_profile\",\"experimental-isotropic-cap480-square/v1\"},{\"maximum_resolution\",{480,480}},{\"maximum_pixels\",230400},{\"detection_grid_size\",40},{\"id_zero_preserved\",true}"
+        }
+      ],
+      "reverseReconstructionExact": true
+    },
+    {
+      "baseline": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+        "bytes": 6552,
+        "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+      },
+      "derived": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+        "bytes": 6744,
+        "sha256": "922129800d6c52bda1ceeb6d48c129ee17487d8f953fdcf69d285dd7caa72926"
+      },
+      "replacements": [
+        {
+          "before": "CAP=16384,RESPONSE=262144,PIXELS=76800",
+          "after": "CAP=16384,RESPONSE=262144,PIXELS=230400"
+        },
+        {
+          "before": "out.protocol!=='walkthu-basalt-wasi-frontend-v1'",
+          "after": "out.protocol!=='walkthu-basalt-wasi-high-detail-frontend-v1'||out.capacity_profile!=='experimental-isotropic-cap480-square/v1'||out.maximum_pixels!==230400||out.detection_grid_size!==40||JSON.stringify(out.maximum_resolution)!=='[480,480]'"
+        },
+        {
+          "before": "out.resolution[0]>320",
+          "after": "out.resolution[0]>480"
+        },
+        {
+          "before": "out.resolution[1]>240",
+          "after": "out.resolution[1]>480"
+        }
+      ],
+      "reverseReconstructionExact": true
+    }
+  ]
+}

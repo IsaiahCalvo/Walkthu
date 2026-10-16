@@ -1,0 +1,79 @@
+{
+  "protocol": "walkthu-high-detail-source-freeze/v1",
+  "sources": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/build.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/build.py",
+      "bytes": 9625,
+      "sha256": "455391ba73fb0f6e193e51ed2251edcf82e2a65fb8b9feec93e110727749b598"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/candidate-plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/candidate-plan.json",
+      "bytes": 12443,
+      "sha256": "676adcb1e21a8c9d34615dbafe6195676658e450aee6da7878d696f3d6c5c5e3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls-plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls-plan.json",
+      "bytes": 2534,
+      "sha256": "072734cae9c7bc4a03ceee664bf571886aa8987439450a9d0d419b071737cc35"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/controls.py",
+      "bytes": 3960,
+      "sha256": "7fe73a10187434d17a887969817f158a684546f29758ef3710ff5a4013e8a03d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/freeze.py",
+      "bytes": 3020,
+      "sha256": "5c7553000be534e3e121d7d1590d1d63a22dddfaecc5793115707948f91da4e2"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend-client.mjs",
+      "bytes": 6744,
+      "sha256": "922129800d6c52bda1ceeb6d48c129ee17487d8f953fdcf69d285dd7caa72926"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/frontend.cpp",
+      "bytes": 6405,
+      "sha256": "bcfaa8b31e32a4ba171ddd92a674027f8dd3363e0106dce7cc0af815b72d12c4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/prepare.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/prepare.py",
+      "bytes": 5869,
+      "sha256": "3fe2c3508b6999d09f59bc520c69fa6f6142cc61767541cc33ea6db1083549d6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/source-delta.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/source-delta.json",
+      "bytes": 3491,
+      "sha256": "53074ba479baa17ee03e944818f9cd64ae3c224ed512e873f60d64f313265231"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.mjs",
+      "bytes": 2070,
+      "sha256": "2a2a47bf6c69c5eff669d1f40b2af37638f923af7483d36f5de7e79aede6c65c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/transport-budget.test.mjs",
+      "bytes": 3822,
+      "sha256": "86460c8dd0398faabf9c00ddbcdf02a924b4a91373b0d4e41afb4943b036c808"
+    }
+  ],
+  "buildPlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/build-plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/build-plan.json",
+    "bytes": 30586,
+    "sha256": "4dd47bff9249f4bbe766ea3649f3bb295a1620668ffc999e1ebdd54f9c93484a"
+  },
+  "runtimeUnbuiltArtifactSha256": null,
+  "sourceOnlyNoCompiledClosureClaim": true
+}
