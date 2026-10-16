@@ -1,0 +1,66 @@
+{
+  "schema": "walkthu-integrated-v4-terminal-classification-v1",
+  "attempt": "08221ee4-4cf6-4759-b40f-6b677b95c2ba",
+  "source_commit": "084a98d554b4641c35f51d455f5cc6fe6c584016",
+  "source_trees": {
+    "apps": "122f822e9be49eeb340c9fb94e23a83ec61ddaa2",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+  },
+  "receipt_sha256": "922a98dd57686e37dd95ac8db1a838874a30a429a038e4a45e4133d041ed28eb",
+  "log_sha256": "0b02204aeff3034678c49b4b62bdaa86e2676f5f078e0ccbfa64b20ddac83950",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "elapsed_s": 1309.0456720390066,
+  "exit_code": 1,
+  "passed": false,
+  "lint": "passed",
+  "shared": {
+    "files_passed": 19,
+    "tests_passed": 235
+  },
+  "web": {
+    "files_passed": 291,
+    "files_failed": 3,
+    "files_total": 294,
+    "tests_passed": 2111,
+    "tests_failed": 3,
+    "tests_total": 2114
+  },
+  "failures": [
+    {
+      "file": "src/lib/audio-rollout-postgres.test.ts",
+      "title": "refuses live ledger identities orphaned from parents and tombstones",
+      "framework_failure": "Test timed out in 15000ms.",
+      "observed_case_duration_ms": 26766
+    },
+    {
+      "file": "src/lib/imported-pdf-annotation-edits-postgres.test.ts",
+      "title": "fails closed before mutation when KAL-353 or KAL-358 catalog state drifts",
+      "framework_failure": "Test timed out in 15000ms.",
+      "observed_case_duration_ms": 19160
+    },
+    {
+      "file": "src/lib/transcript-cleanup-postgres.test.ts",
+      "title": "keeps one SQL built-in manifest in exact parity with the runtime",
+      "framework_failure": "Test timed out in 5000ms.",
+      "observed_case_duration_ms": 9782
+    }
+  ],
+  "later_stages": "not reached: mobile tests, bundle tests, aggregate typechecks, build, client bundle audit",
+  "source_trees_unchanged": true,
+  "live_owned_descendants_after_cleanup": 0,
+  "limitations": [
+    "No assertion failures reported; this does not show skipped later stages pass.",
+    "Observed case durations are framework wall reports, not a causal attribution to machine contention.",
+    "Historical focused and browser successes do not replace this failed combined gate."
+  ],
+  "next_executable_task": "Validate isolated coherent PostgreSQL project collection/settings and exact three cases before root integration and fresh full verification."
+}

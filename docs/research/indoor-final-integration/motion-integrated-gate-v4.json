@@ -1,0 +1,66 @@
+{
+  "schema": "walkthu-motion-integrated-gate-v4",
+  "attempt": "08221ee4-4cf6-4759-b40f-6b677b95c2ba",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "supervisor_sha256": "f2862b598d0545221de80f6eaea849ebaf6654c2382e201e11d627d33ebc01f2",
+  "state": "finished",
+  "passed": false,
+  "failure": null,
+  "source_commit": "084a98d554b4641c35f51d455f5cc6fe6c584016",
+  "source_trees": {
+    "apps": "122f822e9be49eeb340c9fb94e23a83ec61ddaa2",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+  },
+  "post_source_trees": {
+    "apps": "122f822e9be49eeb340c9fb94e23a83ec61ddaa2",
+    "packages": "0584ef9633f117523513cd4bce7bf72fb5914cdf",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+  },
+  "source_trees_unchanged": true,
+  "execution_cap_s": 2400,
+  "total_planned_phase_cap_s": 2480,
+  "preflight_cap_s": 30,
+  "postcheck_cap_s": 30,
+  "cleanup_cap_s": 20,
+  "process_group_id": 202783,
+  "elapsed_s": 1309.0456720390066,
+  "execution_elapsed_s": 1308.6526646709972,
+  "preflight_elapsed_s": 0.10804039900540374,
+  "postcheck_elapsed_s": 0.062112254003295675,
+  "phase_within_caps": {
+    "preflight": true,
+    "execution": true,
+    "cleanup": true,
+    "postcheck": true
+  },
+  "phase_cap_failures": [],
+  "exit_code": 1,
+  "timed_out": false,
+  "interrupt_signals": [],
+  "linux_child_subreaper": true,
+  "cleanup_errors": [],
+  "original_members_after_exit": [],
+  "original_members_observation": "command return or interruption, before owned cleanup",
+  "original_live_members_after_exit": 0,
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 0.2227199430053588,
+  "cleanup_complete": true,
+  "log_sha256": "0b02204aeff3034678c49b4b62bdaa86e2676f5f078e0ccbfa64b20ddac83950",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages and root dependency snapshot.",
+    "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+    "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+  ]
+}

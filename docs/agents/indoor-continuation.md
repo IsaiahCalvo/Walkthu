@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 10:55 UTC
+## Current execution checkpoint — 2026-10-16 11:02 UTC
 
 The Goal remains active. The actual viewer has page linking, explicit physical
 level bindings and bounded device-local recording archives. Seven current
@@ -24,14 +24,16 @@ qualification or current full application gate pass is claimed.
 - The real incremental graph observer now completes 2,361 case packets across
   native, Node and Chromium, with all 35 comparisons passing. Empty vision can
   still produce converged states with zero landmarks; qualification stays zero.
-- Combined verification V4 is actually running on source `084a98d` with one
-  worker. Lint and 235 shared tests passed. Three PostgreSQL files have reported
-  failed cases; detailed terminal errors are still pending. Do not classify
-  those failures or change protected application sources before the run ends.
-  See `docs/research/indoor-final-integration/motion-integrated-gate-v4.json`.
+- Combined verification V4 finished on source `084a98d` in 1309.046 seconds,
+  exit 1, with unchanged application/package trees and zero live descendants.
+  Lint, 235 shared and 2,111 web tests passed; three PostgreSQL cases timed out
+  at 15/15/5 seconds. All 294 web files ran. Mobile tests, aggregate types and
+  build were not reached. See `motion-integrated-gate-v4-classification.json`
+  beside the exact receipt/log under `docs/research/indoor-final-integration/`.
 - The four original V3 failed cases passed their separate focused repair check.
   That does not establish a full V4 pass. A coherent database-fixture proposal
-  is being prepared separately, pending the actual V4 errors.
+  is now source-reviewed separately; its actual collection and exact three
+  failed-case validation own the next serial CPU lease.
 - OpenVINS and native frontend stages produced real binaries but failed
   dependency admission. Separate post-build metadata methods are source-reviewed;
   their controls, fresh artifact checks and subsequent jobs are held until the
