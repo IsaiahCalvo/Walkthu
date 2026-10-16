@@ -13,7 +13,7 @@ export function createAuthoredLiveProducer({nowNs,onFrame,onImu,onRecord=()=>{},
   record('imu-published',{payload});onImu(payload);
  }
  return Object.freeze({
-  sensor(kind){if(!['accelerometer','gyroscope'].includes(kind))throw Error('authored-sensor-kind');const n=stamp();if(!within(n))return;const t=timing[kind];if(t.last!==null){const gap=n-t.last;if(gap<=0n)throw Error('authored-sensor-clock-order');t.min=t.min===null||gap<t.min?gap:t.min;t.max=gap>t.max?gap:t.max;}t.first??=n;t.last=n;m.sensorCallbacks[kind]++;if(++ordinal>2048)throw Error('authored-raw-record-cap');m.rawRecordsGenerated++;
+  sensor(kind){if(!['accelerometer','gyroscope'].includes(kind))throw Error('authored-sensor-kind');const n=stamp();if(!within(n))return;const t=timing[kind];if(t.last!==null){const gap=n-t.last;if(gap<=0n)throw Error('authored-sensor-clock-order');t.min=t.min===null||gap<t.min?gap:t.min;t.max=gap>t.max?gap:t.max;}t.first??=n;t.last=n;m.sensorCallbacks[kind]++;if(m.rawRecordsGenerated>=2048)throw Error('authored-raw-record-cap');m.rawRecordsGenerated++;ordinal++;
    const receipt=stamp();const sample={kind,timestampNs:n.toString(),receiptElapsedRealtimeNs:receipt.toString(),values:kind==='accelerometer'?[0,0,9.81]:[0,0,0],unit:kind==='accelerometer'?'m/s2':'rad/s',gravityIncluded:kind==='accelerometer'?true:null,accuracyRaw:3,coordinateFrame:'android-sensor-device',axisTransform:null,registrationId:`${epoch}:registered-${kind}`,registrationEpoch:`${epoch}:sensor-registrations`,observationOrdinal:ordinal};
    record('sensor-callback',{sample});if(buffer.length>=32)m.droppedSamples++;else buffer.push(sample);flush(receipt);
   },
@@ -21,7 +21,7 @@ export function createAuthoredLiveProducer({nowNs,onFrame,onImu,onRecord=()=>{},
    if(frameToken){m.cameraDroppedForPendingAck++;record('camera-pending-ack-drop',{slot,sourceNs:n.toString()});return;}
    if(lastFrame!==null&&n-lastFrame<100000000n){m.cameraCadenceSkipped++;record('camera-cadence-skip',{slot,sourceNs:n.toString()});return;}
    const token=`${epoch}:frame-transport:callback-${++frames}`;frameToken=token;if(lastFrame!==null&&n-lastFrame>maxCameraGap)maxCameraGap=n-lastFrame;lastFrame=n;m.framesPublished++;
-   const payload=makeFrame({slot,ordinal:frames,token,sourceNs:n.toString(),receiptNs:stamp().toString(),droppedForUnacknowledgedFrame:String(m.cameraDroppedForPendingAck)});record('frame-published',{slot,payload});onFrame(payload);
+   const payload=makeFrame({slot,ordinal:++ordinal,frameSequence:frames,token,sourceNs:n.toString(),receiptNs:stamp().toString(),droppedForUnacknowledgedFrame:String(m.cameraDroppedForPendingAck)});record('frame-published',{slot,payload});onFrame(payload);
   },
   acknowledgeFrame(token){if(stopped||token!==frameToken||token===null){m.frameAckRejected++;return false;}frameToken=null;m.frameAcks++;record('frame-transport-ack',{token,receiptNs:stamp().toString(),meaning:'transport-receipt-not-backend-consumption'});return true;},
   acknowledgeImu(token){if(stopped||token!==imuToken||token===null){m.imuAckRejected++;return false;}imuToken=null;m.imuAcks++;return true;},
