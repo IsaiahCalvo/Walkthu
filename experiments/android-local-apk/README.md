@@ -62,16 +62,21 @@ cache facility, verified local NDK/JDK/Gradle/CMake and existing system TLS trus
 Native downloads use the managed proxy with a1GiB per-attempt transport bound.
 Actual build logs/artifacts stay external; source/tool hashes and process cleanup
 are recorded. Actual configuration attempts and their failures are retained under
-`results/`; configuration is still running, and no APK has been produced yet.
+`results/`; the latest assembly timed out during native dependency compilation,
+and no APK has been produced yet.
 A generated APK alone does not verify sensor behavior or supply iPhone installation.
 
 The offline estimator build requires `WALKTHU_VIO_ASSETS_DIR` pointing to the
 external `apk-assets` directory emitted by `experiments/native-worker-vio/assets.py`.
 `apk_assets.py` requires the reviewed manifest SHA256
-`985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e`, exactly seven
+`e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae`, exactly seven
 files and no extra directories or symlinks. It checks every byte count and SHA256
-before and after Gradle. Actual verification of the5,093,824 asset bytes and six
-tamper/missing/extra-file controls passes; see `results/offline-asset-verification.json`.
+before and after Gradle. The original5,093,824-byte bundle and six tamper controls
+remain in `results/offline-asset-verification.json`; they are historical, not
+verification of the current bytes. The current seven-file tree is5,094,541 bytes
+and contains the rolling-window/actual-optimizer-semantics fixes. See
+`results/rolling-solver-assets.json` for its actual verification and rejection of
+the superseded985d bundle.
 The APK input guard also includes the RN estimator host/processor sources and
 Metro configuration, not just the packaged WebView assets. Metro explicitly
 watches the external source folder; a real resolved-config check passes.
@@ -86,3 +91,8 @@ new5,094,358-byte bundle. `results/original-support-assets.json` verifies the ne
 seven bodies and rejects the old97d43d manifest. Earlier asset checks remain
 historical. The native Gradle source pins the new manifest explicitly so a changed
 bundle changes the native fingerprint; stale external assets fail configuration.
+
+The later rolling-window and solver-outcome corrections require the current
+e5cd bundle. Original visual and three-transition graph gates remain. The native
+Gradle pin and APK verifier must agree before the next assembly. The985d and97d43d
+asset proofs above remain historical; neither is accepted as current APK input.

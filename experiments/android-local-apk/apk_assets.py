@@ -5,7 +5,7 @@ from pathlib import Path
 
 ASSETS = frozenset({'native-host.js', 'native-worker.js', 'reactor.wasm', 'config.json',
                     'native-worker.html', 'THIRD-PARTY-NOTICES.txt', 'LICENSES.txt'})
-MANIFEST_SHA256 = '985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e'
+MANIFEST_SHA256 = 'e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae'
 
 
 def verify_assets(directory):
