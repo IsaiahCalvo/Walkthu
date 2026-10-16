@@ -1,0 +1,39 @@
+{
+  "status": "failed",
+  "action": "browser",
+  "id": "worker-browser-6e8ffbf3-a289-4218-b334-2bebfd21107a",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-6e8ffbf3-a289-4218-b334-2bebfd21107a",
+  "whole_cap_s": 180,
+  "plan_sha256": "d0e1edfeaa54c3353e32c2177bde61bb3f0cad46215e8c8f14c3ceda1c3084c7",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 4,
+  "cases": {
+    "authored160x120": {
+      "status": "not-executed",
+      "expected": 2
+    },
+    "authored240square": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-browser.cjs",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20/assets/apk-assets/walkthu-original-flow-assets",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-6e8ffbf3-a289-4218-b334-2bebfd21107a/browser",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-plan.json"
+  ],
+  "child_status": "exited",
+  "exit_code": 1,
+  "child_wall_s": 14.404295965010533,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "disk_bytes": 104964,
+  "stdout_sha256": "2d4a2c3e51f9409a662a77a04c8f0b50d57962bb1533a334496dc4635118a46a",
+  "elapsed_s": 30.869826114998432
+}

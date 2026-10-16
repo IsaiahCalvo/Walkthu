@@ -1,0 +1,5 @@
+{
+  "status": "failed-before-plan-or-compile",
+  "reason": "older cached API recipe names removed runs/03ea tool copies; existing tools promoted to persistent stage-b/tools",
+  "compilationOrRuntimeExecuted": false
+}

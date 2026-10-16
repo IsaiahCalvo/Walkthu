@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/assets-observation.json",
+      "bytes": 1476,
+      "sha256": "a6e0f460326426d512eba9b4bdbe3d653bcaf0eb718862931f32be13bd94f57a"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/assets-receipt.json",
+      "bytes": 1751,
+      "sha256": "f9f18c547c59996a484f9e0411e42bcb35b4dea822604c7d492d9a201970b22b"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/assets.json",
+      "bytes": 9093,
+      "sha256": "4b60929f7c355d29db3e500bdb2c3b2bad8f630e778206d43aa7e7307b765b3a"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/browser-observation.json",
+      "bytes": 2266,
+      "sha256": "d750c8f1bd8e9d5336fe80328758f943b0689fc29db7773d1df396d6c86e14a2"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/browser-receipt.json",
+      "bytes": 1595,
+      "sha256": "c34d69b5c1a05305d5d7ed85519f30a3e8097cddfe00288130563c0a2529b1c6"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/browser.json",
+      "bytes": 1132,
+      "sha256": "0073b869a176b0b96f86d4f0fcae4ad8446f043f97e2c19dccf95772e0a50a6f"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/controls-observation.json",
+      "bytes": 1486,
+      "sha256": "4a4e6a4a8493a59ad9e1e46c6d367480140d521291cdef41ef22c69b1a916ef7"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/controls-receipt.json",
+      "bytes": 1602,
+      "sha256": "b052500c03bf59bc76e3d20859916158c2fcf6715f94caa7ddabffeb0c9a0144"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/controls-stdout.txt",
+      "bytes": 2563,
+      "sha256": "a7d059f870c99a75bc356827e3bc1187961863c67ea6f96b9bf51efc8980462f"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/external-inventory.json",
+      "bytes": 970,
+      "sha256": "3dd8603fdd9eed3eac47b9ff3c4f6aa0548ceab0eeddd97de3b1c37b06e12c03"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/results/mobile-first/manifest.json",
+      "bytes": 1489,
+      "sha256": "ba52e1c574a4d8c49000bef3c6023488c53d9f0cc6b36093d98df4d45a6611b4"
+    }
+  ]
+}

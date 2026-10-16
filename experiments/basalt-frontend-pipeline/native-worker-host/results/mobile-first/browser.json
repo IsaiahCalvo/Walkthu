@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "expected": 4,
+  "cases": [
+    {
+      "resolution": [
+        160,
+        120
+      ],
+      "expected": 2,
+      "completed": 1,
+      "status": "failed",
+      "fixtureGenerationMs": 115.51717600000029,
+      "pageErrors": [],
+      "initMs": 1737.3112340000007,
+      "frames": [
+        {
+          "index": 0,
+          "sourceNs": "1000000000133456789",
+          "consumedNs": "1000000000135456789",
+          "observations": 12,
+          "wallMs": 301.75375200000053,
+          "candidates": 0
+        }
+      ],
+      "error": "authored-native-process900",
+      "disposeError": "original-flow-webview-disposal-unconfirmed",
+      "browserClosed": true,
+      "strictCleanup": false,
+      "wholeWallMs": 8915.492280999999,
+      "missing": 1
+    },
+    {
+      "resolution": [
+        240,
+        240
+      ],
+      "expected": 2,
+      "completed": 0,
+      "status": "not-executed"
+    }
+  ],
+  "authority": "authored-native-wire-software-only",
+  "nativeQualified": false,
+  "geometricVerification": null,
+  "numericalParity": "failed",
+  "error": "authored-mobile-retirement-required"
+}

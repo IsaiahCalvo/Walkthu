@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "action": "assets",
+  "id": "worker-assets-93151cb8-6472-4270-95b7-05f62f571c20",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20",
+  "whole_cap_s": 60,
+  "plan_sha256": "ab350274d688fb43bdbd319996252a6c993d7aa86e61636116005306934cb5e2",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 0,
+  "cases": {
+    "authored160x120": {
+      "status": "not-executed",
+      "expected": 2
+    },
+    "authored240square": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-materialize.cjs",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20/assets"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 1.7666799139988143,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "assetManifest": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20/assets/apk-assets/walkthu-original-flow-assets/manifest.json",
+    "bytes": 1489,
+    "sha256": "ba52e1c574a4d8c49000bef3c6023488c53d9f0cc6b36093d98df4d45a6611b4"
+  },
+  "apkAssetsDir": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-93151cb8-6472-4270-95b7-05f62f571c20/assets/apk-assets",
+  "disk_bytes": 8402466,
+  "stdout_sha256": "e7050f8f077ddf83066cb66b68b671dfb177c8c3e65cdf1c4c652031925da857",
+  "elapsed_s": 7.2535558700037654
+}

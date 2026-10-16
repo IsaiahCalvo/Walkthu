@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "action": "controls",
+  "source_commit": "native-mobile-bc86ecc9",
+  "plan_sha256": "bc86ecc90a7c651987d12839060cdd017ea73894f3bd88932f6e85454b9a53f4",
+  "candidate_whole_cap_s": 120,
+  "safety_observer_cap_s": 135,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root post-web/mobile/types checks and realguest may overlap; CPU2 reserved; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-controls-b54cbaa4-5944-41ed-8ff3-e6d117068a05",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/mobile-stage.py",
+    "controls",
+    "--plan-sha256",
+    "bc86ecc90a7c651987d12839060cdd017ea73894f3bd88932f6e85454b9a53f4"
+  ],
+  "started_utc": "2026-10-16T19:43:34Z",
+  "pid": 306587,
+  "exit_code": 0,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 177,
+    "sha256": "d343776e6521b362f0e61af3cbffdc3284944670cd4b0ee0b5607fc5a91efb24"
+  },
+  "complete_process_wall_s": 16.208611579000717
+}

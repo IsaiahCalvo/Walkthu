@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: actual string receipt separates hello/init/process and exact native source/consumption
+ok 1 - actual string receipt separates hello/init/process and exact native source/consumption
+  ---
+  duration_ms: 97.535818
+  type: 'test'
+  ...
+# Subtest: wrong artifact capability never exposes a current native factory
+ok 2 - wrong artifact capability never exposes a current native factory
+  ---
+  duration_ms: 4.564804
+  type: 'test'
+  ...
+# Subtest: initialized artifact mismatch closes bridge rather than losing owner reference
+ok 3 - initialized artifact mismatch closes bridge rather than losing owner reference
+  ---
+  duration_ms: 4.802751
+  type: 'test'
+  ...
+# Subtest: unhandshaken/fresh-context rule prevents create and silent repeated worlds
+ok 4 - unhandshaken/fresh-context rule prevents create and silent repeated worlds
+  ---
+  duration_ms: 5.098283
+  type: 'test'
+  ...
+# Subtest: normal close awaits actual processor disposal before native asset stop
+ok 5 - normal close awaits actual processor disposal before native asset stop
+  ---
+  duration_ms: 19.163659
+  type: 'test'
+  ...
+# Subtest: cancel during pending asset start awaits stop and never mounts a later host
+ok 6 - cancel during pending asset start awaits stop and never mounts a later host
+  ---
+  duration_ms: 1.072029
+  type: 'test'
+  ...
+# Subtest: close during actual owner creation waits and retires it without onReady
+ok 7 - close during actual owner creation waits and retires it without onReady
+  ---
+  duration_ms: 7.86062
+  type: 'test'
+  ...
+# Subtest: failed startup/disposal still stops asset owner and rejects unconfirmed success
+ok 8 - failed startup/disposal still stops asset owner and rejects unconfirmed success
+  ---
+  duration_ms: 15.690979
+  type: 'test'
+  ...
+# Subtest: capability/current artifact declaration is distinct from actual init and completion receipt
+ok 9 - capability/current artifact declaration is distinct from actual init and completion receipt
+  ---
+  duration_ms: 26.150581
+  type: 'test'
+  ...
+# Subtest: foreign context after hello fails before any native source processing
+ok 10 - foreign context after hello fails before any native source processing
+  ---
+  duration_ms: 1.468704
+  type: 'test'
+  ...
+# Subtest: Android document+window duplicate same event delivers only one request
+ok 11 - Android document+window duplicate same event delivers only one request
+  ---
+  duration_ms: 3.038294
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1531.323874

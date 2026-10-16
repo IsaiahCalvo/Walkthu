@@ -1,0 +1,45 @@
+{
+  "protocol": "walkthu-original-flow-native-worker-assets/v1",
+  "files": {
+    "native-worker.js": {
+      "bytes": 261701,
+      "sha256": "81899eb1a2b0f53c6f26d1c40bcc331a8031bb453d0d46fd2a852ebeacac6e61",
+      "mime": "application/javascript"
+    },
+    "native-host.js": {
+      "bytes": 11968,
+      "sha256": "ae7ada0d28f09d71035f30093336668a5f3739e0353acadb6444c6d2e790a135",
+      "mime": "application/javascript"
+    },
+    "frontend.wasm": {
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+      "mime": "application/wasm"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "native-worker.html": {
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+      "mime": "text/html; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 992,
+      "sha256": "4a4a683d68c554a57aa6e7a95f650fecdbd6e5d33427e82e191eef14dbccd8aa",
+      "mime": "text/plain; charset=utf-8"
+    }
+  }
+}
