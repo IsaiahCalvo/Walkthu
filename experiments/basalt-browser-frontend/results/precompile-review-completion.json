@@ -1,0 +1,11 @@
+{
+  "status": "independent-source-precompile-clearance-only",
+  "reviewed_commit": "b71f19d5f8f8ead32ee0d087f91afe5e855f41a8",
+  "source_freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+  "independent_final_audit_sha256": "112146d4e8e1036d6c0f1af0a3f9b63ff40548bcac6886b99327be764f59fa92",
+  "native_compile_executed": false,
+  "native_runtime_executed": false,
+  "cpu_queue_release_still_required": true,
+  "native_qualified_positions": 0,
+  "prior_publication_manifest_preserved_sha256": "0751e0d569a87e3e059495a2f5d29eae76ab56701b683d477676281deb17ce2b"
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-basalt-original-frontend-precompile-final-audit-v1",
+  "state": "source-precompile-pass",
+  "snapshot_commit": "b71f19d5f8f8ead32ee0d087f91afe5e855f41a8",
+  "freeze_sha256": "3cbabc73041cdcd35b7461a1bc02e11b8725fba396638383bd369d972dbb3835",
+  "prior_findings_audit_sha256": "8d4e96aa326538eed39bf8a7e0beeac56a2ed9d707fc09c47c9425d1fe314680",
+  "identity_checks": {
+    "selected_frozen_source_header_tool_object_pins": 4837,
+    "original_runtime_leaves": 207,
+    "original_source_header_Git_pins_clean": true,
+    "compiled_actual_local_common_and_original_reference_separately_pinned_equal": true,
+    "old_pre_audit_freeze_retained_sha256": "73ed8f3d7ad3256809897240fb382f0813856601be7b1d13e4a93fd5266336df",
+    "source_acquisition_files": 26,
+    "transferred_source_bytes": 598653,
+    "all_acquired_source_file_hashes_match": true,
+    "real_compile_and_runtime_attempt_claims_absent": true,
+    "worktree_clean": true
+  },
+  "executed_reviewer_control": {
+    "command": "timeout 20s /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_native_runner.py'",
+    "passed": 5,
+    "failed": 0,
+    "test_wall_s": 0.057,
+    "scope": "authored temporary-file/mocked-child lifecycle controls only; no C++ compiler, detector, authored pixels or estimator"
+  },
+  "corrected_findings": [
+    "Actual compiled local common.h and original reference both pinned; equality revalidated in verify and wrong-copy regression rejects.",
+    "Every child retains aggregate disk snapshot and fails after exceedance, with pre-passed guard and external receipt growth admission/postwrite checks; failed artifacts and byte accounting remain."
+  ],
+  "source_review": {
+    "exact_original_numerical_functions": "FAST_t<16>,makeOffsets,cornerScore<16>,Basalt detectKeypoints; bounded storage adaptation explicit, inactive ISA branches explicit",
+    "scheduling_delta": "thread construction/join removed only; original processFrame/track/add/filter bodies preserved",
+    "licenses": "Rosten FAST BSD3, Basalt BSD3 and OpenCV Apache/package notices retained separately from original MIT harness",
+    "fixed_native_targets": 4,
+    "fixed_native_jobs": 7,
+    "parity": "six full ordered ID/affine byte outputs, plus ordered complete KeyPoint/grid comparisons; no numeric tolerance or post-result tie repair",
+    "compile_cap_s": 180,
+    "runtime_subprocess_cap_s": 30,
+    "child_regular_file_hard_cap_MiB": 32,
+    "aggregate_post_child_rejection_MiB": 128,
+    "no_WASM_public_sensor_or_phone_scope": true
+  },
+  "residual_resource_limit": "There is no aggregate filesystem quota during a child. A child writing multiple files can transiently exceed128MiB; post-exit guards reject it and cannot publish passed.32MiB per-file remains hard. Failure receipt metadata can add a small amount after sampled disk accounting. No artifact deletion manufactures compliance.",
+  "limits": [
+    "Precompile source/mechanical clearance only; C++ compilation, native detector/scheduler equivalence, WASM portability and physical timing/calibration remain unproven.",
+    "No public images/rows, authored C++ pixels, source detector execution, numerical estimator, browser, phone or network were executed by reviewer.",
+    "Parent exclusive CPU queue release is still required before the fixed180s+30s attempt.",
+    "Owner12-control aggregate is separate; reviewer independently reran only5 temp-only runner regressions to preserve read-only source ownership."
+  ],
+  "blocking_findings": [],
+  "source_changes": false
+}

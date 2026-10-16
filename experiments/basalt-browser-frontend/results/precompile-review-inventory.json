@@ -1,0 +1,9 @@
+{
+  "status": "additive-noncircular-source-review-inventory",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/results/manifest.json": "0751e0d569a87e3e059495a2f5d29eae76ab56701b683d477676281deb17ce2b",
+    "experiments/basalt-browser-frontend/results/independent-precompile-initial-audit.json": "8d4e96aa326538eed39bf8a7e0beeac56a2ed9d707fc09c47c9425d1fe314680",
+    "experiments/basalt-browser-frontend/results/independent-precompile-final-audit.json": "112146d4e8e1036d6c0f1af0a3f9b63ff40548bcac6886b99327be764f59fa92",
+    "experiments/basalt-browser-frontend/results/precompile-review-completion.json": "888ab2caa4b30d9c3cd86eee2f8ef6a00d1639fdbbaae3484bdbb4592760e8c8"
+  }
+}

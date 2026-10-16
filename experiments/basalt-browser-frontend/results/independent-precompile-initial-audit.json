@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-basalt-original-frontend-precompile-initial-audit-v1",
+  "state": "blocked-before-compiler",
+  "snapshot_commit": "d77c5f822fb91bb36efa83e90536bbfbd133bbc7",
+  "native_freeze_sha256": "73ed8f3d7ad3256809897240fb382f0813856601be7b1d13e4a93fd5266336df",
+  "findings": [
+    {
+      "id": "actual-local-common-h-unpinned",
+      "actual_compile_include": "/workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-runtime/authored/common.h",
+      "different_pinned_include": "/workspace/scratch/indoor-basalt-public-replay/experiments/basalt-runtime/authored/common.h",
+      "currently_same_sha256": true,
+      "actual_sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+      "explanation": "Probe relative include resolves local worktree header; verify freezes only the other worktree copy, allowing actual compilation input change unnoticed. Pin actual local path and assert original byte identity."
+    },
+    {
+      "id": "aggregate-disk-not-checked-after-child",
+      "source": "native_parity.py build/run",
+      "explanation": "Reused command checks disk only before spawn. New build/run lack post-child/final disk checks, so final child may exceed128MiB aggregate while receipts pass. Per-file32MiB does not prove aggregate bound. Add post-child/pre-success failure checks and honestly scope any transient growth without hard quota."
+    }
+  ],
+  "positive_source_review": [
+    "Exact original scalar FAST_t/makeOffsets/cornerScore16 and Basalt detector function bodies selected with own bounded storage adaptation.",
+    "Scheduling patch removes thread construction/join only; processFrame/track/replenish/filter math body unchanged.",
+    "Fixed four native targets/seven jobs and ordered full ID/affine/keypoint exact parity, no tolerance/tie tuning.",
+    "Primary26file Debian acquisition598653B under16MiB transfer/32MiB source, pinned notices and original Git source/dependencies.",
+    "One180s serialized build and30s authored parity subprocess budget, inherited whole-group cleanup reservation, no WASM/public/phone promotion."
+  ],
+  "execution": "No compiler, detector, authored image generation, public sensor data, tests or network executed by reviewer; source reads and small metadata/hash comparisons only.",
+  "source_changes": false
+}
