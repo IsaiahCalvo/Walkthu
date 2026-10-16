@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "exit_code": 0,
+  "exit_evidence": "actual exec session32685 terminal exit0 observed via tools.write_stdin",
+  "receipt_sha256": "731301428beececf8d5e6b92a447442e371bd9f25f099d71eda76b23a2f67aaa",
+  "remaining_owned": [],
+  "all_8_case_groups_absent": true,
+  "exact_output_argument_processes_remaining": [],
+  "observed_after_process_exit_monotonic_s": 147398.217695036,
+  "reported_guarded_elapsed_s": 162.9047884499887,
+  "timing_scope": "supervisor lower bound through pre/postguards and cleanup; final write checked in code but successful receipt does not persist post_publication_s; no independent outer stopwatch",
+  "exact_postwrite_or_outer_wall_s": null,
+  "whole_cap_s": 900,
+  "source_final_guard_unchanged": true,
+  "no_new_runtime_or_gt": true
+}

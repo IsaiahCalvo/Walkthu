@@ -1,0 +1,67 @@
+{
+  "source_commit": "683e1de",
+  "plan_sha256": "381297759b7de4c3b7e91b34f41d0b8ebe0b5d43590464c868f8a7b9e5d860d4",
+  "receipt_sha256": "731301428beececf8d5e6b92a447442e371bd9f25f099d71eda76b23a2f67aaa",
+  "terminal_observation_sha256": "6b090990eb9daeafdb1bda2fcec3e34f3b2f22846b5b64d181bbd12235facec2",
+  "source_frame": "Basalt-local-world-from-IMU-body-T_world_imu",
+  "position_key": "output.position",
+  "orientation_key": "output.quaternion_wxyz",
+  "pose_units": "m",
+  "groundTruthRead": false,
+  "files": {
+    "basalt-nominal": {
+      "raw.jsonl": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/raw.jsonl",
+        "bytes": 14661913,
+        "sha256": "2d82d7e377ce7374912f53750303faa4ecf0b16b036314e92b8237f01edc4397"
+      },
+      "summary.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/summary.json",
+        "bytes": 2417,
+        "sha256": "2077f22481bc3e76d520c76dabf6bbbec5ed50bcf89123ba5397f013325b4458"
+      },
+      "provided-calibration.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/provided-calibration.json",
+        "bytes": 2685,
+        "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+      },
+      "provided-config.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/provided-config.json",
+        "bytes": 2404,
+        "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+      },
+      "abi-tape.jsonl": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/basalt-nominal/abi-tape.jsonl",
+        "bytes": 3805958,
+        "sha256": "30bbca25f0a28c4d49b71325030566ae12da7c6a4152a3a38d3be2156a5e4079"
+      }
+    },
+    "jsfeat-nominal": {
+      "raw.jsonl": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/raw.jsonl",
+        "bytes": 8069868,
+        "sha256": "36191e6062449c062b10e116dee08d651457900024dd4b0436a383e8dfde5554"
+      },
+      "summary.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/summary.json",
+        "bytes": 2415,
+        "sha256": "183b7364e3d489db708582acdb03060b5346e5f864af5bdb28510337a19639c7"
+      },
+      "provided-calibration.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/provided-calibration.json",
+        "bytes": 2685,
+        "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+      },
+      "provided-config.json": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/provided-config.json",
+        "bytes": 2404,
+        "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+      },
+      "abi-tape.jsonl": {
+        "path": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b/jsfeat-nominal/abi-tape.jsonl",
+        "bytes": 3346273,
+        "sha256": "708f40917a0416ffee557e28f04d9b6cbbecf8685ec4aded042eb4a6b12aeb86"
+      }
+    }
+  }
+}

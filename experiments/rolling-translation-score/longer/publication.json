@@ -1,0 +1,56 @@
+{
+  "schema": "rolling-longer-development-score-publication/v1",
+  "source_commit": "d2805e2",
+  "freeze_sha256": "a7b68d31822b0bbfa4d578f6aefca3b517effa61df79b8ba5b1c76235a2fdb12",
+  "input_binding_sha256": "0850e08e7ed8aed5e038d7a5a6955f132fe672e9aef24a612f5304771bc967e7",
+  "producer_source_commit": "683e1de",
+  "producer_proof_commit": "85c43d2",
+  "producer_exact_outer_wall_s": null,
+  "files": {
+    "aggregate.json": {
+      "bytes": 14682,
+      "sha256": "82120506db4aa47cd12e1b998c6fce1b957a4c01cd4429b2f62938811d67796f"
+    },
+    "controls.log": {
+      "bytes": 4189,
+      "sha256": "581d5a4e0d62f88989378038e8e3a7b30dca14f40e6ac00d4917513c61d27276"
+    },
+    "input-binding.json": {
+      "bytes": 3133,
+      "sha256": "0850e08e7ed8aed5e038d7a5a6955f132fe672e9aef24a612f5304771bc967e7"
+    },
+    "outer-supervisor.py": {
+      "bytes": 2613,
+      "sha256": "3ae958f12949daa4f48eb574e38851f5080930c5fa8358a08405845521158652"
+    },
+    "outer.json": {
+      "bytes": 1145,
+      "sha256": "d36c85543e7903103ab1ce8ac575a86790d04cedce244337b721482eec57b111"
+    },
+    "producer-scorer-handoff.json": {
+      "bytes": 3436,
+      "sha256": "cc2416caecd590a1d822c082d8f8bc53674927ef6ef2bc64170503f1c2f89aeb"
+    },
+    "producer-terminal-observation.json": {
+      "bytes": 789,
+      "sha256": "6b090990eb9daeafdb1bda2fcec3e34f3b2f22846b5b64d181bbd12235facec2"
+    },
+    "receipt.json": {
+      "bytes": 10215,
+      "sha256": "c18d4a76d5a30132d67ab5926ef0862935a42ac587cc54f94891975cb79b2e5a"
+    },
+    "stdout.txt": {
+      "bytes": 244,
+      "sha256": "e7e50e70342bdd1479e74ac7ee8a7399044e3fa18d2e632385c3e140cf539e56"
+    }
+  },
+  "full_query_denominators": [
+    601,
+    601
+  ],
+  "raw_pose_reference_or_direction_rows_published": false,
+  "estimator_rerun": false,
+  "GT_previously_read_not_blind": true,
+  "source_and_inputs_unchanged": true,
+  "native_live_walking_heading_or_carry_qualification": false
+}
