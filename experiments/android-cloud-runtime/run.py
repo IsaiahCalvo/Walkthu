@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""Owned, offline Linux-namespace Android TCG boot; no host adb or global SDK writes."""
+import argparse
+import ctypes
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import shutil
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import time
+import uuid
+import zipfile
+
+SDK = Path('/tmp/walkthu-android-cloud-runtime/sdk')
+ROOT = SDK.parent / 'boot-runs'
+MIB = 1024 ** 2
+MAX_WRITABLE = 1024 * MIB
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as source:
+        for chunk in iter(lambda: source.read(MIB), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def memory():
+    root = Path('/sys/fs/cgroup')
+    return {'current': int((root / 'memory.current').read_text()),
+            'max': (root / 'memory.max').read_text().strip(),
+            'stat': {k: int(v) for k, v in (line.split() for line in
+                     (root / 'memory.stat').read_text().splitlines())
+                     if k in ('anon', 'file', 'shmem', 'kernel', 'inactive_file', 'slab_reclaimable')},
+            'events': (root / 'memory.events').read_text()}
+
+
+def allocated(root):
+    return sum(p.lstat().st_blocks * 512 for p in root.rglob('*') if p.is_file())
+
+
+def apk_check(path, expected):
+    if not expected or digest(path) != expected:
+        raise ValueError('Exact APK SHA256 required and must match')
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+    x86 = {n.split('/', 2)[2] for n in names if n.startswith('lib/x86_64/') and n.endswith('.so')}
+    arm = {n.split('/', 2)[2] for n in names if n.startswith('lib/arm64-v8a/') and n.endswith('.so')}
+    if not x86 or arm - x86:
+        raise ValueError('APK does not contain complete corresponding x86_64 JNI set')
+    return {'sha256': expected, 'x86_64_library_count': len(x86),
+            'arm64_library_count': len(arm), 'abi_scope': 'ZIP inventory, actual install still required'}
+
+
+def avd_config(avd, image):
+    return '\n'.join(['AvdId=WalkthuCloud35', 'abi.type=x86_64', 'tag.id=default',
+        'target=android-35', 'hw.cpu.arch=x86_64', 'hw.cpu.ncore=1', 'hw.ramSize=2048',
+        'hw.lcd.width=480', 'hw.lcd.height=800', 'hw.lcd.density=160',
+        'hw.gpu.enabled=yes', 'hw.gpu.mode=software', 'hw.keyboard=yes',
+        'hw.audioInput=no', 'hw.audioOutput=no', 'hw.camera.back=emulated',
+        'hw.camera.front=none', 'hw.sdCard=no', 'disk.dataPartition.size=512M',
+        'disk.cachePartition.size=64M', 'snapshot.present=no',
+        'fastboot.forceColdBoot=yes', 'PlayStore.enabled=false',
+        'image.sysdir.1=' + str(image) + '/', 'showDeviceFrame=no']) + '\n'
+
+
+def reap_owned(deadline):
+    """Only direct/adopted descendants of this subreaper, with no host process scan."""
+    while time.monotonic() < deadline:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+            if pid == 0:
+                children = Path('/proc/self/task/%d/children' % os.getpid()).read_text().split()
+                for ident in children:
+                    try:
+                        os.kill(int(ident), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                time.sleep(.05)
+        except ChildProcessError:
+            return None
+    return 'Owned/adopted children not reaped before cleanup deadline'
+
+
+def parser():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--run-id', default=str(uuid.uuid4()))
+    p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
+    p.add_argument('--apk', type=Path)
+    p.add_argument('--apk-sha256')
+    p.add_argument('--activity', help='Exact package/activity, required with APK')
+    return p
+
+
+def main():
+    args = parser().parse_args()
+    root = ROOT / args.run_id
+    if root.parent != ROOT or not args.run_id or '/' in args.run_id or args.run_id in ('.', '..'):
+        raise ValueError('Invalid run ID')
+    # Admission always leaves a receipt, including an unavailable network namespace.
+    if not args.inside:
+        root.mkdir(parents=True, exist_ok=False)
+        outer = {'status': 'pending', 'namespace': 'not-started', 'source_sha256': digest(__file__)}
+        outer_path = root / 'outer.json'
+        outer_path.write_text(json.dumps(outer, indent=2) + '\n')
+        started = time.monotonic()
+        child = None
+        def outer_interrupt(sig, _frame):
+            raise RuntimeError('Received signal %d' % sig)
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(sig, outer_interrupt)
+        try:
+            if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+                raise RuntimeError('Cannot enable outer child subreaper')
+            if not shutil.which('unshare'):
+                raise RuntimeError('Linux unshare unavailable; no guest launched')
+            with (root / 'namespace.log').open('wb') as log:
+                child = subprocess.Popen(['unshare', '--user', '--map-root-user', '--net',
+                    '--', sys.executable, str(Path(__file__).resolve()),
+                    *sys.argv[1:], '--inside', '--run-id', args.run_id],
+                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                outer['namespace'] = 'started'
+                outer_path.write_text(json.dumps(outer, indent=2) + '\n')
+                child.wait(timeout=740)  # 600 boot +120 smoke +15 cleanup +5 publication.
+            outer.update(status='passed' if child.returncode == 0 else 'failed', exit=child.returncode)
+        except BaseException as exc:
+            outer.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
+        finally:
+            # Inner code owns emulator groups; this final group cleanup covers admission.
+            if child is not None:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                child.wait(timeout=5)
+            outer['adopted_cleanup_error'] = reap_owned(time.monotonic() + 5)
+            if outer['adopted_cleanup_error']:
+                outer['status'] = 'failed'
+            outer['wall_seconds_lower_bound'] = time.monotonic() - started
+            outer_path.write_text(json.dumps(outer, indent=2) + '\n')
+            print(json.dumps({'outer_receipt': str(outer_path), 'status': outer['status']}), flush=True)
+        return 0 if outer['status'] == 'passed' else 1
+    receipt = {'schema': 'walkthu-android-cloud-runtime-boot-v1', 'status': 'pending',
+               'source_sha256': digest(__file__), 'run_id': args.run_id,
+               'host_monotonic_start_ns': time.monotonic_ns(), 'commands': [],
+               'boot': 'not-started', 'smoke': 'not-executed',
+               'guest_pose_or_hardware_qualification': 'unknown',
+               'budgets_seconds': {'boot': 600, 'smoke': 120, 'cleanup': 15},
+               'network': 'owned network namespace; loopback only; no external interface',
+               'clock_note': 'Host monotonic observations and raw guest outputs are distinct; no mapping asserted.'}
+    path = root / 'receipt.json'
+    children = []
+    boot_start = time.monotonic()
+    phase_deadline = boot_start + 600
+    cleanup_error = None
+    old_handler = {}
+
+    def save():
+        receipt['observed_elapsed_seconds_lower_bound'] = time.monotonic() - boot_start
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(receipt, indent=2) + '\n')
+        tmp.replace(path)
+
+    def interrupt(sig, _frame):
+        raise RuntimeError('Received signal %d' % sig)
+
+    def guard():
+        if time.monotonic() >= phase_deadline:
+            raise TimeoutError('Current phase deadline reached')
+        if allocated(root) > MAX_WRITABLE:
+            raise RuntimeError('Owned writable directory exceeds 1 GiB allocated cap')
+        if memory()['current'] > 15 * 1024 ** 3:
+            raise RuntimeError('Whole cgroup exceeds 15 GiB safety stop')
+        for p, role, _log in children:
+            if role in ('emulator', 'adb-server') and p.poll() is not None:
+                raise RuntimeError(role + ' exited: ' + str(p.returncode))
+
+    def limits():
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_WRITABLE, MAX_WRITABLE))
+
+    def start(argv, label):
+        log = open(root / (label + '.log'), 'wb')
+        p = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT,
+                             env=env, start_new_session=True, preexec_fn=limits)
+        children.append((p, label, log))
+        return p
+
+    def command(argv, label, allow_failure=False):
+        guard()
+        r = {'label': label, 'argv': argv, 'state': 'started', 'host_start_ns': time.monotonic_ns()}
+        receipt['commands'].append(r)
+        save()
+        p = start(argv, label)
+        while p.poll() is None:
+            guard()
+            time.sleep(.2)
+        r.update(exit=p.returncode, state='complete', host_end_ns=time.monotonic_ns())
+        save()
+        data = (root / (label + '.log')).read_bytes()
+        if len(data) > 8 * MIB:
+            raise RuntimeError('Command output exceeds 8 MiB')
+        if p.returncode and not allow_failure:
+            raise RuntimeError(label + ' failed with ' + str(p.returncode))
+        return data.decode(errors='replace').strip()
+
+    try:
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            old_handler[sig] = signal.signal(sig, interrupt)
+        if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+            raise RuntimeError('Cannot enable owned-child subreaper')
+        # Confirm isolation, then bring only loopback up for private adb/console.
+        if {line.split(':', 1)[0].strip() for line in Path('/proc/net/dev').read_text().splitlines() if ':' in line} != {'lo'}:
+            raise RuntimeError('Network namespace has non-loopback interface')
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            req = struct.pack('16sh', b'lo', 1 | 64)
+            fcntl.ioctl(s, 0x8914, req)  # SIOCSIFFLAGS, UP|RUNNING in owned namespace.
+        receipt['memory_before'] = memory()
+        if shutil.disk_usage(root).free < 1536 * MIB:
+            raise RuntimeError('Need 1.5 GiB free tmpfs for bounded writable guest plus reserve')
+        if (args.apk is None) != (args.activity is None):
+            raise ValueError('APK and exact activity must be supplied together')
+        if args.apk:
+            receipt['apk'] = apk_check(args.apk, args.apk_sha256)
+        state, avds, avd, tmp = root / 'state', root / 'avd', root / 'avd/WalkthuCloud35.avd', root / 'tmp'
+        for p in (state, avds, avd, tmp):
+            p.mkdir(parents=True, exist_ok=True)
+        image = SDK / 'system-images/android-35/default/x86_64'
+        (avd / 'config.ini').write_text(avd_config(avd, image))
+        (avds / 'WalkthuCloud35.ini').write_text('avd.ini.encoding=UTF-8\npath=' + str(avd) + '\ntarget=android-35\n')
+        env = os.environ.copy()
+        # HOME is deliberately inherited. Android-specific state/key paths are owned.
+        env.update(ANDROID_SDK_ROOT=str(SDK), ANDROID_HOME=str(SDK),
+                   ANDROID_AVD_HOME=str(avds), ANDROID_USER_HOME=str(state),
+                   ANDROID_EMULATOR_HOME=str(state), ANDROID_I_WANT_MY_TCG='yes',
+                   ANDROID_ADB_SERVER_PORT='5039', ADB_SERVER_SOCKET='tcp:127.0.0.1:5039',
+                   ADB_VENDOR_KEYS=str(state / 'adbkey'), TMPDIR=str(tmp), QT_QPA_PLATFORM='offscreen',
+                   LD_LIBRARY_PATH=':'.join(str(SDK / ('emulator/' + x)) for x in
+                       ('lib64', 'lib64/qt/lib', 'lib64/gles_swiftshader')))
+        adb = [str(SDK / 'platform-tools/adb'), '-P', '5039']
+        start(adb + ['-L', 'tcp:127.0.0.1:5039', 'nodaemon', 'server'], 'adb-server')
+        emu = [str(SDK / 'emulator/emulator'), '-avd', 'WalkthuCloud35',
+               '-accel', 'off', '-gpu', 'software', '-no-window', '-no-audio',
+               '-no-snapshot', '-no-boot-anim', '-no-metrics', '-cores', '1', '-memory', '2048',
+               '-camera-back', 'emulated', '-camera-front', 'none', '-partition-size', '512', '-port', '5554']
+        receipt['emulator_argv'] = emu
+        receipt['boot'] = 'started'
+        save()
+        start(emu, 'emulator')
+        n = 0
+        while True:
+            guard()
+            n += 1
+            command(adb + ['connect', '127.0.0.1:5555'], 'connect-%d' % n, True)
+            ready = command(adb + ['-s', '127.0.0.1:5555', 'shell', 'getprop', 'sys.boot_completed'],
+                            'boot-property-%d' % n, True)
+            if ready == '1':
+                break
+            time.sleep(min(2, max(0, phase_deadline - time.monotonic())))
+        receipt['boot'] = 'passed'
+        receipt['boot_wall_seconds'] = time.monotonic() - boot_start
+        receipt['smoke'] = 'started'
+        phase_deadline = time.monotonic() + 120
+        save()
+        device = adb + ['-s', '127.0.0.1:5555']
+        for label, cmd in [('guest-abi', ['getprop', 'ro.product.cpu.abilist']),
+                           ('guest-api', ['getprop', 'ro.build.version.sdk']),
+                           ('guest-uptime', ['cat', '/proc/uptime']),
+                           ('wifi-off', ['svc', 'wifi', 'disable']),
+                           ('data-off', ['svc', 'data', 'disable']),
+                           ('webview', ['dumpsys', 'webviewupdate']),
+                           ('renderer', ['dumpsys', 'SurfaceFlinger'])]:
+            command(device + ['shell'] + cmd, label)
+        if args.apk:
+            command(device + ['install', '--no-streaming', str(args.apk.resolve())], 'install-apk')
+            command(device + ['shell', 'am', 'start', '-W', '-n', args.activity], 'start-app')
+            command(device + ['shell', 'pidof', args.activity.split('/')[0]], 'app-pid')
+            command(device + ['logcat', '-d', '-t', '1500'], 'app-logcat')
+            receipt['app_smoke'] = 'process-start-only; offline Worker/camera pipeline not asserted'
+        else:
+            receipt['app_smoke'] = 'not-executed; no x86_64 APK supplied'
+        receipt['smoke'] = 'passed'
+        receipt['status'] = 'passed'
+    except BaseException as exc:
+        receipt['status'] = 'failed'
+        receipt['error'] = type(exc).__name__ + ': ' + str(exc)
+    finally:
+        # All owned process groups receive KILL even if their leaders already exited.
+        end = time.monotonic() + 15
+        for p, _role, _log in reversed(children):
+            try:
+                os.killpg(p.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        time.sleep(min(1, max(0, end - time.monotonic())))
+        for p, _role, log in reversed(children):
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                p.wait(timeout=max(.01, end - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                cleanup_error = 'Owned group leader did not exit before cleanup deadline'
+            log.close()
+        cleanup_error = reap_owned(end) or cleanup_error
+        receipt['cleanup'] = {'error': cleanup_error,
+                              'leaders': [{'pid': p.pid, 'role': role, 'exit': p.poll()}
+                                          for p, role, _ in children]}
+        if cleanup_error:
+            receipt['status'] = 'failed'
+        receipt['memory_after'] = memory()
+        receipt['owned_allocated_bytes'] = allocated(root)
+        receipt['log_hashes'] = {p.name: digest(p) for p in root.glob('*.log')}
+        save()
+        for sig, handler in old_handler.items():
+            signal.signal(sig, handler)
+        print(json.dumps({'receipt': str(path), 'status': receipt['status'],
+                          'post_write_elapsed_lower_bound_seconds': time.monotonic() - boot_start}), flush=True)
+    return 0 if receipt['status'] == 'passed' else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

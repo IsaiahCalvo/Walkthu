@@ -1,0 +1,110 @@
+{
+  "schema": "walkthu-android-cloud-runtime-runner-readiness-v1",
+  "status": "source-ready-no-boot",
+  "worktree": "/workspace/scratch/indoor-android-cloud-runtime",
+  "source_files": {
+    "experiments/android-cloud-runtime/LICENSE": "d5a6466fba0544ffd62a721bdf864e7598c565c2b057736c59ff40c6751eef66",
+    "experiments/android-cloud-runtime/README.md": "6179aa37bba1ceb2a54072020a3bd4a4b91ed273cd7a18c33975a140c2217a4d",
+    "experiments/android-cloud-runtime/run.py": "cf1218cbab5344b99af895ee226bc736a7dba6fa2c1c09a65b4024ebd765dd08",
+    "experiments/android-cloud-runtime/test_run.py": "283ac1a3ec50083bb6c3a496511a69145ce376ec0c685c34d940dd9156501fb0"
+  },
+  "source_base": "b1040487e1561701a415420a6c34669edff188d5",
+  "exact_next_command": [
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "taskset",
+    "-c",
+    "2",
+    "python",
+    "experiments/android-cloud-runtime/run.py",
+    "--run-id",
+    "cloud35-first"
+  ],
+  "authorization": "Boot/guest execution held until parent explicit CPU and memory release.",
+  "budgets_seconds": {
+    "boot": 600,
+    "smoke": 120,
+    "cleanup": 15,
+    "publication_allowance": 5,
+    "outer_wait": 740
+  },
+  "memory": {
+    "guest_bytes": 2147483648,
+    "guest_cores": 1,
+    "whole_cgroup_safety_stop_bytes": 16106127360,
+    "note": "Host cgroup includes concurrent jobs/cache; parent must admit based on actual headroom."
+  },
+  "disk": {
+    "owned_allocated_monitor_cap_bytes": 1073741824,
+    "child_per_file_rlimit_bytes": 1073741824,
+    "data_partition_mb": 512,
+    "cache_partition_mb": 64,
+    "note": "Monitor is not atomic total quota. SDK/image immutable; one-shot owned mutable run directory."
+  },
+  "namespace_actual_probe": {
+    "argv": [
+      "unshare",
+      "--user",
+      "--map-root-user",
+      "--net",
+      "--",
+      "sh",
+      "-c",
+      "cat /proc/net/dev"
+    ],
+    "exit": 0,
+    "output": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+    "wall_seconds": 0.026852551993215457,
+    "guest_started": false,
+    "host_network_changed": false
+  },
+  "original_four_control_result": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "experiments/android-cloud-runtime",
+      "-p",
+      "test_run.py",
+      "-v"
+    ],
+    "exit": 0,
+    "output": "test_arm_only_apk_rejected (test_run.PureControls.test_arm_only_apk_rejected) ... ok\ntest_missing_corresponding_x86_library_rejected (test_run.PureControls.test_missing_corresponding_x86_library_rejected) ... ok\ntest_owned_avd_no_external_image_copy_or_sd (test_run.PureControls.test_owned_avd_no_external_image_copy_or_sd) ... ok\ntest_x86_inventory_pass_does_not_assert_install (test_run.PureControls.test_x86_inventory_pass_does_not_assert_install) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.022s\n\nOK\n",
+    "wall_seconds": 0.561865925003076,
+    "cap_seconds": 60,
+    "guest_started": false,
+    "source_sha256": "accf6a6f01cc676b734bdac8e02fea091664ce48e589a78019c06829d65c50b6"
+  },
+  "final_four_control_result": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "experiments/android-cloud-runtime",
+      "-p",
+      "test_run.py",
+      "-v"
+    ],
+    "exit": 0,
+    "output": "test_arm_only_apk_rejected (test_run.PureControls.test_arm_only_apk_rejected) ... ok\ntest_missing_corresponding_x86_library_rejected (test_run.PureControls.test_missing_corresponding_x86_library_rejected) ... ok\ntest_owned_avd_no_external_image_copy_or_sd (test_run.PureControls.test_owned_avd_no_external_image_copy_or_sd) ... ok\ntest_x86_inventory_pass_does_not_assert_install (test_run.PureControls.test_x86_inventory_pass_does_not_assert_install) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.006s\n\nOK\n",
+    "wall_seconds": 0.8259107229823712,
+    "cap_seconds": 60,
+    "guest_started": false,
+    "source_sha256": "cf1218cbab5344b99af895ee226bc736a7dba6fa2c1c09a65b4024ebd765dd08"
+  },
+  "amendment_between_controls": "Check /proc/net/dev in current network namespace instead of potentially old-mounted /sys/class/net; no guest/tool launch.",
+  "controls_cumulative_measured_seconds": 1.4146291999786627,
+  "no_emulator_or_adb_execution": true,
+  "no_live_control_children": "All three ordinary subprocess calls returned terminal exits; no daemons or guests were launched.",
+  "evidence_limits": [
+    "Namespace availability probe is not an emulator boot.",
+    "Pure controls are not cleanup-fault injection or native runtime proof.",
+    "WebView dumpsys inventory is not Worker/WASM execution.",
+    "Optional APK ZIP ABI guard is not installation or app pipeline qualification.",
+    "No physical phone, sensor-clock, position, floor, heading, calibration or accuracy evidence."
+  ]
+}
