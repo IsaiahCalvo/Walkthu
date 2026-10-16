@@ -1,0 +1,16 @@
+✔ only debug flag changes; grid40/16attempt constraints preserved (47.952983ms)
+✔ actual formatter order preserves rejected then accepted backtracking and diagnostic-only tiny step (2.691744ms)
+✔ nonfinite debug metric remains explicit null/failed evidence, never zero (2.123486ms)
+✔ missing result, duplicated or noncontiguous iteration cannot masquerade as complete (0.906132ms)
+✔ parity excludes only real host time, preserves source clock/solver/numeric evidence (1.827729ms)
+✔ sealed original601 denominator+contiguous original calls; no reconstruction of missing rows (13.701455ms)
+✔ unsuccessful source footer or source_validfalse cannot become nominal trace (11.941484ms)
+✔ early prefix finish uses actual scope/handle but no create-only fields (1.998301ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 621.405238

@@ -1,0 +1,13 @@
+{
+  "status": "failed-retained",
+  "actual_exec_tool_exit_code": 1,
+  "guarded_elapsed_s": 7.763801399996737,
+  "actual_first240_pump_emitted_before_comparison": 1,
+  "completed240_prefix_frames": 0,
+  "480_not_executed": true,
+  "difference_kind": "onlysignedzero originalresponse -0 versus storedJSON.stringify0",
+  "no_nonzero_numerical_difference_observed": true,
+  "remaining_owned": [],
+  "scope": "source/harness JSON representation defect; no estimator or policy fix",
+  "no_raw_failure_payload_copied_to_git": true
+}

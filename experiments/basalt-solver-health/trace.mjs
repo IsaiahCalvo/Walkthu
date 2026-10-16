@@ -3,7 +3,7 @@ import fs from'node:fs';import path from'node:path';import crypto from'node:cryp
 import{openAbiTape}from'../basalt-frontend-pipeline/abi-tape.mjs';
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const excluded=new Set(['emission_steady_ns','receipt_steady_ns','emissionSteadyNs','receiptSteadyNs']);
-export const logical=v=>Array.isArray(v)?v.map(logical):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!excluded.has(k)).map(([k,x])=>[k,logical(x)])):v;
+export const logical=v=>Array.isArray(v)?v.map(logical):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!excluded.has(k)).map(([k,x])=>[k,logical(x)])):typeof v==='number'&&Object.is(v,-0)?0:v;
 export function debugConfig(text){
  const before=JSON.parse(text);if(before.value0['config.vio_debug']!==false||before.value0['config.vio_max_iterations']!==15||before.value0['config.optical_flow_detection_grid_size']!==40)throw Error('exact-original-debug-off-config');
  let changed=0;const after=text.replace(/("config\.vio_debug"\s*:\s*)false(?=\s*[,}])/g,(_m,a)=>{changed++;return a+'true';});
@@ -34,7 +34,7 @@ export function validateTape(text,expected){
  return{header,calls:entries.map(e=>e.input)};
 }
 export async function run(plan,method,output){
- fs.mkdirSync(output,{recursive:false});const report={status:'pending',method,expected_frames:310,completed_frames:0,numerical_parity_matches:0,original_module_unchanged:true,debug_only:true,ground_truth_read:false,physical_accuracy:null,frames:[]};
+ fs.mkdirSync(output,{recursive:false});const report={status:'pending',method,expected_frames:310,completed_frames:0,numerical_parity_matches:0,original_module_unchanged:true,debug_only:true,numerical_parity_contract:'exact-recorded-JSON-numbers; signedzero-canonical; no-nonzero-tolerance',ground_truth_read:false,physical_accuracy:null,frames:[]};
  const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();let session=null,tape=null,log=null,metrics=null,errorLog=null,previousText='',previousErrorText='';
  try{
   const selected=plan.cases[method],module=read(plan.module,8*1024*1024),host=read(plan.host,1024*1024);const parsed=validateTape(read(selected.tape,32*1024*1024).toString(),{module:plan.module.sha256,host:plan.host.sha256});

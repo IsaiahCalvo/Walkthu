@@ -1,0 +1,30 @@
+{
+  "status": "failed",
+  "method": "tracking240",
+  "expected_frames": 310,
+  "completed_frames": 0,
+  "numerical_parity_matches": 0,
+  "original_module_unchanged": true,
+  "debug_only": true,
+  "ground_truth_read": false,
+  "physical_accuracy": null,
+  "frames": [],
+  "source_tape_sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3",
+  "original_config_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "debug_config_sha256": "6ffac4b452268de1319cf976bf59fc0fa1a028e6ea42ea6eb52d508ddc91ee2e",
+  "excluded_parity_fields": [
+    "emission_steady_ns",
+    "receipt_steady_ns",
+    "emissionSteadyNs",
+    "receiptSteadyNs"
+  ],
+  "error_type": "AssertionError",
+  "failure_reason": "error-details-external-only",
+  "disposed": true,
+  "actual_tape": {
+    "bytes": 8870,
+    "sha256": "39a0f458f0262bf9f8d012380c5f1c62f399f631e1125e569d84b1f7d8f1fee9",
+    "callCount": 8,
+    "status": "failed"
+  }
+}

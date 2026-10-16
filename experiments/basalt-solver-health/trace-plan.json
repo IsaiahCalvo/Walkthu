@@ -63,18 +63,18 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_trace.mjs",
-      "bytes": 4483,
-      "sha256": "d9dba8db482bed798e4f2337dbb140f6e943ca9a591f1e4ec0d2dbf0d768482a"
+      "bytes": 4738,
+      "sha256": "dda940ab8bc995b60fbc662ef392411d82cbc19c09d52b00c72894ff46217750"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace-protocol.md",
-      "bytes": 1905,
-      "sha256": "b27cb8907d098a9e54cd593aa030aff3252d2fffa178c70c2d3e9c68e4184d73"
+      "bytes": 2463,
+      "sha256": "683f56f64e2807bc3b78ffdb24fbb2482ae232cbd477baca5d263436393983ef"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace.mjs",
-      "bytes": 10311,
-      "sha256": "9e8fc27028b38c75ec81bce274c64691b39f4e8ddf6fbea77636eec712e1888b"
+      "bytes": 10450,
+      "sha256": "f30d74ba06bf74a1694428f2c48843b63e3915c9a831227be360e4e8e4ad004a"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/abi-tape.mjs",
@@ -123,5 +123,7 @@
   "hard_file_cap_bytes": 67108864,
   "aggregate_disk_cap_bytes": 268435456,
   "available_reserve_bytes": 536870912,
-  "contention": "CPU3 only, parentothercores/sharedmemory/cache, no latencyqualification"
+  "contention": "CPU3 only, parentothercores/sharedmemory/cache, no latencyqualification",
+  "source_amendment": "signedzero-only canonicalJSON comparison; originalfailedattempt retained/separate600cap",
+  "controls_count": 9
 }

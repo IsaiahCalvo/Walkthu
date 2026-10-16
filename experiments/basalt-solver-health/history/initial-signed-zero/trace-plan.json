@@ -1,0 +1,127 @@
+{
+  "schema": "walkthu-existing659-debug-causal-prefix-v1",
+  "status": "source-before-tracecontrols-or-estimator-replay",
+  "whole_cap_s": 600,
+  "execution_cap_s": 580,
+  "case_cap_s": 240,
+  "expected_per_case": 310,
+  "total_emissions": 620,
+  "original_complete_tape_denominator": 601,
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "bytes": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "module": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+    "bytes": 4658684,
+    "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+  },
+  "host": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js",
+    "bytes": 83404,
+    "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/analyze.py",
+      "bytes": 7734,
+      "sha256": "caedb923448637e05a1c33c361a265e36bcf7c43d00a667b8652e8c1cfe7ac47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/metadata-plan.json",
+      "bytes": 4417,
+      "sha256": "c09771fb5c9524a3c02a593ef925c78409101c35693a54f22126af3a37e0eaed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/protocol.md",
+      "bytes": 2410,
+      "sha256": "c472a3b4b53f39f65b0a74985e5399d57280238ef2e98e0324c3ea715b9e0756"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6563,
+      "sha256": "a249921d4a2e24632cca5eb615e35520cd0409d4d89b37af1e354837b3864384"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/source-evidence.json",
+      "bytes": 1632,
+      "sha256": "8b1a4afcf9b21140b9a7337ac8ca481ec299a38c541ecea32314e71c8c818e56"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_analyze.py",
+      "bytes": 1744,
+      "sha256": "ba3f8a0b557a12581ca2b1003c1f0e974e094814a438d9bfa368121dc58e0b76"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_trace.mjs",
+      "bytes": 4483,
+      "sha256": "d9dba8db482bed798e4f2337dbb140f6e943ca9a591f1e4ec0d2dbf0d768482a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace-protocol.md",
+      "bytes": 1905,
+      "sha256": "b27cb8907d098a9e54cd593aa030aff3252d2fffa178c70c2d3e9c68e4184d73"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/trace.mjs",
+      "bytes": 10311,
+      "sha256": "9e8fc27028b38c75ec81bce274c64691b39f4e8ddf6fbea77636eec712e1888b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-frontend-pipeline/abi-tape.mjs",
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    }
+  ],
+  "cases": {
+    "tracking240": {
+      "raw": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/raw.jsonl",
+        "bytes": 9169926,
+        "sha256": "2ee2c0363ea315f00b9892058c8d8e1dacb54aed20bd5082c013d277f7daf01d"
+      },
+      "tape": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/abi-tape.jsonl",
+        "bytes": 3229857,
+        "sha256": "69da3c12fbdc095420699a3e45321e7620a5b9f6a5e31570db26369eefead3c3"
+      }
+    },
+    "exploratory480": {
+      "raw": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/raw.jsonl",
+        "bytes": 21239415,
+        "sha256": "3c8e9669cd6573bb0d4fadcf1c540796178020c6c61628980fd4e28803d55022"
+      },
+      "tape": {
+        "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/exploratory480-nominal/abi-tape.jsonl",
+        "bytes": 5242199,
+        "sha256": "3a09f9717d1667f1137a08f499d0535958787754db209f94832d6fa63fd16ec8"
+      }
+    }
+  },
+  "configuration_factor": "exact vio_debug false->true only; preserve15/grid40/K",
+  "original_positive_gates_unchanged": true,
+  "new_native_compile": false,
+  "ground_truth_read": false,
+  "physical_accuracy": null,
+  "experimental_provider_recovery": false,
+  "stdout_stderr_host_cap_each": 16777216,
+  "hard_file_cap_bytes": 67108864,
+  "aggregate_disk_cap_bytes": 268435456,
+  "available_reserve_bytes": 536870912,
+  "contention": "CPU3 only, parentothercores/sharedmemory/cache, no latencyqualification"
+}
