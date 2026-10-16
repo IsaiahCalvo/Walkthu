@@ -11,6 +11,9 @@ export type IndoorJournalCompactedGaps = { firstSequence: number; lastSequence: 
   droppedEvents: number; rangeCount: number; reasonCounts: ReasonCounts;
   /** Bounds can include retained events; exact old ranges were compacted to bound metadata. */
   exactRanges: false };
+/** One immutable serialized append attempt; failures retain sequence/reason without invoking callers again. */
+export type IndoorJournalAttempt = Readonly<{ sequence: number; serialized: string | null; bytes: number;
+  reason: "retained" | "serialization-failure" | "record-limit-exceeded" }>;
 export type IndoorJournalRecord = { sequence: number; rawEvent: IndoorJournalJson; decision: IndoorDecision };
 export type IndoorJournalExport = {
   schemaVersion: 1; sessionId: string;
@@ -107,6 +110,7 @@ export class IndoorSessionJournal {
   private readonly records: { sequence: number; serialized: string; bytes: number }[] = [];
   private readonly gaps: IndoorJournalGap[] = [];
   private compacted: IndoorJournalCompactedGaps | null = null;
+  private latest: IndoorJournalAttempt | null = null;
   private attempted = 0;
   private appended = 0;
   private bytes = 0;
@@ -153,11 +157,13 @@ export class IndoorSessionJournal {
     } catch (error) {
       const reason = error instanceof RecordLimitExceeded ? "record-limit-exceeded" : "serialization-failure";
       this.drop(sequence, reason);
+      this.latest = { sequence, serialized: null, bytes: 0, reason };
       return { retained: false, sequence, reason, evictedEvents: 0 };
     }
     const bytes = new TextEncoder().encode(serialized).length;
     if (bytes > this.limits.maxBytes) {
       this.drop(sequence, "record-limit-exceeded");
+      this.latest = { sequence, serialized: null, bytes: 0, reason: "record-limit-exceeded" };
       return { retained: false, sequence, reason: "record-limit-exceeded", evictedEvents: 0 };
     }
     let evictedEvents = 0;
@@ -170,8 +176,12 @@ export class IndoorSessionJournal {
     this.records.push({ sequence, serialized, bytes });
     this.bytes += bytes;
     this.appended++;
+    this.latest = { sequence, serialized, bytes, reason: "retained" };
     return { retained: true, sequence, reason: "retained", evictedEvents };
   }
+
+  /** O(1) capture; strings cannot alias the caller or be rewritten by ring eviction. */
+  latestAttempt(): IndoorJournalAttempt | null { return this.latest ? { ...this.latest } : null; }
 
   export(): IndoorJournalExport {
     return { schemaVersion: 1, sessionId: this.sessionId,

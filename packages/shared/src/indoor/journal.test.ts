@@ -24,6 +24,23 @@ describe("bounded local source journal", () => {
     expect(output.byteAccounting).toBe("utf8-json-records-excluding-export-metadata");
   });
 
+  it("exposes one immutable serialized attempt including failures without exporting the ring", () => {
+    const journal = new IndoorSessionJournal("archive-producer", { maxEvents: 1 });
+    expect(journal.latestAttempt()).toBeNull();
+    const raw = { source: { clock: "9007199254740993001", frame: "exact" } };
+    journal.append(raw, decision()); const first = journal.latestAttempt()!;
+    raw.source.frame = "changed";
+    expect(JSON.parse(first.serialized!).rawEvent.source.frame).toBe("exact");
+    expect(first.bytes).toBe(new TextEncoder().encode(first.serialized!).length);
+    journal.append(undefined, decision(false));
+    expect(journal.latestAttempt()).toMatchObject({ sequence: 2, serialized: null, bytes: 0, reason: "serialization-failure" });
+    journal.append({ source: "third" }, decision());
+    expect(journal.latestAttempt()?.sequence).toBe(3);
+    expect(JSON.parse(first.serialized!).sequence).toBe(1);
+    const altered = journal.latestAttempt() as { sequence: number }; altered.sequence = 999;
+    expect(journal.latestAttempt()?.sequence).toBe(3);
+  });
+
   it("caller mutations and earlier exports cannot rewrite the retained raw event or decision", () => {
     const raw = { metadata: { frameEpoch: "original" }, values: [1, 2, 3] };
     const receipt = decision();
