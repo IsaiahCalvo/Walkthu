@@ -1,0 +1,22 @@
+{
+  "scope": "actual binary section metadata, no instantiate/execute; declarations not resident usage",
+  "modules": {
+    "frontend": [
+      {
+        "minimumBytes": 67108864,
+        "maximumBytes": 536870912,
+        "flags": 1,
+        "residentBytes": "UNMEASURED"
+      }
+    ],
+    "backend": [
+      {
+        "minimumBytes": 67108864,
+        "maximumBytes": 536870912,
+        "flags": 1,
+        "residentBytes": "UNMEASURED"
+      }
+    ]
+  },
+  "previousNodeMeasuredPhysicalFootprint": null
+}
