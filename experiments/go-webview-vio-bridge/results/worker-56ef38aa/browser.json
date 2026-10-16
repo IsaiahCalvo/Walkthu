@@ -1,0 +1,818 @@
+{
+  "status": "failed",
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expectedFrames": 3,
+      "progress": {
+        "events": 107,
+        "counts": {
+          "nominal:case-start": 1,
+          "nominal:rpc-dispatched": 5,
+          "nominal:worker-rpc-begin": 5,
+          "nominal:kernel-call-begin": 23,
+          "nominal:kernel-call-end": 23,
+          "nominal:string-post-begin": 3,
+          "nominal:string-post-end": 3,
+          "nominal:worker-rpc-end": 5,
+          "nominal:rpc-returned": 5,
+          "nominal:ui-heartbeat": 9,
+          "nominal:iframe-string-received": 3,
+          "nominal:transport-ack-posted": 3,
+          "nominal:transport-ack-received": 3,
+          "nominal:jsfeat-begin": 3,
+          "nominal:jsfeat-end": 3,
+          "nominal:pump-emitted": 3,
+          "nominal:frontend-completion-posted": 3,
+          "nominal:frontend-completion-received": 3,
+          "nominal:endpoint-retired": 1
+        },
+        "transactions": {
+          "nominal:setup-or-cleanup": {
+            "case-start": {
+              "count": 1,
+              "lastNowMs": 4555.5,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "rpc-dispatched": {
+              "count": 1,
+              "lastNowMs": 84.5,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "worker-rpc-begin": {
+              "count": 1,
+              "lastNowMs": 59.29999999701977,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-begin": {
+              "count": 1,
+              "lastNowMs": 4354.79999999702,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-end": {
+              "count": 1,
+              "lastNowMs": 4412,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "worker-rpc-end": {
+              "count": 1,
+              "lastNowMs": 4412.5,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "rpc-returned": {
+              "count": 1,
+              "lastNowMs": 4605.29999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            }
+          },
+          "nominal:0": {
+            "string-post-begin": {
+              "count": 1,
+              "lastNowMs": 9476.20000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "string-post-end": {
+              "count": 1,
+              "lastNowMs": 9484.20000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "ui-heartbeat": {
+              "count": 3,
+              "lastNowMs": 9743.70000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "iframe-string-received": {
+              "count": 1,
+              "lastNowMs": 4897.29999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-posted": {
+              "count": 1,
+              "lastNowMs": 4942.699999988079,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-received": {
+              "count": 1,
+              "lastNowMs": 9580.60000000894,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "rpc-dispatched": {
+              "count": 1,
+              "lastNowMs": 4961.0999999940395,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "worker-rpc-begin": {
+              "count": 1,
+              "lastNowMs": 4772.5,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-begin": {
+              "count": 6,
+              "lastNowMs": 4919.199999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-end": {
+              "count": 6,
+              "lastNowMs": 4929,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-begin": {
+              "count": 1,
+              "lastNowMs": 4776.29999999702,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-end": {
+              "count": 1,
+              "lastNowMs": 4916.899999991059,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "pump-emitted": {
+              "count": 1,
+              "lastNowMs": 4929,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "worker-rpc-end": {
+              "count": 1,
+              "lastNowMs": 4929,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "rpc-returned": {
+              "count": 1,
+              "lastNowMs": 5137.0999999940395,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-posted": {
+              "count": 1,
+              "lastNowMs": 5144.79999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-received": {
+              "count": 1,
+              "lastNowMs": 9760,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            }
+          },
+          "nominal:1": {
+            "string-post-begin": {
+              "count": 1,
+              "lastNowMs": 9853.70000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "string-post-end": {
+              "count": 1,
+              "lastNowMs": 9859.70000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "ui-heartbeat": {
+              "count": 4,
+              "lastNowMs": 10218.300000011921,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "iframe-string-received": {
+              "count": 1,
+              "lastNowMs": 5306.29999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-posted": {
+              "count": 1,
+              "lastNowMs": 5340.199999988079,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-received": {
+              "count": 1,
+              "lastNowMs": 9969,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "rpc-dispatched": {
+              "count": 1,
+              "lastNowMs": 5347.79999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "worker-rpc-begin": {
+              "count": 1,
+              "lastNowMs": 5164,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-begin": {
+              "count": 7,
+              "lastNowMs": 5450.5,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-end": {
+              "count": 7,
+              "lastNowMs": 5455.5999999940395,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-begin": {
+              "count": 1,
+              "lastNowMs": 5166,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-end": {
+              "count": 1,
+              "lastNowMs": 5447.5999999940395,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "pump-emitted": {
+              "count": 1,
+              "lastNowMs": 5455.699999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "worker-rpc-end": {
+              "count": 1,
+              "lastNowMs": 5455.699999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "rpc-returned": {
+              "count": 1,
+              "lastNowMs": 5646.699999988079,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-posted": {
+              "count": 1,
+              "lastNowMs": 5646.79999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-received": {
+              "count": 1,
+              "lastNowMs": 10254,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            }
+          },
+          "nominal:2": {
+            "string-post-begin": {
+              "count": 1,
+              "lastNowMs": 10308.90000000596,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "string-post-end": {
+              "count": 1,
+              "lastNowMs": 10311.40000000596,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "ui-heartbeat": {
+              "count": 2,
+              "lastNowMs": 10420.70000000298,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "iframe-string-received": {
+              "count": 1,
+              "lastNowMs": 5711.199999988079,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-posted": {
+              "count": 1,
+              "lastNowMs": 5716.5999999940395,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "transport-ack-received": {
+              "count": 1,
+              "lastNowMs": 10328.300000011921,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "rpc-dispatched": {
+              "count": 2,
+              "lastNowMs": 5816.5,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "worker-rpc-begin": {
+              "count": 2,
+              "lastNowMs": 5628.5999999940395,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-begin": {
+              "count": 9,
+              "lastNowMs": 5630.199999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "kernel-call-end": {
+              "count": 9,
+              "lastNowMs": 5631.199999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-begin": {
+              "count": 1,
+              "lastNowMs": 5530.29999999702,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "jsfeat-end": {
+              "count": 1,
+              "lastNowMs": 5620.899999991059,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "pump-emitted": {
+              "count": 1,
+              "lastNowMs": 5623.699999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "worker-rpc-end": {
+              "count": 2,
+              "lastNowMs": 5631.699999988079,
+              "timeOrigin": 1792154247549.5,
+              "realm": "worker"
+            },
+            "rpc-returned": {
+              "count": 2,
+              "lastNowMs": 5822.0999999940395,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-posted": {
+              "count": 1,
+              "lastNowMs": 5814.199999988079,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            },
+            "frontend-completion-received": {
+              "count": 1,
+              "lastNowMs": 10422.40000000596,
+              "timeOrigin": 1792154242752.7,
+              "realm": "page"
+            },
+            "endpoint-retired": {
+              "count": 1,
+              "lastNowMs": 5829.29999999702,
+              "timeOrigin": 1792154247359.4,
+              "realm": "iframe"
+            }
+          }
+        }
+      },
+      "lastTransaction": 2,
+      "lastStage": "endpoint-retired",
+      "reason": "page.evaluate: Error: ui-heartbeat-delay\n    at eval (eval at evaluate (:302:30), <anonymous>:65:87)\n    at async <anonymous>:328:30"
+    },
+    "empty": {
+      "status": "not-executed",
+      "expectedFrames": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expectedFrames": 2
+    }
+  },
+  "expectedFrames": 6,
+  "nativeQualifiedPositions": 0,
+  "runtime": "Chromium-simulated-WebView-string-channel-not-physical-WKWebView",
+  "freezeSha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50",
+  "workerFrontendBundle": {
+    "bytes": 106009,
+    "sha256": "84af3cf42e96b55279dede166ebd0556306326253b5057b81f4d714313ed02c9"
+  },
+  "frontendBundle": {
+    "bytes": 8923,
+    "sha256": "3b4274b18ae5d928c1a5f8bdab372d47198a33bbd378c2ec232a9dfdca293ec3"
+  },
+  "calibrationAuthority": "explicit-synthetic-pinhole-like-DS-identity-extrinsics-zero-bias-no-phone-authority",
+  "browserVersion": "147.0.7727.15",
+  "reason": "page.evaluate: Error: ui-heartbeat-delay\n    at eval (eval at evaluate (:302:30), <anonymous>:65:87)\n    at async <anonymous>:328:30",
+  "browserClosed": true,
+  "finalGuards": "passed",
+  "networkRequests": 0,
+  "pageErrors": [],
+  "finalTraceIntegrity": "passed",
+  "trace": {
+    "events": 107,
+    "counts": {
+      "nominal:case-start": 1,
+      "nominal:rpc-dispatched": 5,
+      "nominal:worker-rpc-begin": 5,
+      "nominal:kernel-call-begin": 23,
+      "nominal:kernel-call-end": 23,
+      "nominal:string-post-begin": 3,
+      "nominal:string-post-end": 3,
+      "nominal:worker-rpc-end": 5,
+      "nominal:rpc-returned": 5,
+      "nominal:ui-heartbeat": 9,
+      "nominal:iframe-string-received": 3,
+      "nominal:transport-ack-posted": 3,
+      "nominal:transport-ack-received": 3,
+      "nominal:jsfeat-begin": 3,
+      "nominal:jsfeat-end": 3,
+      "nominal:pump-emitted": 3,
+      "nominal:frontend-completion-posted": 3,
+      "nominal:frontend-completion-received": 3,
+      "nominal:endpoint-retired": 1
+    },
+    "transactions": {
+      "nominal:setup-or-cleanup": {
+        "case-start": {
+          "count": 1,
+          "lastNowMs": 4555.5,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "rpc-dispatched": {
+          "count": 1,
+          "lastNowMs": 84.5,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "worker-rpc-begin": {
+          "count": 1,
+          "lastNowMs": 59.29999999701977,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-begin": {
+          "count": 1,
+          "lastNowMs": 4354.79999999702,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-end": {
+          "count": 1,
+          "lastNowMs": 4412,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "worker-rpc-end": {
+          "count": 1,
+          "lastNowMs": 4412.5,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "rpc-returned": {
+          "count": 1,
+          "lastNowMs": 4605.29999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        }
+      },
+      "nominal:0": {
+        "string-post-begin": {
+          "count": 1,
+          "lastNowMs": 9476.20000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "string-post-end": {
+          "count": 1,
+          "lastNowMs": 9484.20000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "ui-heartbeat": {
+          "count": 3,
+          "lastNowMs": 9743.70000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "iframe-string-received": {
+          "count": 1,
+          "lastNowMs": 4897.29999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-posted": {
+          "count": 1,
+          "lastNowMs": 4942.699999988079,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-received": {
+          "count": 1,
+          "lastNowMs": 9580.60000000894,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "rpc-dispatched": {
+          "count": 1,
+          "lastNowMs": 4961.0999999940395,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "worker-rpc-begin": {
+          "count": 1,
+          "lastNowMs": 4772.5,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-begin": {
+          "count": 6,
+          "lastNowMs": 4919.199999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-end": {
+          "count": 6,
+          "lastNowMs": 4929,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-begin": {
+          "count": 1,
+          "lastNowMs": 4776.29999999702,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-end": {
+          "count": 1,
+          "lastNowMs": 4916.899999991059,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "pump-emitted": {
+          "count": 1,
+          "lastNowMs": 4929,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "worker-rpc-end": {
+          "count": 1,
+          "lastNowMs": 4929,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "rpc-returned": {
+          "count": 1,
+          "lastNowMs": 5137.0999999940395,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-posted": {
+          "count": 1,
+          "lastNowMs": 5144.79999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-received": {
+          "count": 1,
+          "lastNowMs": 9760,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        }
+      },
+      "nominal:1": {
+        "string-post-begin": {
+          "count": 1,
+          "lastNowMs": 9853.70000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "string-post-end": {
+          "count": 1,
+          "lastNowMs": 9859.70000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "ui-heartbeat": {
+          "count": 4,
+          "lastNowMs": 10218.300000011921,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "iframe-string-received": {
+          "count": 1,
+          "lastNowMs": 5306.29999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-posted": {
+          "count": 1,
+          "lastNowMs": 5340.199999988079,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-received": {
+          "count": 1,
+          "lastNowMs": 9969,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "rpc-dispatched": {
+          "count": 1,
+          "lastNowMs": 5347.79999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "worker-rpc-begin": {
+          "count": 1,
+          "lastNowMs": 5164,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-begin": {
+          "count": 7,
+          "lastNowMs": 5450.5,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-end": {
+          "count": 7,
+          "lastNowMs": 5455.5999999940395,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-begin": {
+          "count": 1,
+          "lastNowMs": 5166,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-end": {
+          "count": 1,
+          "lastNowMs": 5447.5999999940395,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "pump-emitted": {
+          "count": 1,
+          "lastNowMs": 5455.699999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "worker-rpc-end": {
+          "count": 1,
+          "lastNowMs": 5455.699999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "rpc-returned": {
+          "count": 1,
+          "lastNowMs": 5646.699999988079,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-posted": {
+          "count": 1,
+          "lastNowMs": 5646.79999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-received": {
+          "count": 1,
+          "lastNowMs": 10254,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        }
+      },
+      "nominal:2": {
+        "string-post-begin": {
+          "count": 1,
+          "lastNowMs": 10308.90000000596,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "string-post-end": {
+          "count": 1,
+          "lastNowMs": 10311.40000000596,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "ui-heartbeat": {
+          "count": 2,
+          "lastNowMs": 10420.70000000298,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "iframe-string-received": {
+          "count": 1,
+          "lastNowMs": 5711.199999988079,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-posted": {
+          "count": 1,
+          "lastNowMs": 5716.5999999940395,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "transport-ack-received": {
+          "count": 1,
+          "lastNowMs": 10328.300000011921,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "rpc-dispatched": {
+          "count": 2,
+          "lastNowMs": 5816.5,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "worker-rpc-begin": {
+          "count": 2,
+          "lastNowMs": 5628.5999999940395,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-begin": {
+          "count": 9,
+          "lastNowMs": 5630.199999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "kernel-call-end": {
+          "count": 9,
+          "lastNowMs": 5631.199999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-begin": {
+          "count": 1,
+          "lastNowMs": 5530.29999999702,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "jsfeat-end": {
+          "count": 1,
+          "lastNowMs": 5620.899999991059,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "pump-emitted": {
+          "count": 1,
+          "lastNowMs": 5623.699999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "worker-rpc-end": {
+          "count": 2,
+          "lastNowMs": 5631.699999988079,
+          "timeOrigin": 1792154247549.5,
+          "realm": "worker"
+        },
+        "rpc-returned": {
+          "count": 2,
+          "lastNowMs": 5822.0999999940395,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-posted": {
+          "count": 1,
+          "lastNowMs": 5814.199999988079,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        },
+        "frontend-completion-received": {
+          "count": 1,
+          "lastNowMs": 10422.40000000596,
+          "timeOrigin": 1792154242752.7,
+          "realm": "page"
+        },
+        "endpoint-retired": {
+          "count": 1,
+          "lastNowMs": 5829.29999999702,
+          "timeOrigin": 1792154247359.4,
+          "realm": "iframe"
+        }
+      }
+    },
+    "failure": null,
+    "instrumentationMayPerturbTiming": true
+  }
+}

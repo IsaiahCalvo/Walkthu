@@ -1,0 +1,11 @@
+{
+  "scope": "current attempt groups only; historical PID1 zombies excluded",
+  "groups": [
+    219880,
+    219882,
+    219972,
+    219973
+  ],
+  "rows": [],
+  "live": 0
+}

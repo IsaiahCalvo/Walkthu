@@ -1,0 +1,82 @@
+{
+  "status": "failed",
+  "source_commit": "2f021a8",
+  "freeze": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50",
+  "controls": {
+    "status": "passed",
+    "assertions": 25,
+    "whole_cap_s": 20
+  },
+  "browser": {
+    "status": "failed",
+    "reason": "ui-heartbeat-delay",
+    "expected_frames": 6,
+    "completed_transactions": 3,
+    "unexecuted_frames": 3,
+    "cases": {
+      "nominal": {
+        "expected": 3,
+        "completed": 3,
+        "status": "failed"
+      },
+      "empty": {
+        "expected": 1,
+        "completed": 0,
+        "status": "not-executed"
+      },
+      "frozen": {
+        "expected": 2,
+        "completed": 0,
+        "status": "not-executed"
+      }
+    },
+    "retained_trace_events": 107,
+    "counts": {
+      "case-start": 1,
+      "rpc-dispatched": 5,
+      "worker-rpc-begin": 5,
+      "kernel-call-begin": 23,
+      "kernel-call-end": 23,
+      "string-post-begin": 3,
+      "string-post-end": 3,
+      "worker-rpc-end": 5,
+      "rpc-returned": 5,
+      "ui-heartbeat": 9,
+      "iframe-string-received": 3,
+      "transport-ack-posted": 3,
+      "transport-ack-received": 3,
+      "jsfeat-begin": 3,
+      "jsfeat-end": 3,
+      "pump-emitted": 3,
+      "frontend-completion-posted": 3,
+      "frontend-completion-received": 3,
+      "endpoint-retired": 1
+    },
+    "worker_frontend_ms": [
+      140.59999999403954,
+      281.59999999403954,
+      90.59999999403954
+    ],
+    "page_send_to_completion_ms": [
+      283.79999999701977,
+      400.29999999701977,
+      113.5
+    ],
+    "heartbeat_samples": 9,
+    "consecutive_retained_heartbeat_gaps_ms": [
+      47.19999998807907,
+      127.70000000298023,
+      224.90000000596046,
+      57.599999994039536,
+      92.5,
+      99.6000000089407,
+      105.69999998807907,
+      96.70000000298023
+    ],
+    "violating_gap_ms": null,
+    "heartbeat_limitation": "Initial heartbeat-start timestamp and local maximum were not retained. Exact violating gap unknown; consecutive retained gaps alone do not explain the failed gate.",
+    "trace_integrity": "passed"
+  },
+  "native_qualified_positions": 0,
+  "limits": "Authored cloud Chromium regression only; no phone/WKWebView or physical calibration qualification. Selected source/runtime guards, not complete OS attestation."
+}
