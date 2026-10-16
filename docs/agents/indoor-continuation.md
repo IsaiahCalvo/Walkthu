@@ -13,7 +13,54 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 22:18 UTC
+## Current execution checkpoint — 2026-10-16 22:23 UTC
+
+Goal ACTIVE. Actual-viewer page links, HEIC previews, atomic native auxiliary
+integration and current-camera-confirmation UI are implemented and scoped-tested.
+Sustained usable tracking and the complete final application gate remain unmet.
+
+Grid32 exact Node Worker attempt actually FAILED40.758s/600:303/305 completed,
+nominal201 and prefix101 each22 candidates42–63, then lineage loss64. Empty1 ACKed
+and rejected with no candidates, poisoned/no-ABI-reentry backend and actual Worker
+exit; the harness incorrectly required backend disposed. Frozen2 and in-stage
+prefix comparison were UNEXECUTED. Original failure is retained, no retry pass.
+Separate frozen post-only evaluation PASS2.915s:101/101 logical/source prefixes,
+404/404 actual engine prefixes, all four predeclared schedules0 map estimates.
+Maximum eligible chord0.007201m remains below0.5m; more candidates do not establish
+usability. Actual child wait4 peak195880 LinuxKiB, not aggregate memory quota.
+Reports `experiments/original-flow-packaged-replay/grid32/node-kernel/results/`.
+Browser305 remains unexecuted/resource-held; current Native4f/fd775 unchanged.
+Next precise negative-retirement correction is a separately versioned source,
+not reinterpretation of this303/305 failure.
+
+Host-evidence source investigation now has an actual four-row counterexample.
+Frozen154–157 metadata projection plus8 controls PASS2.354063s/30, guarded/owned0.
+At156 the SAME121 incoming image keys survive; older filtered hosts79→78 with
+one removed association,78 identical common host identities and zero changed
+common identities. Removed key is explicitly unassociated/not stored afterward.
+This is consistent with normal upstream landmark removal/marginalization, not
+changed source image measurements or a physical reset. Existing equality policy
+still fails closed and its historical445 fatal verdicts are unchanged. Activity
+owns a separate surviving-host policy and prospective falsifiers before another
+consumer comparison; no default relaxations or raw coordinates enter Git.
+
+Generic321a module matched two-context qualification is ACTUALLY RUNNING
+UUIDd5d49b37-c383-41cc-8a1b-62ef38065f35 onCPU3, frozen428bfed0 plan and1683 pins.
+Metadata3 controls pass; actual module controls/public1202 parity pending.
+Production registry remains empty. Fresh guest-growth+Node/WASM/native estimate
+15,737,987,072B was below15GiB by368,140,288B; estimate is not a quota. No heavy
+foreground job overlaps. GuestCPU0 boot still pending916s at22:19:52; system_server
+now present, all5 app lanes unexecuted. QEMU RSS3,428,032,512B, OOM0, actual
+namespace FD lease held. No new cold boot, APK/source substitution or owner walk.
+
+Next: finish generic actual qualification, separate host-membership falsifier,
+actual Android5 lanes and pinnedNode22 verify:lint when resource budget permits.
+Current whole-pass claim remains false. Latest independent consumer1202/202
+PASS32.314210s has ZERO reentries; prior numerical certificate success is not
+physical continuity/accuracy. Stable lab/QR/inbox/production unchanged; no paid
+service/build, mandatory survey/AI, customer upload, merge or reminder.
+
+## Earlier execution checkpoint — 2026-10-16 22:18 UTC
 
 Goal ACTIVE. Actual-viewer links, bounded HEIC previews and native auxiliary
 integration are now implemented. Reliable sustained tracking and full final
