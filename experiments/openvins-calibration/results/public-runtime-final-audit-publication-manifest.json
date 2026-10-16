@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-openvins-public-final-audit-publication-v1",
+  "previous_publication_commit": "14ba3b1c07176fb8a447248b0abb12d4dd2b58db",
+  "previous_eight_leaf_publication_manifest_sha256": "a56f520b6dc981d805f0b2ce2dd82fb75fe28ab3000720f0a161ea58ce782fc3",
+  "actual_audit_checks": 3738,
+  "actual_audit_passed": true,
+  "native_qualified_positions": 0,
+  "new_execution_or_source_mutation": false,
+  "files": {
+    "experiments/openvins-calibration/results/independent-public-actual.json": {
+      "sha256": "3022609d5022508cae419292d6402a980987b3a6238cbc286ca5e055fe8b9aa3",
+      "bytes": 346878
+    },
+    "docs/research/openvins-public-runtime-final-audit.md": {
+      "sha256": "5469cc1febc8ce5157a732d64dadc7f4962652ad416c350ec7886df39473c05c",
+      "bytes": 2094
+    }
+  }
+}
