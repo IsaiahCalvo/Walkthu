@@ -1,0 +1,24 @@
+{
+  "source_fix": "ScrollView render-only mock equivalent to existing View; no assertions/actions/limits changed",
+  "argv": [
+    "taskset",
+    "-c",
+    "1",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+    "run",
+    "src/features/capture/NativeViewerHost.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ],
+  "exit": 1,
+  "timeout": false,
+  "pgid": 373398,
+  "group_absent": true,
+  "wall_s": 7.352418903989019,
+  "source_before": "eb4f45b9d3dce1c1808d66c06eeb844bd0cff5ac002cc2db517208f027fd2e95",
+  "source_after": "eb4f45b9d3dce1c1808d66c06eeb844bd0cff5ac002cc2db517208f027fd2e95",
+  "source_unchanged": true,
+  "red_reference": "root mounted-full-v12.log lines69-94 missingScrollView; all7errors same",
+  "production_source_changed": false
+}

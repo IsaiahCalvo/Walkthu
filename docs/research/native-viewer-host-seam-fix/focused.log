@@ -1,0 +1,230 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-generic-cloud-selftest/apps/mobile
+
+ ❯ src/features/capture/NativeViewerHost.test.ts (9 tests | 5 failed) 1358ms
+     × mounts the real default source in external-viewer mode only after a current web request 668ms
+     × retires the native source on background and never automatically restarts it 99ms
+     × readonly mode never advertises or mounts a provider, including stale prior callbacks 164ms
+     × preserves a live source through same-walkthrough SPA page/hash changes and retires another route 128ms
+     × removes the descriptor during same-document auth navigation and requires a fresh request on return 105ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > mounts the real default source in external-viewer mode only after a current web request
+TestingLibraryElementError: Unable to find an element by: [data-testid="native-source-seam"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-testid[39m=[32m"real-host-webview-seam"[39m
+      [36m/>[39m
+      [36m<button>[39m
+        [36m<span>[39m
+          [0mOpen walkthrough[0m
+        [36m</span>[39m
+        [36m<span>[39m
+          [0mSign in on the web page if asked. Your native camera starts only from this walkthrough.[0m
+        [36m</span>[39m
+      [36m</button>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [36m<span>[39m
+              [0mChoose camera motion[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mExperimental estimates need two plan confirmations. Accuracy is unknown.[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mCurrent-model tracking unavailable in this build.[0m
+            [36m</span>[39m
+            [36m<button>[39m
+              [36m<span>[39m
+                [0mOther camera options[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<button>[39m
+            [36m<span>[39m
+              [0mCancel camera motion[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../indoor-runtime/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/capture/NativeViewerHost.test.ts:53:19
+     51|     render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owne…
+     52|     expect(screen.queryByTestId("native-source-seam")).toBeNull();load…
+     53|     expect(screen.getByTestId("native-source-seam")).toBeTruthy();expe…
+       |                   ^
+     54|     expect(mock.source?.plan).toBeUndefined();expect(mock.source?.crea…
+     55|     receive(command("pull",{pullId:"pull",pullSequence:1}));const fixt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > retires the native source on background and never automatically restarts it
+TypeError: Cannot read properties of null (reading 'onEvent')
+ ❯ src/features/capture/NativeViewerHost.test.ts:71:81
+     69|     act(()=>mock.listeners.forEach(fn=>fn("background")));expect(scree…
+     70|     act(()=>mock.listeners.forEach(fn=>fn("active")));expect(screen.qu…
+     71|     const count=mock.scripts.length,fixture=nativeProviderFixture();ac…
+       |                                                                                 ^
+     72|   });
+     73|   it("readonly mode never advertises or mounts a provider, including s…
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ process.env.NODE_ENV.exports.act ../../../indoor-runtime/node_modules/react/cjs/react.development.js:814:22
+ ❯ Proxy.<anonymous> ../../../indoor-runtime/node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/features/capture/NativeViewerHost.test.ts:71:69
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > readonly mode never advertises or mounts a provider, including stale prior callbacks
+TypeError: Cannot read properties of null (reading 'onClose')
+ ❯ src/features/capture/NativeViewerHost.test.ts:77:49
+     75|     view.rerender(createElement(NativeViewerHost,{viewerUrl:url,ownerI…
+     76|     expect(descriptor()).toBeNull();expect(screen.queryByTestId("nativ…
+     77|     const count=mock.scripts.length;act(()=>old.onClose());expect(mock…
+       |                                                 ^
+     78|   });
+     79|   it("preserves a live source through same-walkthrough SPA page/hash c…
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ process.env.NODE_ENV.exports.act ../../../indoor-runtime/node_modules/react/cjs/react.development.js:814:22
+ ❯ Proxy.<anonymous> ../../../indoor-runtime/node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/features/capture/NativeViewerHost.test.ts:77:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > preserves a live source through same-walkthrough SPA page/hash changes and retires another route
+TestingLibraryElementError: Unable to find an element by: [data-testid="native-source-seam"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-testid[39m=[32m"real-host-webview-seam"[39m
+      [36m/>[39m
+      [36m<button>[39m
+        [36m<span>[39m
+          [0mOpen walkthrough[0m
+        [36m</span>[39m
+        [36m<span>[39m
+          [0mSign in on the web page if asked. Your native camera starts only from this walkthrough.[0m
+        [36m</span>[39m
+      [36m</button>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [36m<span>[39m
+              [0mChoose camera motion[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mExperimental estimates need two plan confirmations. Accuracy is unknown.[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mCurrent-model tracking unavailable in this build.[0m
+            [36m</span>[39m
+            [36m<button>[39m
+              [36m<span>[39m
+                [0mOther camera options[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<button>[39m
+            [36m<span>[39m
+              [0mCancel camera motion[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../indoor-runtime/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/capture/NativeViewerHost.test.ts:84:19
+     82|     type Navigation=Parameters<NonNullable<WebViewProps["onNavigationS…
+     83|     act(()=>mock.web!.onNavigationStateChange!({url:`${url}?page=2#pla…
+     84|     expect(screen.getByTestId("native-source-seam")).toBeTruthy();expe…
+       |                   ^
+     85|     expect(descriptor()!.navigationNonce).toBe(nonce);
+     86|     receive(command("pull",{pullId:"page-two",pullSequence:1}),`${url}…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > actual NativeViewerHost component (mock native rendering, real lifecycle/bridge) > removes the descriptor during same-document auth navigation and requires a fresh request on return
+TestingLibraryElementError: Unable to find an element by: [data-testid="native-source-seam"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-testid[39m=[32m"real-host-webview-seam"[39m
+      [36m/>[39m
+      [36m<button>[39m
+        [36m<span>[39m
+          [0mOpen walkthrough[0m
+        [36m</span>[39m
+        [36m<span>[39m
+          [0mSign in on the web page if asked. Your native camera starts only from this walkthrough.[0m
+        [36m</span>[39m
+      [36m</button>[39m
+      [36m<div>[39m
+        [36m<div>[39m
+          [36m<div>[39m
+            [36m<span>[39m
+              [0mChoose camera motion[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mExperimental estimates need two plan confirmations. Accuracy is unknown.[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mCurrent-model tracking unavailable in this build.[0m
+            [36m</span>[39m
+            [36m<button>[39m
+              [36m<span>[39m
+                [0mOther camera options[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<button>[39m
+            [36m<span>[39m
+              [0mCancel camera motion[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../indoor-runtime/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../indoor-runtime/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/capture/NativeViewerHost.test.ts:105:45
+    103|     act(()=>mock.web!.onNavigationStateChange!({url,loading:false} as …
+    104|     expect(descriptor()!.navigationNonce).not.toBe(nonce);expect(scree…
+    105|     receive(command("start"));expect(screen.getByTestId("native-source…
+       |                                             ^
+    106|   });
+    107|   it("routes all schemes through the explicit HTTPS policy instead of …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 4 passed (9)
+   Start at  23:51:09
+   Duration  6.17s (transform 1.19s, setup 0ms, import 2.11s, tests 1.36s, environment 2.30s)
+

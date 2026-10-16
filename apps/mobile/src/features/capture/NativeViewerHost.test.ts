@@ -15,6 +15,7 @@ vi.mock("expo-modules-core",()=>({uuid:{v4:()=>`00000000-0000-4000-8000-${String
 vi.mock("react-native",async()=>{
   const React=await import("react");
   return {AppState:{currentState:"active",addEventListener:(_name:string,fn:(state:string)=>void)=>{mock.listeners.add(fn);return{remove:()=>mock.listeners.delete(fn)};}},
+    ScrollView:({children}:PropsWithChildren)=>React.createElement("div",null,children),
     StyleSheet:{create:(styles:unknown)=>styles},View:({children}:PropsWithChildren)=>React.createElement("div",null,children),
     Text:({children}:PropsWithChildren)=>React.createElement("span",null,children),
     Pressable:({children,onPress}:{children?:React.ReactNode;onPress?:()=>void})=>React.createElement("button",{onClick:onPress},children)};
