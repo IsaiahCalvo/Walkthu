@@ -1,0 +1,41 @@
+{
+  "phase": "lint",
+  "status": "passed",
+  "command": [
+    "taskset",
+    "-c",
+    "2",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "../../node_modules/eslint/bin/eslint.js",
+    "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+    "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+  ],
+  "cwd": "/workspace/scratch/indoor-panel-interaction-suspension/apps/web",
+  "whole_limit_s": 90.0,
+  "execution_limit_s": 80.0,
+  "cleanup_limit_s": 5,
+  "source_before": {
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "daaee63aa25fecb3898a537c801547dd358cc2b4f5a1a939098edb51c993be8d",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx": "a43e43f58d1811c5b790b2bac5b8f3273a7efa82d6e4770e07dff0ef3d9b2e76",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "packages/shared/src/indoor/engine.ts": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+  },
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "Root full mounted-v9 Node22 CPU1/4, native APK CPU0; no quiet performance claim",
+  "pid": 321718,
+  "exit_code": 0,
+  "timed_out": false,
+  "execution_wall_s": 34.939166117983405,
+  "after_leader": [],
+  "remaining_owned": [],
+  "source_after": {
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "daaee63aa25fecb3898a537c801547dd358cc2b4f5a1a939098edb51c993be8d",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx": "a43e43f58d1811c5b790b2bac5b8f3273a7efa82d6e4770e07dff0ef3d9b2e76",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+    "packages/shared/src/indoor/engine.ts": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+  },
+  "source_unchanged": true,
+  "wall_before_receipt_s": 35.11027268998441
+}

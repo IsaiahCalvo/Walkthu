@@ -1,0 +1,136 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-panel-interaction-suspension/apps/web
+
+ ❯ |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx (13 tests | 2 failed | 8 skipped) 6361ms
+     × page-link focus cancels a pending tap but keeps native ingress, request and physical registration 5326ms
+     × recognizes the OriginalFlow source as experimental native camera motion 279ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > page-link focus cancels a pending tap but keeps native ingress, request and physical registration
+AssertionError: expected [ { ownerId: 'owner', …(6) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/components/viewer/indoor-tracking/native-provider-panel.test.tsx:146:59
+    144|     fireEvent.click(screen.getByRole("button",{name:"Browse linked she…
+    145|     deliver(response(5,4));deliver(response(6,5));
+    146|     expect(transport.sent.filter(row=>row.kind==="stop")).toHaveLength…
+       |                                                           ^
+    147|     expect(transport.sent.filter(row=>row.kind==="start")).toHaveLengt…
+    148|     const events=()=>accept.mock.calls.map(([event])=>event as IndoorT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| src/components/viewer/indoor-tracking/native-provider-panel.test.tsx > actual viewer native provider integration (authored bridge, real engine) > recognizes the OriginalFlow source as experimental native camera motion
+TestingLibraryElementError: Unable to find an element with the text: Experimental native camera motion connected.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mdata-testid[39m=[32m"viewport"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mdata-page-key[39m=[32m"upload:0"[39m
+        [33mdata-page-source-height[39m=[32m"500"[39m
+        [33mdata-page-source-width[39m=[32m"1000"[39m
+        [33mdata-testid[39m=[32m"plan"[39m
+      [36m/>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Indoor location"[39m
+        [33mclass[39m=[32m"pointer-events-auto absolute right-3 z-[80] w-64 max-w-[calc(100%-24px)] rounded-xl border border-white/10 bg-[var(--bg-elev-1)] p-3 shadow-xl top-3"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex w-full items-center justify-between text-sm font-medium"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mLocation [0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-xs text-[var(--text-muted)]"[39m
+          [36m>[39m
+            [0m−[0m
+          [36m</span>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mt-2 space-y-2 text-xs"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [0mConfirm where you are to align camera motion.[0m
+          [36m</p>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-10 w-full rounded-lg bg-[var(--accent)] px-3 text-white"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mI am here[0m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-10 flex-1 rounded-lg border border-white/15 px-2 disabled:opacity-50"[39m
+              [33mdisabled[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mNative camera[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-10 rounded-lg border border-white/15 px-2"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPause[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"space-y-1"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-10 rounded-lg border border-white/15 px-2"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mSave local session[0m
+            [36m</button>[39m
+            [36m<p[39m
+              [33maria-label[39m=[32m"Local archive status"[39m
+              [33maria-live[39m=[32m"polite"[39m
+            [36m>[39m
+              [0m0 records saved locally[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[var(--text-muted)]"[39m
+          [36m>[39m
+            [0mExperimental camera motion. Images stay on this device.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/viewer/indoor-tracking/native-provider-panel.test.tsx:161:19
+    159|     vi.useFakeTimers();render(<Host/>);geometry();await start();
+    160|     deliver(response(0,1,originalFlowViewerFixture(1,1)));
+    161|     expect(screen.getByText("Experimental native camera motion connect…
+       |                   ^
+    162|     expect(screen.queryByText("Camera position is currently unknown.")…
+    163|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed | 8 skipped (13)
+   Start at  20:36:57
+   Duration  26.20s (transform 9.32s, setup 178ms, import 11.47s, tests 6.36s, environment 7.06s)
+

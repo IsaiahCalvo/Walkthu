@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-indoor-panel-interaction-publication/v1",
+  "source_commit": "c3567767",
+  "files": {
+    "docs/research/indoor-panel-interaction-suspension/README.md": {
+      "bytes": 3282,
+      "sha256": "a80c205169a2a9d9b52b7070d4f034aafdcedc128b40a77f9e2462293bf0e601"
+    },
+    "docs/research/indoor-panel-interaction-suspension/baseline-terminal.json": {
+      "bytes": 126,
+      "sha256": "4e76d81c10d2f45ebecf3981113006292c2e02b5ab516cb2f3396ed1808bbd26"
+    },
+    "docs/research/indoor-panel-interaction-suspension/baseline.json": {
+      "bytes": 2083,
+      "sha256": "ec15ee32dd2134cb39abcb38dce7edada2a9c2ca4c24c575312bf5b06e0cfe95"
+    },
+    "docs/research/indoor-panel-interaction-suspension/baseline.log": {
+      "bytes": 6379,
+      "sha256": "759b4928bdbe02be970a38ba8c2248f3b4ccc65693d91d0b519ac0e4d8c01480"
+    },
+    "docs/research/indoor-panel-interaction-suspension/focused-terminal.json": {
+      "bytes": 127,
+      "sha256": "c380f24e27280fd77124d10c5986eeeaa3f4ccea250f01662c149606be7fc61b"
+    },
+    "docs/research/indoor-panel-interaction-suspension/focused.json": {
+      "bytes": 2096,
+      "sha256": "a317e7243ea7e0f09bde94f7407a9f255248c251c6d2fb9d8a421ffdd572a503"
+    },
+    "docs/research/indoor-panel-interaction-suspension/focused.log": {
+      "bytes": 259,
+      "sha256": "1e38cadcb0f6f5d210859c225b9ce64e6be99a8796021d27c67956b2d95bcf5d"
+    },
+    "docs/research/indoor-panel-interaction-suspension/lint-terminal.json": {
+      "bytes": 127,
+      "sha256": "ae8656d1692900562c075cad1e7132e50b5b8b1217c598506c585fff63f1605b"
+    },
+    "docs/research/indoor-panel-interaction-suspension/lint.json": {
+      "bytes": 1952,
+      "sha256": "1b4c1d8a640168384ee22894f20d748b4042319ffc810dc6d2a2a5f6f3fc43f2"
+    },
+    "docs/research/indoor-panel-interaction-suspension/lint.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/indoor-panel-interaction-suspension/results.json": {
+      "bytes": 5004,
+      "sha256": "349d1885d7b7494557de86f000774a7949b44a883b5c79862fcba952e1819026"
+    }
+  }
+}

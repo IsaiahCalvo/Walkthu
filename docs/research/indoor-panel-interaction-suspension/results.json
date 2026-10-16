@@ -1,0 +1,131 @@
+{
+  "schema": "walkthu-indoor-panel-interaction-suspension-results/v1",
+  "base_commit": "fcb718a4d38d4d3cbb187cc1a921d2467bba4b28",
+  "source_commit": "c35677677373ab47bbe493400cc25d8b0cae69a1",
+  "status": "focused-tests-and-scoped-lint-passed",
+  "source_files": {
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": {
+      "sha256": "daaee63aa25fecb3898a537c801547dd358cc2b4f5a1a939098edb51c993be8d",
+      "git_blob": "b974bf952d1160fda7458fef2cedd50d80cef230",
+      "bytes": 20919
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx": {
+      "sha256": "a43e43f58d1811c5b790b2bac5b8f3273a7efa82d6e4770e07dff0ef3d9b2e76",
+      "git_blob": "b702516872ee8e708b9b9188a0d9ccffff7c4383",
+      "bytes": 17042
+    },
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx": {
+      "sha256": "23a9c5a71bcc34e399f45b5b9ad2982f29feffc494fe3248a868d2faf0bc9475",
+      "git_blob": "f0d413b96c8ce6a70a07e53aae62035c8e9706c7",
+      "bytes": 22544
+    }
+  },
+  "source_contract": "suspended remains UI and explicit-fix interaction gating; enabled/readonly/owner/walkthrough/unmount and tracking pause remain native authority gates",
+  "baseline": {
+    "selected_cases": 5,
+    "failed": 2,
+    "passed": 3,
+    "skipped": 8,
+    "failures": [
+      "actual native stop command emitted when real page-link hook enters focus",
+      "accepted OriginalFlow source missing experimental native connected label"
+    ],
+    "product_source": "unchanged fcb718a4 panel; new regression fixture identical to checked final fixture"
+  },
+  "final_cases": {
+    "passed": 26,
+    "total": 26,
+    "files": 2,
+    "case_timeout_ms": 5000,
+    "hook_timeout_ms": 10000,
+    "timeout_changes": false
+  },
+  "phases": {
+    "baseline": {
+      "status": "failed",
+      "exit_code": 1,
+      "timed_out": false,
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "-t",
+        "page-link focus|recognizes the OriginalFlow"
+      ],
+      "whole_limit_s": 120.0,
+      "execution_limit_s": 110.0,
+      "actual_post_receipt_wall_s": 35.4564012690098,
+      "source_unchanged": true,
+      "remaining_owned": []
+    },
+    "focused": {
+      "status": "passed",
+      "exit_code": 0,
+      "timed_out": false,
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism"
+      ],
+      "whole_limit_s": 180.0,
+      "execution_limit_s": 170.0,
+      "actual_post_receipt_wall_s": 90.91175243398175,
+      "source_unchanged": true,
+      "remaining_owned": []
+    },
+    "lint": {
+      "status": "passed",
+      "exit_code": 0,
+      "timed_out": false,
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ],
+      "whole_limit_s": 90.0,
+      "execution_limit_s": 80.0,
+      "actual_post_receipt_wall_s": 35.111511718976544,
+      "source_unchanged": true,
+      "remaining_owned": []
+    }
+  },
+  "test_boundary": "jsdom real panel + real page-link hook + actual web native provider decoder and real engine/journal; authored native event transport/fixtures, not full browser or mobile/hardware replay",
+  "concurrency": "CPU2; root Node22 full mounted-v9 CPU1/4 and native APK CPU0 overlapped baseline/focused; root reported superseding v9 after focused terminal. No quiet latency claim.",
+  "not_run": [
+    "full web/shared/mobile types",
+    "full verify:lint",
+    "production build",
+    "actual browser",
+    "native/Worker/hardware acquisition"
+  ],
+  "scope": "only owned panel and native-provider-panel test changed; no mobile/native/protected runtime/page topology/default/source math changes",
+  "node_binary_sha256_at_publication": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+  "tool_guard_limit": "Node executable pinned by path; binary hash is publication observation, not a captured pre-run full tool closure"
+}

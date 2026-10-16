@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-panel-interaction-suspension/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  20:37:58
+   Duration  84.05s (transform 17.89s, setup 415ms, import 22.84s, tests 18.82s, environment 36.28s)
+
