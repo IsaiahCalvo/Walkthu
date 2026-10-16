@@ -50,3 +50,47 @@ They are not Android CameraX, native bridge, real-frame or tracking tests.
 At source preparation all controls, type/lint checks and Kotlin compilation are
 UNRUN pending root CPU coordination. Full root verify remains separately owned;
 no production build, APK rebuild, public replay or profile promotion is claimed.
+
+Prepared checks (not yet run)
+-----------------------------
+
+Node is pinned to the existing CI-matching
+`/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node`.
+Local ignored dependency links reuse installed packages; the shared workspace
+link resolves to this isolated worktree's source, including its amended parser.
+No installation, lockfile, root dependencies or APK tree is changed.
+
+From `packages/shared`, with a 45-second child cap:
+
+```
+node ../../node_modules/vitest/vitest.mjs run src/indoor/android-capture-output-profile.test.ts src/indoor/android-capture-qualification.test.ts src/indoor/android-video-calibration.test.ts --maxWorkers=1
+```
+
+From `apps/mobile`, with a 60-second child cap:
+
+```
+node ../../node_modules/vitest/vitest.mjs run src/features/capture/indoor-capture-output-profile.test.ts src/features/capture/IndoorCaptureSession.output-profile.test.ts src/features/capture/indoor-capture-controller.test.ts src/features/capture/IndoorCaptureSession.metadata.test.ts --maxWorkers=1
+```
+
+From worktree root, separately bounded types (shared30s, mobile60s):
+
+```
+node node_modules/typescript/bin/tsc --noEmit -p packages/shared/tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit -p apps/mobile/tsconfig.json
+```
+
+Scoped ESLint uses the existing web flat configuration on the changed/new six
+mobile TS/TSX files plus the new shared test/parser, with a 30-second cap. Ordinary
+source checks require parent CPU coordination and retain all timeout/failure
+results. No global test timeout is changed.
+
+Separate JVM helper checks have a 90-second cumulative compile/run allowance:
+Java21 `-Xmx512m` runs the cached Kotlin2.1.20 `K2JVMCompiler` with
+`-no-stdlib -no-reflect`, the cached Kotlin stdlib classpath, and the exact
+`CaptureContracts.kt`, existing `CaptureContractsControls.kt`, and new
+`CaptureOutputProfileControls.kt` into a fresh external classes directory.
+Java21 `-Xmx128m` then invokes each control main with that classes/stdlib
+classpath. The existing cached eight-jar acquisition receipt supplies exact tool
+identities; no downloads or Gradle/Android/API execution is part of this check.
+All child caps use TERM then bounded KILL cleanup, with source/tool identities,
+actual wall, logs and owned-process outcomes retained when execution is released.
