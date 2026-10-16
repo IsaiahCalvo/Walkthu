@@ -9,7 +9,7 @@ from child_usage import wait_until,finish_for_usage
 
 def main():
  started=time.monotonic();os.sched_setaffinity(0,{2});sys.dont_write_bytecode=True
- cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','runtime']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--guest-pid',type=int,required=True);cli.add_argument('--guest-start-ticks',required=True);cli.add_argument('--dense-terminal',action='store_true',required=True);a=cli.parse_args();cap=60 if a.action=='controls'else 120;deadline=started+cap
+ cli=argparse.ArgumentParser();cli.add_argument('action',choices=['controls','runtime']);cli.add_argument('--plan-sha256',required=True);cli.add_argument('--guest-pid',type=int,required=True);cli.add_argument('--guest-start-ticks',required=True);cli.add_argument('--guest-terminal',action='store_true');cli.add_argument('--dense-terminal',action='store_true',required=True);a=cli.parse_args();cap=60 if a.action=='controls'else 120;deadline=started+cap
  out=Path('/tmp/walkthu-original-flow-packaged-replay-external')/('grid32-node-negative-v2-'+str(uuid.uuid4()));out.mkdir(parents=True)
  r={'status':'pending','expected':8 if a.action=='controls'else 3,'action':a.action,'planSha256':a.plan_sha256,'wholeSecondsCap':cap,'childSecondsCap':30 if a.action=='controls'else 90,'role':'Node-kernel-negatives-only-v2-no-UI-or-WebView','browser305':'UNEXECUTED','moduleExecution':'not-started','output':str(out)};save=lambda:(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n');save()
  child=None;plan=None;baseline=None;stop=threading.Event();thread=None;watch={'samples':0,'peakAccounted':0,'failure':None,'cpuSeconds':0}
@@ -35,12 +35,16 @@ def main():
   if sha(HERE/'plan.json')!=a.plan_sha256:raise ValueError('node-plan-sha')
   plan=json.loads((HERE/'plan.json').read_text());verify();r['sourcePreGuard']=True
   if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or children():raise ValueError('fresh-subreaper')
-  if a.guest_pid<=0:raise ValueError('explicit-owned-live-guest-required-for-growth-admission')
-  guest=Path('/proc')/str(a.guest_pid);fields=(guest/'stat').read_text().rsplit(')',1)[1].split()
-  if fields[19]!=a.guest_start_ticks or fields[0]=='Z':raise ValueError('current-owned-guest-start-identity')
-  rss=int(next(line.split()[1]for line in(guest/'status').read_text().splitlines()if line.startswith('VmRSS:')))*1024
-  baseline=snapshot();no_new_oom(baseline,baseline);growth=max(0,3758096384-rss);estimate=402653184 if a.action=='controls'else plan['engineeringPhysicalEstimateBytes'];projection=accounted(baseline)+growth+estimate+134217728
-  r['admission']={'snapshot':baseline,'guestObservedRSSBytes':rss,'guestRemainingEngineeringGrowthBytes':growth,'NodeEngineeringEstimateBytes':estimate,'rootMetadataAllowanceBytes':134217728,'DenseTerminalRequired':a.dense_terminal,'projectedConservative':projection,'limit':ANON_LIMIT,'notQuotaOrReservation':True}
+  if a.guest_terminal:
+   if a.guest_pid!=0 or a.guest_start_ticks!='terminal' or Path('/proc/344932').exists():raise ValueError('parent-declared-guest-terminal-but-owned-PID-not-absent')
+   rss=0;growth=0
+  else:
+   if a.guest_pid<=0:raise ValueError('explicit-owned-live-guest-required-for-growth-admission')
+   guest=Path('/proc')/str(a.guest_pid);fields=(guest/'stat').read_text().rsplit(')',1)[1].split()
+   if fields[19]!=a.guest_start_ticks or fields[0]=='Z':raise ValueError('current-owned-guest-start-identity')
+   rss=int(next(line.split()[1]for line in(guest/'status').read_text().splitlines()if line.startswith('VmRSS:')))*1024;growth=max(0,3758096384-rss)
+  baseline=snapshot();no_new_oom(baseline,baseline);estimate=402653184 if a.action=='controls'else plan['engineeringPhysicalEstimateBytes'];projection=accounted(baseline)+growth+estimate+134217728
+  r['admission']={'snapshot':baseline,'guestObservedRSSBytes':None if a.guest_terminal else rss,'guestTerminalParentDeclaredAndPIDAbsent':a.guest_terminal,'guestRemainingEngineeringGrowthBytes':growth,'NodeEngineeringEstimateBytes':estimate,'rootMetadataAllowanceBytes':134217728,'DenseTerminalRequired':a.dense_terminal,'projectedConservative':projection,'limit':ANON_LIMIT,'notQuotaOrReservation':True}
   if projection>ANON_LIMIT:raise ValueError('Node-plus-guest-growth-budget')
   r['initialDisk']=disk();save()
   def monitor():

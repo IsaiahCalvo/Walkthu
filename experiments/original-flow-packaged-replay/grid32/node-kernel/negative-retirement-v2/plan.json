@@ -380,6 +380,24 @@
       "sha256": "f5e1044f5a276046297754d7f51d4063770c6b65e73714f33614cca2ba4ab776"
     },
     {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/plan.json",
+      "bytes": 50520,
+      "sha256": "7034d51a3ec1d9588d019af15f207d8bfb93658844c59fe948a4ed633be533ec"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/protocol.md",
+      "bytes": 2447,
+      "sha256": "b181a2757d19710a896d2267cdb27ff939c2439c6704ac533909292b0d5d09be"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/history/live-guest-7034/stage.py",
+      "bytes": 7981,
+      "sha256": "f57230ad422f909e5303e36c50b88f3cf9fc558c67ac4ef345e0324f68c2f791"
+    },
+    {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/integration-comparison.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/integration-comparison.md",
       "bytes": 5654,
@@ -388,8 +406,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/protocol.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/protocol.md",
-      "bytes": 2447,
-      "sha256": "b181a2757d19710a896d2267cdb27ff939c2439c6704ac533909292b0d5d09be"
+      "bytes": 2934,
+      "sha256": "a5e63b989e2c0787a81bb93775abaf215761c82c338752507b25231bba3fcfba"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/report-source-pins.json",
@@ -418,8 +436,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/stage.py",
-      "bytes": 7981,
-      "sha256": "f57230ad422f909e5303e36c50b88f3cf9fc558c67ac4ef345e0324f68c2f791"
+      "bytes": 8345,
+      "sha256": "1d72aada06137d12009cfef054f37a7c7876373265a0b238755cb787549c63da"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/plan.json",
@@ -855,5 +873,7 @@
   "noTargetOrControlsRunAtFreeze": true,
   "no305PassClaim": true,
   "runtimeStatus": "HELD-pending-Mono-terminal-and-resource-admission",
-  "original305Status": "FAILED303completed-frozen2unexecuted"
+  "original305Status": "FAILED303completed-frozen2unexecuted",
+  "guestAdmissionVersion": "explicit-live-owner-or-parent-terminal-plus-PID-absent/v2",
+  "historicalLiveGuestPlanSha256": "7034d51a3ec1d9588d019af15f207d8bfb93658844c59fe948a4ed633be533ec"
 }

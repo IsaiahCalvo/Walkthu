@@ -1,0 +1,859 @@
+{
+  "schema": "walkthu-grid32-node-negatives-retirement-v2-plan/v1",
+  "executionTree": "/tmp/walkthu-original-flow-packaged-replay",
+  "counts": {
+    "empty": 1,
+    "frozen": 2
+  },
+  "expectedTransactions": 3,
+  "expectedControls": 8,
+  "projectedRuntimeMemoryBytes": 2415919104,
+  "memoryAnonShmemKernelLimitBytes": 16106127360,
+  "memoryWatchSeconds": 0.5,
+  "chromeJsHeapMiB": 256,
+  "sharedCgroupOOMBaselineAndFinal": true,
+  "whole_s": 120,
+  "execution_s": 90,
+  "control_s": 60,
+  "materialization_s": 60,
+  "maxFileBytes": 33554432,
+  "maxOutputBytes": 134217728,
+  "diskReserveBytes": 536870912,
+  "initMs": 5000,
+  "processMs": 900,
+  "frameMs": 1000,
+  "watchdogMs": 1001,
+  "uiGateMs": 250,
+  "journalMs": 5000,
+  "sourceCadence": "original provided20Hz; not measuredAndroid cadence",
+  "resolution": [
+    240,
+    240
+  ],
+  "sampling": "native floor-centre nearest; sourceuint16//256",
+  "sourceProfile": "providedDS; noAndroid source/model facts",
+  "maxIterationsConfigValue": 7,
+  "maxActualAttempts": 8,
+  "inputImuHash": "SHA256(JSON.stringify(actual header.imu after parse)) before stringbridge; checked againWorker and acrossprefix",
+  "prefixPairs": 0,
+  "nativeParity": "failed",
+  "geometricVerification": null,
+  "nativeQualified": false,
+  "GTRead": false,
+  "runtime": {
+    "calibration": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json"
+    },
+    "config": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json"
+    },
+    "node": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "python": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "opencv": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so"
+    },
+    "numpy": {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so"
+    },
+    "cameraIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv"
+    },
+    "imuIndex": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv"
+    }
+  },
+  "artifacts": {
+    "frontend": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    },
+    "backend": {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    }
+  },
+  "licenses": {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+    "bytes": 175615,
+    "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+    "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt"
+  },
+  "inputs": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+      "realpath": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/LICENSES.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/THIRD-PARTY-NOTICES.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/THIRD-PARTY-NOTICES.txt",
+      "bytes": 869,
+      "sha256": "bd943a9a0cc86251f6f58d5d9d3adc9f05fa3d6a45d1983ab793a6ae25f5ca6e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/backend.wasm",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/backend.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/calibration.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/config.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/frontend.wasm",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+      "bytes": 13370,
+      "sha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-host.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-host.js",
+      "bytes": 18079,
+      "sha256": "4aa017673f5c42d500a34f90705a932d885e0350fd06532c10c5df0c65d57a19"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.html",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.html",
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.js",
+      "bytes": 220396,
+      "sha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.wasm",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-4f1bfff9-4024-41d7-84ac-aae64e2d666c/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/run.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/run.py",
+      "bytes": 17545,
+      "sha256": "479973f3f4c5a51ddecf024ea1fda2ee0dde7fd02a381c8099053464afcf0725"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs",
+      "bytes": 4358,
+      "sha256": "41f7911d2b26a26c61731c6e8a82db015c223388cf000ec43bd0d50605ad28f1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "bytes": 3102,
+      "sha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs",
+      "bytes": 2550,
+      "sha256": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/frontend.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/frontend.mjs",
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/jsfeat-device-profiles/producer.py",
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/bridge-client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/bridge-client.mjs",
+      "bytes": 4353,
+      "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/data.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/public-observer-check/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-worker-vio/public-observer-check/producer.py",
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-native-runtime/retirement.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-native-runtime/retirement.mjs",
+      "bytes": 1284,
+      "sha256": "522482e8f5863ee7911a990ce474453d952e7cecc42387a2eba7df26210bd8ef"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge-factory.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge-factory.mjs",
+      "bytes": 5223,
+      "sha256": "733c7b89671d228cab0de97d3f860fc62b00b1113f97fe0f5fc551e8040ea4e5"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/bridge.test.mjs",
+      "bytes": 3427,
+      "sha256": "fbcc3d1f5a01ff15243f411829fdfd49620806e2053050d0b6472b2f10c1e977"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/browser.cjs",
+      "bytes": 10806,
+      "sha256": "15e49f35684f070f4a130d7b83bd26731785e84320564546ffaedc4d25e25075"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.mjs",
+      "bytes": 6016,
+      "sha256": "b9946460d05d175156cd0e4eb5c1161d2a65dd5bd512986388f204ce83f2fda4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/client.test.mjs",
+      "bytes": 3595,
+      "sha256": "b0a7275106dd51d5f81b8ba69a5e85e7cdb2075787ab2066cf155e6f5c74a9fe"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/contract.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/contract.mjs",
+      "bytes": 2296,
+      "sha256": "efec15a272c85464e14ebdc542e68d6b7606c11fae7ebc497a7659becdcf00e1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/entry.mjs",
+      "bytes": 536,
+      "sha256": "ac36c4b318c82f47d171d167d89c140c2e6f5711d6b90304ec8593a445ae548d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/freeze.py",
+      "bytes": 4709,
+      "sha256": "2176ed90c519d2c84e6ef6aef0d4140cec352ffaa382926e93ddb1b1366dd43f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/plan.json",
+      "bytes": 486928,
+      "sha256": "ea19eefa2509f7555e01b99275a00b56f4c2bbf3bfc49653cc4307d317cfe8de"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/inner-receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/inner-receipt.json",
+      "bytes": 241321,
+      "sha256": "064d61244db203b7a2109795a002cf6b289778fff6a9f61a9e99234d634bb744"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/outer-receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/outer-receipt.json",
+      "bytes": 6252,
+      "sha256": "3cf771f15728a000f5392ca4c704a15cf4c4bc37e21a69df57ab9ba2f8768d95"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "bytes": 2131,
+      "sha256": "44823911ca0c36559b4224ec7966e7926172973a1ba4172cca513cb9342388c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "bytes": 1302,
+      "sha256": "ae7ce40c7d22448b22956d98056b6c976859ef0f15b7f6b4148266d73bc29f97"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/bootstrap.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/bootstrap.cjs",
+      "bytes": 2836,
+      "sha256": "65e2744537ac248114e967e861ec9f32fa22fef36a75c352c097477484cb3a93"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/freeze.py",
+      "bytes": 3623,
+      "sha256": "0988195387bdc1be81d5c04ada9d12eff57bd741324e9c3fa38776e8634fa276"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/memory-declarations.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/memory-declarations.json",
+      "bytes": 508,
+      "sha256": "f5e1044f5a276046297754d7f51d4063770c6b65e73714f33614cca2ba4ab776"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/integration-comparison.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/integration-comparison.md",
+      "bytes": 5654,
+      "sha256": "9198dd2c60c855000e82bbf7c8b58e74b91410dcfe16afc6957c89f43deda654"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/protocol.md",
+      "bytes": 2447,
+      "sha256": "b181a2757d19710a896d2267cdb27ff939c2439c6704ac533909292b0d5d09be"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/report-source-pins.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/report-source-pins.json",
+      "bytes": 2825,
+      "sha256": "9b2a8abe16b742397bc47cffe8c2d2841fa894eaee2a045898086499dad8091a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/retirement.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/retirement.mjs",
+      "bytes": 1501,
+      "sha256": "3d25f383e84dfa55bde455a377051eeed0b4d08ade3b22e6661beee223cf9b62"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/retirement.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/retirement.test.mjs",
+      "bytes": 3046,
+      "sha256": "de7fe0aac2095059b6780baae0baf8ecd62e72f7b6d93b5142b1e44135abb648"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/run.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/run.mjs",
+      "bytes": 9444,
+      "sha256": "f60e912a1fbb973d59802289f180358eb2d85f5177f493424eeb0d29710bd9f4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/stage.py",
+      "bytes": 7981,
+      "sha256": "f57230ad422f909e5303e36c50b88f3cf9fc558c67ac4ef345e0324f68c2f791"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/plan.json",
+      "bytes": 61606,
+      "sha256": "d04736f9007d7513b960037198e3a348d6f7eab44a13eb063b872121f63b4243"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/protocol.md",
+      "bytes": 4161,
+      "sha256": "f15763f71fd14b805c6623676bae5acb5c40750631035094216cc08282a351e9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/results/first/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/results/first/publication.json",
+      "bytes": 1057,
+      "sha256": "77812631ad8ceea576167845a0dcec719b1abf290509a64fc1714298e51b654c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/run.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/run.mjs",
+      "bytes": 9737,
+      "sha256": "0207111110f58f97985da9636d0d92883be4821f65325cae8291e39ea2cf6bca"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/stage.py",
+      "bytes": 7911,
+      "sha256": "5d98c80e481ede11f91088ede2e788e600d49b8f682702904b3ed798eb1bd1a5"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/worker-port.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/worker-port.mjs",
+      "bytes": 2029,
+      "sha256": "779c2c32afb5d0b4d178fdd22dd1894907c47b75d370ddadb753767de6b7da5d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/worker-port.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/worker-port.test.mjs",
+      "bytes": 2351,
+      "sha256": "5ef2699b41826dda96c815fc21243f56b72ae90b4a37a7f5c993c00720cc7ce4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "bytes": 23555,
+      "sha256": "1b739b541664199ffd487a5691312212a9ef8e181125902a94f8a06a0e30aafc"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/bridge-factory.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/bridge-factory.mjs",
+      "bytes": 5229,
+      "sha256": "be4e37e3d9c12f6d453e3d3e49f85488ab36c9cc366cd3c90e21d3c5eda0e828"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/browser.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/browser.cjs",
+      "bytes": 11238,
+      "sha256": "35aa25d17041f95f8a74181455981afeffc99b88bf3e4127969d24ac0d5b07e6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/client.mjs",
+      "bytes": 6016,
+      "sha256": "b9946460d05d175156cd0e4eb5c1161d2a65dd5bd512986388f204ce83f2fda4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/contract.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/contract.mjs",
+      "bytes": 2324,
+      "sha256": "411a7fa4560972cbbabf2ba7097608c3449ac9c1f1255ada76a233db7d703b7d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/derivation.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/derivation.json",
+      "bytes": 48323,
+      "sha256": "1f1f27859b8ac5c8f36d3d7ed43051e56001bc9a9196528b691cd1d115a4ffd9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/entry.mjs",
+      "bytes": 588,
+      "sha256": "e0948707ee34f8d83f44974a2a7619dc751c5de84e23896ed480ac4580fc1020"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/freeze.py",
+      "bytes": 3573,
+      "sha256": "f48dec4c67a46c5efcb38d9105c1de801cbd9ece804c3de7740f43a41499e873"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/generate.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/generate.py",
+      "bytes": 8910,
+      "sha256": "71e2d438158cfeada71cac04921a7b9da6021500f8568624515f37220ad81a71"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/materialize.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/materialize.cjs",
+      "bytes": 6046,
+      "sha256": "7a94065071a9bfad51de3a0843bbcd583608b436ddae214aa5bb9089e2202745"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/pipeline.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/pipeline.mjs",
+      "bytes": 9374,
+      "sha256": "bf5e675e2a102dd86d3791048a410c0ff2178832c54005801b3bcb08894c356c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/plan.json",
+      "bytes": 52222,
+      "sha256": "d8834d2fef0d87501c51567506c14d9f112d98a70b2ba6d36b5005c1eb6a969c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/profile.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/profile.mjs",
+      "bytes": 1100,
+      "sha256": "62a6beda523e7e79148b446b90eaccd0938b17f8d92342d4c70299a4a92ed459"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/protocol.md",
+      "bytes": 3151,
+      "sha256": "eae3918d423cec432feb972d8eee1bfc004b4a9c2a05724d69535977f93932c0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/results/materialization/bundle-build-receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/results/materialization/bundle-build-receipt.json",
+      "bytes": 6138,
+      "sha256": "2c625e80ab8940d45132609f4a4d9515bc31fe96caa69031f88cbbf7bcba3600"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/results/materialization/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/results/materialization/receipt.json",
+      "bytes": 10162,
+      "sha256": "44709133d0799943227d12a3d74b5192fa5513b978000a4e2082d0f5d5ddb102"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/runtime.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/runtime.mjs",
+      "bytes": 5433,
+      "sha256": "4d9b29046860e3f29f3ca4eb594bd66e51b800a78911f248914ac9313eba980a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/stage.py",
+      "bytes": 9760,
+      "sha256": "ff78bbc505e9ecc7411bdad54ac81124ef18ae01e532dafc4cde28d58d68ad7d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/telemetry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/telemetry.mjs",
+      "bytes": 899,
+      "sha256": "c0b8b53fafff7bd44dbefca674ad49a9cbc4de754e547e8326e14eb67d1e8a96"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/webview-entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/webview-entry.mjs",
+      "bytes": 140,
+      "sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/webview-host.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/webview-host.mjs",
+      "bytes": 4917,
+      "sha256": "288409c3c41b2a936ff0fceaf7d50ba0d373450a05ab49b306c661c465619f76"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/lifecycle.test.mjs",
+      "bytes": 2049,
+      "sha256": "4f78cdf5168f37a79ab16082f28ea9306081fdb2966a9696aea8e3951dae0917"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/materialize.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/materialize.cjs",
+      "bytes": 5556,
+      "sha256": "f9e1cb400cbc4ed4f27129f1613bd67cdc9cc5ed1b6c57970b339afe90d4933a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-pulse.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/browser-pulse.cjs",
+      "bytes": 2278,
+      "sha256": "f2559f1351132ca609ca688a6db2cb643f76aa69f02b54a96f2a2bd25bd6ef77"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/pipeline.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/pipeline.mjs",
+      "bytes": 8416,
+      "sha256": "cd6f310a8bd2bc130ac5d198d7daf8fd46048f89ee2615b68158008526391a85"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer-owner.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer-owner.cjs",
+      "bytes": 1088,
+      "sha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/producer.py",
+      "bytes": 4040,
+      "sha256": "bc08965dc21db0521d22a15e8f5b9ea6a60c05eae1e04945a5132a9a6728992d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.mjs",
+      "bytes": 1100,
+      "sha256": "62a6beda523e7e79148b446b90eaccd0938b17f8d92342d4c70299a4a92ed459"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/profile.test.mjs",
+      "bytes": 2266,
+      "sha256": "d6cc47e897df138b8de0a831f2bcf4f5d03958703358959413af21b3f8a80b57"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/protocol.md",
+      "bytes": 5959,
+      "sha256": "0545adbb0388bcab315958fa6b62930041805555872e1174bc80979f27f6540b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.test.mjs",
+      "bytes": 1647,
+      "sha256": "b07fa0fa5474cc7276b8f5a828a9a8f781d0be073d730e6aca7107b544aae6d4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.mjs",
+      "bytes": 5345,
+      "sha256": "858eb19b0761c3fdd0531411a60e4bf0cfc54fed7f226d2a680159636ed4d975"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/runtime.test.mjs",
+      "bytes": 2685,
+      "sha256": "a6bd73fb16bbb9845ae18fa69d0a8a33d13a8b94e3c2f0e180c5f51206b2fcd6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/telemetry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/telemetry.mjs",
+      "bytes": 899,
+      "sha256": "c0b8b53fafff7bd44dbefca674ad49a9cbc4de754e547e8326e14eb67d1e8a96"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-entry.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-entry.mjs",
+      "bytes": 140,
+      "sha256": "7b3d74ab458dc4ed3b025aa3ad3577ad65085a4325b398f8ec17a0e85c9b114f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-host.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/webview-host.mjs",
+      "bytes": 4917,
+      "sha256": "288409c3c41b2a936ff0fceaf7d50ba0d373450a05ab49b306c661c465619f76"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/public-worker-vio/retirement.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/feature-observations.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/tracker.js",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv",
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    }
+  ],
+  "sourceImages": [
+    "9c57c2b85643c2bc0291fdb4fc1aa6cc0018acaa5945e51c56b108fb2bb7e550",
+    "a70a524fccd49a65be59e626368e41dd0a4e3cbe431cea8a1726bcb3c321f56b"
+  ],
+  "runtimeFingerprintLimit": "selected executables/native modules/current WASM bodies; not full OS or historical build attestation",
+  "original4fbdUnchanged": true,
+  "sourcePreparedBeforePublicRows": true,
+  "compiledClosure": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/inner-receipt.json",
+    "bytes": 241321,
+    "sha256": "064d61244db203b7a2109795a002cf6b289778fff6a9f61a9e99234d634bb744",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/inner-receipt.json"
+  },
+  "compiledClosureOuter": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/outer-receipt.json",
+    "bytes": 6252,
+    "sha256": "3cf771f15728a000f5392ca4c704a15cf4c4bc37e21a69df57ab9ba2f8768d95",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build-launch/results/header-fixed/outer-receipt.json"
+  },
+  "gridBuildPlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+    "bytes": 23555,
+    "sha256": "1b739b541664199ffd487a5691312212a9ef8e181125902a94f8a06a0e30aafc",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json"
+  },
+  "profileProtocol": "walkthu-provided-public-flow-grid32-profile/v1",
+  "assetsProtocol": "walkthu-provided-public-flow-grid32-worker-assets/v1",
+  "frontendGrid": 32,
+  "backendGridFileUnchanged": 40,
+  "backendConfigValueUnchanged": 7,
+  "independentNegativePlanUnchanged": "eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce",
+  "actual4fbdNativeBundleUnchanged": true,
+  "materializationProjectedBytes": 536870912,
+  "materializationEstimateScope": "Node heap256MiB +native esbuild/helper estimate, not aggregate hard cap or reservation",
+  "runtimeProjectionScope": {
+    "twoWasm512MiBCaps": 1073741824,
+    "threeJsIsolate256MiBCapsNodeMainWorker": 805306368,
+    "nativeChromePythonHelperEstimate": 536870912,
+    "totalBytes": 2415919104,
+    "notHardAggregateQuotaOrReservation": true
+  },
+  "caseWholeMs": {
+    "empty": 30000,
+    "frozen": 30000
+  },
+  "heartbeatIncludesSetupInitProcessingDrainAndTail": true,
+  "postsealedUsability": null,
+  "noTargetExecutionAtFreeze": true,
+  "sourcePreparedBeforeGrid32PublicOutputs": true,
+  "runtimeRole": "Node-kernel-no-DOM-no-WebView-no-UI",
+  "browser305Status": "UNEXECUTED",
+  "assetsDir": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets",
+  "assetManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+    "bytes": 13370,
+    "sha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1"
+  },
+  "controlsSource": "retirement.test.mjs",
+  "controlsStatus": "UNRUN",
+  "engineeringPhysicalEstimateBytes": 1342177280,
+  "engineeringEstimateIsNotQuota": true,
+  "historicalNodePhysicalMeasurements": null,
+  "actualBinaryMemoryDeclarations": {
+    "frontend": [
+      {
+        "minimumBytes": 67108864,
+        "maximumBytes": 536870912,
+        "flags": 1,
+        "residentBytes": "UNMEASURED"
+      }
+    ],
+    "backend": [
+      {
+        "minimumBytes": 67108864,
+        "maximumBytes": 536870912,
+        "flags": 1,
+        "residentBytes": "UNMEASURED"
+      }
+    ]
+  },
+  "parentOldGenerationMiB": 256,
+  "workerOldGenerationMiB": 256,
+  "workerYoungGenerationMiB": 64,
+  "workerStackMiB": 8,
+  "guestGrowthEngineeringCeilingBytes": 3758096384,
+  "requiresDenseBatchTerminal": true,
+  "rootMetadataEngineeringAllowanceBytes": 134217728,
+  "sourceWrapperDiffLimits": [
+    "old Node-only run copied to new namespace with negative-only3denominator",
+    "shared Worker body/port/client/bootstrap/producer byte-identical",
+    "retirement validation occurs after real owned Worker exit; exact no-ABI-reentry evidence required",
+    "no sourceclock/math/gate/model/config/pixel changes"
+  ],
+  "noTargetOrControlsRunAtFreeze": true,
+  "no305PassClaim": true,
+  "runtimeStatus": "HELD-pending-Mono-terminal-and-resource-admission",
+  "original305Status": "FAILED303completed-frozen2unexecuted"
+}
