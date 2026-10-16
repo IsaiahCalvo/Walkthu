@@ -1,0 +1,21 @@
+test_all601_and_fixed_seal_counts_required (test_score.Controls.test_all601_and_fixed_seal_counts_required) ... ok
+test_all601_and_full_suffix_lost_converged_denominators (test_score.Controls.test_all601_and_full_suffix_lost_converged_denominators) ... ok
+test_candidate_must_equal_actual_raw_pose (test_score.Controls.test_candidate_must_equal_actual_raw_pose) ... ok
+test_closed_bracket_unavailable_not_extrapolated_or_reanchored (test_score.Controls.test_closed_bracket_unavailable_not_extrapolated_or_reanchored) ... ok
+test_convergence_without_accepted_step_rejected (test_score.Controls.test_convergence_without_accepted_step_rejected) ... ok
+test_every_solver_category_uses_actual_flags (test_score.Controls.test_every_solver_category_uses_actual_flags) ... ok
+test_exact_IMU_units_ordinals_and_available_watermark (test_score.Controls.test_exact_IMU_units_ordinals_and_available_watermark) ... ok
+test_exact_nonboolean_index_and_canonical_clock (test_score.Controls.test_exact_nonboolean_index_and_canonical_clock) ... ok
+test_fixed_rotation_translation_scale_one (test_score.Controls.test_fixed_rotation_translation_scale_one) ... ok
+test_missing_anchor_keeps_every_error_unknown (test_score.Controls.test_missing_anchor_keeps_every_error_unknown) ... ok
+test_missing_anchor_reference_never_uses_a_later_match (test_score.Controls.test_missing_anchor_reference_never_uses_a_later_match) ... ok
+test_missing_raw_pose_does_not_shrink_denominator_or_bridge_step (test_score.Controls.test_missing_raw_pose_does_not_shrink_denominator_or_bridge_step) ... ok
+test_no_later_scale_fit (test_score.Controls.test_no_later_scale_fit) ... ok
+test_observer_instance_change_after_loss_fails (test_score.Controls.test_observer_instance_change_after_loss_fails) ... ok
+test_provider_loss_is_not_recovered_by_solver_flags (test_score.Controls.test_provider_loss_is_not_recovered_by_solver_flags) ... ok
+test_source_corruptions_fail_even_after_provider_loss (test_score.Controls.test_source_corruptions_fail_even_after_provider_loss) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.311s
+
+OK

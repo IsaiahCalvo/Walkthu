@@ -1,0 +1,1813 @@
+{
+  "schema": "walkthu-basalt-solver-health-aggregate/v1",
+  "scope": "postsealed-development-raw-solver-diagnostic-not-provider-positions",
+  "producer_status_preserved": "completed-offline-comparison",
+  "producer_exact_outer_wall_s": null,
+  "producer_timing_limit": "actual tool exit observed; supervisor elapsed/postpublication checkpoint measured, no independent OS outer stopwatch",
+  "profiles": {
+    "tracking240": {
+      "all_query_count": 601,
+      "pre_anchor_queries": 79,
+      "pre_anchor_provider_states": {
+        "waiting": 79
+      },
+      "pre_anchor_solver_categories": {
+        "not-attempted": 4,
+        "converged": 67,
+        "budget-exhausted": 3,
+        "max-damping": 5
+      },
+      "all601_raw_pose_available": 601,
+      "all601_reference_available": 601,
+      "all601_provider_states": {
+        "waiting": 79,
+        "conditional": 1,
+        "lost": 521
+      },
+      "all601_solver_categories": {
+        "not-attempted": 4,
+        "converged": 583,
+        "budget-exhausted": 4,
+        "max-damping": 10
+      },
+      "fixed_suffix": {
+        "first": 79,
+        "last": 600,
+        "queries": 522
+      },
+      "fixed_anchor_available": true,
+      "fixed_scale": 1,
+      "overall": {
+        "queries": 522,
+        "raw_pose_available": 522,
+        "reference_available": 522,
+        "scored": 522,
+        "unknown": 0,
+        "error_m_including_anchor": {
+          "count": 522,
+          "mean": 0.04349122443746646,
+          "rmse": 0.05198600922297944,
+          "median": 0.042304153732669644,
+          "p95_nearest_rank": 0.09445594157363942,
+          "max": 0.10697893693914379
+        },
+        "error_m_excluding_forced_anchor": {
+          "count": 521,
+          "mean": 0.04357470087592609,
+          "rmse": 0.05203587590995852,
+          "median": 0.04235981007682969,
+          "p95_nearest_rank": 0.09445594157363942,
+          "max": 0.10697893693914379
+        },
+        "raw_step_m": {
+          "count": 521,
+          "mean": 0.035072791666920976,
+          "rmse": 0.03925046062100888,
+          "median": 0.03789753496751513,
+          "p95_nearest_rank": 0.06215780556563899,
+          "max": 0.0786490328998652
+        },
+        "reference_step_m": {
+          "count": 521,
+          "mean": 0.03535528101009761,
+          "rmse": 0.039426870232786515,
+          "median": 0.03794010948912372,
+          "p95_nearest_rank": 0.06175231364315316,
+          "max": 0.0792581733638626
+        },
+        "step_error_m": {
+          "count": 521,
+          "mean": 0.0021892113588046266,
+          "rmse": 0.0025254242417307956,
+          "median": 0.0018781943599346985,
+          "p95_nearest_rank": 0.00468122468445237,
+          "max": 0.007861377926731203
+        }
+      },
+      "by_solver": {
+        "not-attempted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "converged": {
+          "queries": 516,
+          "raw_pose_available": 516,
+          "reference_available": 516,
+          "scored": 516,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 516,
+            "mean": 0.04386263577573197,
+            "rmse": 0.05221886103096753,
+            "median": 0.04239783546155326,
+            "p95_nearest_rank": 0.09445882952578727,
+            "max": 0.10697893693914379
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 515,
+            "mean": 0.04394780594228679,
+            "rmse": 0.05226953436752105,
+            "median": 0.04242023792853353,
+            "p95_nearest_rank": 0.09445882952578727,
+            "max": 0.10697893693914379
+          },
+          "raw_step_m": {
+            "count": 515,
+            "mean": 0.03538720496531184,
+            "rmse": 0.03943222029545347,
+            "median": 0.038173381039352555,
+            "p95_nearest_rank": 0.06220178121902183,
+            "max": 0.0786490328998652
+          },
+          "reference_step_m": {
+            "count": 515,
+            "mean": 0.03567896399973454,
+            "rmse": 0.039610618754986816,
+            "median": 0.03812088818653886,
+            "p95_nearest_rank": 0.06193634615697058,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 515,
+            "mean": 0.002201813587981204,
+            "rmse": 0.002535200672089888,
+            "median": 0.0019031434908856814,
+            "p95_nearest_rank": 0.0047049918084145085,
+            "max": 0.007861377926731203
+          }
+        },
+        "max-damping": {
+          "queries": 5,
+          "raw_pose_available": 5,
+          "reference_available": 5,
+          "scored": 5,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 5,
+            "mean": 0.013278915091827584,
+            "rmse": 0.02715312059642427,
+            "median": 0.0016150482066300117,
+            "p95_nearest_rank": 0.06064709268096895,
+            "max": 0.06064709268096895
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 5,
+            "mean": 0.013278915091827584,
+            "rmse": 0.02715312059642427,
+            "median": 0.0016150482066300117,
+            "p95_nearest_rank": 0.06064709268096895,
+            "max": 0.06064709268096895
+          },
+          "raw_step_m": {
+            "count": 5,
+            "mean": 0.009225374002864328,
+            "rmse": 0.01935306034892705,
+            "median": 0.0005691817858666344,
+            "p95_nearest_rank": 0.04324704502598511,
+            "max": 0.04324704502598511
+          },
+          "reference_step_m": {
+            "count": 5,
+            "mean": 0.008959638754754817,
+            "rmse": 0.01922033765183096,
+            "median": 0.00048217719648259905,
+            "p95_nearest_rank": 0.04296813793493031,
+            "max": 0.04296813793493031
+          },
+          "step_error_m": {
+            "count": 5,
+            "mean": 0.0007481199012464732,
+            "rmse": 0.0009328257437616387,
+            "median": 0.0003781215588634461,
+            "p95_nearest_rank": 0.001517273759789689,
+            "max": 0.001517273759789689
+          }
+        },
+        "budget-exhausted": {
+          "queries": 1,
+          "raw_pose_available": 1,
+          "reference_available": 1,
+          "scored": 1,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 1,
+            "mean": 0.0029045206206580075,
+            "rmse": 0.0029045206206580075,
+            "median": 0.0029045206206580075,
+            "p95_nearest_rank": 0.0029045206206580075,
+            "max": 0.0029045206206580075
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 1,
+            "mean": 0.0029045206206580075,
+            "rmse": 0.0029045206206580075,
+            "median": 0.0029045206206580075,
+            "p95_nearest_rank": 0.0029045206206580075,
+            "max": 0.0029045206206580075
+          },
+          "raw_step_m": {
+            "count": 1,
+            "mean": 0.0023870313159056198,
+            "rmse": 0.0023870313159056198,
+            "median": 0.0023870313159056198,
+            "p95_nearest_rank": 0.0023870313159056198,
+            "max": 0.0023870313159056198
+          },
+          "reference_step_m": {
+            "count": 1,
+            "mean": 0.0006367526237920359,
+            "rmse": 0.0006367526237920359,
+            "median": 0.0006367526237920359,
+            "p95_nearest_rank": 0.0006367526237920359,
+            "max": 0.0006367526237920359
+          },
+          "step_error_m": {
+            "count": 1,
+            "mean": 0.002904520620658035,
+            "rmse": 0.002904520620658035,
+            "median": 0.002904520620658035,
+            "p95_nearest_rank": 0.002904520620658035,
+            "max": 0.002904520620658035
+          }
+        },
+        "other-terminated": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-unconverged": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "solver-unavailable": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        }
+      },
+      "by_strict_provider": {
+        "waiting": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "conditional": {
+          "queries": 1,
+          "raw_pose_available": 1,
+          "reference_available": 1,
+          "scored": 1,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 1,
+            "mean": 1.1102230246251565e-16,
+            "rmse": 1.1102230246251565e-16,
+            "median": 1.1102230246251565e-16,
+            "p95_nearest_rank": 1.1102230246251565e-16,
+            "max": 1.1102230246251565e-16
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "lost": {
+          "queries": 521,
+          "raw_pose_available": 521,
+          "reference_available": 521,
+          "scored": 521,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 521,
+            "mean": 0.04357470087592609,
+            "rmse": 0.05203587590995852,
+            "median": 0.04235981007682969,
+            "p95_nearest_rank": 0.09445594157363942,
+            "max": 0.10697893693914379
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 521,
+            "mean": 0.04357470087592609,
+            "rmse": 0.05203587590995852,
+            "median": 0.04235981007682969,
+            "p95_nearest_rank": 0.09445594157363942,
+            "max": 0.10697893693914379
+          },
+          "raw_step_m": {
+            "count": 521,
+            "mean": 0.035072791666920976,
+            "rmse": 0.03925046062100888,
+            "median": 0.03789753496751513,
+            "p95_nearest_rank": 0.06215780556563899,
+            "max": 0.0786490328998652
+          },
+          "reference_step_m": {
+            "count": 521,
+            "mean": 0.03535528101009761,
+            "rmse": 0.039426870232786515,
+            "median": 0.03794010948912372,
+            "p95_nearest_rank": 0.06175231364315316,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 521,
+            "mean": 0.0021892113588046266,
+            "rmse": 0.0025254242417307956,
+            "median": 0.0018781943599346985,
+            "p95_nearest_rank": 0.00468122468445237,
+            "max": 0.007861377926731203
+          }
+        }
+      },
+      "strict_lost_by_solver": {
+        "not-attempted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "converged": {
+          "queries": 515,
+          "raw_pose_available": 515,
+          "reference_available": 515,
+          "scored": 515,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 515,
+            "mean": 0.04394780594228679,
+            "rmse": 0.05226953436752105,
+            "median": 0.04242023792853353,
+            "p95_nearest_rank": 0.09445882952578727,
+            "max": 0.10697893693914379
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 515,
+            "mean": 0.04394780594228679,
+            "rmse": 0.05226953436752105,
+            "median": 0.04242023792853353,
+            "p95_nearest_rank": 0.09445882952578727,
+            "max": 0.10697893693914379
+          },
+          "raw_step_m": {
+            "count": 515,
+            "mean": 0.03538720496531184,
+            "rmse": 0.03943222029545347,
+            "median": 0.038173381039352555,
+            "p95_nearest_rank": 0.06220178121902183,
+            "max": 0.0786490328998652
+          },
+          "reference_step_m": {
+            "count": 515,
+            "mean": 0.03567896399973454,
+            "rmse": 0.039610618754986816,
+            "median": 0.03812088818653886,
+            "p95_nearest_rank": 0.06193634615697058,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 515,
+            "mean": 0.002201813587981204,
+            "rmse": 0.002535200672089888,
+            "median": 0.0019031434908856814,
+            "p95_nearest_rank": 0.0047049918084145085,
+            "max": 0.007861377926731203
+          }
+        },
+        "max-damping": {
+          "queries": 5,
+          "raw_pose_available": 5,
+          "reference_available": 5,
+          "scored": 5,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 5,
+            "mean": 0.013278915091827584,
+            "rmse": 0.02715312059642427,
+            "median": 0.0016150482066300117,
+            "p95_nearest_rank": 0.06064709268096895,
+            "max": 0.06064709268096895
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 5,
+            "mean": 0.013278915091827584,
+            "rmse": 0.02715312059642427,
+            "median": 0.0016150482066300117,
+            "p95_nearest_rank": 0.06064709268096895,
+            "max": 0.06064709268096895
+          },
+          "raw_step_m": {
+            "count": 5,
+            "mean": 0.009225374002864328,
+            "rmse": 0.01935306034892705,
+            "median": 0.0005691817858666344,
+            "p95_nearest_rank": 0.04324704502598511,
+            "max": 0.04324704502598511
+          },
+          "reference_step_m": {
+            "count": 5,
+            "mean": 0.008959638754754817,
+            "rmse": 0.01922033765183096,
+            "median": 0.00048217719648259905,
+            "p95_nearest_rank": 0.04296813793493031,
+            "max": 0.04296813793493031
+          },
+          "step_error_m": {
+            "count": 5,
+            "mean": 0.0007481199012464732,
+            "rmse": 0.0009328257437616387,
+            "median": 0.0003781215588634461,
+            "p95_nearest_rank": 0.001517273759789689,
+            "max": 0.001517273759789689
+          }
+        },
+        "budget-exhausted": {
+          "queries": 1,
+          "raw_pose_available": 1,
+          "reference_available": 1,
+          "scored": 1,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 1,
+            "mean": 0.0029045206206580075,
+            "rmse": 0.0029045206206580075,
+            "median": 0.0029045206206580075,
+            "p95_nearest_rank": 0.0029045206206580075,
+            "max": 0.0029045206206580075
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 1,
+            "mean": 0.0029045206206580075,
+            "rmse": 0.0029045206206580075,
+            "median": 0.0029045206206580075,
+            "p95_nearest_rank": 0.0029045206206580075,
+            "max": 0.0029045206206580075
+          },
+          "raw_step_m": {
+            "count": 1,
+            "mean": 0.0023870313159056198,
+            "rmse": 0.0023870313159056198,
+            "median": 0.0023870313159056198,
+            "p95_nearest_rank": 0.0023870313159056198,
+            "max": 0.0023870313159056198
+          },
+          "reference_step_m": {
+            "count": 1,
+            "mean": 0.0006367526237920359,
+            "rmse": 0.0006367526237920359,
+            "median": 0.0006367526237920359,
+            "p95_nearest_rank": 0.0006367526237920359,
+            "max": 0.0006367526237920359
+          },
+          "step_error_m": {
+            "count": 1,
+            "mean": 0.002904520620658035,
+            "rmse": 0.002904520620658035,
+            "median": 0.002904520620658035,
+            "p95_nearest_rank": 0.002904520620658035,
+            "max": 0.002904520620658035
+          }
+        },
+        "other-terminated": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-unconverged": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "solver-unavailable": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        }
+      },
+      "loss_boundary": {
+        "first_lost_index": 80,
+        "first_lost_error_m": 0.0029045206206580075,
+        "first_lost_step_m": 0.0023870313159056198,
+        "final_index": 600,
+        "final_error_m": 0.10635314382770156,
+        "error_norm_change_after_loss_m": 0.10344862320704355
+      },
+      "raw_poses_are_eligible_provider_positions": false,
+      "post_loss_candidate_revival": false,
+      "alignment": "one fixed anchor reference position+orientation and raw IMU pose; scale1; no later fit",
+      "physical_recovery_qualification": null,
+      "native_phone_accuracy": null,
+      "single_fix_reference_orientation_available": false
+    },
+    "exploratory480": {
+      "all_query_count": 601,
+      "pre_anchor_queries": 34,
+      "pre_anchor_provider_states": {
+        "waiting": 34
+      },
+      "pre_anchor_solver_categories": {
+        "not-attempted": 4,
+        "converged": 28,
+        "budget-exhausted": 2
+      },
+      "all601_raw_pose_available": 601,
+      "all601_reference_available": 601,
+      "all601_provider_states": {
+        "waiting": 34,
+        "conditional": 274,
+        "lost": 293
+      },
+      "all601_solver_categories": {
+        "not-attempted": 4,
+        "converged": 593,
+        "budget-exhausted": 2,
+        "max-damping": 2
+      },
+      "fixed_suffix": {
+        "first": 34,
+        "last": 600,
+        "queries": 567
+      },
+      "fixed_anchor_available": true,
+      "fixed_scale": 1,
+      "overall": {
+        "queries": 567,
+        "raw_pose_available": 567,
+        "reference_available": 567,
+        "scored": 567,
+        "unknown": 0,
+        "error_m_including_anchor": {
+          "count": 567,
+          "mean": 0.01662585481452965,
+          "rmse": 0.021597270927692706,
+          "median": 0.011383846796802237,
+          "p95_nearest_rank": 0.04654138585366248,
+          "max": 0.05665751728848607
+        },
+        "error_m_excluding_forced_anchor": {
+          "count": 566,
+          "mean": 0.016655229116322105,
+          "rmse": 0.021616341369313584,
+          "median": 0.011420238493867464,
+          "p95_nearest_rank": 0.04654138585366248,
+          "max": 0.05665751728848607
+        },
+        "raw_step_m": {
+          "count": 566,
+          "mean": 0.03243009218741733,
+          "rmse": 0.037656170000868586,
+          "median": 0.03604258051785167,
+          "p95_nearest_rank": 0.061816417018195506,
+          "max": 0.07730674133574228
+        },
+        "reference_step_m": {
+          "count": 566,
+          "mean": 0.03259354422216781,
+          "rmse": 0.03782757146318388,
+          "median": 0.03608620342474324,
+          "p95_nearest_rank": 0.06155689667320933,
+          "max": 0.0792581733638626
+        },
+        "step_error_m": {
+          "count": 566,
+          "mean": 0.0017797379264749289,
+          "rmse": 0.0022122923464075617,
+          "median": 0.001466927916212038,
+          "p95_nearest_rank": 0.004244820479076028,
+          "max": 0.008000291596714742
+        }
+      },
+      "by_solver": {
+        "not-attempted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "converged": {
+          "queries": 565,
+          "raw_pose_available": 565,
+          "reference_available": 565,
+          "scored": 565,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 565,
+            "mean": 0.01664747782826271,
+            "rmse": 0.021626230347616245,
+            "median": 0.011383846796802237,
+            "p95_nearest_rank": 0.04654138585366248,
+            "max": 0.05665751728848607
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 564,
+            "mean": 0.01667699463292275,
+            "rmse": 0.02164539404685517,
+            "median": 0.011420238493867464,
+            "p95_nearest_rank": 0.04654138585366248,
+            "max": 0.05665751728848607
+          },
+          "raw_step_m": {
+            "count": 564,
+            "mean": 0.03239104155582925,
+            "rmse": 0.03761304029199723,
+            "median": 0.03604258051785167,
+            "p95_nearest_rank": 0.06141406097680477,
+            "max": 0.07730674133574228
+          },
+          "reference_step_m": {
+            "count": 564,
+            "mean": 0.03255472943724188,
+            "rmse": 0.03778723543232997,
+            "median": 0.03608620342474324,
+            "p95_nearest_rank": 0.06126076544635861,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 564,
+            "mean": 0.001776936135088463,
+            "rmse": 0.0022094447014285815,
+            "median": 0.001466927916212038,
+            "p95_nearest_rank": 0.004244820479076028,
+            "max": 0.008000291596714742
+          }
+        },
+        "max-damping": {
+          "queries": 2,
+          "raw_pose_available": 2,
+          "reference_available": 2,
+          "scored": 2,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 2,
+            "mean": 0.01051735343494124,
+            "rmse": 0.01062210365204957,
+            "median": 0.01051735343494124,
+            "p95_nearest_rank": 0.012005426927553249,
+            "max": 0.012005426927553249
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 2,
+            "mean": 0.01051735343494124,
+            "rmse": 0.01062210365204957,
+            "median": 0.01051735343494124,
+            "p95_nearest_rank": 0.012005426927553249,
+            "max": 0.012005426927553249
+          },
+          "raw_step_m": {
+            "count": 2,
+            "mean": 0.043442370295256716,
+            "rmse": 0.0483058461567799,
+            "median": 0.043442370295256716,
+            "p95_nearest_rank": 0.06456617762377315,
+            "max": 0.06456617762377315
+          },
+          "reference_step_m": {
+            "count": 2,
+            "mean": 0.043539313571278826,
+            "rmse": 0.04786465811719507,
+            "median": 0.043539313571278826,
+            "p95_nearest_rank": 0.0634228160398537,
+            "max": 0.0634228160398537
+          },
+          "step_error_m": {
+            "count": 2,
+            "mean": 0.0025698430974583674,
+            "rmse": 0.002906036982785707,
+            "median": 0.0025698430974583674,
+            "p95_nearest_rank": 0.003926661950424318,
+            "max": 0.003926661950424318
+          }
+        },
+        "budget-exhausted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-terminated": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-unconverged": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "solver-unavailable": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        }
+      },
+      "by_strict_provider": {
+        "waiting": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "conditional": {
+          "queries": 274,
+          "raw_pose_available": 274,
+          "reference_available": 274,
+          "scored": 274,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 274,
+            "mean": 0.010241360349358828,
+            "rmse": 0.011265412681630359,
+            "median": 0.00996951545928624,
+            "p95_nearest_rank": 0.020567465813190283,
+            "max": 0.02437118434919766
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 273,
+            "mean": 0.01027887448983267,
+            "rmse": 0.011286026445771109,
+            "median": 0.009976875313058721,
+            "p95_nearest_rank": 0.020567465813190283,
+            "max": 0.02437118434919766
+          },
+          "raw_step_m": {
+            "count": 273,
+            "mean": 0.02998798482720619,
+            "rmse": 0.03669378235221265,
+            "median": 0.038116294362665594,
+            "p95_nearest_rank": 0.06070741407505524,
+            "max": 0.0658926081233979
+          },
+          "reference_step_m": {
+            "count": 273,
+            "mean": 0.02972666929399911,
+            "rmse": 0.036529148444487604,
+            "median": 0.03742441988130053,
+            "p95_nearest_rank": 0.06033799025403059,
+            "max": 0.06576534426461811
+          },
+          "step_error_m": {
+            "count": 273,
+            "mean": 0.001351048490770081,
+            "rmse": 0.001756804861619754,
+            "median": 0.0010321234237835836,
+            "p95_nearest_rank": 0.003795107717600787,
+            "max": 0.007525598668195854
+          }
+        },
+        "lost": {
+          "queries": 293,
+          "raw_pose_available": 293,
+          "reference_available": 293,
+          "scored": 293,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 293,
+            "mean": 0.022596337693221825,
+            "rmse": 0.027999236213561287,
+            "median": 0.017197727470698154,
+            "p95_nearest_rank": 0.05396162356984641,
+            "max": 0.05665751728848607
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 293,
+            "mean": 0.022596337693221825,
+            "rmse": 0.027999236213561287,
+            "median": 0.017197727470698154,
+            "p95_nearest_rank": 0.05396162356984641,
+            "max": 0.05665751728848607
+          },
+          "raw_step_m": {
+            "count": 293,
+            "mean": 0.034705502799491195,
+            "rmse": 0.03853123951620533,
+            "median": 0.03411844613806415,
+            "p95_nearest_rank": 0.06336826858455535,
+            "max": 0.07730674133574228
+          },
+          "reference_step_m": {
+            "count": 293,
+            "mean": 0.035264728028959795,
+            "rmse": 0.03899847992340061,
+            "median": 0.03486205981591663,
+            "p95_nearest_rank": 0.06280734268476133,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 293,
+            "mean": 0.002179165284657262,
+            "rmse": 0.0025648990534571504,
+            "median": 0.0018797421230449406,
+            "p95_nearest_rank": 0.004925835276447358,
+            "max": 0.008000291596714742
+          }
+        }
+      },
+      "strict_lost_by_solver": {
+        "not-attempted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "converged": {
+          "queries": 291,
+          "raw_pose_available": 291,
+          "reference_available": 291,
+          "scored": 291,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 291,
+            "mean": 0.022679354767161895,
+            "rmse": 0.028081484880547108,
+            "median": 0.017483840466401647,
+            "p95_nearest_rank": 0.05396162356984641,
+            "max": 0.05665751728848607
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 291,
+            "mean": 0.022679354767161895,
+            "rmse": 0.028081484880547108,
+            "median": 0.017483840466401647,
+            "p95_nearest_rank": 0.05396162356984641,
+            "max": 0.05665751728848607
+          },
+          "raw_step_m": {
+            "count": 291,
+            "mean": 0.034645455600207584,
+            "rmse": 0.03845546454003795,
+            "median": 0.03411844613806415,
+            "p95_nearest_rank": 0.061956943832020946,
+            "max": 0.07730674133574228
+          },
+          "reference_step_m": {
+            "count": 291,
+            "mean": 0.03520785802523252,
+            "rmse": 0.038930558049050865,
+            "median": 0.03486205981591663,
+            "p95_nearest_rank": 0.06276678299799478,
+            "max": 0.0792581733638626
+          },
+          "step_error_m": {
+            "count": 291,
+            "mean": 0.002176480213778904,
+            "rmse": 0.002562397324642168,
+            "median": 0.0018797421230449406,
+            "p95_nearest_rank": 0.004925835276447358,
+            "max": 0.008000291596714742
+          }
+        },
+        "max-damping": {
+          "queries": 2,
+          "raw_pose_available": 2,
+          "reference_available": 2,
+          "scored": 2,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 2,
+            "mean": 0.01051735343494124,
+            "rmse": 0.01062210365204957,
+            "median": 0.01051735343494124,
+            "p95_nearest_rank": 0.012005426927553249,
+            "max": 0.012005426927553249
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 2,
+            "mean": 0.01051735343494124,
+            "rmse": 0.01062210365204957,
+            "median": 0.01051735343494124,
+            "p95_nearest_rank": 0.012005426927553249,
+            "max": 0.012005426927553249
+          },
+          "raw_step_m": {
+            "count": 2,
+            "mean": 0.043442370295256716,
+            "rmse": 0.0483058461567799,
+            "median": 0.043442370295256716,
+            "p95_nearest_rank": 0.06456617762377315,
+            "max": 0.06456617762377315
+          },
+          "reference_step_m": {
+            "count": 2,
+            "mean": 0.043539313571278826,
+            "rmse": 0.04786465811719507,
+            "median": 0.043539313571278826,
+            "p95_nearest_rank": 0.0634228160398537,
+            "max": 0.0634228160398537
+          },
+          "step_error_m": {
+            "count": 2,
+            "mean": 0.0025698430974583674,
+            "rmse": 0.002906036982785707,
+            "median": 0.0025698430974583674,
+            "p95_nearest_rank": 0.003926661950424318,
+            "max": 0.003926661950424318
+          }
+        },
+        "budget-exhausted": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-terminated": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "other-unconverged": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        },
+        "solver-unavailable": {
+          "queries": 0,
+          "raw_pose_available": 0,
+          "reference_available": 0,
+          "scored": 0,
+          "unknown": 0,
+          "error_m_including_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "error_m_excluding_forced_anchor": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "raw_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "reference_step_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          },
+          "step_error_m": {
+            "count": 0,
+            "mean": null,
+            "rmse": null,
+            "median": null,
+            "p95_nearest_rank": null,
+            "max": null
+          }
+        }
+      },
+      "loss_boundary": {
+        "first_lost_index": 308,
+        "first_lost_error_m": 0.012005426927553249,
+        "first_lost_step_m": 0.06456617762377315,
+        "final_index": 600,
+        "final_error_m": 0.055702234704679186,
+        "error_norm_change_after_loss_m": 0.04369680777712594
+      },
+      "raw_poses_are_eligible_provider_positions": false,
+      "post_loss_candidate_revival": false,
+      "alignment": "one fixed anchor reference position+orientation and raw IMU pose; scale1; no later fit",
+      "physical_recovery_qualification": null,
+      "native_phone_accuracy": null,
+      "single_fix_reference_orientation_available": false
+    }
+  },
+  "ground_truth_fed_to_provider": false,
+  "provider_policy_modified": false,
+  "heldout_or_blind": false,
+  "raw_pose_coordinates_published": false,
+  "same_world_recovery_qualification": null,
+  "native_phone_accuracy": null,
+  "480_phone_profile_exists": false
+}

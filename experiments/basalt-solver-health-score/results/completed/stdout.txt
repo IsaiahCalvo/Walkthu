@@ -1,0 +1,1 @@
+{"status": "completed-raw-solver-diagnostic-not-provider-recovery", "receipt_sha256": "d1ae62e380ea8244387db50edd66c60261edd14ecda28568bf4bf7424cc2d6b2", "post_write_wall_s": 4.260475952993147, "within_execution_cap": true}

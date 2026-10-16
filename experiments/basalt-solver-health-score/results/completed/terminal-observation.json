@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-basalt-solver-health-terminal-observation/v1",
+  "source_commit": "97aea234cbf8edd83f0071124b26ded652b81c6b",
+  "freeze_sha256": "27267b9e658bafdc114b74355d639044b901f49afcaee81fd94a9134144c4dfa",
+  "actual_exec_tool_exit_code": 0,
+  "mandatory_outer_stdout_observation": {
+    "external_output": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90",
+    "passed": true,
+    "actual_post_write_wall_s": 4.545193445024779,
+    "within_whole_cap": true,
+    "process_group_absent": true,
+    "outer_sha256": "716b66ed988f9b65869fdb4dbd643e24263b54786376a00219782f284ec4afc1"
+  },
+  "observed_utc": "2026-10-16T19:54:25.888612+00:00",
+  "remaining_owned_script_commands": [],
+  "no_estimator_or_native_or_image_rerun": true
+}

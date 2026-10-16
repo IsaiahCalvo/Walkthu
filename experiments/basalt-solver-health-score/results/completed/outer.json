@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-basalt-solver-health-outer/v1",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-solver-health-score/experiments/basalt-solver-health-score/run.py",
+    "--output",
+    "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child"
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "actual_affinity": [
+    4
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "process_group_absent": true,
+  "whole_cap_s": 180,
+  "child_terminal": {
+    "status": "completed-raw-solver-diagnostic-not-provider-recovery",
+    "receipt_sha256": "d1ae62e380ea8244387db50edd66c60261edd14ecda28568bf4bf7424cc2d6b2",
+    "post_write_wall_s": 4.260475952993147,
+    "within_execution_cap": true
+  },
+  "persisted_wall_lower_bound_s": 4.544941618019948,
+  "contention": "CPU4 only, other agents on other cores/shared memory possible; not latency qualification",
+  "passed": true
+}

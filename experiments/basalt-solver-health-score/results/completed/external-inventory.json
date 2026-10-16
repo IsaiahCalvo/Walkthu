@@ -1,0 +1,45 @@
+{
+  "scope": "opaque saved outputs; per-query states/errors remain external",
+  "outputs": {
+    "child/aggregate.json": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child/aggregate.json",
+      "sha256": "cd3766c77241ba52e5adc2a8998843e41f766bd3a14c649b6b6722ed39daa7a1",
+      "bytes": 54659
+    },
+    "child/controls.log": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child/controls.log",
+      "sha256": "d10eb615dbd2713548fa75b3a9cb44d0428bfed4e64d0246696b33c548fcd2b2",
+      "bytes": 2131
+    },
+    "child/exploratory480-per-query.jsonl": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child/exploratory480-per-query.jsonl",
+      "sha256": "2dca372ce5e447e822f777595235fba8b03638b94345e6f50d9e61e8948b34ad",
+      "bytes": 206218
+    },
+    "child/receipt.json": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child/receipt.json",
+      "sha256": "d1ae62e380ea8244387db50edd66c60261edd14ecda28568bf4bf7424cc2d6b2",
+      "bytes": 8444
+    },
+    "child/tracking240-per-query.jsonl": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/child/tracking240-per-query.jsonl",
+      "sha256": "7ac4513e4230ddadf0f3eadbda5a896cc744303284a82963972f659288739f0a",
+      "bytes": 195172
+    },
+    "outer.json": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/outer.json",
+      "sha256": "716b66ed988f9b65869fdb4dbd643e24263b54786376a00219782f284ec4afc1",
+      "bytes": 974
+    },
+    "stderr.txt": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stdout.txt": {
+      "path": "/tmp/walkthu-basalt-solver-health-score/120eb3f0-7ded-42c2-9ab0-8fa7e7e77b90/stdout.txt",
+      "sha256": "ff75ca4a5bc4718675aef9411203287fb3cbea84bf64709807a4445d1e41ebec",
+      "bytes": 224
+    }
+  }
+}
