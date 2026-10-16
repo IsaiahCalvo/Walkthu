@@ -10,9 +10,9 @@ def main():
  old=json.loads((HERE/'plan.json').read_text());paths={v['path']:pin(v['path'])for v in old['inputs']}
  for p in HERE.iterdir():
   if p.is_file()and p.name not in['mobile-plan.json']:paths[str(p)]=pin(p)
- for folder in[ROOT/'apps/mobile/modules/walkthu-vio-assets',ROOT/'experiments/original-flow-native-runtime']:
+ for folder in[ROOT/'apps/mobile/modules/walkthu-vio-assets',ROOT/'experiments/original-flow-native-runtime',ROOT/'experiments/native-worker-vio']:
   for p in folder.rglob('*'):
-   if p.is_file()and p.suffix in['.mjs','.mts','.ts','.json','.kt','.gradle']:paths[str(p)]=pin(p)
+   if p.is_file()and p.suffix in['.mjs','.mts','.ts','.tsx','.json','.kt','.gradle']:paths[str(p)]=pin(p)
  license=Path('/workspace/scratch/native-worker-vio-external/assets/d82245f8-8f95-4702-a218-8fdd366af841/build/apk-assets/walkthu-vio-assets/LICENSES.txt');paths[str(license)]=pin(license)
  for name in['BASALT-LICENSE.txt','OPENCV-LICENSE.txt','FAST-NOTICE.txt']:
   p=HERE.parent/name;paths[str(p)]=pin(p)

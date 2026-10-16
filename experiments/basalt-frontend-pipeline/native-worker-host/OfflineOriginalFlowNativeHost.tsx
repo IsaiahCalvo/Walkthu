@@ -25,9 +25,11 @@ export function useOfflineOriginalFlowNativeSource(options:{enabled:boolean;onSt
   if(!options.enabled)return;
   if(++ordinal>Number.MAX_SAFE_INTEGER)throw Error('original-flow-host-context-overflow');
   const context='original-flow-native-'+ordinal;let live=true,owned:OwnedRuntime|null=null;
-  const native=getOriginalFlowAssetFactory();
+  let native:ReturnType<typeof getOriginalFlowAssetFactory>=null;
+  try{native=getOriginalFlowAssetFactory();}catch{native=null;}
   if(!native){setAvailability(unavailable('original-flow-native-assets-module-unavailable',context));return;}
-  const lifetime=createOriginalFlowHostOwner({start:()=>native.start(context),stop:()=>native.stop(context),
+  const assetFactory=native;
+  const lifetime=createOriginalFlowHostOwner({start:()=>assetFactory.start(context),stop:()=>assetFactory.stop(context),
    create:async(lease:OriginalFlowAssetAvailability)=>{
     if(!verified(lease,context)){setAvailability(unavailable(lease.reason||'new-original-flow-assets-not-verified',context));throw Error('new-original-flow-assets-not-verified');}
     if(live)setAvailability(lease);

@@ -1,0 +1,6 @@
+{
+  "reason": "read-only source review by Activity found optional module lookup could throw before unavailable handling; catch lookup and retain newvariant unavailable/no fallback",
+  "elevenPureControlsPassedOnPreviousSnapshot": true,
+  "assetsOnPreviousSnapshot": false,
+  "controlSourceFilesUnchanged": true
+}
