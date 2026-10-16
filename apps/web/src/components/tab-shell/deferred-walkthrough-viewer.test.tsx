@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -35,7 +36,21 @@ afterEach(() => {
 });
 
 describe("DeferredWalkthroughViewer preview handoff", () => {
-  it("keeps the bootstrap preview until viewer pixels are ready", async () => {
+  it("keeps the bootstrap preview until viewer pixels are ready", () => {
+    const pendingFrames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 0;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      pendingFrames.set(++nextFrameId, callback);
+      return nextFrameId;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((frameId) => {
+      pendingFrames.delete(frameId);
+    });
+    const presentFrame = () => act(() => {
+      const callbacks = [...pendingFrames.values()];
+      pendingFrames.clear();
+      for (const callback of callbacks) callback(0);
+    });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ width: 100, height: 100 }),
     );
@@ -43,14 +58,16 @@ describe("DeferredWalkthroughViewer preview handoff", () => {
     const view = render(<DeferredWalkthroughViewer {...props} />);
 
     expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
-    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    presentFrame();
     expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
 
     view.rerender(<DeferredWalkthroughViewer {...props} isActive />);
 
-    await waitFor(() =>
-      expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
-    );
+    // Mounting a canvas is not the presentation check: the overlay stays until
+    // the scheduled frame inspects the visible canvas.
+    expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
+    presentFrame();
+    expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull();
   });
 
   it("reveals the viewer when the bootstrap preview fails", async () => {

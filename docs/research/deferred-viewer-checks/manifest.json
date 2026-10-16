@@ -1,0 +1,44 @@
+{
+  "scope": "Single authored UI test fixture scheduling; no product/timing-budget change",
+  "full_v5": "failed retained by parent, not relabeled",
+  "focused_tests": 5,
+  "lint": "passed",
+  "files": {
+    "docs/research/deferred-viewer-checks/README.md": {
+      "bytes": 1625,
+      "sha256": "425f977fa7dfa9afc61519e87c8e8c4c71485ae6c8b89e247648c3ef850b3149"
+    },
+    "docs/research/deferred-viewer-checks/original-v5-failure.log": {
+      "bytes": 7366,
+      "sha256": "cfc50a088a735c0da2c5a113f4d43d3e56da05aaa9e02fb62b1b7ca1e33c1ea4"
+    },
+    "docs/research/deferred-viewer-checks/run-checks.py": {
+      "bytes": 3335,
+      "sha256": "5a3b179cf718753c2f77f11f352d62fb9970307a59c8077cdb230e5a8c6a59ea"
+    },
+    "docs/research/deferred-viewer-checks/baseline-closure.json": {
+      "bytes": 2937,
+      "sha256": "bdd07cfa73927cba66abc6cc65918fbdfb4403a6410ee3b71bf5a83f21b47a0c"
+    },
+    "docs/research/deferred-viewer-checks/tests.log": {
+      "bytes": 249,
+      "sha256": "cd6f59d98798ea94ec90fe12332c1278d48117cd74f54f9a94b0c5bf1089ff09"
+    },
+    "docs/research/deferred-viewer-checks/lint.log": {
+      "bytes": 267,
+      "sha256": "af7252eef24e4d1fcae5bba7888ea181d2dd8faa4a9be23a454e419e640d2cc2"
+    },
+    "docs/research/deferred-viewer-checks/receipt.json": {
+      "bytes": 2150,
+      "sha256": "f473270d143799e5cdccdc6bbada92592d1b3a12cc9274745d164411cdc845a7"
+    },
+    "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.test.tsx": {
+      "bytes": 5080,
+      "sha256": "3e9578634666f4de3cfde28a586674c346ae378abf5a24a091ae70f1b2bc108f"
+    },
+    "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.tsx": {
+      "bytes": 3812,
+      "sha256": "6937a05d02fef28f14fc7af89e913dd1f9a74f97f1f3ba7e19cba2495e8ed343"
+    }
+  }
+}

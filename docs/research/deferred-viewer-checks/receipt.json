@@ -1,0 +1,51 @@
+{
+  "state": "passed",
+  "cpu": 1,
+  "whole_cap_s": 180,
+  "contention": "Fullv5 terminal; root build held; Physical other5timeout checksCPU4; existing native/cloud work may share host. Functional authored UI fixture only.",
+  "source_sha256": {
+    "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.test.tsx": "3e9578634666f4de3cfde28a586674c346ae378abf5a24a091ae70f1b2bc108f",
+    "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.tsx": "6937a05d02fef28f14fc7af89e913dd1f9a74f97f1f3ba7e19cba2495e8ed343"
+  },
+  "source_change": "Only test scheduling uses explicitly presented rAF callbacks; real DOM/visibility assertions and production source unchanged; no timeout increase",
+  "stages": [
+    {
+      "label": "tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-deferred-viewer-diagnosis/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/tab-shell/deferred-walkthrough-viewer.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "cwd": "/workspace/scratch/indoor-deferred-viewer-diagnosis/apps/web",
+      "cap_s": 60,
+      "state": "passed",
+      "pid": 298767,
+      "exit_code": 0,
+      "wall_s": 9.944570166990161,
+      "final_owned_group": [],
+      "log_sha256": "cd6f59d98798ea94ec90fe12332c1278d48117cd74f54f9a94b0c5bf1089ff09"
+    },
+    {
+      "label": "lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-deferred-viewer-diagnosis/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "apps/web/eslint.config.mjs",
+        "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.test.tsx"
+      ],
+      "cwd": "/workspace/scratch/indoor-deferred-viewer-diagnosis",
+      "cap_s": 110,
+      "state": "passed",
+      "pid": 298866,
+      "exit_code": 0,
+      "wall_s": 25.784308489004616,
+      "final_owned_group": [],
+      "log_sha256": "af7252eef24e4d1fcae5bba7888ea181d2dd8faa4a9be23a454e419e640d2cc2"
+    }
+  ],
+  "inputs_unchanged": true,
+  "whole_wall_s": 35.92686313201557
+}

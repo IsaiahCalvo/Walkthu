@@ -1,0 +1,90 @@
+{
+  "source_objects": [
+    {
+      "path": "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+      "baseline_git_blob": "be7cc5d8fe878b66842faf0b6a5e8a6a7c6526fa",
+      "current_git_blob": "be7cc5d8fe878b66842faf0b6a5e8a6a7c6526fa",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/deferred-walkthrough-viewer.test.tsx",
+      "baseline_git_blob": "301f21c8f2b0b19783cbc15504073ab55d2237b1",
+      "current_git_blob": "301f21c8f2b0b19783cbc15504073ab55d2237b1",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-loading.tsx",
+      "baseline_git_blob": "6fb5e5cf0d85d82c1eed36fa85fef7a044b32639",
+      "current_git_blob": "6fb5e5cf0d85d82c1eed36fa85fef7a044b32639",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+      "baseline_git_blob": "85c5865a459fd4ed14177082a284b6895d9e115d",
+      "current_git_blob": "85c5865a459fd4ed14177082a284b6895d9e115d",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-session.ts",
+      "baseline_git_blob": "78f135107ab2116626ecd5f6319fdd586001ff0f",
+      "current_git_blob": "78f135107ab2116626ecd5f6319fdd586001ff0f",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-transform.ts",
+      "baseline_git_blob": "fe83e8d49306c2bdffc4bd238315f65a48275e62",
+      "current_git_blob": "fe83e8d49306c2bdffc4bd238315f65a48275e62",
+      "same": true
+    },
+    {
+      "path": "apps/web/src/test/web-storage.ts",
+      "baseline_git_blob": "0d3cfe50ed54f121ef13e4de4b430f31c178be69",
+      "current_git_blob": "0d3cfe50ed54f121ef13e4de4b430f31c178be69",
+      "same": true
+    },
+    {
+      "path": "apps/web/vitest.config.ts",
+      "baseline_git_blob": "52be0f5e737697b999c711bb453353dea9c4db34",
+      "current_git_blob": "52be0f5e737697b999c711bb453353dea9c4db34",
+      "same": true
+    }
+  ],
+  "dependency_lock_records": [
+    {
+      "package": "node_modules/react",
+      "same_lock_record": true,
+      "version": "19.2.7"
+    },
+    {
+      "package": "node_modules/react-dom",
+      "same_lock_record": true,
+      "version": "19.2.7"
+    },
+    {
+      "package": "node_modules/vitest",
+      "same_lock_record": true,
+      "version": "4.1.10"
+    },
+    {
+      "package": "node_modules/jsdom",
+      "same_lock_record": true,
+      "version": "29.1.1"
+    },
+    {
+      "package": "node_modules/@testing-library/react",
+      "same_lock_record": true,
+      "version": "16.3.2"
+    },
+    {
+      "package": "node_modules/@testing-library/dom",
+      "same_lock_record": true,
+      "version": "10.4.1"
+    },
+    {
+      "package": "node_modules/next",
+      "same_lock_record": true,
+      "version": "16.2.10"
+    }
+  ],
+  "scope": "Static source/lock comparison only; not proof of runtime scheduling/cause or actual installed package identity"
+}
