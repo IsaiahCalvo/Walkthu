@@ -158,8 +158,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/cache_admission.py",
-      "bytes": 2837,
-      "sha256": "e4c5c98fd52483343b29acdc71bedf2b0236aabd6676e7323e6546262dbd4a19"
+      "bytes": 3081,
+      "sha256": "620f3cc9c012673f4aba06afc527e403ff3415963454f74d6032bb1fd15281eb"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
@@ -213,8 +213,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 21879,
-      "sha256": "8827de6e1f8a966dd4637d367071040f2be61f075c21b9a9fe5d1085642db2e6"
+      "bytes": 22013,
+      "sha256": "4c73e24c9f6f2d02cc6f57b44df5ba9651435dc33e3007313d3efb3b08a055c1"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
@@ -2158,7 +2158,7 @@
     }
   ],
   "input_count": 431,
-  "total_source_bytes": 14658777,
+  "total_source_bytes": 14659155,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [

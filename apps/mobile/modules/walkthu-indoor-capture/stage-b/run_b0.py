@@ -252,9 +252,10 @@ finally:
   signal.signal(signal.SIGALRM,interrupted);signal.setitimer(signal.ITIMER_REAL,20)
   deadline=time.monotonic()+20
   receipt['post_terminal_outputs']={'state':'pending','compiled_artifacts':[],'compiled_bytes':0}
-  for path in sorted(harness.rglob('*')):
-   remaining()
-   if not path.is_file() or path.is_symlink() or path.suffix not in ['.class','.jar']:continue
+  receipt['post_terminal_outputs']['harness_metadata']=inventory_cache(harness,remaining)
+  for item in receipt['post_terminal_outputs']['harness_metadata']['entries']:
+   remaining();path=harness/item['path']
+   if item['kind']!='file' or path.suffix not in ['.class','.jar']:continue
    output=receipt['post_terminal_outputs'];size=path.stat().st_size
    if len(output['compiled_artifacts'])>=10000 or output['compiled_bytes']+size>134217728:raise RuntimeError('partial output inventory bound')
    output['compiled_bytes']+=size;output['compiled_artifacts'].append({'path':str(path.relative_to(harness)),'bytes':size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})

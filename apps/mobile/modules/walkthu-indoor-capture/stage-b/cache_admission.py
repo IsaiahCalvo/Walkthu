@@ -1,11 +1,19 @@
 """Original bounded byte identity for an existing generated harness/cache before reuse."""
 import hashlib,os,pathlib,stat
 
+def bounded_paths(root,check,max_entries):
+ paths=[]
+ for path in root.rglob('*'):
+  check()
+  if len(paths)>=max_entries:raise ValueError('cache entry bound before sort')
+  paths.append(path)
+ return sorted(paths)
+
 def capture(root,check=lambda:None,allowed_links=None,max_entries=30000,max_bytes=2147483648):
  root=pathlib.Path(root);allowed_links=allowed_links or {}
  if not root.is_dir() or root.is_symlink():raise ValueError('cache root required')
  rows=[];total=0
- for path in sorted(root.rglob('*')):
+ for path in bounded_paths(root,check,max_entries):
   check();relative=str(path.relative_to(root));before=path.lstat()
   if len(rows)>=max_entries:raise ValueError('cache entry bound')
   if stat.S_ISLNK(before.st_mode):
@@ -39,7 +47,7 @@ def inventory(root,check=lambda:None,max_entries=30000):
  """Post-terminal metadata only, preserving unknown byte identity for changed cache outputs."""
  root=pathlib.Path(root);rows=[];total=0
  if not root.is_dir() or root.is_symlink():raise ValueError('cache inventory root required')
- for path in sorted(root.rglob('*')):
+ for path in bounded_paths(root,check,max_entries):
   check();value=path.lstat()
   if len(rows)>=max_entries:raise ValueError('cache inventory entry cap')
   kind='link' if stat.S_ISLNK(value.st_mode) else 'directory' if stat.S_ISDIR(value.st_mode) else 'file' if stat.S_ISREG(value.st_mode) else 'special'
