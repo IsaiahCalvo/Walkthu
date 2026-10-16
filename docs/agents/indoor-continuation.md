@@ -546,10 +546,13 @@ starting source39ce76a: lint/233shared pass,2053web pass and4 fail. All four ter
 errors explicitly report framework timeouts (annotation5s,composite15s,PDF20s,
 floor-rail5s); no SQL/assertion failure is reported.286web files/2057tests completed;
 mobile/types/build/audit were not reached. App/packages are unchanged and original/
-remaining owned process lists are empty. Tracking owns the next180s unchanged
-serial four-target diagnostic before considering repairs. Activity then has240s
-focused optional physical-level checks; only after explicit release may the
-queued900s incremental native build start. Its versioned supervisor adopts/
+remaining owned process lists are empty. The unchanged serial four-target diagnostic then passed three and retained a
+composite15s timeout. Only three local test deadlines/comments changed; all
+assertions, SQL and global settings remain byte-equivalent. The identical four
+selected targets now pass (83 skipped, not passes), scoped lint passes,49.101s
+whole attempt; reverse-file proof4c5446da... is committed. See
+indoor-final-integration/four-target-timebudget-repair/README.md. Optional
+physical-level checks also finished before the next CPU lease. Its versioned supervisor adopts/
 reaps child processes, preserves original residue/liveness observations and checks
 unchanged app/packages source. No current whole-suite/types/production-build pass
 is claimed yet. Original interrupted gate1166.454s/exit130 is retained; focused
@@ -559,12 +562,14 @@ web lint completed. Its remaining-group=true flag remains; a separate scan found
 three PID1 zombies/no executable and zero live workers. All failed receipts/logs
 and interruption reasons are committed, not substituted with earlier build success.
 
-After explicit root CPU release, the next queued lane is the already reviewed
+After explicit root CPU release, the active lane is the already reviewed
 incremental graph/solver integration: source1633eaea,1188 independent checks,
 23Python/9Node and52publication leaves, cumulative900s native/WASM build followed
 by compiled-closure audit BEFORE any of its787queries/runtime. Precise handoff
-is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). No actual
-incremental-support compilation or rows have run.
+is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). The actual SDK/header scans and native estimator compilation have passed within
+the single900s build allowance; the build remains active, with no completed-build
+claim and no numerical runtime rows. Only a terminal receipt and independent
+compiled-closure audit may admit the seven authored cases.
 
 OpenVINS has all35 genuine library objects and linked library21b27f3e..., but its
 600s separate continuation timed out compiling the driver. Whole529.599518s plus
@@ -581,12 +586,13 @@ historical105/116 publications are retained via explicit report snapshot mapping
 Original frontend native180s attempt timed out after linking two of four targets;
 all seven authored parity jobs are unexecuted. Child wall176.672620s is retained.
 Separate exact-cache180s continuation14dec9a/4568b997... initially passed source
-review, but a later independent review found unbounded inherited Git metadata
-subprocesses. Owner is preparing a bounded amendment; compiler remains HELD,
-not cleared by the earlier source ACK. No public images/WASM/frontend numerical
-parity has run. A new runtime-admission amendment must preserve the failed
-original build receipt, require all four independently audited binaries and keep
-full IDs/affines/detector equality; no subset or invented passed receipt.
+review, then failed an independent inherited-Git-timeout audit. Bounded amendment
+f6088a1 and unknown-launch charging repairc0152b9 now pass16 authored controls and
+7872 independent source hashes at6f13d11 (audite6fdb2a2...). Final continuation
+freezedcc4f2ac... and runtime-admissionfreezecb6e343b... remain UNEXECUTED. They
+retain the failed original receipt and require all four actual independently
+audited binaries plus one-time seal before seven authored parity jobs. No public
+images/WASM/frontend numerical parity has run; no subset or invented passed receipt.
 
 Free current iOS arbitrary-URL hosts HelloXR/iQ3 exist, but30 original-bundle
 checks expose pose inversion/nested-overlay bugs and absent native quality/reset
@@ -595,10 +601,18 @@ contracts. Source-to-store binaries/hardware are unverified. See
 fabrication follows. Standard WebXR remains conditional on an actual capable
 runtime; stock Expo Go cannot gain ARKit through a JavaScript update.
 
-Next actual viewer work after this source gate is optional reusable physical-level
-catalog/per-sheet binding and a bounded durable recording archive. Current opaque
-physical level IDs cannot select a previously named level, and the8MiB/30k-event
-in-memory journal explicitly evicts with gaps; it is not a guaranteed30-minute
-raw archive. Neither page binding nor browsing may emit a present-location fix.
-These are code tasks, not reasons to request another owner walk. Stable phone lab,
+Optional reusable physical-level catalog/per-sheet binding is integrated through
+3fe032c:94 focused tests,22 affected reruns after retained typing failure, shared
+and full web types and scoped lint pass. Independent source/saved-evidence audit
+ffad4c06... passes19 checks; actual browser/IDB/combined gate remain pending.
+Unknown sheets stay linkable, transitive contradictory bindings warn without
+erasing stored links, and only an explicit valid location tap emits a fix. New
+original physical-level module has the same scoped MIT license as page links.
+
+The bounded durable device-local session archive is separately source-reviewed
+through7a428a31; actual panel/export/diagnostic/browser-reader wiring is now under
+source review in its isolated tree. No archive tests/IDB/browser/30-minute runtime
+claim yet. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
+Neither page binding nor browsing may emit a present-location fix. These are code
+tasks, not reasons to request another owner walk. Stable phone lab,
 QR, inbox access/capacity and production remain unchanged; Goal remains active.

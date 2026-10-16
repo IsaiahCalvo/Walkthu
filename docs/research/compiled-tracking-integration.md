@@ -329,7 +329,15 @@ typing in the focused allowance timed out, not passed. Existing estimator math,
 floor and admission gates remain unchanged. The new actual Chromium run passes
 four scenarios in125.338719s at sourcee6a34da/apps a76936a3...; actual late native
 grant cannot publish over a restarted session. Only sanitized counts/booleans
-and attempt identity are in viewer-ux-browser-*.json. New full verify:lint v3 is
-running from39ce76a, not yet passed; both earlier interrupted attempts remain
-committed. Current native partial/queued stage identities and the later frontend
-Git-timeout source-review blocker are in the canonical continuation.
+and attempt identity are in viewer-ux-browser-*.json. Full verify:lint v3 completed at39ce76a in749.663903s/exit1: lint/233shared
+pass,2053web pass and four explicit framework timeouts. Mobile/types/build were
+not reached. Both earlier interrupted attempts remain committed. A serial replay
+retained one timeout; three local test deadlines/comments were repaired without
+changing SQL/assertions/global settings. The exact same four targets plus scoped
+lint now pass in49.101s; this is not a whole-application pass.
+
+Optional reusable physical levels are now implemented and pass94 focused tests,
+22 affected reruns, shared/web types and scoped lint; actual browser/IDB checks
+remain pending. Durable session archive wiring is under source review, unexecuted.
+Current native active/queued stages and source-reviewed frontend admission are in
+the canonical continuation. New one-worker combined gate v4 is prepared, not run.

@@ -326,13 +326,13 @@
     "historical_header_attestation": false
   },
   "incremental_graph_support": {
-    "source_only": true,
+    "source_only": false,
     "component_math_header_unchanged": true,
     "independent_source_checks": 1188,
     "python_tests": 23,
     "node_tests": 9,
     "publication_leaves": 52,
-    "actual_build_or_replay": "notstarted;900s buildqueued"
+    "actual_build_or_replay": "single900s build active: actual SDK/header and native core compiled; terminal receipt/compiled audit/numerical rows not yet available"
   },
   "openvins_separate_resume_actual": {
     "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
@@ -356,7 +356,7 @@
     "state": "original180s build timed out; two targets linked; all seven runtime jobs not executed",
     "limits": "180s serial build +30s authored only; no public data/WASM/phone qualification",
     "actual_child_wall_s": 176.67261951600085,
-    "separate_continuation": "held: source14dec9a/4568b997 initially reviewed, later inherited Git subprocess timeout gap found before execution; amendment pending"
+    "separate_continuation": "source6f13d11 cleared after bounded Git and unknown-launch repairs;16 controls/7872 source hashes pass; compile180/runtime30 remain unexecuted pending CPU release and actual four-binary closure audit"
   },
   "webxr_cancelled_start": {
     "implementation_commit": "b2f5d9f10253b144208bd81622eb9eccc7b9c623",
@@ -415,7 +415,7 @@
     "source_unchanged": true,
     "all_owned_members_after_exit": [],
     "mobile_types_build_audit": "not reached",
-    "next": "unchanged serial four-case diagnosis; future combined feature gate uses exact new source"
+    "next": "three local fixture deadlines repaired; identical four targets+scoped lint pass; combined feature v4 prepared, not run"
   },
   "viewer_ux_browser_current": {
     "attempt": "0ff933ae-062a-4437-aa48-2287314c421a",
@@ -431,5 +431,42 @@
       "artifact_files_hashed": 41
     },
     "summary": "viewer-ux-browser-results.json"
+  },
+  "physical_level_catalog": {
+    "implementation_commits": [
+      "db55a13",
+      "eb1a8a0",
+      "fb116cd",
+      "6a63465"
+    ],
+    "focused_initial_passed": 94,
+    "focused_affected_after_correction_passed": 22,
+    "shared_types": "passed",
+    "web_types": "passed after initial retained six typing errors",
+    "scoped_lint": "passed",
+    "supervised_wall_s": 188.407,
+    "source_and_saved_evidence_audit_sha256": "ffad4c06dda9ecbaca60c2eccfa4a316208202e273430f124ba6ecb35c084a12",
+    "actual_browser_idb_combined_gate": "pending",
+    "changes_physical_location_on_browse_or_bind": false
+  },
+  "four_target_fixture_deadline_repair": {
+    "original_serial_exit": 1,
+    "original_serial_passed": 3,
+    "original_serial_timed_out": 1,
+    "post_repair_exit": 0,
+    "post_repair_passed": 4,
+    "skipped": 83,
+    "whole_wall_s": 49.101051,
+    "scoped_lint": "passed",
+    "sql_assertions_global_settings_changed": false,
+    "reverse_entire_files_proof_sha256": "4c5446da26ca8d9c380a6c4a6c56547ad8963bcfa3cef41c01f41ee2c47e4807",
+    "manifest_sha256": "a79d0946593d2df917556c1dafd02afe584440b9d3dc997e0acc12ac29398430",
+    "full_gate_after_repair": "not run"
+  },
+  "session_archive_current": {
+    "scope": "source-only isolated review plus actual viewer wiring under review",
+    "historical_source_ack": "7a428a31",
+    "tests_types_lint_browser": "not run",
+    "raw_trace_in_git": false
   }
 }
