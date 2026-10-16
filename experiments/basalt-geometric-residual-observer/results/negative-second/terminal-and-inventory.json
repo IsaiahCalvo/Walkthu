@@ -1,0 +1,181 @@
+{
+  "schema": "walkthu-geometric-negative-deadline-failure-v1",
+  "tool_session": 17769,
+  "actual_tool_exit_code": 1,
+  "post_publication_wall_s_lower_bound": 106.62385459899087,
+  "budget_s": 120,
+  "status": "failed",
+  "within_budget": true,
+  "no_child_running": true,
+  "expected_queries": 640,
+  "emitted_queries": 442,
+  "missing_queries": 198,
+  "native_completed": 320,
+  "WASM_completed": 0,
+  "WASM_partial_queries_by_case": [
+    36,
+    65,
+    21,
+    0
+  ],
+  "all_original_files_retained": true,
+  "raw_outputs_copied_to_git": false,
+  "external_inventory": {
+    "authored-fixture-checks.log": {
+      "sha256": "bbd477cea4932144c9bf96a94a5ce73344c94c967feaa762f6fbf353649e0534",
+      "bytes": 112
+    },
+    "baseline.events.jsonl": {
+      "sha256": "ee96607ed9ca7ad519d2d48a42b1552f8584593c3a68f3319990e487899712a9",
+      "bytes": 1433064
+    },
+    "gyro-bias.events.jsonl": {
+      "sha256": "dfa5f2afb18883bbbbf5b1ec9079bf49fd738ea5e1f858ece66eb3c27d995bb2",
+      "bytes": 1432300
+    },
+    "native-baseline.jsonl": {
+      "sha256": "a4ce7723dee3f46b23e77c61f6e897fd4a2468263be86948a43af32554217a06",
+      "bytes": 21828655
+    },
+    "native-baseline.jsonl.case.json": {
+      "sha256": "dfa7110081d6c3ea2d0b05b27521761fbd431808f00f793e69a86e5b441b695f",
+      "bytes": 684
+    },
+    "native-baseline.jsonl.native.log": {
+      "sha256": "28e347b33b47500a9810d6e8ae3afe73f0de815b44d9368af38ccfeda7ee8aa5",
+      "bytes": 1903
+    },
+    "native-baseline.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-baseline.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native-gyro-bias.jsonl": {
+      "sha256": "94681160f8d491be2799fb3895d6b0be6c5f1d93803a05b54aab7e639711ecf4",
+      "bytes": 21729979
+    },
+    "native-gyro-bias.jsonl.case.json": {
+      "sha256": "a78e8212ab662ce421b3ddaa2e657c7d80feb56695117a7eb5d4ed5f1b2223f5",
+      "bytes": 690
+    },
+    "native-gyro-bias.jsonl.native.log": {
+      "sha256": "28e347b33b47500a9810d6e8ae3afe73f0de815b44d9368af38ccfeda7ee8aa5",
+      "bytes": 1903
+    },
+    "native-gyro-bias.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-gyro-bias.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native-pixel-shift.jsonl": {
+      "sha256": "b19c5f2eaedf583cea585ff2ae7ac8891e45384aa702867e44c1edfad450fb2c",
+      "bytes": 21770129
+    },
+    "native-pixel-shift.jsonl.case.json": {
+      "sha256": "2d19164fe6a34c9f9dbb23e99bf65e637bf66b4a50cd29d1169711210a1fc310",
+      "bytes": 684
+    },
+    "native-pixel-shift.jsonl.native.log": {
+      "sha256": "28e347b33b47500a9810d6e8ae3afe73f0de815b44d9368af38ccfeda7ee8aa5",
+      "bytes": 1903
+    },
+    "native-pixel-shift.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-pixel-shift.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl": {
+      "sha256": "be29471da5772172878a7a2f25fb2a2e0130170877ee2947c0657fbce9dd11a6",
+      "bytes": 21740336
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.case.json": {
+      "sha256": "4e65f791e610721177184fd44378a4e64fbdd9b8b59017bc17db8437b5d0a201",
+      "bytes": 684
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.native.log": {
+      "sha256": "28e347b33b47500a9810d6e8ae3afe73f0de815b44d9368af38ccfeda7ee8aa5",
+      "bytes": 1903
+    },
+    "native-wrong-current-ID-coordinate-association.jsonl.progress.json": {
+      "sha256": "fe21f2c801b15f7c51be9ab69a53df95e9563491801f77105413583eb843389f",
+      "bytes": 112
+    },
+    "native-wrong-current-ID-coordinate-association.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pixel-shift.events.jsonl": {
+      "sha256": "dc260906129d2e68cbc1897ddd22f0ddbef6c543862b183ce7c033e0fd906a5b",
+      "bytes": 1433003
+    },
+    "receipt.json": {
+      "sha256": "f4c1227ab6b67fb21d088833a06872029beb6630c612014b72aaff011a46cc4e",
+      "bytes": 77077
+    },
+    "wasm-baseline.jsonl": {
+      "sha256": "24f4107d22d1c80b85c116d2951fc4b40883b6f904b40c0221bc2730b7c345c7",
+      "bytes": 9817050
+    },
+    "wasm-baseline.jsonl.progress.json": {
+      "sha256": "09b2ac4a6b96e73cdd4f24689522acdd50c2105e6569ef7a96890d359a87b4aa",
+      "bytes": 114
+    },
+    "wasm-baseline.log": {
+      "sha256": "49b9bb8bca1a4745db8f25dd01872ec8efda44f8c1a9b558babb738bb4080fd6",
+      "bytes": 41
+    },
+    "wasm-gyro-bias.jsonl": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "wasm-gyro-bias.jsonl.progress.json": {
+      "sha256": "c3dfb8209a0aa43b433f26b69abe5c2d37cd659a0a82c0787483d5d268614640",
+      "bytes": 113
+    },
+    "wasm-gyro-bias.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "wasm-pixel-shift.jsonl": {
+      "sha256": "9875ff271a2ab1850a1cd5f57250b9f21c56355ec9e368c584442deb9077d1ee",
+      "bytes": 5720449
+    },
+    "wasm-pixel-shift.jsonl.case.json": {
+      "sha256": "444511d581dac4fb24781c74cc5652fd998473b3afff096d425feeb5a8565bc5",
+      "bytes": 814
+    },
+    "wasm-pixel-shift.jsonl.progress.json": {
+      "sha256": "7fff31008d89e51f73e27e2a21bec417556a4ce58519cfe27ca13e828ae9847d",
+      "bytes": 113
+    },
+    "wasm-pixel-shift.log": {
+      "sha256": "dcdb26342ee849677449865e526cec9e1fb9b564213450d186df6244c234596c",
+      "bytes": 335
+    },
+    "wasm-wrong-current-ID-coordinate-association.jsonl": {
+      "sha256": "5e71080032e75b86f9bdea9e22a9a13885cb7758c2ea3f33dad0883f831a5953",
+      "bytes": 17703212
+    },
+    "wasm-wrong-current-ID-coordinate-association.jsonl.progress.json": {
+      "sha256": "51029a77fc966e3a837e135adb314fa4298a00deab75889eed834547de44bf15",
+      "bytes": 114
+    },
+    "wasm-wrong-current-ID-coordinate-association.log": {
+      "sha256": "49b9bb8bca1a4745db8f25dd01872ec8efda44f8c1a9b558babb738bb4080fd6",
+      "bytes": 41
+    },
+    "wrong-current-ID-coordinate-association.events.jsonl": {
+      "sha256": "4973caeb169fedbafc41593f5718cb3e84f2ca1b186a44ece92fbbd4c5b673db",
+      "bytes": 1433064
+    }
+  }
+}
