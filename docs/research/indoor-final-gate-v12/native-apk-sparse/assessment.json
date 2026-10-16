@@ -1,0 +1,599 @@
+{
+  "schema": "walkthu-native-apk-sparse-assessment-v1",
+  "time_utc": "2026-10-16T23:22:52Z",
+  "status": "source-only-proposal-no-mutation",
+  "root": "/workspace/scratch/indoor-native-apk",
+  "head": "fbc1b8a7cbf90ec41683e11343ae091528bf7bfa",
+  "retained_branch": "refs/heads/feature/indoor-native-apk",
+  "tracked_clean": true,
+  "git_status": "?? apps/mobile/modules/walkthu-arcore-pose/android/build/\n?? apps/mobile/modules/walkthu-camera-handoff/android/build/\n?? apps/mobile/modules/walkthu-indoor-capture/android/build/\n?? apps/mobile/modules/walkthu-vio-assets/android/build/\n",
+  "ignored_summary": "?? apps/mobile/modules/walkthu-arcore-pose/android/build/\n?? apps/mobile/modules/walkthu-camera-handoff/android/build/\n?? apps/mobile/modules/walkthu-indoor-capture/android/build/\n?? apps/mobile/modules/walkthu-vio-assets/android/build/\n!! apps/mobile/.env\n!! apps/mobile/.expo/\n!! apps/mobile/android/\n!! apps/mobile/node_modules/\n!! experiments/android-local-apk/__pycache__/\n!! node_modules/\n",
+  "cones": [
+    "node_modules",
+    "apps/mobile",
+    "apps/web/scripts",
+    "packages/shared",
+    "docs/agents",
+    "scripts",
+    "experiments/android-local-apk/__pycache__",
+    "experiments/native-worker-vio",
+    "experiments/visual-features",
+    "experiments/original-flow-native-runtime",
+    "experiments/basalt-frontend-pipeline",
+    "experiments/public-worker-vio",
+    "experiments/go-webview-vio-bridge",
+    "experiments/native-auxiliary-adapter",
+    "experiments/basalt-generic-context",
+    "experiments/basalt-generic-native-worker",
+    "experiments/basalt-native-quality",
+    "experiments/go-vio-runtime",
+    "experiments/basalt-vio-reactor",
+    "experiments/basalt-vio-browser",
+    "experiments/basalt-incremental-support"
+  ],
+  "future_absent_cones": [
+    "experiments/native-auxiliary-adapter",
+    "experiments/basalt-generic-context",
+    "experiments/basalt-generic-native-worker",
+    "experiments/basalt-native-quality"
+  ],
+  "tracked_files": 6422,
+  "tracked_allocated_bytes": 229322752,
+  "proposed_removed_files": 4606,
+  "proposed_removed_allocated_bytes": 73965568,
+  "proposed_retained_allocated_bytes": 155357184,
+  "removed_groups": {
+    "apps/web": {
+      "bytes": 11534092,
+      "allocated": 13381632,
+      "files": 875
+    },
+    "docs/research": {
+      "bytes": 6581300,
+      "allocated": 8478720,
+      "files": 841
+    },
+    "experiments/android-local-apk": {
+      "bytes": 7854802,
+      "allocated": 8118272,
+      "files": 101
+    },
+    "experiments/basalt-browser-frontend": {
+      "bytes": 7462280,
+      "allocated": 7680000,
+      "files": 100
+    },
+    "experiments/basalt-original-native-profile": {
+      "bytes": 3443017,
+      "allocated": 3620864,
+      "files": 87
+    },
+    ".planning/phases": {
+      "bytes": 2836372,
+      "allocated": 3108864,
+      "files": 139
+    },
+    "experiments/basalt-geometric-residual-observer": {
+      "bytes": 2368855,
+      "allocated": 2932736,
+      "files": 248
+    },
+    "experiments/openvins-calibration": {
+      "bytes": 2376544,
+      "allocated": 2772992,
+      "files": 177
+    },
+    "experiments/basalt-solver-health": {
+      "bytes": 2444114,
+      "allocated": 2605056,
+      "files": 67
+    },
+    "experiments/basalt-wasm-optimization": {
+      "bytes": 1737749,
+      "allocated": 1847296,
+      "files": 53
+    },
+    "experiments/basalt-original-native-raster-480": {
+      "bytes": 1694991,
+      "allocated": 1777664,
+      "files": 41
+    },
+    "experiments/openvins-innovation-diagnostics": {
+      "bytes": 1084185,
+      "allocated": 1355776,
+      "files": 120
+    },
+    "experiments/axis-controls": {
+      "bytes": 989285,
+      "allocated": 1044480,
+      "files": 20
+    },
+    "supabase/migrations": {
+      "bytes": 672260,
+      "allocated": 860160,
+      "files": 72
+    },
+    "experiments/basalt-support-observer": {
+      "bytes": 638437,
+      "allocated": 811008,
+      "files": 81
+    },
+    "experiments/native-tracking-resolution": {
+      "bytes": 482917,
+      "allocated": 626688,
+      "files": 71
+    },
+    "experiments/android-cloud-runtime": {
+      "bytes": 501333,
+      "allocated": 614400,
+      "files": 46
+    },
+    "experiments/basalt-vio-incremental": {
+      "bytes": 468430,
+      "allocated": 585728,
+      "files": 51
+    },
+    "experiments/gyro-seeded-flow": {
+      "bytes": 455871,
+      "allocated": 569344,
+      "files": 52
+    },
+    "experiments/rolling-translation-score": {
+      "bytes": 402933,
+      "allocated": 565248,
+      "files": 73
+    },
+    "experiments/iphone-motion-check": {
+      "bytes": 409060,
+      "allocated": 524288,
+      "files": 41
+    },
+    "experiments/basalt-public-replay": {
+      "bytes": 358467,
+      "allocated": 479232,
+      "files": 53
+    },
+    "experiments/motion-20hz-admission": {
+      "bytes": 358023,
+      "allocated": 479232,
+      "files": 56
+    },
+    "experiments/basalt-vio-wasm": {
+      "bytes": 336434,
+      "allocated": 471040,
+      "files": 59
+    },
+    "experiments/basalt-iteration-budget": {
+      "bytes": 366648,
+      "allocated": 462848,
+      "files": 46
+    },
+    "experiments/basalt-runtime": {
+      "bytes": 230858,
+      "allocated": 417792,
+      "files": 68
+    },
+    "experiments/basalt-original-long-run": {
+      "bytes": 321737,
+      "allocated": 397312,
+      "files": 42
+    },
+    "experiments/jsfeat-replenishment-quota": {
+      "bytes": 260039,
+      "allocated": 397312,
+      "files": 58
+    },
+    "experiments/native-capture-envelope": {
+      "bytes": 257276,
+      "allocated": 356352,
+      "files": 40
+    },
+    "experiments/basalt-lowres-grid": {
+      "bytes": 274947,
+      "allocated": 352256,
+      "files": 30
+    },
+    "experiments/motion-private-cadence": {
+      "bytes": 214358,
+      "allocated": 319488,
+      "files": 50
+    },
+    "experiments/basalt-solver-gap": {
+      "bytes": 191115,
+      "allocated": 286720,
+      "files": 50
+    },
+    "benchmarks/stt": {
+      "bytes": 179083,
+      "allocated": 278528,
+      "files": 37
+    },
+    "experiments/monocular-odometry": {
+      "bytes": 214593,
+      "allocated": 262144,
+      "files": 18
+    },
+    "experiments/basalt-solver-health-score": {
+      "bytes": 197100,
+      "allocated": 249856,
+      "files": 24
+    },
+    "experiments/jsfeat-device-profiles": {
+      "bytes": 166356,
+      "allocated": 241664,
+      "files": 32
+    },
+    "experiments/android-camera-calibration": {
+      "bytes": 122670,
+      "allocated": 208896,
+      "files": 34
+    },
+    ".planning/research": {
+      "bytes": 182773,
+      "allocated": 192512,
+      "files": 5
+    },
+    "experiments/basalt-wasm": {
+      "bytes": 110626,
+      "allocated": 188416,
+      "files": 33
+    },
+    "experiments/jsfeat-basalt-replay": {
+      "bytes": 121335,
+      "allocated": 188416,
+      "files": 26
+    },
+    "experiments/android-presentation-rotation": {
+      "bytes": 101042,
+      "allocated": 172032,
+      "files": 30
+    },
+    "experiments/basalt-carry-controls": {
+      "bytes": 132703,
+      "allocated": 167936,
+      "files": 16
+    },
+    "experiments/basalt-continuity": {
+      "bytes": 127389,
+      "allocated": 167936,
+      "files": 16
+    },
+    "experiments/learned-revisit-reference-labels": {
+      "bytes": 110446,
+      "allocated": 167936,
+      "files": 24
+    },
+    "experiments/nclt-magnetic-reference": {
+      "bytes": 91557,
+      "allocated": 155648,
+      "files": 24
+    },
+    "experiments/rgbd-odometry": {
+      "bytes": 122954,
+      "allocated": 155648,
+      "files": 14
+    },
+    "experiments/jsfeat-replenishment": {
+      "bytes": 97741,
+      "allocated": 147456,
+      "files": 24
+    },
+    "experiments/magnetic-revisit": {
+      "bytes": 121039,
+      "allocated": 147456,
+      "files": 15
+    },
+    "experiments/carry-heading": {
+      "bytes": 108957,
+      "allocated": 135168,
+      "files": 11
+    },
+    "experiments/monocular-odometry-v2": {
+      "bytes": 88799,
+      "allocated": 135168,
+      "files": 18
+    },
+    "docs/audits": {
+      "bytes": 108066,
+      "allocated": 131072,
+      "files": 9
+    },
+    "experiments/dense-magnetic-pose": {
+      "bytes": 69700,
+      "allocated": 118784,
+      "files": 18
+    },
+    "experiments/rgbd-odometry-v2": {
+      "bytes": 86416,
+      "allocated": 118784,
+      "files": 15
+    },
+    "experiments/basalt-device-envelope": {
+      "bytes": 83537,
+      "allocated": 114688,
+      "files": 17
+    },
+    "experiments/go-vio-capture-contract": {
+      "bytes": 80762,
+      "allocated": 106496,
+      "files": 15
+    },
+    "experiments/ipin-axis-replay": {
+      "bytes": 72524,
+      "allocated": 106496,
+      "files": 14
+    },
+    "experiments/learned-revisit-qualification": {
+      "bytes": 65544,
+      "allocated": 106496,
+      "files": 20
+    },
+    "experiments/public-device-translation-score": {
+      "bytes": 58708,
+      "allocated": 102400,
+      "files": 18
+    },
+    "supabase/contract": {
+      "bytes": 84341,
+      "allocated": 102400,
+      "files": 9
+    },
+    "experiments/activity-eligibility": {
+      "bytes": 72058,
+      "allocated": 94208,
+      "files": 10
+    },
+    "experiments/camera-metadata-priors": {
+      "bytes": 60292,
+      "allocated": 90112,
+      "files": 12
+    },
+    "experiments/magnetic-speed-reversal": {
+      "bytes": 58642,
+      "allocated": 90112,
+      "files": 12
+    },
+    "docs/mockups": {
+      "bytes": 72706,
+      "allocated": 81920,
+      "files": 4
+    },
+    ".planning/codebase": {
+      "bytes": 62327,
+      "allocated": 77824,
+      "files": 7
+    },
+    "experiments/iteration-translation-score": {
+      "bytes": 50010,
+      "allocated": 77824,
+      "files": 12
+    },
+    "experiments/two-fix-engine-replay": {
+      "bytes": 37867,
+      "allocated": 73728,
+      "files": 14
+    },
+    "experiments/oss-indoor-evaluation": {
+      "bytes": 43599,
+      "allocated": 69632,
+      "files": 11
+    },
+    "experiments/go-camera-clock-contract": {
+      "bytes": 35622,
+      "allocated": 61440,
+      "files": 11
+    },
+    "experiments/indoor-replay": {
+      "bytes": 40328,
+      "allocated": 61440,
+      "files": 8
+    },
+    ".claudehelper/audio-scrubber-mockups": {
+      "bytes": 29402,
+      "allocated": 57344,
+      "files": 14
+    },
+    "experiments/ios-native-xr-hosts": {
+      "bytes": 45706,
+      "allocated": 57344,
+      "files": 6
+    },
+    "experiments/device-api-contract": {
+      "bytes": 38797,
+      "allocated": 49152,
+      "files": 4
+    },
+    ".claudehelper/revision_edits.py": {
+      "bytes": 43472,
+      "allocated": 45056,
+      "files": 1
+    },
+    "experiments/fusion-evaluation": {
+      "bytes": 33757,
+      "allocated": 45056,
+      "files": 6
+    },
+    "experiments/online-calibration-source": {
+      "bytes": 26538,
+      "allocated": 36864,
+      "files": 4
+    },
+    ".planning/ROADMAP.md": {
+      "bytes": 22781,
+      "allocated": 24576,
+      "files": 1
+    },
+    "docs/runbooks": {
+      "bytes": 22284,
+      "allocated": 24576,
+      "files": 1
+    },
+    ".planning/REQUIREMENTS.md": {
+      "bytes": 14112,
+      "allocated": 16384,
+      "files": 1
+    },
+    ".planning/STATE.md": {
+      "bytes": 14529,
+      "allocated": 16384,
+      "files": 1
+    },
+    "experiments/indoor-runtime": {
+      "bytes": 6631,
+      "allocated": 16384,
+      "files": 3
+    },
+    "supabase/config.toml": {
+      "bytes": 14907,
+      "allocated": 16384,
+      "files": 1
+    },
+    ".github/workflows": {
+      "bytes": 6079,
+      "allocated": 12288,
+      "files": 2
+    },
+    ".planning/.continue-here.md": {
+      "bytes": 11101,
+      "allocated": 12288,
+      "files": 1
+    },
+    ".planning/PROJECT.md": {
+      "bytes": 9104,
+      "allocated": 12288,
+      "files": 1
+    },
+    "experiments/hapt-activity": {
+      "bytes": 4878,
+      "allocated": 12288,
+      "files": 3
+    },
+    ".claudehelper/HANDOFF.md": {
+      "bytes": 4469,
+      "allocated": 8192,
+      "files": 1
+    },
+    ".claudehelper/popup-mockup-A.html": {
+      "bytes": 4719,
+      "allocated": 8192,
+      "files": 1
+    },
+    ".claudehelper/popup-mockup-B.html": {
+      "bytes": 7969,
+      "allocated": 8192,
+      "files": 1
+    },
+    ".planning/HANDOFF.json": {
+      "bytes": 7946,
+      "allocated": 8192,
+      "files": 1
+    },
+    ".claudehelper/marker-scan.sh": {
+      "bytes": 1170,
+      "allocated": 4096,
+      "files": 1
+    },
+    ".claudehelper/old-pin-sidebar-shape.html": {
+      "bytes": 3932,
+      "allocated": 4096,
+      "files": 1
+    },
+    ".planning/config.json": {
+      "bytes": 1259,
+      "allocated": 4096,
+      "files": 1
+    },
+    "docs/superpowers": {
+      "bytes": 2954,
+      "allocated": 4096,
+      "files": 1
+    },
+    "maestro/ios": {
+      "bytes": 289,
+      "allocated": 4096,
+      "files": 1
+    },
+    "supabase/.gitignore": {
+      "bytes": 72,
+      "allocated": 4096,
+      "files": 1
+    },
+    "supabase/seed.sql": {
+      "bytes": 250,
+      "allocated": 4096,
+      "files": 1
+    }
+  },
+  "candidate_process_references": [],
+  "processes_stat_scanned": 1649,
+  "unreadable_live_process_checks": [
+    {
+      "pid": 221,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 221,
+      "kind": "maps",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "cwd",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "exe",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "fd-directory",
+      "uid": 0
+    },
+    {
+      "pid": 274,
+      "kind": "maps",
+      "uid": 0
+    }
+  ],
+  "alias_count": 2967,
+  "removed_path_dependency_aliases": [],
+  "protected_generated_paths": [
+    "apps/mobile/modules/walkthu-arcore-pose/android/build",
+    "apps/mobile/modules/walkthu-camera-handoff/android/build",
+    "apps/mobile/modules/walkthu-indoor-capture/android/build",
+    "apps/mobile/modules/walkthu-vio-assets/android/build",
+    "apps/mobile/.env",
+    "apps/mobile/.expo",
+    "apps/mobile/android",
+    "apps/mobile/node_modules",
+    "node_modules",
+    "experiments/android-local-apk/__pycache__"
+  ],
+  "all_protected_generated_paths_in_cones": true,
+  "source_inputs_reference": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/build.py",
+    "sha256": "57efe0d9e9734330236a6ce1b390ea428e51a83e9ae96473ba3f6b0ce7ed1c01"
+  },
+  "owners": "Mono/Tracking report no oldNativeAPK docs/web/experiments absolute pins; Mono warns final generic/import closure not yet frozen. Root current plans use ROOT only.",
+  "limits": [
+    "Metadata byte estimate only; block counts may include shared/hardlinked files and concurrent writers.",
+    "No mutation performed; future actual latest source/Metro export still requires fresh validation.",
+    "UID0 infrastructure unreadable remainsUNKNOWN; no global open-FD absence claim.",
+    "Root node_modules must be explicitly in cone: Git may remove ignored-only directories excluded by sparse rules.",
+    "Keep full pipeline and helper scopes until actual latest runtime imports/assets close; not an asserted theoretical minimum."
+  ],
+  "assessment_state": "proposal-only"
+}

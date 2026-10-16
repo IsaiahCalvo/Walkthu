@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-native-apk-sparse-plan-v1",
+  "root": "/workspace/scratch/indoor-native-apk",
+  "head": "fbc1b8a7cbf90ec41683e11343ae091528bf7bfa",
+  "ref": "refs/heads/feature/indoor-native-apk",
+  "cones": [
+    "node_modules",
+    "apps/mobile",
+    "apps/web/scripts",
+    "packages/shared",
+    "docs/agents",
+    "scripts",
+    "experiments/android-local-apk/__pycache__",
+    "experiments/native-worker-vio",
+    "experiments/visual-features",
+    "experiments/original-flow-native-runtime",
+    "experiments/basalt-frontend-pipeline",
+    "experiments/public-worker-vio",
+    "experiments/go-webview-vio-bridge",
+    "experiments/native-auxiliary-adapter",
+    "experiments/basalt-generic-context",
+    "experiments/basalt-generic-native-worker",
+    "experiments/basalt-native-quality",
+    "experiments/go-vio-runtime",
+    "experiments/basalt-vio-reactor",
+    "experiments/basalt-vio-browser",
+    "experiments/basalt-incremental-support"
+  ],
+  "command": [
+    "git",
+    "sparse-checkout",
+    "set",
+    "--cone",
+    "--skip-checks",
+    "--stdin"
+  ],
+  "mode": "ONE normal Git sparse operation, no force/manual deletion/checkout/build",
+  "cap_s": 120,
+  "cpu": 4,
+  "tracked_reclaim_estimate": 73965568,
+  "require_all_untracked_and_ignored_in_positive_cones": true,
+  "preserve_unknown_infra_FDs": true,
+  "root_authorization": "Root authorized actual one conversion after exact21cone plan publish and fresh guards.",
+  "limits": [
+    "Future4actualruntime folders are absent in oldfbc and are predeclared cones for later latest-source update; skip-checks permits these paths only, no dirty-file force.",
+    "Entiremobile/rootnode_modules preserved to prevent ignored-only sparse deletion.",
+    "OldHEAD/ref and all originaltrackedobjects retained, all untracked/generated/dependency paths preserved."
+  ]
+}
