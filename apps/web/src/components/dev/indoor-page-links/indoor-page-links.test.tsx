@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { isInaccessible } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IndoorPageLinks } from "./indoor-page-links";
 
@@ -22,19 +23,29 @@ beforeEach(() => {
 afterEach(cleanup);
 function renderPageCanvas() {
   render(<IndoorPageLinks />);
-  // Avoid re-querying unrelated SVG-heavy thumbnails and the overview for each edge.
-  return within(screen.getByRole("region", { name: "Page connection canvas" }));
+  const canvas = within(screen.getByRole("region", { name: "Page connection canvas" }));
+  // Four stable edge buttons update their labels as links/page change. Do the visible-role
+  // discovery once, rather than recomputing every sibling's accessible name for each click.
+  const edges = canvas.getAllByRole("button");
+  return {
+    ...canvas,
+    edge(name: string) {
+      const matches = edges.filter(button => button.getAttribute("aria-label") === name);
+      expect(matches).toHaveLength(1);
+      expect(matches[0].isConnected).toBe(true);
+      expect(isInaccessible(matches[0])).toBe(false);
+      return matches[0];
+    },
+  };
 }
 describe("page link prototype", () => {
   it("shows already-connected pages and stages a new reciprocal connection", () => {
     const canvas = renderPageCanvas();
     expect(
-      canvas.getByRole("button", {
-        name: "Manage right connection to Sheet 2",
-      }),
+      canvas.edge("Manage right connection to Sheet 2"),
     ).toBeTruthy();
     fireEvent.click(
-      canvas.getByRole("button", { name: "Connect page bottom" }),
+      canvas.edge("Connect page bottom"),
     );
     const dialog = screen.getByRole("dialog");
     expect(
@@ -49,9 +60,7 @@ describe("page link prototype", () => {
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Connect pages" }),
     );
-    const bottomConnection = canvas.getByRole("button", {
-      name: "Manage bottom connection to Sheet 3",
-    });
+    const bottomConnection = canvas.edge("Manage bottom connection to Sheet 3");
     expect(bottomConnection).toBeTruthy();
     fireEvent.click(bottomConnection);
     fireEvent.click(
@@ -60,15 +69,13 @@ describe("page link prototype", () => {
       }),
     );
     expect(
-      canvas.getByRole("button", { name: "Manage top connection to Sheet 1" }),
+      canvas.edge("Manage top connection to Sheet 1"),
     ).toBeTruthy();
   });
   it("requires an unlink review before clearing an occupied edge", () => {
     const canvas = renderPageCanvas();
     fireEvent.click(
-      canvas.getByRole("button", {
-        name: "Manage right connection to Sheet 2",
-      }),
+      canvas.edge("Manage right connection to Sheet 2"),
     );
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
@@ -80,13 +87,13 @@ describe("page link prototype", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Unlink connection" }));
     fireEvent.click(dialog.getByRole("button", { name: "Unlink both pages" }));
     expect(
-      canvas.getByRole("button", { name: "Connect page right" }),
+      canvas.edge("Connect page right"),
     ).toBeTruthy();
   });
   it("searches candidate titles and preserves unknown floor status", () => {
     const canvas = renderPageCanvas();
     fireEvent.click(
-      canvas.getByRole("button", { name: "Connect page bottom" }),
+      canvas.edge("Connect page bottom"),
     );
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.change(dialog.getByRole("searchbox", { name: "Find a page" }), {
@@ -100,9 +107,7 @@ describe("page link prototype", () => {
       "floor confirmation pending",
     );
     fireEvent.click(
-      canvas.getByRole("button", {
-        name: "Manage bottom connection to Sheet 6",
-      }),
+      canvas.edge("Manage bottom connection to Sheet 6"),
     );
     expect(
       within(screen.getByRole("dialog")).getByText("Pending floor confirmation"),
@@ -111,9 +116,7 @@ describe("page link prototype", () => {
   it("shows the exact occupied connection before replacement", () => {
     const canvas = renderPageCanvas();
     fireEvent.click(
-      canvas.getByRole("button", {
-        name: "Manage right connection to Sheet 2",
-      }),
+      canvas.edge("Manage right connection to Sheet 2"),
     );
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.click(
@@ -124,9 +127,7 @@ describe("page link prototype", () => {
     expect(dialog.getByText(/Sheet 1 → Sheet 2 will be unlinked/)).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     expect(
-      canvas.getByRole("button", {
-        name: "Manage right connection to Sheet 2",
-      }),
+      canvas.edge("Manage right connection to Sheet 2"),
     ).toBeTruthy();
   });
 });

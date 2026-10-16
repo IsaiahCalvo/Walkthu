@@ -59,16 +59,23 @@ describe("ViewerToolbar Survey layout", () => {
 
   it("keeps tool names in Survey-style tooltips instead of the buttons", () => {
     render(<ToolbarHarness />);
-    const shapeButton = screen.getByRole("button", { name: "Shape tools" });
-    expect(shapeButton.textContent).toBe("");
+    const toolbar = within(screen.getByTestId("viewer-toolbar"));
+    // Reuse the currently visible primary controls while exercising tooltip state.
+    const primaryButtons = toolbar.getAllByRole("button");
+    const shapeButton = primaryButtons.find(button => button.getAttribute("aria-label") === "Shape tools");
+    const drawButton = primaryButtons.find(button => button.getAttribute("aria-label") === "Draw tools");
+    expect(shapeButton).toBeTruthy();
+    expect(drawButton).toBeTruthy();
+    expect(shapeButton!.textContent).toBe("");
 
-    fireEvent.mouseEnter(shapeButton.parentElement!);
+    fireEvent.mouseEnter(shapeButton!.parentElement!);
     expect(screen.getByRole("tooltip").textContent).toBe("Shapes");
-    fireEvent.mouseLeave(shapeButton.parentElement!);
+    fireEvent.mouseLeave(shapeButton!.parentElement!);
     expect(screen.queryByRole("tooltip")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
-    const penButton = screen.getByRole("button", { name: "Pen tool" });
+    fireEvent.click(drawButton!);
+    const penButton = within(screen.getByTestId("viewer-tool-subrow"))
+      .getByRole("button", { name: "Pen tool" });
     expect(penButton.textContent).toBe("");
     fireEvent.focus(penButton);
     expect(screen.getByRole("tooltip").textContent).toBe("Pen");
