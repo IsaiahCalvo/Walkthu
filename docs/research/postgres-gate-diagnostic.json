@@ -1,0 +1,119 @@
+{
+  "kind": "diagnostic-only-not-release-gate",
+  "source_sha256": {
+    "apps/web/src/lib/walkthrough-authorization-postgres.test.ts": "8143c93c730872619942b861e73ed1fb5229be0efb0b15acf4752c18f6118c6f",
+    "apps/web/vitest.config.ts": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1"
+  },
+  "script_sha256": "c7df90becfbcda908b5dfcd4a1309d42e1b7c7c480006f8860b764336d92539f",
+  "real_gate_ms": 5000,
+  "diagnostic_case_budget_ms": 45000,
+  "process_ceiling_s": 100,
+  "cases_selected": [
+    "is one transaction and refuses to precede the KAL-321 contract",
+    "requires and consumes a server-minted upload scaffold proof"
+  ],
+  "cpu_max": "400000 100000",
+  "memory_max": "17179869184",
+  "loadavg_before": "1.79 1.35 2.01 3/642 154981",
+  "cpu_count": 5,
+  "started_utc": "2026-10-16T05:05:35Z",
+  "command": [
+    "/workspace/scratch/indoor-pg-diagnostic/node_modules/.bin/vitest",
+    "run",
+    "src/lib/walkthrough-authorization-postgres.diagnostic-154977.test.ts",
+    "--maxWorkers=1",
+    "--reporter=verbose",
+    "-t",
+    "is one transaction and refuses to precede the KAL-321 contract|requires and consumes a server-minted upload scaffold proof"
+  ],
+  "cwd": "/workspace/scratch/indoor-pg-diagnostic/apps/web",
+  "timed_out": false,
+  "exit_code": 0,
+  "duration_s": 17.793032582005253,
+  "source_sha256_after": {
+    "apps/web/src/lib/walkthrough-authorization-postgres.test.ts": "8143c93c730872619942b861e73ed1fb5229be0efb0b15acf4752c18f6118c6f",
+    "apps/web/vitest.config.ts": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1"
+  },
+  "source_unchanged": true,
+  "loadavg_after": "2.80 1.60 2.08 4/644 155086",
+  "instrumented_source_sha256": "86681d9b39e5f40caa9f7f203d84282190d8f44e65a249ac9b16e0a1f2374836",
+  "raw_observation_sha256": "2e1539430ad888ecd2b11912dcb0952b4d5eae0327e214f6f4aa1078b4af428f",
+  "raw_observation_path": "/tmp/walkthu-pg-phase-timing.json",
+  "cases": [
+    {
+      "name": "is one transaction and refuses to precede the KAL-321 contract",
+      "completed": true,
+      "wallMs": 9241.170248999999,
+      "processCpuUs": {
+        "user": 7237344,
+        "system": 6394192
+      },
+      "originalGateMs": 5000,
+      "observationBudgetMs": 45000,
+      "phase_totals_ms": {
+        "bootstrap:constructor": 1.167611000000079,
+        "bootstrap:wasm-ready": 8331.268702,
+        "bootstrap:baselineSql": 165.32398699999976,
+        "bootstrap:authorizationBaselineSql": 231.42051700000047,
+        "bootstrap:other-fixture-sql": 14.424720000000889,
+        "bootstrap:seedSql": 33.038957000000664,
+        "assertion:expandSql": 332.59838500000114,
+        "assertion:authorizationSql": 67.86774700000024,
+        "assertion:exec": 5.235517999999502
+      },
+      "original_deadline_exceeded": true,
+      "bootstrap_total_ms": 8776.644494000002,
+      "assertion_operation_total_ms": 405.7016500000009,
+      "unattributed_test_body_ms": 58.82410499999605,
+      "operation_count": 9
+    },
+    {
+      "name": "requires and consumes a server-minted upload scaffold proof",
+      "completed": true,
+      "wallMs": 4819.097459999999,
+      "processCpuUs": {
+        "user": 4928042,
+        "system": 2388320
+      },
+      "originalGateMs": 5000,
+      "observationBudgetMs": 45000,
+      "phase_totals_ms": {
+        "bootstrap:constructor": 0.8869610000001558,
+        "bootstrap:wasm-ready": 3656.0111450000004,
+        "bootstrap:baselineSql": 96.45738700000038,
+        "bootstrap:authorizationBaselineSql": 147.03559200000018,
+        "bootstrap:other-fixture-sql": 64.48763399999916,
+        "bootstrap:seedSql": 15.051863000000594,
+        "bootstrap:expandSql": 159.5431669999998,
+        "bootstrap:contractSql": 67.13775999999962,
+        "bootstrap:authorizationSql": 133.74732099999892,
+        "bootstrap:performanceSql": 71.13181500000064,
+        "assertion:exec": 175.702002,
+        "assertion:query": 187.99718999999823
+      },
+      "original_deadline_exceeded": false,
+      "bootstrap_total_ms": 4411.490645,
+      "assertion_operation_total_ms": 363.6991919999982,
+      "unattributed_test_body_ms": 43.90762300000097,
+      "operation_count": 51
+    }
+  ],
+  "original_isolated_gate": {
+    "path": "/tmp/walkthu-pg-gate-audit.json",
+    "sha256": "2abd1e0d9b41635fc4f9f83ba089821c3722a3090c798d16ed3d824781770dc4",
+    "passed": 10,
+    "failed_timeouts": 2,
+    "timeout_ms": 5000,
+    "duration_s": 43.84458995900059
+  },
+  "original_baseline": "4a4d72e",
+  "original_baseline_sql_test_config_equal": true,
+  "limitations": [
+    "One observational copied-suite run, 45-second copied test budget; actual release test and config retain5000ms.",
+    "Explicit waitReady separates startup from first exec; wrappers and stack inspection add overhead and altered await scheduling.",
+    "Process CPU sums worker threads and can exceed wall time; phase times are not dedicated CPU or production DB latency.",
+    "Only two authorization cases; no independent phase diagnosis of account-delete/annotation suites or full gate passing.",
+    "No SQL statements, rows or external database access retained.",
+    "Cold/warm initialization differ and one run does not define a portable timing budget."
+  ]
+}
