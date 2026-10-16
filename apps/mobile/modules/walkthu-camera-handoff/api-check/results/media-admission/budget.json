@@ -1,0 +1,173 @@
+{
+  "budget_s": 119.83742027799599,
+  "attempts": [
+    {
+      "attempt_id": "44340a6792894b1fb054dd91923836d1",
+      "status": "complete",
+      "wall_s": 68.09360280999681,
+      "parent_pid": 239901,
+      "started_utc": "2026-10-16T14:35:48.665692+00:00",
+      "started_monotonic_s": 131953.203528499,
+      "deadline_monotonic_s": 132073.040948777,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+            "-Xmx768m",
+            "-cp",
+            "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+            "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+            "-jvm-target",
+            "17",
+            "-no-stdlib",
+            "-no-reflect",
+            "-classpath",
+            "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+            "-d",
+            "/workspace/scratch/camera-handoff-api-check/media-admission/controls.jar",
+            "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+            "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt"
+          ],
+          "label": "compile-media-controls",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 33.754214974993374,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 69125,
+            "files": 3,
+            "free_bytes": 5363150848
+          },
+          "declared_inclusive_command_cap_s": 90,
+          "pid": 239948,
+          "process_group": 239948,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              239948,
+              13196324
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 89444,
+            "files": 5,
+            "free_bytes": 5211029504
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/workspace/scratch/walkthu-android-stage-b/runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+            "-Xmx64m",
+            "-cp",
+            "/workspace/scratch/camera-handoff-api-check/media-admission/controls.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+            "expo.modules.walkthucamerahandoff.MediaAdmissionCheckKt"
+          ],
+          "label": "media-controls",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 3.7974295140011236,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 94452,
+            "files": 5,
+            "free_bytes": 5198925824
+          },
+          "declared_inclusive_command_cap_s": 10,
+          "pid": 240166,
+          "process_group": 240166,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              240166,
+              13200344
+            ]
+          ],
+          "log_sha256": "b46eb35511fd270395d4dbff87ea871428a82a6c183e3ea50fe4aa2ce2d46d8c",
+          "artifacts_after": {
+            "bytes": 94782,
+            "files": 6,
+            "free_bytes": 5198913536
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--strict",
+            "--skipLibCheck",
+            "--target",
+            "ES2022",
+            "--module",
+            "ESNext",
+            "--moduleResolution",
+            "Bundler",
+            "--esModuleInterop",
+            "--jsx",
+            "react-jsx",
+            "--types",
+            "react",
+            "--typeRoots",
+            "/workspace/scratch/indoor-runtime/node_modules/@types",
+            "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/index.ts"
+          ],
+          "label": "typescript-broker-boundary",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 9.061432407994289,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 97927,
+            "files": 6,
+            "free_bytes": 5198897152
+          },
+          "declared_inclusive_command_cap_s": 15,
+          "pid": 240259,
+          "process_group": 240259,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              240259,
+              13200949
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 98167,
+            "files": 7,
+            "free_bytes": 5198884864
+          },
+          "within_inclusive_command_cap": true
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 68.09360280999681,
+      "within_budget": true
+    }
+  ]
+}

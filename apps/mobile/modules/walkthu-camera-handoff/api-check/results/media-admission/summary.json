@@ -1,0 +1,76 @@
+{
+  "schema": "walkthu-media-admission-actual-v1",
+  "source_commit_at_launch": "782d70c",
+  "runner_untracked_at_launch": true,
+  "runner_identity": "exact selfhash recorded in actual source_sha256, committed unchanged with this evidence",
+  "actual_outer_exit": 0,
+  "passed": true,
+  "state": "complete",
+  "source_tools_unchanged": true,
+  "source_sha256": {
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt": "04e433fed835b25376188415c0d6b8f86b5a4fbd5e6d9f6fb3fdc29e9c769cff",
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt": "cc42f4bb40f2b910246673c19da464552b6e7e288ca2512da4925df0a2d640b3",
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt": "774774efedf94de2e12033d913af24a7bf2ec3018bb4c9fd46625cf59e052e09",
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/index.ts": "754b2852030e864847736a465625edb9846753f23cea86a361a282c651d82d2c",
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-camera-handoff/api-check/media-check.py": "854fe8a18052c67a7d9efd128a6bb4523333d90c23b8b06b2c419fa398357513"
+  },
+  "no_child_running": true,
+  "whole_cap_s": 120,
+  "terminal_post_write_elapsed_lower_bound_s": 68.26408495599753,
+  "exact_exit_tail_unmeasured": true,
+  "authored_controls": 25,
+  "commands": [
+    {
+      "label": "compile-media-controls",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 33.754214974993374,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    },
+    {
+      "label": "media-controls",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 3.7974295140011236,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    },
+    {
+      "label": "typescript-broker-boundary",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 9.061432407994289,
+      "within_inclusive_command_cap": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      }
+    }
+  ],
+  "contention": "root Gradle config concurrently active; no latency/hardware qualification",
+  "controls_jar_sha256": "4d08ad0f0d9366bfc6154e95a746ec049007d0560d2953be80de164009fe7240",
+  "retained_artifacts_sha256": {
+    "budget.json": "730608923f79cbc121ecb385d13c4d7c138097d96ad1752201d5a105d9dd7792",
+    "compile-media-controls.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "media-controls.log": "b46eb35511fd270395d4dbff87ea871428a82a6c183e3ea50fe4aa2ce2d46d8c",
+    "receipt.json": "17ed07eb2dcd2c0017c6fa7d658ff07c7299c119daf084b161ce7bdb38bc7b9b",
+    "typescript-broker-boundary.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scope": "Actual pure core media-admission states plus narrow changed TS. No original89/API rerun, Android/ARCore runtime, camera, Gradle/APK or hardware qualification."
+}
