@@ -1,0 +1,3 @@
+// Existing selected artifacts, copied from public6583 metadata; no new build or current-byte attestation here.
+export const ARTIFACT=Object.freeze({moduleBytes:4388298,moduleSha256:'07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d',configBytes:2403,configSha256:'3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d'});
+export async function verifyOriginalConfig(configText){const bytes=new TextEncoder().encode(configText);if(bytes.byteLength!==ARTIFACT.configBytes)throw Error('unchanged-backend-config-size');const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');if(digest!==ARTIFACT.configSha256)throw Error('unchanged-backend-config-hash');}

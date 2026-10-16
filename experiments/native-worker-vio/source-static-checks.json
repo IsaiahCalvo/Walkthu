@@ -1,0 +1,13 @@
+{
+  "stage": "SOURCE-only mechanical check",
+  "python_AST": "passed final controls.py after current amendment",
+  "node_syntax_first_file": "adapter.mjs",
+  "node_syntax_first_file_status": "timed-out-after-2s-no-syntax-result",
+  "node_subprocess_run_timeout_cleanup": "stdlib subprocess.run killed and waited direct node child",
+  "later_node_syntax_files": "not-executed",
+  "module_imports": 0,
+  "authored_controls": 0,
+  "browser_or_WASM": 0,
+  "meaning": "No pass inferred. No syntax/control retry while root has heavy CPU.",
+  "python_AST_sha256": "38ccd1794c7cbe22a5acaedb3c2d44825700e2d24db96e9d230fe7a1573a6466"
+}
