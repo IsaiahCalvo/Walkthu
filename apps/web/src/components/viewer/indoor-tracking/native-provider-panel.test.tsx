@@ -61,6 +61,23 @@ async function start(){fireEvent.click(screen.getByRole("button",{name:/^Locatio
 function tap(x:number){fireEvent.click(screen.getByRole("button",{name:"I am here"}));fireEvent.click(screen.getByTestId("physical-location-picker"),{clientX:x,clientY:250});act(()=>vi.advanceTimersByTime(200));}
 
 describe("actual viewer native provider integration (authored bridge, real engine)",()=>{
+  it("distinguishes a saved entrance tap from a current native camera anchor",async()=>{
+    vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");render(<Host/>);geometry();await start();
+    tap(100);
+    expect(screen.getByRole("status")).toHaveTextContent("Location saved. Camera alignment is waiting.");
+    expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
+    deliver(response(1,1));
+    expect(screen.getByRole("status")).toHaveTextContent("Camera motion ready. Confirm where you are now.");
+    expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
+    tap(200);
+    expect(screen.getByRole("status")).toHaveTextContent("Move, then confirm a second position on the same page.");
+    deliver(response(3,2));tap(400);
+    expect(screen.getByRole("status")).toHaveTextContent("accuracy unknown");
+    expect(screen.getByLabelText("Experimental estimated location")).toBeInTheDocument();
+    const fixes=accept.mock.calls.map(([event])=>event as IndoorTrackingEvent).filter(event=>event.kind==="confirm-location");
+    expect(fixes).toHaveLength(3);
+    expect(transport.sent.filter(row=>row.kind==="start")).toHaveLength(1);
+  });
   it("uses real PDF geometry and two explicit taps; incoming native poses never confirm a location",async()=>{
     vi.useFakeTimers();const accept=vi.spyOn(IndoorTrackingEngine.prototype,"accept");render(<Host/>);geometry();await start();
     deliver(response(1,1));expect(transport.webXR).not.toHaveBeenCalled();
@@ -123,7 +140,7 @@ describe("actual viewer native provider integration (authored bridge, real engin
     const after=basaltViewerFixture(6,5);after.diagnostic.raw.worldEpoch="new-worker-world";after.diagnostic.raw.frameEpoch="new-backend-frame";
     if(after.nativeEvent.kind!=="provider-pose")throw new Error("fixture");after.nativeEvent.pose.frameEpoch="new-backend-frame";
     deliver(packet(after));expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
-    expect(screen.getByText("Confirm where you are to align camera motion.")).toBeInTheDocument();
+    expect(screen.getByText("Camera motion ready. Confirm where you are now.")).toBeInTheDocument();
   });
   it("pauses/stops native delivery and requires a fresh request after resume",async()=>{
     vi.useFakeTimers();render(<Host/>);geometry();await start();deliver(response(1,1));const old=response(2,2);

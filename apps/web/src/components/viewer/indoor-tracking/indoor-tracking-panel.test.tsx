@@ -161,9 +161,10 @@ describe("actual-viewer location control", () => {
       act(() => vi.advanceTimersByTime(200));
     };
     confirm(100);
+    expect(screen.getByRole("status")).toHaveTextContent("Location saved. Camera alignment is waiting.");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Camera motion" })); });
     act(() => { pose(0); vi.advanceTimersByTime(200); });
-    expect(screen.getByRole("status")).toHaveTextContent("Confirm where you are to align camera motion.");
+    expect(screen.getByRole("status")).toHaveTextContent("Camera motion ready. Confirm where you are now.");
     expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
     confirm(100);
     expect(screen.getByRole("status")).toHaveTextContent("Move, then confirm a second position on the same page.");
@@ -175,7 +176,7 @@ describe("actual-viewer location control", () => {
     act(() => pose(1)); confirm(200);
     expect(screen.getByRole("status")).toHaveTextContent("accuracy unknown");
     act(() => { pose(2, "lost"); vi.advanceTimersByTime(200); pose(3); vi.advanceTimersByTime(200); });
-    expect(screen.getByRole("status")).toHaveTextContent("Confirm where you are to align camera motion.");
+    expect(screen.getByRole("status")).toHaveTextContent("Camera motion ready. Confirm where you are now.");
     expect(screen.queryByLabelText("Experimental estimated location")).toBeNull();
   });
 

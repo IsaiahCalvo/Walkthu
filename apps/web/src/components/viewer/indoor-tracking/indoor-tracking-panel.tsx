@@ -196,8 +196,10 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
 
   const activeFixing = fixing && enabled && !suspended;
   const nativePoseAvailable = snapshot.availableProviderIds.some(id => id === "android-arcore-conditional" || id === "basalt-observer-conditional" || id === "original-flow-observer-conditional");
-  const instruction = snapshot.state === "awaiting-registration" || snapshot.state === "no-fix" ?
-    snapshot.registrationProgress === "needs-first-fix" ? "Confirm where you are to align camera motion." :
+  const instruction = snapshot.state === "awaiting-provider" && snapshot.lastConfirmedFix ?
+    "Location saved. Camera alignment is waiting." :
+    snapshot.state === "awaiting-registration" || snapshot.state === "no-fix" ?
+    snapshot.registrationProgress === "needs-first-fix" ? "Camera motion ready. Confirm where you are now." :
       snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
         snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
   if (!enabled || suspended) return null;
