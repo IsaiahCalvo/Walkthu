@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "toolReportedWallSeconds": 0.222695431,
+  "error": "row-count-cap",
+  "scope": "post-only metadata analyzer; no estimator/GT execution",
+  "cause": "Trace reader reused201 raw-frame line cap; trace ledger legitimately contains separate record/footer entries. Correcting only bounded trace-line cap to408; raw201 cap unchanged."
+}
