@@ -202,17 +202,20 @@ camera, yield-on-missing-lookahead, immutable emissions and explicit EOF/reset.
 All source and host nanoseconds cross JavaScript as canonical decimal strings;
 ingestion and consumption remain separate. Camera retry identity excludes the
 transport request counter. Missing clocks, revised emissions and unsupported
-eligibility are rejected. Actual numerical C ABI execution is pending its
-thin-wrapper build; the nine real-WASI/mock-ABI host checks and fourteen caller/
-transport checks are deliberately labelled as boundary evidence.
+eligibility are rejected. Actual numerical C ABI execution is delivered below; the nine earlier
+real-WASI/mock-ABI host checks and fourteen caller/transport checks remain
+separately labelled boundary evidence.
 
 The [device-profile experiment](jsfeat-device-profiles.md) completes 3,845
 queries, but higher resolution does not deliver sustained tracking: 156/1,201
 supported queries at both 320×240 and 512×384, followed by loss after 7.750 s;
 160×120 supports ten queries. Empty/frozen controls qualify zero. The 389-check
 independent final publication audit is additive and preserves the original
-pending snapshot. No repeated run or threshold tuning is claimed. One causal
-feature-replenishment candidate is the next separately frozen implementation.
+pending snapshot. No repeated run or threshold tuning is claimed. The separately frozen causal replenishment candidate also fails to extend
+support: 156/1,201 nominal queries, despite additional feature packets. Its
+1,443-query run and independent 428-check audit are retained in
+[jsfeat-replenishment-results.md](jsfeat-replenishment-results.md); no tuning
+or canonical frontend promotion follows that negative result.
 
 The [capture contract](go-vio-capture-contract.md) records clock/processing
 unknowns explicitly. Exact mechanical rounding is not acquisition precision;
@@ -249,9 +252,24 @@ The earlier 98-leaf/84-test preflight receipt is a historical checkpoint before
 the separately committed kernel stage 2, not a claim about unchanged source.
 
 The remaining actual-viewer connection cannot use invented inputs: its current
-camera source exposes no calibrated intrinsics/extrinsics/acquisition and there
-is no browser IMU ingress. A real motion-capture source is being implemented in
-the existing panel and bounded local journal. It preserves permissions, raw
+camera source exposes no calibrated intrinsics/extrinsics/acquisition and its
+new browser IMU ingress remains unqualified for source acquisition and pairing.
+The real motion-capture source is integrated in the existing panel and bounded
+local journal, with 64 focused tests, web types and scoped lint passing in its
+author checkout. Parent full-app/browser checks are pending. It preserves permissions, raw
 units, event timestamps and separate receipts without authorizing a reactor
 create or a metric pose. The source/calibration/carry limitation is concrete;
 no paid SDK, guessed benchmark calibration or new owner walk is substituted.
+
+
+## Actual graph-support counterexamples
+
+The [native observer](basalt-support-observer-results.md) executes all 726 authored
+queries and four malformed admission probes. It retains unchanged math object
+bytes and exposes actual pre/post graph counts and solver status. Its real audit
+passes 170 checks and all 80 publication hashes match. Empty vision produces 100
+converged outputs while graph landmarks remain zero. The first 40 nominal mono
+queries have no landmarks, including 19 converged outputs. Counts and solver
+convergence are diagnostic, never geometric inlier/observability or recovery
+proof. Incremental observer integration is prepared separately; no existing
+reactor threshold, qualification or loss latch is changed.

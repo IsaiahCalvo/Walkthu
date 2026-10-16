@@ -33,9 +33,11 @@ phone walk, paid tool or hourly reminder is a dependency.
 - Real JSfeat device profiles complete 3,845 queries. At 320×240 and 512×384,
   only 156/1,201 queries support tracking (7.750 seconds of roughly 60 seconds);
   160×120 supports 10/1,201. Empty/frozen controls remain zero. Source, fixed
-  inputs, failures and final 389-check independent audit are committed. Next
-  disjoint experiment tests one frozen causal replenishment policy, preserving
-  original flow, current feature identities, confidence gates and loss latch.
+  inputs, failures and final 389-check independent audit are committed. The
+  separately frozen causal replenishment policy also completes 1,443 queries
+  but retains only 156/1,201 nominal supported outputs; its 428-check final
+  audit passes. More feature packets did not extend support. The canonical
+  frontend, confidence gates and loss latch are unchanged.
 - `experiments/go-vio-capture-contract` preserves actual raw binary64 IMU clocks,
   exact mechanical nanoseconds and processing provenance. Its receipt interval
   cannot establish camera acquisition, CoreMotion mapping, camera intrinsics or
@@ -44,19 +46,33 @@ phone walk, paid tool or hourly reminder is a dependency.
 - Continuity diagnostics distinguish raw estimator accuracy from a conservative
   support latch. Full-resolution lost-tail errors can stay small, but the real
   JSfeat tail can reach metres. High feature counts cannot authorize recovery.
-  The actual graph/optimizer observer remains separately source-cleared and
-  queued for compilation, rather than represented as proved health telemetry.
+  The actual graph/optimizer observer now compiles and executes 726 authored
+  queries. Empty vision produces 100 converged states with no landmarks; the
+  nominal mono prefix has 19 converged states among its first 40 zero-map
+  queries. Solver convergence and raw counts cannot establish healthy vision
+  or recovery. Its real native audit passes 170 checks; the 80-leaf publication
+  hashes match. Incremental observer integration is a separate active lane.
 
-Parent source checks verify 98 publication entries and 84 authored controls;
-see `docs/research/indoor-final-integration/persistent-preflight-parent.json`.
-These checks do not repeat a physical walk or a raw numerical replay. The
-application source and stable phone lab/QR/inbox are unchanged by this checkpoint.
-The actual viewer still lacks browser IMU ingress and has unknown camera model/
-acquisition. Real user-initiated motion capture is now being implemented in its
-existing panel/journal, without fake calibration or a backend pose. Graph
-observer execution, feature replenishment and OpenVINS discovery/calibration are
-separate active lanes. Inspect live agents and explicit no-child handoffs before
-starting another compiler; this document is not a stale queue-release signal.
+Parent current persistent checks verify 100 publication entries and 18 kernel
+controls; see `persistent-actual-parent.json`. The earlier 98-entry/84-control
+preflight proof remains historical. An additional independent publication
+recheck verifies observer/replenishment identities and eight cheap authored
+observer controls, without repeating numerical data.
+
+Actual user-initiated browser motion capture is now integrated in the existing
+viewer panel/journal. It starts in the explicit camera+motion click, independently
+handles permission, preserves raw units/event time/separate receipt clocks, and
+stops on pause/disable/unmount. Sixty-four focused tests, web types and scoped
+lint pass in its author worktree; parent integrated full-app/browser checks are
+pending. The real-browser harness now covers raw motion, missing/invalid fields,
+rollback epochs and pause detachment alongside current camera IDs. None of those
+authored events qualify hardware, shared acquisition timing, calibration or a
+backend pose. The app still has unknown camera model/extrinsics/acquisition.
+
+Original optical-flow source reuse and bounded local online-calibration build
+remain active disjoint lanes. Inspect live agents and explicit no-child handoffs
+before starting another compiler; this document is not a queue-release signal.
+The stable phone lab/QR/inbox and production remain unchanged.
 
 ## Durable state and boundaries
 
