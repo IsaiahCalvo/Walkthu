@@ -1,0 +1,434 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  27 passed (27)
+      Tests  548 passed (548)
+   Start at  16:48:06
+   Duration  15.11s (transform 4.42s, setup 0ms, import 6.10s, tests 7.25s, environment 19ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+
+stdout | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view
+[draw:canvas:hydrate] { walkthroughId: 'walkthrough-smoke', totalStrokes: 0, pages: 0 }
+
+stderr | src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-1:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-1&pageIndex=0'
+}
+[draw:canvas:annotations-load-failed] {
+  pageKey: 'floor-2:0',
+  reason: 'Failed to parse URL from /api/walkthroughs/walkthrough-smoke/annotations?floorId=floor-2&pageIndex=0'
+}
+
+ ❯ |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx (4 tests | 2 failed) 12149ms
+     × renders a walkthrough-like viewer and opens a pin notes workflow 6271ms
+     × runs page linking in the real host while preserving the mounted canvas, annotation selection and view 1748ms
+ ❯ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts (22 tests | 2 failed) 216300ms
+     × keeps the exact public signature and body behavior behind a private definer 37979ms
+     × fails closed before mutation when KAL-353 or KAL-358 catalog state drifts 36431ms
+ ❯ |postgres-integration| src/lib/annotation-mutation-postgres.test.ts (38 tests | 1 failed) 258292ms
+     × exists as one additive transaction with minimum RPC grants 34451ms
+ ❯ |postgres-integration| src/lib/auth-account-delete-cascade-postgres.test.ts (24 tests | 1 failed) 190675ms
+     × fails closed unless both protected triggers retain their exact functions and event contracts 46397ms
+ ❯ |postgres-integration| src/lib/audio-rollout-postgres.test.ts (18 tests | 1 failed) 147590ms
+     × rejects conflicting exact references without rejecting identical duplicates 44772ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > renders a walkthrough-like viewer and opens a pin notes workflow
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/walkthrough-viewer.smoke.test.tsx:379:3
+    377|   });
+    378|
+    379|   it("renders a walkthrough-like viewer and opens a pin notes workflow…
+       |   ^
+    380|     const noteEvents: CustomEvent[] = [];
+    381|     const removeNotesChanged = addWalkthroughEventListener(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  |unit| src/components/viewer/walkthrough-viewer.smoke.test.tsx > Walkthrough viewer smoke > runs page linking in the real host while preserving the mounted canvas, annotation selection and view
+TestingLibraryElementError: Unable to find role="button" and name "Pin Kitchen sink note"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"plh-host viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"[39m
+      [33mdata-linking[39m=[32m"false"[39m
+      [33mdata-mode[39m=[32m"edit"[39m
+      [33mdata-testid[39m=[32m"walkthrough-viewer"[39m
+      [33mstyle[39m=[32m"color: var(--text-primary);"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative z-50 shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"[39m
+        [33mdata-readonly[39m=[32m"false"[39m
+        [33mdata-testid[39m=[32m"viewer-toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-0.5 border-r border-[var(--border-1)] pr-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Undo"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"[39m
+                  [33mdata-action[39m=[32m"undo"[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"h-3.5 w-3.5"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M9 14L5 10L9 6"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M5 10H16C18.2091 10 20 11.7909 20 14C20 16.2091 18.2091 18 16 18H15"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Redo"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"[39m
+                  [33mdata-action[39m=[32m"redo"[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"h-3.5 w-3.5"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M15 14L19 10L15 6"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19 10H8C5.79086 10 4 11.7909 4 14C4 16.2091 5.79086 18 8 18H9"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mx-auto flex min-w-max items-center gap-0.5"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Pan tool"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"[39m
+                  [33mdata-active[39m=[32m"false"[39m
+                  [33mdata-tool[39m=[32m"pan"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"block bg-current h-4 w-[14px]"[39m
+                    [33mstyle[39m=[32m"mask: url('/survey-icons/pan-hand-closed.svg') center / contain no-repeat; mask-mode: alpha; -webkit-mask: url('/survey-icons/pan-hand-closed.svg') center / contain no-repeat;"[39m
+                  [36m/>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Select tool"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"plh-host viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"[39m
+      [33mdata-linking[39m=[32m"false"[39m
+      [33mdata-mode[39m=[32m"edit"[39m
+      [33mdata-testid[39m=[32m"walkthrough-viewer"[39m
+      [33mstyle[39m=[32m"color: var(--text-primary);"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative z-50 shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"[39m
+        [33mdata-readonly[39m=[32m"false"[39m
+        [33mdata-testid[39m=[32m"viewer-toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-0.5 border-r border-[var(--border-1)] pr-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Undo"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"[39m
+                  [33mdata-action[39m=[32m"undo"[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"h-3.5 w-3.5"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M9 14L5 10L9 6"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M5 10H16C18.2091 10 20 11.7909 20 14C20 16.2091 18.2091 18 16 18H15"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Redo"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"[39m
+                  [33mdata-action[39m=[32m"redo"[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"h-3.5 w-3.5"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M15 14L19 10L15 6"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19 10H8C5.79086 10 4 11.7909 4 14C4 16.2091 5.79086 18 8 18H9"[39m
+                      [33mfill[39m=[32m"none"[39m
+                      [33mstroke[39m=[32m"currentColor"[39m
+                      [33mstroke-linecap[39m=[32m"round"[39m
+                      [33mstroke-linejoin[39m=[32m"round"[39m
+                      [33mstroke-width[39m=[32m"2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mx-auto flex min-w-max items-center gap-0.5"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Pan tool"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"[39m
+                  [33mdata-active[39m=[32m"false"[39m
+                  [33mdata-tool[39m=[32m"pan"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"block bg-current h-4 w-[14px]"[39m
+                    [33mstyle[39m=[32m"mask: url('/survey-icons/pan-hand-closed.svg') center / contain no-repeat; mask-mode: alpha; -webkit-mask: url('/survey-icons/pan-hand-closed.svg') center / contain no-repeat;"[39m
+                  [36m/>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex shrink-0"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Select tool"[39m
+                  [33mclass[39m=[32m"flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)...
+ ❯ waitForWrapper ../../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/viewer/walkthrough-viewer.smoke.test.tsx:470:30
+    468|     const originalPage = document.querySelector('[data-page-key="floor…
+    469|     const originalImages = screen.getAllByTestId("image-renderer");
+    470|     const pin = await screen.findByRole("button", { name: "Pin Kitchen…
+       |                              ^
+    471|     fireEvent.doubleClick(pin);
+    472|     const popup = await screen.findByTestId("pin-popup");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  |postgres-integration| src/lib/annotation-mutation-postgres.test.ts > KAL-351 annotation mutation migration > exists as one additive transaction with minimum RPC grants
+Error: Hook timed out in 30000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/lib/annotation-mutation-postgres.test.ts:39:1
+     37| // WASM startup is fixture work: cold readiness exceeded the assertion…
+     38| // Keep migration/security SQL in each test, and retain a fresh databa…
+     39| beforeEach(async () => {
+       | ^
+     40|   preparedDatabase = new PGlite();
+     41|   databases.push(preparedDatabase);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  |postgres-integration| src/lib/audio-rollout-postgres.test.ts > KAL-321 executable PostgreSQL 17 rollout contract > rejects conflicting exact references without rejecting identical duplicates
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/audio-rollout-postgres.test.ts:618:3
+    616|   });
+    617|
+    618|   it("rejects conflicting exact references without rejecting identical…
+       |   ^
+    619|     const db = await createDatabase({ seedBackfill: false });
+    620|     await db.exec(expandSql);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  |postgres-integration| src/lib/auth-account-delete-cascade-postgres.test.ts > KAL-362 Supabase Auth account deletion cascade > fails closed unless both protected triggers retain their exact functions and event contracts
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/auth-account-delete-cascade-postgres.test.ts:1401:3
+    1399|   });
+    1400|
+    1401|   it("fails closed unless both protected triggers retain their exact f…
+       |   ^
+    1402|     const disabled = await createDatabase();
+    1403|     await disabled.exec(migrationSql);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > keeps the exact public signature and body behavior behind a private definer
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/imported-pdf-annotation-edits-postgres.test.ts:110:3
+    108|   });
+    109|
+    110|   it("keeps the exact public signature and body behavior behind a priv…
+       |   ^
+    111|     const before = await deployedDatabase({ applyKal359: false });
+    112|     const beforeBody = await functionBody(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts > KAL-359 imported PDF annotation RPC boundary > fails closed before mutation when KAL-353 or KAL-358 catalog state drifts
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/imported-pdf-annotation-edits-postgres.test.ts:255:3
+    253|   });
+    254|
+    255|   it("fails closed before mutation when KAL-353 or KAL-358 catalog sta…
+       |   ^
+    256|     const kal353Drift = await deployedDatabase({ applyKal359: false });
+    257|     await kal353Drift.exec(`
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  5 failed | 293 passed (298)
+      Tests  7 failed | 2166 passed (2173)
+   Start at  16:48:23
+   Duration  1160.95s (transform 51.58s, setup 16.93s, import 171.77s, tests 1386.41s, environment 423.78s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run
