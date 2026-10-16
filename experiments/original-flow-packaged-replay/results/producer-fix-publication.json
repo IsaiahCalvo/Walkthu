@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-public-packaged-additive-repair/v1",
+  "historicalPublication": {
+    "path": "results/publication.json",
+    "sha256": "52be3dd3b55021b111473686bf484750a5c69156c4a76933bb9224a99ea144b4"
+  },
+  "leaves": [
+    {
+      "path": "results/producer-fix/interpretation.md",
+      "bytes": 627,
+      "sha256": "44cbd720e141945f90c27807e83b677a3d47e206b3853e03d74ebd41e65d5b63"
+    },
+    {
+      "path": "results/producer-fix/receipt.json",
+      "bytes": 944,
+      "sha256": "13f337af338fa7b93841cfc0639daa51411604495b68c48aa2c0e81f2cfd383d"
+    },
+    {
+      "path": "results/producer-fix/source-plan.json",
+      "bytes": 675,
+      "sha256": "117b207935ee6a5e944c03f18122784f80415b2230f7f14a374292a44fe4565f"
+    },
+    {
+      "path": "results/producer-fix/stdout.txt",
+      "bytes": 842,
+      "sha256": "f8f7c05e0f3fd5ef8a6e11d3c80ec608374cde7fe229203fb19c06f7b8d86d5e"
+    }
+  ]
+}

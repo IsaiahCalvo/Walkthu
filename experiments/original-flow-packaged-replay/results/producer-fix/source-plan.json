@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "b54cea29",
+  "expectedControls": 3,
+  "wholeCapSeconds": 120,
+  "inputs": {
+    "producer-owner.cjs": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1",
+    "producer-owner.test.cjs": "6478f6726231b07a06b8e235c704db5a5ba801f91198115040f8b08dcd18ebd1",
+    "browser.cjs": "15e49f35684f070f4a130d7b83bd26731785e84320564546ffaedc4d25e25075"
+  },
+  "changedScope": "browser producer close-event ownership only; no Worker/math/gate/model/pixel changes",
+  "browserReplay": "not executed; original oldplan historical; current browser hash intentionally differs and oldsource guard rejects fresh run",
+  "originalWholeFailureUnchanged": true
+}
