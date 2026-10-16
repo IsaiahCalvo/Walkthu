@@ -13,7 +13,45 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 20:36 UTC
+## Current execution checkpoint — 2026-10-16 20:41 UTC
+
+New Native37677fcc APK assembly c7defe3b ACTUALLY PASSES957.975870s/3600,
+all guarded sources/tools/both asset namespaces unchanged, owned0. Independent
+both-required APK inspection passes2.369637s:56,395,194B,
+SHA25607b440a3fbad1e1734ffc208daff1c72874a98ba27a4b67da27f0059dc683101,
+26 ELF64x86_64 libraries, exact old7/new8 assets. Immutable0444 copy retained.
+This is packaging evidence, not installed runtime/device accuracy. Tracking
+found Expo's updates-resource task UP-TO-DATE despite native source changes;
+packaged runtime fingerprint remains the older30fc value. Fresh installed-SDK
+fingerprint/source-cache audit is active before guest or compatibility claims.
+
+The actual panel/page-link defect is reproduced and fixed98522284: page-link
+focus hides controls/cancels pending position taps while native ingress, request,
+world and journal continue. Real useViewerPageLinks + actual native provider/
+engine tests pass26/26 in90.911752s/180; read-only/disabled/unmount/pause still
+stop, and OriginalFlow now has its connected label. Original2 failures retained;
+scoped lint passes35.111512s/90. Root deliberately stopped only v9's supervisor
+BEFORE source replacement:959.566365s, source unchanged/owned0, lint+624shared
+pass, web partial/no whole pass. Fresh full-v10 will verify this final app batch
+on pinnedNode22/two workers/CPU1,4; keep its guarded source trees frozen.
+
+Producer source007a9729/9aad8f7e/611a190a and guarded builder7122d402 are now
+integrated.28 core/38 final collector controls pass; no estimator artifact or
+actual certificate replay exists yet. After native assembly, Mono conditionally
+starts one fresh observed-estimator compile onCPU3 with0.5s sampled conservative
+15GiB memory/OOM/512MiB disk guards,900s whole/840execution. Resource-planSHA
+78a9faf9cf72c16330127dc783cc0a183a7ef01ec001aa77c61e2f8256b45d6e.
+Guest remains queued until that compile and fingerprint audit are terminal.
+JS separately prepares a provided-public-profile packaged Worker replay: current
+native4fbd correctly refuses TUM's provided DS/rig provenance, so no relabelled
+Android acquisition or pinhole approximation is permitted. Existing app/assets
+and strict provider/timing gates remain unchanged.
+
+Goal continues; no full application/runtime/physical quality completion claim.
+StableGoQR/lab/inbox/production unchanged; no paid service/build, new walk,
+mandatory survey/AI/customer upload or hourly reminder.
+
+## Earlier execution checkpoint — 2026-10-16 20:36 UTC
 
 Native c7defe3b is still frozen on37677fcc. Both capture/asset Kotlin modules
 compiled, and actual release Metro bundling passes11.334s/970modules: the new
