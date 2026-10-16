@@ -120,14 +120,45 @@ internal data class ImageGeometry(
     require((width - 1L) * pixelStride < rowStride)
   }
 }
+internal enum class CaptureOutputProfile(val wireName: String, val maxWidth: Int, val maxHeight: Int) {
+  DIAGNOSTIC("diagnostic-160x120", 160, 120),
+  TRACKING("tracking-320x240", 320, 240);
+  companion object {
+    fun fromWire(value: String?): CaptureOutputProfile? =
+      if (value == null) DIAGNOSTIC else values().firstOrNull { it.wireName == value }
+  }
+}
+
+/** Props commit together: active may arrive before profile in the same RN batch. */
+internal class CaptureOutputSettings {
+  private var requestedProfile: String? = null
+  private var requestedActive = false
+  private var ready = false
+  private var resetRequired = false
+  var profile = CaptureOutputProfile.DIAGNOSTIC
+    private set
+  val active get() = ready && requestedActive && !resetRequired
+  fun setActive(value: Boolean) { requestedActive = value; if (!value) resetRequired = false }
+  fun setProfile(value: String?) { requestedProfile = value }
+  fun commit(acquired: Boolean): String? {
+    ready = true
+    val next = CaptureOutputProfile.fromWire(requestedProfile)
+    if (next == null) { resetRequired = true; return "output-profile-invalid" }
+    val changed = next != profile
+    profile = next
+    if (acquired && requestedActive && changed) { resetRequired = true; return "output-profile-changed-reset-required" }
+    return null
+  }
+}
+
 internal data class GrayFrame(val width: Int, val height: Int, val bytes: ByteArray)
 
 /** Unrotated cropped Y samples. Floor sampling and integer geometry are emitted verbatim. */
-internal fun copyGray(source: ByteBuffer, geometry: ImageGeometry): GrayFrame {
+internal fun copyGray(source: ByteBuffer, geometry: ImageGeometry, profile: CaptureOutputProfile = CaptureOutputProfile.DIAGNOSTIC): GrayFrame {
   geometry.validate()
   val cropWidth = geometry.right - geometry.left
   val cropHeight = geometry.bottom - geometry.top
-  val scale = minOf(1.0, 160.0 / cropWidth, 120.0 / cropHeight)
+  val scale = minOf(1.0, profile.maxWidth.toDouble() / cropWidth, profile.maxHeight.toDouble() / cropHeight)
   val outputWidth = maxOf(1, (cropWidth * scale).toInt())
   val outputHeight = maxOf(1, (cropHeight * scale).toInt())
   val output = ByteArray(outputWidth * outputHeight)

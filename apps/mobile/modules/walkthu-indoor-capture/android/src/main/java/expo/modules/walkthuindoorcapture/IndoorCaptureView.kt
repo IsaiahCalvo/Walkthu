@@ -58,7 +58,8 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   private val main = ContextCompat.getMainExecutor(context)
   private val previewView = PreviewView(context)
   private val generations = Generation()
-  private var desired = false
+  private val outputSettings = CaptureOutputSettings()
+  private val desired get() = outputSettings.active
   private var destroyed = false
   private var initialized = false
   private var owner: LifecycleOwner? = null
@@ -74,7 +75,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     var lastVector: List<Double>? = null
     var lastTimestampNs: String? = null
   }
-  private class Session(val ticket: Long) {
+  private class Session(val ticket: Long, val outputProfile: CaptureOutputProfile) {
     val key = UUID.randomUUID().toString()
     val thread = HandlerThread("walkthu-indoor-capture").apply { start() }
     val worker = Handler(thread.looper)
@@ -137,8 +138,13 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   }
 
   fun setActive(active: Boolean) {
-    desired = active
-    if (active) begin() else halt("off", "explicit-stop")
+    outputSettings.setActive(active)
+  }
+  fun setOutputProfile(profile: String?) { outputSettings.setProfile(profile) }
+  fun didUpdateProps() {
+    val reason = outputSettings.commit(current != null)
+    if (reason != null) { halt("failed", reason); return }
+    if (desired) begin() else halt("off", "explicit-stop")
   }
   fun acknowledgeFrame(token: String) = current?.frameAck?.acknowledge(token) ?: false
   fun acknowledgeImu(token: String) = current?.imuAck?.acknowledge(token) ?: false
@@ -150,7 +156,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   }
   fun dispose() {
     destroyed = true
-    desired = false
+    outputSettings.setActive(false)
     halt("off", "view-disposed")
     owner?.lifecycle?.removeObserver(this)
     owner = null
@@ -207,7 +213,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       status("permission-required", "camera-permission-not-granted"); return
     }
     if (!acquire(this)) { status("failed", "module-camera-lease-busy"); return }
-    val session = try { Session(generations.advance()) } catch (_: Exception) {
+    val session = try { Session(generations.advance(), outputSettings.profile) } catch (_: Exception) {
       release(this); status("failed", "capture-worker-start-failed"); return
     }
     current = session
@@ -403,7 +409,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       val crop = image.cropRect
       val geometry = ImageGeometry(image.width, image.height, crop.left, crop.top, crop.right, crop.bottom,
         plane.rowStride, plane.pixelStride, image.imageInfo.rotationDegrees)
-      val gray = copyGray(plane.buffer, geometry)
+      val gray = copyGray(plane.buffer, geometry, session.outputProfile)
       val matched = session.join.take(stamp)
       // Attribute optical changes to an exactly matched image, never to result delivery order.
       if (matched != null) {
@@ -458,7 +464,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         "captureResult" to matched?.fields, "sourceDimensions" to listOf(image.width, image.height),
         "cropRect" to listOf(crop.left, crop.top, crop.right, crop.bottom), "sourceRowStride" to plane.rowStride, "sourcePixelStride" to plane.pixelStride,
         "rotationDegreesToUpright" to geometry.rotationDegrees, "rotationAppliedToPixels" to false, "mirroring" to "unknown",
-        "outputWidth" to gray.width, "outputHeight" to gray.height, "outputRowStride" to gray.width, "format" to "gray8",
+        "outputProfile" to session.outputProfile.wireName, "outputWidth" to gray.width, "outputHeight" to gray.height, "outputRowStride" to gray.width, "format" to "gray8",
         "pixelTransform" to "sourceX=left+floor((2*x+1)*cropWidth/(2*outputWidth));sourceY=top+floor((2*y+1)*cropHeight/(2*outputHeight));no-rotation",
         "pixelsBase64" to if (pixelsEnabled) Base64.encodeToString(gray.bytes, Base64.NO_WRAP) else null,
         "droppedForUnacknowledgedFrame" to session.frameAck.dropped.toString(), "droppedUnmatchedCaptureResults" to session.join.dropped.toString(),

@@ -1,6 +1,10 @@
+import type { NativeCaptureOutputProfile } from "./capture-output-profile";
 import type { Ref } from "react";
 import { Platform, type ViewProps } from "react-native";
 import { requireNativeViewManager, requireOptionalNativeModule } from "expo-modules-core";
+
+export { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, NATIVE_CAPTURE_OUTPUT_PROFILES } from "./capture-output-profile";
+export type { NativeCaptureOutputProfile } from "./capture-output-profile";
 
 /** Native read captured during the view call, never a camera acquisition timestamp. */
 export type NativeElapsedRealtimeClockRead = {
@@ -26,6 +30,8 @@ export type IndoorCaptureProps = ViewProps & {
   active: boolean;
   /** Default false. Local grayscale bytes must never enter session journals or uploads. */
   pixelsEnabled?: boolean;
+  /** Explicit processing budget; active changes retire capture and require a fresh start. */
+  outputProfile?: NativeCaptureOutputProfile;
   onCaptureStatus?: (event: { nativeEvent: Record<string, unknown> }) => void;
   onFrame?: (event: { nativeEvent: Record<string, unknown> }) => void;
   onImu?: (event: { nativeEvent: Record<string, unknown> }) => void;

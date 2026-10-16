@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { Camera } from "expo-camera";
 import { getIndoorCaptureView, type IndoorCaptureViewHandle } from "../../../modules/walkthu-indoor-capture";
+import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import * as NativeCaptureSource from "../../../modules/walkthu-indoor-capture";
 import { IndoorCaptureController, type IndoorCaptureProcessor, type IndoorCaptureSnapshot, type NativeDiagnostic } from "./indoor-capture-controller";
 
@@ -24,8 +25,10 @@ export type IndoorCaptureDiagnostics = Readonly<{
 }>;
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
-export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics }: {
+export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics, outputProfile = DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE }: {
   processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
+  /** Opt-in budget only. Callers must separately qualify a tracking model before selecting it. */
+  outputProfile?: NativeCaptureOutputProfile;
   onDiagnostics?(summary: IndoorCaptureDiagnostics): void;
 }) {
   // This only resolves the native component type. Permission and camera mounting stay explicit.
@@ -37,11 +40,11 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
     const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
-      requestPermission: () => Camera.requestCameraPermissionsAsync(), processor,
+      requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile,
       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
       onChange: snapshot => setRendered({ owner: next, snapshot }) });
     return next;
-  }, [processor, NativeView]);
+  }, [processor, NativeView, outputProfile]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
@@ -68,7 +71,7 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
   return (
     <View style={styles.container}>
       {snapshot.active && NativeView ? (
-        <NativeView style={styles.preview} active pixelsEnabled={snapshot.pixelsEnabled}
+        <NativeView style={styles.preview} active pixelsEnabled={snapshot.pixelsEnabled} outputProfile={outputProfile}
           ref={attach}
           onCaptureStatus={event => controller.status(ticket, event.nativeEvent)}
           onFrame={event => { void controller.receiveFrame(ticket, event.nativeEvent); }}

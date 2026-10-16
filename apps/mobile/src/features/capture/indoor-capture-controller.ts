@@ -1,3 +1,4 @@
+import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, NATIVE_CAPTURE_OUTPUT_PROFILES, isNativeCaptureOutputProfile, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import { VisualFeatureTracker } from "../../../../../experiments/visual-features/tracker.js";
 import { FeatureObservationAdapter, type FeatureObservationResult } from "../../../../../experiments/visual-features/feature-observations.js";
 import { mapIndoorClockBracket, qualifyAndroidCaptureFrame, type AndroidCaptureOwner, type AndroidCaptureQualification,
@@ -98,6 +99,7 @@ const nativeToken = (value: string, epoch: string, stream: "frame-transport" | "
 export type NativeCaptureFrame = Readonly<{
   token: string; sessionEpoch: string; frameId: string; frameEpoch: string;
   sourceClock: RawClock; receiptClock: RawClock;
+  outputProfile: NativeCaptureOutputProfile;
   outputWidth: number; outputHeight: number; outputRowStride: number;
   rotationDegreesToUpright: number; pixelsBase64: string | null;
   sourceDimensions: readonly [number, number]; cropRect: readonly [number, number, number, number];
@@ -163,19 +165,23 @@ function clock(value: unknown, epoch: string): RawClock | null {
   if (value.timestampSource !== undefined && value.timestampSource !== "unknown" && value.timestampSource !== "api-reported-realtime") return null;
   return Object.freeze({ id: value.id, epoch, value: value.value, unit: "ns", semantics: value.semantics, timestampSource: value.timestampSource as RawClock["timestampSource"] ?? null });
 }
-function frame(value: unknown): NativeCaptureFrame | null {
+function frame(value: unknown, expectedProfile: NativeCaptureOutputProfile): NativeCaptureFrame | null {
   if (!object(value) || value.protocol !== PROTOCOL || value.kind !== "camera-frame-candidate" || !id(value.token) || !id(value.sessionEpoch) || !id(value.frameId) || !ns(value.frameEpoch) || !nativeToken(value.token, value.sessionEpoch, "frame-transport")) return null;
   const sourceClock = clock(value.sourceClock, value.sessionEpoch), receiptClock = clock(value.receiptClock, value.sessionEpoch);
+  // Legacy native builds omitted this field and can supply only the original diagnostic budget.
+  const outputProfile = value.outputProfile === undefined ? DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE : value.outputProfile;
+  if (!isNativeCaptureOutputProfile(outputProfile) || outputProfile !== expectedProfile) return null;
+  const limits = NATIVE_CAPTURE_OUTPUT_PROFILES[outputProfile];
   const width = value.outputWidth, height = value.outputHeight;
   if (!sourceClock || !receiptClock || sourceClock.id !== "android-camera-imageinfo" || receiptClock.id !== "android-elapsed-realtime" || sourceClock.semantics !== "api-image-timestamp" || receiptClock.semantics !== "receipt-only" ||
-    !integer(width, 1, 160) || !integer(height, 1, 120) || value.outputRowStride !== width || value.format !== "gray8" ||
+    !integer(width, 1, limits.maxWidth) || !integer(height, 1, limits.maxHeight) || value.outputRowStride !== width || value.format !== "gray8" ||
     value.rotationAppliedToPixels !== false || ![0, 90, 180, 270].includes(value.rotationDegreesToUpright as number) ||
     !Array.isArray(value.sourceDimensions) || value.sourceDimensions.length !== 2 || !value.sourceDimensions.every(x => integer(x, 1, 8192)) ||
     !Array.isArray(value.cropRect) || value.cropRect.length !== 4 || !value.cropRect.every(x => integer(x, 0, 8192)) ||
     !integer(value.sourceRowStride, 1, 1048576) || !integer(value.sourcePixelStride, 1, 16)) return null;
   const [left, top, right, bottom] = value.cropRect as number[], [sourceWidth, sourceHeight] = value.sourceDimensions as number[];
   if (left >= right || top >= bottom || right > sourceWidth || bottom > sourceHeight) return null;
-  if (value.pixelsBase64 !== null && (typeof value.pixelsBase64 !== "string" || value.pixelsBase64.length !== 4 * Math.ceil(width * height / 3))) return null;
+  if (value.pixelsBase64 !== null && (typeof value.pixelsBase64 !== "string" || value.pixelsBase64.length > limits.maxBase64Characters || value.pixelsBase64.length !== 4 * Math.ceil(width * height / 3))) return null;
   if (typeof value.pixelTransform !== "string" || value.pixelTransform.length > 512 || value.nativeFrameId !== null || value.mappingErrorNs !== null ||
     value.intrinsics !== null || value.extrinsics !== null || value.acquisitionQualification !== "unknown" || value.backendCalibrationEligible !== false || value.mirroring !== "unknown") return null;
   let captureResult: RawCaptureResult | null = null;
@@ -193,7 +199,7 @@ function frame(value: unknown): NativeCaptureFrame | null {
       cropRegion: raw.cropRegion === null ? null : Object.freeze([...(raw.cropRegion as number[])]), interpretation: "raw-android-camera2-fields-not-transformed-video-calibration" });
   } else if (value.captureResultMatched !== false || value.captureResult !== null || value.captureResultFrameNumber !== null) return null;
   return Object.freeze({ token: value.token, sessionEpoch: value.sessionEpoch, frameId: value.frameId, frameEpoch: value.frameEpoch,
-    sourceClock, receiptClock, outputWidth: width, outputHeight: height, outputRowStride: width,
+    sourceClock, receiptClock, outputProfile, outputWidth: width, outputHeight: height, outputRowStride: width,
     rotationDegreesToUpright: value.rotationDegreesToUpright as number, pixelsBase64: value.pixelsBase64,
     sourceDimensions: Object.freeze([sourceWidth, sourceHeight]) as readonly [number, number],
     cropRect: Object.freeze([left, top, right, bottom]) as readonly [number, number, number, number], sourceRowStride: value.sourceRowStride, sourcePixelStride: value.sourcePixelStride,
@@ -244,6 +250,7 @@ function auxiliary(value: unknown): NativeAuxiliaryBatch | null {
 
 /** One packet per stream in flight; no event queue, journal, upload or retained pixel snapshots. */
 export class IndoorCaptureController {
+  private readonly outputProfile: NativeCaptureOutputProfile;
   private mounted = false;
   private appActive = true;
   private nativeEpoch: string | null = null;
@@ -272,9 +279,11 @@ export class IndoorCaptureController {
     cameraHandoffHistory: Object.freeze({ state: "unknown", value: null, reason: "camera-not-started" }),
     backendConsumedWatermark: null, cameraCalibration: null, cameraImuExtrinsics: null, metricPose: null, walkingHeadingRad: null };
   constructor(private readonly options: { available: boolean | (() => boolean); requestPermission(): Promise<{ granted: boolean }>; processor?: IndoorCaptureProcessor;
-    onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number;
+    onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number; outputProfile?: NativeCaptureOutputProfile;
     /** Synchronous native history/capability admission immediately before mounting the view. */
     beforeNativeCameraMount?(): "native-participant" | "unbrokered-history-recorded" | "unavailable" }) {
+    this.outputProfile = options.outputProfile ?? DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE;
+    if (!isNativeCaptureOutputProfile(this.outputProfile)) throw new RangeError("Capture output profile invalid");
     if (nextHostClockEpoch === Number.MAX_SAFE_INTEGER) throw new RangeError("Host clock epoch exhausted");
     this.hostClockEpoch = `capture-controller-host:${++nextHostClockEpoch}`;
   }
@@ -434,7 +443,7 @@ export class IndoorCaptureController {
   }
   async receiveFrame(ticket: number, raw: unknown): Promise<void> {
     if (!this.owns(ticket)) return;
-    const acceptedFrame = frame(raw), handle = this.transport;
+    const acceptedFrame = frame(raw, this.outputProfile), handle = this.transport;
     if (!acceptedFrame || !handle || acceptedFrame.sessionEpoch !== this.nativeEpoch) { this.stop("invalid-frame-envelope"); this.update({ phase: "failed" }); return; }
     const imuStatus = this.state.nativeDiagnostics.sensorReport?.details.sensors;
     // Independent current expectation comes from admitted session/frame ownership and the
@@ -537,7 +546,7 @@ export class IndoorCaptureController {
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 /** Strict canonical Base64 with an allocation bound before decoding; no image decoder or network. */
 export function decodeCaptureGray(value: string, pixels: number): Uint8Array {
-  if (!integer(pixels, 1, 19200) || value.length !== Math.ceil(pixels / 3) * 4) throw new Error("gray-size");
+  if (!integer(pixels, 1, NATIVE_CAPTURE_OUTPUT_PROFILES["tracking-320x240"].maxPixels) || value.length !== Math.ceil(pixels / 3) * 4) throw new Error("gray-size");
   const out = new Uint8Array(pixels); let offset = 0;
   for (let i = 0; i < value.length; i += 4) {
     const last = i + 4 === value.length, pad = last ? (3 - pixels % 3) % 3 : 0;

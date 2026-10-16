@@ -10,6 +10,8 @@ class WalkthuIndoorCaptureModule : Module() {
     View(IndoorCaptureView::class) {
       Events("onCaptureStatus", "onFrame", "onImu", "onAuxiliary")
       Prop("active") { view: IndoorCaptureView, active: Boolean -> view.setActive(active) }
+      Prop("outputProfile") { view: IndoorCaptureView, profile: String? -> view.setOutputProfile(profile) }
+      OnViewDidUpdateProps { view: IndoorCaptureView -> view.didUpdateProps() }
       Prop("pixelsEnabled") { view: IndoorCaptureView, enabled: Boolean -> view.pixelsEnabled = enabled }
       AsyncFunction("acknowledgeFrame") { view: IndoorCaptureView, token: String -> view.acknowledgeFrame(token) }
       AsyncFunction("acknowledgeImu") { view: IndoorCaptureView, token: String -> view.acknowledgeImu(token) }
