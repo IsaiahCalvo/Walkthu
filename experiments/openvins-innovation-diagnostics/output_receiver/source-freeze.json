@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-openvins-diagnostic-receiver-source-v1",
+  "status": "source-only-unexecuted",
+  "files": {
+    "README.md": "396a55592f8e59276ad79fd11c21f9098c5271488b2122ee2902d36374021ed7",
+    "receive_capture.py": "379d27b003b3f3e2614bd0241fd218fbcadb4d8c165f5ae71d22ee7fa24df1ed",
+    "test_receive_capture.py": "ae004cc2b1f0b1a52ae595fd2878fb1442c73f8a3f3e44ed5cbcb0650f511933"
+  },
+  "capture_freeze_sha256": "e6b9519d1ada7c5115e728976154e8a4195435ec42bac4dfead2e07a1329f7db",
+  "capture_method_changed": false,
+  "authored_controls": 5,
+  "controls_executed": false,
+  "receiver_executed": false,
+  "no_estimator_pose_reference_or_raw_input_api": true,
+  "seed_selected": null,
+  "provider_eligible": false
+}
