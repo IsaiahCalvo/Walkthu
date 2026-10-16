@@ -1,0 +1,98 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-app-query-checks/apps/web
+
+ × |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows already-connected pages and stages a new reciprocal connection 6978ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > requires an unlink review before clearing an occupied edge 2507ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > searches candidate titles and preserves unknown floor status 2459ms
+ ✓ |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows the exact occupied connection before replacement 3054ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > allows readonly selection but hides and blocks edit controls
+[pdf:annotation:selected] {
+  annotationId: 'note-1',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > allows readonly selection but hides and blocks edit controls 2994ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > persists a drag and applies the authoritative geometry 3099ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps confirmed revisions authoritative across consecutive saves, remount, and appearance reload 3754ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > reloads a rotated appearance from the source crop before applying its edit transform 914ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > uses selectedAnnotationId as the keyboard primary in a multi-selection 793ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > sequences immediate keyboard edits from the live authoritative revision 1458ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > drops queued keyboard edits when the page unmounts during a save 193ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > does not commit a click or sub-pixel drag 955ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps an unrelated pointer drag active when a keyboard shortcut fires 1798ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps an authoritative absent conflict across remount and appearance reload 3070ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > hides a selected imported annotation on Delete and persists it 166ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > renders nothing without dimensions or annotations 13ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > scales annotation boxes and marks text-editable subtypes 76ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > exposes normalized ink geometry for marquee hit testing 90ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > keeps resized hydrated path geometry in immutable source coordinates 39ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > paints no-appearance ink in the separately controlled visual layer 33ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > adopts a source-id appearance canvas without baking it into page rasters 59ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > fails closed for controlled annotations without a supported appearance 175ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > removes hidden source appearances instead of leaving stale pixels 24ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > shift-click adds imported PDF path annotations to the current selection
+[pdf:annotation:selected] {
+  annotationId: 'ink-1',
+  pageKey: 'floor-1:0',
+  subtype: 'Ink',
+  selectionMode: 'add'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > selects annotations and emits the selection event 100ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > alt-click subtracts imported PDF path annotations from the current selection
+[pdf:annotation:selected] {
+  annotationId: 'ink-1',
+  pageKey: 'floor-1:0',
+  subtype: 'Ink',
+  selectionMode: 'subtract'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > shift-click adds imported PDF path annotations to the current selection 199ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > alt-click subtracts imported PDF path annotations from the current selection 121ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > renders selection handles and clears selection on Escape 162ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > reflects marquee-driven multi-selection events for imported PDF annotations 375ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > merges imported PDF marquee selection events when Shift adds hits 41ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > subtracts imported PDF marquee selection events when Option or Alt is held 47ms
+stdout | src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > cancels ownership-lost drag state before accepting fresh click and Escape input
+[pdf:annotation:selected] {
+  annotationId: 'annotation-a',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+[pdf:annotation:selected] {
+  annotationId: 'annotation-a',
+  pageKey: '22222222-2222-4222-8222-222222222222:0',
+  subtype: 'FreeText',
+  selectionMode: 'replace'
+}
+
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > only the active matching walkthrough receives imported PDF selection events 593ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > cancels ownership-lost drag state before accepting fresh click and Escape input 661ms
+ ✓ |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx > PdfImportedAnnotationOverlay > fails closed for missing, malformed, and mismatched selection details 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx > page link prototype > shows already-connected pages and stages a new reciprocal connection
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/dev/indoor-page-links/indoor-page-links.test.tsx:29:3
+     27| }
+     28| describe("page link prototype", () => {
+     29|   it("shows already-connected pages and stages a new reciprocal connec…
+       |   ^
+     30|     const canvas = renderPageCanvas();
+     31|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+   Start at  18:03:12
+   Duration  87.04s (transform 5.08s, setup 463ms, import 9.75s, tests 37.08s, environment 28.17s)
+

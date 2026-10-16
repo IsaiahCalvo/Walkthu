@@ -1,0 +1,88 @@
+{
+  "schema": "app-query-focused-results/v1",
+  "state": "failed",
+  "source_commit": "3c36eec317b2e8df9df892a0f7b98617b583b3de",
+  "base_commit": "3d2f29e4578ae0d00e3cf0e3cc225af9ee0472da",
+  "whole_cap_s": 150,
+  "affinity": [
+    1
+  ],
+  "contention": "Root full verify v4 CPU1 concurrently active; CPU0/3 native and CPU2 frontend per parent scheduling. This diagnostic shares CPU1; not isolated performance evidence.",
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "source_before": {
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "1fad85b18254d986ea40843c11a91e8780066a749db8cbe39e10fcd549f7288b",
+    "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx": "3f4f8d70d3c32f24beb8e35a6902e0f12c1596040b4622517c254652cb31d7aa"
+  },
+  "commands": [
+    {
+      "name": "focused-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-app-query-checks/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+        "src/components/viewer/pdf-imported-annotation-overlay.test.tsx",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "cwd": "/workspace/scratch/indoor-app-query-checks/apps/web",
+      "cap_s": 110,
+      "state": "terminal",
+      "pgid": 278673,
+      "timed_out": false,
+      "exit_code": 1,
+      "wall_s": 96.01291114799096,
+      "log_sha256": "9d612923fd33d7755b62214be6a8aa2cad7de850b719d40bf4f56c2fbe2adb08",
+      "group_after": []
+    },
+    {
+      "name": "scoped-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-app-query-checks/node_modules/eslint/bin/eslint.js",
+        "src/components/dev/indoor-page-links/indoor-page-links.test.tsx",
+        "src/components/viewer/pdf-imported-annotation-overlay.test.tsx"
+      ],
+      "cwd": "/workspace/scratch/indoor-app-query-checks/apps/web",
+      "cap_s": 30,
+      "state": "terminal",
+      "pgid": 279023,
+      "timed_out": true,
+      "exit_code": -15,
+      "wall_s": 30.336320194008294,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "group_after": []
+    }
+  ],
+  "tests_timeout_changed": false,
+  "product_source_changed": false,
+  "full_v4_observation": {
+    "terminal_at_observation": false,
+    "log_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-integrated-gate-v4.log",
+    "observed_lines": [
+      " \u276f |unit| src/components/dev/indoor-page-links/indoor-page-links.test.tsx (4 tests | 1 failed) 15053ms",
+      "     \u00d7 shows already-connected pages and stages a new reciprocal connection 5628ms",
+      " \u276f |unit| src/components/viewer/pdf-imported-annotation-overlay.test.tsx (29 tests | 1 failed) 13914ms",
+      "     \u00d7 persists a drag and applies the authoritative geometry 5542ms"
+    ]
+  },
+  "original_owned_groups": {
+    "278673": [],
+    "279023": []
+  },
+  "final_owned_groups": {
+    "278673": [],
+    "279023": []
+  },
+  "source_after": {
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": "1fad85b18254d986ea40843c11a91e8780066a749db8cbe39e10fcd549f7288b",
+    "apps/web/src/components/viewer/pdf-imported-annotation-overlay.test.tsx": "3f4f8d70d3c32f24beb8e35a6902e0f12c1596040b4622517c254652cb31d7aa"
+  },
+  "source_unchanged": true,
+  "whole_wall_s": 152.37684507502127,
+  "within_cap": false
+}
