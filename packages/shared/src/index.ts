@@ -52,3 +52,6 @@ export type {
 
 export { IndoorTranslationDirection } from "./indoor/translation-direction";
 export type { TranslationDirection, TranslationDirectionOptions } from "./indoor/translation-direction";
+
+export { createBasaltProviderState, BASALT_OBSERVED_MODULE_SHA256, BASALT_PROVIDER_POLICY } from "./indoor/basalt-provider-state";
+export type { BasaltProviderOwner, BasaltExperimentalDeclaration, BasaltConditionalCandidate, BasaltProviderResult } from "./indoor/basalt-provider-state";
