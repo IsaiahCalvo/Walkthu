@@ -147,6 +147,7 @@ except Exception as error:
     failure = repr(error)
 finally:
     cleaning = True
+    cleanup_started = time.monotonic()
     for process in reversed(processes):
         try:
             stop(process)
@@ -170,6 +171,19 @@ finally:
     for item in remaining:
         if item['state'] != 'Z':
             signal_member(item, signal.SIGKILL)
+    # Preserve the pre-kill observation and separately observe actual post-kill state.
+    final_deadline = time.monotonic() + 1
+    while remaining and time.monotonic() < final_deadline:
+        try:
+            while os.waitpid(-1, os.WNOHANG)[0]:
+                pass
+        except ChildProcessError:
+            pass
+        if not owned_members():
+            break
+        time.sleep(.05)
+    final_members = owned_members()
+    cleanup_elapsed = time.monotonic() - cleanup_started
 metadata_deadline = time.monotonic() + 30
 try:
     post = source()
@@ -184,6 +198,7 @@ result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': atte
           'interrupt_signals': interrupt_signals, 'cleanup_errors': cleanup_errors,
           'linux_child_subreaper': subreaper,
           'original_members_after_stop': original_members, 'remaining_before_final_kill': remaining,
+          'remaining_after_cleanup': final_members, 'cleanup_elapsed_s': cleanup_elapsed,
           'live_members_after_stop': sum(x['state'] != 'Z' for x in original_members),
           'external_artifact_directory': str(external),
           'evidence_limits': ['Authored XR/WebGL/Canvas/motion in actual Chromium viewer; no hardware accuracy.',
@@ -191,4 +206,4 @@ result = {'schema': 'walkthu-session-viewer-browser-attempt-v1', 'attempt': atte
                               'Native save picker disabled only by fixture; Blob/gzip download is the exercised path.']}
 publish(result)
 print(json.dumps(result))
-raise SystemExit(1 if failure or interrupt_signals or cleanup_errors or not result['source_unchanged'] or remaining or result['live_members_after_stop'] else 0)
+raise SystemExit(1 if failure or interrupt_signals or cleanup_errors or not result['source_unchanged'] or remaining or final_members or cleanup_elapsed > 40 or result['live_members_after_stop'] else 0)
