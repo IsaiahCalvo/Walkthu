@@ -1,0 +1,45 @@
+{
+  "status": "failed",
+  "action": "browser",
+  "source_commit": "2467ec8",
+  "plan_sha256": "c73c32b81ac8f1057d1c67db907e85c8b452c9d5f35c3160fd375acc767faa85",
+  "candidate_whole_cap_s": 600,
+  "safety_observer_cap_s": 615,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "root fullverifyCPU1/native x86CPU0/O3CPU3 concurrent per parent; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/observation-browser-25c6b3f2-e1ff-427c-b080-27d983bbf236",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/stage.py",
+    "browser",
+    "--plan-sha256",
+    "c73c32b81ac8f1057d1c67db907e85c8b452c9d5f35c3160fd375acc767faa85",
+    "--assets-manifest",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/manifest.json",
+    "--assets-sha256",
+    "7922b89b94541ddc95e2d0e187a459297693fcae81398ddb1934faa258e644d3"
+  ],
+  "started_utc": "2026-10-16T18:59:14Z",
+  "pid": 293922,
+  "exit_code": 1,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 176,
+    "sha256": "198afadad2d193dbbac6965a54f9c8a35c2bda84f5e4c2a2f6154f42352428ff"
+  },
+  "complete_process_wall_s": 138.11502591500175
+}

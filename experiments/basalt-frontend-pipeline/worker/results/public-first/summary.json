@@ -1,0 +1,171 @@
+{
+  "wholeStatus": "failed",
+  "processWallS": 138.11502591500175,
+  "expectedTransactions": 305,
+  "completedTransactions": 305,
+  "unknown": 0,
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "method": "Post-exit raw JSON pose/feature fields are parsed but not used for accuracy, fitting or gate tuning. Summarize packet identity, provider states, counts and same-realm stage intervals only. UI phase and Worker timing realms are not cross-aligned.",
+  "sourceProcessing": "Exact pinned profiles.transform resizes original uint16 as float64 INTER_AREA first, then floors /256 to gray8; original frontend constructs uint16=gray8*256. No transformation implementation or source input changed.",
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "error": "unchanged-ui-heartbeat-gate",
+      "expected": 201,
+      "completed": 201,
+      "emitted": 201,
+      "candidates": 168,
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 200,
+      "sourceRejected": 0,
+      "providerStates": {
+        "waiting": 33,
+        "conditional": 168
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 22,
+        "original-current-visual-support-insufficient": 2,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 168
+      },
+      "maximumRpcMs": 770.7999999821186,
+      "maximumFrameMs": 773.4000000059605,
+      "wholeCaseWallMs": 59899.819158000006,
+      "uiMaximumGapMs": 718.3999999761581,
+      "uiWorstObservedPhase": "init",
+      "uiSamples": 2228,
+      "workerStages": {
+        "rpc": {
+          "pairs": 201,
+          "maximumMs": 766.0999999940395,
+          "medianMs": 56.099999994039536
+        }
+      },
+      "strictLocalCleanup": true,
+      "workerTerminated": true,
+      "pending": false
+    },
+    "prefix": {
+      "status": "failed",
+      "error": "unchanged-ui-heartbeat-gate",
+      "expected": 101,
+      "completed": 101,
+      "emitted": 101,
+      "candidates": 68,
+      "firstCandidateIndex": 33,
+      "lastCandidateIndex": 100,
+      "sourceRejected": 0,
+      "providerStates": {
+        "waiting": 33,
+        "conditional": 68
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 22,
+        "original-current-visual-support-insufficient": 2,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 3,
+        "experimental-current-source-candidate": 68
+      },
+      "maximumRpcMs": 837.4000000059605,
+      "maximumFrameMs": 847.9000000059605,
+      "wholeCaseWallMs": 29816.362760999997,
+      "uiMaximumGapMs": 446.09999999403954,
+      "uiWorstObservedPhase": "research-durable-drain",
+      "uiSamples": 1131,
+      "workerStages": {
+        "rpc": {
+          "pairs": 101,
+          "maximumMs": 362.10000002384186,
+          "medianMs": 46.099999994039536
+        }
+      },
+      "strictLocalCleanup": true,
+      "workerTerminated": true,
+      "pending": false
+    },
+    "empty": {
+      "status": "passed",
+      "error": null,
+      "expected": 1,
+      "completed": 1,
+      "emitted": 0,
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "source-failure-reset-required": 1
+      },
+      "maximumRpcMs": 238.40000000596046,
+      "maximumFrameMs": 256.40000000596046,
+      "wholeCaseWallMs": 4606.402164000014,
+      "uiMaximumGapMs": 128.40000000596046,
+      "uiWorstObservedPhase": "init",
+      "uiSamples": 117,
+      "workerStages": {
+        "rpc": {
+          "pairs": 1,
+          "maximumMs": 226.59999999403954,
+          "medianMs": 226.59999999403954
+        }
+      },
+      "strictLocalCleanup": true,
+      "workerTerminated": true,
+      "pending": false
+    },
+    "frozen": {
+      "status": "passed",
+      "error": null,
+      "expected": 2,
+      "completed": 2,
+      "emitted": 1,
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "providerStates": {
+        "waiting": 1,
+        "lost": 1
+      },
+      "providerReasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "maximumRpcMs": 165.7000000178814,
+      "maximumFrameMs": 178.80000001192093,
+      "wholeCaseWallMs": 4816.5067960000015,
+      "uiMaximumGapMs": 52.69999998807907,
+      "uiWorstObservedPhase": "init",
+      "uiSamples": 126,
+      "workerStages": {
+        "rpc": {
+          "pairs": 2,
+          "maximumMs": 159.0,
+          "medianMs": 124.5
+        }
+      },
+      "strictLocalCleanup": true,
+      "workerTerminated": true,
+      "pending": false
+    }
+  },
+  "causalPrefix": {
+    "expected": 101,
+    "exact": 101,
+    "passed": true,
+    "onlyExcludedFields": [
+      "input.control",
+      "actual host receipt/emission fields"
+    ]
+  }
+}

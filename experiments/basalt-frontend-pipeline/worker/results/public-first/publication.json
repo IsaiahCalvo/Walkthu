@@ -1,0 +1,26 @@
+{
+  "browser.json": {
+    "bytes": 600298,
+    "sha256": "ed91b6cbf67293628bbb5b4df1e6f793065fc5e58278cf4a82e349bc8623feaf"
+  },
+  "external-inventory.json": {
+    "bytes": 3714,
+    "sha256": "3f30384c208909e132e9ca3adb5545c3a840fffc3d3d7ffd36d31570e646156f"
+  },
+  "observation.json": {
+    "bytes": 1684,
+    "sha256": "fd74fd50f788d2f1191cd8c7e3ef8c3b8aab91b865c47ed350f20d3531224656"
+  },
+  "outer-stdout.txt": {
+    "bytes": 176,
+    "sha256": "198afadad2d193dbbac6965a54f9c8a35c2bda84f5e4c2a2f6154f42352428ff"
+  },
+  "receipt.json": {
+    "bytes": 640246,
+    "sha256": "a500cc3739b5288f3292a9d65aff00d9dda8530cc2a56d81f22b0ea177ec451a"
+  },
+  "summary.json": {
+    "bytes": 5146,
+    "sha256": "576baec19e77aeff2b90e0dd244d32c66dbe353787198840ee603c581a09c9df"
+  }
+}

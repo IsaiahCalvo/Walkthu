@@ -1,0 +1,77 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/browser.json",
+    "bytes": 600298,
+    "sha256": "ed91b6cbf67293628bbb5b4df1e6f793065fc5e58278cf4a82e349bc8623feaf"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/empty-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/empty-raw.jsonl",
+    "bytes": 1931,
+    "sha256": "a9035de611aa0588d7f6bd71f37be0ac0b0512121cf0cfd93e92f54395468026"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/empty-trace.jsonl",
+    "bytes": 349,
+    "sha256": "63d88f22ee1467531b97b97587247661844c23604e75c610a256ed86abc7f1af"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/frozen-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/frozen-raw.jsonl",
+    "bytes": 11124,
+    "sha256": "c9192a522db631391345cf968ce906902e1939504451e378f1bb7cb0e590b826"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/frozen-trace.jsonl",
+    "bytes": 700,
+    "sha256": "d34c7be1d1a24a9fe8f9ef474119aa3118f044fe080c7ec6162352f4286d8ebe"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/nominal-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/nominal-raw.jsonl",
+    "bytes": 4183687,
+    "sha256": "7d87e35baa445f3bd8dc45554366b1b553f0eb5c22e3be0f15030965cc41bc0a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/nominal-trace.jsonl",
+    "bytes": 67494,
+    "sha256": "ce3a4d835d54457c234f5a5d699f3161d97d39252c513721fe248d99bdd74062"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/prefix-producer.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/prefix-raw.jsonl",
+    "bytes": 1688653,
+    "sha256": "254a8d03a2ce7e06d5d952431bff6665e6102c445b48a3d1899e05ac7f728159"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/prefix-trace.jsonl",
+    "bytes": 34094,
+    "sha256": "f51ac4adf91f22dc386564eb565d042631321484769ae7c99a8fa7d474c5302e"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/receipt.json",
+    "bytes": 640246,
+    "sha256": "a500cc3739b5288f3292a9d65aff00d9dda8530cc2a56d81f22b0ea177ec451a"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/stdout.txt",
+    "bytes": 319908,
+    "sha256": "0efd7aedec6868389e5666cd9563086ee95e7e22e0a5a364f294580c4f91eb0c"
+  }
+]
