@@ -1,0 +1,2 @@
+# Preserve exact blank context lines in the frozen unified patch; source files keep normal checks.
+consumption-observer.patch whitespace=-blank-at-eol,-blank-at-eof

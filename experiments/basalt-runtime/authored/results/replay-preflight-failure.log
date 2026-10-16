@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/replay.py", line 99, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/replay.py", line 59, in main
+    if here.parents[3]==root or here.parents[3]in root.parents:raise ValueError('External data prefix required')
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: External data prefix required

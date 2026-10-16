@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "audit": "independent_read_only_Basalt_authored_source_build_execution_and_results",
+  "passed": true,
+  "blocking_findings": [],
+  "resolved_findings": [
+    {
+      "issue": "Scorer skipped a nonfinite first emission and borrowed a later truth origin",
+      "resolution": "Fixed before authored data/replay; independent regression now leaves later eligible output unscorable"
+    },
+    {
+      "issue": "Output target-order/clock/revision violations could be reported eligible without independent scorer exclusion",
+      "resolution": "Independent scorer contract guards added before replay; all actual violations zero"
+    },
+    {
+      "issue": "Stereo persistence can count the same physical landmark in two cameras",
+      "resolution": "Explicit camera-index/landmark observation-key convention documented; mechanical gates only"
+    },
+    {
+      "issue": "Frame label expressed inverse of actual T_world_imu operation",
+      "resolution": "Metadata-only correction compiled and hashed within original900s stage budget; no math change"
+    },
+    {
+      "issue": "Replay wrapper did not propagate child/source-integrity failure status",
+      "resolution": "Save-before-nonzero integrity handling and regression tests added before data/replay"
+    },
+    {
+      "issue": "Initial external-prefix preflight rejected an authorized sibling directory",
+      "resolution": "Owner found/retained preflight failure before generation; corrected guard and regression passed"
+    }
+  ],
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-runtime/authored -p test*.py -v",
+    "python /tmp/walkthu-basalt-authored-independent-audit.py",
+    "nm -C basalt_authored_generate; nm -C basalt_authored_estimate (symbol checks only)"
+  ],
+  "authored_tests": {
+    "independently_rerun": 10,
+    "log_sha256": "7134c14cdade043ba0443ab4ae2c9883ba6791d03048efc278bb3090480182f6"
+  },
+  "source_probes": {
+    "observer_reconstruction_exact": true,
+    "original_source_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "instrumented_source_sha256": "7ecdcf51646b59d31b9553f9ae31077b2cdde43be7f73c5171120c492e7a3b3c",
+    "patch_sha256": "1ab03481c744af16a823317ba4eb0e6339aac61c8fe023b4005660df76ef5df2",
+    "BSD_notice_matches_upstream": true,
+    "source_clock_grid": {
+      "imu_events": 1202,
+      "camera_events": 121,
+      "offgrid_consumed_next_IMU_delay_ms": 2.5
+    },
+    "authored_analytic_acceleration_numerical_check_max_residual": 2.3261872626498902e-08,
+    "raw_coordinates_or_time_series_serialized": false
+  },
+  "checks": {
+    "upstream_observer_patch_reconstructs_exactly_and_math_expressions_unchanged": true,
+    "original_source_header_commits_and_cleanliness_verified": true,
+    "BSD_notice_retained_and_original_MIT_scope_separate": true,
+    "observer_records_raw_popped_IMU_before_calibration_or_temporary_retimestamp": true,
+    "consumed_watermark_distinct_from_prequeued_ingested_future_inputs": true,
+    "frame_direction_correction_only_and_recompiled_within_original_budget": true,
+    "original_compile_commands_use_observer_copy_once_and_no_fast_math": true,
+    "generator_truth_and_estimator_separate_processes_no_candidate_truth_argument": true,
+    "analytic_motion_symbol_only_in_generator": true,
+    "scorer_runs_only_after_candidate_exit_and_first_emission_only": true,
+    "all_actual_case_status_counts_and_budget_arithmetic_reconcile": true,
+    "empty_finite_states_never_promoted_to_supported_or_native_positions": true,
+    "report_preserves_ideal_feature_association_and_native_unknown_limits": true
+  },
+  "aggregate_recomputed": {
+    "cases": {
+      "stereo": {
+        "source_queries": 121,
+        "finite_states": 121,
+        "mechanically_supported": 120,
+        "unsupported": 1,
+        "native_qualified": 0,
+        "error_queries": 120,
+        "observations_per_frame": 378,
+        "source_lookahead_ms": 2.5,
+        "target_order_strict": true
+      },
+      "mono": {
+        "source_queries": 121,
+        "finite_states": 121,
+        "mechanically_supported": 120,
+        "unsupported": 1,
+        "native_qualified": 0,
+        "error_queries": 120,
+        "observations_per_frame": 189,
+        "source_lookahead_ms": 2.5,
+        "target_order_strict": true
+      },
+      "empty": {
+        "source_queries": 121,
+        "finite_states": 121,
+        "mechanically_supported": 0,
+        "unsupported": 121,
+        "native_qualified": 0,
+        "error_queries": 0,
+        "observations_per_frame": 0,
+        "source_lookahead_ms": 2.5,
+        "target_order_strict": true
+      }
+    },
+    "source_queries": 363,
+    "finite_outputs": 363,
+    "mechanically_supported": 240,
+    "unsupported": 123,
+    "native_qualified_positions": 0,
+    "candidate_wall_s_sum": 2.685109031997854,
+    "build_wall_s_sum": 734.6642260549852,
+    "authored_source_span_s": 6.0,
+    "supported_pose_span_s": 5.95
+  },
+  "upstream_trees": {
+    "source": {
+      "commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "clean": true
+    },
+    "headers": {
+      "commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+      "clean": true
+    }
+  },
+  "protocol_sha256": "cdd6a061e0978a8de63b3da03c058347bb0ce77e55ec9597433d51b4f1bc6b91",
+  "source_sha256": {
+    "generate.cpp": "6957457dfab2d5619d08b528a7cffba857c332257e14b174068713f5e776a226",
+    "test_evaluate.py": "317430dba1a6f2bcffe45ccf14cb32047bdf95c423f12c8488988e16c10a34ca",
+    "estimate.cpp": "6ec6fd64a26afa910c17dd6be1ec3849d291cdd08ce690a9735fbba27c2d5c24",
+    "build.py": "918f346b68008a3da059ce1d5b07b60b59425559706727a99a42a7001df28f28",
+    "replay.py": "03354a184a6d04394a182e8f1ded5979d7b24eaf2882d79bbf478abbe03325f5",
+    "correct_frame_label.py": "d7945c5053bfa6001a135e0ee30238aebb27ebe716f434064abef971126a266b",
+    "prepare_instrumented.py": "a38a50fd6fb62bf0cd6660dc25e39e8a8200c501da2641784ce119816e78a75a",
+    "test_replay.py": "071db0937f92884446b1b34146c16d0985fe0c90eb92ede8b6daa0fdc54d6c46",
+    "evaluate.py": "805ea87d737d0ad9a09b35ab96b027a43e2457c5610374114d1f01c9463a9caa",
+    "common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+    "audit_build.py": "91cce98b197c2dd7168f0d3e422d9bcd555070cc5fa2e0443b2bf3a672bbe579"
+  },
+  "artifact_sha256": {
+    "replay": "f801700ea50533c03fc8a8a4824b504489b380b6a0301f3c48f38c62ff33baa3",
+    "initial_build": "9d453f573b04e904d39d0f3865eda3deb7367cc94538ca1954f7370530007d38",
+    "ready_build": "f481291d72a371d9b244ca280e7a38ac7538338ef8d61c9e00fbe8c0c0aacd03",
+    "compiled_commands": "31de6b136ead0f802c44a6be310e2224df8647801c7a168570cef342b73489f3",
+    "report": "f6f555067579403f9489a82d559e8ee7df8c77683492c181d96a03a1a3a7812d",
+    "scoped_LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "third_party_notices": "58da28992032ea7b1933a475270737e2f682b37a0acc51f45e25224255b89770"
+  },
+  "executed_binary_calibration_config_sha256": {
+    "generator": "41044d08f2cb1df7d562a89c08bf39c1ed7fd26bbaa4ae3551b43ffdd52295bf",
+    "candidate": "dc95f80ce50e539f76c242123d8353b38e2be1fe07ae1d11fadd36847702ace6",
+    "calibration": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+    "configuration": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "limits": [
+    "No estimator/build rerun, public dataset acquisition, private records or raw event/truth/output/runtime-stdout coordinate rows accessed by reviewer",
+    "Only aggregate-only generator logs, source/build metadata, authored scorer fixtures and synthetic analytic formula probes read",
+    "Error RMSE/max/last and output digests are checked against saved aggregates/scorer code, not independently recomputed from residual rows or a duplicate estimator run",
+    "Ideal noiseless projected observations and perfect persistent IDs bypass actual image detection/association; this is not executed image-frontend or real-data accuracy evidence",
+    "Authored calibration, known gravity and simulated shared clock do not qualify native phone camera/IMU intrinsics, extrinsics, acquisition/frame/exposure clocks, motion carry or source-to-host mapping",
+    "Actual2.5ms consumed-source lookahead supports delayed-output causality, not target-time-only or zero-delay/current-phone positioning; host queue delay excludes algorithm and sensor acquisition latency",
+    "Metadata observers may change scheduling/timing but not original estimator expressions/thresholds; no mobile-throughput or battery claim",
+    "Publication artifact manifest will be finalized by owner after this audit and checked separately to avoid a circular audit/manifest hash"
+  ]
+}

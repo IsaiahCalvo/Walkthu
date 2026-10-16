@@ -1,0 +1,28 @@
+--- original/src/vi_estimator/sqrt_keypoint_vio.cpp
++++ instrumented/src/vi_estimator/sqrt_keypoint_vio.cpp
+@@ -53,6 +53,9 @@
+ #include <tbb/parallel_reduce.h>
+ 
+ #include <chrono>
++
++extern "C" void walkthu_basalt_raw_imu(int64_t) __attribute__((weak));
++extern "C" void walkthu_basalt_emit(int64_t) __attribute__((weak));
+ 
+ namespace basalt {
+ 
+@@ -289,6 +292,7 @@
+ SqrtKeypointVioEstimator<Scalar_>::popFromImuDataQueue() {
+   ImuData<double>::Ptr data;
+   imu_data_queue.pop(data);
++  if (data && walkthu_basalt_raw_imu) walkthu_basalt_raw_imu(data->t_ns);
+ 
+   if constexpr (std::is_same_v<Scalar, double>) {
+     return data;
+@@ -489,6 +493,7 @@
+     typename PoseVelBiasState<double>::Ptr data(
+         new PoseVelBiasState<double>(p.getState().template cast<double>()));
+ 
++    if (walkthu_basalt_emit) walkthu_basalt_emit(data->t_ns);
+     out_state_queue->push(data);
+   }
+ 

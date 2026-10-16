@@ -1,0 +1,59 @@
+{
+  "configure_command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "-S",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored",
+    "-B",
+    "/workspace/scratch/basalt-runtime-external/authored-build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+    "-DBASALT_SOURCE=/workspace/scratch/basalt-runtime-external/source",
+    "-DBASALT_HEADERS=/workspace/scratch/basalt-runtime-external/headers",
+    "-DDEPS=/workspace/scratch/basalt-runtime-external/deps",
+    "-DEIGEN_SOURCE=/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+    "-DSOPHUS_SOURCE=/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+    "-DINSTRUMENTED_SOURCE=/workspace/scratch/basalt-runtime-external/authored-instrumented/sqrt_keypoint_vio.cpp",
+    "-DCMAKE_BUILD_TYPE=Release"
+  ],
+  "configure_exit_code": 0,
+  "build_command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "--build",
+    "/workspace/scratch/basalt-runtime-external/authored-build",
+    "--target",
+    "basalt_authored_generate",
+    "basalt_authored_estimate",
+    "-j1"
+  ],
+  "build_exit_code": 0,
+  "wall_s": 705.3623611499934,
+  "phase_budget_s": 900,
+  "jobs": 1,
+  "process_group_timeout": true,
+  "compiled_source_sha256": {
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/CMakeLists.txt": "6132b29f42298a0cc6936986626794d2ac959beb47904607a8239b26188b18ae",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/generate.cpp": "6957457dfab2d5619d08b528a7cffba857c332257e14b174068713f5e776a226",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/estimate.cpp": "8acc9b8ae21c30904b65acd3e21af053aeee2992dc32b342a1506e214d06e491",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/protocol.md": "cdd6a061e0978a8de63b3da03c058347bb0ce77e55ec9597433d51b4f1bc6b91",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/authored/consumption-observer.patch": "1ab03481c744af16a823317ba4eb0e6339aac61c8fe023b4005660df76ef5df2",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/headless/CMakeLists.txt": "547bf82092d69789a95e582949fbd6f5034f348f2dd98e5aabe3c4c574ae29fa",
+    "/workspace/scratch/basalt-runtime-external/authored-instrumented/sqrt_keypoint_vio.cpp": "7ecdcf51646b59d31b9553f9ae31077b2cdde43be7f73c5171120c492e7a3b3c"
+  },
+  "compiled_sources_unchanged": true,
+  "observer": {
+    "original_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "instrumented_sha256": "7ecdcf51646b59d31b9553f9ae31077b2cdde43be7f73c5171120c492e7a3b3c",
+    "patch_sha256": "1ab03481c744af16a823317ba4eb0e6339aac61c8fe023b4005660df76ef5df2",
+    "math_parameters_changed": false,
+    "source_tree_modified": false,
+    "hooks": [
+      "raw IMU clock immediately after pop before calibration or retimestamp",
+      "target emission just before queue push"
+    ],
+    "target": "/workspace/scratch/basalt-runtime-external/authored-instrumented/sqrt_keypoint_vio.cpp"
+  },
+  "initial_checkpoint": "548490ff39d1ce569c78c0c0d99c95a6a6af8993",
+  "separate_task_not_retroactive_extension": true
+}

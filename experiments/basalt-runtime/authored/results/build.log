@@ -1,0 +1,56 @@
+[1/56] Building CXX object CMakeFiles/basalt_authored_generate.dir/generate.cpp.o
+[2/56] Building CXX object CMakeFiles/basalt_authored_estimate.dir/estimate.cpp.o
+[3/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o
+[4/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_qr.cpp.o
+[5/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_sc.cpp.o
+[6/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o
+[7/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_rel_sc.cpp.o
+[8/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o
+[9/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o
+[10/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o
+[11/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o
+[12/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o
+[13/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o
+[14/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o
+[15/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o
+[16/56] Building CXX object backend/CMakeFiles/basalt_headless_subset.dir/workspace/scratch/basalt-runtime-external/authored-instrumented/sqrt_keypoint_vio.cpp.o
+[17/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/address_waiter.cpp.o
+[18/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/allocator.cpp.o
+[19/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/arena.cpp.o
+[20/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/arena_slot.cpp.o
+[21/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/concurrent_bounded_queue.cpp.o
+[22/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/dynamic_link.cpp.o
+[23/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/exception.cpp.o
+[24/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/governor.cpp.o
+[25/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/global_control.cpp.o
+[26/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/itt_notify.cpp.o
+[27/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/main.cpp.o
+[28/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/market.cpp.o
+[29/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/tcm_adaptor.cpp.o
+[30/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/misc.cpp.o
+[31/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/misc_ex.cpp.o
+[32/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/observer_proxy.cpp.o
+[33/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/parallel_pipeline.cpp.o
+[34/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/private_server.cpp.o
+[35/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/profiling.cpp.o
+[36/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/rml_tbb.cpp.o
+[37/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/rtm_mutex.cpp.o
+[38/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/rtm_rw_mutex.cpp.o
+[39/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/semaphore.cpp.o
+[40/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/small_object_pool.cpp.o
+[41/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/task.cpp.o
+[42/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/task_dispatcher.cpp.o
+[43/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/task_group_context.cpp.o
+[44/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/thread_dispatcher.cpp.o
+[45/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/thread_request_serializer.cpp.o
+[46/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/threading_control.cpp.o
+[47/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/version.cpp.o
+[48/56] Building CXX object tbb/src/tbb/CMakeFiles/tbb.dir/queuing_rw_mutex.cpp.o
+[49/56] Linking CXX shared library gnu_14.2_cxx17_64_release/libtbb.so.12.14
+[50/56] Creating library symlink gnu_14.2_cxx17_64_release/libtbb.so.12 gnu_14.2_cxx17_64_release/libtbb.so
+[51/56] Building CXX object fmt/CMakeFiles/fmt.dir/src/format.cc.o
+[52/56] Building CXX object fmt/CMakeFiles/fmt.dir/src/os.cc.o
+[53/56] Linking CXX static library fmt/libfmt.a
+[54/56] Linking CXX static library backend/libbasalt_headless_subset.a
+[55/56] Linking CXX executable basalt_authored_generate
+[56/56] Linking CXX executable basalt_authored_estimate

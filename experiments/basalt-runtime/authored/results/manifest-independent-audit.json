@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "manifest_sha256": "91d5e863c5b6725541608b4bcc47b66d827125cd3fb135c51d0ea62b1c4a7fbe",
+  "verified_artifacts": 31,
+  "audit_sha256": "bc8f02efcb39685bb0b6081879d7d791b0c6f8948f91fc1fb2e49d3a01f265ff",
+  "method": "Noncircular exact final-file SHA256 consistency check; no build/replay/raw rows",
+  "limits": [
+    "Main independent audit remains unchanged; manifest hashes it, not the reverse"
+  ]
+}

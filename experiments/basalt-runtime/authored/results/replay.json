@@ -1,0 +1,310 @@
+{
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy_version": "2.2.6",
+  "protocol_sha256": "cdd6a061e0978a8de63b3da03c058347bb0ce77e55ec9597433d51b4f1bc6b91",
+  "hashes": {
+    "generator": "41044d08f2cb1df7d562a89c08bf39c1ed7fd26bbaa4ae3551b43ffdd52295bf",
+    "candidate": "dc95f80ce50e539f76c242123d8353b38e2be1fe07ae1d11fadd36847702ace6",
+    "calibration": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+    "configuration": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "test_evaluate.py": "317430dba1a6f2bcffe45ccf14cb32047bdf95c423f12c8488988e16c10a34ca",
+    "build.py": "918f346b68008a3da059ce1d5b07b60b59425559706727a99a42a7001df28f28",
+    "replay.py": "03354a184a6d04394a182e8f1ded5979d7b24eaf2882d79bbf478abbe03325f5",
+    "correct_frame_label.py": "d7945c5053bfa6001a135e0ee30238aebb27ebe716f434064abef971126a266b",
+    "prepare_instrumented.py": "a38a50fd6fb62bf0cd6660dc25e39e8a8200c501da2641784ce119816e78a75a",
+    "test_replay.py": "071db0937f92884446b1b34146c16d0985fe0c90eb92ede8b6daa0fdc54d6c46",
+    "evaluate.py": "805ea87d737d0ad9a09b35ab96b027a43e2457c5610374114d1f01c9463a9caa",
+    "audit_build.py": "91cce98b197c2dd7168f0d3e422d9bcd555070cc5fa2e0443b2bf3a672bbe579",
+    "protocol.md": "cdd6a061e0978a8de63b3da03c058347bb0ce77e55ec9597433d51b4f1bc6b91"
+  },
+  "candidate_budget_s": 120,
+  "source_camera_queries_per_case": 121,
+  "ground_truth_isolated": true,
+  "cases": {
+    "stereo": {
+      "generation": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_generate",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "stereo",
+          "/workspace/scratch/basalt-runtime-external/authored-data/stereo-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/authored-data/stereo-truth.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.0672509089927189,
+        "log_sha256": "f90cefd91aaf7ad43c87ebbd091002dbf8ccd7f9cf04a86d6df2e18c77d49d89"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_estimate",
+          "/workspace/scratch/basalt-runtime-external/authored-data/stereo-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-runtime-external/authored-data/stereo-output.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 1.2268472370051313,
+        "log_sha256": "3b0d55c0de175eb2446c0527c0b061e342e6180aec0527534053b661db9c7284"
+      },
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "synthetic_support_eligible": 120,
+        "reported_support_eligible": 120,
+        "output_contract_violations": 0,
+        "support_identity_convention": "camera-index-and-landmark-id-observation-keys-stereo-may-count-one-landmark-twice",
+        "unsupported_outputs": 1,
+        "native_qualified_positions": 0,
+        "unscorable_eligible": 0,
+        "eligible_translation_error_m": {
+          "count": 120,
+          "rmse": 3.4876011487468416e-05,
+          "median": 1.749086153154263e-05,
+          "max": 6.465856645910334e-05,
+          "last": 5.8328930946329676e-05
+        },
+        "eligible_rotation_error_degrees": {
+          "count": 120,
+          "rmse": 0.0026934274161678506,
+          "median": 0.0028098489564674137,
+          "max": 0.004117940678746135,
+          "last": 0.002674107652843755
+        },
+        "eligible_consecutive_step_error_m": {
+          "count": 119,
+          "rmse": 1.3257342678240097e-06,
+          "median": 8.355725107828976e-07,
+          "max": 2.689454260956501e-06,
+          "last": 1.1613483635760567e-06
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.5,
+          "median": 2.5,
+          "max": 2.5,
+          "last": 2.5
+        },
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 0.24156405725499783,
+          "median": 0.069191,
+          "max": 1.823412,
+          "last": 0.479502
+        },
+        "invalid_clock_outputs": 0,
+        "revised_targets": 0,
+        "target_order_strict": true,
+        "first_origin_anchor_available": true,
+        "alignment": "first-emitted-origin-only-no-trajectory-fit-scale-or-endpoint",
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_position_accuracy": null
+      },
+      "generator_summary": {
+        "camera_events": 121,
+        "imu_events": 1202,
+        "minimum_observations": 378,
+        "mode": "stereo",
+        "total_observations": 45738,
+        "truth_supplied_to_candidate": false,
+        "world_landmarks": 189
+      },
+      "input_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4",
+      "truth_sha256": "a69e78ecc0cab4348522b9a8afaedd00783fe1988544b1fb08710336f9d130a6",
+      "malformed_output_rows": 0,
+      "output_sha256": "0bccc25b87a452ece288b52356eb9b0ca0541f5311f677300d0dee062c7d3cfa"
+    },
+    "mono": {
+      "generation": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_generate",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "mono",
+          "/workspace/scratch/basalt-runtime-external/authored-data/mono-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/authored-data/mono-truth.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.06891126300615724,
+        "log_sha256": "d5b243d14e615652080c9b0cf756b91d8af72a03e60ed5cd367f6dd4ec400668"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_estimate",
+          "/workspace/scratch/basalt-runtime-external/authored-data/mono-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-runtime-external/authored-data/mono-output.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 1.4258102199964924,
+        "log_sha256": "6cdf7fcc589e770827821b313dce2c366dcfa09af0263ed9d71021a621a262d5"
+      },
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "synthetic_support_eligible": 120,
+        "reported_support_eligible": 120,
+        "output_contract_violations": 0,
+        "support_identity_convention": "camera-index-and-landmark-id-observation-keys-stereo-may-count-one-landmark-twice",
+        "unsupported_outputs": 1,
+        "native_qualified_positions": 0,
+        "unscorable_eligible": 0,
+        "eligible_translation_error_m": {
+          "count": 120,
+          "rmse": 0.00022472855443408476,
+          "median": 0.0001874439376157955,
+          "max": 0.00066473981994849,
+          "last": 0.00066473981994849
+        },
+        "eligible_rotation_error_degrees": {
+          "count": 120,
+          "rmse": 0.010931900058505434,
+          "median": 0.003391994083304921,
+          "max": 0.020780477055408312,
+          "last": 0.014772214757107322
+        },
+        "eligible_consecutive_step_error_m": {
+          "count": 119,
+          "rmse": 3.070308354333362e-05,
+          "median": 1.610385846821452e-05,
+          "max": 0.0001515080115181447,
+          "last": 4.672072305657803e-05
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.5,
+          "median": 2.5,
+          "max": 2.5,
+          "last": 2.5
+        },
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 0.7228820523309673,
+          "median": 0.042161,
+          "max": 5.176192,
+          "last": 0.037036
+        },
+        "invalid_clock_outputs": 0,
+        "revised_targets": 0,
+        "target_order_strict": true,
+        "first_origin_anchor_available": true,
+        "alignment": "first-emitted-origin-only-no-trajectory-fit-scale-or-endpoint",
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_position_accuracy": null
+      },
+      "generator_summary": {
+        "camera_events": 121,
+        "imu_events": 1202,
+        "minimum_observations": 189,
+        "mode": "mono",
+        "total_observations": 22869,
+        "truth_supplied_to_candidate": false,
+        "world_landmarks": 189
+      },
+      "input_sha256": "9db4a71ff9b8cc58534a6ea05b5e76bfdab72d2ff8a907567765e039a808d004",
+      "truth_sha256": "a69e78ecc0cab4348522b9a8afaedd00783fe1988544b1fb08710336f9d130a6",
+      "malformed_output_rows": 0,
+      "output_sha256": "12a2226e11288b6b04ea8ced49299e8db43a296b194cca2c6498ad9861e99607"
+    },
+    "empty": {
+      "generation": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_generate",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "empty",
+          "/workspace/scratch/basalt-runtime-external/authored-data/empty-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/authored-data/empty-truth.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.03253367300203536,
+        "log_sha256": "59c3006a9fd20af0a9c3afbb329825bfe9dd2df1fe57e7be78ac8a1d35fa5e86"
+      },
+      "candidate": {
+        "command": [
+          "/workspace/scratch/basalt-runtime-external/authored-build/basalt_authored_estimate",
+          "/workspace/scratch/basalt-runtime-external/authored-data/empty-events.jsonl",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+          "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+          "/workspace/scratch/basalt-runtime-external/authored-data/empty-output.jsonl"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.03245157499623019,
+        "log_sha256": "2d008cc8cebc0b752f5c900f138377fd3d9dfd0e63413e51c5a9a7c5a85462ae"
+      },
+      "aggregate": {
+        "source_camera_queries": 121,
+        "emitted_states": 121,
+        "finite_states": 121,
+        "missing_output_queries": 0,
+        "synthetic_support_eligible": 0,
+        "reported_support_eligible": 0,
+        "output_contract_violations": 0,
+        "support_identity_convention": "camera-index-and-landmark-id-observation-keys-stereo-may-count-one-landmark-twice",
+        "unsupported_outputs": 121,
+        "native_qualified_positions": 0,
+        "unscorable_eligible": 0,
+        "eligible_translation_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "eligible_rotation_error_degrees": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "eligible_consecutive_step_error_m": {
+          "count": 0,
+          "rmse": null,
+          "median": null,
+          "max": null,
+          "last": null
+        },
+        "consumed_imu_lookahead_source_ms": {
+          "count": 121,
+          "rmse": 2.5,
+          "median": 2.5,
+          "max": 2.5,
+          "last": 2.5
+        },
+        "same_host_emission_to_receipt_ms": {
+          "count": 121,
+          "rmse": 0.32826981680082357,
+          "median": 0.149935,
+          "max": 1.017976,
+          "last": 0.101439
+        },
+        "invalid_clock_outputs": 0,
+        "revised_targets": 0,
+        "target_order_strict": true,
+        "first_origin_anchor_available": true,
+        "alignment": "first-emitted-origin-only-no-trajectory-fit-scale-or-endpoint",
+        "sensor_to_host_mapping": null,
+        "actual_native_phone_position_accuracy": null
+      },
+      "generator_summary": {
+        "camera_events": 121,
+        "imu_events": 1202,
+        "minimum_observations": 0,
+        "mode": "empty",
+        "total_observations": 0,
+        "truth_supplied_to_candidate": false,
+        "world_landmarks": 189
+      },
+      "input_sha256": "3913e18ce257622884541fd49ee8ecf4e13825349241ac827ba7e7585fea8151",
+      "truth_sha256": "a69e78ecc0cab4348522b9a8afaedd00783fe1988544b1fb08710336f9d130a6",
+      "malformed_output_rows": 0,
+      "output_sha256": "03b030d45f6edafd4807f5e2c748893d7b895de1168924a43124051ac9973238"
+    }
+  },
+  "actual_total_candidate_wall_s": 2.685109031997854,
+  "files_unchanged": true,
+  "execution_integrity_ok": true
+}
