@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "elapsed_s": 2.220742222998524,
+  "fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "native_libraries": 26,
+  "apk_sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+  "memory_current": 15411699712,
+  "estimate": 11059412992,
+  "anon": 1811116032,
+  "shmem": 7368773632,
+  "kernel": 1879523328,
+  "oom_events": "low 0\nhigh 0\nmax 94783\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "overlay_free": 329019392,
+  "tmp_free": 2097352704
+}

@@ -1,0 +1,13 @@
+{
+  "immutable_copy": "/workspace/scratch/android-local-apk-delivery/builds/dd0b93df-24a3-4c1f-abe8-b926fdb3f135/walkthu-original-flow-selftest-x86_64.apk",
+  "bytes": 56395198,
+  "sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+  "mode": "0444",
+  "wall_s": 0.4542959090031218,
+  "free_before": 388911104,
+  "free_after": 332513280,
+  "source_commit": "d4541068b499262b04140effec11fab92aeadbc0",
+  "actual_generated_packaged_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "prior_metadata_failure_still_failed_s": 53.14921388900257,
+  "metadata_repackage_cumulative_actual_s": 453.2567719189974
+}

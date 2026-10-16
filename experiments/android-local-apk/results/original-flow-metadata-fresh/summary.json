@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-actual-original-flow-apk-final/v1",
+  "build_source_commit": "d4541068b499262b04140effec11fab92aeadbc0",
+  "status": "actual-build-inspection-passed-no-guest-execution",
+  "apk": {
+    "immutable_copy": "/workspace/scratch/android-local-apk-delivery/builds/dd0b93df-24a3-4c1f-abe8-b926fdb3f135/walkthu-original-flow-selftest-x86_64.apk",
+    "bytes": 56395198,
+    "sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+    "mode": "0444",
+    "wall_s": 0.4542959090031218,
+    "free_before": 388911104,
+    "free_after": 332513280,
+    "source_commit": "d4541068b499262b04140effec11fab92aeadbc0",
+    "actual_generated_packaged_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+    "prior_metadata_failure_still_failed_s": 53.14921388900257,
+    "metadata_repackage_cumulative_actual_s": 453.2567719189974
+  },
+  "build_wall_s": 400.10755802999483,
+  "build_cap_s": 846,
+  "previous_metadata_attempt": {
+    "status": "failed",
+    "wall_s": 53.14921388900257,
+    "reason": "included-build target scope guard; exact evidence retained separately"
+  },
+  "metadata_cumulative_build_actual_s": 453.2567719189974,
+  "metadata_cumulative_allowance_s": 900,
+  "inspection_wall_s": 2.220742222998524,
+  "bundle_execution": {
+    "actual_modules": 970,
+    "actual_reported_ms": 5876,
+    "source_inventory_input_sha256": "e5eb8ce0d5eaacfb9395771ef2b321f7e3a60f606797dfc11adb613abc59fb6d"
+  },
+  "actual_sdk_fingerprint": {
+    "actual_refresh_markers": 1,
+    "generated_path": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/generated/assets/createReleaseUpdatesResources/fingerprint",
+    "generated_sha256": "09c54a9001f3f7f270da0d7ce83ccc8760a3bd05d57c16d107be454dbdbd105a",
+    "generated_value": "60df85c22543afe63ca735777c1554cc76d409eb",
+    "packaged_matches_generated": true
+  },
+  "independent_inspector_packaged_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "fresh_separate_SDK_utility_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "all_three_fingerprint_observations_match": true,
+  "source_and_namespaces_unchanged": true,
+  "native_libraries": 26,
+  "native_abis": [
+    "x86_64"
+  ],
+  "self_test_gate": true,
+  "cleanup": {
+    "observed_owned_processes": 15,
+    "history_limit": 8192,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "guest_execution": "not-executed",
+  "camera_qualification": "unknown",
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "old_artifacts": "Old699c and stale-runtime07b4 immutable copies retained; their historical pass/failure scopes are not rewritten.",
+  "fingerprint_limit": "Regenerated metadata is established, not OTA/server compatibility, device attestation or physical tracking quality.",
+  "files": {
+    "immutable-apk-copy.json": "07fa03ea99e919e12321eea9c6925afb5c1f9f10c822941d8f3403663e5092b1",
+    "tools.gradle": "c37318a3537293d4e704e7f377c99b83b93080538987bc4a9777563c55e8bbe4",
+    "resource-start.json": "3eb710eb13a396d7d3dfd771fbcf9076163297a8a02c413b6e1d5a9907ca59e6",
+    "gradle.log": "9ba10ea134ce4151f9902ed1169f3e876fb270a2429c519d1261e89d42b8f693",
+    "resource-final.json": "8731784830fe88da6cc7c9cae83a0d7d56dc58f23fd791b8df37f5d1719b24bc",
+    "receipt.json": "89b25d65d1cd8aefa3299fea14063113055ea19448710128eb1a131ee1091514",
+    "inspection.json": "97c60ab1c2db7a3a797a80b486f920558a9e285421a6de386fbdba62ba1fc653"
+  }
+}

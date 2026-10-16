@@ -1,0 +1,13 @@
+# Actual OriginalFlow APK with refreshed runtime metadata
+
+The corrected cached build and independent APK inspection both passed. The immutable x86_64 APK is56,395,198 bytes, SHA256 `5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b`. Its external path is recorded in the exact copy receipt; no binary is committed. Native source d4541068 includes the checked camera effect-lifetime fix, separate authored four-frame route and Metro workspace watch fixes.
+
+This actual build took400.107558s of its846s allowance. The previous metadata attempt remains FAILED53.149214s: the initial refresh guard also ran in an included React Native plugin build without an app project. Its fix scopes requirements to the exact canonical Android root. The two metadata attempts cost453.256772s within900s; older original assembly and obsolete-source interruption remain separately recorded.
+
+The build actually regenerated the Updates resources exactly once and rebuilt the970-module Metro bundle (5.876s). The generated fingerprint, APK bytes and separately executed installed SDK utility all agree on `60df85c22543afe63ca735777c1554cc76d409eb`. The old30fc runtime is no longer silently reused. The build helper also binds the guarded source inventory as a release-bundle input so external mjs/cjs changes can invalidate future cached bundles. No dependency, application or native numerical method was patched for either cache fix.
+
+Independent strict inspection passed in2.220742s: both exact offline namespace manifests/files,26 ELF64 x86_64 libraries, isolated self-test gate, dedicated update URL and exact packaged fingerprint. All source/tool/namespace guards stayed unchanged and both process cleanup records ended empty. At terminal, conservative anon+shmem+kernel was11.059GB (current15.412GB includes reclaimable cache), OOM counters0, parent/tmpfree2.097GB and overlay329MB. No resource-pressure or phone-latency qualification follows from these observations.
+
+Old immutable APKs and all failed/partial evidence remain available. No guest, acquired camera, actual Android WebView/Worker, pose or physical accuracy result is claimed by this build. The next task is the already prepared isolated guest boot with this exact APK/hash, separate acquired UNKNOWN and authored OriginalFlow collection, finite timeout/watchdog preparation and stopped-AVD preservation. Guest launch remains root-coordinated after actual memory/disk and concurrent-job admission.
+
+Exact commands, actual SDK task marker, generated input script, build/inspection receipts, output hashes and cleanup are in `experiments/android-local-apk/results/original-flow-metadata-fresh`.

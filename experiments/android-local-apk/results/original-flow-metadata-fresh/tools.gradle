@@ -1,0 +1,32 @@
+gradle.beforeProject { p ->
+  p.ext.set("ndkPath", "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b")
+  p.ext.set("ndkVersion", "27.1.12297006")
+  p.ext.set("compileSdkVersion", 36)
+  p.ext.set("buildToolsVersion", "36.0.0")
+  ["com.android.application", "com.android.library"].each { id ->
+    p.pluginManager.withPlugin(id) {
+      def android = p.extensions.getByName("android")
+      android.ndkPath = "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b"
+      android.ndkVersion = "27.1.12297006"
+      android.buildToolsVersion = "36.0.0"
+      p.extensions.getByName("androidComponents").finalizeDsl { dsl ->
+        dsl.defaultConfig.ndk.abiFilters.clear()
+        dsl.defaultConfig.ndk.abiFilters.add("x86_64")
+        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.clear()
+        dsl.defaultConfig.externalNativeBuild.cmake.abiFilters.add("x86_64")
+        println("WALKTHU_BUILD_ABI ${p.path} ndk=${dsl.defaultConfig.ndk.abiFilters} cmake=${dsl.defaultConfig.externalNativeBuild.cmake.abiFilters}")
+      }
+    }
+  }
+}
+gradle.projectsEvaluated {
+  if (gradle.rootProject.projectDir.canonicalFile != new File("/workspace/scratch/indoor-native-apk/apps/mobile/android").canonicalFile) return
+  def app = gradle.rootProject.findProject(":app")
+  def updates = app?.tasks?.findByName("createReleaseUpdatesResources")
+  if (updates == null) throw new GradleException("Required indoor Updates resource task missing")
+  updates.outputs.upToDateWhen { false }
+  updates.doFirst { println("WALKTHU_REFRESH_UPDATE_RESOURCES createReleaseUpdatesResources") }
+  def bundle = app.tasks.findByName("createBundleReleaseJsAndAssets")
+  if (bundle == null) throw new GradleException("Required indoor release bundle task missing")
+  bundle.inputs.property("walkthuVerifiedSourceInventorySha256", "e5eb8ce0d5eaacfb9395771ef2b321f7e3a60f606797dfc11adb613abc59fb6d")
+}

@@ -1,0 +1,17 @@
+{
+  "utc": "2026-10-16T20:51:15Z",
+  "source_commit": "d4541068b499262b04140effec11fab92aeadbc0",
+  "current": 13753065472,
+  "estimate_anon_shmem_kernel": 10054897664,
+  "declared_heap_maxima": 4563402752,
+  "remaining_headroom_after_maxima": 2561568768,
+  "oom": "low 0\nhigh 0\nmax 94731\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "tmp_free": 2138644480,
+  "overlay_free": 396484608,
+  "prior_failed_metadata_seconds": 53.14921388900257,
+  "new_cap_seconds": 846,
+  "cumulative_cap_seconds": 900,
+  "CPU": [
+    0
+  ]
+}
