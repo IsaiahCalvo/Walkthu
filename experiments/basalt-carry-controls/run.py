@@ -1,5 +1,5 @@
 """Bounded actual native replay. No estimator substitute; only aggregates enter Git."""
-import argparse,hashlib,json,os,signal,subprocess,sys,time,uuid
+import argparse,hashlib,json,os,resource,signal,subprocess,sys,time,uuid
 from pathlib import Path
 from geometry import CASES
 from generate import guards
@@ -16,8 +16,9 @@ def save(path,value):
  tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n');tmp.replace(path)
 def execute(command,log,cap):
  before=time.monotonic()
+ def file_limit():resource.setrlimit(resource.RLIMIT_FSIZE,(32*1024*1024,32*1024*1024))
  with log.open('x')as stream:
-  child=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+  child=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=file_limit)
   try:code=child.wait(timeout=cap)
   except subprocess.TimeoutExpired:
    os.killpg(child.pid,signal.SIGKILL);child.wait();code=124
@@ -31,6 +32,9 @@ def rows(path):
   try:parsed.append(json.loads(line))
   except ValueError:bad+=1
  return parsed,bad
+def reserve(root,megabytes):
+ # Four bounded generator files or two native files, plus1MiB for aggregate receipts.
+ if sum(p.stat().st_size for p in root.rglob('*')if p.is_file())+megabytes*1024*1024>255*1024*1024:raise ValueError('External output budget reservation')
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--external',required=True);args=parser.parse_args()
  here=Path(__file__).resolve().parent;repo=here.parents[1];external=Path(args.external).resolve()
@@ -62,12 +66,14 @@ def stage(here,repo,external,root,result,receipt):
  for case in CASES:
   directory=root/case;directory.mkdir();record={};result['cases'][case]=record;result['phase']=case;save(receipt,result);save(external/'current.json',result)
   if generated>=180:record['failure']='generation-budget-exhausted';integrity=False;continue
+  reserve(root,128)
   gen=execute([sys.executable,str(here/'generate.py'),'--calibration',str(calibration),'--case',case,'--output',str(directory)],directory/'generate.log',min(20,180-generated));generated+=gen['wall_s'];record['generation']=gen
   if gen['exit_code']!=0:integrity=False;continue
   record['generator_summary']=json.loads((directory/'generate.log').read_text());events=directory/'events.jsonl';truth=directory/'truth.jsonl';calib=directory/'calibration.json';output=directory/'output.jsonl'
   record['hashes']={name:sha(p)for name,p in [('events',events),('truth',truth),('calibration',calib)]}
   if sum(p.stat().st_size for p in root.rglob('*')if p.is_file())>256*1024*1024:raise ValueError('External output cap')
   if used>=120:record['failure']='candidate-budget-exhausted';integrity=False;continue
+  reserve(root,64)
   run=execute([str(candidate),str(events),str(calib),str(config),str(output)],directory/'candidate.log',min(20,120-used));used+=run['wall_s'];record['candidate']=run
   # No truth-reader or motion function exists in that binary. Scoring begins only after exit.
   event_rows,ebad=rows(events);truth_rows,tbad=rows(truth);out_rows,obad=rows(output);record['malformed_rows']={'events':ebad,'truth':tbad,'output':obad}
