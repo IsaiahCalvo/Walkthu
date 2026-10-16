@@ -1,0 +1,11 @@
+# Translation-direction checks
+
+These files preserve completed checks for source commit `32edfa0`. Publication did not rerun tests or typechecks. `original-owner-evidence.json` is byte-identical to the original external evidence (SHA256 `112b3e7f176d4f6627a129679cc60034eee3fc066c3dd9f6eb8a2a628b36c000`). `check-receipt.json` maps those observed exit codes to the durable stdout/stderr files and exact command scopes. The recorded commands used the existing root dependencies through a local, read-only dependency symlink; nothing was installed.
+
+- **39 tests passed**, one worker. Vitest reported1.61s total/0.086s test execution. The captured output is actual framework stdout/stderr; those durations are framework measurements, not independently measured shell wall time.
+- The original production-plus-test-framework TypeScript command exited **124** at its25s timeout, with an empty log. This unresolved broader check is retained. An empty log is not a pass.
+- The separate production-leaf strict ES2017 TypeScript command exited **0**. It used an explicit empty ambient `typeRoots` directory and imports the real local `indoor/types.ts`. This validates the leaf's scope, not full shared/web/mobile types or test-framework declarations.
+
+The helper returns conditional provider-frame device translation from two causal compatible positions. Unknown provider errors remain unknown; source-reported errors are screening inputs rather than calibrated confidence bounds. Walking heading, walking state, angular error and physical acquisition freshness remain unknown. Tests cover yaw-only rotation, independent phone orientation, vertical-only motion, exact ns clocks, rollback, context changes, pause/resume, loss, fixes and browse/annotation contamination using authored events. No phone, camera, public sensor dataset, native estimator, engine/UI integration or accuracy experiment ran in this lane.
+
+The manifest hashes the three source/license files and the evidence leaves. It does not hash itself. Original source history and the earlier37-test check remain available in the task; only the final39-test stdout was captured to disk. Full `npm run verify`/`verify:lint` were not run in this lane while the parent held the app/native build lease.

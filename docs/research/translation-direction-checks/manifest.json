@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-noncircular-evidence-manifest/v1",
+  "source_commit": "32edfa0",
+  "entries": [
+    {
+      "path": "docs/research/translation-direction-checks/README.md",
+      "bytes": 2253,
+      "sha256": "7ccd987b58d180e72215740d625b8ec69d2479d0fc59975713c7f8e2400a6b96"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/check-receipt.json",
+      "bytes": 3954,
+      "sha256": "18c5d734db022b961336e1c7095e53d056bd6d713c66059aa6c4b4dac85412c6"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/original-owner-evidence.json",
+      "bytes": 2843,
+      "sha256": "112b3e7f176d4f6627a129679cc60034eee3fc066c3dd9f6eb8a2a628b36c000"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/types-leaf-and-tests-timeout.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/types-production-leaf-pass.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/vitest-39-pass.stdout.log",
+      "bytes": 249,
+      "sha256": "8339722b57f09161845c656be62198414baf3984cf8869f15e60f271bb8a98d0"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.ts",
+      "bytes": 11031,
+      "sha256": "ada385c2c3e4811b2c80410f4fc8fc76c57b514e82adab5a158d1bc86e61d032"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.test.ts",
+      "bytes": 13848,
+      "sha256": "8c11e8ad488f11ff9dc4ff18178ad0ad254b7a5b85e3d212034cb3db3bafb860"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.LICENSE",
+      "bytes": 1263,
+      "sha256": "0ae4e8a8ae1d8f1e0026ebc8b471dabc6a01ba23ba5efb2cde2d54af388eba70"
+    }
+  ]
+}

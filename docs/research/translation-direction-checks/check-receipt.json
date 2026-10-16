@@ -1,0 +1,67 @@
+{
+  "schema": "walkthu-translation-direction-checks/v1",
+  "source_commit": "32edfa0",
+  "source_hashes": {
+    "packages/shared/src/indoor/translation-direction.ts": "ada385c2c3e4811b2c80410f4fc8fc76c57b514e82adab5a158d1bc86e61d032",
+    "packages/shared/src/indoor/translation-direction.test.ts": "8c11e8ad488f11ff9dc4ff18178ad0ad254b7a5b85e3d212034cb3db3bafb860",
+    "packages/shared/src/indoor/translation-direction.LICENSE": "0ae4e8a8ae1d8f1e0026ebc8b471dabc6a01ba23ba5efb2cde2d54af388eba70"
+  },
+  "evidence_class": "actual authored Vitest execution and scoped static typechecks; no physical or public-data experiment",
+  "publication": "copies of already-completed checks; no command rerun at publication",
+  "original_owner_evidence_sha256": "112b3e7f176d4f6627a129679cc60034eee3fc066c3dd9f6eb8a2a628b36c000",
+  "checks": [
+    {
+      "cwd": "/workspace/scratch/indoor-translation-direction/packages/shared",
+      "command": "timeout --kill-after=3s 25s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs run src/indoor/translation-direction.test.ts --maxWorkers=1",
+      "exit_code": 0,
+      "state": "passed",
+      "stdout_stderr_file": "vitest-39-pass.stdout.log",
+      "bytes": 249,
+      "sha256": "8339722b57f09161845c656be62198414baf3984cf8869f15e60f271bb8a98d0",
+      "declared_execution_timeout_s": 25,
+      "declared_kill_grace_s": 3,
+      "actual_wall_elapsed_s": null,
+      "scope": "39 authored unit controls; single worker",
+      "tests_passed": 39,
+      "tests_failed": 0,
+      "framework_reported_duration_s": 1.61,
+      "framework_reported_tests_s": 0.086
+    },
+    {
+      "cwd": "/workspace/scratch/indoor-translation-direction/packages/shared",
+      "command": "timeout --kill-after=3s 25s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --lib ES2022,DOM --module ESNext --moduleResolution Bundler src/indoor/translation-direction.ts src/indoor/translation-direction.test.ts",
+      "exit_code": 124,
+      "state": "timeout-unresolved",
+      "stdout_stderr_file": "types-leaf-and-tests-timeout.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "declared_execution_timeout_s": 25,
+      "declared_kill_grace_s": 3,
+      "actual_wall_elapsed_s": null,
+      "scope": "production leaf plus test framework types; unresolved broader scope"
+    },
+    {
+      "cwd": "/workspace/scratch/indoor-translation-direction/packages/shared",
+      "command": "timeout --kill-after=3s 15s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --lib ES2022,DOM --module ESNext --moduleResolution Bundler --typeRoots /tmp/walkthu-translation-empty-types src/indoor/translation-direction.ts",
+      "exit_code": 0,
+      "state": "passed",
+      "stdout_stderr_file": "types-production-leaf-pass.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "declared_execution_timeout_s": 15,
+      "declared_kill_grace_s": 3,
+      "actual_wall_elapsed_s": null,
+      "scope": "production leaf types with explicit empty ambient typeRoots; imports actual indoor/types.ts"
+    }
+  ],
+  "limits": {
+    "engine_ui_or_public_index_integrated": false,
+    "full_shared_or_web_or_mobile_types_completed": false,
+    "hardware_accuracy_qualified": false,
+    "walking_heading_qualified": false,
+    "device_input": "authored synthetic IndoorTrackingEvent fixtures only",
+    "source_clock_ns": "exact subtraction before binary64 conversion",
+    "types_no_diagnostics_does_not_imply_success": true,
+    "typecheck_actual_wall_elapsed_s": null
+  }
+}

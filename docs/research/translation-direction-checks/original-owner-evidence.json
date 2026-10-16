@@ -1,0 +1,39 @@
+{
+  "scope": "authored conditional provider-translation helper; no hardware/data/engine integration",
+  "base_commit": "dfa474b",
+  "source_hashes": {
+    "packages/shared/src/indoor/translation-direction.ts": "ada385c2c3e4811b2c80410f4fc8fc76c57b514e82adab5a158d1bc86e61d032",
+    "packages/shared/src/indoor/translation-direction.test.ts": "8c11e8ad488f11ff9dc4ff18178ad0ad254b7a5b85e3d212034cb3db3bafb860",
+    "packages/shared/src/indoor/translation-direction.LICENSE": "0ae4e8a8ae1d8f1e0026ebc8b471dabc6a01ba23ba5efb2cde2d54af388eba70"
+  },
+  "commands": [
+    {
+      "cwd": "/workspace/scratch/indoor-translation-direction/packages/shared",
+      "argv": "timeout --kill-after=3s 25s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs run src/indoor/translation-direction.test.ts --maxWorkers=1",
+      "exit_code": 0,
+      "tests_passed": 39,
+      "reported_duration_s": 1.61,
+      "reported_test_s": 0.086,
+      "log": "/tmp/walkthu-translation-direction-tests.log",
+      "log_sha256": "8339722b57f09161845c656be62198414baf3984cf8869f15e60f271bb8a98d0"
+    },
+    {
+      "scope": "production leaf plus test framework types; unresolved broader scope",
+      "argv": "timeout --kill-after=3s 25s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --lib ES2022,DOM --module ESNext --moduleResolution Bundler src/indoor/translation-direction.ts src/indoor/translation-direction.test.ts",
+      "exit_code": 124,
+      "log": "/tmp/walkthu-translation-direction-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "scope": "production leaf types with explicit empty ambient typeRoots; imports actual indoor/types.ts",
+      "argv": "timeout --kill-after=3s 15s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --lib ES2022,DOM --module ESNext --moduleResolution Bundler --typeRoots /tmp/walkthu-translation-empty-types src/indoor/translation-direction.ts",
+      "exit_code": 0,
+      "log": "/tmp/walkthu-translation-direction-source-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "unchanged_files": "engine/index/UI untouched",
+  "physical_device_accuracy_qualified": false,
+  "walking_heading_qualified": false,
+  "notes": "Unknown source errors permit only conditional provider-frame translation; no angular bound. Tests are authored synthetic source events. Earlier37-test suite passed before adding vertical-motion/left-handed-axis controls."
+}
