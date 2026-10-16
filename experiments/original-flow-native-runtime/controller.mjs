@@ -6,8 +6,9 @@ import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
 /** One current source/world. Reset retires permanently; ACK remains owned by the
  * real capture controller, not this local source-buffer/Worker completion port. */
-export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=()=>performance.now(),onState=()=>{},onCandidate=()=>{}}){
+export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=()=>performance.now(),maxFeatureCount=80,onState=()=>{},onCandidate=()=>{}}){
  if(factory?.protocol!==PROTOCOL||factory?.authority!==AUTHORITY||typeof factory.create!=='function'||JSON.stringify(factory.artifacts)!==JSON.stringify(ARTIFACTS)||typeof deriveProfile!=='function')throw Error('versioned-native-flow-factory-required');
+ if(![80,512].includes(maxFeatureCount))throw Error('native-flow-feature-display-cap');
  let phase='waiting-model',reason='current-native-model-required',generation=0,profile=null,input=null,mirror=null,port=null,initialization=null,creationFailed=false;
  let retired=false,failure=false,flight=null,backendFlight=null,closing=null,waiter=null,deferred=[],startupFrames=0,startupImu=0,completed=0,observations=null,lastClock=null,lastFrame=null,lastReceipt=null;
  const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
@@ -79,7 +80,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
     candidate(owned.backend.conditionalCandidate??null,source);reason='actual-original-flow-completed-unqualified';notify();
     // Legacy UI contract caps its display count at80. Never truncate backend data
     // or label its unknown sentinel as an actual zero-feature observation.
-    return d.observations>80?unknown('original-flow-count-in-versioned-diagnostics'): {state:d.state,featureCount:d.observations,reason:'actual-original-flow-completed-unqualified'};
+    return d.observations>maxFeatureCount?unknown('original-flow-count-in-versioned-diagnostics'): {state:d.state,featureCount:d.observations,reason:'actual-original-flow-completed-unqualified'};
    }finally{clearTimeout(timer);}
   }catch(error){fail();throw error;}
  }

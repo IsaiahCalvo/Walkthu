@@ -12,6 +12,7 @@ export function createOriginalFlowNativeSource(options: {
   configText: string;
   factory: OriginalFlowFactory;
   nowMs?(): number;
+  maxFeatureCount?: 80 | 512;
   onState?(state: OriginalFlowNativeState): void;
   onCandidate?(candidate: BasaltConditionalCandidate | null, source: OriginalFlowSourceEvidence | null): void;
 }) {
@@ -35,7 +36,7 @@ export function createOriginalFlowNativeSource(options: {
     }
     return createDeveloperFrameProfile({ enabled: true, frame, worldEpoch, configText });
   };
-  return createOriginalFlowNativeController({ factory: options.factory, nowMs: options.nowMs,
+  return createOriginalFlowNativeController({ factory: options.factory, nowMs: options.nowMs, maxFeatureCount: options.maxFeatureCount,
     deriveProfile,
     onState: options.onState, onCandidate: options.onCandidate });
 }

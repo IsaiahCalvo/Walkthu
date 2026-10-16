@@ -1,3 +1,4 @@
+import { captureProcessingFeatureCap, type CaptureProcessingCapabilities } from "./capture-processing-cap";
 import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, NATIVE_CAPTURE_OUTPUT_PROFILES, isNativeCaptureOutputProfile, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import { VisualFeatureTracker } from "../../../../../experiments/visual-features/tracker.js";
 import { FeatureObservationAdapter, type FeatureObservationResult } from "../../../../../experiments/visual-features/feature-observations.js";
@@ -139,6 +140,7 @@ export type NativeClockReadDiagnostic = Readonly<{
 export type FrameProcessing = Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string }>;
 /** Local software processing only. No return value authorizes an estimator/world pose. */
 export type IndoorCaptureProcessor = {
+  readonly processingCapabilities?: CaptureProcessingCapabilities;
   processFrame(frame: NativeCaptureFrame): FrameProcessing | Promise<FrameProcessing>;
   processImu?(batch: NativeImuBatch): void | Promise<void>;
   processAuxiliary?(batch: NativeAuxiliaryBatch): void | Promise<void>;
@@ -259,6 +261,7 @@ function auxiliary(value: unknown): NativeAuxiliaryBatch | null {
 /** One packet per stream in flight; no event queue, journal, upload or retained pixel snapshots. */
 export class IndoorCaptureController {
   private readonly outputProfile: NativeCaptureOutputProfile;
+  private readonly featureLimit: 80 | 512;
   private mounted = false;
   private appActive = true;
   private nativeEpoch: string | null = null;
@@ -291,6 +294,7 @@ export class IndoorCaptureController {
     onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number; outputProfile?: NativeCaptureOutputProfile;
     /** Synchronous native history/capability admission immediately before mounting the view. */
     beforeNativeCameraMount?(): "native-participant" | "unbrokered-history-recorded" | "unavailable" }) {
+    this.featureLimit = captureProcessingFeatureCap(options.processor?.processingCapabilities);
     this.outputProfile = options.outputProfile ?? DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE;
     if (!isNativeCaptureOutputProfile(this.outputProfile)) throw new RangeError("Capture output profile invalid");
     if (nextHostClockEpoch === Number.MAX_SAFE_INTEGER) throw new RangeError("Host clock epoch exhausted");
@@ -488,7 +492,7 @@ export class IndoorCaptureController {
         this.processedReceiptNs = receipt;
         const result = await this.options.processor.processFrame(packet);
         if (!this.owns(ticket)) return;
-        if (!["unknown", "seeded", "observed"].includes(result.state) || !integer(result.featureCount, 0, 80) || !id(result.reason)) throw new Error("processor-contract");
+        if (!["unknown", "seeded", "observed"].includes(result.state) || !integer(result.featureCount, 0, this.featureLimit) || !id(result.reason)) throw new Error("processor-contract");
         this.update({ framesProcessed: count(this.state.framesProcessed), featureState: result.state, featureCount: result.featureCount });
       }
       await this.ack(ticket, handle, "frame", packet.token);

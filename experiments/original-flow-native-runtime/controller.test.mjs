@@ -10,14 +10,14 @@ import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';
 import {prior,declaration,frame,initial,batch,sample,stamp} from '../native-worker-vio/fixtures.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return{promise,resolve,reject};};
 const flush=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
-function setup({createGate,processGate,disposeGate,count=42,mutate}={}){
+function setup({createGate,processGate,disposeGate,count=42,maxFeatureCount=80,mutate}={}){
  let profile=createNativeProfile(prior(),declaration(),'{}'),now=0,calls=0,disposals=0,creates=0;
  const actualImu=createImuSynchronizer(profile),seen=[],candidates=[],states=[];
  const port={async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
   const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
   async dispose(){disposals++;if(disposeGate)return disposeGate.promise;return{disposed:true};}};
  const factory={protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,async create(p){creates++;assert.deepEqual(p.files,profile.files);if(createGate)await createGate.promise;return port;}};
- const controller=createOriginalFlowNativeController({factory,deriveProfile:()=>profile,nowMs:()=>now,onState:s=>states.push(s),onCandidate:(c,s)=>candidates.push({c,s})});
+ const controller=createOriginalFlowNativeController({factory,deriveProfile:()=>profile,maxFeatureCount,nowMs:()=>now,onState:s=>states.push(s),onCandidate:(c,s)=>candidates.push({c,s})});
  const at=ms=>{const f=structuredClone(frame(profile));f.token='authored-frame-'+ms;f.sourceClock.value=stamp(ms);f.receiptClock.value=stamp(ms+1);f.metadataQualification.scope.sourceClock.value=stamp(ms);return f;};
  return{controller,port,factory,at,seen,states,candidates,get profile(){return profile;},changeProfile:p=>{profile=p;},setNow:n=>{now=n;},get calls(){return calls;},get creates(){return creates;},get disposals(){return disposals;},async ready(){await controller.processFrame(at(0));await flush();assert.equal(controller.snapshot().phase,'ready');}};
 }
@@ -60,3 +60,5 @@ test('bounded source adapter takes owned copies without freezing caller samples'
 test('first-later wait is rejected at100ms even before its real timer fires',async()=>{const s=setup();await s.ready();s.controller.processImu(batch([sample('accelerometer',0,1),sample('gyroscope',2,2)]));const work=s.controller.processFrame(s.at(10));s.setNow(100);s.controller.processImu(batch([sample('accelerometer',5,3),sample('gyroscope',7,4),sample('accelerometer',10,5),sample('gyroscope',12,6),sample('accelerometer',15,7)]));await assert.rejects(work);assert.equal(s.calls,0);await s.controller.close();});
 test('fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall',async()=>{const g=deferred(),s=setup({processGate:g});await s.ready();s.controller.processImu(initial());const work=s.controller.processFrame(s.at(10));await flush();s.setNow(900);g.resolve();await assert.rejects(work,/late-worker/);await s.controller.close();assert.equal(s.controller.snapshot().completedFrames,0);});
 test('native receipt rollback is rejected independently of increasing sample acquisition ns',async()=>{const s=setup();await s.ready();const b=initial();b.samples[1].receiptElapsedRealtimeNs=stamp(100);assert.throws(()=>s.controller.processImu(b),/receipt-rollback/);await s.controller.close();});
+
+test('explicit512 native processing returns the full actual count through the declared contract',async()=>{const s=setup({count:512,maxFeatureCount:512});await s.ready();s.controller.processImu(initial());assert.deepEqual(await s.controller.processFrame(s.at(10)),{state:'observed',featureCount:512,reason:'actual-original-flow-completed-unqualified'});await s.controller.close();});
