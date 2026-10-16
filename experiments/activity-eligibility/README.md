@@ -3,7 +3,7 @@
 This is a fixed-rule, rotation-invariant **periodic motion candidate**, not
 proof of walking and not a heading/position estimator. It executes on a bounded
 four-subject HARTH v1.2 subset. The data is CC BY 4.0 under UCI dataset 779;
-retain attribution to Aleksej Logacjov, Kerstin Bach, Atle Kongsvold, Håvard B.
+retain attribution to Aleksej Logacjov, Kerstin Bach, Atle Kongsvold, Hilde Bremseth
 Bårdstu and Paul J. Mork, *HARTH: A Human Activity Recognition Dataset for Machine
 Learning*, Sensors 2021, DOI 10.3390/s21237853; data DOI 10.24432/C5NC90.
 

@@ -32,7 +32,8 @@ class ActivityEligibility:
                     lag_blocks=None, walking_heading_rad=None, position_m=None,
                     source_provenance=None if event is None else {
                         key: event[key] for key in
-                        ("source_clock", "frame_id", "epoch", "sample_index", "timestamp_ms")},
+                        ("source_clock", "frame_id", "epoch", "sample_index", "timestamp_ms",
+                         "acceleration_unit", "gravity_included")},
                     source_segment=self.segment, protocol_id=CONFIG["protocol_id"],
                     evidence_tier="body_mounted_periodic_motion_candidate")
 

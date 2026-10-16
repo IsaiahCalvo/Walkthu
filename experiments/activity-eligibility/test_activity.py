@@ -48,6 +48,14 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(emitted[-1][1]["state"], "locomotion_candidate")
         self.assertEqual(emitted[-1][1]["source_provenance"]["timestamp_ms"], 3980)
 
+    def test_output_retains_acceleration_units_and_gravity_contract(self):
+        candidate, _ = run()
+        provenance = candidate.estimate()["source_provenance"]
+        self.assertEqual(provenance["acceleration_unit"], "g")
+        self.assertIs(provenance["gravity_included"], True)
+        invalid = candidate.accept(event(250, acceleration_unit="m/s2"))
+        self.assertIsNone(invalid["source_provenance"])
+
     def test_rotation_invariance_and_no_heading_position_output(self):
         a, _ = run(lambda index: [sinusoid(index)[2], 0, 0])
         b, _ = run(lambda index: [0, -sinusoid(index)[2], 0])
