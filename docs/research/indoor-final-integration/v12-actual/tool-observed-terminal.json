@@ -1,0 +1,12 @@
+{
+  "observation": "exact JSON terminal stdout observed by root tool session95163; tool exit_code1; not a runner-written terminal file",
+  "tool_exit_code": 1,
+  "stdout": {
+    "status": "failed",
+    "post_receipt_wall_s": 956.0182739289885,
+    "within3740": true,
+    "receipt": "/tmp/walkthu-final-gate-v12-54e2fa61-9fa9-46c8-b506-553e07326123/receipt.json",
+    "receipt_sha256": "f62e4da0c225c6012957fa66e6186ca4131dba4eb06b09107884c2a192cd9020",
+    "remaining_owned": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1529,
+      "sha256": "32c441fa96714b171eaed94d32c1d569aeb2039eaa121ddb24ec819da875b854"
+    },
+    {
+      "path": "mounted-full-v12.claim",
+      "bytes": 37,
+      "sha256": "31a8e5af3f55437372089ca9ec9b98ccea4dafa2dd9d4bd1a66956b61fce4235"
+    },
+    {
+      "path": "mounted-full-v12.json",
+      "bytes": 4614,
+      "sha256": "64a7df8c4c654cb157f9e20d6ccfa42803d3a468953b9cddb88b173790f06e23"
+    },
+    {
+      "path": "mounted-full-v12.log",
+      "bytes": 5848,
+      "sha256": "7395d63f674114135855bfcc5f29967c223e982cc0bf0b16e869e132a277c526"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 10830,
+      "sha256": "f62e4da0c225c6012957fa66e6186ca4131dba4eb06b09107884c2a192cd9020"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 525377,
+      "sha256": "5366df3fbb93fcd0cc30e3e80d8d63d60595b368bab64f1c9c216de6c5ea5f5d"
+    },
+    {
+      "path": "supervisor.log",
+      "bytes": 4304,
+      "sha256": "ebc1b40750d942e20fb11254e401890199901f2816b452874dc742228f208e46"
+    },
+    {
+      "path": "tool-observed-terminal.json",
+      "bytes": 486,
+      "sha256": "788e488daeadc104815d454d9dc09d7e47a5a7a1e246bcd640b5c41622b8c1d0"
+    }
+  ],
+  "raw_traces_or_coordinates": false,
+  "result": "failed-preserved",
+  "next": "test-only ScrollView mock, focused and full rerun"
+}

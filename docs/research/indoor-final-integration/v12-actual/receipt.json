@@ -1,0 +1,244 @@
+{
+  "schema": "walkthu-final-gate-v12-resource-result-v1",
+  "status": "failed",
+  "plan_sha256": "c5324806dc58b2b26395ab74037a3d8ef4b12c4ba209239d4dc070013eea9686",
+  "plan": {
+    "schema": "walkthu-final-gate-resource-plan-v12",
+    "release": true,
+    "root": "/workspace/scratch/indoor-runtime",
+    "label": "mounted-full-v12",
+    "source_commit": "bc03267a71fd700bac198611c9d43fe6ede3ae84",
+    "source_trees": {
+      "apps": "c91bb142be1af6ec7d49c2be4b3306995d04ba8d",
+      "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+      "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+      "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+      "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+      "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+      "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+      "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+      "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+      "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+      "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+      "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+      "experiments/basalt-generic-native-worker": "eb1339318919d22be6c77aea28641b40e1587c34",
+      "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+    },
+    "tools": {
+      "wrapper": {
+        "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+        "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3"
+      },
+      "monitor": {
+        "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+        "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+      },
+      "supervisor": {
+        "path": "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+        "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21"
+      },
+      "node": {
+        "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+        "version": "v22.23.3"
+      },
+      "npm": {
+        "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+      },
+      "python": {
+        "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+      },
+      "git": {
+        "path": "/usr/local/bin/git",
+        "sha256": "9dae295c1a4ffae4ee772e6205fcf22b26e1bfeeb5ee98f278b5139bda7ca22f"
+      }
+    },
+    "command": [
+      "npm",
+      "run",
+      "verify:lint"
+    ],
+    "workers": 1,
+    "node_options": "--max-old-space-size=2048",
+    "phase_caps_s": {
+      "preflight": 30,
+      "execution": 3600,
+      "cleanup": 20,
+      "postcheck": 30
+    },
+    "outer_cap_s": 3740,
+    "resource_period_s": 0.5,
+    "resource_samples_capacity": 8000,
+    "projected_extra_bytes": 3221225472,
+    "projected_extra_basis": "Prospective3GiB physical working allowance from root:2GiB per-Node heap flag plus1GiB overhead/main/other processes. Heap flags are not aggregate OS quotas; stop heavy Gradle/replay and enforce live monitor.",
+    "limits": [
+      "Template only: fill exact source/tools after final app freeze, then root may release.",
+      "Failed older attempts remain failed; separate passing stages never establish full verification."
+    ],
+    "snapshot_limit": "Exact current source snapshot; only full supervisor+resource terminal+owned cleanup success establishes pass.",
+    "release_basis": "Owner Goal authorizes full local verification. Root releases exact frozen current app/runtime104e/a3d0 after public610 actual Worker terminal and all other heavy jobs stop. No APK/guest/production publication."
+  },
+  "out": "/tmp/walkthu-final-gate-v12-54e2fa61-9fa9-46c8-b506-553e07326123",
+  "command_started": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+    "/workspace/scratch/indoor-runtime",
+    "--label",
+    "mounted-full-v12",
+    "--workers",
+    "1",
+    "--stage",
+    "full"
+  ],
+  "supervisor_pid": 367127,
+  "core_receipt_sha256": "64a7df8c4c654cb157f9e20d6ccfa42803d3a468953b9cddb88b173790f06e23",
+  "tool_postcheck_failures": [],
+  "failure": null,
+  "supervisor_exit_code": 1,
+  "cleanup": {
+    "original": [],
+    "remaining": [],
+    "elapsed_s": 0.19597222199081443
+  },
+  "interruptions": [],
+  "elapsed_s_before_publication": 956.010460518999,
+  "core_receipt": {
+    "schema": "walkthu-application-gate-v1",
+    "label": "mounted-full-v12",
+    "stage": "full",
+    "full_verification": true,
+    "cpu_affinity": [
+      1,
+      4
+    ],
+    "attempt": "33282761-5098-4c44-84c2-9e26191d6b6b",
+    "command": [
+      "npm",
+      "run",
+      "verify:lint"
+    ],
+    "environment_override": {
+      "VITEST_MAX_WORKERS": "1"
+    },
+    "supervisor_sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21",
+    "node_tool": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "version": "v22.23.3",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    "state": "finished",
+    "passed": false,
+    "failure": null,
+    "source_commit": "bc03267a71fd700bac198611c9d43fe6ede3ae84",
+    "source_trees": {
+      "apps": "c91bb142be1af6ec7d49c2be4b3306995d04ba8d",
+      "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+      "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+      "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+      "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+      "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+      "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+      "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+      "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+      "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+      "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+      "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+      "experiments/basalt-generic-native-worker": "eb1339318919d22be6c77aea28641b40e1587c34",
+      "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+    },
+    "post_source_trees": {
+      "apps": "c91bb142be1af6ec7d49c2be4b3306995d04ba8d",
+      "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+      "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+      "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+      "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+      "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+      "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+      "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+      "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+      "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+      "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+      "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+      "experiments/basalt-generic-native-worker": "eb1339318919d22be6c77aea28641b40e1587c34",
+      "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+    },
+    "source_trees_unchanged": true,
+    "execution_cap_s": 3600,
+    "total_planned_phase_cap_s": 3680,
+    "preflight_cap_s": 30,
+    "postcheck_cap_s": 30,
+    "cleanup_cap_s": 20,
+    "process_group_id": 367162,
+    "command_started": true,
+    "elapsed_s": 953.1989380340092,
+    "execution_elapsed_s": 951.7309903440182,
+    "preflight_elapsed_s": 0.9081816769903526,
+    "postcheck_elapsed_s": 0.21785297701717354,
+    "phase_within_caps": {
+      "preflight": true,
+      "execution": true,
+      "cleanup": true,
+      "postcheck": true
+    },
+    "phase_cap_failures": [],
+    "exit_code": 1,
+    "timed_out": false,
+    "interrupt_signals": [],
+    "linux_child_subreaper": true,
+    "cleanup_errors": [],
+    "original_members_after_exit": [],
+    "original_members_observation": "command return or interruption, before owned cleanup",
+    "original_live_members_after_exit": 0,
+    "remaining_before_final_kill": [],
+    "remaining_after_cleanup": [],
+    "cleanup_elapsed_s": 0.3417241190036293,
+    "cleanup_complete": true,
+    "log_sha256": "7395d63f674114135855bfcc5f29967c223e982cc0bf0b16e869e132a277c526",
+    "evidence_limits": [
+      "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+      "Source is the integrated app/packages and root dependency snapshot.",
+      "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+      "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+    ]
+  },
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 1879,
+    "max_gap_s": 1.1148929169867188,
+    "peak_conservative_bytes": 12018855936,
+    "peak_memory_current_bytes": 14689583104,
+    "min_tmp_free_bytes": 968314880,
+    "min_overlay_free_bytes": 269537280,
+    "last": {
+      "anon": 78331904,
+      "shmem": 8471760896,
+      "kernel": 1894100992,
+      "memory_current": 13093113856,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 994365440,
+      "overlay_free": 270118912,
+      "conservative": 10444193792,
+      "ordinal": 1879,
+      "monotonic_s": 165230.972762876,
+      "stage": "after-first-outer-receipt"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "elapsed_s_before_final_receipt": 956.0178748919861
+}
