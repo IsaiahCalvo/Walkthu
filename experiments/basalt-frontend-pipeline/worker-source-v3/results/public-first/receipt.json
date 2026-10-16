@@ -1,0 +1,47 @@
+{
+  "status": "failed",
+  "action": "browser",
+  "id": "worker-browser-79d8136a-0dce-428c-b48e-fb318780102d",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-79d8136a-0dce-428c-b48e-fb318780102d",
+  "whole_cap_s": 600,
+  "plan_sha256": "f34ad70172c73996440e7c1d16ff63863c9072b9796d7d68c7a7fb07a04dcff7",
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "liveLatencyQualified": false,
+  "expectedTransactions": 305,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "pre_guard_passed": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-source-v3/browser.cjs",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e2da3313-5f34-43c1-ae9b-6ccbdb9bcac4/assets",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-79d8136a-0dce-428c-b48e-fb318780102d/browser",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker-source-v3/plan.json"
+  ],
+  "child_status": "exited",
+  "exit_code": 1,
+  "child_wall_s": 104.31663582398323,
+  "remaining_owned": [],
+  "group_absent": true,
+  "post_guard_passed": true,
+  "disk_bytes": 7462447,
+  "stdout_sha256": "b3155875b010aea89d2ce73c645fa2f1f3a8ad3ba26424359671196b75ad2026",
+  "elapsed_s": 108.42784665897489
+}

@@ -1,0 +1,468 @@
+{
+  "status": "failed",
+  "wholeProcessSeconds": 109.7115575550124,
+  "expected": 305,
+  "completed": 305,
+  "unknown": 0,
+  "causalPrefix": {
+    "expected": 101,
+    "exact": 101,
+    "passed": true,
+    "onlyExcludedFields": [
+      "input.control",
+      "actual host receipt/emission fields"
+    ]
+  },
+  "oldRowEquality": {
+    "expected": 305,
+    "exact": 305,
+    "complete": true,
+    "onlyExcludedFields": [
+      "actual host receipt/emission fields"
+    ]
+  },
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expected": 201,
+      "completed": 201,
+      "candidates": 168,
+      "emitted": 201,
+      "sourceRejected": 0,
+      "productCompletions": 201,
+      "acknowledged": 201,
+      "maximumRpcMs": 626.0999999940395,
+      "maximumFrameMs": 626.5999999940395,
+      "error": "unchanged-ui-heartbeat-gate",
+      "wholeWallMs": 39730.490833,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "sourceRoute": {
+        "closed": true,
+        "published": 201,
+        "served": 201,
+        "finished": 201,
+        "unfinished": 0
+      },
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 203,
+        "finished": 203,
+        "rawRowsWritten": 201,
+        "traceRecordsWritten": 203,
+        "failedOrAbortedBodies": 0,
+        "currentId": 203,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "heartbeatMaximum": 542.5,
+      "heartbeatMaximumObservation": {
+        "gapMs": 542.5,
+        "monotonicMs": 20157.40000000596,
+        "timeOrigin": 1792178681970.6,
+        "phase": "source-fetch-and-processing"
+      },
+      "heartbeatSamples": 1740,
+      "maximumRpcTrace": {
+        "index": 118,
+        "pageRpcMs": 626.0999999940395,
+        "workerRealm": "original-flow-persistent-worker",
+        "workerTimeOrigin": 1792178682145.7,
+        "workerWholeMs": 610.9000000059605,
+        "stageOffsetsMs": [
+          {
+            "stage": "rpc-begin",
+            "fromWorkerBeginMs": 0.0
+          },
+          {
+            "stage": "source-fetch-begin",
+            "fromWorkerBeginMs": 0.0
+          },
+          {
+            "stage": "source-fetch-end",
+            "fromWorkerBeginMs": 20.5
+          },
+          {
+            "stage": "source-decode-begin",
+            "fromWorkerBeginMs": 20.69999998807907
+          },
+          {
+            "stage": "source-decode-end",
+            "fromWorkerBeginMs": 20.80000001192093
+          },
+          {
+            "stage": "frame-hash-begin",
+            "fromWorkerBeginMs": 20.900000005960464
+          },
+          {
+            "stage": "frame-hash-end",
+            "fromWorkerBeginMs": 21.0
+          },
+          {
+            "stage": "frontend-flow-begin",
+            "fromWorkerBeginMs": 21.099999994039536
+          },
+          {
+            "stage": "frontend-flow-end",
+            "fromWorkerBeginMs": 28.400000005960464
+          },
+          {
+            "stage": "imu-batch-begin",
+            "fromWorkerBeginMs": 28.400000005960464
+          },
+          {
+            "stage": "imu-batch-end",
+            "fromWorkerBeginMs": 31.400000005960464
+          },
+          {
+            "stage": "backend-camera-begin",
+            "fromWorkerBeginMs": 31.400000005960464
+          },
+          {
+            "stage": "backend-camera-end",
+            "fromWorkerBeginMs": 610.9000000059605
+          },
+          {
+            "stage": "rpc-end",
+            "fromWorkerBeginMs": 610.9000000059605
+          }
+        ]
+      }
+    },
+    "prefix": {
+      "status": "passed",
+      "expected": 101,
+      "completed": 101,
+      "candidates": 68,
+      "emitted": 101,
+      "sourceRejected": 0,
+      "productCompletions": 101,
+      "acknowledged": 101,
+      "maximumRpcMs": 103.19999998807907,
+      "maximumFrameMs": 103.5,
+      "error": null,
+      "wholeWallMs": 11917.859178000006,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "sourceRoute": {
+        "closed": true,
+        "published": 101,
+        "served": 101,
+        "finished": 101,
+        "unfinished": 0
+      },
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 103,
+        "finished": 103,
+        "rawRowsWritten": 101,
+        "traceRecordsWritten": 103,
+        "failedOrAbortedBodies": 0,
+        "currentId": 103,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "heartbeatMaximum": 35.400000005960464,
+      "heartbeatMaximumObservation": {
+        "gapMs": 35.400000005960464,
+        "monotonicMs": 584.2999999821186,
+        "timeOrigin": 1792178730776.5,
+        "phase": "research-init-drain"
+      },
+      "heartbeatSamples": 525,
+      "maximumRpcTrace": {
+        "index": 0,
+        "pageRpcMs": 103.19999998807907,
+        "workerRealm": "original-flow-persistent-worker",
+        "workerTimeOrigin": 1792178730943.1,
+        "workerWholeMs": 102.30000001192093,
+        "stageOffsetsMs": [
+          {
+            "stage": "rpc-begin",
+            "fromWorkerBeginMs": 0
+          },
+          {
+            "stage": "source-fetch-begin",
+            "fromWorkerBeginMs": 1.0999999940395355
+          },
+          {
+            "stage": "source-fetch-end",
+            "fromWorkerBeginMs": 14.800000011920929
+          },
+          {
+            "stage": "source-decode-begin",
+            "fromWorkerBeginMs": 15
+          },
+          {
+            "stage": "source-decode-end",
+            "fromWorkerBeginMs": 15
+          },
+          {
+            "stage": "frame-hash-begin",
+            "fromWorkerBeginMs": 16.69999998807907
+          },
+          {
+            "stage": "frame-hash-end",
+            "fromWorkerBeginMs": 16.900000005960464
+          },
+          {
+            "stage": "frontend-flow-begin",
+            "fromWorkerBeginMs": 16.900000005960464
+          },
+          {
+            "stage": "frontend-flow-end",
+            "fromWorkerBeginMs": 38.900000005960464
+          },
+          {
+            "stage": "imu-batch-begin",
+            "fromWorkerBeginMs": 38.900000005960464
+          },
+          {
+            "stage": "imu-batch-end",
+            "fromWorkerBeginMs": 55.099999994039536
+          },
+          {
+            "stage": "backend-camera-begin",
+            "fromWorkerBeginMs": 55.099999994039536
+          },
+          {
+            "stage": "backend-camera-end",
+            "fromWorkerBeginMs": 102.30000001192093
+          },
+          {
+            "stage": "rpc-end",
+            "fromWorkerBeginMs": 102.30000001192093
+          }
+        ]
+      }
+    },
+    "empty": {
+      "status": "passed",
+      "expected": 1,
+      "completed": 1,
+      "candidates": 0,
+      "emitted": 0,
+      "sourceRejected": 1,
+      "productCompletions": 1,
+      "acknowledged": 1,
+      "maximumRpcMs": 76.80000001192093,
+      "maximumFrameMs": 77,
+      "error": null,
+      "wholeWallMs": 1966.006282000002,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "sourceRoute": {
+        "closed": true,
+        "published": 1,
+        "served": 1,
+        "finished": 1,
+        "unfinished": 0
+      },
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 3,
+        "finished": 3,
+        "rawRowsWritten": 1,
+        "traceRecordsWritten": 3,
+        "failedOrAbortedBodies": 0,
+        "currentId": 3,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "heartbeatMaximum": 61.80000001192093,
+      "heartbeatMaximumObservation": {
+        "gapMs": 61.80000001192093,
+        "monotonicMs": 862.4000000059605,
+        "timeOrigin": 1792178751046.1,
+        "phase": "ready"
+      },
+      "heartbeatSamples": 58,
+      "maximumRpcTrace": {
+        "index": 0,
+        "pageRpcMs": 76.80000001192093,
+        "workerRealm": "original-flow-persistent-worker",
+        "workerTimeOrigin": 1792178751160.7,
+        "workerWholeMs": 74.80000001192093,
+        "stageOffsetsMs": [
+          {
+            "stage": "rpc-begin",
+            "fromWorkerBeginMs": 0.0
+          },
+          {
+            "stage": "source-fetch-begin",
+            "fromWorkerBeginMs": 0.9000000059604645
+          },
+          {
+            "stage": "source-fetch-end",
+            "fromWorkerBeginMs": 34.20000001788139
+          },
+          {
+            "stage": "source-decode-begin",
+            "fromWorkerBeginMs": 35.10000002384186
+          },
+          {
+            "stage": "source-decode-end",
+            "fromWorkerBeginMs": 35.20000001788139
+          },
+          {
+            "stage": "frame-hash-begin",
+            "fromWorkerBeginMs": 36.10000002384186
+          },
+          {
+            "stage": "frame-hash-end",
+            "fromWorkerBeginMs": 36.30000001192093
+          },
+          {
+            "stage": "frontend-flow-begin",
+            "fromWorkerBeginMs": 40.10000002384186
+          },
+          {
+            "stage": "frontend-flow-end",
+            "fromWorkerBeginMs": 64.10000002384186
+          },
+          {
+            "stage": "imu-batch-begin",
+            "fromWorkerBeginMs": 64.10000002384186
+          },
+          {
+            "stage": "imu-batch-end",
+            "fromWorkerBeginMs": 72.40000000596046
+          },
+          {
+            "stage": "backend-camera-begin",
+            "fromWorkerBeginMs": 72.40000000596046
+          },
+          {
+            "stage": "backend-camera-end",
+            "fromWorkerBeginMs": 74.80000001192093
+          },
+          {
+            "stage": "rpc-end",
+            "fromWorkerBeginMs": 74.80000001192093
+          }
+        ]
+      }
+    },
+    "frozen": {
+      "status": "passed",
+      "expected": 2,
+      "completed": 2,
+      "candidates": 0,
+      "emitted": 1,
+      "sourceRejected": 1,
+      "productCompletions": 2,
+      "acknowledged": 2,
+      "maximumRpcMs": 148,
+      "maximumFrameMs": 148.19999998807907,
+      "error": null,
+      "wholeWallMs": 4208.197412000009,
+      "strictLocalCleanup": true,
+      "missing": 0,
+      "sourceRoute": {
+        "closed": true,
+        "published": 2,
+        "served": 2,
+        "finished": 2,
+        "unfinished": 0
+      },
+      "inbox": {
+        "closed": true,
+        "receiving": false,
+        "accepted": 4,
+        "finished": 4,
+        "rawRowsWritten": 2,
+        "traceRecordsWritten": 4,
+        "failedOrAbortedBodies": 0,
+        "currentId": 4,
+        "currentAccepted": true,
+        "currentFinished": true,
+        "unknownUnfinishedTails": 0
+      },
+      "heartbeatMaximum": 175,
+      "heartbeatMaximumObservation": {
+        "gapMs": 175,
+        "monotonicMs": 1303.800000011921,
+        "timeOrigin": 1792178762285.1,
+        "phase": "research-init-drain"
+      },
+      "heartbeatSamples": 94,
+      "maximumRpcTrace": {
+        "index": 1,
+        "pageRpcMs": 148,
+        "workerRealm": "original-flow-persistent-worker",
+        "workerTimeOrigin": 1792178762595.2,
+        "workerWholeMs": 146.80000001192093,
+        "stageOffsetsMs": [
+          {
+            "stage": "rpc-begin",
+            "fromWorkerBeginMs": 0.0
+          },
+          {
+            "stage": "source-fetch-begin",
+            "fromWorkerBeginMs": 0.10000002384185791
+          },
+          {
+            "stage": "source-fetch-end",
+            "fromWorkerBeginMs": 17.700000017881393
+          },
+          {
+            "stage": "source-decode-begin",
+            "fromWorkerBeginMs": 18.30000001192093
+          },
+          {
+            "stage": "source-decode-end",
+            "fromWorkerBeginMs": 18.400000005960464
+          },
+          {
+            "stage": "frame-hash-begin",
+            "fromWorkerBeginMs": 19.30000001192093
+          },
+          {
+            "stage": "frame-hash-end",
+            "fromWorkerBeginMs": 20.5
+          },
+          {
+            "stage": "frontend-flow-begin",
+            "fromWorkerBeginMs": 31.200000017881393
+          },
+          {
+            "stage": "frontend-flow-end",
+            "fromWorkerBeginMs": 61.30000001192093
+          },
+          {
+            "stage": "imu-batch-begin",
+            "fromWorkerBeginMs": 61.30000001192093
+          },
+          {
+            "stage": "imu-batch-end",
+            "fromWorkerBeginMs": 144.2000000178814
+          },
+          {
+            "stage": "backend-camera-begin",
+            "fromWorkerBeginMs": 144.2000000178814
+          },
+          {
+            "stage": "backend-camera-end",
+            "fromWorkerBeginMs": 146.40000000596046
+          },
+          {
+            "stage": "rpc-end",
+            "fromWorkerBeginMs": 146.80000001192093
+          }
+        ]
+      }
+    }
+  },
+  "numericalParity": "failed",
+  "geometricHealth": null,
+  "nativeQualified": false,
+  "liveLatencyQualified": false,
+  "GTRead": false,
+  "method": "Postexit JSON pose/feature fields parsed, not used for fit, accuracy or tuning. Same-realm diagnostic intervals only; wall intervals do not establish CPU attribution. Source route public-research-only, not native bridge."
+}
