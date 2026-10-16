@@ -1,0 +1,18 @@
+Build 5a91e9b6-01d9-4047-830c-ca0c5a615a1b is closed
+Build fc077ad5-fdf5-4591-b8f7-7d07c29c87a2 is closed
+Build a7d6c6c6-b440-4b8c-81b6-08487c65a992 is closed
+Build f2e31d55-348e-4eb3-9837-991c60c6b96b is closed
+Android Lint: Disposing Uast application environment in lint classloaders [31.12.0_true, 31.12.0_false]
+Build 7b134657-c897-437e-ba0f-83ec20ba3327 is closed
+
+[Incubating] Problems report is available at: file:///workspace/scratch/indoor-native-apk/apps/mobile/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 18m 48s
+1130 actionable tasks: 415 executed, 715 up-to-date
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.

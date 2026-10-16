@@ -65,5 +65,21 @@
         }
       ]
     }
-  ]
+  ],
+  "completion_confirmation": {
+    "observed_utc": "2026-10-16T19:03:35.839769+00:00",
+    "first_run": {
+      "id": 38951143961,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "updated_at": "2026-10-16T18:57:58Z"
+    },
+    "second_run": {
+      "id": 38951143907,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "updated_at": "2026-10-16T18:56:35Z"
+    },
+    "cost": "unknown; no zero-charge assertion"
+  }
 }

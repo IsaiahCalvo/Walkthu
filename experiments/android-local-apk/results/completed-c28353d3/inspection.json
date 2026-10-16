@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "device_execution": false,
+  "failure": "ValueError('Packaged asset differs: LICENSES.txt')"
+}

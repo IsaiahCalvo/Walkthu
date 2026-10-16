@@ -95,7 +95,10 @@ def inspect(apk, abi, require_self_test=False):
         for name in sorted(ASSETS):
             data = archive.read(prefix + name)  # ZIP CRC is verified by read.
             observed = {'bytes': len(data), 'sha256': sha(data)}
-            if observed != manifest['files'][name]:
+            expected = manifest['files'][name]
+            # The pinned manifest also carries MIME metadata. Compare the
+            # measured byte identity, without treating that extra field as bytes.
+            if observed != {'bytes': expected['bytes'], 'sha256': expected['sha256']}:
                 raise ValueError('Packaged asset differs: ' + name)
             files[name] = observed
         result['packaged_assets'] = files
@@ -103,6 +106,18 @@ def inspect(apk, abi, require_self_test=False):
         result['packaged_native_abis'] = abis
         if abis != [abi]:
             raise ValueError('APK native ABI differs from requested sole ABI')
+        native_headers = {}
+        for name in names:
+            if not (name.startswith('lib/') and name.endswith('.so')):
+                continue
+            with archive.open(name) as stream:
+                header = stream.read(20)
+            machine = int.from_bytes(header[18:20], 'little')
+            if (len(header) != 20 or header[:7] != b'\x7fELF\x02\x01\x01' or
+                    machine != {'x86_64': 62, 'arm64-v8a': 183}[abi]):
+                raise ValueError('Packaged ELF header differs from requested ABI: ' + name)
+            native_headers[name] = {'elf_class': 64, 'byte_order': 'little', 'machine': machine}
+        result['packaged_native_headers'] = native_headers
         result['embedded_configuration'] = embedded_config(archive, require_self_test)
         # Record update metadata bytes/hashes; no update server or credentials used.
         metadata = {}

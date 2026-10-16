@@ -1,0 +1,29 @@
+{
+  "observed_utc": "2026-10-16T19:02:04.123868+00:00",
+  "build_wall_s": 1141.2692253380083,
+  "apk": {
+    "preserved_path": "/workspace/scratch/android-local-apk-delivery/builds/c28353d3-1c92-41dd-858c-f560b2f3406a/walkthu-selftest-x86_64.apk",
+    "bytes": 54209964,
+    "sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a"
+  },
+  "gradle_log": {
+    "external_path": "/workspace/scratch/android-local-apk-delivery/builds/c28353d3-1c92-41dd-858c-f560b2f3406a/gradle.log",
+    "bytes": 1114597,
+    "sha256": "805a98773f400a71ffb4573989369167493210050e7fb78cc2041b71bfefe908"
+  },
+  "inspection_first_failure": "Inspector compared measured bytes/hash to the whole manifest row including MIME; actual content matched. Original false-negative receipt retained.",
+  "inspector_controls": {
+    "command": "taskset -c 0 python -m unittest discover -s experiments/android-local-apk -p 'test_inspect*.py' -v",
+    "tests": 18,
+    "exit_code": 0,
+    "unittest_elapsed_s": 0.066,
+    "tool_wall_s": 0.304090776,
+    "scope": "Authored ZIP fixtures with mocked SDK outputs; actual APK inspected separately."
+  },
+  "current_sources": {
+    "experiments/android-local-apk/inspect.py": "eb218f38923939e4f6682bcba18a6097abd7de06fa9923bc1c31f32c6bc2c768",
+    "experiments/android-local-apk/test_inspect_assets.py": "a90806cc00abcfc72fe866513d204b160611918c5655f755de41a9addabc4194",
+    "experiments/android-local-apk/test_inspect_metadata.py": "992adc55b316dc1baa0c69db94ad15bad47b057e8401d2b524965f5f35cc8cab"
+  },
+  "guest_execution": "not established by build or inspection"
+}

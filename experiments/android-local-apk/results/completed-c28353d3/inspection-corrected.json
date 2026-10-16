@@ -1,0 +1,221 @@
+{
+  "schema": "walkthu-local-apk-inspection-v1",
+  "device_execution": false,
+  "apk_bytes": 54209964,
+  "apk_sha256": "699c8027bcd95c247d594bea78f94bbe806913eb45259b80374cde0e0652604a",
+  "source_sha256": "eb218f38923939e4f6682bcba18a6097abd7de06fa9923bc1c31f32c6bc2c768",
+  "expected_abi": "x86_64",
+  "expected_manifest_sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+  "passed": true,
+  "packaged_assets": {
+    "LICENSES.txt": {
+      "bytes": 160558,
+      "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2958,
+      "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "native-host.js": {
+      "bytes": 10572,
+      "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e"
+    },
+    "native-worker.html": {
+      "bytes": 418,
+      "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b"
+    },
+    "native-worker.js": {
+      "bytes": 260148,
+      "sha256": "a84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53"
+    },
+    "reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    }
+  },
+  "packaged_native_abis": [
+    "x86_64"
+  ],
+  "packaged_native_headers": {
+    "lib/x86_64/libappmodules.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libarcore_sdk_c.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libarcore_sdk_jni.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libbarhopper_v3.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libc++_shared.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libexpo-modules-core.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libexpo-sqlite.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libexpo-updates.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libfbjni.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libgesturehandler.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libgifimage.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libhermestooling.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libhermesvm.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libimage_processing_util_jni.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libimagepipeline.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libjsi.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libnative-filters.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libnative-imagetranscoder.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libpdfium.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libpdfiumandroid.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libreact_codegen_rnsvg.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libreactnative.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libreanimated.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libstatic-webp.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libsurface_util_jni.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    },
+    "lib/x86_64/libworklets.so": {
+      "elf_class": 64,
+      "byte_order": "little",
+      "machine": 62
+    }
+  },
+  "embedded_configuration": {
+    "app_config_bytes": 1809,
+    "app_config_sha256": "8eafb13fceb583d497bee4275f08b0c94498a717e685e9192b23fc68c7030361",
+    "package": "com.kalvoe.walkthu.indoor",
+    "android_variant_gate": true,
+    "self_test_gate": true,
+    "runtime_policy": "fingerprint",
+    "packaged_fingerprint": "30fc7ca30a307723da8b37f6fcaa0771c2e48981",
+    "fingerprint_sha256": "656a35d2f1e1933f7ba5173f93240e83917e7276347dbd2b003f81cbe828ff80",
+    "update_url": "https://walkthu-phone-lab.vercel.app/native-android/manifest.json",
+    "js_entry_execution": "unknown",
+    "update_compatibility": "not-executed"
+  },
+  "embedded_metadata": {
+    "assets/app.manifest": {
+      "bytes": 84,
+      "sha256": "c124e04f02423e4edebbe4a22c16fbbf2bf31df765d89d877876b04a0cd23e7e"
+    },
+    "assets/fingerprint": {
+      "bytes": 40,
+      "sha256": "656a35d2f1e1933f7ba5173f93240e83917e7276347dbd2b003f81cbe828ff80"
+    },
+    "assets/walkthu-vio-assets/manifest.json": {
+      "bytes": 1295,
+      "sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae"
+    }
+  },
+  "tools": {
+    "badging": {
+      "exit_code": 0,
+      "stdout": "package: name='com.kalvoe.walkthu.indoor' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'\nminSdkVersion:'24'\ntargetSdkVersion:'36'\nuses-permission: name='android.permission.ACCESS_NETWORK_STATE'\nuses-permission: name='android.permission.CAMERA'\nuses-permission: name='android.permission.DOWNLOAD_WITHOUT_NOTIFICATION'\nuses-permission: name='android.permission.FOREGROUND_SERVICE'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='android.permission.READ_EXTERNAL_STORAGE'\nuses-permission: name='android.permission.RECORD_AUDIO'\nuses-permission: name='android.permission.SYSTEM_ALERT_WINDOW'\nuses-permission: name='android.permission.VIBRATE'\nuses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE'\nuses-permission: name='android.permission.ACCESS_WIFI_STATE'\nuses-permission: name='android.permission.WAKE_LOCK'\nuses-permission: name='com.kalvoe.walkthu.indoor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'\napplication-label:'Walkthu Indoor'\napplication-label-af:'Walkthu Indoor'\napplication-label-am:'Walkthu Indoor'\napplication-label-ar:'Walkthu Indoor'\napplication-label-ar-EG:'Walkthu Indoor'\napplication-label-ar-SA:'Walkthu Indoor'\napplication-label-as:'Walkthu Indoor'\napplication-label-az:'Walkthu Indoor'\napplication-label-be:'Walkthu Indoor'\napplication-label-bg:'Walkthu Indoor'\napplication-label-bn:'Walkthu Indoor'\napplication-label-bs:'Walkthu Indoor'\napplication-label-ca:'Walkthu Indoor'\napplication-label-cs:'Walkthu Indoor'\napplication-label-da:'Walkthu Indoor'\napplication-label-de:'Walkthu Indoor'\napplication-label-de-AT:'Walkthu Indoor'\napplication-label-de-CH:'Walkthu Indoor'\napplication-label-el:'Walkthu Indoor'\napplication-label-en-AU:'Walkthu Indoor'\napplication-label-en-CA:'Walkthu Indoor'\napplication-label-en-GB:'Walkthu Indoor'\napplication-label-en-IE:'Walkthu Indoor'\napplication-label-en-IN:'Walkthu Indoor'\napplication-label-en-SG:'Walkthu Indoor'\napplication-label-en-XC:'Walkthu Indoor'\napplication-label-en-ZA:'Walkthu Indoor'\napplication-label-es:'Walkthu Indoor'\napplication-label-es-419:'Walkthu Indoor'\napplication-label-es-AR:'Walkthu Indoor'\napplication-label-es-BO:'Walkthu Indoor'\napplication-label-es-CL:'Walkthu Indoor'\napplication-label-es-CO:'Walkthu Indoor'\napplication-label-es-CR:'Walkthu Indoor'\napplication-label-es-DO:'Walkthu Indoor'\napplication-label-es-EC:'Walkthu Indoor'\napplication-label-es-ES:'Walkthu Indoor'\napplication-label-es-GT:'Walkthu Indoor'\napplication-label-es-HN:'Walkthu Indoor'\napplication-label-es-MX:'Walkthu Indoor'\napplication-label-es-NI:'Walkthu Indoor'\napplication-label-es-PA:'Walkthu Indoor'\napplication-label-es-PE:'Walkthu Indoor'\napplication-label-es-PR:'Walkthu Indoor'\napplication-label-es-PY:'Walkthu Indoor'\napplication-label-es-SV:'Walkthu Indoor'\napplication-label-es-US:'Walkthu Indoor'\napplication-label-es-UY:'Walkthu Indoor'\napplication-label-es-VE:'Walkthu Indoor'\napplication-label-et:'Walkthu Indoor'\napplication-label-eu:'Walkthu Indoor'\napplication-label-fa:'Walkthu Indoor'\napplication-label-fi:'Walkthu Indoor'\napplication-label-fil:'Walkthu Indoor'\napplication-label-fr:'Walkthu Indoor'\napplication-label-fr-CA:'Walkthu Indoor'\napplication-label-fr-CH:'Walkthu Indoor'\napplication-label-gl:'Walkthu Indoor'\napplication-label-gsw:'Walkthu Indoor'\napplication-label-gu:'Walkthu Indoor'\napplication-label-he:'Walkthu Indoor'\napplication-label-hi:'Walkthu Indoor'\napplication-label-hr:'Walkthu Indoor'\napplication-label-hu:'Walkthu Indoor'\napplication-label-hy:'Walkthu Indoor'\napplication-label-id:'Walkthu Indoor'\napplication-label-in:'Walkthu Indoor'\napplication-label-is:'Walkthu Indoor'\napplication-label-it:'Walkthu Indoor'\napplication-label-iw:'Walkthu Indoor'\napplication-label-ja:'Walkthu Indoor'\napplication-label-ka:'Walkthu Indoor'\napplication-label-kk:'Walkthu Indoor'\napplication-label-km:'Walkthu Indoor'\napplication-label-kn:'Walkthu Indoor'\napplication-label-ko:'Walkthu Indoor'\napplication-label-ky:'Walkthu Indoor'\napplication-label-lo:'Walkthu Indoor'\napplication-label-lt:'Walkthu Indoor'\napplication-label-lv:'Walkthu Indoor'\napplication-label-mk:'Walkthu Indoor'\napplication-label-ml:'Walkthu Indoor'\napplication-label-mn:'Walkthu Indoor'\napplication-label-mo:'Walkthu Indoor'\napplication-label-mr:'Walkthu Indoor'\napplication-label-ms:'Walkthu Indoor'\napplication-label-my:'Walkthu Indoor'\napplication-label-nb:'Walkthu Indoor'\napplication-label-ne:'Walkthu Indoor'\napplication-label-nl:'Walkthu Indoor'\napplication-label-no:'Walkthu Indoor'\napplication-label-or:'Walkthu Indoor'\napplication-label-pa:'Walkthu Indoor'\napplication-label-pl:'Walkthu Indoor'\napplication-label-pt:'Walkthu Indoor'\napplication-label-pt-BR:'Walkthu Indoor'\napplication-label-pt-PT:'Walkthu Indoor'\napplication-label-ro:'Walkthu Indoor'\napplication-label-ru:'Walkthu Indoor'\napplication-label-si:'Walkthu Indoor'\napplication-label-sk:'Walkthu Indoor'\napplication-label-sl:'Walkthu Indoor'\napplication-label-sq:'Walkthu Indoor'\napplication-label-sr:'Walkthu Indoor'\napplication-label-sr-Latn:'Walkthu Indoor'\napplication-label-sv:'Walkthu Indoor'\napplication-label-sw:'Walkthu Indoor'\napplication-label-ta:'Walkthu Indoor'\napplication-label-te:'Walkthu Indoor'\napplication-label-th:'Walkthu Indoor'\napplication-label-tl:'Walkthu Indoor'\napplication-label-tr:'Walkthu Indoor'\napplication-label-uk:'Walkthu Indoor'\napplication-label-ur:'Walkthu Indoor'\napplication-label-uz:'Walkthu Indoor'\napplication-label-vi:'Walkthu Indoor'\napplication-label-zh:'Walkthu Indoor'\napplication-label-zh-CN:'Walkthu Indoor'\napplication-label-zh-HK:'Walkthu Indoor'\napplication-label-zh-TW:'Walkthu Indoor'\napplication-label-zu:'Walkthu Indoor'\napplication-icon-120:'res/d2.webp'\napplication-icon-160:'res/d2.webp'\napplication-icon-240:'res/MO.webp'\napplication-icon-320:'res/qs.webp'\napplication-icon-480:'res/Sn.webp'\napplication-icon-640:'res/sK.webp'\napplication-icon-65534:'res/d2.webp'\napplication: label='Walkthu Indoor' icon='res/d2.webp'\nlaunchable-activity: name='com.kalvoe.walkthu.indoor.MainActivity'  label='' icon=''\nuses-library-not-required:'androidx.camera.extensions.impl'\nfeature-group: label=''\n  uses-gl-es: '0x20000'\n  uses-feature-not-required: name='android.hardware.camera.any'\n  uses-feature-not-required: name='android.hardware.camera.ar'\n  uses-feature: name='android.hardware.camera'\n  uses-implied-feature: name='android.hardware.camera' reason='requested android.permission.CAMERA permission'\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\n  uses-feature: name='android.hardware.microphone'\n  uses-implied-feature: name='android.hardware.microphone' reason='requested android.permission.RECORD_AUDIO permission'\n  uses-feature: name='android.hardware.screen.portrait'\n  uses-implied-feature: name='android.hardware.screen.portrait' reason='one or more activities have specified a portrait orientation'\n  uses-feature: name='android.hardware.wifi'\n  uses-implied-feature: name='android.hardware.wifi' reason='requested android.permission.ACCESS_WIFI_STATE permission'\nmain\nother-activities\nother-receivers\nother-services\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--' 'af' 'am' 'ar' 'ar-EG' 'ar-SA' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'de-AT' 'de-CH' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IE' 'en-IN' 'en-SG' 'en-XC' 'en-ZA' 'es' 'es-419' 'es-AR' 'es-BO' 'es-CL' 'es-CO' 'es-CR' 'es-DO' 'es-EC' 'es-ES' 'es-GT' 'es-HN' 'es-MX' 'es-NI' 'es-PA' 'es-PE' 'es-PR' 'es-PY' 'es-SV' 'es-US' 'es-UY' 'es-VE' 'et' 'eu' 'fa' 'fi' 'fil' 'fr' 'fr-CA' 'fr-CH' 'gl' 'gsw' 'gu' 'he' 'hi' 'hr' 'hu' 'hy' 'id' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mo' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'no' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'\ndensities: '120' '160' '240' '320' '480' '640' '65534'\nnative-code: 'x86_64'\n",
+      "stderr": "",
+      "executable_sha256": "1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7"
+    },
+    "signature": {
+      "exit_code": 0,
+      "stdout": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nSigner #1 certificate DN: CN=Android Debug, OU=Android, O=Unknown, L=Unknown, ST=Unknown, C=US\nSigner #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c\nSigner #1 certificate SHA-1 digest: 5e8f16062ea3cd2c4a0d547876baa6f38cabf625\nSigner #1 certificate MD5 digest: 20f46148b72d8e5e5ca23d37a4f41490\nSigner #1 key algorithm: RSA\nSigner #1 key size (bits): 2048\nSigner #1 public key SHA-256 digest: 06104aa0b28fac286bae06b08313ac69c37c35a6462853db32d2ec5fa7b1ed0e\nSigner #1 public key SHA-1 digest: 88325602a013a12d5ac13516c609aa57ce9e2234\nSigner #1 public key MD5 digest: 49921988ad9941656cd9b95203196f17\n",
+      "stderr": "",
+      "executable_sha256": "f5aed21d3a0b0f4b05d3a3f9fe71263916d5bc0d47b53aa52a3340b90f0b4805",
+      "apksigner_jar_sha256": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec"
+    }
+  },
+  "package": "com.kalvoe.walkthu.indoor",
+  "development_signing_only": true,
+  "apk_unchanged": true,
+  "elapsed_s": 1.7495090129959863
+}
