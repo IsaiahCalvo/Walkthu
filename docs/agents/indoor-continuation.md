@@ -54,6 +54,7 @@ research; another design questionnaire is not the current dependency.
 | Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
 | Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
 | Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
+| Periodic axis comparison | `experiments/ipin-axis-replay/compare_frequency.py` | Fixed frequency-selective method, matched query times and exact PCA baseline reproduction; no activity or signed-heading claim |
 
 Each directory has commands and limits in its README. An aggregate local gate:
 
@@ -136,16 +137,31 @@ failures under the indoor feature without justification.
   9/2 radio passes, with correctness unscorable under sparse references. Resetting
   sampling phase also changes windows. This removes software prehistory, not
   prior hardware/OS calibration; see `docs/research/entrance-start-ablation.md`.
+- A fixed frequency-selective axis candidate now exists with four-second native
+  windows, actual-time detrending/Fourier polarization and conditional provenance.
+  Hand shaking and a synthetic DC step pass its gates without establishing
+  walking. Bad packets cannot authorize native-clock rollback. See the protocols
+  in `experiments/carry-heading/frequency-axis-protocol.md` and
+  `experiments/ipin-axis-replay/frequency-comparison-protocol.md`; do not retune
+  their constants against the same recordings and call it independent evidence.
+  The actual paired replay returns axes at 2,491/6,692 and 2,445/6,899 queries
+  (37.224%/35.440%), with exact PCA baseline reproduction but zero jointly
+  available queries. Median selected frequency is the 1 Hz lower boundary in
+  both logs. These are availability diagnostics, not walking/heading accuracy;
+  see `docs/research/frequency-axis-comparison.md`. The core gate passes 226
+  checks; app/browser/physical qualification was not rerun.
 
 ## Next bounded work, in priority order
 
-1. Predeclare a step-synchronous or frequency-selective horizontal-axis candidate
-   behind the new conditional source adapter and compare it against the sparse
-   PCA baseline, hand-motion, gaps and direction-sign counterexamples. Preserve
-   strict unavailable mode and both signs; output availability is not accuracy.
-   Do not feed raw device XYZ as world acceleration or resolve direction with
-   reference truth. Keep x/y unobservable until walking direction/registration
-   is independently justified. Pressure floor-height sensitivity remains open.
+1. Qualify the fixed axis candidates with a predeclared noise/alias/transient
+   false-positive experiment, then seek free license-compatible dense motion and
+   carrying-mode references. Audit code/data/model rights and clock/frame identity
+   before acquisition; do not interpolate sparse IPIN checkpoints into invented
+   instantaneous walking directions. Preserve strict unavailable mode, both
+   heading signs and unknown activity/plan registration. Output availability or
+   agreement between these correlated methods is not accuracy. Keep x/y unknown
+   until walking direction/registration is independently justified. Pressure
+   floor-height sensitivity remains open.
 2. Predeclare and compare reversal/speed-tolerant magnetic sequence candidates
    against the current fixed-index failure baseline. Enrollment is past-only;
    current gates miss compatible endpoints and can match conflicting ones.

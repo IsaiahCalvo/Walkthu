@@ -90,10 +90,20 @@ preparation readings/history and radio. Provisional matches still lack enough
 reference evidence to score correctness. The integrated core gate now passes
 **198 checks**. Neither follow-up changes application files or reruns browser QA.
 
+The [fixed frequency-selective comparison](frequency-axis-comparison.md) now
+returns antipodal axes at 37.224%/35.440% of the same real-data queries, with
+exact reproduction of the sparse PCA baselines and **226 focused checks**
+passing. Neither method is simultaneously available at any query. The selected
+frequency median sits at the 1 Hz lower grid boundary; hand shaking and a DC
+step can pass the gates. This increases conditional output availability without
+establishing walking activity, signed heading or position. Constants were not
+retuned after the comparison; no app/browser/physical verification is added.
+
 Use [the durable continuation instructions](../agents/indoor-continuation.md)
 and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
-work is a predeclared step-synchronous/frequency-selective axis comparison,
-speed/reversal revisit comparisons in fresh first-fix mode, and production
+work is frozen-parameter noise/alias/transient false-positive qualification and
+free dense-reference source investigation, speed/reversal revisit comparisons
+in fresh first-fix mode, and production
 page-link integration through an owned adapter. Owner phone testing adds
 evidence later; it does not block those tasks. Recurring execution status
 belongs in the actual scheduler/Linear record, not an unsupported promise here.

@@ -1,0 +1,33 @@
+{
+  "tested_source_commit": "36b44553af5a932a147b481cae98f1928fe2d70e",
+  "python_version": "3.12.14",
+  "integrated_core_checks": 226,
+  "python_suite_counts": {
+    "ipin-axis-adapter-invariants": 29,
+    "carry-heading-invariants": 54,
+    "magnetic-revisit-invariants": 65,
+    "causal-orientation-join": 3,
+    "fusion-invariants": 39,
+    "replay-invariants": 15
+  },
+  "node_device_checks": 21,
+  "all_core_suites_passed": true,
+  "new_frequency_checks": 20,
+  "new_comparison_checks": 6,
+  "new_pca_provenance_checks": 2,
+  "real_replay_completed_both_trials": true,
+  "both_saved_pca_baselines_exact_match": true,
+  "archive_sha256": "120049c79f0e75bb8de5cb01ce50e299b7b0c29e5b75bad7d88655bd167f2d77",
+  "hashes": {
+    "frequency-results.json": "59cb94b822a510dc99ee3976f858072847a708d85db9b404790521094093c03b",
+    "frequency-comparison-protocol.md": "05d2681af69eb3da46ca89867fc9dc5451e1d6521f142f43bb7ae626ba2cfe84",
+    "source-profile.json": "6bc010b82e9898e759cd1bbac6977f38011f2f75219ccf5a1cbd44cc0675cc53",
+    "../carry-heading/frequency-axis-protocol.md": "7361a85b504b12df0601da0eb1793db4f2574de7fb3f4732b25f54531ac4d83f",
+    "../carry-heading/frequency_axis.py": "98a85c62db73a4100609ecedcdb55467874a85677d3ae172d10b1793dfe75201"
+  },
+  "verification_limits": [
+    "Initial integrated run failed due to a test_replay module-name collision; test module renamed and complete core gate rerun passed.",
+    "No full app or browser verification rerun for Python-only experiment; previous unrelated PostgreSQL failures unresolved.",
+    "Source-consistent conditional frame, not physically verified provider; no heading/position accuracy claim."
+  ]
+}
