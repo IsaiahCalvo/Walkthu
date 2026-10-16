@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:08:08.676928+00:00",
+  "status": "source-only-pass; fifth scenario and reader controls NOT RUN by auditor",
+  "reviewed_commit": "5c9b4bfe000ef6723cc8cd7f4c991c10c3cf966c",
+  "source_inventory": {
+    "path": "/tmp/walkthu-session-archive-browser-source-freeze.json",
+    "sha256": "45920086e5087cb5894c8cdda4d9ffe3bf7f2e7b23aee73e5b4190527b5db39c",
+    "files": 19
+  },
+  "changed_paths_from_previous_f54_ack": [
+    "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+    "docs/research/indoor-session-archive-results.md",
+    "scripts/check-indoor-runtime-browser.cjs",
+    "scripts/session-archive-browser-reader.cjs"
+  ],
+  "product_source_byte_identical_to_f54": true,
+  "previous_wiring_audit_sha256": "7ae00a3f2d8ddd6bf7a82e630d534e01aac5468cb8c3194792c1c985a547725b",
+  "reviewed_invariants": [
+    "Default strict reader remains requireDiagnostic=true; every original scenario still demands actual click snapshot/M/query consistency/no gaps<=M and excludes future rows",
+    "Only explicit saved historical call opts requireDiagnostic=false; branch exports snapshot:null/all raw events and explicit gaps/partial/suffixunknown rather than reconstructing a live engine",
+    "Historical mode still requires valid bounded archive header/footer/ordered source/gap ranges/raw and gap totals; it does not claim diagnostic prefix complete",
+    "All original runtime harness assertion lines remain unchanged; readiness helper extraction retains original waits/actions; actual comparison assertions are not weakened",
+    "Fifth scenario uses existing real viewer/UI and real IDB adapter with only bounded authored foreign metadata; no customer documents/traces or uploads",
+    "Named level creation/reuse/binding and page browsing are checked to produce zero physical fixes/page estimate; only an explicit selected-level I-am-here action creates physical fix",
+    "After reload level names and both sheet bindings persist while new engine has no fix/localPose/page estimate and old saved export has snapshot:null",
+    "Owner/walkthrough foreign metadata excluded; actual readonly viewer exposes no Save and performs no new archive open; foreign metadata budget update stays in one readwrite transaction",
+    "Existing32MiBinput/16MiBexpanded/30000rows/256KiBrecord fixture bounds retained; not a general full256MiB recording importer",
+    "Productpanel/hook/store/writer/export/sharedjournal/packages/lock byte-identical to prior source ACK; no new state/clock/math behavior introduced"
+  ],
+  "old_assertion_lines_verified": 57,
+  "findings": [],
+  "commands_scope": [
+    "Read-only gitshow/diff/rg source inspection and19 frozen file byte/hash checks",
+    "python3 /tmp/audit_session_archive_fifth_browser_source.py"
+  ],
+  "not_executed": [
+    "tests/types/lint/npm/install/browser/build/native/module/sensor/image/IMU/pose/reference rows by auditor"
+  ],
+  "limits": [
+    "This source ACK proves neither actual IDB/reload/browser scenario success nor phone accuracy or30minute hardware retention. Parent separately authorized Monocular focused checks; those outcomes are not borrowed here.",
+    "Historical branch is structural/partial only and must not be reused as evidence of an actual past engine snapshot.",
+    "Fifth scenario explicitly tests synthetic UI/metadata and existing local PDF fixtures; no customer plan or actual hardware qualification.",
+    "Root bounded-browser supervisor077369c is a separate queued review, not included in this artifact.",
+    "Actual compiled incremental-support closure is next and needs separate actual audit before numerical rows."
+  ]
+}
