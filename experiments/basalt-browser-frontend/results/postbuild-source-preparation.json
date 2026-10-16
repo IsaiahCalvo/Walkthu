@@ -1,0 +1,22 @@
+{
+  "status": "source-preparation-only-all-new-execution-held-by-root-v4",
+  "source_files_sha256": {
+    "postbuild_admission.py": "f61fa81d70a69929824ff55207c0de212e5a25feb566d4f6331714f014465359",
+    "postbuild-admission-method.md": "2c73485d607ecc8832fc7f9dc86094a26fee32f17583aae8d873ae3c966691b6",
+    "test_postbuild_admission.py": "4bb3258fa42fc6beac2db0318a46c6ae7a4d94b28ac4170ee3f72b20f861f206"
+  },
+  "new_controls_prepared": 8,
+  "new_controls_executed": false,
+  "postbuild_source_freeze_executed": false,
+  "postbuild_full_runtime_capture_executed": false,
+  "postbuild_seal_executed": false,
+  "target_comparison_jobs_executed": false,
+  "old_source_methods_and_failure_statuses_modified": false,
+  "planned_authority": "post-compilation-pinned-artifacts-and-current-runtime-only",
+  "historically_fully_preattested_build_claimed": false,
+  "original_failed_child_sum_s": 176.67261951600085,
+  "continuation_failed_inclusive_wall_s": 137.0446321519994,
+  "charged_historical_wall_s": 313.71725166800024,
+  "native_qualified_positions": 0,
+  "future_source_controls_and_actual_four_binary_artifact_audit_required": true
+}
