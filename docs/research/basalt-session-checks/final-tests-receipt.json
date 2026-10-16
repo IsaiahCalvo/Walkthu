@@ -1,0 +1,73 @@
+{
+  "state": "failed",
+  "source_commit": "b5c0a6f",
+  "sources": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "c970ae395ab4d1c4193f3b550d74eeb7155910fa86ce5c76f9438562d0737e19",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "0a68d31f468c574b6ddfca3611baf7dbb9033c61b015c26b4007355b28b90e84"
+  },
+  "commands": [],
+  "execution_cap_s": 120,
+  "evidence_scope": "actual component/controller checks with authored native/Worker ports; real TypeScript/lint tools, no camera/Android/numerical estimator execution",
+  "error_type": "RuntimeError",
+  "error": "Inclusive command cap exceeded",
+  "all_commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/BasaltIndoorSession.test.ts",
+        "src/features/capture/IndoorCaptureSession.metadata.test.ts",
+        "--maxWorkers=1"
+      ],
+      "label": "tests",
+      "exit_code": 143,
+      "actual_exit_code": 143,
+      "timed_out": true,
+      "wall_s": 45.341397359996336,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 1747,
+        "files": 3,
+        "free_bytes": 8910761984
+      },
+      "declared_inclusive_command_cap_s": 40,
+      "pid": 243661,
+      "process_group": 243661,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 3,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          243661,
+          13307014
+        ],
+        [
+          243685,
+          13307539
+        ],
+        [
+          243821,
+          13310324
+        ]
+      ],
+      "log_sha256": "c3106a49ee3e99b8b742406efcfdfcd4be8b3b5b30e7d13448d0c0a1c7f613d9",
+      "artifacts_after": {
+        "bytes": 2055,
+        "files": 4,
+        "free_bytes": 8908763136
+      },
+      "within_inclusive_command_cap": false
+    }
+  ],
+  "no_child_running": true,
+  "budget_sha256": "ed39d846e409c004c34a83caef1a9f1fc76aabf28db9eb6ca320bd5c08555e1a",
+  "sources_after_unchanged": true,
+  "elapsed_s": 45.778837587015005,
+  "passed": false
+}

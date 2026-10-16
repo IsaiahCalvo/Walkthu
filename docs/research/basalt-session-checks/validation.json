@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-basalt-session-composition-validation/v1",
+  "source_commit": "b5c0a6f",
+  "dependency_commits": [
+    "196551b",
+    "3ac95c8",
+    "55547f8"
+  ],
+  "source_hashes": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "c970ae395ab4d1c4193f3b550d74eeb7155910fa86ce5c76f9438562d0737e19",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "0a68d31f468c574b6ddfca3611baf7dbb9033c61b015c26b4007355b28b90e84"
+  },
+  "evidence_class": "actual React/capture-controller execution with authored native and Worker callbacks; static full-mobile TypeScript. No real native/Worker numerical execution in this lane.",
+  "final_frozen_checks": [
+    {
+      "label": "tests",
+      "status": "failed",
+      "actual_exit_code": 143,
+      "timed_out": true,
+      "wall_s": 45.341397359996336
+    },
+    {
+      "label": "mobile-types",
+      "status": "finished",
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 49.4220354820136
+    },
+    {
+      "label": "scoped-lint",
+      "status": "failed",
+      "actual_exit_code": -15,
+      "timed_out": true,
+      "wall_s": 19.81395665500895
+    }
+  ],
+  "final_stages_elapsed_s": [
+    45.778837587015005,
+    70.46573353101849
+  ],
+  "final_supervised_stages_total_s": 116.24457111803349,
+  "all_final_stages_source_unchanged": true,
+  "all_final_stages_no_child_running": true,
+  "final_source_test_results": "unknown: runner emitted RUN only before cap; not a pass",
+  "final_source_expected_cases": 23,
+  "historical_component_results": [
+    {
+      "tests_passed": 19,
+      "framework_duration_s": 10.04,
+      "source_scope": "before pending-frame receipt/error hardening and three extra controls"
+    },
+    {
+      "tests_passed": 22,
+      "framework_duration_s": 20.25,
+      "source_scope": "before final exception/capture-token hardening and malformed-evidence control"
+    }
+  ],
+  "full_mobile_types": "passed (actual exit0)",
+  "scoped_lint": "unknown: empty diagnostics before cap; not a pass",
+  "limits": {
+    "hardware_executed": false,
+    "Android_or_APK_executed": false,
+    "real_Worker_or_WASM_executed_by_these_tests": false,
+    "physical_accuracy_qualified": false,
+    "plans_fixes_or_engine_owned_here": false,
+    "full_verify_run_in_this_lane": false
+  },
+  "next_gate": "Parent combined app checks must cover final component tests and scoped lint; parent owns actual NativeViewer source selector/API/APK integration."
+}

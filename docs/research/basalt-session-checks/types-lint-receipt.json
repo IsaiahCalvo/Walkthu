@@ -1,0 +1,157 @@
+{
+  "state": "failed",
+  "source_commit": "b5c0a6f",
+  "sources": {
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd",
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": "c970ae395ab4d1c4193f3b550d74eeb7155910fa86ce5c76f9438562d0737e19",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "0a68d31f468c574b6ddfca3611baf7dbb9033c61b015c26b4007355b28b90e84"
+  },
+  "commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false",
+        "-p",
+        "/workspace/scratch/indoor-basalt-session/apps/mobile/tsconfig.json"
+      ],
+      "label": "mobile-types",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 49.4220354820136,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1742,
+        "files": 3,
+        "free_bytes": 8908738560
+      },
+      "declared_inclusive_command_cap_s": 55,
+      "pid": 244087,
+      "process_group": 244087,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          244087,
+          13315148
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 1981,
+        "files": 4,
+        "free_bytes": 8908734464
+      },
+      "within_inclusive_command_cap": true
+    }
+  ],
+  "execution_cap_s": 70,
+  "evidence_scope": "actual component/controller checks with authored native/Worker ports; real TypeScript/lint tools, no camera/Android/numerical estimator execution",
+  "error_type": "RuntimeError",
+  "error": "Inclusive command cap exceeded",
+  "all_commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false",
+        "-p",
+        "/workspace/scratch/indoor-basalt-session/apps/mobile/tsconfig.json"
+      ],
+      "label": "mobile-types",
+      "exit_code": 0,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "wall_s": 49.4220354820136,
+      "status": "finished",
+      "artifacts_before": {
+        "bytes": 1742,
+        "files": 3,
+        "free_bytes": 8908738560
+      },
+      "declared_inclusive_command_cap_s": 55,
+      "pid": 244087,
+      "process_group": 244087,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          244087,
+          13315148
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 1981,
+        "files": 4,
+        "free_bytes": 8908734464
+      },
+      "within_inclusive_command_cap": true
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "--config",
+        "/workspace/scratch/indoor-basalt-session/apps/web/eslint.config.mjs",
+        "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+        "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/IndoorCaptureSession.tsx"
+      ],
+      "label": "scoped-lint",
+      "exit_code": -15,
+      "actual_exit_code": -15,
+      "timed_out": true,
+      "wall_s": 19.81395665500895,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 4848,
+        "files": 4,
+        "free_bytes": 8908734464
+      },
+      "declared_inclusive_command_cap_s": 15,
+      "pid": 244251,
+      "process_group": 244251,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          244251,
+          13320031
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 5087,
+        "files": 5,
+        "free_bytes": 8908730368
+      },
+      "within_inclusive_command_cap": false
+    }
+  ],
+  "no_child_running": true,
+  "budget_sha256": "2117f7d7f88e727d3471128dbd6eb41322e63e0ec6438a11d69782606582b474",
+  "sources_after_unchanged": true,
+  "elapsed_s": 70.46573353101849,
+  "passed": false
+}

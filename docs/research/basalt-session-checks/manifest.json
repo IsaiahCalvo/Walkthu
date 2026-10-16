@@ -1,0 +1,86 @@
+{
+  "schema": "walkthu-noncircular-evidence-manifest/v1",
+  "source_commit": "b5c0a6f",
+  "entries": [
+    {
+      "path": "docs/research/basalt-session-checks/README.md",
+      "bytes": 3162,
+      "sha256": "88d97b50fcd854df77f0fadb689d6bd916b384785daf54a5c5b0d366d02eea98"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/final-tests-budget.json",
+      "bytes": 2220,
+      "sha256": "ed39d846e409c004c34a83caef1a9f1fc76aabf28db9eb6ca320bd5c08555e1a"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/final-tests-receipt.json",
+      "bytes": 2444,
+      "sha256": "6393a2be0ece70999c35f4399b3930358ce0604d14525639e4bf5ce3d176b2a9"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/final-tests-runner.py",
+      "bytes": 3370,
+      "sha256": "5ae1907e5da4a87339509b961b8f60f21411d2db98b4c51a1dab7131ac462ff9"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/final-tests-timeout.stdout.log",
+      "bytes": 69,
+      "sha256": "c3106a49ee3e99b8b742406efcfdfcd4be8b3b5b30e7d13448d0c0a1c7f613d9"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/full-mobile-types-pass.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/historical-19-tests-pass.stdout.log",
+      "bytes": 230,
+      "sha256": "422285d81e410291df35401a4785e990534232b6bbab2ede14ef77f10e7450ad"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/historical-22-tests-pass.stdout.log",
+      "bytes": 230,
+      "sha256": "ca3641f86c25353401eee1e640ab1d16200a1012f664bb310f00fa5257c3f1fe"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/scoped-lint-timeout.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/types-lint-budget.json",
+      "bytes": 3847,
+      "sha256": "2117f7d7f88e727d3471128dbd6eb41322e63e0ec6438a11d69782606582b474"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/types-lint-receipt.json",
+      "bytes": 5242,
+      "sha256": "4979e23a507747bcd44f1519c07a57b277fc02f269dcf7de4b42b901b68c0d9a"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/types-lint-runner.py",
+      "bytes": 3184,
+      "sha256": "1156267c22d6dcd380e6a3a8f363d049091b2326c82e2b77512df4253885d7f8"
+    },
+    {
+      "path": "docs/research/basalt-session-checks/validation.json",
+      "bytes": 2600,
+      "sha256": "81e1ec89839a6122f84a082cd1a13bf1c578109dcf65fa09fce9e0176be1f35d"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+      "bytes": 13583,
+      "sha256": "45cb345699e92b8b5f0ccd0e172232272fbf0e2f11d78e0f34a2f3fa735aa2fd"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+      "bytes": 18815,
+      "sha256": "c970ae395ab4d1c4193f3b550d74eeb7155910fa86ce5c76f9438562d0737e19"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 6333,
+      "sha256": "0a68d31f468c574b6ddfca3611baf7dbb9033c61b015c26b4007355b28b90e84"
+    }
+  ]
+}

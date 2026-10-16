@@ -1,0 +1,72 @@
+{
+  "budget_s": 119.93042127400986,
+  "attempts": [
+    {
+      "attempt_id": "d825f52ad82d42e7912d49e87a2ebe60",
+      "status": "failed",
+      "wall_s": 45.708067800995195,
+      "parent_pid": 243659,
+      "started_utc": "2026-10-16T14:54:25.251913+00:00",
+      "started_monotonic_s": 133069.791528378,
+      "deadline_monotonic_s": 133189.721949652,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/features/capture/BasaltIndoorSession.test.ts",
+            "src/features/capture/IndoorCaptureSession.metadata.test.ts",
+            "--maxWorkers=1"
+          ],
+          "label": "tests",
+          "exit_code": 143,
+          "actual_exit_code": 143,
+          "timed_out": true,
+          "wall_s": 45.341397359996336,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 1747,
+            "files": 3,
+            "free_bytes": 8910761984
+          },
+          "declared_inclusive_command_cap_s": 40,
+          "pid": 243661,
+          "process_group": 243661,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 3,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              243661,
+              13307014
+            ],
+            [
+              243685,
+              13307539
+            ],
+            [
+              243821,
+              13310324
+            ]
+          ],
+          "log_sha256": "c3106a49ee3e99b8b742406efcfdfcd4be8b3b5b30e7d13448d0c0a1c7f613d9",
+          "artifacts_after": {
+            "bytes": 2055,
+            "files": 4,
+            "free_bytes": 8908763136
+          },
+          "within_inclusive_command_cap": false
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 45.708067800995195,
+      "within_budget": true
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "budget_s": 69.55309235298773,
+  "attempts": [
+    {
+      "attempt_id": "364db53d4ad447d1ada58157d2ef5753",
+      "status": "failed",
+      "wall_s": 70.01455983499181,
+      "parent_pid": 244086,
+      "started_utc": "2026-10-16T14:55:46.185613+00:00",
+      "started_monotonic_s": 133150.723029705,
+      "deadline_monotonic_s": 133220.27612205799,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--incremental",
+            "false",
+            "-p",
+            "/workspace/scratch/indoor-basalt-session/apps/mobile/tsconfig.json"
+          ],
+          "label": "mobile-types",
+          "exit_code": 0,
+          "actual_exit_code": 0,
+          "timed_out": false,
+          "wall_s": 49.4220354820136,
+          "status": "finished",
+          "artifacts_before": {
+            "bytes": 1742,
+            "files": 3,
+            "free_bytes": 8908738560
+          },
+          "declared_inclusive_command_cap_s": 55,
+          "pid": 244087,
+          "process_group": 244087,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              244087,
+              13315148
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 1981,
+            "files": 4,
+            "free_bytes": 8908734464
+          },
+          "within_inclusive_command_cap": true
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+            "--config",
+            "/workspace/scratch/indoor-basalt-session/apps/web/eslint.config.mjs",
+            "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+            "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+            "/workspace/scratch/indoor-basalt-session/apps/mobile/src/features/capture/IndoorCaptureSession.tsx"
+          ],
+          "label": "scoped-lint",
+          "exit_code": -15,
+          "actual_exit_code": -15,
+          "timed_out": true,
+          "wall_s": 19.81395665500895,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 4848,
+            "files": 4,
+            "free_bytes": 8908734464
+          },
+          "declared_inclusive_command_cap_s": 15,
+          "pid": 244251,
+          "process_group": 244251,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              244251,
+              13320031
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 5087,
+            "files": 5,
+            "free_bytes": 8908730368
+          },
+          "within_inclusive_command_cap": false
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 70.01455983499181,
+      "within_budget": false
+    }
+  ]
+}
