@@ -37,8 +37,48 @@
   "parity": "baseline original pose/output fields must match old artifact after removing only this optional extension; no claim until actual fresh native/WASM builds and fixed controls pass",
   "future_build_proposal_s": 900,
   "future_authored_and_negative_proposal_s": 60,
-  "GT_or_true_calibration_as_input": false,
   "threshold_tuning_or_seed_selection": false,
   "geometric_inlier_or_recovery_gate_adopted": false,
-  "native_or_hardware_qualification": false
+  "native_or_hardware_qualification": false,
+  "ground_truth_labels_or_pose_as_input": false,
+  "configured_calibration_input_required": true,
+  "calibration_truth_used_for_threshold_tuning": false,
+  "fixed_cached_input": {
+    "events_path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/events.jsonl",
+    "events_sha256": "edcd65704c473bc2fb27aed3c7a6cdad3a121cc4afa1b4742124a093817a4bc4",
+    "calibration_path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/calibration.json",
+    "calibration_sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+    "config_path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/stereo/config.json",
+    "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "declaration_basis": "unchanged completed incremental-support runner source; no tape/K/pose/reference read for this plan",
+    "qualification": "existing authored-simulation-only known regression, not heldout or hardware",
+    "fixture_mode": "stereo"
+  },
+  "causal_prefix_rule": "retain original source order from metadata through camera ordinal79 and its first later raw IMU; never include camera80; missing lookahead fails preparation with all4x80 denominators retained",
+  "gyro_interval_rule": "add1rad/s to raw gyro-x only where camera60.source_ns <= rawIMU.source_ns <= first-later-IMU-after-camera79.source_ns; source ordering/bracket/availability unchanged; prefix0..59 must remain unaffected",
+  "support_and_identity_scope": "keep existing numeric/source_valid software protocol fields and all source clocks/scopes; sidecar labels all modified fields as authored interventions, never canonical frontend or native capture evidence; each case fresh engine/process",
+  "denominators": {
+    "cases": 4,
+    "expected_queries_each": 80,
+    "planned_query_slots_per_runtime": 320,
+    "before_intervention_slots_each": 60,
+    "intervention_slots_each": 20,
+    "native_and_WASM_total_planned_slots": 640,
+    "all_failed_unavailable_missing_slots_retained": true,
+    "no_candidate_before60": "post-candidate denominator unavailable; do not move intervention or call it a successful negative"
+  },
+  "future_resource_scope": {
+    "separate_fresh_artifact_required": true,
+    "negative_native_and_WASM_cumulative_s": 60,
+    "individual_process_s": 10,
+    "selected_input_bytes_cap": 16777216,
+    "per_case_external_output_bytes_cap": 8388608,
+    "all_case_external_output_bytes_cap": 33554432,
+    "stop_after_failure": "retain fixed unexecuted case slots; no repair/retry/threshold changes",
+    "raw_outputs": "external only; sanitized scalar counts/bins/hashes to Git"
+  },
+  "original_causal_transport_sources": {
+    "experiments/basalt-vio-reactor/inputs.cjs": "851476271a8510df8d671aac62e1011fa629c48edc4689153be554dc413b0860",
+    "experiments/basalt-vio-reactor/sequence.cjs": "b672d0351d35a59ff6ae3d33f1c3f761bb9409392333ffe24bb76d5820d87372"
+  }
 }

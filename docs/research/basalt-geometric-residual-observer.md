@@ -98,8 +98,14 @@ fixed +8px x shift and +1rad/s gyro-x interventions on indices60–79 of the sam
 shift admission failures, if any, are transport/admission results rather than
 proof of reprojection rejection. The index60 intervention never moves based on
 qualification or truth; missing startup candidates mean unavailable
-post-candidate coverage. No GT, threshold fitting, seed selection, calibration
-fit or automatic correction is introduced. Optimization may absorb wrong
+post-candidate coverage. The plan binds the existing stereo tape/config/calibration hashes from the
+completed runner source, with 320 fixed query slots per runtime (640 across
+native/WASM), retaining failed/unexecuted/unknown slots. Its first80 prefix ends
+at camera79’s first later raw IMU; gyro bias is limited to the declared
+camera60-through-final-lookahead source-time interval. These are source
+declarations; no tape or K/pose rows were opened to prepare the plan. Configured
+calibration is an ordinary backend input; no GT, threshold fitting, seed
+selection, calibration fit or automatic correction is introduced. Optimization may absorb wrong
 geometry or bias, so the eventual response is evidence to measure, not a
 promised rejection.
 

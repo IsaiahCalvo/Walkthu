@@ -3,8 +3,8 @@
   "scope": "current implementation and authored evidence; heavy backend compilation not executed",
   "own_relative_files": {
     "docs/research/basalt-geometric-residual-observer.md": {
-      "sha256": "e31125e4e9ae58b1e387fc672adc9f83099db45863bdecc6a3a02ff3675dd885",
-      "bytes": 12421
+      "sha256": "91384bdbe79b31db9c795a2f2aea9cf9f4a7478c9f67bacba2340d41ca31f3e4",
+      "bytes": 12922
     },
     "experiments/basalt-geometric-residual-observer/LICENSE": {
       "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
@@ -39,8 +39,8 @@
       "bytes": 2468
     },
     "experiments/basalt-geometric-residual-observer/negative-plan.json": {
-      "sha256": "7774a394f3cdfc098f4e6377d959e120d9bb38c78674f828dcab1f0c2a0b62d9",
-      "bytes": 2508
+      "sha256": "811be0a934a06a895734b603b5b235b287e7cf582c27b48162e7b6b54a4221ab",
+      "bytes": 5397
     },
     "experiments/basalt-geometric-residual-observer/prepare.py": {
       "sha256": "b651fd9bc59f4e2897d1391232e99d8223a1f23e38ccd9c757d0bf4af6344f77",
@@ -277,7 +277,7 @@
   },
   "count": 68,
   "self_excluded": true,
-  "total_bytes": 301996,
+  "total_bytes": 305386,
   "source_checkpoint_commits": [
     "d742538",
     "2ff7aef"
