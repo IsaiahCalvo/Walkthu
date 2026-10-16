@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-older-host-model-compatibility-policy-v1",
+  "version": "post-full-huber-8-host-3-transitions-v1",
+  "opt_in_required": true,
+  "raw_huber_transition_px": 1.0,
+  "observation_stddev_px": 0.5,
+  "linearization": "ABS_QR",
+  "criterion": "Complete exact PRE/POST accounting; evaluated older-host residuals finite in both phases. PRE errors are retained without an upper gate. Select POST norm<=existing1px region, then require at least8 unique same-landmark/host identities surviving every set of the last4 emissions (3 transitions).",
+  "identity": "Intersect(camera,internalID,hostSourceNs,hostCamera); count unique(internalID,hostSourceNs,hostCamera), so stereo views do not double count landmarks.",
+  "unverified": "New/unassociated, host-self and other-time-scope observations remain explicit unverified counts. Missing or nonfinite evidence is unknown, not zero error.",
+  "coverage_fraction_threshold": null,
+  "existing_provider": "Mandatory separate unchanged30/30/.05, solver, clock and graph eligibility; qualifier adds one necessary factor and cannot itself authorize a pose.",
+  "lifecycle": "Independent exact current owner/target/capture/input keys. Missing evidence clears continuity; identical duplicates do not add transitions. Known insufficiency after compatibility stays lost until actual new engine.",
+  "comparison": "Strict all-PRE/POST-full-weight policy remains diagnostic. Report both policies and every unknown/negative; do not select a winner from observed outcomes.",
+  "authority": "Explicit unmeasured model and8/3 engineering assumptions; no statistical inlier, covariance, observability, physical accuracy or recovery certificate.",
+  "new_numeric_threshold_fit": false,
+  "new_public_outputs_opened_for_policy": false,
+  "default_or_estimator_change": false
+}

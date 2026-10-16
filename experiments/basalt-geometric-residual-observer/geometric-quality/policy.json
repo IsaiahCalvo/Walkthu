@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-older-host-model-compatibility-policy-v1",
+  "version": "older-host-full-huber-pre-post-v1",
+  "opt_in_required": true,
+  "configured_raw_huber_transition_px": 1.0,
+  "configured_observation_stddev_px": 0.5,
+  "configured_linearization": "ABS_QR",
+  "criterion": "Every evaluated stored older-host observation is finite and at or below the existing raw Huber transition in both PRE and POST; every active camera needs nonempty older-host evidence and the evaluated older-host keysets must agree across phases.",
+  "source_key_accounting": "Exact separately admitted current camera/internal-ID keysets must match both complete zero-drop phases. Unassociated and host-self keys remain explicitly unverified, never statistical inliers.",
+  "coverage_fraction_threshold": null,
+  "new_fitted_numeric_threshold": false,
+  "unknown": "Missing phase/model/owner evidence, no older-host evidence, missing stored/state rows or changed evaluated keyset.",
+  "incompatible": "Known model-domain/nonfinite residual or an evaluated raw norm above the source-configured transition.",
+  "failed": "Malformed, contradicted, stale, reordered, changed duplicate or owner/capture/clock/key/model binding.",
+  "causal_lifecycle": "After an owner becomes compatible, a known incompatibility stays lost for that owner. Unknown never grants eligibility. No reset method; actual new engine requires new owner/context. Identical last-target duplicate is idempotent.",
+  "authority": "Explicit necessary model-compatibility assumption only, not sufficient frame correspondence, statistical inlier, calibrated uncertainty, physical accuracy, observability or recovery.",
+  "default_or_estimator_gate_changed": false,
+  "development_counterexample_not_independent_FPR": true,
+  "new_public_outputs_opened_for_policy": false,
+  "role": "strict diagnostic comparator; usable support policy is separate"
+}
