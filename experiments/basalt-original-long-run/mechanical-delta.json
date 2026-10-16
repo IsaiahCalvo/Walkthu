@@ -1,0 +1,55 @@
+{
+  "source_reuse": [
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/case.mjs",
+      "source_sha256": "c5b21c55ed54d77f88b5cd16c75aa2ad36e928a4133b676f561b17c759718019",
+      "target": "case.mjs",
+      "target_sha256": "0a3825e146a59c328af300b71b22eb55d0d4781f30b057939ed3f0308c4f39e6",
+      "delta_sha256": "d59d2b35220e78391cbb0d21ece44b9f9ad87eba45e7796a2f7af203a6553107"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/producer.py",
+      "source_sha256": "fd71f3816eaf3cc58a045c9cd8c065a964805fc357970eb208e5a7d5459fb900",
+      "target": "producer.py",
+      "target_sha256": "a000ac1ab08104f42524ee488ccc27444cba05e820c64248f37f0905668d9888",
+      "delta_sha256": "fb5fb3ad6c4162c5ac894c696f22bb93361ee0069d2ab8345dbe9610ab17098c"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/configuration.py",
+      "source_sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "target": "configuration.py",
+      "target_sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2",
+      "delta_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/run.py",
+      "source_sha256": "6caff1df4c97f33aadaa0608cd90a84f863f17b34cd9737b7c99f2b7754e7060",
+      "target": "run.py",
+      "target_sha256": "6ad6719b7b557315cd0f7e1282e0a89446fdfdbc96340f2b09d4c890d49414a5",
+      "delta_sha256": "a81ea44aa55bff17d59b68ad995131281930ce7a00d57ddbb6ff33e542bb1239"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/test_run.py",
+      "source_sha256": "84019b2c0efcf66822777d7bce6d67fe5c2115e54929aae46321c46efadae9e2",
+      "target": "test_run.py",
+      "target_sha256": "1685b795f59c014fa3ade7d344999831e33e327aa7f91e4bbdf79b70ef01ecd1",
+      "delta_sha256": "9275da45be92b37407fbccdc8ae73b8b30f9889e04a355dd26521ea4b8d3af90"
+    },
+    {
+      "source": "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/controls.mjs",
+      "source_sha256": "d4843d1ca3e8802aa5041072f3fc1e13116f6d03bb578251506f6c6bdb6970fd",
+      "target": "controls.mjs",
+      "target_sha256": "86fa412ddbc744d268cdcd96112c4e896aabbc372d5bf99f30ae1d1472e5403d",
+      "delta_sha256": "84d7450896c5adcbdf925d4437493862187c96fe5f787058ed932b1c2b4006c6"
+    }
+  ],
+  "numeric_changes": "none; original exact profile+config15+659+rollingpolicy reused",
+  "declared_changes": [
+    "nominal201to601; freshprefix101 unchanged",
+    "newnamespace imports/path; newoutputnamespace",
+    "900whole/880execution and nominal300/prefix120 resource caps",
+    "mandatory explicit rollingpolicy declaration",
+    "3extra authored scope/clock/fullaffine controls; nominaldenominator601controls"
+  ],
+  "runtime_or_public_outputs_read": false
+}

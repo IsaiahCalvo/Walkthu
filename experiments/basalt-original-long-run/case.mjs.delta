@@ -1,0 +1,45 @@
+--- experiments/basalt-frontend-pipeline/lifecycle/case.mjs
++++ experiments/basalt-original-long-run/case.mjs
+@@ -1,21 +1,21 @@
+ // MIT research driver. Versioned lifecycle wrapper/binary host; original numerical math and positive gates.
+ import fs from 'node:fs';
+-import { openAbiTape } from '../abi-tape.mjs';
++import { openAbiTape } from '../basalt-frontend-pipeline/abi-tape.mjs';
+ import path from 'node:path';
+ import vm from 'node:vm';
+ import crypto from 'node:crypto';
+ import { spawn } from 'node:child_process';
+ import { pathToFileURL, fileURLToPath } from 'node:url';
+-import { VisualFeatureTracker } from '../../visual-features/tracker.js';
+-import { FeatureObservationAdapter } from '../../visual-features/feature-observations.js';
+-import { openNativePeer } from '../native-peer.mjs';
+-import { Reader, frame } from '../../jsfeat-device-profiles/frontend.mjs';
+-import { retireReactor } from '../../public-worker-vio/retirement.mjs';
++import { VisualFeatureTracker } from '../visual-features/tracker.js';
++import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
++import { openNativePeer } from '../basalt-frontend-pipeline/native-peer.mjs';
++import { Reader, frame } from '../jsfeat-device-profiles/frontend.mjs';
++import { retireReactor } from '../public-worker-vio/retirement.mjs';
+ 
+ 
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+ const METHODS = new Set(['jsfeat','basalt']);
+-const COUNTS = { nominal: 201, prefix: 101, empty: 1, frozen: 2 };
++const COUNTS = { nominal: 601, prefix: 101, empty: 1, frozen: 2 };
+ const CONTRACT = 'strict-leaf-eligible-sticky-v1';
+ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+ const exactNs = text => { if (typeof text !== 'string' || !/^(0|[1-9][0-9]{0,18})$/.test(text) || BigInt(text) > 9223372036854775807n) throw Error('exact-ns'); return BigInt(text); };
+@@ -100,11 +100,11 @@
+     const gate = createBasaltProviderState({ sourceClock: scope.source_clock, clockEpoch: scope.clock_epoch, frameEpoch: scope.frame_epoch,
+       worldEpoch: 'basalt-frontend-first-origin-'+method, reactorHandle: handle, artifactSha256: MODULE_SHA },
+     { profileId: 'provided-room1-DS320x240-INTER_AREA', profileRestartKey: 'provided-calib:'+hash(files['calibration.json'])+':config:'+hash(files['config.json']),
+-      allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
++      lineagePolicy:'rolling-four-mature-sets-v1', allowUnmeasuredExperimentalModel: true, allowConfiguredGravityZUpAssumption: true });
+     const tracker = method === 'jsfeat' ? new VisualFeatureTracker() : null, adapter = method === 'jsfeat' ? new FeatureObservationAdapter({ streamId: 'basalt-frontend-public-'+method }) : null;
+     if (method === 'basalt') native = await openNativePeer(pins.nativeFrontend.path, path.join(directory,'provided-calibration.json'), path.join(directory,'provided-config.json'), path.join(directory,'native-frontend.log'));
+     const log = fs.openSync(path.join(directory, 'producer.log'), 'wx');
+-    producer = spawn(pins.python.path, [path.join(HERE, '../producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
++    producer = spawn(pins.python.path, [path.join(HERE, 'producer.py'), name], { stdio: ['pipe', 'pipe', log] }); fs.closeSync(log);
+     closed = new Promise(resolve => { producer.once('error', error => resolve({ error })); producer.once('close', (code, signal) => resolve({ code, signal })); });
+     let ackFailure = null; producer.stdin.on('error', error => { ackFailure = error; producer.kill('SIGTERM'); });
+     const reader = new Reader(producer.stdout), inputDigest = crypto.createHash('sha256'); let rawBytes = 0;

@@ -1,0 +1,105 @@
+--- experiments/basalt-frontend-pipeline/lifecycle/run.py
++++ experiments/basalt-original-long-run/run.py
+@@ -12,15 +12,14 @@
+ import subprocess
+ import time
+ import uuid
+-import sys
+-sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
++sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from configuration import prepare
+ 
+-HERE = Path(__file__).resolve().parent.parent
+-LIFECYCLE = HERE/"lifecycle"
++HERE = Path(__file__).resolve().parent
++LIFECYCLE = HERE
+ ROOT = HERE.parent.parent
+-METHODS = ('jsfeat', 'basalt')
+-COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
++METHODS = ('basalt', 'jsfeat')
++COUNTS = {'nominal': 601, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ WHOLE_DEADLINE = None
+ HOST_FIELDS = {'emission_steady_ns', 'receipt_steady_ns', 'emissionSteadyNs', 'receiptSteadyNs'}
+ 
+@@ -74,8 +73,8 @@
+     prefix_rows = iter(rows(prefix, 101))
+     matched = 0
+     first_difference = None
+-    # Consume ALL201/101 rows, so matching a truncated prefix cannot pass.
+-    for index, actual in enumerate(rows(nominal, 201)):
++    # Consume ALL601/101 rows, so matching a truncated prefix cannot pass.
++    for index, actual in enumerate(rows(nominal, 601)):
+         if index < 101:
+             other = next(prefix_rows)
+             if logical(actual) != logical(other):
+@@ -153,22 +152,22 @@
+ def main():
+     started = time.monotonic()
+     global WHOLE_DEADLINE
+-    WHOLE_DEADLINE = started+600
++    WHOLE_DEADLINE = started+900
+     cli = argparse.ArgumentParser()
+-    cli.add_argument('--plan', default=str(LIFECYCLE/'runtime-plan.json'))
++    cli.add_argument('--plan', default=str(LIFECYCLE/'plan.json'))
+     cli.add_argument('--plan-sha256', required=True)
+     cli.add_argument('--output', required=True)
+     cli.add_argument('--build-receipt', required=True)
+     cli.add_argument('--build-sha256', required=True)
+     args = cli.parse_args()
+     folder = Path(args.output).resolve()
+-    allowed = Path('/tmp/walkthu-basalt-frontend-pipeline-external')
++    allowed = Path('/tmp/walkthu-basalt-original-long-run-external')
+     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
+         raise ValueError('fresh-dedicated-external-directory')
+     folder.mkdir(parents=True)
+-    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 600,
+-               'execution_cap_s': 570, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
+-               'all_frame_denominators':610, 'source_selection':'first201 camera samples at original source cadence; not Android delivery',
++    receipt = {'id': str(uuid.uuid4()), 'status': 'pending', 'passed': False, 'whole_cap_s': 900,
++               'execution_cap_s': 880, 'affinity': 'inherited-parent-authorized', 'groundTruthRead': False,
++               'all_frame_denominators':1410, 'source_selection':'first601 camera samples at original source cadence; not Android delivery',
+                'cases': {f'{method}-{name}': {'status': 'not-executed', 'expected': count} for method in METHODS for name, count in COUNTS.items()},
+                'prefix_comparisons': {method: {'status': 'not-executed'} for method in METHODS},
+                'nativeQualifiedPositions': 0, 'liveLatencyQualified': False}
+@@ -185,7 +184,7 @@
+         signal.signal(signal.SIGTERM, interrupted)
+         signal.signal(signal.SIGINT, interrupted)
+         signal.signal(signal.SIGALRM, deadline)
+-        signal.alarm(max(1, math.ceil(570-(time.monotonic()-started))))
++        signal.alarm(max(1, math.ceil(880-(time.monotonic()-started))))
+         if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
+             raise OSError('fresh-subreaper-required')
+         receipt['actual_affinity'] = sorted(os.sched_getaffinity(0))
+@@ -214,7 +213,7 @@
+         for method in METHODS:
+             for name, count in COUNTS.items():
+                 current = f'{method}-{name}'
+-                remaining = 570-(time.monotonic()-started)
++                remaining = 880-(time.monotonic()-started)
+                 if remaining <= 5:
+                     raise TimeoutError('cumulative-deadline')
+                 if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 512*1024*1024:
+@@ -235,7 +234,7 @@
+                 case['command'] = command
+                 save()
+                 before = time.monotonic()
+-                cap = min(remaining-4, {'nominal': 180, 'prefix': 100, 'empty': 35, 'frozen': 35}[name])
++                cap = min(remaining-4, {'nominal': 300, 'prefix': 120, 'empty': 35, 'frozen': 35}[name])
+                 with (folder/(current+'.log')).open('x') as output:
+                     def limits():
+                         resource.setrlimit(resource.RLIMIT_FSIZE, (32*1024*1024, 32*1024*1024))
+@@ -321,12 +320,12 @@
+         receipt['timing_limit'] = 'inclusive lower bound through pre/postguards/cleanup; final write observed separately'
+         if sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 512*1024*1024:
+             receipt['passed'] = False; receipt['status'] = 'failed'; receipt['final_disk_cap_exceeded'] = True
+-        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 600:
++        if receipt['remaining_owned'] is None or receipt['remaining_owned'] or receipt['elapsed_s'] > 900:
+             receipt['passed'] = False
+             receipt['status'] = 'failed'
+         save()
+         receipt['post_publication_s'] = time.monotonic()-started
+-        if receipt['post_publication_s'] > 600:
++        if receipt['post_publication_s'] > 900:
+             receipt['passed'] = False; receipt['status'] = 'failed'; save()
+     print(json.dumps({'status': receipt['status'], 'elapsed_s': receipt['elapsed_s'], 'output': str(folder)}))
+     return 0 if receipt['passed'] else 1

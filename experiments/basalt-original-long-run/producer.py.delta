@@ -1,0 +1,11 @@
+--- experiments/basalt-frontend-pipeline/producer.py
++++ experiments/basalt-original-long-run/producer.py
+@@ -11,7 +11,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ DATA = Path('/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16')
+-COUNTS = {'nominal': 201, 'prefix': 101, 'empty': 1, 'frozen': 2}
++COUNTS = {'nominal': 601, 'prefix': 101, 'empty': 1, 'frozen': 2}
+ 
+ 
+ def load(name, path):
