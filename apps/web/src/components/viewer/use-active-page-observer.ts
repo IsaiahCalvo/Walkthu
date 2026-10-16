@@ -1,5 +1,6 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
+import type { ViewerSessionRestoration } from "./use-viewer-transform-session";
 
 export type VisiblePageCandidate = {
   key: string;
@@ -33,6 +34,7 @@ export function useActivePageObserver({
   floors,
   viewportRef,
   zoomLayerRef,
+  restoration,
 }: {
   initialActivePageKey: string | null;
   isEmpty: boolean;
@@ -40,16 +42,36 @@ export function useActivePageObserver({
   floors: FloorRecord[];
   viewportRef: RefObject<HTMLElement | null>;
   zoomLayerRef: RefObject<HTMLElement | null>;
+  restoration?: ViewerSessionRestoration;
 }) {
   const [activePageKey, setActivePageKey] = useState<string | null>(
     () => initialActivePageKey,
   );
+  const restoredScopeRef = useRef<string | null>(null);
+  const restoreScope = restoration?.scope;
+  const restoreReady = restoration?.ready;
+  const restoredPage = restoration?.snapshot?.activePageKey;
+  useLayoutEffect(() => {
+    if (
+      !restoreReady ||
+      restoreScope === undefined ||
+      restoredScopeRef.current === restoreScope
+    ) return;
+    restoredScopeRef.current = restoreScope;
+    setActivePageKey(restoredPage ?? null);
+  }, [restoreReady, restoreScope, restoredPage]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
     const layer = zoomLayerRef.current;
-    if (!viewport || !layer || isEmpty) return;
+    if (
+      !viewport ||
+      !layer ||
+      isEmpty ||
+      (restoreScope !== undefined && !restoreReady)
+    ) return;
 
+    let disposed = false;
     const visible = new Map<string, { ratio: number; top: number }>();
     const chooseActive = () => {
       const bestKey = chooseActivePageKey(
@@ -60,6 +82,7 @@ export function useActivePageObserver({
 
     const observer = new IntersectionObserver(
       (observed) => {
+        if (disposed) return;
         for (const entry of observed) {
           const key = entry.target.getAttribute("data-page-key");
           if (!key) continue;
@@ -82,8 +105,19 @@ export function useActivePageObserver({
 
     const nodes = layer.querySelectorAll<HTMLElement>("[data-page-key]");
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef]);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+    };
+  }, [
+    floors,
+    isEmpty,
+    pdfPageCounts,
+    viewportRef,
+    zoomLayerRef,
+    restoreReady,
+    restoreScope,
+  ]);
 
   return { activePageKey, setActivePageKey };
 }

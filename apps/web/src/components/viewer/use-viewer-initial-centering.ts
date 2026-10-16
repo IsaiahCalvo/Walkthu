@@ -15,6 +15,7 @@ type ViewerSize = {
 };
 
 type UseViewerInitialCenteringArgs = {
+  enabled?: boolean;
   viewportRef: RefObject<HTMLDivElement | null>;
   zoomLayerRef: RefObject<HTMLDivElement | null>;
   userMovedRef: MutableRefObject<boolean>;
@@ -27,6 +28,7 @@ type UseViewerInitialCenteringArgs = {
 const VIEWER_TOP_INSET = 24;
 
 export function useViewerInitialCentering({
+  enabled = true,
   viewportRef,
   zoomLayerRef,
   userMovedRef,
@@ -36,6 +38,7 @@ export function useViewerInitialCentering({
   setTransform,
 }: UseViewerInitialCenteringArgs) {
   useLayoutEffect(() => {
+    if (!enabled) return;
     const viewport = viewportRef.current;
     const layer = zoomLayerRef.current;
     if (!viewport || !layer) return;
@@ -76,6 +79,7 @@ export function useViewerInitialCentering({
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [
+    enabled,
     layerNaturalRef,
     setTransform,
     transformRef,

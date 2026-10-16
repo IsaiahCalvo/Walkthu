@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, type MutableRefObject } from "react";
+import { renderToString } from "react-dom/server";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readViewerSession } from "./viewer-session";
+import { readViewerSession, writeViewerSession } from "./viewer-session";
+import { useViewerToolState } from "./use-viewer-tool-state";
+import { useActivePageObserver } from "./use-active-page-observer";
+import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import type { ViewerTransform } from "./viewer-transform";
 import {
   usePersistViewerSession,
+  useInitialViewerSession,
   useViewerTransformSession,
 } from "./use-viewer-transform-session";
 
@@ -92,6 +98,126 @@ describe("useViewerTransformSession", () => {
       transform: secondTransform,
       updatedAt: new Date("2026-05-30T12:00:00.000Z").getTime() + 150,
     });
+  });
+});
+
+type RestorationApi = ReturnType<typeof useViewerTransformSession> & ReturnType<typeof useViewerToolState> & ReturnType<typeof useActivePageObserver>;
+type RenderedView = Pick<RestorationApi, "transform" | "zoomMode" | "activeTool" | "activePageKey">;
+const savedView = { activeTool: "pan" as const, zoomMode: "custom" as const,
+  activePageKey: "floor-a:2", transform: { tx: 208, ty: -24, scale: 1.5 } };
+function RestoringHarness({ id, readonly = false, onApi, onRender }: { id: string; readonly?: boolean;
+  onApi?: (api: RestorationApi) => void; onRender?: (view: RenderedView) => void }) {
+  const restoration = useInitialViewerSession(id);
+  const tools = useViewerToolState({ initialTool: restoration.snapshot?.activeTool ?? "select", readonly,
+    isActive: restoration.ready, restoration });
+  const session = useViewerTransformSession({ initialViewerSession: restoration.snapshot, restoration });
+  const { viewportRef, zoomLayerRef, userMovedRef, layerNaturalRef, viewportSizeRef,
+    transformRef, setTransform, transform } = session;
+  const page = useActivePageObserver({ initialActivePageKey: restoration.snapshot?.activePageKey ?? null,
+    isEmpty: true, pdfPageCounts: {}, floors: [], viewportRef: session.viewportRef,
+    zoomLayerRef: session.zoomLayerRef, restoration });
+  usePersistViewerSession({ enabled: restoration.ready && session.sessionRestored, walkthroughId: id,
+    activeTool: tools.activeTool, zoomMode: session.zoomMode, activePageKey: page.activePageKey, transform: session.transform });
+  useViewerInitialCentering({ viewportRef, zoomLayerRef, userMovedRef, layerNaturalRef,
+    viewportSizeRef, transformRef, setTransform, enabled: restoration.ready && session.sessionRestored });
+  useEffect(() => { onApi?.({ ...session, ...tools, ...page }); }, [onApi, session, tools, page]);
+  onRender?.({ transform: { ...session.transform }, zoomMode: session.zoomMode,
+    activeTool: tools.activeTool, activePageKey: page.activePageKey });
+  return <div ref={viewportRef}>
+    <div ref={zoomLayerRef} data-testid="restored-layer" style={{ position: "absolute", top: 0, left: 0,
+      transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`, transformOrigin: "0 0" }} />
+    <output data-testid="restored-tool">{tools.activeTool}</output>
+  </div>;
+}
+
+describe("hydration-safe viewer session restoration", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear(); vi.useFakeTimers();
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  });
+  afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it("hydrates identical default markup, keeps the server canvas, then restores and persists all saved view fields", async () => {
+    vi.useRealTimers(); writeViewerSession("hydrating", savedView);
+    const originalWindow = window, serverViews: RenderedView[] = [];
+    let html = "";
+    try {
+      vi.stubGlobal("window", undefined);
+      html = renderToString(<RestoringHarness id="hydrating" onRender={view => serverViews.push(view)} />);
+    } finally { vi.stubGlobal("window", originalWindow); }
+    const host = document.createElement("div"); host.innerHTML = html; document.body.append(host);
+    const serverCanvas = host.querySelector('[data-testid="restored-layer"]');
+    const clientViews: RenderedView[] = [], recovered: unknown[] = [];
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const writes = vi.spyOn(Storage.prototype, "setItem");
+    let root: Root | undefined;
+    try {
+      await act(async () => { root = hydrateRoot(host, <RestoringHarness id="hydrating" onRender={view => clientViews.push(view)} />,
+        { onRecoverableError: error => recovered.push(error) }); });
+      expect(clientViews[0]).toEqual(serverViews[0]);
+      expect(clientViews[0]).toEqual({ transform: { tx: 0, ty: 0, scale: 1 }, zoomMode: "fit-page", activeTool: "select", activePageKey: null });
+      expect(clientViews.at(-1)).toEqual(savedView);
+      expect(host.querySelector('[data-testid="restored-layer"]')).toBe(serverCanvas);
+      expect((serverCanvas as HTMLElement).style.transform).toBe("translate(208px, -24px) scale(1.5)");
+      await waitFor(() => expect(writes.mock.calls.length).toBeGreaterThan(0));
+      for (const [key, value] of writes.mock.calls) if (key === "walkthrough.viewerSession.v1:hydrating") {
+        expect(JSON.parse(value)).toMatchObject(savedView);
+      }
+      expect(recovered).toEqual([]); expect(errors).not.toHaveBeenCalled();
+    } finally { await act(async () => root?.unmount()); host.remove(); }
+  });
+
+  it("restores once per scope, preserves edits, cancels an old live-sync timer, and never writes a previous view into a new scope", () => {
+    writeViewerSession("a", savedView);
+    const b = { activeTool: "eraser" as const, zoomMode: "fit-width" as const,
+      activePageKey: "floor-b:1", transform: { tx: -40, ty: -80, scale: 3 } };
+    writeViewerSession("b", b);
+    let current!: RestorationApi;
+    const onApi = (api: RestorationApi) => { current = api; };
+    const writes = vi.spyOn(Storage.prototype, "setItem");
+    const { rerender } = render(<RestoringHarness id="a" onApi={onApi} />);
+    expect(current.transform).toEqual(savedView.transform);
+    act(() => { current.setActiveTool("pen"); current.setTransform({ tx: 300, ty: -10, scale: 2 });
+      current.setZoomMode("fit-height"); current.setActivePageKey("floor-a:4"); });
+    rerender(<RestoringHarness id="a" onApi={onApi} />);
+    expect(current.activeTool).toBe("pen"); expect(current.activePageKey).toBe("floor-a:4");
+    expect(current.transform).toEqual({ tx: 300, ty: -10, scale: 2 }); expect(current.zoomMode).toBe("fit-height");
+    act(() => current.applyLiveTransform({ tx: 999, ty: 888, scale: 4 }));
+    rerender(<RestoringHarness id="b" onApi={onApi} />);
+    expect(current).toMatchObject(b);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(current).toMatchObject(b);
+    for (const [key, value] of writes.mock.calls) if (key === "walkthrough.viewerSession.v1:b") expect(JSON.parse(value)).toMatchObject(b);
+    expect(readViewerSession("b", { min: .25, max: 14 })).toMatchObject(b);
+    rerender(<RestoringHarness id="empty" onApi={onApi} />);
+    expect(current).toMatchObject({ transform: { tx: 0, ty: 0, scale: 1 }, zoomMode: "fit-page", activeTool: "select", activePageKey: null });
+    act(() => vi.advanceTimersByTime(100));
+    expect(readViewerSession("empty", { min: .25, max: 14 })).toMatchObject({ transform: { tx: 0, ty: 0, scale: 1 }, activePageKey: null });
+  });
+
+  it("normalizes a restored mutation tool in readonly without losing saved transform, zoom or page", () => {
+    writeViewerSession("readonly", { ...savedView, activeTool: "pen" });
+    let current!: RestorationApi;
+    const { rerender } = render(<RestoringHarness id="readonly" readonly onApi={api => { current = api; }} />);
+    expect(current.activeTool).toBe("select"); expect(current.transform).toEqual(savedView.transform);
+    expect(current.zoomMode).toBe(savedView.zoomMode); expect(current.activePageKey).toBe(savedView.activePageKey);
+    rerender(<RestoringHarness id="readonly" onApi={api => { current = api; }} />);
+    expect(current.activeTool).toBe("select");
+  });
+
+  it("restores live DOM pan when the new scope saved the same React transform", () => {
+    writeViewerSession("same-a", savedView);
+    writeViewerSession("same-b", savedView);
+    let current!: RestorationApi;
+    const onApi = (api: RestorationApi) => { current = api; };
+    const { rerender } = render(<RestoringHarness id="same-a" onApi={onApi} />);
+    act(() => current.applyLiveTransform({ tx: 999, ty: 888, scale: 4 }));
+    expect(screen.getByTestId("restored-layer").style.transform).toBe("translate(999px, 888px) scale(4)");
+    rerender(<RestoringHarness id="same-b" onApi={onApi} />);
+    expect(screen.getByTestId("restored-layer").style.transform).toBe("translate(208px, -24px) scale(1.5)");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(current.transform).toEqual(savedView.transform);
+    expect(screen.getByTestId("restored-layer").style.transform).toBe("translate(208px, -24px) scale(1.5)");
   });
 });
 

@@ -86,15 +86,18 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   shareCreatedAt = null,
   shareExpiresAt = null,
 }: Props) {
-  const initialViewerSession = useInitialViewerSession(initialData.id);
+  const viewerSessionRestoration = useInitialViewerSession(initialData.id);
+  const initialViewerSession = viewerSessionRestoration.snapshot;
   const name = initialData.name;
   const [pageLinksOpen, setPageLinksOpen] = useState(false);
   const [trackingFixing, setTrackingFixing] = useState(false);
   const [pdfMetadataAssets, setPdfMetadataAssets] = useState<Record<string, string>>({});
   const { activeTool, setActiveTool } = useViewerToolState({
+    restoration: viewerSessionRestoration,
     initialTool: initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
-    isActive: isActive && !pageLinksOpen && !trackingFixing,
+    isActive:
+      isActive && viewerSessionRestoration.ready && !pageLinksOpen && !trackingFixing,
   });
   const {
     selectedTemplateId,
@@ -149,7 +152,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     scrollPerfRef,
     applyLiveTransform,
     startPanFrameMonitor,
+    sessionRestored,
   } = useViewerTransformSession({
+    restoration: viewerSessionRestoration,
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
@@ -172,6 +177,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     handleRendererReady,
     cancelPageJump,
   } = useViewerPageNavigation({
+    restoration: viewerSessionRestoration,
     isActive,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
     isEmpty,
@@ -213,6 +219,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   };
 
   usePersistViewerSession({
+    enabled: viewerSessionRestoration.ready && sessionRestored,
     walkthroughId: initialData.id,
     activeTool,
     zoomMode,
@@ -221,6 +228,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   useViewerInitialCentering({
+    enabled: viewerSessionRestoration.ready && sessionRestored,
     viewportRef,
     zoomLayerRef,
     userMovedRef,

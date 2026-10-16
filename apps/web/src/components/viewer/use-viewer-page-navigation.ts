@@ -18,6 +18,7 @@ import {
   type RailSearchResult,
 } from "./floor-rail-model";
 import { useActivePageObserver } from "./use-active-page-observer";
+import type { ViewerSessionRestoration } from "./use-viewer-transform-session";
 import {
   usePdfRendererRegistry,
   type PdfRendererSnapshot,
@@ -84,6 +85,7 @@ function hasExactCurrentGeometry(
 }
 
 type UseViewerPageNavigationOptions = {
+  restoration?: ViewerSessionRestoration;
   isActive: boolean;
   initialActivePageKey: string | null;
   isEmpty: boolean;
@@ -102,6 +104,7 @@ type UseViewerPageNavigationOptions = {
 };
 
 export function useViewerPageNavigation({
+  restoration,
   isActive,
   initialActivePageKey,
   isEmpty,
@@ -151,6 +154,7 @@ export function useViewerPageNavigation({
     return documents;
   }, [floors]);
   const { activePageKey, setActivePageKey } = useActivePageObserver({
+    restoration,
     initialActivePageKey,
     isEmpty,
     pdfPageCounts,

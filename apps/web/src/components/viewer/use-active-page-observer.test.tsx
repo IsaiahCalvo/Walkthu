@@ -8,6 +8,7 @@ import {
   chooseActivePageKey,
   useActivePageObserver,
 } from "./use-active-page-observer";
+import type { ViewerSessionRestoration } from "./use-viewer-transform-session";
 
 type ObserverCallback = ConstructorParameters<typeof IntersectionObserver>[0];
 
@@ -39,7 +40,10 @@ function entry(
   } as IntersectionObserverEntry;
 }
 
-function ActivePageHarness({ isEmpty = false }: { isEmpty?: boolean }) {
+function ActivePageHarness({ isEmpty = false, restoration }: {
+  isEmpty?: boolean;
+  restoration?: ViewerSessionRestoration;
+}) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
   const { activePageKey } = useActivePageObserver({
@@ -49,6 +53,7 @@ function ActivePageHarness({ isEmpty = false }: { isEmpty?: boolean }) {
     floors: [floor("floor-1")],
     viewportRef,
     zoomLayerRef,
+    restoration,
   });
 
   return (
@@ -129,5 +134,30 @@ describe("useActivePageObserver", () => {
 
     expect(IntersectionObserver).not.toHaveBeenCalled();
     expect(screen.getByTestId("active-page").textContent).toBe("initial");
+  });
+
+  it("waits for restoration and retires callbacks from the previous scope", () => {
+    const snapshot = {
+      activeTool: "pan" as const,
+      zoomMode: "custom" as const,
+      activePageKey: "floor-1:1",
+      transform: { tx: 208, ty: 0, scale: 1 },
+    };
+    const view = render(<ActivePageHarness restoration={{ scope: "a", ready: false, snapshot: null }} />);
+    expect(IntersectionObserver).not.toHaveBeenCalled();
+    view.rerender(<ActivePageHarness restoration={{ scope: "a", ready: true, snapshot }} />);
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:1");
+    const priorCallback = observerCallback;
+    act(() => priorCallback?.([entry(screen.getByTestId("page-a"), true, 1, 0)], {} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:0");
+    view.rerender(<ActivePageHarness restoration={{ scope: "a", ready: true, snapshot }} />);
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:0");
+    view.rerender(<ActivePageHarness restoration={{ scope: "b", ready: false, snapshot: null }} />);
+    act(() => priorCallback?.([entry(screen.getByTestId("page-b"), true, 1, 0)], {} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:0");
+    view.rerender(<ActivePageHarness restoration={{ scope: "b", ready: true, snapshot: null }} />);
+    expect(screen.getByTestId("active-page").textContent).toBe("none");
+    act(() => priorCallback?.([entry(screen.getByTestId("page-b"), true, 1, 0)], {} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("none");
   });
 });

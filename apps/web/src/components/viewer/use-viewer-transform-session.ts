@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type Dispatch,
@@ -40,21 +41,43 @@ const PAN_FRAME_MONITOR_IDLE_MS = 250;
 const TRANSFORM_REACT_SYNC_DELAY_MS = 800;
 const SESSION_WRITE_DELAY_MS = 100;
 
+export type ViewerSessionRestoration = {
+  scope: string;
+  ready: boolean;
+  snapshot: ViewerSessionSnapshot | null;
+};
+
 export function useInitialViewerSession(walkthroughId: string) {
-  const [initialViewerSession] = useState<ViewerSessionSnapshot | null>(() =>
-    readViewerSession(walkthroughId, {
-      min: MIN_SCALE,
-      max: MAX_SCALE,
-    }),
-  );
-  return initialViewerSession;
+  const [loaded, setLoaded] = useState<{
+    scope: string;
+    snapshot: ViewerSessionSnapshot | null;
+  } | null>(null);
+  // Storage is unavailable to SSR. The first hydration render must use the same defaults.
+  useLayoutEffect(() => {
+    // This second render intentionally reads browser-only storage after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoaded({
+      scope: walkthroughId,
+      snapshot: readViewerSession(walkthroughId, {
+        min: MIN_SCALE,
+        max: MAX_SCALE,
+      }),
+    });
+  }, [walkthroughId]);
+  return {
+    scope: walkthroughId,
+    ready: loaded?.scope === walkthroughId,
+    snapshot: loaded?.scope === walkthroughId ? loaded.snapshot : null,
+  } satisfies ViewerSessionRestoration;
 }
 
 export function useViewerTransformSession({
   initialViewerSession,
+  restoration,
   debugLogs = false,
 }: {
   initialViewerSession: ViewerSessionSnapshot | null;
+  restoration?: ViewerSessionRestoration;
   debugLogs?: boolean;
 }) {
   const [transformState, setTransformState] = useState<ViewerTransform>(
@@ -80,6 +103,35 @@ export function useViewerTransformSession({
   const [zoomMode, setZoomMode] = useState<ZoomMode>(
     () => initialViewerSession?.zoomMode ?? "fit-page",
   );
+  const restoredScopeRef = useRef<string | null>(null);
+  const [restoredScope, setRestoredScope] = useState<string | null>(null);
+  const restoreScope = restoration?.scope;
+  const restoreReady = restoration?.ready;
+  const restoreSnapshot = restoration?.snapshot;
+  useLayoutEffect(() => {
+    if (
+      !restoreReady ||
+      restoreScope === undefined ||
+      restoredScopeRef.current === restoreScope
+    ) return;
+    restoredScopeRef.current = restoreScope;
+    if (transformSyncTimerRef.current !== null) {
+      window.clearTimeout(transformSyncTimerRef.current);
+      transformSyncTimerRef.current = null;
+    }
+    const next = restoreSnapshot?.transform ?? { tx: 0, ty: 0, scale: 1 };
+    transformRef.current = next;
+    // Live pan can differ from React's last style even when both scopes saved the same view.
+    if (zoomLayerRef.current) {
+      zoomLayerRef.current.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
+    }
+    userMovedRef.current = Boolean(restoreSnapshot?.transform);
+    zoomPerfRef.current = { lastAt: 0, lastScale: next.scale };
+    scrollPerfRef.current = { lastAt: 0 };
+    setTransformState(next);
+    setZoomMode(restoreSnapshot?.zoomMode ?? "fit-page");
+    setRestoredScope(restoreScope);
+  }, [restoreReady, restoreScope, restoreSnapshot]);
 
   const setTransform = useCallback<Dispatch<SetStateAction<ViewerTransform>>>(
     (update) => {
@@ -182,6 +234,7 @@ export function useViewerTransformSession({
 
   return {
     transform: transformState,
+    sessionRestored: !restoration || restoredScope === restoration.scope,
     setTransform,
     transformRef,
     zoomMode,
@@ -200,12 +253,14 @@ export function useViewerTransformSession({
 }
 
 export function usePersistViewerSession({
+  enabled = true,
   walkthroughId,
   activeTool,
   zoomMode,
   activePageKey,
   transform,
 }: {
+  enabled?: boolean;
   walkthroughId: string;
   activeTool: ToolId;
   zoomMode: ZoomMode;
@@ -213,6 +268,7 @@ export function usePersistViewerSession({
   transform: ViewerTransform;
 }) {
   useEffect(() => {
+    if (!enabled) return;
     const timer = window.setTimeout(() => {
       writeViewerSession(walkthroughId, {
         activeTool,
@@ -222,7 +278,7 @@ export function usePersistViewerSession({
       });
     }, SESSION_WRITE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [activeTool, activePageKey, transform, walkthroughId, zoomMode]);
+  }, [activeTool, activePageKey, enabled, transform, walkthroughId, zoomMode]);
 }
 
 function createViewerPanFrameMonitor(): ViewerPanFrameMonitor {

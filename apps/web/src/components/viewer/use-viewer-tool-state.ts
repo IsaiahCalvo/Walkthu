@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ViewerSessionRestoration } from "./use-viewer-transform-session";
 import type { ToolId } from "./viewer-toolbar";
 import {
   getViewerToolHotkey,
@@ -18,16 +19,34 @@ export function useViewerToolState({
   initialTool,
   readonly,
   isActive,
+  restoration,
 }: {
   initialTool: ToolId;
   readonly: boolean;
   isActive: boolean;
+  restoration?: ViewerSessionRestoration;
 }) {
   const [activeTool, setActiveToolState] = useState<ToolId>(() =>
     normalizeToolForMode(initialTool, readonly),
   );
   const activeToolRef = useRef<ToolId>(activeTool);
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
+  const restoredScopeRef = useRef<string | null>(null);
+  const restoreScope = restoration?.scope;
+  const restoreReady = restoration?.ready;
+  const restoredTool = restoration?.snapshot?.activeTool;
+  useLayoutEffect(() => {
+    if (
+      !restoreReady ||
+      restoreScope === undefined ||
+      restoredScopeRef.current === restoreScope
+    ) return;
+    restoredScopeRef.current = restoreScope;
+    const next = normalizeToolForMode(restoredTool ?? "select", readonly);
+    spacePanRestoreToolRef.current = null;
+    activeToolRef.current = next;
+    setActiveToolState(next);
+  }, [restoreReady, restoreScope, restoredTool, readonly]);
 
   const setActiveTool = useCallback(
     (tool: ToolId) => {
