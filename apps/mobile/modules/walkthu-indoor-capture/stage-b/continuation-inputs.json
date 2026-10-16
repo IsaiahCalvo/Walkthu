@@ -1,8 +1,8 @@
 {
-  "scope": "source-only exact cache snapshot after actual Core compile/module lifecycle dependency failure; only direct native Gradle lifecycle dependency amended, Kotlin/harness unchanged",
-  "prior_receipt_sha256": "d946fcc15754c74b95c1e7cf2ffed0354aa49dec29d55b0abfcfd92dcfe47be9",
-  "prior_maven_preflight_tls_bytes": 483869699,
-  "remaining_maven_tls_bytes": 589872125,
+  "scope": "source-only exact cache snapshot after actual API9pass; new metadata/auxiliary/clock source512f8ca source-reviewed and81helpers passed; harness/tools unchanged",
+  "prior_receipt_sha256": "bd6bf9547d13704f5c2d6dd4102a678500f9ed831bed9a1d6522fdbef651d5c8",
+  "prior_maven_preflight_tls_bytes": 483881600,
+  "remaining_maven_tls_bytes": 589860224,
   "harness": {
     "root": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness",
     "entries": [
@@ -22,19 +22,19 @@
         "path": ".gradle/9.0.0/checksums/checksums.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "dbb69b333634adc7030f189dc90e6e025988689410be5ea5f24534a4ddae62a3"
+        "sha256": "13bcf17a627f5f25550a0c117c7c12f86a2e59a933ab7bbd541976ed64c75f70"
       },
       {
         "path": ".gradle/9.0.0/checksums/md5-checksums.bin",
         "kind": "file",
-        "bytes": 42947,
-        "sha256": "eee88bb4d0a751943b54b2c334e8ecd120dce21548fea39dfb4f0deba58a3b2e"
+        "bytes": 43097,
+        "sha256": "98d6b15aaaf102c5a0461d2fb149a8c3160f8aaae19c6f18d6b36d057da841ec"
       },
       {
         "path": ".gradle/9.0.0/checksums/sha1-checksums.bin",
         "kind": "file",
-        "bytes": 127511,
-        "sha256": "10285d26624ba3ced484f9e3ce982bf1813b66b84abbc80ad07005109637ac17"
+        "bytes": 127835,
+        "sha256": "11b1b0341eb3fffa07978977fb91fe763d39621ac96d78f6335843c8cbda0e84"
       },
       {
         "path": ".gradle/9.0.0/executionHistory",
@@ -43,14 +43,14 @@
       {
         "path": ".gradle/9.0.0/executionHistory/executionHistory.bin",
         "kind": "file",
-        "bytes": 860635,
-        "sha256": "896e89e15608ef58b78cc977bbcdd3da95db4163c8fd8e3f684f7f976f48bbeb"
+        "bytes": 880655,
+        "sha256": "8d19121033b5a9ace9bb007544942e7a108d07f3d849942b3ba2fab92a174e16"
       },
       {
         "path": ".gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "82009414173500ee270174b34260446d3413ea91b6cafa3a3b22facda9b52626"
+        "sha256": "69d751d60de3e9f8a736e2037959e19977c7d1ea81fed1bd21f86532bc7ad9cb"
       },
       {
         "path": ".gradle/9.0.0/expanded",
@@ -73,14 +73,14 @@
       {
         "path": ".gradle/9.0.0/fileHashes/fileHashes.bin",
         "kind": "file",
-        "bytes": 172142,
-        "sha256": "d80098fa8b4945d075a4744e2553380d2230d8a4693e27e17284cfda2f5b7afd"
+        "bytes": 173642,
+        "sha256": "f5d6a9311eccc1b21851536ef737da5186d92842c04ae8681e3cdc73631ec3b1"
       },
       {
         "path": ".gradle/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "1eadc050763c2e1463bf23816b80938a308293bb30d9180feff7e66ae00d0f50"
+        "sha256": "28790f86ad989d8a38f97f561279e29d3979871a01b63cf3b432b7c4ec69acbf"
       },
       {
         "path": ".gradle/9.0.0/fileHashes/resourceHashesCache.bin",
@@ -106,7 +106,7 @@
         "path": ".gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "701dd244c951476087e64316e7ac53cb18cfb5c2b79d6306d1e1476d4f45e358"
+        "sha256": "c191c7b1dc8c4f9f981ecfdedf33a18f39a220d40fc2bd16d4e2a2ba91bdbd97"
       },
       {
         "path": ".gradle/buildOutputCleanup/cache.properties",
@@ -117,8 +117,8 @@
       {
         "path": ".gradle/buildOutputCleanup/outputFiles.bin",
         "kind": "file",
-        "bytes": 20621,
-        "sha256": "8cee339dbb15f91e6e17696e4b196799567f9fe81d0bb66c854fccb88a3af017"
+        "bytes": 20693,
+        "sha256": "34bb8c32a8d9aa11dbf00e7c5fc4d05e07e56d18e830500d30e6c00c20fa97c8"
       },
       {
         "path": ".gradle/noVersion",
@@ -163,8 +163,8 @@
       {
         "path": "build/reports/problems/problems-report.html",
         "kind": "file",
-        "bytes": 135733,
-        "sha256": "59c2a0628e85b6465826f29d91613a4cdaedc5f318ad70a0cd0166c1915c7a1c"
+        "bytes": 133826,
+        "sha256": "1d8c6d6609ebafd00cee1820c5a4a785d05b2894104c07a93ffac932607cc610"
       },
       {
         "path": "build.gradle",
@@ -8902,6 +8902,24 @@
         "kind": "directory"
       },
       {
+        "path": "outputs/walkthu-indoor-capture/intermediates/annotation_processor_list",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/intermediates/annotation_processor_list/debug",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/intermediates/annotation_processor_list/debug/javaPreCompileDebug",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json",
+        "kind": "file",
+        "bytes": 2,
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
         "path": "outputs/walkthu-indoor-capture/intermediates/compile_r_class_jar",
         "kind": "directory"
       },
@@ -9096,6 +9114,196 @@
         "kind": "directory"
       },
       {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/META-INF",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/META-INF/walkthu-indoor-capture_debug.kotlin_module",
+        "kind": "file",
+        "bytes": 81,
+        "sha256": "d72c480a23f2b971ffb6752684ef437ea440907cc1ba682a6d84ddd46f548064"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture",
+        "kind": "directory"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/AckWindow.class",
+        "kind": "file",
+        "bytes": 2992,
+        "sha256": "21e4cfff61a47becded793ddaabbb5a519eda7845548359f0e1e234efe25330e"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+        "kind": "file",
+        "bytes": 2811,
+        "sha256": "bd4f60b79577f34265f11fc461595e211746f23f8a05f2b1967f76494e76f239"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/Generation.class",
+        "kind": "file",
+        "bytes": 1029,
+        "sha256": "2598076a89347fd49bc00367f64c916a3b55988a23ad4d50430858721679adeb"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/GrayFrame.class",
+        "kind": "file",
+        "bytes": 3148,
+        "sha256": "33861e2d1e52a76c5908f5e8f48df2fefe701f6d25373e19f8b42fcc699462cc"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/ImageGeometry.class",
+        "kind": "file",
+        "bytes": 5324,
+        "sha256": "7424331f4f4c49d4d928d838e2b8497c15e9ba807af0600ea21af88bd1a107cc"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView$Companion.class",
+        "kind": "file",
+        "bytes": 2054,
+        "sha256": "aac4cef9f3dacca71882da7e1a6d05f679d6dffab1d521b8fb5b4f49e3ffd7bc"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView$Session.class",
+        "kind": "file",
+        "bytes": 13614,
+        "sha256": "7e5ed0bebecae160af4630128e26fd22ad3b18ef0115cc3956963bcb7ad94301"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView$begin$1$1.class",
+        "kind": "file",
+        "bytes": 4496,
+        "sha256": "70649ecbdf78837b0080d9794fb90c97c55a71ebe8ff4c232230626cd56632c6"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView$startImu$listener$1.class",
+        "kind": "file",
+        "bytes": 9795,
+        "sha256": "050db4092fcdd374714300dca14c9d549573d3fd733ac84d550804b4ee0dfc77"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/IndoorCaptureView.class",
+        "kind": "file",
+        "bytes": 43542,
+        "sha256": "b7dc4d9bd34a49ef0598c7030b8dacfed33ae248672236d2bbb9d389620464e2"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/Mailbox.class",
+        "kind": "file",
+        "bytes": 2942,
+        "sha256": "ca0552ae3763751f91edaaf0396c1a89ab62d4ff9026aa8cd6d17f5842387005"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/MailboxOffer.class",
+        "kind": "file",
+        "bytes": 2497,
+        "sha256": "60450cfe08cfc30a1ea2717101d50df015db706830ff4f4b629acf273e4ad715"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/ResultMetadata.class",
+        "kind": "file",
+        "bytes": 4367,
+        "sha256": "76ca1edf1afe4618dc0047756788cbfe3b40ca6b07a32d7129bb1c98e474630e"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/SourceClock.class",
+        "kind": "file",
+        "bytes": 1271,
+        "sha256": "4b2c7aef3e925416be139bcd3aa38c12dc7944daf37394f4e1a735af3a6a599e"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/TimestampJoin.class",
+        "kind": "file",
+        "bytes": 3835,
+        "sha256": "62689708ea8606e8e2e8cc0251c243fcc6d12e172ed6eb56c8582115812fb0dd"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$1$1.class",
+        "kind": "file",
+        "bytes": 1718,
+        "sha256": "fc0522ddc4dce17655957494e5c3c48e8f642d4e33eaef6eb9856d5e5dcf45e7"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$1$2.class",
+        "kind": "file",
+        "bytes": 1726,
+        "sha256": "78aaa63300dc6675903aa6c5bee50059aff2e23a698771d567b5b901279f0e6f"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$$inlined$View$1.class",
+        "kind": "file",
+        "bytes": 1450,
+        "sha256": "9ca89cd55e5f8a86dcef4937e1247d992767ea0d00b8b532bcfd8c413915b591"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$1.class",
+        "kind": "file",
+        "bytes": 1515,
+        "sha256": "8b75589b5a64e7d55df12fc399b3590035e2b2a1a25e54e02fd02df033a9c60f"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$2.class",
+        "kind": "file",
+        "bytes": 1480,
+        "sha256": "452b7f0cd2701291e177e1af5880d04419483661dcc9ddf3a3db6942aa489788"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$3.class",
+        "kind": "file",
+        "bytes": 3129,
+        "sha256": "1c11d0c2de27239204336684287ff235bccdae0be891289d58ad4ce85011ffc6"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$4.class",
+        "kind": "file",
+        "bytes": 1515,
+        "sha256": "eb378849cdd3c47fc883280a4cfdc761b2d34d60c276f3bbf524a0e55d943f3a"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$5.class",
+        "kind": "file",
+        "bytes": 1480,
+        "sha256": "0c844cbebe42197dc98c589c4e9ff788cba5d9a079c651f242f7b711d0f82bf9"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$AsyncFunction$6.class",
+        "kind": "file",
+        "bytes": 3127,
+        "sha256": "5947dec2eeb9ab6081f2925d370569d7136434263299c53ff3b6cb79358c1d7c"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$OnViewDestroys$1.class",
+        "kind": "file",
+        "bytes": 2436,
+        "sha256": "b9d9643b8b17e1e2f2029c21fcd9c522c226a6704b2d4967d2367d9e58ddff10"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$Prop$1.class",
+        "kind": "file",
+        "bytes": 1439,
+        "sha256": "af2ead6d22e61e2960047746b7084699f9252d74222321b474db85136416ccf9"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$4$lambda$3$$inlined$Prop$2.class",
+        "kind": "file",
+        "bytes": 1439,
+        "sha256": "b87b25261329e1ce9a444e8041b73250fbc40060485a5f65e57535d4b55f9fb9"
+      },
+      {
+        "path": "outputs/walkthu-indoor-capture/tmp/kotlin-classes/debug/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class",
+        "kind": "file",
+        "bytes": 16567,
+        "sha256": "2cec79cdcf3dc69dcb77dc0b1066eb3f3a4af8fd4ebe501bc76aac1172d56c68"
+      },
+      {
         "path": "plugins",
         "kind": "directory"
       },
@@ -9125,7 +9333,7 @@
         "path": "plugins/expo-module/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "43b54a7a5473b64fbfd679c0c8161a223c89d24b906dec21c3d1e2fc1f1aabe7"
+        "sha256": "dde9d461954d7248fcd227123280a3c1c6265e17981dcdd5d7c6dc72232ec246"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup",
@@ -9135,7 +9343,7 @@
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "78bdca83b53df5c54fcf471e6bdfdd7b27be5f724154e5d9a56a49162dd35030"
+        "sha256": "fb0a223c30cb680e08c597004317f232a9a28734e180764061fefb61e0e05a6a"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/cache.properties",
@@ -9695,7 +9903,7 @@
         "path": "plugins/react-native/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "efd1580723904959bec2ec074622f4e1d0be9ce2a582e83b24b78fd35af43f3f"
+        "sha256": "e5ee828a91ed780d5a17db56ae943ee9c9d799c6b9a5464e1237f45d6e03305a"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup",
@@ -9705,7 +9913,7 @@
         "path": "plugins/react-native/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "584ee35f89f2b94753791931299c175045a8565808b2dd7b5c4f2d5bfaa38588"
+        "sha256": "fe8dc18984fe5a0762baf945ba7fa792c1f26ff2a978e37681c3bdf699f1681e"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup/cache.properties",
@@ -11356,8 +11564,8 @@
         "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af"
       }
     ],
-    "entry_count": 2015,
-    "file_bytes": 11619624,
+    "entry_count": 2052,
+    "file_bytes": 11782604,
     "allowed_links": {
       "node_modules/react-native": "/workspace/scratch/indoor-runtime/node_modules/react-native"
     }
@@ -11890,14 +12098,14 @@
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.bin",
         "kind": "file",
-        "bytes": 1122412,
-        "sha256": "c3fb552a5729dab7525cee3a290754e7aeb2ad469216d4733e90795b1bcb4b17"
+        "bytes": 1150071,
+        "sha256": "34b75d407cbaca2c300cd46d89199a41a8809e423ed3295f747d1bed31158cff"
       },
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "4cef4043f81ca86f7760c437abc3d543c36e0b0c737f88264cbf2265adad9c70"
+        "sha256": "284ce769484f9aba7bd8c8ac405efbe0161ac8ef3742551c96dc0211aba6bfc8"
       },
       {
         "path": "caches/9.0.0/fileHashes/kotlinDslCompileAvoidanceClasspathHashCache.bin",
@@ -12211,6 +12419,94 @@
       },
       {
         "path": "caches/9.0.0/groovy-dsl/2cb4f31ddfb377c7e3c21c5734bf2ae6/reports",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes/proj/_BuildScript_$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 2290,
+        "sha256": "4c36797be4cadebbea6cb8b64e372f90860137a34711ec0213bd3457e9b00eff"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes/proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 2181,
+        "sha256": "abb888ce79a2288b136eee7544cbd7d08a292b532de7e63f1711a40591f2b29a"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes/proj/_BuildScript_$_run_closure2.class",
+        "kind": "file",
+        "bytes": 2184,
+        "sha256": "9007615812c33a4dbd037452bd0da9b2de42fb74ffd209bf65d4fdd3b58c8805"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/classes/proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1954,
+        "sha256": "cd2b48792a12934db04da6ac8d56f7a99e3f4bba718bae290a3f8abe909d552f"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented/proj/_BuildScript_$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 3554,
+        "sha256": "cc8542f50d7103da2b93d0b84291e7b68181255d716f0f66d5fc499a4585760c"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented/proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 3439,
+        "sha256": "84681f12eb71c40e644a30514d766e8c20137b143cc18a98209eaea986113c19"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented/proj/_BuildScript_$_run_closure2.class",
+        "kind": "file",
+        "bytes": 3440,
+        "sha256": "1c09fac0c5f4e1ba09f699f61e6a0eed492ba93722fffaf502ed25e6a02b1e22"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/instrumented/proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 2358,
+        "sha256": "4a5dcae3297d11d95a11eae73349fcbd00f5912b89acafcb780ad5945a0f031f"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/metadata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/metadata/metadata.bin",
+        "kind": "file",
+        "bytes": 2,
+        "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/metadata.bin",
+        "kind": "file",
+        "bytes": 160,
+        "sha256": "875985db34c6e205ae40699f9e1d66091b01cc7f826ce34500a17e3c8242d152"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/6c089a62bfc2cf2ed166245a1347b525/reports",
         "kind": "directory"
       },
       {
@@ -12803,6 +13099,70 @@
       },
       {
         "path": "caches/9.0.0/groovy-dsl/bcac97d1939d900edffab5dde7ef8ea3/reports",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/classes",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/classes/cp_proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/classes/cp_proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 1980,
+        "sha256": "dd3477cac88f88f06b0e76e4bbdc4f0692ee2462642a2c45bae8e427476675f3"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/classes/cp_proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1584,
+        "sha256": "ac3df8deac6a0726f2c5ce650b7a3a30a9d44191085805500a921aea090aef99"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/instrumented",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/instrumented/cp_proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/instrumented/cp_proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 3236,
+        "sha256": "b13a8fa76ee3715c53d79a7de7fe76f750e399f40014b01ad84dfbb7cefa0157"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/instrumented/cp_proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1627,
+        "sha256": "66d5eb5b12de43370fbf4becc412dca7feafdc260e1e64d68adbc86ee44602c7"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/metadata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/metadata/metadata.bin",
+        "kind": "file",
+        "bytes": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/metadata.bin",
+        "kind": "file",
+        "bytes": 160,
+        "sha256": "5b35e1f79c155373c9305a89ce847a5520873e5acf3a3dec8e984dddd0e01b80"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/c081d9fec041cbf2921b1406da69f787/reports",
         "kind": "directory"
       },
       {
@@ -70086,6 +70446,50 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 4156,
+        "sha256": "ef1a1dbb44d35a8defbdc6bdddbe51974fbfe92534cb39f644ee6b10f96df46b"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure1.class",
+        "kind": "file",
+        "bytes": 4047,
+        "sha256": "cd1ace86f5aff9d414530d483d66c965d679bf00ecd24ef85f3956b0ca525ff9"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure2.class",
+        "kind": "file",
+        "bytes": 4014,
+        "sha256": "fcb7849d9d8be2b827f4cffa24e680881b4b6c7684827fd7b5fc7ace489ff3b0"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj/build_p6jq8uv4g43v2uhkk1ohm12b.class",
+        "kind": "file",
+        "bytes": 2935,
+        "sha256": "0e063cfaf64b6d83dbc39c5f5e1a7210ade697e4a3dc6568720c144265041813"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj.lock.lock",
+        "kind": "file",
+        "bytes": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+      },
+      {
+        "path": "caches/jars-9/ae82ab9171616c2db642a130f09e84a7/proj.receipt",
+        "kind": "file",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
         "path": "caches/jars-9/ba6b4218fd8d072e17770f8eeaa3382c",
         "kind": "directory"
       },
@@ -70312,8 +70716,8 @@
       {
         "path": "caches/journal-1/file-access.bin",
         "kind": "file",
-        "bytes": 179269,
-        "sha256": "97dade6f730a014375df7513966e620c9f1872f6f6931a14c7355ca681ab3624"
+        "bytes": 179419,
+        "sha256": "0b4000f6c7e67c994c29eb039e4200e09d9d36a8982f3e3ba0ada1da4eee5c0d"
       },
       {
         "path": "caches/journal-1/file-access.properties",
@@ -70325,7 +70729,7 @@
         "path": "caches/journal-1/journal-1.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "9524be71b08636ea318ad5f8f6cc110c9068bcfa28e476906b4b5a94240383e3"
+        "sha256": "c6efd04dccdf00eac6309f961035611542e53a0f91d72249191af91afa5f4735"
       },
       {
         "path": "caches/modules-2",
@@ -70398,6 +70802,20 @@
       {
         "path": "caches/modules-2/files-2.1/androidx.annotation/annotation",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.1.0/404526f88e3a7efa04f1c99074dfc10aff9061ee",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.1.0/404526f88e3a7efa04f1c99074dfc10aff9061ee/annotation-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1309,
+        "sha256": "2e9372ba7780ef44952adbf86b66e1f08682c1e5277c926185f6564a13799efe"
       },
       {
         "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1",
@@ -72268,6 +72686,30 @@
       {
         "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.0/5c3ab9208a9c57348cfe52cbe59b6d032540fa24",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.0/5c3ab9208a9c57348cfe52cbe59b6d032540fa24/profileinstaller-1.3.0.module",
+        "kind": "file",
+        "bytes": 3761,
+        "sha256": "a16fe511e599c2042da122be09569aecd3f4f90cad37ef08bd0bbc39118c92c8"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.0/825ac5337fde3d3569edeb0eabce4de9eef86360",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.0/825ac5337fde3d3569edeb0eabce4de9eef86360/profileinstaller-1.3.0.pom",
+        "kind": "file",
+        "bytes": 2418,
+        "sha256": "12cbc01c8a5ae4b412caf3c5a0662ccd28002dedcff1dbe6c2ab3665be9f758c"
       },
       {
         "path": "caches/modules-2/files-2.1/androidx.profileinstaller/profileinstaller/1.3.1",
@@ -80930,6 +81372,20 @@
         "kind": "directory"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 216,
+        "sha256": "5f615f2080ce86d8c1b4811056767a12b26a4315f66ba6335c31f1becc122c1e"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.8.1",
         "kind": "directory"
       },
@@ -82028,6 +82484,20 @@
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/androidx.profileinstaller/profileinstaller",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.profileinstaller/profileinstaller/1.3.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.profileinstaller/profileinstaller/1.3.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.profileinstaller/profileinstaller/1.3.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1231,
+        "sha256": "142fe169720dff87380401b50376e0a0f8ac7c29f3989ee7eca4058b644a147d"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/androidx.profileinstaller/profileinstaller/1.3.1",
@@ -87908,26 +88378,26 @@
       {
         "path": "caches/modules-2/metadata-2.107/module-artifact.bin",
         "kind": "file",
-        "bytes": 75927,
-        "sha256": "76fc53f2d5864160904cdf70968df60c217cdf207158b6fdbf5c9780dccf59b4"
+        "bytes": 76261,
+        "sha256": "cdfdf2122adfefb71c36eeb3c4a4a5a2e694367832b5f8bcb41eeed5923df4ed"
       },
       {
         "path": "caches/modules-2/metadata-2.107/module-metadata.bin",
         "kind": "file",
-        "bytes": 60281,
-        "sha256": "04144ab4db25680a847408f326ecf696cacaa4d0c3e0760c4121fb530613d7b3"
+        "bytes": 60387,
+        "sha256": "3ee9c9895048ed3955e9e50efbceb439d15e4fa11d94af7e38e92cbda44dbfb3"
       },
       {
         "path": "caches/modules-2/metadata-2.107/resource-at-url.bin",
         "kind": "file",
-        "bytes": 326280,
-        "sha256": "a871c4215755cf0b5c92e69207854baa89e156f7b1fa02d934c7dc8fa0f90e42"
+        "bytes": 327254,
+        "sha256": "cd5d3cdc9b63c17610cea0e7b9bbf51f2790d690727280b53919a60c2b0f3838"
       },
       {
         "path": "caches/modules-2/modules-2.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "e271031951134dc8db02ce408d814de07fdfe8b75b9810364a1bd03488fea33b"
+        "sha256": "1f126116f706fe6a34a1456c9319e9547c6e366ed483a162d658275099a499c8"
       },
       {
         "path": "daemon",
@@ -87986,6 +88456,12 @@
         "sha256": "8814c2bdddf4195b7a8054cfe28e1b2e13b02241b9466f7bbb83c74e2d0fba36"
       },
       {
+        "path": "daemon/9.0.0/daemon-225891.out.log",
+        "kind": "file",
+        "bytes": 67153,
+        "sha256": "2803e9e1bd6b569eed9f2a93e668129986ab1e44df38a8fd21a97bcff7c87536"
+      },
+      {
         "path": "daemon/9.0.0/registry.bin",
         "kind": "file",
         "bytes": 9,
@@ -87995,7 +88471,7 @@
         "path": "daemon/9.0.0/registry.bin.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "620c030079d005abef6c7d3c0d1bcc950fb4a0f90187a44a06e5110b7f16b2e4"
+        "sha256": "a49697c59ce73a933ef2d6a5d5520e375144dc2a33b76c80ca787c1f9b019f55"
       },
       {
         "path": "daemon/CACHEDIR.TAG",
@@ -88012,6 +88488,12 @@
       {
         "path": "kotlin-profile",
         "kind": "directory"
+      },
+      {
+        "path": "kotlin-profile/0724d106-3392-4111-8110-c934dd68209b.profile",
+        "kind": "file",
+        "bytes": 947,
+        "sha256": "0fa225c48ded5ff80c2f00f537e4019c376bfece739c4121ff731318a0113c8d"
       },
       {
         "path": "kotlin-profile/1e9bc7f6-6ae4-4030-91c5-8dc1c29eea52.profile",
@@ -88074,10 +88556,22 @@
         "sha256": "03aedd755788257420419509e23b17d0d2a433e9eaa687e6bbaf7831dd9337d6"
       },
       {
+        "path": "kotlin-profile/99d13a22-674b-4d19-ac6c-1e034a0458ce.profile",
+        "kind": "file",
+        "bytes": 1108,
+        "sha256": "02d7eb14c1def8ff9dcf26bf533a56ec309630880dfe603811ec31e61f30b9d5"
+      },
+      {
         "path": "kotlin-profile/9a93b4a8-2049-41e4-979c-0540f6f4cdc6.profile",
         "kind": "file",
         "bytes": 918,
         "sha256": "f58154163ef5a64f5867039c89aa3ea95be09e99f801099b4d4b16abdc163ef5"
+      },
+      {
+        "path": "kotlin-profile/a5b4505d-1ca9-4239-bafa-aa0e3eb90796.profile",
+        "kind": "file",
+        "bytes": 941,
+        "sha256": "7ab2a4f50104b0b876a3f91b6144064fd29df9541aaa8927745b0159df5101bd"
       },
       {
         "path": "kotlin-profile/aeaaf66c-07e8-447d-b294-db23746686cb.profile",
@@ -88212,8 +88706,8 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "entry_count": 15191,
-    "file_bytes": 1208878664,
+    "entry_count": 15247,
+    "file_bytes": 1209032275,
     "allowed_links": {}
   },
   "immutable_harness_inputs": [
@@ -88870,8 +89364,8 @@
       "sha256": "1ff2e2de02a168a24fdb8a8be7147fedce61f9d92cb6857d6dfacf71b1fd36ca"
     }
   },
-  "old_relay_port_scope": "47765 only prior CLI/environment, not generated properties; fresh CLI/environment port next",
-  "original_attempts_cumulative_wall_s": 2187.2363317249983,
+  "old_relay_port_scope": "prior exact CLI only prior CLI/environment, not generated properties; fresh CLI/environment port next",
+  "original_attempts_cumulative_wall_s": 2374.7137775470037,
   "preserved_partial_artifacts": {
     "manifest_path": "/workspace/scratch/walkthu-android-stage-b/preserved-fourth-partial/manifest.json",
     "manifest_sha256": "45e176fcb1dfd31a74ad200a0f7907a631518b53ffc3a1c1ea6d8901b65bb01d",
