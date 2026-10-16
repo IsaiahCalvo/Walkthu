@@ -6,6 +6,8 @@ const crypto = require("node:crypto");
 const { chromium } = require(process.env.WALKTHU_PLAYWRIGHT_MODULE || "/workspace/Survey/node_modules/playwright");
 const output = path.resolve(process.argv[2] || "/tmp/walkthu-camera-observations-browser");
 const url = process.env.WALKTHU_INDOOR_RUNTIME_URL || "http://localhost:3031/dev/indoor-page-links/host";
+assert(!fs.existsSync(output) || fs.readdirSync(output).length === 0,
+  "Use a fresh output directory so a failed attempt cannot leave an older success receipt");
 fs.mkdirSync(output, { recursive: true });
 
 function installAuthoredCamera() {

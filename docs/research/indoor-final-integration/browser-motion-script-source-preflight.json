@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-browser-motion-script-source-preflight-v1",
+  "state": "pass",
+  "snapshot_commit": "bf08edeb7ae412af753b76dc0e278121109bd293",
+  "source_sha256": {
+    "scripts/check-camera-observations-browser.cjs": "d8e98394fd7b2620c345b044baaf6d964990f394b354bfdccf9601abdf5bb507",
+    "browser-motion-observations.ts": "4fd43290baa1bb159133f994a1a9705704f7a1faf969ca13375949b709e0e7c7",
+    "indoor-tracking-panel.tsx": "fccc3a539aa106264461e97f05d40869a0b621feabd69022149f44d08dca9635"
+  },
+  "new_authored_direct_source_assertions": 26,
+  "checks": {
+    "script_node_syntax": true,
+    "full_expected_timestamp_sequence_matches_real_source": true,
+    "rollback_advances_epoch_then_next_callback_first": true,
+    "raw_invalid_missing_values_preserved": true,
+    "permission_invocation_synchronous_before_independent_camera_request": true,
+    "stop_detaches_late_callback": true,
+    "console_errors_and_pageerrors_collected_and_asserted_empty": true,
+    "script_evidence_tier_explicitly_authored_and_not_hardware": true
+  },
+  "limits": [
+    "No browser, camera hardware, native sensor, dataset or compiled estimator ran.",
+    "Direct-source VM probe uses authored environment; actual browser script still needs execution after CPU release.",
+    "Console audit rejects every observed console.error/pageerror before context close; any devserver/resource error must remain a real failure.",
+    "Use fresh external output directory and caller deadline for actual run; existing script does not invalidate a preexisting results.json at startup.",
+    "No metric position, walking heading, camera calibration, source acquisition clock or native pairing qualification follows."
+  ],
+  "blocking_findings": [],
+  "source_changes": false
+}
