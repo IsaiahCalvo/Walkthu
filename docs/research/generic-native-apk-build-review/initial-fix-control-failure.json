@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-review-initial-fixture-failure/v1",
+  "command": ["timeout", "20s", "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "docs/research/generic-native-apk-build-review/fix_controls.py"],
+  "observed_failure": "AttributeError: 'types.SimpleNamespace' object has no attribute 'STDOUT'",
+  "site": "actual extracted command() fake-child exercise",
+  "classification": "Authored fake subprocess lacked STDOUT; no product command launched",
+  "direct_python_exit_code": null,
+  "exit_limit": "The shell subsequently cat'ed output; its0 exit must not be assigned to the failed Python attempt",
+  "tool_reported_shell_wall_s": 0.282067979,
+  "wrapper_sha256": "4f0efc94a6da1a0d43cfd106c32b2bb5d395c6cd92497368d3f29609b7ab728f",
+  "fixture_correction": "Added authored subprocess.STDOUT sentinel; wrapper unchanged"
+}

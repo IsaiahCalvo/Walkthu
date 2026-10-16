@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-fix-controls/v1",
+  "wrapper_sha256": "4f0efc94a6da1a0d43cfd106c32b2bb5d395c6cd92497368d3f29609b7ab728f",
+  "controls": [
+    {
+      "name": "actual631-preserved-generated-files-allowed-read-only",
+      "passed": true
+    },
+    {
+      "name": "exact-four-generated-directories-allowed",
+      "passed": true
+    },
+    {
+      "name": "unexpected-untracked-real-source-rejected",
+      "passed": true
+    },
+    {
+      "name": "fifth-module-generated-path-not-blanket-exempt",
+      "passed": true
+    },
+    {
+      "name": "tracked-change-even-inside-exempt-build-rejected",
+      "passed": true
+    },
+    {
+      "name": "expo_updates_fingerprint_override-inherited-blocked",
+      "passed": true
+    },
+    {
+      "name": "expo_updates_fingerprint_override-declared-blocked",
+      "passed": true
+    },
+    {
+      "name": "expo_updates_workflow_override-inherited-blocked",
+      "passed": true
+    },
+    {
+      "name": "expo_updates_workflow_override-declared-blocked",
+      "passed": true
+    },
+    {
+      "name": "normal-pinned-environment-preserved",
+      "passed": true
+    },
+    {
+      "name": "late-final-publication-terminal-failed",
+      "passed": true
+    },
+    {
+      "name": "exact-whole-cap-not-accepted",
+      "passed": true
+    },
+    {
+      "name": "terminal-requires-cleanup-and-no-abort",
+      "passed": true
+    },
+    {
+      "name": "post-command-identity-work-counted-in-phase",
+      "passed": true
+    },
+    {
+      "name": "deadline-termination-fails-even-if-child-exits0",
+      "passed": true
+    }
+  ],
+  "count": 15,
+  "wall_s": 0.15330202400218695,
+  "wrapper_main_executed": false,
+  "build_sdk_guest_executed": false,
+  "actual_native_checkout_modified": false,
+  "source_unchanged_during_controls": true
+}

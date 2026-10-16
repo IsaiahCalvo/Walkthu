@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-reviewed-fix-check/v1",
+  "command": ["timeout", "20s", "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "docs/research/generic-native-apk-build-review/fix_controls.py"],
+  "cwd": "/workspace/scratch/indoor-final-gate-v12",
+  "exit_code": 0,
+  "tool_reported_wall_s": 0.127726451,
+  "helper_monotonic_wall_s": 0.1377752340049483,
+  "whole_timeout_s": 20,
+  "controls_passed": 15,
+  "wrapper_sha256": "4f0efc94a6da1a0d43cfd106c32b2bb5d395c6cd92497368d3f29609b7ab728f",
+  "source_unchanged": true,
+  "wrapper_main_executed": false,
+  "build_sdk_guest_executed": false,
+  "actual_native_checkout_modified": false,
+  "limits": ["Authored fake-clock/fake-child and small real Git operations only", "No hardware/APK/full-gate pass inferred", "Two wall observations are independent reports, not a performance claim"]
+}

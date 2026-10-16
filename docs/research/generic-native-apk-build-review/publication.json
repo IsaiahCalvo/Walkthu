@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-review-publication/v1",
+  "source_commit": "68501ece233a7c0ab6711765003c780a539c5b95",
+  "files": {
+    "docs/research/generic-native-apk-build/run.py": {
+      "sha256": "cb8f3f92b9be4bd15454879de55b3967e45abe331ae691d830cfdcef44b433cd",
+      "bytes": 16357
+    },
+    "docs/research/generic-native-apk-build-review/README.md": {
+      "sha256": "65646b769762b2c4e9b5b2d41e1fe9920da9d62f0a35baba15539d8a52893bf6",
+      "bytes": 3916
+    },
+    "docs/research/generic-native-apk-build-review/controls.py": {
+      "sha256": "22e30ef4d8feb222e2b5e61b6f107c53ddc49936d5001f98f352071fe9b32a41",
+      "bytes": 6525
+    },
+    "docs/research/generic-native-apk-build-review/final-check.json": {
+      "sha256": "cf70af30c2b7d7ddce539c75332f240c03dcc1613f31d603b45491e13852ecd7",
+      "bytes": 992
+    },
+    "docs/research/generic-native-apk-build-review/first-completed-fix-controls.json": {
+      "sha256": "709a14254b00a0239b85e0a2ae18afc71d2a9f26505692d9cb033192031e05cb",
+      "bytes": 1810
+    },
+    "docs/research/generic-native-apk-build-review/fix_controls.py": {
+      "sha256": "183e5970b9bf947324ca43423f133d2d2a14757d737dd3fc5fceeaa8d8af365a",
+      "bytes": 7945
+    },
+    "docs/research/generic-native-apk-build-review/initial-fix-control-failure.json": {
+      "sha256": "5380c3f0ab0f9a1f0a4f19abf2f2ea5deed30ce976d9c71440ca740384413da2",
+      "bytes": 882
+    },
+    "docs/research/generic-native-apk-build-review/inputs.json": {
+      "sha256": "d67e15748e9df01ba8d7d11c84077d117a3ec316e9cb6ec04da621c2914b0450",
+      "bytes": 2659
+    },
+    "docs/research/generic-native-apk-build-review/original-counterexamples.json": {
+      "sha256": "8704d6789ce5a1bf611f46fe0877a77eae9390aab224a3938a798552424bc70b",
+      "bytes": 1228
+    },
+    "docs/research/generic-native-apk-build-review/pre-return-cap-check.json": {
+      "sha256": "5f8f43e5e2427e80349f1476608fbc5a0afe1cfebde4384a5d615037002502bd",
+      "bytes": 888
+    }
+  },
+  "actual_controls": 15,
+  "build_sdk_guest_executed": false,
+  "remaining_scope": "Final released plan admission and all actual build/fingerprint/guest results are pending"
+}

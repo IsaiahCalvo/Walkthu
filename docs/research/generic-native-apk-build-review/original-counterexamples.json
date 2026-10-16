@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-review-controls/v1",
+  "source_commit": "4dd062907ecd8df7c6a4c9fae5d9e236845740c1",
+  "wrapper_sha256": "78d5382d54ded4e843e55ff400a20019808d4959a8329e7a509f77ac354789ad",
+  "controls": [
+    {
+      "name": "preserved-generated-output-rejected",
+      "observed": 631,
+      "reason": "Actual identities() line79 rejects this nonempty output; no cache was modified."
+    },
+    {
+      "name": "post-write-whole-cap-overrun-returns-success",
+      "return_code": 0,
+      "terminal_elapsed_s": 1590.2,
+      "declared_cap_s": 1590,
+      "meaning": "Fake clock/publication only; no1590-second wait or real receipt mutation."
+    },
+    {
+      "name": "prebuild-post-command-identities-exceeds-phase-cap",
+      "elapsed_s": 181,
+      "declared_phase_cap_s": 180,
+      "meaning": "Exact phase AST; fake commands and source rehash, no processes launched."
+    },
+    {
+      "name": "verified-same-byte-loader-positive-and-drift",
+      "passed": true
+    }
+  ],
+  "wall_s": 0.18589067700668238,
+  "build_sdk_guest_executed": false,
+  "product_files_changed": false,
+  "interpretation": "Reproduced wrapper defects plus one positive loader control; not application/build success."
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-generic-apk-wrapper-review-inputs/v1",
+  "original_commit": "4dd062907ecd8df7c6a4c9fae5d9e236845740c1",
+  "fixed_source_commit": "68501ece233a7c0ab6711765003c780a539c5b95",
+  "inputs": {
+    "docs/research/generic-native-apk-build/run.py": {
+      "git_blob": "5648ef04c31d4881d23938a767e86df7e0ddef5d",
+      "sha256": "78d5382d54ded4e843e55ff400a20019808d4959a8329e7a509f77ac354789ad",
+      "bytes": 13020
+    },
+    "docs/research/generic-native-apk-build/template.json": {
+      "git_blob": "11d10d5f627c0ea05f83736f2fef5ac814f09969",
+      "sha256": "dab0a43537fbc8275351347741d0eda36d4736134f67386ce24879e56939efde",
+      "bytes": 10515
+    },
+    "docs/research/generic-native-apk-build/README.md": {
+      "git_blob": "067df2922aecdb25ec73e4abfec5b80d35cf0e21",
+      "sha256": "79a0fe971d0f2f9920f976009f0c6fc92d4749755d9fa5c2a030826562587515",
+      "bytes": 3105
+    },
+    "docs/research/indoor-final-gate-v12/resource_watch.py": {
+      "git_blob": "e2662c5dccc9e19a7e3d5975ef3d9e1f54e3cef3",
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+      "bytes": 4369
+    },
+    "docs/research/indoor-final-gate-v12/run.py": {
+      "git_blob": "e4665f917e9a4149f7515fc58b3457f7ccbe4ea6",
+      "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3",
+      "bytes": 12721
+    },
+    "experiments/android-local-apk/build.py": {
+      "git_blob": "195a04f884ca3be16db2469e7a8a5a0879a5a171",
+      "sha256": "57efe0d9e9734330236a6ce1b390ea428e51a83e9ae96473ba3f6b0ce7ed1c01",
+      "bytes": 22103
+    },
+    "experiments/android-local-apk/inspect.py": {
+      "git_blob": "a38e9a85365c1a2a83b229dbb15b5103c3adc25e",
+      "sha256": "b25f95e0637b140529588ce71b7253999aa58e45fb354dbba659ceedf514a71c",
+      "bytes": 11723
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintForBuildAsync.js": {
+      "sha256": "e881401c5a39702de1153b110beacaecc174a307ce82b05c2a99502efbb0ccee",
+      "bytes": 2622,
+      "meaning": "Installed source read only; no SDK calculation"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python": {
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "meaning": "Actual control interpreter"
+    }
+  },
+  "current_native_tree": "/workspace/scratch/indoor-native-apk",
+  "native_status_scope": "read-only source_status;631 existing generated untracked module files",
+  "release_plan_prepared": false,
+  "runtime_execution": false
+}
