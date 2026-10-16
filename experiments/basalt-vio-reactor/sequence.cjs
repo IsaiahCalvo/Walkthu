@@ -2,7 +2,7 @@
 const { command } = require('./inputs.cjs');
 async function sequence(metadata, events, send, emit) {
   const scope = Object.fromEntries(['source_clock', 'clock_epoch', 'frame_epoch'].map(key => [key, metadata[key]]));
-  const created = await send({ action: 'create', mode: metadata.mode, qualification: metadata.qualification, ...scope });
+  const created = await send({ action: 'create', mode: metadata.mode === 'empty' ? 'stereo' : metadata.mode, qualification: metadata.qualification, ...scope });
   if (created.status !== 'created') throw Error('create-not-acknowledged');
   const call = detail => send({ ...detail, handle: created.handle, ...scope });
   let pending = null, lastCamera = null, count = 0, waiting = 0, duplicates = 0;

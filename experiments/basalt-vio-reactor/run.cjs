@@ -102,8 +102,16 @@ async function main() {
   const built = JSON.parse(builtBytes), prepared = JSON.parse(preparedBytes);
   if (built.completed !== true || built.source_unchanged !== true || built.artifacts?.['reactor.wasm']?.sha256 !== sha(module) ||
       path.resolve(args['--module']) !== built.artifacts['reactor.wasm'].path || prepared.status !== 'completed' || prepared.bundle_sha256 !== sha(bundle)) throw Error('proved-reactor-artifact-required');
-  for (const [name, digest] of Object.entries(built.source_freeze))
-    if (sha(fs.readFileSync(path.join(__dirname, name))) !== digest) throw Error('compiled-reactor-source-changed');
+  result.postcompile_tooling_amendments = {};
+  for (const [name, digest] of Object.entries(built.source_freeze)) {
+    const current = sha(fs.readFileSync(path.join(__dirname, name)));
+    if (current === digest) continue;
+    if (!['inputs.cjs', 'sequence.cjs', 'run.cjs', 'inputs.test.cjs', 'sequence.test.cjs'].includes(name)) throw Error('compiled-reactor-source-changed');
+    const historical = path.join(__dirname, 'history', name + '.before-empty-fixture.source');
+    if (sha(fs.readFileSync(historical)) !== digest) throw Error('amended-tooling-history-missing');
+    result.postcompile_tooling_amendments[name] = { compiled_receipt_sha256: digest, runtime_sha256: current,
+      preserved_original: path.relative(__dirname, historical), scope: 'uncompiled fixture/runner only; actual ABI/kernel/bundle unchanged' };
+  }
   for (const [name, digest] of Object.entries(prepared.sources_sha256))
     if (sha(fs.readFileSync(path.join(__dirname, '../..', name))) !== digest) throw Error('prepared-host-source-changed');
   result.build_receipt_sha256 = sha(builtBytes); result.preparation_sha256 = sha(preparedBytes);

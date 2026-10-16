@@ -25,7 +25,7 @@ function readEvents(file) {
   if (!metadata || metadata.type !== 'metadata' || !events.length || events.some(row => row.type === 'metadata')) throw Error('metadata-order');
   for (const key of ['source_clock', 'clock_epoch', 'frame_epoch'])
     if (typeof metadata[key] !== 'string' || !metadata[key].length || metadata[key].length > 256) throw Error('source-scope');
-  if (metadata.qualification !== 'authored-simulation-only' || !['mono', 'stereo'].includes(metadata.mode)) throw Error('fixture-role');
+  if (metadata.qualification !== 'authored-simulation-only' || !['mono', 'stereo', 'empty'].includes(metadata.mode)) throw Error('fixture-role');
   let previous = null;
   for (const row of events) {
     if (previous !== null && BigInt(row.t_ns) < previous) throw Error('source-event-order');
