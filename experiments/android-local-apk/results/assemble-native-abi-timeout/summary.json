@@ -1,0 +1,1388 @@
+{
+  "status": "failed-timeout; no APK",
+  "attempt_id": "7e341409-60bf-4ffb-8bb2-00f638caf0db",
+  "scope": "Post hoc copying/text parsing/small-artifact hashing only; no build/test/runtime/source imports/native execution or heavy tool hashing.",
+  "declared_cap_s": 1200,
+  "recorded_wall_s": 1187.2716090690228,
+  "receipt_status": "failed",
+  "reason_verbatim": "TimeoutExpired: Command '['/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/bin/gradle', '--project-dir', '/workspace/scratch/indoor-native-apk/apps/mobile/android', '--no-daemon', '--max-workers=1', '--console=plain', '--info', '--init-script', '/workspace/scratch/android-local-apk-delivery/builds/7e341409-60bf-4ffb-8bb2-00f638caf0db/tools.gradle', '-PreactNativeArchitectures=arm64-v",
+  "reason_scope": "Original receipt reason is already truncated mid-command; preserved unchanged. No actual Gradle exit status is present, so it remains unknown.",
+  "requested_abi": "arm64-v8a",
+  "produced_apk": null,
+  "command": [
+    "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/bin/gradle",
+    "--project-dir",
+    "/workspace/scratch/indoor-native-apk/apps/mobile/android",
+    "--no-daemon",
+    "--max-workers=1",
+    "--console=plain",
+    "--info",
+    "--init-script",
+    "/workspace/scratch/android-local-apk-delivery/builds/7e341409-60bf-4ffb-8bb2-00f638caf0db/tools.gradle",
+    "-PreactNativeArchitectures=arm64-v8a",
+    "-Pandroid.builder.sdkDownload=false",
+    ":app:assembleRelease"
+  ],
+  "tools_sha256": {
+    "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/bin/gradle": "6f28386e363346921b79f7cd86947341c697b35f140d0ba2d8ad4458e9171ddb",
+    "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java": "f5aed21d3a0b0f4b05d3a3f9fe71263916d5bc0d47b53aa52a3340b90f0b4805",
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/source.properties": "e9b907b9c90bc2f0aaa87049580cc0c3ee0bb6aff50b58e4d1a8876ba3aeb026",
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/clang": "0e14b158c3e11fc5da5e585d01e8a586aa14b6e57f544f9db737745b18201a79",
+    "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake": "57452fa01ed0f69552c06d3e25edd0d9375347b982dfb709393526cb45396d6b",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/etc/ssl/certs/java/cacerts": "868fb2afa4707cd1a660ad5174b7b141c38159c3976d86980ecde8bdec571d27",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/source.properties": "7dee6632e9ad6cb111da2bb99d747211e27927061b1276d040bb1d71fded5ebb",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2": "1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/d8.jar": "4097ff9c46c185c6e7214da7fe9b1befb5adeea5cc9ca349270e0249904f9240",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/zipalign": "c5f559e946de5a9e7d58792181db20383b228877812136bc469d97ae00a43b0a",
+    "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a"
+  },
+  "runner_sha256": "1d7b1401de325777cbf91680dffb6232e0c52071fc7421a1612edd447299bb3a",
+  "asset_verifier_sha256": "46b191ec48a09878280d6c9c82d9bca1d0b8b5ee5fd146cfd2ce405b97a3cf72",
+  "selected_source_count": 241,
+  "selected_source_hashes": "receipt.json:source_before",
+  "recorded_source_unchanged": true,
+  "recorded_runner_unchanged": true,
+  "recorded_asset_verifier_unchanged": true,
+  "assets": {
+    "manifest_sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+    "files": {
+      "LICENSES.txt": {
+        "bytes": 160558,
+        "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1"
+      },
+      "THIRD-PARTY-NOTICES.txt": {
+        "bytes": 2958,
+        "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35"
+      },
+      "config.json": {
+        "bytes": 2403,
+        "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+      },
+      "native-host.js": {
+        "bytes": 10572,
+        "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e"
+      },
+      "native-worker.html": {
+        "bytes": 418,
+        "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b"
+      },
+      "native-worker.js": {
+        "bytes": 260148,
+        "sha256": "a84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53"
+      },
+      "reactor.wasm": {
+        "bytes": 4657484,
+        "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+      }
+    },
+    "total_asset_bytes": 5094541
+  },
+  "recorded_assets_unchanged": true,
+  "before_after_asset_maps_equal": true,
+  "task_header_count": 204,
+  "distinct_task_header_names": 204,
+  "header_status_counts": {
+    "SKIPPED": 14,
+    "UP-TO-DATE": 108,
+    "NO-SOURCE": 23,
+    "no-terminal-status": 59
+  },
+  "task_count_scope": "Headers are not completion assertions. Only matched zero subprocess result AND build-complete markers within the same native build task block are called completed native subprocesses.",
+  "tasks": [
+    {
+      "line": 112,
+      "task": ":gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 117,
+      "task": ":gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 124,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 129,
+      "task": ":gradle-plugin:shared:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 136,
+      "task": ":gradle-plugin:shared:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 141,
+      "task": ":gradle-plugin:shared:processResources",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 146,
+      "task": ":gradle-plugin:shared:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 151,
+      "task": ":gradle-plugin:shared:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 160,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 167,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 172,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:processResources",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 177,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 182,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin-shared:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 191,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 196,
+      "task": ":gradle-plugin:settings-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 203,
+      "task": ":gradle-plugin:settings-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 208,
+      "task": ":gradle-plugin:settings-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 216,
+      "task": ":gradle-plugin:settings-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 224,
+      "task": ":gradle-plugin:settings-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 229,
+      "task": ":gradle-plugin:settings-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 235,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 242,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 247,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 255,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 263,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 268,
+      "task": ":expo-gradle-plugin:expo-autolinking-settings-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 346,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 349,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 354,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 357,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 363,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 369,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 372,
+      "task": ":expo-gradle-plugin:expo-autolinking-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 378,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 381,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 386,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 389,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 395,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 401,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 404,
+      "task": ":expo-gradle-plugin:expo-max-sdk-override-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 410,
+      "task": ":expo-dev-launcher-gradle-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 413,
+      "task": ":expo-dev-launcher-gradle-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 419,
+      "task": ":expo-dev-launcher-gradle-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 425,
+      "task": ":expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 428,
+      "task": ":expo-module-gradle-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 434,
+      "task": ":expo-module-gradle-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 440,
+      "task": ":gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 443,
+      "task": ":expo-updates-gradle-plugin:checkKotlinGradlePluginConfigurationErrors",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 446,
+      "task": ":expo-updates-gradle-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 452,
+      "task": ":expo-updates-gradle-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 458,
+      "task": ":gradle-plugin:react-native-gradle-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 463,
+      "task": ":gradle-plugin:react-native-gradle-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 466,
+      "task": ":gradle-plugin:react-native-gradle-plugin:pluginDescriptors",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 472,
+      "task": ":gradle-plugin:react-native-gradle-plugin:processResources",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 478,
+      "task": ":gradle-plugin:react-native-gradle-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 481,
+      "task": ":gradle-plugin:react-native-gradle-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 567,
+      "task": ":expo-dev-launcher-gradle-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 572,
+      "task": ":expo-dev-launcher-gradle-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 575,
+      "task": ":expo-dev-launcher-gradle-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 578,
+      "task": ":expo-dev-launcher-gradle-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 584,
+      "task": ":expo-module-gradle-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 589,
+      "task": ":expo-module-gradle-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 592,
+      "task": ":expo-module-gradle-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 595,
+      "task": ":expo-module-gradle-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 601,
+      "task": ":expo-updates-gradle-plugin:compileKotlin",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 606,
+      "task": ":expo-updates-gradle-plugin:compileJava",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 609,
+      "task": ":expo-updates-gradle-plugin:classes",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 612,
+      "task": ":expo-updates-gradle-plugin:jar",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1368,
+      "task": ":app:generateAutolinkingNewArchitectureFiles",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1376,
+      "task": ":app:generateAutolinkingPackageList",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1384,
+      "task": ":app:generateCodegenSchemaFromJavaScript",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 1389,
+      "task": ":app:generateCodegenArtifactsFromSchema",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 1394,
+      "task": ":app:generateReactNativeEntryPoint",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1402,
+      "task": ":expo:generatePackagesList",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1410,
+      "task": ":expo:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1415,
+      "task": ":expo-constants:createExpoConfig",
+      "header_status": null
+    },
+    {
+      "line": 1430,
+      "task": ":expo-constants:preBuild",
+      "header_status": null
+    },
+    {
+      "line": 1435,
+      "task": ":expo-dev-client:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1440,
+      "task": ":expo-dev-launcher:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1445,
+      "task": ":expo-dev-menu:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1450,
+      "task": ":expo-dev-menu-interface:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1455,
+      "task": ":expo-eas-client:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1460,
+      "task": ":expo-json-utils:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1465,
+      "task": ":expo-log-box:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1470,
+      "task": ":expo-manifests:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1475,
+      "task": ":expo-modules-core:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1480,
+      "task": ":expo-structured-headers:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1485,
+      "task": ":expo-updates:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1490,
+      "task": ":expo-updates-interface:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1495,
+      "task": ":react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1503,
+      "task": ":react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1511,
+      "task": ":react-native-async-storage_async-storage:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1516,
+      "task": ":react-native-blob-util:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1524,
+      "task": ":react-native-blob-util:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1532,
+      "task": ":react-native-blob-util:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1537,
+      "task": ":react-native-community_netinfo:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1545,
+      "task": ":react-native-community_netinfo:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1553,
+      "task": ":react-native-community_netinfo:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1558,
+      "task": ":react-native-gesture-handler:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1566,
+      "task": ":react-native-gesture-handler:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1574,
+      "task": ":react-native-gesture-handler:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1579,
+      "task": ":react-native-pdf:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1587,
+      "task": ":react-native-pdf:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1595,
+      "task": ":react-native-pdf:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1600,
+      "task": ":react-native-reanimated:assertMinimalReactNativeVersionTask",
+      "header_status": null
+    },
+    {
+      "line": 1610,
+      "task": ":react-native-reanimated:assertNewArchitectureEnabledTask",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 1615,
+      "task": ":react-native-reanimated:assertWorkletsVersionTask",
+      "header_status": null
+    },
+    {
+      "line": 1625,
+      "task": ":react-native-reanimated:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1633,
+      "task": ":react-native-reanimated:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1641,
+      "task": ":react-native-reanimated:prepareReanimatedHeadersForPrefabs",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1649,
+      "task": ":react-native-reanimated:preBuild",
+      "header_status": null
+    },
+    {
+      "line": 1654,
+      "task": ":react-native-svg:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1662,
+      "task": ":react-native-svg:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1670,
+      "task": ":react-native-svg:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1675,
+      "task": ":react-native-webview:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1683,
+      "task": ":react-native-webview:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1691,
+      "task": ":react-native-webview:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1696,
+      "task": ":react-native-worklets:assertMinimalReactNativeVersionTask",
+      "header_status": null
+    },
+    {
+      "line": 1706,
+      "task": ":react-native-worklets:assertNewArchitectureEnabledTask",
+      "header_status": "SKIPPED"
+    },
+    {
+      "line": 1711,
+      "task": ":react-native-worklets:generateCodegenSchemaFromJavaScript",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1719,
+      "task": ":react-native-worklets:generateCodegenArtifactsFromSchema",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1727,
+      "task": ":react-native-worklets:prepareWorkletsHeadersForPrefabs",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1735,
+      "task": ":react-native-worklets:preBuild",
+      "header_status": null
+    },
+    {
+      "line": 1740,
+      "task": ":walkthu-arcore-pose:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1745,
+      "task": ":walkthu-camera-handoff:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1750,
+      "task": ":walkthu-indoor-capture:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1755,
+      "task": ":walkthu-vio-assets:preBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1760,
+      "task": ":app:preBuild",
+      "header_status": null
+    },
+    {
+      "line": 1765,
+      "task": ":app:preReleaseBuild",
+      "header_status": null
+    },
+    {
+      "line": 1770,
+      "task": ":react-native-reanimated:preReleaseBuild",
+      "header_status": null
+    },
+    {
+      "line": 1775,
+      "task": ":react-native-worklets:preReleaseBuild",
+      "header_status": null
+    },
+    {
+      "line": 1780,
+      "task": ":react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 1796,
+      "task": ":react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]",
+      "header_status": null
+    },
+    {
+      "line": 1823,
+      "task": ":react-native-worklets:externalNativeBuildRelease",
+      "header_status": null
+    },
+    {
+      "line": 1833,
+      "task": ":react-native-worklets:generateJsonModelRelease",
+      "header_status": null
+    },
+    {
+      "line": 1838,
+      "task": ":react-native-worklets:prefabReleaseConfigurePackage",
+      "header_status": null
+    },
+    {
+      "line": 1848,
+      "task": ":react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 1862,
+      "task": ":react-native-reanimated:generateJsonModelRelease",
+      "header_status": null
+    },
+    {
+      "line": 1867,
+      "task": ":react-native-reanimated:prefabReleaseConfigurePackage",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1876,
+      "task": ":app:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 1890,
+      "task": ":react-native-worklets:prefabReleasePackage",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 1899,
+      "task": ":react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a][reanimated]",
+      "header_status": null
+    },
+    {
+      "line": 1932,
+      "task": ":react-native-worklets:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 1942,
+      "task": ":react-native-worklets:mergeReleaseNativeLibs",
+      "header_status": null
+    },
+    {
+      "line": 1951,
+      "task": ":react-native-worklets:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 1961,
+      "task": ":react-native-reanimated:externalNativeBuildRelease",
+      "header_status": null
+    },
+    {
+      "line": 1977,
+      "task": ":react-native-reanimated:prefabReleasePackage",
+      "header_status": null
+    },
+    {
+      "line": 1990,
+      "task": ":app:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 2042,
+      "task": ":app:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2052,
+      "task": ":expo:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2057,
+      "task": ":expo:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2067,
+      "task": ":expo:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2072,
+      "task": ":expo:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2082,
+      "task": ":expo-constants:preReleaseBuild",
+      "header_status": null
+    },
+    {
+      "line": 2087,
+      "task": ":expo-constants:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2097,
+      "task": ":expo-constants:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2102,
+      "task": ":expo-constants:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2112,
+      "task": ":expo-dev-client:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2117,
+      "task": ":expo-dev-client:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2127,
+      "task": ":expo-dev-client:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2132,
+      "task": ":expo-dev-client:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2142,
+      "task": ":expo-dev-launcher:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2147,
+      "task": ":expo-dev-launcher:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2157,
+      "task": ":expo-dev-launcher:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2162,
+      "task": ":expo-dev-launcher:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2172,
+      "task": ":expo-dev-menu:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2177,
+      "task": ":expo-dev-menu:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2187,
+      "task": ":expo-dev-menu:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2192,
+      "task": ":expo-dev-menu:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2202,
+      "task": ":expo-dev-menu-interface:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2207,
+      "task": ":expo-dev-menu-interface:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2217,
+      "task": ":expo-dev-menu-interface:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2222,
+      "task": ":expo-dev-menu-interface:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2232,
+      "task": ":expo-eas-client:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2237,
+      "task": ":expo-eas-client:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2247,
+      "task": ":expo-eas-client:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2252,
+      "task": ":expo-eas-client:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2262,
+      "task": ":expo-json-utils:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2267,
+      "task": ":expo-json-utils:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2277,
+      "task": ":expo-json-utils:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2282,
+      "task": ":expo-json-utils:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2292,
+      "task": ":expo-log-box:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2297,
+      "task": ":expo-log-box:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2307,
+      "task": ":expo-log-box:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2312,
+      "task": ":expo-log-box:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2322,
+      "task": ":expo-manifests:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2327,
+      "task": ":expo-manifests:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2337,
+      "task": ":expo-manifests:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2342,
+      "task": ":expo-manifests:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2352,
+      "task": ":expo-modules-core:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2357,
+      "task": ":expo-modules-core:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 2562,
+      "task": ":expo-modules-core:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 2598,
+      "task": ":expo-modules-core:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2608,
+      "task": ":expo-modules-core:mergeReleaseNativeLibs",
+      "header_status": null
+    },
+    {
+      "line": 2617,
+      "task": ":expo-modules-core:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2627,
+      "task": ":expo-structured-headers:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2632,
+      "task": ":expo-structured-headers:mergeReleaseJniLibFolders",
+      "header_status": null
+    },
+    {
+      "line": 2642,
+      "task": ":expo-structured-headers:mergeReleaseNativeLibs",
+      "header_status": "NO-SOURCE"
+    },
+    {
+      "line": 2647,
+      "task": ":expo-structured-headers:copyReleaseJniLibsProjectOnly",
+      "header_status": null
+    },
+    {
+      "line": 2657,
+      "task": ":expo-updates:preReleaseBuild",
+      "header_status": "UP-TO-DATE"
+    },
+    {
+      "line": 2662,
+      "task": ":expo-updates:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 2884,
+      "task": ":expo-updates:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "header_status": null
+    },
+    {
+      "line": 2917,
+      "task": ":expo-updates:configureCMakeRelWithDebInfo[armeabi-v7a]",
+      "header_status": null
+    },
+    {
+      "line": 3111,
+      "task": ":expo-updates:buildCMakeRelWithDebInfo[armeabi-v7a]",
+      "header_status": null
+    }
+  ],
+  "native_task_blocks": [
+    {
+      "task": ":react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 1780,
+      "header_status": null,
+      "end_line_before_next_header": 1795,
+      "abi": "arm64-v8a",
+      "kind": "configure",
+      "result_zero_lines": [],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]",
+      "line": 1796,
+      "header_status": null,
+      "end_line_before_next_header": 1822,
+      "abi": "arm64-v8a",
+      "kind": "build",
+      "result_zero_lines": [
+        1817
+      ],
+      "build_complete_lines": [
+        1819
+      ],
+      "ninja_started_lines": [
+        1816
+      ],
+      "evidence_state": "completed-native-subprocess-with-output-check"
+    },
+    {
+      "task": ":react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 1848,
+      "header_status": null,
+      "end_line_before_next_header": 1861,
+      "abi": "arm64-v8a",
+      "kind": "configure",
+      "result_zero_lines": [],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":app:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 1876,
+      "header_status": null,
+      "end_line_before_next_header": 1889,
+      "abi": "arm64-v8a",
+      "kind": "configure",
+      "result_zero_lines": [],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a][reanimated]",
+      "line": 1899,
+      "header_status": null,
+      "end_line_before_next_header": 1931,
+      "abi": "arm64-v8a",
+      "kind": "build",
+      "result_zero_lines": [
+        1921
+      ],
+      "build_complete_lines": [
+        1928
+      ],
+      "ninja_started_lines": [
+        1920
+      ],
+      "evidence_state": "completed-native-subprocess-with-output-check"
+    },
+    {
+      "task": ":app:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 1990,
+      "header_status": null,
+      "end_line_before_next_header": 2041,
+      "abi": "arm64-v8a",
+      "kind": "build",
+      "result_zero_lines": [
+        2032
+      ],
+      "build_complete_lines": [
+        2038
+      ],
+      "ninja_started_lines": [
+        2031
+      ],
+      "evidence_state": "completed-native-subprocess-with-output-check"
+    },
+    {
+      "task": ":expo-modules-core:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 2357,
+      "header_status": null,
+      "end_line_before_next_header": 2561,
+      "abi": "arm64-v8a",
+      "kind": "configure",
+      "result_zero_lines": [
+        2396,
+        2553
+      ],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":expo-modules-core:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 2562,
+      "header_status": null,
+      "end_line_before_next_header": 2597,
+      "abi": "arm64-v8a",
+      "kind": "build",
+      "result_zero_lines": [
+        2587
+      ],
+      "build_complete_lines": [
+        2594
+      ],
+      "ninja_started_lines": [
+        2586
+      ],
+      "evidence_state": "completed-native-subprocess-with-output-check"
+    },
+    {
+      "task": ":expo-updates:configureCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 2662,
+      "header_status": null,
+      "end_line_before_next_header": 2883,
+      "abi": "arm64-v8a",
+      "kind": "configure",
+      "result_zero_lines": [
+        2722,
+        2875
+      ],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":expo-updates:buildCMakeRelWithDebInfo[arm64-v8a]",
+      "line": 2884,
+      "header_status": null,
+      "end_line_before_next_header": 2916,
+      "abi": "arm64-v8a",
+      "kind": "build",
+      "result_zero_lines": [
+        2909
+      ],
+      "build_complete_lines": [
+        2913
+      ],
+      "ninja_started_lines": [
+        2908
+      ],
+      "evidence_state": "completed-native-subprocess-with-output-check"
+    },
+    {
+      "task": ":expo-updates:configureCMakeRelWithDebInfo[armeabi-v7a]",
+      "line": 2917,
+      "header_status": null,
+      "end_line_before_next_header": 3110,
+      "abi": "armeabi-v7a",
+      "kind": "configure",
+      "result_zero_lines": [
+        2949,
+        3102
+      ],
+      "build_complete_lines": [],
+      "ninja_started_lines": [],
+      "evidence_state": "configuration/header-only"
+    },
+    {
+      "task": ":expo-updates:buildCMakeRelWithDebInfo[armeabi-v7a]",
+      "line": 3111,
+      "header_status": null,
+      "end_line_before_next_header": 3135,
+      "abi": "armeabi-v7a",
+      "kind": "build",
+      "result_zero_lines": [],
+      "build_complete_lines": [],
+      "ninja_started_lines": [
+        3135
+      ],
+      "evidence_state": "launched-no-recorded-native-result"
+    }
+  ],
+  "completed_native_build_blocks": 5,
+  "compile_abis_observed": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "abi_finding": "The CLI requested arm64-v8a. Worklets, Reanimated, app appmodules+rnsvg, ExpoCore and ExpoUpdates arm64 native subprocesses completed. ExpoUpdates then configured and launched an additional armeabi-v7a native build, whose completion is not recorded. A packaging ABI restriction/request does not by itself restrict every dependency native compile. No APK exists to inspect packaged ABIs.",
+  "last_task_header": {
+    "line": 3111,
+    "task": ":expo-updates:buildCMakeRelWithDebInfo[armeabi-v7a]",
+    "header_status": null
+  },
+  "last_log_line": "Successfully started process 'command '/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/ninja''",
+  "literal_error_marker_counts": {
+    "gradle_failed_footer": 0,
+    "gradle_success_footer": 0,
+    "failure_banner": 0,
+    "task_failed_header": 0,
+    "kotlin_error": 0,
+    "unprefixed_compiler_error": 0
+  },
+  "error_scope": "Only listed literal markers inspected; none is a proof of complete compilation. Relay repository admission errors remain separately recorded.",
+  "scheduler": {
+    "file": "scheduler-adjustment.json",
+    "utc": "2026-10-16T16:11:22Z",
+    "initial_receipt_cpu_affinity": [
+      0,
+      1
+    ],
+    "changed_thread_records": 110,
+    "distinct_changed_threads": 110,
+    "distinct_owned_pids": 7,
+    "all_recorded_after_affinity_0_to_3": true,
+    "supervisor_nice_before": 0,
+    "supervisor_nice_after": 10,
+    "scope": "Only verified owned active native build tree; build/source/assets/cap unchanged. Other heavy lanes released; use four available CPUs. Reduce supervisor proc-sampling priority, not compiler/JVM priority.",
+    "claim_limit": "Preserved actual ledger; no independent scheduler replay or native JVM priority measurement."
+  },
+  "transport": {
+    "tls_bytes_read_both_directions": 350411,
+    "limit": 1073741824,
+    "budget_exhausted": false,
+    "active_connections": 0,
+    "configured_connection_bound": 32,
+    "admitted_handlers": 0,
+    "peak_admitted_handlers": 1,
+    "connections": 2,
+    "hosts": {
+      "dl.google.com": 2
+    },
+    "errors": {
+      "repository-not-allowlisted": 3
+    },
+    "measurement": "application socket TLS bytes in both directions; CONNECT headers excluded; not a packet-level wire counter",
+    "upstream": {
+      "scheme": "http",
+      "endpoint_sha256": "e4d7783ba0b1d7118985e3de887cc689c23041057222c3ad01cb6c9885cc4b09",
+      "credentials_present": false,
+      "selection": "inherited urllib.request.getproxies https then http; no direct destination socket"
+    },
+    "pending_handlers": 0,
+    "pending_accepted_connections": 0,
+    "accept_thread_alive": false
+  },
+  "cleanup": {
+    "observed_owned_processes": 350,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "cleanup_scope": "Original ownership-scoped runner evidence, not a new or global process scan.",
+  "privacy_pattern_counts": {
+    "credentialed_url": 0,
+    "authorization_header": 0,
+    "private_key": 0,
+    "credential_query": 0
+  },
+  "limits": [
+    "No final APK, signing, install, device startup, native callback, physical tracking or accuracy qualification.",
+    "Recorded source/tool/asset identities are retained from original receipt; no current toolchain or full source tree rehash performed.",
+    "Earlier failed attempt evidence is unchanged."
+  ],
+  "next_step": "Parent owns a separately bounded ABI-finalization fix/continuation. Retain this timeout and verify all native-library compile ABIs independently from requested packaging ABI before any new build."
+}

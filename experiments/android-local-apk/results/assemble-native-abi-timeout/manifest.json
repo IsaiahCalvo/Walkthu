@@ -1,0 +1,31 @@
+{
+  "format": "walkthu-evidence-inventory/v1",
+  "scope": "Original failed attempt and derived aggregate; excludes itself.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2434,
+      "sha256": "c6331f783fe9a7fa34c28610957010a2884fe574f4f6b05f68d0ce333d515258"
+    },
+    {
+      "path": "gradle.log",
+      "bytes": 328042,
+      "sha256": "adbac09ee7cb8c4c4561e9eb3a4efd8624b2a01ecc511c98c884ad2324e3a08a"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 38328,
+      "sha256": "8f78e50ab2c96b284bcd309eaf78d8c9620829c3603f58edda8e8e9fb1ed245a"
+    },
+    {
+      "path": "scheduler-adjustment.json",
+      "bytes": 22617,
+      "sha256": "7c54d7ef7b22589086f08759733630c38e3fb9730b2058de6eeb1b97b01da55f"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 41255,
+      "sha256": "0d4b9b3b01f4e03ccec3d135dbb450d55cec790ae3f51127406cced9a118125f"
+    }
+  ]
+}
