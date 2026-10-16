@@ -1,0 +1,19 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-five-app-fixture-checks/apps/web
+
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > renders and triggers the load-more control for paged walkthroughs 1351ms
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > disables load-more while the next page is loading 306ms
+ ✓ |unit| src/components/upload/home/home-index.test.tsx > HomeIndex > hydrates deterministic dates before starting the client relative clock 351ms
+stdout | src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds
+[templates] type:created { tempId: 'temp-474bfcbc-261f-4e3e-888f-bccebc52a91f', id: 'type-new' }
+
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > queues category renames as optimistic appearance patches 837ms
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > adds categories optimistically and swaps the temp id after create succeeds 119ms
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > rolls back appearance fields after failed save but keeps queued rename 131ms
+ ✓ |unit| src/components/upload/templates/use-template-editor-actions.test.tsx > useTemplateEditorActions > reorders categories optimistically and persists the ordered ids 71ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  19:23:32
+   Duration  14.86s (transform 2.06s, setup 182ms, import 3.92s, tests 3.18s, environment 6.35s)
+

@@ -1,0 +1,31 @@
+{
+  "schema": "five-app-fixture-act-check-results/v1",
+  "source_commit": "b6cdeb0b1d6e238d1d8d36ad9511c11cb4e2f0ce",
+  "test_git_blobs": {
+    "apps/web/src/components/upload/home/home-index.test.tsx": "72486a890fe5a063ff5b2e960f052b9562519090",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "3eebea9b6d5bbad592a7175cd579fe27846f7436"
+  },
+  "files": {
+    "scoped-lint.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "focused-tests.log": {
+      "bytes": 1683,
+      "sha256": "ff07555841be66020664e2aa106593b840d25e352d9a0000909d076972aba436"
+    },
+    "run.py": {
+      "bytes": 4446,
+      "sha256": "c2c207b428241038d8d542bf8303d18b9035f0a97e27b29498c4b9c840228340"
+    },
+    "receipt.json": {
+      "bytes": 3329,
+      "sha256": "df26adf30f6a3c03d6fa97ec1f630d4f71d37fde5e7ee821fe2d7b7d3b065b1a"
+    }
+  },
+  "all7_passed_original_case_limits": true,
+  "leaf_lint_passed": true,
+  "act_environment_warning_observed": false,
+  "no_product_edits": true,
+  "full_gate_still_failed": true
+}

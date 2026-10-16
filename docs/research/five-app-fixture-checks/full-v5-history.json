@@ -1,0 +1,28 @@
+{
+  "schema": "retained-full-v5-fixture-failures/v1",
+  "source_commit": "eb7f93d5d9cc854910b8cdd4b39ceea967b40742",
+  "whole_state": "failed",
+  "web_passed": 2173,
+  "web_failed": 6,
+  "shared_passed": 572,
+  "gate_receipt": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-integrated-gate-v5.json",
+    "bytes": 3035,
+    "sha256": "0fabdf0bb37bec7e1cdd75180e7a1d54a30459b394196cf7597601a5d143069d"
+  },
+  "gate_log": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/native-integrated-gate-v5.log",
+    "bytes": 13562,
+    "sha256": "086064feb2aaf795727b4e12a401dfdd6c8e90128adda28c788932c8ebba4612"
+  },
+  "five_original_fixtures_identical_to_full_v5": {
+    "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts": true,
+    "apps/web/src/components/dev/indoor-page-links/indoor-page-links.test.tsx": true,
+    "apps/web/src/lib/pdf-export/imported-edit-bake.test.ts": true,
+    "apps/web/src/components/upload/home/home-index.test.tsx": true,
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": true
+  },
+  "sixth_deferred_raf_fixture_owner": "Activity; outside this change",
+  "no_sole_timeout_cause_proven": true,
+  "focused_pass_is_not_full_verify_pass": true
+}

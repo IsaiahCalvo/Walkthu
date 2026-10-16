@@ -1,0 +1,80 @@
+{
+  "schema": "app-query-focused-results/v1",
+  "state": "passed",
+  "source_commit": "b6cdeb0b1d6e238d1d8d36ad9511c11cb4e2f0ce",
+  "base_commit": "464437539a66036863df53a9b654a56e65305c93",
+  "whole_cap_s": 120,
+  "affinity": [
+    4
+  ],
+  "contention": "CPU4 assigned. Root types CPU1, native guest CPU0, JS CPU2, Mono CPU3 concurrent; shared memory, no quiet-host/product latency claim.",
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "source_before": {
+    "apps/web/src/components/upload/home/home-index.test.tsx": "66b227de38c3db50b175dc6e2a40599d78772c268da8239dc592cddae44c17dd",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "e1fa1b5231c265f3bdffe64f102e8f57107698ca03e99000b4c5e707059a561c"
+  },
+  "commands": [
+    {
+      "name": "focused-tests",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/upload/home/home-index.test.tsx",
+        "src/components/upload/templates/use-template-editor-actions.test.tsx",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "cwd": "/workspace/scratch/indoor-five-app-fixture-checks/apps/web",
+      "cap_s": 70,
+      "state": "terminal",
+      "pgid": 299734,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 17.492544825014193,
+      "log_sha256": "ff07555841be66020664e2aa106593b840d25e352d9a0000909d076972aba436",
+      "group_after": []
+    },
+    {
+      "name": "scoped-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/eslint/bin/eslint.js",
+        "src/components/upload/home/home-index.test.tsx",
+        "src/components/upload/templates/use-template-editor-actions.test.tsx"
+      ],
+      "cwd": "/workspace/scratch/indoor-five-app-fixture-checks/apps/web",
+      "cap_s": 35,
+      "state": "terminal",
+      "pgid": 299876,
+      "timed_out": false,
+      "exit_code": 0,
+      "wall_s": 16.77595549801481,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "group_after": []
+    }
+  ],
+  "tests_timeout_changed": false,
+  "product_source_changed": false,
+  "fixture_change": "Two imports use RTL act wrapper; assertions, case/hook limits unchanged",
+  "full_v5_history": "Retained original full-v5 six failures/2173 web pass; unchanged focused five-suite run does not replace full gate. Sixth deferred rAF fixture owned by Activity.",
+  "original_owned_groups": {
+    "299734": [],
+    "299876": []
+  },
+  "final_owned_groups": {
+    "299734": [],
+    "299876": []
+  },
+  "source_after": {
+    "apps/web/src/components/upload/home/home-index.test.tsx": "66b227de38c3db50b175dc6e2a40599d78772c268da8239dc592cddae44c17dd",
+    "apps/web/src/components/upload/templates/use-template-editor-actions.test.tsx": "e1fa1b5231c265f3bdffe64f102e8f57107698ca03e99000b4c5e707059a561c"
+  },
+  "source_unchanged": true,
+  "whole_wall_s": 36.783096029015724,
+  "within_cap": true
+}
