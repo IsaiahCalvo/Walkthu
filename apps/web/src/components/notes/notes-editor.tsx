@@ -225,7 +225,6 @@ function NotesEditorSurface(props: NotesEditorProps & { documentId: string; read
       {error && <div role="alert" className={styles.error}><span>{error}</span><button type="button" onClick={() => { setError(null); setState(null); setAttempt(attempt + 1); }}>Retry editor</button></div>}
       <div className={styles.hostShell} data-tool={state?.tool}>
         <div ref={attachHost} className={styles.host} data-notes-engine-host onFocusCapture={() => onFocus.current?.()} />
-        {state && isActive && !readOnly && !preview.trim() && !error && <button type="button" className={styles.startTyping} onClick={() => session.current?.focus()}>Start typing</button>}
       </div>
       {state && isActive && !readOnly && <NotesSelectionToolbar state={state} editorRoot={editorRoot} onCommand={(command, args) => session.current?.execute(command, args)} />}
     </>}

@@ -259,7 +259,7 @@ describe("NotesEditor single sheet", () => {
     expect(screen.queryByRole("button", { name: "Start typing" })).toBeNull();
   });
 
-  it("keeps the empty-sheet typing cue available when the Pen tool focuses the canvas", async () => {
+  it("reports canvas focus without an extra typing button on the empty sheet", async () => {
     const onFocus = vi.fn();
     render(<NotesEditor documentId={documentKey()} content={null} placeholder="Notes" density="full" onChange={vi.fn()} onFocus={onFocus} />);
     await waitFor(() => expect(sessions).toHaveLength(1));
@@ -272,10 +272,7 @@ describe("NotesEditor single sheet", () => {
     expect(document.activeElement).toBe(canvas);
     expect(host.parentElement?.getAttribute("data-tool")).toBe("draw");
     expect(onFocus).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Start typing" }));
-    expect(sessions[0].session.focus).toHaveBeenCalledOnce();
-    await act(async () => { sessions[0].options.onState?.({ ...editorState(sessions[0].options), tool: "text", subTool: "inline" }); });
-    expect(host.parentElement?.getAttribute("data-tool")).toBe("text");
+    expect(screen.queryByRole("button", { name: "Start typing" })).toBeNull();
   });
 
   it("shows native buffered edits as unsaved while keeping save errors above pending changes", async () => {
@@ -352,8 +349,7 @@ describe("NotesEditor single sheet", () => {
     expect(sessions[0].options.mode).toBe("canvas");
     expect(screen.queryByRole("button", { name: "Document" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Canvas" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Start typing" }));
-    expect(sessions[0].session.focus).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Start typing" })).toBeNull();
   });
 
   it("saves the last native keystroke when expanded Notes closes without recreating the editor", async () => {

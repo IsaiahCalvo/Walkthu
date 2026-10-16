@@ -85,3 +85,8 @@ export const viewExtensions = new ViewExtensionManager([
   DragHandleViewExtension, PageDraggingAreaViewExtension,
   EdgelessDraggingAreaViewExtension, EdgelessSelectedRectViewExtension, ViewportOverlayViewExtension, ...notesMediaViewProviders,
 ]);
+
+viewExtensions.configure(ParagraphViewExtension, {
+  getPlaceholder: model => model.props.type === "text" ? "Start typing…"
+    : model.props.type === "quote" ? "" : `Heading ${model.props.type.slice(1)}`,
+});
