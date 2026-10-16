@@ -1,0 +1,31 @@
+{
+  "combined_cap_s": 80,
+  "process_group_timeout_enforced": true,
+  "serial_results": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "--build",
+        "/workspace/scratch/basalt-runtime-external/headless-build",
+        "--target",
+        "basalt_empty_observations",
+        "-j1"
+      ],
+      "exit_code": 0,
+      "combined_wall_s": 28.52419777699106
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "--build",
+        "/workspace/scratch/basalt-runtime-external/component-build",
+        "--target",
+        "basalt_clock_probe",
+        "-j1"
+      ],
+      "exit_code": 0,
+      "combined_wall_s": 45.91939484199975
+    }
+  ],
+  "combined_wall_s": 45.91942459299753
+}

@@ -1,0 +1,165 @@
+{
+  "basalt": {
+    "url": "https://gitlab.com/VladyslavUsenko/basalt.git",
+    "commit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+    "license": "BSD-3-Clause"
+  },
+  "basalt_headers": {
+    "url": "https://gitlab.com/VladyslavUsenko/basalt-headers.git",
+    "commit": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+    "license": "BSD-3-Clause"
+  },
+  "dependencies": {
+    "eigen": {
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+      "root": "eigen-5.0.1",
+      "archive_bytes": 2967272,
+      "observed_sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "new_extraction": {
+        "members": 2051,
+        "bytes": 17249548
+      },
+      "source_repository": "https://gitlab.com/libeigen/eigen.git",
+      "tag": "5.0.1",
+      "tag_refs": [
+        "bc3b39870ecb690a623a3f49149a358b95c5781d\trefs/tags/5.0.1"
+      ],
+      "query_exit_code": 0
+    },
+    "sophus": {
+      "url": "https://codeload.github.com/strasdat/Sophus/tar.gz/refs/tags/1.24.6",
+      "root": "Sophus-1.24.6",
+      "archive_bytes": 112937,
+      "observed_sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c",
+      "new_extraction": {
+        "members": 124,
+        "bytes": 653182
+      },
+      "source_repository": "https://github.com/strasdat/Sophus.git",
+      "tag": "1.24.6",
+      "tag_refs": [
+        "d0b7315a0d90fc6143defa54596a3a95d9fa10ec\trefs/tags/1.24.6"
+      ],
+      "query_exit_code": 0
+    },
+    "gtest": {
+      "url": "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.15.2",
+      "root": "googletest-1.15.2",
+      "archive_bytes": 872667,
+      "observed_sha256": "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926",
+      "new_extraction": {
+        "members": 277,
+        "bytes": 4015306
+      },
+      "source_repository": "https://github.com/google/googletest.git",
+      "tag": "v1.15.2",
+      "tag_refs": [
+        "b514bdc898e2951020cbdca1304b75f5950d1f59\trefs/tags/v1.15.2"
+      ],
+      "query_exit_code": 0
+    }
+  },
+  "tools": {
+    "cmake": "3.31.6",
+    "ninja": "1.11.1.4"
+  },
+  "headless_dependencies": {
+    "tbb": {
+      "url": "https://codeload.github.com/uxlfoundation/oneTBB/tar.gz/refs/tags/v2022.0.0",
+      "root": "oneTBB-2022.0.0",
+      "archive_bytes": 2654343,
+      "observed_sha256": "e8e89c9c345415b17b30a2db3095ba9d47647611662073f7fbf54ad48b7f3c2a",
+      "new_extraction": {
+        "members": 1182,
+        "bytes": 11391822
+      },
+      "license_files_sha256": {
+        "LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "source_repository": "https://github.com/uxlfoundation/oneTBB.git",
+      "tag": "v2022.0.0",
+      "tag_refs": [
+        "0c0ff192a2304e114bc9e6557582dfba101360ff\trefs/tags/v2022.0.0"
+      ],
+      "query_exit_code": 0,
+      "third_party_programs_sha256": "1634857eb058dce5278c57a832b8974190785145f4be9acdbdb511f3a0c4091c"
+    },
+    "cereal": {
+      "url": "https://codeload.github.com/USCiLab/cereal/tar.gz/refs/tags/v1.3.2",
+      "root": "cereal-1.3.2",
+      "archive_bytes": 385903,
+      "observed_sha256": "16a7ad9b31ba5880dac55d62b5d6f243c3ebc8d46a3514149e56b5e7ea81f85f",
+      "new_extraction": {
+        "members": 231,
+        "bytes": 2228131
+      },
+      "license_files_sha256": {
+        "LICENSE": "58604a126af6a671ea390ee3d5b3e42228aa59b2858fb7af1d5b20b31739ccbb"
+      },
+      "source_repository": "https://github.com/USCiLab/cereal.git",
+      "tag": "v1.3.2",
+      "tag_refs": [
+        "962c43351b8b244cb9edb2bbb958d009bf4a1892\trefs/tags/v1.3.2",
+        "ebef1e929807629befafbb2918ea1a08c7194554\trefs/tags/v1.3.2^{}"
+      ],
+      "query_exit_code": 0
+    },
+    "fmt": {
+      "url": "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/11.1.4",
+      "root": "fmt-11.1.4",
+      "archive_bytes": 703832,
+      "observed_sha256": "ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e",
+      "new_extraction": {
+        "members": 156,
+        "bytes": 2996017
+      },
+      "license_files_sha256": {
+        "LICENSE": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8"
+      },
+      "source_repository": "https://github.com/fmtlib/fmt.git",
+      "tag": "11.1.4",
+      "tag_refs": [
+        "123913715afeb8a437e6388b4473fcc4753e1c9a\trefs/tags/11.1.4"
+      ],
+      "query_exit_code": 0
+    },
+    "json": {
+      "url": "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.11.3",
+      "root": "json-3.11.3",
+      "archive_bytes": 8053705,
+      "observed_sha256": "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406",
+      "new_extraction": {
+        "members": 1183,
+        "bytes": 13968124
+      },
+      "license_files_sha256": {
+        "LICENSE.MIT": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+      },
+      "source_repository": "https://github.com/nlohmann/json.git",
+      "tag": "v3.11.3",
+      "tag_refs": [
+        "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03\trefs/tags/v3.11.3"
+      ],
+      "query_exit_code": 0
+    },
+    "magic_enum": {
+      "url": "https://codeload.github.com/Neargye/magic_enum/tar.gz/refs/tags/v0.9.7",
+      "root": "magic_enum-0.9.7",
+      "archive_bytes": 202916,
+      "observed_sha256": "b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7",
+      "new_extraction": {
+        "members": 80,
+        "bytes": 1049197
+      },
+      "license_files_sha256": {
+        "LICENSE": "bd227b8a5586dc73012262abfc0fc4eb84c2a91ad3f93b3591f8148fe17324d3"
+      },
+      "source_repository": "https://github.com/Neargye/magic_enum.git",
+      "tag": "v0.9.7",
+      "tag_refs": [
+        "e046b69a3736d314fad813e159b1c192eaef92cd\trefs/tags/v0.9.7"
+      ],
+      "query_exit_code": 0
+    }
+  }
+}

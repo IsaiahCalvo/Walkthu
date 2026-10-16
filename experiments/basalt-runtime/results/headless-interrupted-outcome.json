@@ -1,0 +1,26 @@
+{
+  "configure_command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "-S",
+    "/workspace/scratch/indoor-basalt-runtime/experiments/basalt-runtime/headless",
+    "-B",
+    "/workspace/scratch/basalt-runtime-external/headless-build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+    "-DBASALT_SOURCE=/workspace/scratch/basalt-runtime-external/source",
+    "-DBASALT_HEADERS=/workspace/scratch/basalt-runtime-external/headers",
+    "-DDEPS=/workspace/scratch/basalt-runtime-external/deps",
+    "-DEIGEN_SOURCE=/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+    "-DSOPHUS_SOURCE=/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+    "-DCMAKE_BUILD_TYPE=Release"
+  ],
+  "configure_exit_code": 0,
+  "build_exit_code": -15,
+  "wall_s": 71.7091464829864,
+  "combined_timeout_s": 700,
+  "jobs": 1,
+  "build_type": "Release override -O1 -DNDEBUG, double only, no fast-math",
+  "source_algorithm_modified": false,
+  "target": "experimental headless estimator subset, not stock full build"
+}

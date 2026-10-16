@@ -1,0 +1,26 @@
+{
+  "command": [
+    "/workspace/scratch/basalt-runtime-external/headless-build/basalt_empty_observations",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json"
+  ],
+  "exit_code": 0,
+  "wall_s": 0.2760181100020418,
+  "timeout_s": 20,
+  "input": "authored synthetic static IMU with zero visual observations; calibration metadata only",
+  "outcomes": [
+    {
+      "source": "authored-static-imu-empty-observations",
+      "state_outputs": 20,
+      "finite_outputs": 20,
+      "visual_observations": 0,
+      "qualified_positions": 0,
+      "full_image_replay": false
+    }
+  ],
+  "raw_log_retained_external": true,
+  "raw_log_sha256": "5e32e80fd35945df6459717ad8dfdf0fc8aae8ac956045153591396157261f4c",
+  "full_image_vio_replay": false,
+  "native_phone_qualification": null,
+  "emission_timing_instrumented": false
+}

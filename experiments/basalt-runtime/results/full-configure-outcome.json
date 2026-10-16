@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+    "-S",
+    "/workspace/scratch/basalt-runtime-external/source",
+    "-B",
+    "/workspace/scratch/basalt-runtime-external/full-build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+    "-DCMAKE_PREFIX_PATH=/workspace/scratch/basalt-runtime-external/prefix",
+    "-DBASALT_FULLY_STATIC_BINARIES=OFF",
+    "-DBASALT_INSTANTIATIONS_FLOAT=OFF",
+    "-DCXX_MARCH=x86-64"
+  ],
+  "exit_code": 1,
+  "wall_s": 0.36886373900051694,
+  "complete_vio_build": false
+}

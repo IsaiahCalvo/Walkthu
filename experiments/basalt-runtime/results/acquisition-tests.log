@@ -1,0 +1,8 @@
+test_exact_reuse_and_tampered_content_are_distinct (test_acquisition.AcquisitionTests.test_exact_reuse_and_tampered_content_are_distinct) ... ok
+test_existing_destination_is_never_deleted_or_overwritten (test_acquisition.AcquisitionTests.test_existing_destination_is_never_deleted_or_overwritten) ... ok
+test_unsafe_paths_links_devices_and_failed_cleanup (test_acquisition.AcquisitionTests.test_unsafe_paths_links_devices_and_failed_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.019s
+
+OK

@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.24)
+project(walkthu_basalt_component_probe LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+foreach(name BASALT_HEADERS EIGEN_SOURCE SOPHUS_SOURCE GTEST_SOURCE)
+  if(NOT IS_DIRECTORY "${${name}}")
+    message(FATAL_ERROR "Required external source directory ${name}")
+  endif()
+endforeach()
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+add_subdirectory("${GTEST_SOURCE}" "${CMAKE_BINARY_DIR}/gtest" EXCLUDE_FROM_ALL)
+add_executable(basalt_preintegration "${BASALT_HEADERS}/test/src/test_preintegration.cpp")
+target_include_directories(basalt_preintegration PRIVATE
+  "${BASALT_HEADERS}/include" "${BASALT_HEADERS}/test/include"
+  "${EIGEN_SOURCE}" "${SOPHUS_SOURCE}")
+target_link_libraries(basalt_preintegration PRIVATE GTest::gtest_main)
+add_executable(basalt_clock_probe clock_probe.cpp)
+target_include_directories(basalt_clock_probe PRIVATE
+  "${BASALT_HEADERS}/include" "${EIGEN_SOURCE}" "${SOPHUS_SOURCE}")
+enable_testing()
+add_test(NAME upstream_preintegration COMMAND basalt_preintegration)
+add_test(NAME authored_clock_probe COMMAND basalt_clock_probe)

@@ -1,0 +1,8 @@
+[1/8] Building CXX object CMakeFiles/basalt_preintegration.dir/workspace/scratch/basalt-runtime-external/headers/test/src/test_preintegration.cpp.o
+[2/8] Building CXX object CMakeFiles/basalt_clock_probe.dir/clock_probe.cpp.o
+[3/8] Linking CXX executable basalt_clock_probe
+[4/8] Building CXX object gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[5/8] Linking CXX static library lib/libgtest.a
+[6/8] Building CXX object gtest/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[7/8] Linking CXX static library lib/libgtest_main.a
+[8/8] Linking CXX executable basalt_preintegration

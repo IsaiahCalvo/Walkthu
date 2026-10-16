@@ -1,0 +1,25 @@
+[==========] Running 9 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 9 tests from ImuPreintegrationTestCase
+[ RUN      ] ImuPreintegrationTestCase.PredictTestGT
+[       OK ] ImuPreintegrationTestCase.PredictTestGT (13 ms)
+[ RUN      ] ImuPreintegrationTestCase.PredictTest
+[       OK ] ImuPreintegrationTestCase.PredictTest (142 ms)
+[ RUN      ] ImuPreintegrationTestCase.ResidualTest
+[       OK ] ImuPreintegrationTestCase.ResidualTest (0 ms)
+[ RUN      ] ImuPreintegrationTestCase.BiasTest
+[       OK ] ImuPreintegrationTestCase.BiasTest (2 ms)
+[ RUN      ] ImuPreintegrationTestCase.ResidualBiasTest
+[       OK ] ImuPreintegrationTestCase.ResidualBiasTest (3 ms)
+[ RUN      ] ImuPreintegrationTestCase.CovarianceTest
+[       OK ] ImuPreintegrationTestCase.CovarianceTest (220 ms)
+[ RUN      ] ImuPreintegrationTestCase.RandomWalkTest
+[       OK ] ImuPreintegrationTestCase.RandomWalkTest (66 ms)
+[ RUN      ] ImuPreintegrationTestCase.ComputeCovInv
+[       OK ] ImuPreintegrationTestCase.ComputeCovInv (8 ms)
+[ RUN      ] ImuPreintegrationTestCase.ComputeSqrtCovInv
+[       OK ] ImuPreintegrationTestCase.ComputeSqrtCovInv (7 ms)
+[----------] 9 tests from ImuPreintegrationTestCase (466 ms total)
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (466 ms total)
+[  PASSED  ] 9 tests.

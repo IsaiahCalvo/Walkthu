@@ -1,0 +1,7 @@
+{
+  "command": "cmake --build /workspace/scratch/basalt-runtime-external/component-build --target basalt_clock_probe -j1",
+  "exit_code": -15,
+  "wall_s": 20.02135903800081,
+  "timeout_s": 45,
+  "process_group_timeout_enforced": true
+}

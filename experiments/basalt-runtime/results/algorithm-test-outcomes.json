@@ -1,0 +1,16 @@
+{
+  "upstream_test_exit_code": 0,
+  "upstream_test_wall_s": 0.5012786790030077,
+  "upstream_raw_log_sha256": "3157d3bdd6f8a218a907ba9adb3b6609c43aa623ae98af35570cc3d24b66aef3",
+  "authored_probe_exit_code": 0,
+  "authored_probe": {
+    "assertions": 432,
+    "samples_per_motion_case": 200,
+    "maximum_position_error_m": 5.55112e-15,
+    "maximum_velocity_error_m_s": 8.98115e-15,
+    "input": "authored-synthetic-only",
+    "full_vio": false
+  },
+  "raw_sensor_dataset_bytes": 0,
+  "full_vio_backend_executed": false
+}

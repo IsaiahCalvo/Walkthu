@@ -1,0 +1,7 @@
+{
+  "command": "cmake --build /workspace/scratch/basalt-runtime-external/component-build -j1",
+  "exit_code": 0,
+  "wall_s": 111.87639669599594,
+  "timeout_s": 890,
+  "jobs": 1
+}

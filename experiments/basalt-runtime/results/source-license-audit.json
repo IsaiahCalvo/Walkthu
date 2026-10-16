@@ -1,0 +1,74 @@
+{
+  "file_sha256": {
+    "basalt_license": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "basalt_headers_license": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "basalt_imu_preintegration": "08e2fe5272b3dc81e7b019861d4d8e3613d5cc5f62f81ebee9d3ae0c3399fcbd",
+    "upstream_preintegration_test": "3b143e41fd01d7d3bba40cf9b74eceb01fcaef648f4db29c374dc5cd8115c89d",
+    "basalt_vio_estimator": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "basalt_batch_runner": "5680eddb73b220ecc89525ae200a4e95d1507755eb87b8dce16fd9afb7a1563c",
+    "basalt_euroc_loader": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4",
+    "basalt_build_manifest": "3616ac19a2d400b2eaf1a4490d0176dd4bda86c17740e4fb37f7bac2d5f8f0a1",
+    "basalt_vcpkg_pin": "28aeb591c23215efc5cddd5cb9234bf862489698f9ca0c21591a08bdf9293ae1",
+    "tumvi_shipped_calibration": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+    "tumvi_shipped_configuration": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "eigen_license_readme": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
+    "eigen_mpl2": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+    "sophus_license": "22ba6b6434263aea3a4c80328257e8b23ff3148930d3ce8320cc1cb33e085c5d",
+    "gtest_license": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138",
+    "tumvi_primary_page": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152",
+    "tumvi_room1_author_md5": "6babb7839bb9dde0f47b8b1e68085761c9e43e2dcfbb876efcdbfb9e598bbb7c",
+    "tumvi_primary_paper": "aba8e5054e8caeac0505372e832df35851f4ef0790d97bca270204c93ba0c6b6"
+  },
+  "licenses_executed": {
+    "basalt": "BSD-3-Clause",
+    "basalt_headers": "BSD-3-Clause",
+    "eigen": "Primarily MPL-2.0 plus BSD/Apache/MINPACK notices; original files unchanged",
+    "sophus": "MIT",
+    "googletest": "BSD-3-Clause",
+    "gnu_compiler_runtime": "System GNU GCC14.2; no binary redistribution"
+  },
+  "full_dependency_closure_license_audit_complete": false,
+  "native_phone_build_identity": null,
+  "native_exposure_timestamp_semantics": null,
+  "public_dataset_downloaded_bytes": 0,
+  "dataset": {
+    "url": "https://cdn2.vision.in.tum.de/tumvi/exported/euroc/512_16/dataset-room1_512_16.tar",
+    "head_bytes": 1707110400,
+    "author_md5": "51d2b8d93ee4ada47ec0b2d10115dcf8",
+    "rights": "CC-BY-4.0 data; separate BSD-2-Clause accompanying source",
+    "calibrated_export_corrections_already_applied": true,
+    "truth_frame": "IMU body, calibrated export",
+    "source_clock_format": "int64 nanoseconds in upstream EuRoC loader; physical uncertainty unknown",
+    "exposure_loader": "exposure.csv int64 nanoseconds converted to seconds; author paper identifies image timestamp as center of exposure; native phone semantics/error bounds unknown"
+  },
+  "source_tree_clean": {
+    "basalt": true,
+    "basalt_headers": true
+  },
+  "vcpkg_submodule_commit": "1e199d32ad53aab1defda61ce41c380302e3f95c",
+  "vcpkg_registry_baseline": "05442024c3fda64320bd25d2251cc9807b84fb6f",
+  "selected_headless_dependency_licenses": {
+    "oneTBB2022.0.0": "Apache-2.0 plus bundled ITT BSD-3 notice",
+    "cereal1.3.2": "BSD-3-Clause",
+    "fmt11.1.4": "MIT",
+    "nlohmann_json3.11.3": "MIT",
+    "magic_enum0.9.7": "MIT"
+  },
+  "eigen_install_raw_log_sha256": "b3e00e5a5e02531f0dd561f43cd2871efe2ef40b7ab916ef0065f07fa94d8674",
+  "eigen_install_raw_log_retained_external": true,
+  "selected_subset_backend_executed": true,
+  "full_image_vio_pipeline_executed": false,
+  "dataset_exposure_timestamp_semantics": "Author paper sectionIII-B: shared stereo center-of-exposure timestamp",
+  "native_phone_exposure_timestamp_semantics": null,
+  "remaining_stock_dependencies_not_built": [
+    "native OpenCV",
+    "Boost",
+    "lz4",
+    "CLI11",
+    "opengv",
+    "rosbag",
+    "Pangolin",
+    "optional realsense2"
+  ],
+  "eigen_configure_raw_log_sha256": "1cf7aef686bb2939b06b3b72a1f341ad5edccbf670bd27fdf8b6d9e558f239f4"
+}
