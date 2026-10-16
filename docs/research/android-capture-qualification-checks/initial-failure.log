@@ -1,0 +1,83 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-android-capture-qualification/packages/shared
+
+ ❯ src/indoor/android-capture-qualification.test.ts (53 tests | 1 failed) 222ms
+     ✓ calls the checked helpers, keeping geometry, rotation and full origin unknown 22ms
+     ✓ unwraps the actual React nativeEvent boundary 15ms
+     ✓ preserves exact ns beyond binary64 integers and never uses receipt time as acquisition 5ms
+     ✓ preserves characteristics reference provenance separately from per-result pose 4ms
+     ✓ keeps the supplied source matrix, skew, unrotated sampler and pixel-edge metadata unchanged 6ms
+     ✓ does not turn class names, plausible identity matrices or optical-context flags into population evidence 2ms
+     ✓ does not reapply placement rotation or invent physical sensor origins 4ms
+     ✓ preserves delivery losses and does not include pixels or identifying extras 12ms
+     ✓ owns and freezes copied nested metadata 11ms
+     ✓ keeps absent REALTIME evidence unknown rather than defaulting the enum 15ms
+     ✓ does not treat registration failure or missing actual gyroscope samples as calibrated hardware 9ms
+     ✓ rejects an unknown owner without recovering one from the event 2ms
+     ✓ keeps an older real-shaped v1 camera DTO unknown when the new stage-C metadata is absent 2ms
+     ✓ keeps omitted-sensor-metadata unavailable rather than malformed 2ms
+     ✓ keeps null-sensor-metadata unavailable rather than malformed 2ms
+     ✓ keeps source-clock unavailable rather than malformed 2ms
+     ✓ keeps registration-epoch unavailable rather than malformed 4ms
+     ✓ keeps registration-list unavailable rather than malformed 1ms
+     ✓ keeps observation-ordinal unavailable rather than malformed 2ms
+     ✓ still fails malformed supplied metadata rather than hiding it as older-runtime absence 2ms
+     ✓ still fails a supplied source-clock identity contradiction 5ms
+     × does not reuse a frame across a changed sessionEpoch 35ms
+     ✓ does not reuse a frame across a changed cameraBindingEpoch 3ms
+     ✓ does not reuse a frame across a changed frameId 2ms
+     ✓ does not reuse a frame across a changed frameEpoch 3ms
+     ✓ does not reuse a frame across a changed opticalFrameId 2ms
+     ✓ does not reuse a frame across a changed opticalEpoch 2ms
+     ✓ does not reuse a frame across a changed sensorRegistrationEpoch 4ms
+     ✓ does not reuse a frame across a changed gyroscopeRegistrationId 2ms
+     ✓ detects a one-nanosecond source-time mismatch in the owning scope 3ms
+     ✓ keeps unavailable exact CaptureResult matching unknown 7ms
+     ✓ rejects a result timestamp differing by one ns 1ms
+     ✓ keeps magnetic/pressure callbacks out of the camera and IMU boundary 0ms
+     ✓ never substitutes an auxiliary registration for the selected gyro 1ms
+     ✓ does not invoke a recognized getter 0ms
+     ✓ ignores arbitrary cyclic extras and unread pixel getters 1ms
+     ✓ rejects array element getters without calling them 1ms
+     ✓ rejects oversized AdditionalInfo arrays before copying their elements 1ms
+     ✓ does not read or retain a vendor-defined AdditionalInfo payload 0ms
+     ✓ preserves malformed negative packet serial as a failure, never coercing it to zero 1ms
+     ✓ rejects vendor AdditionalInfo provenance 0ms
+     ✓ rejects no-end AdditionalInfo provenance 0ms
+     ✓ rejects future-ordinal AdditionalInfo provenance 0ms
+     ✓ rejects future-receipt AdditionalInfo provenance 0ms
+     ✓ rejects acquisition-time AdditionalInfo provenance 0ms
+     ✓ rejects duplicate sensor slots 3ms
+     ✓ rejects a native registration flag contradicting its request status 0ms
+     ✓ rejects impossible crop/stride bounds before returning helper components 1ms
+     ✓ rejects negative focal length without needing physical-optical authority 1ms
+     ✓ rejects a nonfinite raw matrix 0ms
+     ✓ rejects an inverted native characteristics read bracket 1ms
+     ✓ does not turn a nonmatching receipt clock into a session mapping 1ms
+     ✓ rejects numeric source clocks instead of rounding them to strings 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/indoor/android-capture-qualification.test.ts > native frame normalization without added authority > does not reuse a frame across a changed sessionEpoch
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/android-capture-qualification.test.ts:167:80
+    165|     it(`does not reuse a frame across a changed ${key}`, () => {
+    166|       const c = current(); c[key] = "other";
+    167|       const out = qualifyAndroidCaptureFrame(fixture(), c); expect(out…
+       |                                                                                ^
+    168|     });
+    169|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 52 passed (53)
+   Start at  13:46:24
+   Duration  1.40s (transform 317ms, setup 0ms, import 438ms, tests 222ms, environment 5ms)
+
+JSON report written to /workspace/scratch/android-capture-qualification-checks/1e07077c-ed3b-48da-a287-b1164ab5cc90/tests.json

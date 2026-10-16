@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-android-capture-qualification/packages/shared
+
+ ✓ src/indoor/android-capture-qualification.test.ts (53 tests) 278ms
+
+ Test Files  1 passed (1)
+      Tests  53 passed (53)
+   Start at  13:47:20
+   Duration  2.40s (transform 800ms, setup 0ms, import 993ms, tests 278ms, environment 0ms)
+
+JSON report written to /workspace/scratch/android-capture-qualification-checks/2c16c77b-0436-42f5-8d3c-d93c812aa33f/tests.json
