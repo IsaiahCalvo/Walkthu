@@ -1,0 +1,65 @@
+{
+  "scope": "actual diagnostic failure; exact controls/stdout/metadata journals; no retries or altered source",
+  "files": {
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/browser-outer.json": {
+      "bytes": 1333,
+      "sha256": "87bf4fe6881fcb3152eff6e7b0e0fe06979a2da26a082776a6f89c06c6407018"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/browser-raw-supervisor-stdout.txt": {
+      "bytes": 1910,
+      "sha256": "acb6f6c7f87386ced07f493c42bbb569b3d3e01788390e2aa78ee76eb151c58f"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/browser-stdout.txt": {
+      "bytes": 152,
+      "sha256": "b05d0d6459fb22714326ee5245d9dcbb73ff89951f6edc562cabaa827d664432"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/browser-supervisor.json": {
+      "bytes": 2115,
+      "sha256": "6400ce600f48b7f39bb2710a320a2ec896bdb4491d45d45413a0d75c721620f3"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/browser.json": {
+      "bytes": 15002,
+      "sha256": "80ba3044ee7e98e8e129d9fcc584529bb3e7ae00c1409c079385a44a8e0ad1f9"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/controls-outer.json": {
+      "bytes": 1334,
+      "sha256": "1056aa4049f4ff2940ed4503d36b6f2460b056e8684bd6af061959f3b6b2adef"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/controls-raw-supervisor-stdout.txt": {
+      "bytes": 1384,
+      "sha256": "cfdd4fb8ac03661773d94e9ce61b9191fc56539852bad676b0e04cf58c20c902"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/controls-stdout.txt": {
+      "bytes": 1535,
+      "sha256": "67159ffaeee1b8b82d28916748f1231ab0b36a8a50a80313b67bef65e909f632"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/controls-supervisor.json": {
+      "bytes": 1330,
+      "sha256": "efa35ebfa55da395153180adfaec4ad11d2443d56be472472f6d73e63593aeaa"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/independent-source-audit.json": {
+      "bytes": 15242,
+      "sha256": "fdba3d1f7cdfe59b26143bb0a868e9c14f9a18e36e598a3ee78270e09d09147c"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/initial-source-findings.json": {
+      "bytes": 12794,
+      "sha256": "b3c6be5674bcd10004c1cc7ed5e8ab0ed3f06133d739ad32ff6bfd177d6242ca"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/metadata-summary.json": {
+      "bytes": 1893,
+      "sha256": "0fb3d8f89fae8d73ac0d2fc82f06d56b5e7942798ec1288fa07d4d377fe97266"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/post-attempt-processes.json": {
+      "bytes": 219,
+      "sha256": "746e088cd9c2cf69b8eed8dfd3c420db0e5dd63d199abd93a7cc5a9b320788c3"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/report.md": {
+      "bytes": 3966,
+      "sha256": "beeb758775af265ee464641c9306b9673b73b1436d61da9341acdf8cb8b5e55c"
+    },
+    "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/trace.jsonl": {
+      "bytes": 14165,
+      "sha256": "846c69d41a86d70bd11a0a8577a39b67f41cdffcf825ceec18cf80b2d29a21fa"
+    }
+  }
+}

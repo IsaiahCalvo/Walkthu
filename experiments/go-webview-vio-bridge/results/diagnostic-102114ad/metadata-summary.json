@@ -1,0 +1,68 @@
+{
+  "observed_metadata_events": 74,
+  "scope": "stage metadata only after all candidates exit; same-realm/timeOrigin subtraction only",
+  "expected_frames": 6,
+  "completed_transactions": 1,
+  "timed_out_transactions": 1,
+  "not_executed_frames": 4,
+  "transactions": {
+    "0": {
+      "decode_jsfeat_identity_ms": 140.79999999701977,
+      "page_transaction_completion_ms": 251.19999998807907,
+      "frontend_state": "seeded",
+      "counts": {
+        "transport-ack-received": 1,
+        "frontend-completion-received": 1,
+        "pump-emitted": 1,
+        "rpc-dispatched": 6,
+        "rpc-returned": 6,
+        "worker-rpc-begin": 6,
+        "transaction-timeout": 0
+      }
+    },
+    "1": {
+      "decode_jsfeat_identity_ms": 1091.6000000089407,
+      "page_transaction_watchdog_ms": 1150.5,
+      "frontend_state": "tracked",
+      "counts": {
+        "transport-ack-received": 1,
+        "frontend-completion-received": 0,
+        "pump-emitted": 0,
+        "rpc-dispatched": 6,
+        "rpc-returned": 5,
+        "worker-rpc-begin": 5,
+        "transaction-timeout": 1
+      }
+    }
+  },
+  "worker_rpc_by_action": {
+    "init": {
+      "pairs": 1,
+      "min_ms": 2346.5,
+      "max_ms": 2346.5
+    },
+    "create": {
+      "pairs": 1,
+      "min_ms": 21.400000005960464,
+      "max_ms": 21.400000005960464
+    },
+    "imu": {
+      "pairs": 9,
+      "min_ms": 0.20000000298023224,
+      "max_ms": 3.8999999910593033
+    },
+    "camera": {
+      "pairs": 1,
+      "min_ms": 14.299999997019768,
+      "max_ms": 14.299999997019768
+    },
+    "pump": {
+      "pairs": 1,
+      "min_ms": 18.200000002980232,
+      "max_ms": 18.200000002980232
+    }
+  },
+  "native_qualified_positions": 0,
+  "secondary_telemetry_failure": "trace-after-seal-or-cap;74events below512, so seal branch",
+  "second_camera_backend_outcome": "unknown; dispatched without observed worker-begin/return/pump"
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "only the new two attempt supervisor/target groups; historical PID1 zombie excluded, no global-zero claim",
+  "groups": [
+    216596,
+    216597,
+    216645,
+    216647
+  ],
+  "observed": [],
+  "live": 0
+}

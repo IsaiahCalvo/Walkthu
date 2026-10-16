@@ -1,0 +1,31 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.587s
+
+OK
+✔ roundtrip preserves source fields exactly and decodes owned gray8 (15.566904ms)
+✔ receipt is transport only, completion and backend unknown are separate (14.352337ms)
+✔ only explicit callback subset becomes conditional consumed ordinals (1.958247ms)
+✔ realistic 512x384 frame fits frozen transport bound (49.211247ms)
+✔ oversize, malformed padding, sparse IMU and forged calibration fail (1.812255ms)
+✔ native throw delivery unknown poisons sender epoch (1.117074ms)
+✔ timeout and clock reset retire rather than retry (2.990395ms)
+✔ wrong epoch/replayed ACK retires sender (0.733463ms)
+✔ backend failure and close during work never emit completion (6.267022ms)
+✔ changed frame/source context retires receiver (2.271991ms)
+✔ invented consumed ordinal is rejected and receiver retired (1.695575ms)
+✔ unchanged repeated pixels are transported without a freshness claim (3.829664ms)
+✔ owned metadata snapshot and count (25.103966ms)
+✔ pixel/pose/coordinate extras and nonfinite/fractional IDs rejected (7.115061ms)
+✔ all512 slots retained and513th fails (97.665341ms)
+✔ late asynchronous trace rejection blocks final success (2.339611ms)
+✔ flush waits every owned write before success (4.2548ms)
+✔ post-footer submission is remembered even when caller ignores rejection (1.25397ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1237.760368

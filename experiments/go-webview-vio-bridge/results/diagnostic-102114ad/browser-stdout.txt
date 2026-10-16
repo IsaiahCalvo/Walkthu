@@ -1,0 +1,3 @@
+page.evaluate: Error: trace-after-seal-or-cap
+    at Object.submit (<anonymous>:40:16)
+    at onmessage (eval at evaluate (:302:30), <anonymous>:20:79)
