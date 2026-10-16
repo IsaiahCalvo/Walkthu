@@ -1,0 +1,262 @@
+{
+  "status": "actual-failed-closure-continuation-artifacts-retained",
+  "files": {
+    "native-compile.log": {
+      "sha256": "d91de17251ffbb521cb557b365de722d96e80da385ec839b346ac81c81701204",
+      "bytes": 423
+    },
+    "native-continuation.log": {
+      "sha256": "d8eb69e0a33464001fbbf7d9893bbc9e89131fe06ce91b9268023a3d09a89b78",
+      "bytes": 10174
+    },
+    "native-continuation.claim": {
+      "sha256": "48e0e7522bf5e4ad94910c732099fec9bf8bff740f478638f3c582471b312089",
+      "bytes": 33
+    },
+    "source-acquisition-receipt.json": {
+      "sha256": "4f8a4ce609e76977ec631eb8d14035e5ec73e8e9f92bdb7020216aaf128fa2a1",
+      "bytes": 20477
+    },
+    "native-compile.claim": {
+      "sha256": "575558fc07531ba5686bd1f07528c94411a4967b3f6dfd608fbccff949c7eefe",
+      "bytes": 26
+    },
+    "native-configure.log": {
+      "sha256": "f0ed79206548f41b68a3bca61a93a2e1e36c1324db76956ecc135adbc94cdda1",
+      "bytes": 434
+    },
+    "opencv-4.10.0+dfsg-5/LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    "native-build/cmake_install.cmake": {
+      "sha256": "dbd6ec4cf298410a3e06c0a4c28be40487ea528ea95cb7da2d22884b9cdf6d0c",
+      "bytes": 2239
+    },
+    "native-build/CMakeCache.txt": {
+      "sha256": "a0d58af05dc12b4876813ebfdf07e2f5a20eb817f7a4d5931e84e254a0bf0198",
+      "bytes": 14246
+    },
+    "native-build/.ninja_deps": {
+      "sha256": "54a3bf5064d314c5e6fadaf7cb87ae9394230888ec4dba357ef32f8bd8d606ba",
+      "bytes": 102440
+    },
+    "native-build/.ninja_log": {
+      "sha256": "6417a78a4825542a9e46d5575d96ab307fed9124bf07bff543a51b3ef2e296bc",
+      "bytes": 1346
+    },
+    "native-build/frontend_direct": {
+      "sha256": "7c7d4a897a8101dbcceeb92408f32e00e5238c287478b5279532bbcfdfcd208b",
+      "bytes": 497744
+    },
+    "native-build/frontend_scalar": {
+      "sha256": "1872b746254ddfd9a532b457f9bb8ec9c18fe6e59983bbb3f33a0f13fb1684cc",
+      "bytes": 445544
+    },
+    "native-build/detector_compare": {
+      "sha256": "bc9ca43373866a88bc22c00cc1f9d7adecece9be7442587d43189929b4027e15",
+      "bytes": 191456
+    },
+    "native-build/build.ninja": {
+      "sha256": "9144e4a0fa60a3d5c9c349eb3213ce4fde319e33c19f86a7a7f60c8e3d3d2b95",
+      "bytes": 52563
+    },
+    "native-build/frontend_threaded": {
+      "sha256": "3cd99e1e93eb71060cd1f4ee7b938a15ee78c445461f6248cd8e3d99f131ab80",
+      "bytes": 519840
+    },
+    "detector-port/opencv_fast_scalar.cpp": {
+      "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184",
+      "bytes": 15728
+    },
+    "detector-port/basalt_detect_native.cpp": {
+      "sha256": "27bd732f4facd7d67244194b1cb5cbf39630f030acffd0e671e8ede0da05aa22",
+      "bytes": 4947
+    },
+    "detector-port/bounded_cv.hpp": {
+      "sha256": "199de3cc39feba5f8e764002fcda39155ebe17ee970993005d4df04b3726d598",
+      "bytes": 2542
+    },
+    "detector-port/basalt_detect_scalar.cpp": {
+      "sha256": "2269ea220bf2d756d1782fd62f696e1061555b6e0313e67d11d3ebe19f7e0522",
+      "bytes": 5011
+    },
+    "detector-port/basalt_detect_entry.cpp": {
+      "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94",
+      "bytes": 5005
+    },
+    "opencv-4.10.0+dfsg-5/debian/copyright": {
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "bytes": 13708
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/hal_replacement.hpp": {
+      "sha256": "1d2578debb9cf5c2c1a857252a5f56f5aef0370ab077570032038daccad2392c",
+      "bytes": 5550
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/fast.cpp": {
+      "sha256": "52fdef066234a790e269b01f3cd3af75350b2529d253535b82233556d682d129",
+      "bytes": 22857
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/fast_score.hpp": {
+      "sha256": "eaf25e83d4026204d57b42513143a3deff5ba6ee22d4da31692cc6a3d29c99a3",
+      "bytes": 2240
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/fast.hpp": {
+      "sha256": "98eefbec40a25e7c8219755ce383b6ba4872a12703adb25e8e4d923ae7806159",
+      "bytes": 2373
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/precomp.hpp": {
+      "sha256": "6da73e994f7bb694223c2e290ca506b0f40f4fbb9e12fb1353986027720d2842",
+      "bytes": 2451
+    },
+    "opencv-4.10.0+dfsg-5/modules/features2d/src/fast_score.cpp": {
+      "sha256": "4b0aa2e330d1756bc4918fa95c8fa8ac0a18ebfb6838a45b6e0f8fbe862b57ae",
+      "bytes": 11255
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/src/matrix.cpp": {
+      "sha256": "9cc6b08af49aba9b5eeb443d68f755a60cf674a24afe77711b61ff5e193d9d26",
+      "bytes": 36954
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/src/precomp.hpp": {
+      "sha256": "c36a34c0251af3e39f7b5e069b74e93db489a2fcf9633088af63cd12ae804e94",
+      "bytes": 12936
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/src/buffer_area.cpp": {
+      "sha256": "741f021ba72a976e366c08ec6afd65399108ff11b774cafd21f3f5608f6b7d5e",
+      "bytes": 4453
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/src/alloc.cpp": {
+      "sha256": "9f812a69b38c886aea8583a8d67332749aa8af8c2b157fb54ffe306936e01a66",
+      "bytes": 7590
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core.hpp": {
+      "sha256": "ac5e6329f120d4fba86d5cc6a5e954246ea225ba5ac8e25c145c0dd48fd7af74",
+      "bytes": 157253
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core/cvstd.hpp": {
+      "sha256": "96a1ddefb0539061389be0704b554e5ab30f20132944485f4c70644ceeb4a0d2",
+      "bytes": 6079
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core/types.hpp": {
+      "sha256": "36492d4be823d05803afa52aa0645adecb28a1bead2e63d6957bf14dee1ec872",
+      "bytes": 73179
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core/private.hpp": {
+      "sha256": "2834b4785087022e45214e663225dc59806dd3e79a44b8edc81e2095fb8c1002",
+      "bytes": 33763
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core/mat.hpp": {
+      "sha256": "5a1bfa94bd8e34e677938c89b48f8331892984a0887eaa69f233105c7252967c",
+      "bytes": 165648
+    },
+    "opencv-4.10.0+dfsg-5/modules/core/include/opencv2/core/utils/buffer_area.private.hpp": {
+      "sha256": "3f51e899790c855c331013f5c056a5fc1647b62e48952e311f800dd97d230ce5",
+      "bytes": 4424
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/setup-py-for-egg.patch": {
+      "sha256": "e348143649c935f35f6a7d6d5cf2f7022913661b2e9ca85678ba3cbb30370cbb",
+      "bytes": 1677
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/0008-Do-not-embed-build-directory-in-binaries.patch": {
+      "sha256": "a943a3aad83a35cda35396fab83e221b7c90a1fda1331db21ad036dfbed50349",
+      "bytes": 6578
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/series": {
+      "sha256": "56a05cd364c3c22ca8e9d3fe32734f04211f0ad7bf3a2f2606329dc770e5f0b0",
+      "bytes": 261
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/change_jquery.js_path": {
+      "sha256": "c063250de97c539de52b57eab78f2a9795ff4f0da26475a8d9ff545e51c2cc59",
+      "bytes": 1109
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/cmake-no-download.patch": {
+      "sha256": "ebf25038d1d0579abeeef52dac44d247203d440db9bfb5f8a60f77d177f6628e",
+      "bytes": 10571
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/0006-Fix-LAPACK-finding-CMake-code.patch": {
+      "sha256": "8523c6b1c58b0c002ba98f937b17b165b2f8ff7a50bb903e4742095f8823afbf",
+      "bytes": 1437
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/0009-Do-not-embed-build-directory-in-documentation.patch": {
+      "sha256": "434f2ee1604977903409eae97101de7240050754a6e3149eac993fc1fdbc6e2b",
+      "bytes": 2307
+    },
+    "opencv-4.10.0+dfsg-5/debian/patches/cmake-dont-install-inexistent-files.patch": {
+      "sha256": "1a8bcd1867cf9c6347c1e59c73b0d4c8b5c20fa8535055f448d31c476d682ba6",
+      "bytes": 642
+    },
+    "native-build/CMakeFiles/cmake.check_cache": {
+      "sha256": "a26189e394421da57f45706a07713c5720acd200a41711b0c0c590c3c63371c4",
+      "bytes": 85
+    },
+    "native-build/CMakeFiles/CMakeConfigureLog.yaml": {
+      "sha256": "2d905e04609799c519669f89aa145afb5aa4ed8c2bb666f34cab847c4afabb01",
+      "bytes": 31458
+    },
+    "native-build/CMakeFiles/TargetDirectories.txt": {
+      "sha256": "2d8f9e6cfae340fac2d5bb754cb8eb992db5c5f8201c1541dcc200f1a5f470f4",
+      "bytes": 664
+    },
+    "native-build/CMakeFiles/rules.ninja": {
+      "sha256": "cd72d3eb053cb8b4643adb894a5dfbb9c36ccf56e38d0a0e82d6abd642031739",
+      "bytes": 4880
+    },
+    "native-build/CMakeFiles/frontend_scalar.dir/probe.cpp.o": {
+      "sha256": "cbb7ef05ccccb90ca944739bdcc5e3f0c84caa2ed0bdc94bfdd82ecd4ac11bf9",
+      "bytes": 679792
+    },
+    "native-build/CMakeFiles/frontend_threaded.dir/probe.cpp.o": {
+      "sha256": "933296b98a735d3219c51f4a7106d0232aa82bda259cb899489d4311b00c4504",
+      "bytes": 718304
+    },
+    "native-build/CMakeFiles/detector_compare.dir/detector_probe.cpp.o": {
+      "sha256": "a96fee51aed309cc03018fc8af4b4951e108376dcb3f23bdf9e6e724a7ff6b5f",
+      "bytes": 144800
+    },
+    "native-build/CMakeFiles/3.31.6/CMakeCXXCompiler.cmake": {
+      "sha256": "a2e71e17f8a7518506f851d63f290fd83639ffd3f0af2a06d4cf80886707633c",
+      "bytes": 6393
+    },
+    "native-build/CMakeFiles/3.31.6/CMakeDetermineCompilerABI_CXX.bin": {
+      "sha256": "31cb421ebf6630bd8b3a51f26ee67d0a2974b57c0c2f294de9103fe858496d29",
+      "bytes": 16040
+    },
+    "native-build/CMakeFiles/3.31.6/CMakeSystem.cmake": {
+      "sha256": "6fbfcf91bf62db3be12e5e3be6e76fb80260f92ae05d82733926f2fdcb49d071",
+      "bytes": 362
+    },
+    "native-build/CMakeFiles/frontend_direct.dir/probe.cpp.o": {
+      "sha256": "cbb7ef05ccccb90ca944739bdcc5e3f0c84caa2ed0bdc94bfdd82ecd4ac11bf9",
+      "bytes": 679792
+    },
+    "native-build/CMakeFiles/frontend_scalar.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o": {
+      "sha256": "04d6f0d7f64ffcbfb071878c8e21a80e64962548986189bd73fa57e1cf6d485d",
+      "bytes": 13232
+    },
+    "native-build/CMakeFiles/detector_compare.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_scalar.cpp.o": {
+      "sha256": "97723bad697450bdb85a7fe64e1d9e45bd274c0f71101320982282fd3bdbfd95",
+      "bytes": 13264
+    },
+    "native-build/CMakeFiles/detector_compare.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_native.cpp.o": {
+      "sha256": "e95822c56142cfbb74079bd8318c749665d84a3463fadf0a52663a282f4a724a",
+      "bytes": 12312
+    },
+    "native-build/CMakeFiles/scalar_fast.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o": {
+      "sha256": "a84d1dc8fc042b1a4316d81641ba66c719f234faa0e3910ec35652839ab8c895",
+      "bytes": 18264
+    },
+    "native-build/CMakeFiles/3.31.6/CompilerIdCXX/a.out": {
+      "sha256": "3992e5e161123594a907389d62c52fde24dea585d161e8c0d1f17d2563129263",
+      "bytes": 16152
+    },
+    "native-build/CMakeFiles/3.31.6/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "sha256": "911d6deb85661272b2ddc7a8e26810febd726944c61e1d9495e6a1abb11d9eff",
+      "bytes": 28457
+    },
+    "port/include/basalt/optical_flow/frame_to_frame_optical_flow.h": {
+      "sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60",
+      "bytes": 12847
+    }
+  },
+  "total_bytes": 4887969
+}

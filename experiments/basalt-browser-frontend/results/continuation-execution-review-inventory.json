@@ -1,0 +1,8 @@
+{
+  "status": "additive-noncircular-failed-attempt-evidence-review",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/results/continuation-execution-manifest.json": "35e7e41a6ced3c633a3186093831cca8745a91a01ba294d86b904ae1dbb29cb6",
+    "experiments/basalt-browser-frontend/results/continuation-actual-independent-audit.json": "b858210f6bac46cbbf7dc114e08ef61296da148a4f267924653e3d78db498626",
+    "experiments/basalt-browser-frontend/results/continuation-execution-review-completion.json": "424470d32eddf0686156591301db4ce4bc4b7bcf1d90658125425f55bd1e370d"
+  }
+}

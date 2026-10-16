@@ -1,0 +1,38 @@
+{
+  "status": "during-authorized-compile-ownership-metadata",
+  "observed_unix_s": 1792146758.196876,
+  "processes": [
+    {
+      "pid": 202223,
+      "ppid": 202209,
+      "pgid": 202223,
+      "state": "S",
+      "exe": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+      "cmdline": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja -C /workspace/scratch/basalt-browser-frontend-external/native-build -v -j1 "
+    },
+    {
+      "pid": 202224,
+      "ppid": 202223,
+      "pgid": 202224,
+      "state": "S",
+      "exe": "/usr/bin/dash",
+      "cmdline": "/bin/sh -c /usr/bin/x86_64-linux-gnu-g++-14 -DBASALT_INSTANTIATIONS_DOUBLE -DEIGEN_DONT_PARALLELIZE -DWALKTHU_DIRECT_FRONTEND -I/workspace/scratch/basalt-browser-frontend-external/port/include -I/workspace/scratch/basalt-browser-frontend-external/detector-port -I/workspace/scratch/basalt-runtime-external/source/include -I/workspace/scratch/basalt-runtime-external/headers/include -I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1 -I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6 -I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include -I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include -I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include -I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include -I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/include -I/workspace/scratch/basalt-public-replay-external/native-prefix/usr/include/opencv4 -I/workspace/scratch/basalt-public-replay-external/native-prefix/usr/include -O1 -DNDEBUG -std=gnu++17 -MD -MT CMakeFiles/frontend_scalar.dir/probe.cpp.o -MF CMakeFiles/frontend_scalar.dir/probe.cpp.o.d -o CMakeFiles/frontend_scalar.dir/probe.cpp.o -c /workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/probe.cpp "
+    },
+    {
+      "pid": 202225,
+      "ppid": 202224,
+      "pgid": 202224,
+      "state": "S",
+      "exe": "/usr/bin/x86_64-linux-gnu-g++-14",
+      "cmdline": "/usr/bin/x86_64-linux-gnu-g++-14 -DBASALT_INSTANTIATIONS_DOUBLE -DEIGEN_DONT_PARALLELIZE -DWALKTHU_DIRECT_FRONTEND -I/workspace/scratch/basalt-browser-frontend-external/port/include -I/workspace/scratch/basalt-browser-frontend-external/detector-port -I/workspace/scratch/basalt-runtime-external/source/include -I/workspace/scratch/basalt-runtime-external/headers/include -I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1 -I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6 -I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include -I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include -I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include -I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include -I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/include -I/workspace/scratch/basalt-public-replay-external/native-prefix/usr/include/opencv4 -I/workspace/scratch/basalt-public-replay-external/native-prefix/usr/include -O1 -DNDEBUG -std=gnu++17 -MD -MT CMakeFiles/frontend_scalar.dir/probe.cpp.o -MF CMakeFiles/frontend_scalar.dir/probe.cpp.o.d -o CMakeFiles/frontend_scalar.dir/probe.cpp.o -c /workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/probe.cpp "
+    },
+    {
+      "pid": 202226,
+      "ppid": 202225,
+      "pgid": 202224,
+      "state": "R",
+      "exe": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1plus",
+      "cmdline": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1plus -quiet -I /workspace/scratch/basalt-browser-frontend-external/port/include -I /workspace/scratch/basalt-browser-frontend-external/detector-port -I /workspace/scratch/basalt-runtime-external/source/include -I /workspace/scratch/basalt-runtime-external/headers/include -I /workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1 -I /workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6 -I /workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include -I /workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include -I /workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include -I /workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include -I /workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/include -I /workspace/scratch/basalt-public-replay-external/native-prefix/usr/include/opencv4 -I /workspace/scratch/basalt-public-replay-external/native-prefix/usr/include -imultiarch x86_64-linux-gnu -MD CMakeFiles/frontend_scalar.dir/probe.cpp.d -MF CMakeFiles/frontend_scalar.dir/probe.cpp.o.d -MT CMakeFiles/frontend_scalar.dir/probe.cpp.o -D_GNU_SOURCE -D BASALT_INSTANTIATIONS_DOUBLE -D EIGEN_DONT_PARALLELIZE -D WALKTHU_DIRECT_FRONTEND -D NDEBUG /workspace/scratch/indoor-basalt-browser-frontend/experiments/basalt-browser-frontend/probe.cpp -quiet -dumpdir CMakeFiles/frontend_scalar.dir/ -dumpbase probe.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -O1 -std=gnu++17 -fasynchronous-unwind-tables -o /tmp/ccXvko9V.s "
+    }
+  ]
+}

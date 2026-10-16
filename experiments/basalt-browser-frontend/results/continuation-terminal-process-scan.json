@@ -1,0 +1,11 @@
+{
+  "observed_unix_s": 1792146885.5400267,
+  "scope": "recorded owned process groups plus lane-path command lines, inspection excluded",
+  "groups_from_active_ownership_scan": [
+    202223,
+    202224
+  ],
+  "processes": [],
+  "live_owned_workers": 0,
+  "controller_exited": true
+}

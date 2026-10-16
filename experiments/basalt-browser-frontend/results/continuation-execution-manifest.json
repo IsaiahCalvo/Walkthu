@@ -1,0 +1,15 @@
+{
+  "status": "actual-linked-but-failed-closure-unadmitted-snapshot",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/results/continuation-build.json": "6437ede01a96731f9c3dcc918151e5d21abddf59608a28206e1534f8fd5a25cf",
+    "experiments/basalt-browser-frontend/results/continuation-owned-active-processes.json": "150f2bc422b6226b40c1c9ab2983bbf4f5b6b0b7e443a09a4bb9d2090dbd3ced",
+    "experiments/basalt-browser-frontend/results/continuation-terminal-process-scan.json": "604c7896c419f13f84d8d9de49a0a8e22c1d3eb3e1bb7d5bce316155c739385e",
+    "experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json": "c0964cef0b2a3544cee8a6250234f053f6e0d7b11df5d3cf0cf4b2fdd978cf61",
+    "experiments/basalt-browser-frontend/results/continuation-ELF-loader-metadata.json": "f9c54ef38f64ea45b98196f392729cbc06dba40e45836d62f9eaffa36f3effd7",
+    "experiments/basalt-browser-frontend/results/continuation-external-inventory.json": "1d78667b6b074e056195b109a1f17e59bc45b398d4f6290d522aafb48b169d23",
+    "experiments/basalt-browser-frontend/results/continuation-outcome.json": "d0ad25ba33d500656e7a56b00e0f2c38c0da28c3ce6e5deadf061d972f821c61",
+    "experiments/basalt-browser-frontend/results/continuation-execution-report.md": "4194c6ea190cfdfea8b712db8b4cf2ba97d6f00d53c78dadaf9e051c413918f0",
+    "experiments/basalt-browser-frontend/continuation-freeze.json": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+    "experiments/basalt-browser-frontend/runtime-method-freeze.json": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb"
+  }
+}

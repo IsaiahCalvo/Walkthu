@@ -1,0 +1,362 @@
+{
+  "schema": "walkthu-frontend-continuation-actual-independent-audit-v1",
+  "result": "actual-build-linked-but-original-dependency-admission-failed-no-runtime-clearance",
+  "check_count": 62,
+  "checks": [
+    {
+      "check": "exact failed-stage evidence manifest",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-build.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-owned-active-processes.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-terminal-process-scan.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-ELF-loader-metadata.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-external-inventory.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-outcome.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/results/continuation-execution-report.md",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/continuation-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "actual metadata identity experiments/basalt-browser-frontend/runtime-method-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "original failed receipt unchanged",
+      "passed": true
+    },
+    {
+      "check": "whole controller failed; no target runtime",
+      "passed": true
+    },
+    {
+      "check": "actual compiler success and failed controller inclusive wall",
+      "passed": true
+    },
+    {
+      "check": "prior failed child time plus new child time retained",
+      "passed": true
+    },
+    {
+      "check": "fixed five compile and two link commands",
+      "passed": true
+    },
+    {
+      "check": "actual Ninja seven action log lines",
+      "passed": true
+    },
+    {
+      "check": "exact declared Ninja command set; legal observed serial order differs from dry-run list",
+      "passed": true
+    },
+    {
+      "check": "actual child log exact hash",
+      "passed": true
+    },
+    {
+      "check": "four actual target binary identities",
+      "passed": true
+    },
+    {
+      "check": "current actual binary identity frontend_threaded",
+      "passed": true
+    },
+    {
+      "check": "current ELF64LE ET_DYN x86_64 frontend_threaded",
+      "passed": true
+    },
+    {
+      "check": "saved actual loaded count frontend_threaded",
+      "passed": true
+    },
+    {
+      "check": "current actual binary identity frontend_direct",
+      "passed": true
+    },
+    {
+      "check": "current ELF64LE ET_DYN x86_64 frontend_direct",
+      "passed": true
+    },
+    {
+      "check": "saved actual loaded count frontend_direct",
+      "passed": true
+    },
+    {
+      "check": "current actual binary identity frontend_scalar",
+      "passed": true
+    },
+    {
+      "check": "current ELF64LE ET_DYN x86_64 frontend_scalar",
+      "passed": true
+    },
+    {
+      "check": "saved actual loaded count frontend_scalar",
+      "passed": true
+    },
+    {
+      "check": "current actual binary identity detector_compare",
+      "passed": true
+    },
+    {
+      "check": "current ELF64LE ET_DYN x86_64 detector_compare",
+      "passed": true
+    },
+    {
+      "check": "saved actual loaded count detector_compare",
+      "passed": true
+    },
+    {
+      "check": "one genuine new runtime and one cache lookup omission",
+      "passed": true
+    },
+    {
+      "check": "new system TBB actual bytes",
+      "passed": true
+    },
+    {
+      "check": "new system TBB not selected in predeclared pin namespaces",
+      "passed": true
+    },
+    {
+      "check": "scalar FAST object genuinely pre-pinned in preserved cache omitted known map",
+      "passed": true
+    },
+    {
+      "check": "original failing known-map source confirms cache omission",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeCache.txt",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeCXXCompiler.cmake",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeDetermineCompilerABI_CXX.bin",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeSystem.cmake",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeCXXCompilerId.cpp",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged a.out",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged CMakeConfigureLog.yaml",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged TargetDirectories.txt",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged cmake.check_cache",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged probe.cpp.o",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged probe.cpp.o",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged rules.ninja",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged opencv_fast_scalar.cpp.o",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged build.ninja",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged cmake_install.cmake",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged frontend_direct",
+      "passed": true
+    },
+    {
+      "check": "preserved small cache bytes unchanged frontend_threaded",
+      "passed": true
+    },
+    {
+      "check": "saved953 actual dependency inventory entries",
+      "passed": true
+    },
+    {
+      "check": "four binaries do not imply admission",
+      "passed": true
+    },
+    {
+      "check": "no actual seal/parity/runtime proof",
+      "passed": true
+    },
+    {
+      "check": "all seven runtime denominators unexecuted",
+      "passed": true
+    },
+    {
+      "check": "no public data/physical/WASM claims",
+      "passed": true
+    },
+    {
+      "check": "actual terminal group scan empty",
+      "passed": true
+    },
+    {
+      "check": "current recorded ownership groups absent",
+      "passed": true
+    },
+    {
+      "check": "saved post-exit artifact observation below128MiB; not transient quota",
+      "passed": true
+    }
+  ],
+  "exact_evidence_manifest_sha256": "35e7e41a6ced3c633a3186093831cca8745a91a01ba294d86b904ae1dbb29cb6",
+  "observed_ninja_command_declared_indices": [
+    0,
+    1,
+    5,
+    2,
+    3,
+    4,
+    6
+  ],
+  "actual_child_exit_code": 0,
+  "actual_controller_exit_code": 1,
+  "actual_child_wall_s": 131.14937338299933,
+  "actual_controller_inclusive_wall_s": 137.0446321519994,
+  "declared_new_stage_cap_s": 180,
+  "prior_failed_child_wall_s": 176.67261951600085,
+  "recorded_child_wall_sum_both_attempts": 307.8219928990002,
+  "small_actual_artifacts_independently_hashed": {
+    "frontend_threaded": {
+      "sha256": "3cd99e1e93eb71060cd1f4ee7b938a15ee78c445461f6248cd8e3d99f131ab80",
+      "bytes": 519840,
+      "saved_loaded_file_count": 21
+    },
+    "frontend_direct": {
+      "sha256": "7c7d4a897a8101dbcceeb92408f32e00e5238c287478b5279532bbcfdfcd208b",
+      "bytes": 497744,
+      "saved_loaded_file_count": 21
+    },
+    "frontend_scalar": {
+      "sha256": "1872b746254ddfd9a532b457f9bb8ec9c18fe6e59983bbb3f33a0f13fb1684cc",
+      "bytes": 445544,
+      "saved_loaded_file_count": 17
+    },
+    "detector_compare": {
+      "sha256": "bc9ca43373866a88bc22c00cc1f9d7adecece9be7442587d43189929b4027e15",
+      "bytes": 191456,
+      "saved_loaded_file_count": 21
+    },
+    "newly-discovered-system-TBB": {
+      "sha256": "134b73cd640bf9ae6b8b7e266332a421bd19f892ce428032b4c173eefeecde0c",
+      "bytes": 268800,
+      "historically_predeclared": false
+    },
+    "preserved-scalar-fast-object": {
+      "sha256": "a84d1dc8fc042b1a4316d81641ba66c719f234faa0e3910ec35652839ab8c895",
+      "bytes": 18264,
+      "historically_predeclared": true,
+      "validator_known_map_omits": true
+    }
+  },
+  "metadata_hashes": {
+    "experiments/basalt-browser-frontend/results/continuation-build.json": {
+      "sha256": "6437ede01a96731f9c3dcc918151e5d21abddf59608a28206e1534f8fd5a25cf",
+      "bytes": 10829
+    },
+    "experiments/basalt-browser-frontend/results/continuation-owned-active-processes.json": {
+      "sha256": "150f2bc422b6226b40c1c9ab2983bbf4f5b6b0b7e443a09a4bb9d2090dbd3ced",
+      "bytes": 5416
+    },
+    "experiments/basalt-browser-frontend/results/continuation-terminal-process-scan.json": {
+      "sha256": "604c7896c419f13f84d8d9de49a0a8e22c1d3eb3e1bb7d5bce316155c739385e",
+      "bytes": 282
+    },
+    "experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json": {
+      "sha256": "c0964cef0b2a3544cee8a6250234f053f6e0d7b11df5d3cf0cf4b2fdd978cf61",
+      "bytes": 341724
+    },
+    "experiments/basalt-browser-frontend/results/continuation-ELF-loader-metadata.json": {
+      "sha256": "f9c54ef38f64ea45b98196f392729cbc06dba40e45836d62f9eaffa36f3effd7",
+      "bytes": 3839
+    },
+    "experiments/basalt-browser-frontend/results/continuation-external-inventory.json": {
+      "sha256": "1d78667b6b074e056195b109a1f17e59bc45b398d4f6290d522aafb48b169d23",
+      "bytes": 11275
+    },
+    "experiments/basalt-browser-frontend/results/continuation-outcome.json": {
+      "sha256": "d0ad25ba33d500656e7a56b00e0f2c38c0da28c3ce6e5deadf061d972f821c61",
+      "bytes": 2889
+    },
+    "experiments/basalt-browser-frontend/results/continuation-execution-report.md": {
+      "sha256": "4194c6ea190cfdfea8b712db8b4cf2ba97d6f00d53c78dadaf9e051c413918f0",
+      "bytes": 2997
+    },
+    "experiments/basalt-browser-frontend/continuation-freeze.json": {
+      "sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+      "bytes": 450198
+    },
+    "experiments/basalt-browser-frontend/runtime-method-freeze.json": {
+      "sha256": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
+      "bytes": 1563
+    }
+  },
+  "all_seven_runtime_jobs": "not-executed",
+  "runtime_admission": "blocked",
+  "binary_seal_exists": false,
+  "physical_qualification": false,
+  "limits": [
+    "No compiler/configure/Ninja/ldd/readelf/source import/authored controls/native target/browser or public image/sensor execution.",
+    "Independently read/hash only four small binaries, preserved small cache17files, newly discovered268800B TBB, logs and bounded source/metadata. No full SDK/header/runtime multi-GB rehash.",
+    "Actual953 dependency/loaded inventories are saved metadata; full current runtime hash admission has not passed.",
+    "System TBB is a genuinely new post-compilation discovery and cannot be retroactively called predeclared; original failed continuation remains failed.",
+    "Scalar FAST cache object was genuinely pre-pinned, but original known-map omits that namespace; identifying this source defect does not clear the separate missing runtime dependency.",
+    "No passed compiled-admission schema is emitted; binary presence alone does not permit the prepared runtime controller to seal or launch seven jobs.",
+    "Post-terminal derived closure metadata work is separate from the137.044632 measured build stage.",
+    "Saved artifactbytes are observed after exit; no aggregate transient hard-quota proof.",
+    "No authored detector/feature parity, actual hardware, VIO/phone accuracy or MVP completion inferred."
+  ]
+}

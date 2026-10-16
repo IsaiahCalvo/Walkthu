@@ -1,0 +1,75 @@
+{
+  "status": "all-four-native-targets-linked-continuation-failed-predeclared-closure-no-runtime-admission",
+  "reviewed_source_commit": "6f13d1146b3f0d2d6e3749ee7fab5a7d593414a3",
+  "continuation_stage_freeze_sha256": "dcc4f2ac45439514b5b31e6bb4916187de8831e86e1c640eb187b9d29dedd05c",
+  "runtime_method_freeze_sha256": "cb6e343ba0c533838faa090f66bdd607bc21f4b7d221fa12f9adb47c907924eb",
+  "continuation_receipt_sha256": "6437ede01a96731f9c3dcc918151e5d21abddf59608a28206e1534f8fd5a25cf",
+  "continuation_action_id": "7e617ef6e5b34263b7603276c992bd48",
+  "controller_exit_code": 1,
+  "compiler_child_exit_code": 0,
+  "compiler_child_wall_s": 131.14937338299933,
+  "inclusive_continuation_wall_s": 137.0446321519994,
+  "inclusive_continuation_cap_s": 180,
+  "original_failed_child_wall_s_still_charged": 176.67261951600085,
+  "measured_child_wall_s_sum_both_attempts": 307.8219928990002,
+  "original_failure_receipt_unchanged": true,
+  "predeclared_source_tool_runtime_preserved_cache_inputs_unchanged": true,
+  "all_seven_remaining_compile_link_actions_completed": true,
+  "compiled_target_names": [
+    "frontend_threaded",
+    "frontend_direct",
+    "frontend_scalar",
+    "detector_compare"
+  ],
+  "loaded_dependency_counts": {
+    "frontend_threaded": 21,
+    "frontend_direct": 21,
+    "frontend_scalar": 17,
+    "detector_compare": 21
+  },
+  "all_actual_compile_link_loaded_dependencies": 953,
+  "genuinely_unpinned_dependencies": [
+    "/lib/x86_64-linux-gnu/libtbb.so.12"
+  ],
+  "genuinely_pre_pinned_but_validator_lookup_omits": [
+    "/workspace/scratch/basalt-browser-frontend-external/native-build/CMakeFiles/scalar_fast.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o"
+  ],
+  "actual_system_TBB_hash_is_postcompile_discovery": true,
+  "runtime_child_wall_s_spent": 0,
+  "authored_jobs": {
+    "frontend_threaded-default": {
+      "status": "not-executed"
+    },
+    "frontend_direct-default": {
+      "status": "not-executed"
+    },
+    "frontend_scalar-default": {
+      "status": "not-executed"
+    },
+    "frontend_threaded-disabled": {
+      "status": "not-executed"
+    },
+    "frontend_direct-disabled": {
+      "status": "not-executed"
+    },
+    "frontend_scalar-disabled": {
+      "status": "not-executed"
+    },
+    "detector_compare-matrix": {
+      "status": "not-executed"
+    }
+  },
+  "no_original_build_configure_or_regeneration": true,
+  "no_retry_or_source_changes": true,
+  "actual_binary_seal_exists": false,
+  "independent_passed_compiled_admission_exists": false,
+  "native_target_main_executed": false,
+  "public_sensor_rows_or_images_read": false,
+  "WASM_compiled": false,
+  "native_qualified_positions": 0,
+  "live_owned_workers": 0,
+  "owned_process_residue_at_scan": [],
+  "external_artifact_bytes": 4887969,
+  "external_artifacts_retained": true,
+  "independent_actual_evidence_audit_pending": true
+}

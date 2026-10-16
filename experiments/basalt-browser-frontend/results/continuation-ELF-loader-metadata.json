@@ -1,0 +1,49 @@
+{
+  "status": "read-only-ELF-metadata-no-target-main",
+  "targets": {
+    "frontend_threaded": [
+      "0x0000000000000001 (NEEDED)             Shared library: [libtbb.so.12]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopengv.so.1.0]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_core.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_imgproc.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_features2d.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+      "0x000000000000001d (RUNPATH)            Library runpath: [/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release:/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu]"
+    ],
+    "frontend_direct": [
+      "0x0000000000000001 (NEEDED)             Shared library: [libtbb.so.12]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopengv.so.1.0]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_core.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_imgproc.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_features2d.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+      "0x000000000000001d (RUNPATH)            Library runpath: [/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release:/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu]"
+    ],
+    "frontend_scalar": [
+      "0x0000000000000001 (NEEDED)             Shared library: [libtbb.so.12]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_core.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+      "0x000000000000001d (RUNPATH)            Library runpath: [/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release:/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu]"
+    ],
+    "detector_compare": [
+      "0x0000000000000001 (NEEDED)             Shared library: [libopengv.so.1.0]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_core.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_imgproc.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libopencv_features2d.so.410]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+      "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+      "0x000000000000001d (RUNPATH)            Library runpath: [/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release:/workspace/scratch/basalt-public-replay-external/native-prefix/usr/lib/x86_64-linux-gnu]"
+    ]
+  }
+}

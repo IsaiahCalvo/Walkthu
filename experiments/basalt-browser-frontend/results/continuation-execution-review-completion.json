@@ -1,0 +1,29 @@
+{
+  "status": "independent-failed-attempt-evidence-reviewed-build-remains-unadmitted",
+  "independent_audit_sha256": "b858210f6bac46cbbf7dc114e08ef61296da148a4f267924653e3d78db498626",
+  "audited_manifest_preserved_sha256": "35e7e41a6ced3c633a3186093831cca8745a91a01ba294d86b904ae1dbb29cb6",
+  "actual_stage_source_commit": "6f13d1146b3f0d2d6e3749ee7fab5a7d593414a3",
+  "controller_status_remains_failed": true,
+  "compiler_child_exit_code": 0,
+  "inclusive_continuation_wall_s": 137.0446321519994,
+  "original_failed_child_sum_s": 176.67261951600085,
+  "charged_historical_wall_s": 313.71725166800024,
+  "exact_command_set_matches": true,
+  "observed_declared_action_indices": [
+    0,
+    1,
+    5,
+    2,
+    3,
+    4,
+    6
+  ],
+  "independently_verified_four_ELF_bytes": true,
+  "independently_verified_preserved_cache_inputs": 17,
+  "fresh_full_header_runtime_closure_independent_rehash_performed": false,
+  "fresh_full_artifact_admission_still_required": true,
+  "all_seven_authored_jobs_unexecuted": true,
+  "actual_runtime_seal_exists": false,
+  "native_qualified_positions": 0,
+  "pending_text_in_old_outcome_is_historical_and_resolved_here": true
+}
