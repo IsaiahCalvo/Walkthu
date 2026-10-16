@@ -2,25 +2,25 @@
 > walkthu-iphone-motion-check@0.1.0 test
 > node --test recording.test.js walkthrough-controls.test.js upload-core.test.js publisher-auth.test.js
 
-✔ uses a private provisioned credential without modifying the process environment (17.518594ms)
-✔ rejects a credential readable by other users (4.477478ms)
-✔ rejects a credential symlink (5.152654ms)
-✔ supports securely injected credentials and missing sessions (14.577457ms)
-✔ records a background gap without inserting fictitious samples (9.96102ms)
-✔ stopping excludes late sensor callbacks and preserves earlier events (4.535651ms)
-✔ bounded recording reports dropped events rather than silently overwriting (28.410603ms)
-✔ network failure keeps a durable test and reuses its receipt ID when retried (12.031015ms)
-✔ double tap creates one request and one receipt (1.292895ms)
-✔ a primary-key retry confirms delivery but unrelated conflicts do not (21.353694ms)
-✔ new tests cannot overwrite a different pending test (0.766054ms)
-✔ unfinished and oversized recordings cannot be uploaded (151.239062ms)
-✔ UTF-8 accounting handles sensor units and surrogate pairs (1.60678ms)
-✔ pause labels stationary interval while sensors continue and resume begins walking (4.674562ms)
-✔ turn sides and return marker retain their order; stopped controls are rejected (0.922142ms)
-✔ old-session sensor callbacks cannot be mistaken for the new recording (0.815289ms)
-✔ two raw magnetic samples show their actual rate and last delivery time (1.263785ms)
-✔ pedometer samples are cumulative step counts, not callback counts (0.557081ms)
-✔ raw magnetometer interval workaround is limited to iOS SDK 57 (0.469882ms)
+✔ uses a private provisioned credential without modifying the process environment (3.642486ms)
+✔ rejects a credential readable by other users (1.643624ms)
+✔ rejects a credential symlink (1.395523ms)
+✔ supports securely injected credentials and missing sessions (3.387498ms)
+✔ records a background gap without inserting fictitious samples (5.798436ms)
+✔ stopping excludes late sensor callbacks and preserves earlier events (0.425529ms)
+✔ bounded recording reports dropped events rather than silently overwriting (66.763323ms)
+✔ network failure keeps a durable test and reuses its receipt ID when retried (3.904768ms)
+✔ double tap creates one request and one receipt (0.941059ms)
+✔ a primary-key retry confirms delivery but unrelated conflicts do not (2.610217ms)
+✔ new tests cannot overwrite a different pending test (0.559465ms)
+✔ unfinished and oversized recordings cannot be uploaded (186.847514ms)
+✔ UTF-8 accounting handles sensor units and surrogate pairs (0.66727ms)
+✔ pause labels stationary interval while sensors continue and resume begins walking (6.183438ms)
+✔ turn sides and return marker retain their order; stopped controls are rejected (0.485263ms)
+✔ old-session sensor callbacks cannot be mistaken for the new recording (0.244891ms)
+✔ two raw magnetic samples show their actual rate and last delivery time (0.356347ms)
+✔ pedometer samples are cumulative step counts, not callback counts (0.816355ms)
+✔ raw magnetometer interval workaround is limited to iOS SDK 57 (0.675273ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 19
@@ -28,4 +28,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1181.190142
+ℹ duration_ms 568.427303

@@ -8,6 +8,7 @@ import { appendEvent, createRecording, summarize } from './recording';
 import { applyWalkthroughControl, isCurrentRecording, sensorIntervalConfiguration } from './walkthrough-controls';
 import { loadPendingRecording, persistPendingRecording, sendRecording } from './upload';
 import { CameraObservationPanel } from './camera-observations/CameraObservationPanel';
+import { buildCameraStatus } from './camera-observations/status';
 
 const now = () => performance.now();
 const LIMIT_MS = 3 * 60 * 1000;
@@ -72,6 +73,8 @@ export default function App() {
     const recording = log.current;
     if (!recording || recording.stoppedAt) return;
     const clock = now();
+    appendEvent(recording, clock, 'camera-status', buildCameraStatus({ sessionKey: recording.startedAt,
+      status: 'off', reason: 'test-stopped', receiptMs: clock, receivedSessionMs: clock - recording.initialClock.monotonicMs }));
     appendEvent(recording, clock, 'stop', { reason });
     recording.stoppedAt = new Date().toISOString();
     recording.finalElapsedMs = clock - recording.initialClock.monotonicMs;
@@ -315,7 +318,8 @@ export default function App() {
       </View>
       <CameraObservationPanel running={running} sessionKey={log.current?.startedAt ?? 'inactive-test'}
         nowSessionMs={() => log.current ? Math.max(0, now() - log.current.initialClock.monotonicMs) : 0}
-        onSummary={summary => record('camera-observation', summary)} />
+        onSummary={summary => record('camera-observation', summary)}
+        onStatus={status => { if (status.sessionKey === log.current?.startedAt) record('camera-status', status); }} />
       <View style={styles.footer}><Text style={styles.footerText}>{(log.current?.events.length ?? 0).toLocaleString()} events</Text>{log.current?.droppedEvents > 0 && <Text style={styles.stale}>{log.current.droppedEvents} dropped</Text>}</View>
   </ScrollView></SafeAreaView>;
 }

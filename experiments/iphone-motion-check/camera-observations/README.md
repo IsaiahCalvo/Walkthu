@@ -17,6 +17,11 @@ context, texture create/destroy functions, the canonical `VisualFeatureTracker`,
 an explicit session key, receipt/session clock functions and summary callbacks.
 Its public lifecycle is `await start()` and idempotent `dispose()`.
 
+All retained native ready/context/error callbacks and pipeline callbacks pass
+through a per-component lifetime guard. After old-session cleanup they cannot
+set state or disable a newly enabled session. React effect cleanup/replay can
+reactivate the same mounted component; a separate session owns a separate guard.
+
 The fixed budget is 160×120 RGBA at no more than eight read attempts per second.
 The canonical `experiments/visual-features/tracker.js` performs grayscale,
 FAST and forward/backward Lucas–Kanade checks. It is imported through Metro's
@@ -39,6 +44,16 @@ read-attempt ordinal, source pixel-frame/epoch, receipt clocks and explicit
 unknowns. The existing recording append function applies its original limits.
 No pixels, camera images, feature coordinate arrays or new image journal leave
 the controller. There is no metric pose or walking-heading output.
+Camera status metadata records default-off, initialization, permission request,
+denial, permission granted, explicit off, missing native support, failures and
+background transitions. Permission granted is warming/unknown, never camera
+acquisition or pose availability. Duplicate states are suppressed; at most 64
+status transitions are emitted per recording, with the last marking the status
+limit. Stop appends one additional off/test-stopped status before freezing the
+existing recording, subject to its unchanged overall event bound. Session-key
+checks reject statuses targeting a different recording. Clocks are receipt-only;
+no error strings, image/feature arrays or position are included. Abrupt process
+termination cannot guarantee a final status; its cause remains unknown.
 
 Run from the lab directory:
 

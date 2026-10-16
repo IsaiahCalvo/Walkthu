@@ -114,7 +114,7 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
 class CameraModeGate {
   constructor({ requestPermission, onChange }) { this.requestPermission = requestPermission; this.onChange = onChange; this.active = false; this.disposed = false; this.token = 0; this.state = { enabled: false, pending: false, reason: 'off' }; }
   emit(next) { this.state = next; if (!this.disposed) this.onChange({ ...next }); }
-  setActive(active) { this.active = active; if (!active) this.disable('test-inactive-or-background'); }
+  setActive(active, reason = 'test-inactive-or-background') { this.active = active; if (!active) this.disable(reason); }
   disable(reason = 'off') { this.token++; this.emit({ enabled: false, pending: false, reason }); }
   async enable() {
     if (this.disposed || !this.active || this.state.pending || this.state.enabled) return;
@@ -122,7 +122,8 @@ class CameraModeGate {
     try {
       const permission = await this.requestPermission();
       if (token !== this.token || this.disposed || !this.active) return;
-      this.emit({ enabled: permission?.granted === true, pending: false, reason: permission?.granted === true ? 'on' : 'camera-denied' });
+      this.emit({ enabled: permission?.granted === true, pending: false,
+        reason: permission?.granted === true ? 'on' : permission?.granted === false ? 'camera-denied' : 'camera-unavailable' });
     } catch { if (token === this.token && !this.disposed) this.emit({ enabled: false, pending: false, reason: 'camera-unavailable' }); }
   }
   dispose() { this.token++; this.disposed = true; this.active = false; this.state = { enabled: false, pending: false, reason: 'disposed' }; }

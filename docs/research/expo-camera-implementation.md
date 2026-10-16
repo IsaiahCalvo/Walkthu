@@ -27,6 +27,13 @@ deletes its own GPU resources and destroys the native camera texture. Late
 texture resolution after disposal destroys the returned texture instead of
 reading it. Foreground return requires explicit enabling again.
 
+A follow-up review found native `onMountError`, ready and GL-context callbacks
+could outlive a camera component. They now share a per-component active-lifetime
+guard with pipeline callbacks. Cleanup disables that guard before disposal, so
+an old session cannot mutate state or disable a newer enabled session. A
+regression drives retained callbacks from an old session against a newly enabled
+permission gate and verifies that only the current session can disable it.
+
 The predeclared protocol fixes 160×120 RGBA readbacks at no more than eight
 read attempts per second and summaries no more than once per second. There is
 at most one scheduled/read/frontend operation. Images and feature coordinates
@@ -34,6 +41,21 @@ are neither journaled nor appended/uploaded. Summaries retain quality/counts,
 reasons, read ordinals, copied receipt clocks, pixel-frame/epoch and explicit
 unknowns. Interval state counts preserve repeated-image failures between the
 one-second summaries. These are policy bounds, not measured phone throughput.
+
+Camera status metadata now records default-off, native initialization, permission
+request, denial, permission granted, missing support, render/preview/texture/
+readback failure, explicit off and background transitions. Permission granted
+means warming with unknown image/pose availability. The pure dispatcher suppresses
+identical consecutive transitions and caps emissions at 64 per recording, with
+an explicit status-limit marker. Stop appends one additional off/test-stopped
+status immediately before its original stop event and freeze; this avoids both
+post-stop writes and recursion through the recorder’s time-limit check. All
+appends retain the original overall event bound/drop counter. The App callback
+checks the explicit session key so an old status cannot target a newer test.
+Status values retain receipt clocks and explicit acquisition/native-ID/pose
+unknowns; arbitrary error text is rejected. Abrupt termination still cannot
+guarantee a final event, and event-limit drops remain explicit rather than
+claimed complete status coverage.
 
 ## Exact pixel and clock contract
 
@@ -83,7 +105,7 @@ Exact commands and SHA-256 values are saved in
 Commands ran in that isolated lab with Node, not Hermes or an iPhone:
 
 - Existing recorder/control/upload/publisher unit tests: **19 passed**, zero failed.
-- New camera tests: **12 passed**, zero failed. The fake native GL boundary
+- New camera tests: **18 passed**, zero failed. The fake native GL boundary
   exercises shader compilation/linking, actual draw/read calls, row flip,
   framebuffer/error cleanup, timer budgets and asynchronous lifecycle. Actual
   canonical FAST/LK executes on authored images, including unchanged pixels.
@@ -92,21 +114,21 @@ Commands ran in that isolated lab with Node, not Hermes or an iPhone:
 - Expo dependency check exited zero: dependencies up to date. It explicitly
   warns offline dependency validation is unreliable; this is a local bundled
   SDK-range check, not a fresh online certification or installed-binary proof.
-- Plain-JS iOS Metro export exited zero, **645 modules**, **1,029,736 bytes**.
+- Plain-JS iOS Metro export exited zero, **647 modules**, **1,033,315 bytes**.
   This is a build/export check, not Hermes execution or a native build.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | Frozen camera protocol | `c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2` |
-| Camera pipeline | `f9ee1c29509542209093871da43a27d8e723b25784cd95819b792513128785d5` |
+| Camera pipeline | `e44bb7ed53a14bed61fbeeaa5fbb1a2153e8e5560edf74792a51fa9a23128cd8` |
 | Dependency lock | `786b2ae6f23754bae7ee4f0948be5d0a3b9202235d5211a6eb250684da8b1f42` |
 | Reused canonical tracker | `7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9` |
 | Reused JSfeat subset | `a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97` |
-| Exported plain JS iOS bundle | `5cde29b725c0c63e0d7667a2ee519f3034676481828ca962fc90b48ce5791a47` |
-| Export metadata | `bbdec53e2475dada5301f9ea3ea999d6d183a46d7a23ae8e3c5476a1309c34a2` |
+| Exported plain JS iOS bundle | `2a3af4726ac5577f990e4ae3e4cf86aca0eae698dc764d69be96006eb989b49a` |
+| Export metadata | `8b46f2b125d9162ad427af49699e8bc04d13ad70f31b436a2864c36a181a0738` |
 
 The output bundle is
-`/workspace/scratch/indoor-expo-camera-export-final/_expo/static/js/ios/index-420bc61fc56c07e4548fb4b133024875.js`.
+`/workspace/scratch/indoor-expo-camera-export-status-final/_expo/static/js/ios/index-d7430c1f8f030644ff459186f6098b2f.js`.
 The unchanged `app.json` hash is recorded for comparison, not committed as a
 manifest change. Export logs and both test logs are retained under validation.
 

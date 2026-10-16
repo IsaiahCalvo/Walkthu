@@ -5,6 +5,8 @@ const { pathToFileURL } = require('node:url');
 const { readFileSync } = require('node:fs');
 const { createHash } = require('node:crypto');
 const { createCameraObservationPipeline, createPixelRenderer, CameraModeGate, CAMERA_OBSERVATION_CONFIG } = require('./pipeline');
+const { createCameraSessionCallbacks } = require('./session-callbacks');
+const { buildCameraStatus, createCameraStatusDispatcher, cameraModeStatus } = require('./status');
 let VisualFeatureTracker;
 test.before(async () => {
   const base = process.env.WALKTHU_VISUAL_FEATURES_PATH || path.resolve(__dirname, '../../visual-features');
@@ -144,4 +146,83 @@ test('unmount invalidates late permission callbacks and never invokes a recorder
   assert.match(entry, /require\('\.\/NativeCameraObservationPanel'\)/);
   const source = entry + readFileSync(path.join(__dirname, 'NativeCameraObservationPanel.js'), 'utf8');
   assert.ok(!source.includes("control('pause')") && !source.includes('pauseAsync') && !source.includes('recordAsync') && !source.includes('takePictureAsync'));
+});
+test('retained native callbacks from a stopped old session cannot disable a newly enabled session', async () => {
+  const deliveries = [];
+  const gate = new CameraModeGate({ requestPermission: async () => ({ granted: true }), onChange() {} });
+  gate.setActive(true); await gate.enable();
+  const makeSession = name => createCameraSessionCallbacks({
+    onReady: () => deliveries.push(`${name}:ready`),
+    onContext: context => deliveries.push(`${name}:${context}`),
+    onSummary: summary => deliveries.push(`${name}:${summary}`),
+    onFailure: reason => { deliveries.push(`${name}:${reason}`); gate.disable(reason); },
+  });
+  const old = makeSession('old'); old.callbacks.onReady(); old.setActive(false);
+  gate.setActive(false); gate.setActive(true); await gate.enable();
+  const current = makeSession('new');
+  old.callbacks.onFailure('late-preview-error'); old.callbacks.onReady();
+  old.callbacks.onContext('late-context'); old.callbacks.onSummary('late-summary');
+  assert.equal(gate.state.enabled, true); assert.deepEqual(deliveries, ['old:ready']);
+  current.callbacks.onReady(); current.callbacks.onContext('current-context');
+  current.callbacks.onFailure('current-preview-error');
+  assert.equal(gate.state.enabled, false);
+  assert.deepEqual(deliveries, ['old:ready', 'new:ready', 'new:current-context', 'new:current-preview-error']);
+  current.setActive(false); gate.dispose();
+});
+test('same mounted session supports effect cleanup/replay but callbacks stay inert after final cleanup', () => {
+  const deliveries = [], session = createCameraSessionCallbacks({ onReady: () => deliveries.push('ready') });
+  const retainedNativeCallback = session.callbacks.onReady;
+  session.setActive(false); retainedNativeCallback(); assert.deepEqual(deliveries, []);
+  session.setActive(true); retainedNativeCallback(); assert.deepEqual(deliveries, ['ready']);
+  session.setActive(false); retainedNativeCallback(); assert.deepEqual(deliveries, ['ready']);
+});
+test('camera status history preserves permission/failed/background/off without claiming readable camera or pose', async () => {
+  let time = 10;
+  const observations = [], dispatcher = createCameraStatusDispatcher({ sessionKey: 'status-session', nowPerformance: () => time++,
+    nowSessionMs: () => time - 10, onStatus: observation => observations.push(observation) });
+  const gate = new CameraModeGate({ requestPermission: async () => ({ granted: true }),
+    onChange: mode => dispatcher.emit(...cameraModeStatus(mode)) });
+  dispatcher.emit('off', 'default-off'); gate.setActive(true); await gate.enable();
+  gate.disable('camera-preview-unavailable'); await gate.enable(); gate.setActive(false, 'app-background');
+  dispatcher.emit('unsupported', 'native-module-unavailable'); dispatcher.emit('failed', 'native-view-render-failed');
+  dispatcher.emit('off', 'test-stopped');
+  assert.deepEqual(observations.map(({ status, reason }) => [status, reason]), [
+    ['off', 'default-off'], ['requesting', 'requesting-camera'], ['warming', 'permission-granted'],
+    ['failed', 'camera-preview-unavailable'], ['requesting', 'requesting-camera'], ['warming', 'permission-granted'],
+    ['suspended', 'app-background'], ['unsupported', 'native-module-unavailable'], ['failed', 'native-view-render-failed'], ['off', 'test-stopped'],
+  ]);
+  for (const value of observations) {
+    assert.equal(value.sessionKey, 'status-session'); assert.equal(value.nativeFrameId, null); assert.equal(value.captureTimestamp, null);
+    assert.equal(value.acquisitionQualification, 'unknown'); assert.equal(value.metricPose, null); assert.equal(value.walkingHeadingRad, null);
+    assert.equal(value.state, 'unknown'); assert.equal(value.receiptClock.mappedSessionMs, null);
+    assert.equal(value.receiptClock.semantics, 'receipt-only'); assert.ok(Number.isFinite(value.receiptClock.value));
+    assert.ok(!('data' in value) && !('tracks' in value)); assert.doesNotThrow(() => JSON.stringify(value));
+  }
+  gate.dispose();
+});
+test('denial and request failure remain explicit; duplicate transitions and hostile toggling are bounded', async () => {
+  for (const permission of [async () => ({ granted: false }), async () => { throw Error('private detail not logged'); }]) {
+    const values = [], dispatcher = createCameraStatusDispatcher({ sessionKey: 'session', nowPerformance: () => 100,
+      nowSessionMs: () => 0, onStatus: value => values.push(value) });
+    const gate = new CameraModeGate({ requestPermission: permission, onChange: mode => dispatcher.emit(...cameraModeStatus(mode)) });
+    gate.setActive(true); await gate.enable(); assert.ok(['denied', 'failed'].includes(values.at(-1).status));
+    const count = values.length; assert.equal(dispatcher.emit(...cameraModeStatus(gate.state)), false); assert.equal(values.length, count);
+    for (let i = 0; i < 100; i++) dispatcher.emit(i % 2 ? 'off' : 'warming', i % 2 ? 'explicit-off' : 'permission-granted');
+    assert.equal(values.length, 64); assert.equal(values.at(-1).reason, 'status-limit'); gate.dispose();
+  }
+});
+test('invalid status clocks remain unknown and status accepts no arbitrary raw failure payload', () => {
+  const values = [], dispatcher = createCameraStatusDispatcher({ sessionKey: 'session', nowPerformance: () => NaN,
+    nowSessionMs: () => { throw Error('unavailable'); }, onStatus: value => values.push(value) });
+  dispatcher.emit('failed', 'camera-unavailable'); assert.equal(values[0].receiptClock.value, null); assert.equal(values[0].receivedSessionMs, null);
+  assert.throws(() => buildCameraStatus({ sessionKey: '', status: 'off', reason: 'explicit-off' }), TypeError);
+  assert.throws(() => dispatcher.emit('failed', 'arbitrary-error-with-private-data'), TypeError);
+  assert.equal(values.length, 1);
+});
+test('missing/malformed permission result is unavailable rather than invented permission denial', async () => {
+  for (const response of [null, undefined, {}, { status: 'granted' }, { granted: 'true' }]) {
+    const gate = new CameraModeGate({ requestPermission: async () => response, onChange() {} });
+    gate.setActive(true); await gate.enable(); assert.equal(gate.state.enabled, false);
+    assert.equal(gate.state.reason, 'camera-unavailable'); gate.dispose();
+  }
 });

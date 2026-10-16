@@ -1,20 +1,26 @@
-✔ protocol budget is fixed before native-boundary tests (33.781639ms)
-✔ native GL path compiles, links, draws to its bounded framebuffer and uses actual readPixels (16.470388ms)
-✔ real frontend consumes native-boundary pixels; summaries are throttled and contain no image or feature arrays (418.877106ms)
-✔ repeated pixels remain freshness unknown in real frontend and interval aggregates retain that loss (114.969745ms)
-✔ disposing before camera texture resolves releases it without drawing or scheduling (0.802931ms)
-✔ stop/unmount cancels pending read and releases native texture once, with no late summaries (0.46142ms)
-✔ shader/framebuffer/native read failure releases GPU/camera resources and stays failed (1.885915ms)
-✔ missing native camera integration fails explicitly rather than claiming a working capture (1.250924ms)
-✔ camera is default off and never requests permission merely because the normal test starts (0.536035ms)
-✔ explicit enabling requests camera only, denial and permission failure never enable it (0.913221ms)
-✔ background/stop invalidates in-flight permission; foreground does not auto-enable (0.426821ms)
-✔ unmount invalidates late permission callbacks and never invokes a recorder or audio pause API (1.409879ms)
-ℹ tests 12
+✔ protocol budget is fixed before native-boundary tests (19.32959ms)
+✔ native GL path compiles, links, draws to its bounded framebuffer and uses actual readPixels (10.417215ms)
+✔ real frontend consumes native-boundary pixels; summaries are throttled and contain no image or feature arrays (388.000776ms)
+✔ repeated pixels remain freshness unknown in real frontend and interval aggregates retain that loss (83.235349ms)
+✔ disposing before camera texture resolves releases it without drawing or scheduling (0.931746ms)
+✔ stop/unmount cancels pending read and releases native texture once, with no late summaries (0.241312ms)
+✔ shader/framebuffer/native read failure releases GPU/camera resources and stays failed (0.908711ms)
+✔ missing native camera integration fails explicitly rather than claiming a working capture (0.495879ms)
+✔ camera is default off and never requests permission merely because the normal test starts (0.975516ms)
+✔ explicit enabling requests camera only, denial and permission failure never enable it (0.624452ms)
+✔ background/stop invalidates in-flight permission; foreground does not auto-enable (0.363054ms)
+✔ unmount invalidates late permission callbacks and never invokes a recorder or audio pause API (0.946464ms)
+✔ retained native callbacks from a stopped old session cannot disable a newly enabled session (0.574343ms)
+✔ same mounted session supports effect cleanup/replay but callbacks stay inert after final cleanup (1.710324ms)
+✔ camera status history preserves permission/failed/background/off without claiming readable camera or pose (0.844634ms)
+✔ denial and request failure remain explicit; duplicate transitions and hostile toggling are bounded (1.374761ms)
+✔ invalid status clocks remain unknown and status accepts no arbitrary raw failure payload (0.640513ms)
+✔ missing/malformed permission result is unavailable rather than invented permission denial (0.498049ms)
+ℹ tests 18
 ℹ suites 0
-ℹ pass 12
+ℹ pass 18
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1355.757832
+ℹ duration_ms 832.584393

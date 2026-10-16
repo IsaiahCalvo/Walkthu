@@ -4,15 +4,23 @@ import { Camera, CameraView } from 'expo-camera';
 import { GLView } from 'expo-gl';
 import { VisualFeatureTracker } from '@walkthu/visual-features/tracker.js';
 import { CameraModeGate, createCameraObservationPipeline } from './pipeline';
+import { createCameraSessionCallbacks } from './session-callbacks';
+import { cameraModeStatus } from './status';
 
 function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
-  const camera = useRef(null), surface = useRef(null), pipeline = useRef(null), alive = useRef(true);
+  const camera = useRef(null), surface = useRef(null), pipeline = useRef(null), lifetime = useRef(null);
   const [ready, setReady] = useState(false), [context, setContext] = useState(null);
   const callbacks = useRef({ nowSessionMs, onSummary, onFailure });
   callbacks.current = { nowSessionMs, onSummary, onFailure };
+  if (!lifetime.current) lifetime.current = createCameraSessionCallbacks({
+    onReady: () => setReady(true), onContext: value => setContext(value),
+    onSummary: value => callbacks.current.onSummary(value),
+    onFailure: reason => callbacks.current.onFailure(reason),
+  });
+  const guarded = lifetime.current.callbacks;
   useEffect(() => {
-    alive.current = true;
-    return () => { alive.current = false; pipeline.current?.dispose(); pipeline.current = null; };
+    lifetime.current.setActive(true);
+    return () => { lifetime.current.setActive(false); pipeline.current?.dispose(); pipeline.current = null; };
   }, []);
   useEffect(() => {
     if (!ready || !context || !camera.current || !surface.current) return;
@@ -21,38 +29,38 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
       createCameraTextureAsync: () => view.createCameraTextureAsync(source),
       destroyCameraTextureAsync: texture => view.destroyObjectAsync(texture),
       nowPerformance: () => performance.now(), nowSessionMs: () => callbacks.current.nowSessionMs(),
-      onSummary: summary => { if (alive.current) callbacks.current.onSummary(summary); },
-      onFailure: reason => { if (alive.current) callbacks.current.onFailure(reason); } });
+      onSummary: guarded.onSummary, onFailure: guarded.onFailure });
     pipeline.current = current; void current.start();
     return () => { current.dispose(); if (pipeline.current === current) pipeline.current = null; };
   }, [ready, context, sessionKey]);
   return <View style={styles.preview}>
     <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" mute
-      onCameraReady={() => setReady(true)} onMountError={() => callbacks.current.onFailure('camera-preview-unavailable')} />
-    <GLView ref={surface} style={styles.gl} msaaSamples={0} onContextCreate={setContext} />
+      onCameraReady={guarded.onReady} onMountError={() => guarded.onFailure('camera-preview-unavailable')} />
+    <GLView ref={surface} style={styles.gl} msaaSamples={0} onContextCreate={guarded.onContext} />
   </View>;
 }
 
 /** Camera stays off unless explicitly enabled during an existing foreground test. */
-export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, requestOnMount = false }) {
+export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, onStatus, requestOnMount = false }) {
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [mode, setMode] = useState({ enabled: false, pending: false, reason: 'off' });
   const [summary, setSummary] = useState(null);
   const gate = useRef(null), mounted = useRef(false);
+  const statusCallback = useRef(onStatus); statusCallback.current = onStatus;
   useEffect(() => {
     mounted.current = true;
     gate.current = new CameraModeGate({ requestPermission: () => Camera.requestCameraPermissionsAsync(),
-      onChange: next => { if (mounted.current) setMode(next); } });
+      onChange: next => { if (mounted.current) { setMode(next); statusCallback.current(...cameraModeStatus(next)); } } });
     gate.current.setActive(running && AppState.currentState === 'active');
     if (requestOnMount) void gate.current.enable();
     const listener = AppState.addEventListener('change', state => {
       const active = state === 'active';
-      if (!active) gate.current.setActive(false);
+      if (!active) gate.current.setActive(false, 'app-background');
       setForeground(active);
     });
     return () => { mounted.current = false; listener.remove(); gate.current.dispose(); };
   }, []);
-  useEffect(() => { gate.current.setActive(running && foreground); }, [running, foreground]);
+  useEffect(() => { gate.current.setActive(running && foreground, !running ? 'test-stopped' : 'app-background'); }, [running, foreground]);
   const enabled = running && foreground && mode.enabled;
   return <View style={styles.card}>
     <View style={styles.row}><Text style={styles.title}>Camera · optional</Text>
