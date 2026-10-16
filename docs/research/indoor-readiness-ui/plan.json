@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-indoor-readiness-ui-check/v1",
+  "source_commit": "b943bdc9c3d887b1528400fa4bce5eca08bf1df4",
+  "output": "attempt-1",
+  "whole_cap_s": 240,
+  "work_cap_s": 210,
+  "cpu": 4,
+  "node_heap_mib": 384,
+  "workers": 1,
+  "physical_memory_estimate_bytes": 805306368,
+  "estimate_not_quota": true,
+  "guest_cpu": 0,
+  "whole_application_pass": false,
+  "trees": {
+    "apps": "e1598e2419c55c4ca1e71bb052f8be798fa3bd8e",
+    "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "875edfcc6e4935ba9df642e3c731fe5d81fb9b4d"
+  },
+  "files": {
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-readiness-ui/check.py": "7a10a513188241928a069a6904a67751787450ae4b84f80ae3577f70e51ae155",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/continuity/resource_watch.py": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/run_trace.py": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+  },
+  "commands": [
+    {
+      "name": "panel-tests",
+      "cap_s": 120,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ]
+    },
+    {
+      "name": "scoped-lint",
+      "cap_s": 45,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx"
+      ]
+    }
+  ]
+}
