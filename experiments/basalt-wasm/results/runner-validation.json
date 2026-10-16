@@ -36,11 +36,12 @@
     "SIGKILL may leave child alive; enclosing supervisor cleanup required",
     "One active runner per output prefix"
   ],
-  "review": "Independent review found three defects; all fixed with regression tests; final snapshot audit pending",
+  "review": "Independent frozen7d1f7fb snapshot auditpassed; independentlyreran10tests0fail1487.190ms",
   "fixed_review_findings": [
     "postchild output validation failure incorrectly retainedexit0; nowexit1",
     "async validator could reject aftersuccess; explicitsync-onlycontract",
     "receipt.json collision; nowreserved"
   ],
-  "original_validation_manifest_scope": "Snapshot at9c25f6d; additive README/current-report changes do not rewrite prior source/result evidence"
+  "original_validation_manifest_scope": "Snapshot at9c25f6d; additive README/current-report changes do not rewrite prior source/result evidence",
+  "independent_audit_sha256": "92aed496ceeacfb339fc8ce6352b529187f7b5cb0347f8414717b4baff718701"
 }

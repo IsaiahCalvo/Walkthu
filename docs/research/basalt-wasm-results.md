@@ -137,7 +137,10 @@ bounds, reserved receipt names and rejected async validators. These validate orc
 repeated and its original evidence/source manifest stays unchanged. SIGKILL can
 leave an owned child process alive, so an external supervisor must also clean up
 that child process group; the fresh receipt remains pending instead of success.
-Use one runner per prefix. [Runner validation][runner] records the separate stage.
+Use one runner per prefix. Independent review reran all10 tests (0fail,1.487s),
+verified the frozen source/inventory and found no remaining blocking defect.
+[Runner validation][runner] records the separate stage; the original validation
+manifest describes the9c25f6d snapshot, before these additive README/report changes.
 
 ## What this enables next
 

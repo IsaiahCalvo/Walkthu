@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "audit": "independent_read_only_real_Basalt_WASM_component_source_artifact_and_boundary_audit",
+  "passed": true,
+  "blocking_findings": [],
+  "nonblocking_findings": [
+    {
+      "severity": "nonblocking_orchestration_limitation",
+      "issue": "External timeout can terminate frozen checker before JS catch records failure, and startup does not remove earlier execution.json; path alone is not fresh success evidence",
+      "status": "Explicitly documented in final report; current successful frozen run preserved; parent authorized separate checked-runner follow-up",
+      "current_numeric_run_invalidated": false
+    }
+  ],
+  "commands": [
+    "timeout --signal=TERM 15s node /tmp/walkthu-basalt-wasm-independent-guards.cjs",
+    "python /tmp/walkthu-basalt-wasm-independent-audit.py"
+  ],
+  "independent_cheap_actual_WASM_probe": {
+    "passed": true,
+    "assertions": 97,
+    "wasm_sha256": "3a692acc6a722969f10feba73bf4792507abe011d5067ea8c49579b93e7cd391",
+    "wasm_bytes": 2771440,
+    "actual_imports": 10,
+    "host_calls": 0,
+    "observed_memory_bytes": 16777216,
+    "checks": {
+      "actual_original_WASM_binary_executed": true,
+      "int64_max_exact_roundtrip": true,
+      "one_ns_increment_preserved": true,
+      "gap_100ms_inclusive_and_plus_one_ns_rejected": true,
+      "invalid_reset_hides_stale_prediction_and_watermark": true,
+      "poison_requires_reset": true,
+      "nonfinite_and_wrong_frame_rejected": true,
+      "prediction_index_bounds_enforced": true,
+      "host_imports_all_throwing_and_unused": true
+    },
+    "limits": [
+      "Cheap actual-WASM boundary probes only, no duplicate browser/native/full-motion comparison",
+      "Zero gyro guard/motion coverage does not qualify nonzero angular dynamics, carry or walking heading",
+      "Memory size observed, not an enforced maximum; no Go/full VIO/phone/device qualification"
+    ]
+  },
+  "checks": {
+    "actual_WASM_binary_magic_module_and_export_calls_verified": true,
+    "unchanged_upstream_integrate_and_predictState_no_JS_numeric_stub": true,
+    "same_frozen_CABI_source_in_native_and_WASM_commands": true,
+    "frozen_commit_source_and_actual_binary_hashes_match": true,
+    "upstream_header_license_audit_commits_cleanliness_and_dependency_archive_pins_verified": true,
+    "official_SDK_expected_metadata_pin_matches_rehashed_cached_archive": true,
+    "source_extraction_byte_entry_path_link_device_caps_reviewed": true,
+    "native_and_JS_assertion_totals_independently_recomputed": true,
+    "saved_Node_and_browser_numeric_guard_aggregates_reconcile": true,
+    "exact_ns_string_to_int64_boundary_and_output_index_guards_independently_executed": true,
+    "new_actual_WASM_probe_all_host_imports_throwing_and_unused": true,
+    "compiler_timeout_failure_metadata_reviewed_not_executed": true,
+    "browser_timeout_stale_result_limitation_retained": true,
+    "zero_gyro_no_rotation_or_carry_scope_preserved": true,
+    "component_only_no_full_VIO_Go_phone_metric_claim": true
+  },
+  "aggregate_recomputed": {
+    "native_assertions": 488,
+    "Node_and_browser_assertions_each": 506,
+    "declared_guard_cases": 13,
+    "authored_motion_cases": 2,
+    "max_native_WASM_difference": 0,
+    "max_analytic_error": 8.881784197001252e-15,
+    "independent_boundary_assertions": 97,
+    "observed_WASM_bytes": 2771440,
+    "observed_linear_memory_bytes": 16777216
+  },
+  "source_sha256": {
+    "component.cpp": "6c40bc9288a5ad36b975dae23d353d251868ba413f4879045d4726d17ac02974",
+    "check.cjs": "dd30b384a744c8f5d5dcbb08a31d8fd030dd8d465d13905cff53140c34b9bfc1",
+    "build.py": "d792d379c40b9b5bf38b1eb1fa81aa0c9cbd33b1b2f96c555136afeea0a93960",
+    "acquire_tool.py": "f5c94373b0a40c70cfe8c7047bf9b2576935648383fc8e86003bd6a7a4616eca",
+    "protocol.md": "9ff734ab0a50abdcf74cbedc7ae6526e1f988bda5dd16f0874e40b000c50cd8e",
+    "source-pins.json": "f7f0b7f19ec4e3cdd635a91fcd2960c8dd88737355488b88f19e7177d974e1e8",
+    "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+  },
+  "artifact_sha256": {
+    "results/build.json": "484a86d917fad24735b681cf747312433b3c00b0b188410024a5f6590718f204",
+    "results/execution.json": "d0d3d39dafb0ddec51d3bdf006a66b9a6e18c0bd37d9444bedd16ce77e5e6234",
+    "results/native-aggregate.json": "87cae5e6968bb0ac4b8265cdf7883b40ec19c2d6d8de40082d0bd3dba3593f0e",
+    "results/acquisition.json": "afe1c7b1c8468a831404092db98d011bb533e659f6af9be777bdc52989bd0a6c"
+  },
+  "report_sha256": "1645ce1a4cf675f40b21074ebe981215c09f012ba80877e0880b81f5f03b1545",
+  "independent_guard_artifact_sha256": "1628606fe92a43f25fb7b707757a4cf2048f7770541e5fa2983655d277909cf6",
+  "limits": [
+    "No duplicate full compile,43-second browser run,native motion replay,network download,private data or raw sensor/trajectory rows accessed",
+    "Original Node/browser/native two-case parity is source/aggregate-reviewed, not independently rerun; the97 new cheap checks execute the exact compiled WASM separately",
+    "Two known-frame ideal cases have zero gyro/bias; no nonzero angular dynamics, carry, heading, drift, calibration or real-motion qualification",
+    "Archive hashes and extraction guard code verified; no second extraction or replay of2020-file dependency inventory performed",
+    "Expected SDK digest comes from existing official-release-metadata pin viaHTTPS, not an independently verified signature or fresh metadata fetch",
+    "Compiler timeout catch/persistence inspected; no forced timeout or browser-interruption test in this frozen stage. Checker interruption/stale-file finding remains a follow-up",
+    "16MiB is observed/initial memory, not enforced maximum or long-run heap/battery/phone throughput qualification",
+    "Actual component uses hardcoded authored gravity/frame/epoch and zero biases; no camera, visual fusion, full VIO, Go/WKWebView, native acquisition timing or indoor metric position qualification",
+    "Validation review-state/publication inventory may be finalized after this snapshot audit; its file hashes were checked without embedding a circular manifest hash"
+  ]
+}

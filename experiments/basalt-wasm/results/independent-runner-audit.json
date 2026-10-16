@@ -1,0 +1,69 @@
+{
+  "format": "walkthu-independent-audit-v1",
+  "scope": "Basalt checked-runner orchestration only; independent read-only source/aggregate/test audit",
+  "status": "pass-with-explicit-limits",
+  "source_snapshot": "7d1f7fbe0eb84161a42afbbd1b2df3a0a9184934",
+  "files": {
+    "experiments/basalt-wasm/checked-runner.cjs": {
+      "bytes": 6401,
+      "sha256": "516561de9bf4b42726d9a37c720f3efafbf795cdaf493b50373a0135cfe1b7c8"
+    },
+    "experiments/basalt-wasm/checked-runner.test.cjs": {
+      "bytes": 5998,
+      "sha256": "ab812cd58129d0b6160e59507597eff1b7b1081e844a00d21fefc8ce834d6fc3"
+    },
+    "experiments/basalt-wasm/results/runner-validation.json": {
+      "bytes": 1798,
+      "sha256": "0ef8bcb5ea653655fdb422f9d44e5bd1564de81ef21637197b00fb69d4967cbb"
+    },
+    "experiments/basalt-wasm/README.md": {
+      "bytes": 3200,
+      "sha256": "55ef3860eac6960c9e68c5f057eb66b98fd4ccf44bc9ee25c4e6d2d005814594"
+    },
+    "docs/research/basalt-wasm-results.md": {
+      "bytes": 11278,
+      "sha256": "5ec6b55fbf65bcc7cb95228122800ad8a7547bb3bfbe6cf58b08d4a120d9020f"
+    },
+    "experiments/basalt-wasm/check.cjs": {
+      "bytes": 6305,
+      "sha256": "dd30b384a744c8f5d5dcbb08a31d8fd030dd8d465d13905cff53140c34b9bfc1"
+    }
+  },
+  "inventory_checks": {
+    "checked-runner.cjs": true,
+    "checked-runner.test.cjs": true,
+    "README.md": true
+  },
+  "command": "node --test experiments/basalt-wasm/checked-runner.test.cjs > /tmp/walkthu-basalt-checked-runner-independent-tests.log 2>&1",
+  "exit_code": 0,
+  "independent_tests": {
+    "passed": 10,
+    "failed": 0,
+    "duration_ms": 1487.189972,
+    "log": "/tmp/walkthu-basalt-checked-runner-independent-tests.log",
+    "log_identity": {
+      "bytes": 945,
+      "sha256": "69138cbaa8d81496f61513802347323026f5c776a3910e788ca04bbf4b01a983"
+    }
+  },
+  "methods": [
+    "Reviewed frozen runner control flow, owned UUID outputs, fresh pending publication before input copy/spawn, bounded regular input/output files, exact copied input hashes, process-group timeout/handled signal outcomes, fail-closed output validation, and synchronous validator contract.",
+    "Independently ran all ten authored failure-lifecycle tests; no compiler, original numeric/browser replay, network, or private input access.",
+    "Verified all three listed runner inventory hashes and unchanged original frozen checker SHA.",
+    "Reviewed report/README scope and forced-termination limitations."
+  ],
+  "resolved_findings": [
+    "Post-child output validation failure retained zero exit: changed null or zero to one; exact nonzero exit preserved; regression assertions pass.",
+    "Async validators could reject after success: explicitly unsupported thenables now fail and consume rejection; fulfilled/rejected async regressions pass.",
+    "receipt.json output/input collision: reserved preflight; regressions pass."
+  ],
+  "limits": [
+    "One active runner per output prefix is required. current.json owner read then rename is not cross-process compare-and-swap; per-run receipts remain authoritative.",
+    "Unhandleable parent SIGKILL can leave detached child alive; enclosing supervisor must clean up its process group. Fresh pending is unknown, never success.",
+    "Validators are synchronous only; asynchronous validators fail explicitly.",
+    "This follow-up ran authored child orchestration tests, not the 43.449-second actual browser/checker path under the new runner. Original successful numeric evidence and source snapshot remain separate.",
+    "No full VIO, phone, Expo Go, real-world IMU, rotation or carry qualification follows from this wrapper.",
+    "No hostile concurrently mutating filesystem or process sandbox guarantee is claimed."
+  ],
+  "next_step": "Persist this separate audit and final additive runner inventory; integrate the versioned runner without rewriting original numeric evidence."
+}
