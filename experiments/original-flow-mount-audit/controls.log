@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-original-flow-mount-audit
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:06:09
+   Duration  3.51s (transform 2.08s, setup 0ms, import 2.57s, tests 216ms, environment 0ms)
+
