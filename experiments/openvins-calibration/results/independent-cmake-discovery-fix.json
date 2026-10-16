@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "Read-only source-only CMake discovery repair delta from4ca6866 to b7cfa12; no configure/compiler/sensor execution",
+  "freeze_sha256": "af172cfff9af10bf3da1e8997f5c42f780ea5cd2a08ff4099eacf9a1fc134a6e",
+  "owned_pins_checked": 37,
+  "failures": [],
+  "builder_sha256": "7ea344636c1d60ea70f37b097968d4592b2c920815d22145438a0ed3f4d29bbf",
+  "reviewed_delta": [
+    "Existing real-eight OpenCV4 descriptor first in CMAKE_PREFIX_PATH before isolated nativeprefix",
+    "CMAKE_IGNORE_PATH excludes only known incomplete stockOpenCVconfigdirectory",
+    "Descriptor version3 rejection/eight actual ELF targets/numerics/configpriors/driver unchanged",
+    "Retained prior failedconfigure receipt/whole20.553s budget cost/posthash outcome; no budget reset"
+  ],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_build_guards.py' -v",
+    "log_sha256": "91deb06707412ac178de791bf38d475c093d92f07bb2c54cb4c71d6da20e46fa",
+    "tests": 8,
+    "result": "PASS inspected below"
+  },
+  "limits": [
+    "Source repair is plausibly consistent with CMake package-search semantics; actual next configure may still fail",
+    "Fullprefix bytes rehashed in prior independent audit; not redundantly reread here",
+    "No actualnative build/parser-smoke/realbenchmark qualification"
+  ]
+}
