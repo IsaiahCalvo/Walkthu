@@ -1,0 +1,7 @@
+{
+  "start_monotonic": 157060.697588861,
+  "whole_limit_s": 180,
+  "red_cap_s": 60,
+  "green_cap_s": 100,
+  "cleanup_reserve_s": 20
+}

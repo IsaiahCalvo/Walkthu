@@ -1,0 +1,78 @@
+{
+  "schema": "walkthu-session-archive-pending-flush-fix-results-v1",
+  "test_commit": "707f889feb432ad0d9f3157026af00d452c049e3",
+  "product_commit": "280cad0458bace2fdb3b43d5edd61daa3121b200",
+  "red": {
+    "failed": 1,
+    "passed": 1,
+    "skipped": 20,
+    "failure": "AssertionError queuedEntries1 expected0; not timeout",
+    "regression_case_ms": 76,
+    "idle_control_ms": 11
+  },
+  "green": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 20,
+    "regression_case_ms": 137,
+    "idle_control_ms": 19
+  },
+  "attempts": [
+    {
+      "phase": "red",
+      "source_commit": "707f889feb432ad0d9f3157026af00d452c049e3",
+      "status": "failed",
+      "exit_code": 1,
+      "observed_post_receipt_wall_s": 9.477765044983244,
+      "stage_limit_s": 60.0,
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "source_guard_count": 1090,
+      "resource_samples": 12,
+      "min_overlay_free_bytes": 295890944,
+      "min_tmp_free_bytes": 2071273472,
+      "max_anon_shmem_kernel_bytes": 13866274816,
+      "oom_final": 0,
+      "oom_kill_final": 0,
+      "cache_delta_bytes": 0,
+      "plan_sha256": "5d7825b5edc1487382552a56aa2ce7023fa17eaa6f36ba4ad784a768c2927fda",
+      "receipt_sha256": "4f73108c3777861859c8d22ac25c1aca4b011da297f8920a76721eb5a27b75f9",
+      "terminal_sha256": "2233ba021c5d18bdb3bc95a780538eb287888662c614129da81e14f133dde0a3"
+    },
+    {
+      "phase": "green",
+      "source_commit": "280cad0458bace2fdb3b43d5edd61daa3121b200",
+      "status": "passed",
+      "exit_code": 0,
+      "observed_post_receipt_wall_s": 13.17722967499867,
+      "stage_limit_s": 100.0,
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "source_guard_count": 1090,
+      "resource_samples": 18,
+      "min_overlay_free_bytes": 295776256,
+      "min_tmp_free_bytes": 2069553152,
+      "max_anon_shmem_kernel_bytes": 13902680064,
+      "oom_final": 0,
+      "oom_kill_final": 0,
+      "cache_delta_bytes": 0,
+      "plan_sha256": "e88f0d0d7a8a4528edf2d25ac48106fcc3f65554351970348d7936bbe877784d",
+      "receipt_sha256": "4a683c9422bc26eae9d14f22afccfd7964c1b401e6d6c3caaf56d2fe34637174",
+      "terminal_sha256": "4e80fc844c82e855bc4ff0e66007d1cbc884367dc911201bea1e61233acdb852"
+    }
+  ],
+  "stage_observed_sum_s": 22.654994719981914,
+  "batch_cap_s": 180,
+  "batch_observed_after_terminal_s": 129.29001891901135,
+  "original_case_limits_unchanged": true,
+  "original_stress_payload_and_deadline_unchanged": true,
+  "full_archive_suite_rerun": false,
+  "stress_failure_fixed_claim": false,
+  "full_typecheck_or_lint_run": false,
+  "physical_timestamps_faked": false,
+  "only_fake_timer_functions": [
+    "setTimeout",
+    "clearTimeout"
+  ],
+  "cpu2_released": true
+}

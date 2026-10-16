@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-annotation-fixture/apps/web
+
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > roundtrips bounded bytes through the actual platform gzip BufferSource bridge
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves exact sanitized records and rejected decisions after connection reload, never live pose restoration
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > keeps a crash/unclosed prefix explicitly unknown even without any observed gap
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > drains an explicitly flushed tail immediately after the in-flight commit 137ms
+ ✓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > batches an idle partial chunk until its normal200ms timer 19ms
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > detects absent/corrupt segments, never emits a success footer or a successful partial download
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > rejects concurrent session writers and does not overwrite the first durable prefix
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > bounds pending queues and stores explicit backpressure/missed-attempt gaps
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves quota failure and refuses false close
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves denied failure and refuses false close
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves blocked failure and refuses false close
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves aborted failure and refuses false close
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > preserves interrupted failure and refuses false close
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > refuses unsupported/readonly scopes and hard session/event/record capacity without auto-deletion
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > captures a missed producer prefix and an archive-specific large-record gap independently of ring eviction
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > a late producer after close cannot authorize whole-session completeness
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > deletes only an explicitly scoped saved archive and releases capacity atomically
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > aborts a late file-picker sink after export ownership is cancelled
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > suppresses download when cancellation occurs during an awaited metadata read
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > labels an actual diagnostic at M separately when the durable export prefix later reaches N
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > caps compressed/plain output collection and aborts a streaming sink on missing data
+ ↓ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts > bounded browser-local durable archive (authored IndexedDB protocol, no hardware) > archives a declared30min100Hz authored stream beyond the tiny ring with exact prefix/counts
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 20 skipped (22)
+   Start at  21:35:06
+   Duration  5.31s (transform 3.19s, setup 161ms, import 3.92s, tests 172ms, environment 1ms)
+

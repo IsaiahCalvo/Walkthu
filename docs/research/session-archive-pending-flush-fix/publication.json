@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-session-archive-pending-flush-fix-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/README.md",
+      "bytes": 3602,
+      "sha256": "c519e2402eaee76406c477fa771776878f7bca7f85277e7653abe3beae1ad66d"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/batch.json",
+      "bytes": 134,
+      "sha256": "f3d78707a8c568fa5f4bf1e30669da38ce918a3b66cabeab9fc8e0824fa34f36"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/plan.json",
+      "bytes": 229116,
+      "sha256": "e88f0d0d7a8a4528edf2d25ac48106fcc3f65554351970348d7936bbe877784d"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/receipt.json",
+      "bytes": 302443,
+      "sha256": "4a683c9422bc26eae9d14f22afccfd7964c1b401e6d6c3caaf56d2fe34637174"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/resource-watch.jsonl",
+      "bytes": 4596,
+      "sha256": "cd1e8e4092eb6480cb0032ae933ff8b1aafa281341294fcd2586133ea974c79b"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/run.py",
+      "bytes": 6852,
+      "sha256": "fe58ea4c9e2db2574e9bc5bca6ac1add6e1ff01d56163e57a0652ebfe136e32d"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/terminal.json",
+      "bytes": 204,
+      "sha256": "4e80fc844c82e855bc4ff0e66007d1cbc884367dc911201bea1e61233acdb852"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/green/test.log",
+      "bytes": 5432,
+      "sha256": "0c3cf32db4216cf2604a94020cb78bd143c6c0f7e40cf35d07965f7c7c3f98d9"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/plan.json",
+      "bytes": 229062,
+      "sha256": "5d7825b5edc1487382552a56aa2ce7023fa17eaa6f36ba4ad784a768c2927fda"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/receipt.json",
+      "bytes": 302441,
+      "sha256": "4f73108c3777861859c8d22ac25c1aca4b011da297f8920a76721eb5a27b75f9"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/resource-watch.jsonl",
+      "bytes": 3060,
+      "sha256": "88c89b6962c1fbe7f3f89e5f8893adec10702070d4ed6b52fb195757f3268bd5"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/run.py",
+      "bytes": 6849,
+      "sha256": "3c462928987a8411e6839eda0e44656c7f5155910046a2cc0f55ac224248b32e"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/terminal.json",
+      "bytes": 203,
+      "sha256": "2233ba021c5d18bdb3bc95a780538eb287888662c614129da81e14f133dde0a3"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/red/test.log",
+      "bytes": 6364,
+      "sha256": "76889652a35ee368e61c2218760eedcb05979c9ebcaa9b34851a195bf71a551b"
+    },
+    {
+      "path": "docs/research/session-archive-pending-flush-fix/summary.json",
+      "bytes": 2713,
+      "sha256": "dcdcf96bf28302a1787e503cb013e69a8c144e1c555d7b21c38d0053d334cd0d"
+    }
+  ]
+}
