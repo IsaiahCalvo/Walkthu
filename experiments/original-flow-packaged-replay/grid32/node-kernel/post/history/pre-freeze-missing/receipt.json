@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "wholeCapSeconds": 60,
+  "GTRead": false,
+  "estimatorRerun": false,
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-post-06d7fa54-81b7-429b-9b03-fc4c8fa3f10a",
+  "commands": [],
+  "error": "FileNotFoundError:[Errno 2] No such file or directory: '/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/post/freeze.json'",
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": null
+  },
+  "finalError": "name 'pins' is not defined",
+  "wholeSeconds": 0.3783034220105037
+}
