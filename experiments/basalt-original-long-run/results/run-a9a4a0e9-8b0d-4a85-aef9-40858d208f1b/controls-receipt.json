@@ -1,0 +1,455 @@
+{
+  "status": "passed",
+  "passed": true,
+  "whole_cap_s": 120,
+  "output": "/tmp/walkthu-basalt-original-long-run-external/controls-844619de-3bfc-4518-8988-da53e2382346",
+  "expected_node": 15,
+  "expected_python": 3,
+  "groundTruthRead": false,
+  "publicRowsRead": false,
+  "source_before": {
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/LICENSE": {
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/case.mjs": {
+      "bytes": 19356,
+      "sha256": "0a3825e146a59c328af300b71b22eb55d0d4781f30b057939ed3f0308c4f39e6"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/case.mjs.delta": {
+      "bytes": 3726,
+      "sha256": "d59d2b35220e78391cbb0d21ece44b9f9ad87eba45e7796a2f7af203a6553107"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/check.py": {
+      "bytes": 4001,
+      "sha256": "15b9279ec0c5ddc97bdd481dec123911b6ec644e6b227a834720f6aef58d19ee"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/configuration.py": {
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/configuration.py.delta": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/controls.mjs": {
+      "bytes": 6177,
+      "sha256": "86fa412ddbc744d268cdcd96112c4e896aabbc372d5bf99f30ae1d1472e5403d"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/controls.mjs.delta": {
+      "bytes": 3251,
+      "sha256": "84d7450896c5adcbdf925d4437493862187c96fe5f787058ed932b1c2b4006c6"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/freeze.py": {
+      "bytes": 4085,
+      "sha256": "883a1b5a4940aaf810798978648f8957eeeab33ab45f0a6f0a5b6dad9dcff595"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/mechanical-delta.json": {
+      "bytes": 3121,
+      "sha256": "64b9b23428128db3e1de484309f5acc68c357762ab67b5d540749753dd32c232"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/producer.py": {
+      "bytes": 3745,
+      "sha256": "a000ac1ab08104f42524ee488ccc27444cba05e820c64248f37f0905668d9888"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/producer.py.delta": {
+      "bytes": 429,
+      "sha256": "fb5fb3ad6c4162c5ac894c696f22bb93361ee0069d2ab8345dbe9610ab17098c"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/protocol.md": {
+      "bytes": 4585,
+      "sha256": "6d321b75227b6e2261ec22c7f63080befff09c70086348e5ba821ca53746b74b"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/run.py": {
+      "bytes": 18101,
+      "sha256": "6ad6719b7b557315cd0f7e1282e0a89446fdfdbc96340f2b09d4c890d49414a5"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/run.py.delta": {
+      "bytes": 5882,
+      "sha256": "a81ea44aa55bff17d59b68ad995131281930ce7a00d57ddbb6ff33e542bb1239"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/test_run.py": {
+      "bytes": 2336,
+      "sha256": "1685b795f59c014fa3ade7d344999831e33e327aa7f91e4bbdf79b70ef01ecd1"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/test_run.py.delta": {
+      "bytes": 1878,
+      "sha256": "9275da45be92b37407fbccdc8ae73b8b30f9889e04a355dd26521ea4b8d3af90"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/runtime-plan.json": {
+      "bytes": 1606343,
+      "sha256": "eb74a64ad99cd7307b3d20569c63f2c3ad3e97a5f915312079a91b5dd7d8e085"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/results/build/artifact-pins.json": {
+      "bytes": 1166,
+      "sha256": "a94ebf6705183ce3422e2926182b320838e648ecbbb855a0dbf0487506f81fab"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/results/build/receipt.json": {
+      "bytes": 238722,
+      "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/source-proof.json": {
+      "bytes": 936,
+      "sha256": "a3a20c6f35283ea1dc69b35519bb6b42acde62bd6a64297c31815ba59ccfbc14"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.patch": {
+      "bytes": 6750,
+      "sha256": "60cca2f0b0e7c017ca337ddaa2196b9ab009ce2cb6f02ff5897f6c7981ce5bb8"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/abi-tape.mjs": {
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/native-peer.mjs": {
+      "bytes": 6079,
+      "sha256": "a9ae9ea73b976b6b794137bb26bf17778cd4698dffda3eb548ca44702fc3da1c"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/receipt.json": {
+      "bytes": 158397,
+      "sha256": "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"
+    },
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.test.ts": {
+      "bytes": 21118,
+      "sha256": "c00cbc74d009e2b98de3bc948c9403a808101a52b306f57a64ef25c747d582df"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js": {
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/admitted-native-runs/bfb866ed4e584414991efff5661ce384/frontend_scalar-default.bin": {
+      "bytes": 48992,
+      "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+    }
+  },
+  "steps": {
+    "Node15": {
+      "status": "passed",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--experimental-strip-types",
+        "--test",
+        "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/controls.mjs"
+      ],
+      "pid": 289719,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 2.0230796310061123
+    },
+    "Python3": {
+      "status": "passed",
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "test_run.py",
+        "-v"
+      ],
+      "pid": 289745,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 0.8215321169991512
+    }
+  },
+  "plan_sha256": "381297759b7de4c3b7e91b34f41d0b8ebe0b5d43590464c868f8a7b9e5d860d4",
+  "actual_affinity": [
+    3
+  ],
+  "final_owned": [],
+  "source_after": {
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/LICENSE": {
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/case.mjs": {
+      "bytes": 19356,
+      "sha256": "0a3825e146a59c328af300b71b22eb55d0d4781f30b057939ed3f0308c4f39e6"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/case.mjs.delta": {
+      "bytes": 3726,
+      "sha256": "d59d2b35220e78391cbb0d21ece44b9f9ad87eba45e7796a2f7af203a6553107"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/check.py": {
+      "bytes": 4001,
+      "sha256": "15b9279ec0c5ddc97bdd481dec123911b6ec644e6b227a834720f6aef58d19ee"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/configuration.py": {
+      "bytes": 2910,
+      "sha256": "2855fe8f7db0d01f166b3b332fdb4c2578357e196d4c1d2b69dcae084c2481a2"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/configuration.py.delta": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/controls.mjs": {
+      "bytes": 6177,
+      "sha256": "86fa412ddbc744d268cdcd96112c4e896aabbc372d5bf99f30ae1d1472e5403d"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/controls.mjs.delta": {
+      "bytes": 3251,
+      "sha256": "84d7450896c5adcbdf925d4437493862187c96fe5f787058ed932b1c2b4006c6"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/freeze.py": {
+      "bytes": 4085,
+      "sha256": "883a1b5a4940aaf810798978648f8957eeeab33ab45f0a6f0a5b6dad9dcff595"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/mechanical-delta.json": {
+      "bytes": 3121,
+      "sha256": "64b9b23428128db3e1de484309f5acc68c357762ab67b5d540749753dd32c232"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/producer.py": {
+      "bytes": 3745,
+      "sha256": "a000ac1ab08104f42524ee488ccc27444cba05e820c64248f37f0905668d9888"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/producer.py.delta": {
+      "bytes": 429,
+      "sha256": "fb5fb3ad6c4162c5ac894c696f22bb93361ee0069d2ab8345dbe9610ab17098c"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/protocol.md": {
+      "bytes": 4585,
+      "sha256": "6d321b75227b6e2261ec22c7f63080befff09c70086348e5ba821ca53746b74b"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/run.py": {
+      "bytes": 18101,
+      "sha256": "6ad6719b7b557315cd0f7e1282e0a89446fdfdbc96340f2b09d4c890d49414a5"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/run.py.delta": {
+      "bytes": 5882,
+      "sha256": "a81ea44aa55bff17d59b68ad995131281930ce7a00d57ddbb6ff33e542bb1239"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/test_run.py": {
+      "bytes": 2336,
+      "sha256": "1685b795f59c014fa3ade7d344999831e33e327aa7f91e4bbdf79b70ef01ecd1"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/test_run.py.delta": {
+      "bytes": 1878,
+      "sha256": "9275da45be92b37407fbccdc8ae73b8b30f9889e04a355dd26521ea4b8d3af90"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/runtime-plan.json": {
+      "bytes": 1606343,
+      "sha256": "eb74a64ad99cd7307b3d20569c63f2c3ad3e97a5f915312079a91b5dd7d8e085"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/results/build/artifact-pins.json": {
+      "bytes": 1166,
+      "sha256": "a94ebf6705183ce3422e2926182b320838e648ecbbb855a0dbf0487506f81fab"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/lifecycle/results/build/receipt.json": {
+      "bytes": 238722,
+      "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/source-proof.json": {
+      "bytes": 936,
+      "sha256": "a3a20c6f35283ea1dc69b35519bb6b42acde62bd6a64297c31815ba59ccfbc14"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.patch": {
+      "bytes": 6750,
+      "sha256": "60cca2f0b0e7c017ca337ddaa2196b9ab009ce2cb6f02ff5897f6c7981ce5bb8"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/abi-tape.mjs": {
+      "bytes": 2197,
+      "sha256": "6fcab3aa49a89f3a497f410b7d951489db906c6053c46edac669304596aaddac"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/native-peer.mjs": {
+      "bytes": 6079,
+      "sha256": "a9ae9ea73b976b6b794137bb26bf17778cd4698dffda3eb548ca44702fc3da1c"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/receipt.json": {
+      "bytes": 158397,
+      "sha256": "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"
+    },
+    "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.test.ts": {
+      "bytes": 21118,
+      "sha256": "c00cbc74d009e2b98de3bc948c9403a808101a52b306f57a64ef25c747d582df"
+    },
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/host-binary.js": {
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/admitted-native-runs/bfb866ed4e584414991efff5661ce384/frontend_scalar-default.bin": {
+      "bytes": 48992,
+      "sha256": "a559e9445df6c630c4cc791386d5ede6cad59be894c9332324345d47ba817a41"
+    }
+  },
+  "source_unchanged": true,
+  "wall_s": 5.729187989025377,
+  "files": {
+    "Python3.txt": {
+      "bytes": 557,
+      "sha256": "2d0bc3240cac2a757f0a18bd95b7f8a26f32f617d4ec7e0e632aa460ef057b45"
+    },
+    "Node15.txt": {
+      "bytes": 2051,
+      "sha256": "adb7c0cffa1d209fc4f95a9c7a70c0e9a9dc7cffbc9700ba270eebaf0f07b9fe"
+    }
+  }
+}

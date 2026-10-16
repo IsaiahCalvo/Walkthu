@@ -1,0 +1,76 @@
+{
+  "method": "basalt",
+  "case": "empty",
+  "status": "completed-offline-source-comparison",
+  "expected": 1,
+  "processed": 1,
+  "emitted": 0,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 1
+  },
+  "frontendReasons": {
+    "original-basalt-affine-frontend": 1
+  },
+  "providerStates": {
+    "lost": 1
+  },
+  "providerReasons": {
+    "source-failure-reset-required": 1
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 1,
+  "originalSupport": 0,
+  "graphBeforeNonempty": 0,
+  "graphAfterNonempty": 0,
+  "maximumBeforeAssociatedIds": 0,
+  "maximumAfterAssociatedIds": 0,
+  "optimizerAttempted": 0,
+  "optimizerConverged": 0,
+  "observedPackets": 0,
+  "maximumCurrentObservations": 0,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 0,
+  "maximumKernelCallWallMs": 33.217952999999966,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "hostInit": {
+    "stage": "create-end",
+    "monotonicMs": 470.345222,
+    "elapsedMs": 54.717363999999975,
+    "realm": "case-node-performance",
+    "nativeQualified": false
+  },
+  "maximumFrontendWallMs": 10.800741000000016,
+  "inputDigest": "7c8ab0cf73a61092a8e2ac8f24faf5b7c21037d3cbb7e4def61abff8fe292acb",
+  "rawBytes": 2221,
+  "sourceSpanS": 0,
+  "rawSha256": "2a7a719e9c98fea966cc0e5d359ae640fe829ba102bd1535212aaeb346ebec7d",
+  "nativeFrontend": {
+    "status": "finished",
+    "frames": 1,
+    "zeroIdSeen": false,
+    "exitCode": 0
+  },
+  "hostRetirement": {
+    "beforeState": "poisoned",
+    "afterState": "poisoned",
+    "reason": "source-failure-reset-required",
+    "activeFinished": false,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 8481,
+    "sha256": "d3d79067c2c0a7a8401c9129a72a9534d77ef4601b763f54a4beea14f9b0d996",
+    "callCount": 7,
+    "status": "completed-offline-source-comparison"
+  }
+}

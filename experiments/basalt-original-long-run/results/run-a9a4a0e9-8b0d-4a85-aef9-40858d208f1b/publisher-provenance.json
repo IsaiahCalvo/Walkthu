@@ -1,0 +1,8 @@
+{
+  "postseal_only": true,
+  "publisher_sha256": "27ccc0343068b60a11b1afe6db84700bcfcdb209de5f2764209764d8036b784d",
+  "runtime_source_freeze_unchanged": true,
+  "timing_label_amendment_only": true,
+  "initial_publication_sha256": "b62d51e5e7b0e78c90ca5a4f7e454bd7cd6c182e6d09ff5780fae782024d1146",
+  "raw_rows_exported_to_git": false
+}

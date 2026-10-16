@@ -1,0 +1,8 @@
+test_exact101prefix_and_future_tail_cannot_change_past (test_run.ComparisonControls.test_exact101prefix_and_future_tail_cannot_change_past) ... ok
+test_missing_extra_and_wrong_source_ordinal_fail_closed (test_run.ComparisonControls.test_missing_extra_and_wrong_source_ordinal_fail_closed) ... ok
+test_same_count_changed_IMU_vector_is_actual_prefix_difference (test_run.ComparisonControls.test_same_count_changed_IMU_vector_is_actual_prefix_difference) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.181s
+
+OK

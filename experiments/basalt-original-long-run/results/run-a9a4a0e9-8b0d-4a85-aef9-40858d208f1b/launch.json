@@ -1,0 +1,23 @@
+{
+  "run_id": "a9a4a0e9-8b0d-4a85-aef9-40858d208f1b",
+  "output": "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b",
+  "command": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-long-run/experiments/basalt-original-long-run/run.py",
+    "--plan-sha256",
+    "381297759b7de4c3b7e91b34f41d0b8ebe0b5d43590464c868f8a7b9e5d860d4",
+    "--output",
+    "/tmp/walkthu-basalt-original-long-run-external/run-a9a4a0e9-8b0d-4a85-aef9-40858d208f1b",
+    "--build-receipt",
+    "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/receipt.json",
+    "--build-sha256",
+    "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7"
+  ],
+  "cpu": [
+    3
+  ],
+  "controls": "/tmp/walkthu-basalt-original-long-run-external/controls-844619de-3bfc-4518-8988-da53e2382346/receipt.json",
+  "contention": "nativeAPK0; fullgate1,4; JSfrontend2; shared memory/cache, no latencyqualification",
+  "groundTruthRead": false
+}
