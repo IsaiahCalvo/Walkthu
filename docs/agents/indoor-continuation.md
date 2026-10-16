@@ -13,7 +13,61 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 16:34 UTC
+## Current execution checkpoint — 2026-10-16 16:48 UTC
+
+Goal active; implementation and actual cloud execution continue. Do not hand back
+only this checkpoint or wait for another owner walk.
+
+- Native selftest now exposes admitted frames and actual awaited successful ACK
+  totals through an optional immutable primitive-only diagnostic callback. No raw
+  frame, token or source clock reaches this presentation. Fixed native-view lookup
+  and controller lifetime availability without suppressing lint or weakening Start.
+  Actual final21 tests/scoped lint PASS21.782s; all three attempts70.254s/180,
+  earlier lint failures retained. Source207b81834794d4205a76f2fbaa94bc69de9a8b7f2ae4ef8f6f53421fea768697,
+  publication6101e9ccb8658551b71c745674cacf2fbc6653f72c501583fdc473fc092a99b2.
+  No broad types/native execution follows from these focused checks.
+- Full npm run verify:lint v3 is NOW RUNNING on committed3910e688699525b898ab0c1d9f38dbff545d01ce,
+  official Node22.23.3, two workers and reservedCPU0,1, ordinary3600s execution
+  bound. Actual receipt/log/claim live in native-integrated-gate-v3.*. Do not
+  modify apps/packages/native-worker-vio/visual-features trees while it runs;
+  even new result leaves under guarded trees must wait for terminal before cherry.
+  Shared types passed and web lint is active; no full pass is claimed.
+- Actual arm64 assembly9f8875d7 continues on isolated APK tree2d879d7 with exact
+  e5cd assets and3600s bound. All requested native CMake stages are arm64; common
+  Android Java/Kotlin dependencies continue compiling, including ExpoUpdates.
+  Source/assets unchanged so far; no APK yet. Resource allocation is recorded in
+  external resource-split.json and verification-resource-split.json: initial4CPUs,
+  then0,1,3 for native, nowCPU3 for native /0,1 finalcheck /2 emulator. Those
+  adjustments do not establish native latency. Do not mutate the active APK tree.
+- Actual free TCG cloud guest has started under owned user/network/mount namespaces,
+  no KVM, no external interface or account/customer data. Three startup failures
+  (ADB flags, listener, minimum disk admission) are retained; private8GiB tmpfs
+  capacity admits a6GiB SPARSE logical userdata image, monitored1GiB allocated cap.
+  Actual emulator minimum RAM is2560MiB, not requested2048. Boot/API/ABI/WebView
+  remain UNKNOWN at429s; ADB handshake is pending. Original cumulative600boot/
+  120smoke bounds remain, zeroOOM/kill but real cgroup reclaim/max pressure is
+  recorded. Namespace resources/logs are isolated; no ARM64 APK is installed.
+- Longer causal frontend comparison is concrete and source-tested: first601
+  chronological public frames (~30s), independent301 prefixes, empty/frozen for
+  baseline/known80/quota60 =2715 source queries, no GT selection/read.18 focused
+  controls pass20.228s/120,29source pins unchanged/zeroowned, publication
+  2a5099c85b038c6adf7fc1e51d658b03eac5334883f13fd928c0fa91e0e84684.
+  Actual long run is UNSTARTED. It will not qualify original browser latency gates.
+- Targeted actual-viewer two-geometry browser scenario is prepared in existing
+  supervisor's optional fixed-script path. No new browser run yet. It checks the
+  owner-requested focus/plus/picker/search/neighbors/scrollbar/restore mechanisms
+  and the fixed top-control overlap using public authored fixtures only.
+
+Next executable tasks: finish/persist actual full check, APK and guest attempts;
+inspect real APK assets/ABI/signature/fingerprint once produced; use freeCPU2 for
+long Node comparison after guest terminal; run changed180s monitored browser replay
+and targeted actual-viewer check when cores are quiet. Then prepare separatex86
+selftest APK with latest immutable availability/ACK source and run real native
+smoke. Physical walking accuracy/carry-heading/floors remain unqualified. Preserve
+all original failures and stable Go lab/QR/inbox/production; no paid service,
+new owner walk, mandatory survey, required AI or raw/customer upload.
+
+## Earlier execution checkpoint — 2026-10-16 16:34 UTC
 
 Goal remains active; source is implemented but sustained tracking/native execution
 are not yet qualified. Continue concrete work, not a report-only handoff.
