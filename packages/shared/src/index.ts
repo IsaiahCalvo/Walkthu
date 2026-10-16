@@ -13,3 +13,6 @@ export * from "./recording-lifecycle";
 export * from "./anchors";
 export * from "./anchor-adapters";
 export * from "./ai-jobs";
+export * from "./indoor/types";
+export * from "./indoor/registration";
+export * from "./indoor/engine";
