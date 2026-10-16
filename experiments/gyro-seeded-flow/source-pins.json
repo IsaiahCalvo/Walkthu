@@ -1,0 +1,62 @@
+{
+  "status": "source-only-unrun",
+  "no_source_data_or_ground_truth_opened": true,
+  "notes": "Public source/config/code and sanitized completed metadata read only; no images/IMU/GT rows read for this investigation",
+  "files": [
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/calibration/calibration.hpp",
+      "bytes": 6671,
+      "sha256": "4711d733f64b5fc274fc911e10e98973587ead8c153d364103149b038e142796"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/serialization/headers_serialization.h",
+      "bytes": 11438,
+      "sha256": "10efb62473f6eadcb063acc92d26cd956a4a9f1383368b5bae1d7c9feb1216bc"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/imu/preintegration.h",
+      "bytes": 13606,
+      "sha256": "08e2fe5272b3dc81e7b019861d4d8e3613d5cc5f62f81ebee9d3ae0c3399fcbd"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/double_sphere_camera.hpp",
+      "bytes": 15131,
+      "sha256": "b44d65c24179ca3af6b87c9442429c0b868ca0ff9c3ae7963b071957bbbb3c4b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/native-worker-vio/public-observer-check/producer.py",
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/case.mjs",
+      "bytes": 16881,
+      "sha256": "751cd66288411982c3116e05ad299c3e38e47c25790eddcc8930f93c6c603d1a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/basalt-iteration-budget/results/public-first/derived-metadata.json",
+      "bytes": 62811,
+      "sha256": "5db0cf9ae400d6507e0355414f99f81d28ddd758c98987634ec7c81a8608f912"
+    }
+  ]
+}
