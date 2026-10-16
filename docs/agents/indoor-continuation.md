@@ -13,7 +13,64 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 14:19 UTC
+## Current execution checkpoint — 2026-10-16 14:38 UTC
+
+The Goal remains active; actual code and local builds continue without a new
+phone walk or scheduler. Actual-viewer page links already work. New work now
+connects native pose capture to that same real viewer instead of a separate map.
+
+- CaptureScreen opens NativeViewerHost on the configured HTTPS walkthrough.
+  The real checked ARCore component is its default optional source, using the
+  native broker and external-viewer presentation. The browser owns page geometry,
+  explicit fixes, levels and registration. The walkthrough data owner is distinct
+  from the logged-in mobile account; account changes retire the committed scope.
+  Native events retain raw clocks/frames; web receipt never becomes acquisition.
+- The native/viewer bridge passes57 distinct focused controls plus web/mobile
+  types and scoped lint, including real panel/engine two-fix behavior and authored
+  host lifecycle. An actual SPA gap was found and fixed: switching walkthroughs
+  or receiving a foreign-document message retires the old source, while same-
+  walkthrough page/query/hash changes preserve tracking. Root CaptureScreen
+  composition passes16 tests; missing configuration/native admission fails closed.
+  Audio remains independent. No installed WebView/device execution is claimed.
+- CameraX's native participant passes42 controls and actual capture+broker API
+  compilation; its initial isolated TS resolution failure and corrected types/
+ 17 controls remain. Broker never-bound cancellation passes89 controls, and the
+  new media admission passes25 controls/narrow types. Media must synchronously
+  obtain admission before mounting; a closing/unknown owner blocks it. The new
+  exported native method still needs final application APK compilation.
+- A causal translation-direction helper passes39 tests and production ES2017
+  types. It derives conditional device translation from positions, never yaw or
+  walking classification; raw endpoint clocks and explicit intervalBasis remain.
+  The broader test-framework typecheck timeout remains separate. Actual viewer
+  movement-indicator integration is now owned by the viewer agent.
+- Learned magnetic matching now has a concrete frozen-training/held-out adapter
+  and independent full-window negative qualification. All18 controls pass.
+  Authored alias negatives retain2false candidates/2queries; no threshold tuning
+  or automatic fix. Existing IPIN191 pairs lack independent endpoint labels;
+  NCLT40 conflicts use a correlated proxy and0/1297 exact graph joins. The checker
+  explicitly abstains from a public false-positive estimate. This is window
+  matching, not a trained neural embedding.
+- Real local Android configuration is running with separate writes and corrected
+  Gradle read-only cache layout. The first stopped attempt83.096s and next287.738s
+  timeout remain in experiments/android-local-apk/results/. Actual composite
+  Kotlin plugins are compiling; no APK/JNI/device success is claimed yet. The
+  test-variant-only loopback network policy is source-ready, awaiting prebuild.
+- The OSS live processor/native loopback static-asset module is being implemented
+  in the JS owner's isolated tree. It will bundle exact assets/notices offline,
+  not upload sensors. A useful source investigation found the already-built,
+  three-runtime-tested incremental-support artifact exposes real landmark-host/
+  solver observer data missing from the older app artifact. Its reuse and strict
+  conditional provider state are being implemented; empty/recycled graph and
+  convergence alone must never admit a pose. No new artifact/runtime check is
+  claimed before actual execution.
+
+Next: complete local configuration and single-ABI APK; integrate the offline
+Worker and observer-backed conditional source; test the actual viewer movement
+indicator; run full local verify:lint on final source. Preserve all earlier
+failures and exact proof scopes. No paid build/service, new survey/walk, customer
+upload, required AI, production merge or change to the stable Go lab/QR/inbox.
+
+## Earlier execution checkpoint — 2026-10-16 14:19 UTC
 
 The Goal remains active: actual-viewer page links are implemented, while live
 tracking/native delivery continues. No new walk or hourly reminder is needed.
