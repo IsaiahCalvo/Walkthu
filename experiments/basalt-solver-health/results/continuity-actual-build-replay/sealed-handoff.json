@@ -1,0 +1,133 @@
+{
+  "schema": "basalt-certified-continuity-sealed-actual-handoff-v1",
+  "status": "completed-source-replay-independent-consumer-admission-pending",
+  "sealed_utc": "2026-10-16T21:48:39Z",
+  "build_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+    "bytes": 1928074,
+    "sha256": "b5380c90301ee69f10b7e6305d2c0b7ea6aca1fd79bb0b340bd90883af5813c9"
+  },
+  "build_plan": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+    "bytes": 1154077,
+    "sha256": "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3"
+  },
+  "replay_plan": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-b892d247.json",
+    "bytes": 431172,
+    "sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d"
+  },
+  "replay_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+    "bytes": 656290,
+    "sha256": "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4"
+  },
+  "resource_supervisor_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-b892d247/receipt.json",
+    "bytes": 2210,
+    "sha256": "385cd3138df8676f61644bd007c7fd00232b6c9f63d7b2b921168370a0b9b6f5"
+  },
+  "resource_supervisor_plan": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-plan-b892d247.json",
+    "bytes": 2887,
+    "sha256": "3626f239c18d68682be5c895d3000a83bd284376c301ea42444ce73e5e016033"
+  },
+  "modules": {
+    "tracking240": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/tracking240/reactor.wasm",
+      "bytes": 5284421,
+      "sha256": "cd743aab243362c29b72794a593d2a262cc1f490ef7fe7f571e158a2fe144e23"
+    },
+    "exploratory480": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/exploratory480/reactor.wasm",
+      "bytes": 5284421,
+      "sha256": "968eb8b0f74b6904003f7dcd04d2a849f11a9218fa8a55b91945b6dc175b7f7b"
+    }
+  },
+  "outputs": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/actual-controls.json",
+      "bytes": 1060,
+      "sha256": "808cdd1f7ddb0c903c68159f334864648cc99592fa602f85d9b1344554c8d2c8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/actual-controls.txt",
+      "bytes": 1085,
+      "sha256": "e155a186ea10899f467bcab2c08e7da38b387e9f99442290ad92bdd0d79f6548"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480/actual-abi-tape.jsonl",
+      "bytes": 5242053,
+      "sha256": "56bf4ebbc203435a70b99beb0a9d3ebf2733a30b39994d6b8bba335509e40882"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480/actual-creation-admission.json",
+      "bytes": 2383,
+      "sha256": "5325832692274febcdd0559dcc6a935827678767d00f3b16657e2713294342f0"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480/raw.jsonl",
+      "bytes": 63203411,
+      "sha256": "645bc8aa1543ec06607710bfbbb1e9bfaf30e08987ff4b5a7f60864e86d8778f"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480/report.json",
+      "bytes": 2114,
+      "sha256": "4f610f56c10c74eb3b74e838a050f12471244146f6e4a06020f1400cff486cc9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/exploratory480.txt",
+      "bytes": 160,
+      "sha256": "8d1fe389b3da7d1260fccfe31aa3b84cc744bc296405f7325aac58bec7adfd4a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+      "bytes": 656290,
+      "sha256": "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/tracking240/actual-abi-tape.jsonl",
+      "bytes": 3229711,
+      "sha256": "68774d994091602e5ce34ebded5c779f617e90b685213724843766b094b8a9dc"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/tracking240/actual-creation-admission.json",
+      "bytes": 2374,
+      "sha256": "37bf6cd5b1c07f1a1002b69c48cbb6c68c017b629dd84d9622687001636f9094"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/tracking240/raw.jsonl",
+      "bytes": 24734327,
+      "sha256": "303ba0b6b45dd83765dbcc5aadaf3b1f1827ba186edd868afc7362db8aa791ab"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/tracking240/report.json",
+      "bytes": 2109,
+      "sha256": "a8f5b873c8a5228e691cebb48bac4f360745f4e58bc516ca3d3268695356dfab"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/tracking240.txt",
+      "bytes": 160,
+      "sha256": "8d1fe389b3da7d1260fccfe31aa3b84cc744bc296405f7325aac58bec7adfd4a"
+    }
+  ],
+  "public_rows": 1202,
+  "public_rows_per_profile": 601,
+  "complete_certificates": 1202,
+  "exact_numerical_parities": 1202,
+  "authored_empty_control_emissions_separate": 6,
+  "actual_lifecycle_groups": 9,
+  "consumer_prefix_checks_pending": {
+    "count": 202,
+    "kind": "2x101 fresh PURE CONSUMER re-evaluations of same emitted prefix; no extra estimator queries"
+  },
+  "strict_provider_unchanged": true,
+  "producer_revives_provider": false,
+  "independent_compiled_closure_admission": "PENDING; source-proof digest is lineage only",
+  "current_source_audit_commit": "9cb032c54",
+  "raw_coordinate_rows_and_tapes_external_only": true,
+  "GT_read": false,
+  "hardware_qualified": false,
+  "physical_accuracy": null,
+  "resource_sampled_not_quota": true
+}

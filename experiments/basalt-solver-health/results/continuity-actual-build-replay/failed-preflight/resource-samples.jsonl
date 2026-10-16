@@ -1,0 +1,3 @@
+{"anon":295387136,"shmem":7437950976,"kernel":1812209664,"memory_current":12264787968,"oom":{"oom":0,"oom_kill":0,"oom_group_kill":0},"disk_free":2028175360,"conservative_bytes":9545547776,"stage":"outer-preflight","monotonic_s":157752.226561275,"ordinal":1}
+{"anon":295387136,"shmem":7437950976,"kernel":1812209664,"memory_current":12264779776,"oom":{"oom":0,"oom_kill":0,"oom_group_kill":0},"disk_free":2028171264,"conservative_bytes":9545547776,"stage":"owned-replay","monotonic_s":157752.23440938,"ordinal":2}
+{"anon":295399424,"shmem":7437963264,"kernel":1812344832,"memory_current":12264992768,"oom":{"oom":0,"oom_kill":0,"oom_group_kill":0},"disk_free":2028163072,"conservative_bytes":9545707520,"stage":"outer-terminal","monotonic_s":157752.719598827,"ordinal":3}

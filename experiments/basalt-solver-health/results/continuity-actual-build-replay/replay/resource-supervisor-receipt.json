@@ -1,0 +1,68 @@
+{
+  "status": "completed-resource-guarded-replay",
+  "passed": true,
+  "whole_cap_s": 600,
+  "inner_execution_cap_s": 540,
+  "replay_plan_sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+  "plan_sha256": "3626f239c18d68682be5c895d3000a83bd284376c301ea42444ce73e5e016033",
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 9952104448,
+    "peak_memory_current_bytes": 12667461632,
+    "minimum_disk_free_bytes": 1929879552,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 339128320,
+      "shmem": 7536246784,
+      "kernel": 1823756288,
+      "memory_current": 12446208000,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1929879552,
+      "conservative_bytes": 9699131392,
+      "stage": "outer-terminal",
+      "monotonic_s": 157868.504877378,
+      "ordinal": 96
+    }
+  },
+  "removed_ambient_runtime_variable_names": [
+    "NODE_PATH"
+  ],
+  "pid": 339597,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/run_replay.py",
+    "--plan",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-b892d247.json",
+    "--sha256",
+    "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+    "--output",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6"
+  ],
+  "started_utc": "2026-10-16T21:46:53Z",
+  "latest_output_bytes": 96750751,
+  "exit_code": 0,
+  "source_after_verified": true,
+  "inner_receipt_sha256": "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4",
+  "inner_status": "completed-exact-certified-continuity-replay",
+  "inner_passed": true,
+  "inner_group_absent": true,
+  "total_output_bytes": 97077237,
+  "elapsed_s": 50.97505773298326,
+  "post_publication_checkpoint_s": 50.9756365219946
+}

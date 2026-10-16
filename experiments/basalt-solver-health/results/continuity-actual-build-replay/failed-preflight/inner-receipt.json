@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "passed": false,
+  "expected_emissions": 1202,
+  "whole_cap_s": 600,
+  "execution_cap_s": 540,
+  "steps": {
+    "actual-controls": {
+      "status": "not-executed"
+    },
+    "tracking240": {
+      "status": "not-executed"
+    },
+    "exploratory480": {
+      "status": "not-executed"
+    }
+  },
+  "GT_read": false,
+  "policy_or_default_changes": false,
+  "error_type": "ValueError",
+  "failure_reason": "ambient-runtime-input",
+  "remaining_owned": [],
+  "postguard_error": "TimeoutError",
+  "elapsed_s": 0.3260410790098831,
+  "total_external_bytes": 382,
+  "post_publication_checkpoint_s": 0.3274610560038127
+}

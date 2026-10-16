@@ -1,0 +1,32 @@
+{
+  "schema": "basalt-continuity-05cd-prelaunch-resource-observation-v1",
+  "utc": "2026-10-16T21:40:38Z",
+  "plan_sha256": "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+  "output": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92",
+  "output_absent": true,
+  "working_project": "/workspace/scratch/indoor-basalt-original-native-profile",
+  "current_memory_bytes": 12166668288,
+  "conservative_components": {
+    "anon": 292315136,
+    "shmem": 7416139776,
+    "kernel": 1806827520
+  },
+  "conservative_bytes": 9515282432,
+  "conservative_limit_bytes": 16106127360,
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 97758,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "disk_free_bytes": 2049986560,
+  "disk_reserve_bytes": 536870912,
+  "cpu_requested": [
+    3
+  ],
+  "per_wrapper_RSS_high_water": null,
+  "watchdog": "sampled-best-effort-not-quota; prior-max-sample-gap8.688s",
+  "full_plan_input_tool_source_dependency_guards": "executed-by-unchanged-build.py-before-compiler"
+}

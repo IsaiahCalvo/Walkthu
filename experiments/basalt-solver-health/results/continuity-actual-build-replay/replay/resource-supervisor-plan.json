@@ -1,0 +1,64 @@
+{
+  "schema": "basalt-continuity-live-resource-guard-plan-v1",
+  "whole_cap_s": 600,
+  "inner_execution_cap_s": 540,
+  "outer_cleanup_reserve_s": 10,
+  "guard_output": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-b892d247",
+  "replay_output": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6",
+  "command_file": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-b892d247.json",
+  "replay_plan_sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/replay_resource_supervisor.py",
+      "bytes": 5329,
+      "sha256": "69f8c5ad52cd88d16a31c35159ccb0bfd872900586fc6ae124c9ec72840d932e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_replay_resource_supervisor.py",
+      "bytes": 1411,
+      "sha256": "2b2893c163016d59b6bf0743d7ae19ca5b88043a354823943d9b7db9abec3160"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-b892d247.json",
+      "bytes": 1552,
+      "sha256": "04225b0b753d3da976442ef1a3443ce3d60190ad73a4ed8334b6a8a1a7f4f84a"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-b892d247.json",
+      "bytes": 431172,
+      "sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d"
+    }
+  ],
+  "source_only_guard_controls": {
+    "tests": 4,
+    "exit_code": 0,
+    "unittest_reported_s": 0.442,
+    "tool_wall_s": 0.933883388
+  },
+  "estimator_or_inputs_changed": false,
+  "memory_limit_bytes": 16106127360,
+  "disk_reserve_bytes": 536870912,
+  "output_cap_bytes": 536870912,
+  "sample_period_s": 0.5,
+  "sampled_not_quota": true,
+  "environment_change": "delete-exactly-NODE_OPTIONS-NODE_PATH-LD_PRELOAD-before-owned-inner-Popen",
+  "parent_variable_names_present_only": [
+    "NODE_PATH"
+  ],
+  "retained_failed_preflight": {
+    "outer_receipt": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-2f237bbe/receipt.json",
+    "outer_sha256": "7dbec1186c9c2e24e6d46174c82ee67cf990baff3e8e628235f860fcf6e37283",
+    "inner_sha256": "d05f7e87ba811f05634381105e9c886af76d8458bcb9ed411fe1dbd480a71d6c",
+    "public_and_control_emissions": 0
+  }
+}

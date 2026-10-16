@@ -1,0 +1,5 @@
+{
+  "status": "exact-prior-source-bytes-reconstructed-after-narrow-env-diff",
+  "matches_contemporaneous_before_after_guard_plan_sha256": "814cc00ccac6798fb59ec22eb92c503c6ff118375bb8ed85f38ee78db0f17a83",
+  "does_not_claim_original_source_snapshot_was_written_before_execution": true
+}

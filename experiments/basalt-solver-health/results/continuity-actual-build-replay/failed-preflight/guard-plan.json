@@ -1,0 +1,54 @@
+{
+  "schema": "basalt-continuity-live-resource-guard-plan-v1",
+  "whole_cap_s": 600,
+  "inner_execution_cap_s": 540,
+  "outer_cleanup_reserve_s": 10,
+  "guard_output": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-2f237bbe",
+  "replay_output": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91",
+  "command_file": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-2f237bbe.json",
+  "replay_plan_sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/replay_resource_supervisor.py",
+      "bytes": 5010,
+      "sha256": "814cc00ccac6798fb59ec22eb92c503c6ff118375bb8ed85f38ee78db0f17a83"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/test_replay_resource_supervisor.py",
+      "bytes": 1042,
+      "sha256": "17f4d6421fc3d64ea1bed4f829653d28a124242c57e574c34684f99a9924c18a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-command-2f237bbe.json",
+      "bytes": 1552,
+      "sha256": "aaaaa93dd8c15ca55754457252e87b874b84bfc6ac9073e5391aca3db511c8a7"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-2f237bbe.json",
+      "bytes": 431172,
+      "sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d"
+    }
+  ],
+  "source_only_guard_controls": {
+    "tests": 3,
+    "exit_code": 0,
+    "unittest_reported_s": 0.05,
+    "tool_wall_s": 0.605330634
+  },
+  "estimator_or_inputs_changed": false,
+  "memory_limit_bytes": 16106127360,
+  "disk_reserve_bytes": 536870912,
+  "output_cap_bytes": 536870912,
+  "sample_period_s": 0.5,
+  "sampled_not_quota": true
+}

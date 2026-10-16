@@ -1,0 +1,163 @@
+{
+  "status": "completed-exact-certified-continuity-replay",
+  "passed": true,
+  "expected_emissions": 1202,
+  "whole_cap_s": 600,
+  "execution_cap_s": 540,
+  "GT_read": false,
+  "policy_or_default_changes": false,
+  "plan_sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+  "actual_affinity": [
+    3
+  ],
+  "remaining_owned": [],
+  "source_unchanged": true,
+  "elapsed_s": 49.024994913022965,
+  "total_external_bytes": 96750751,
+  "post_publication_checkpoint_s": 49.03995870100334,
+  "external_actual_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+    "bytes": 656290,
+    "sha256": "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4"
+  },
+  "source_before_count": 1635,
+  "source_after_count": 1635,
+  "source_before_after_exact": true,
+  "actual_controls": {
+    "status": "passed",
+    "passed": true,
+    "tests": [
+      {
+        "name": "actual-imports-and-exports-unchanged",
+        "passed": true
+      },
+      {
+        "name": "old-artifact-registration-remains-missing-not-learned-from-pose",
+        "passed": true
+      },
+      {
+        "name": "actual-destroy-create-advances-all-registered-lifetimes",
+        "passed": true
+      },
+      {
+        "name": "actual-old-handle-after-replacement-hard-fails",
+        "passed": true
+      },
+      {
+        "name": "actual-empty-vision-certificate-never-authorizes-metric-pose",
+        "passed": true
+      },
+      {
+        "name": "actual-used-world-epoch-cannot-be-recreated",
+        "passed": true
+      },
+      {
+        "name": "actual-unprocessed-pending-camera-retirement-is-incomplete",
+        "passed": true
+      },
+      {
+        "name": "actual-source-failure-poisons-without-reentry",
+        "passed": true
+      },
+      {
+        "name": "actual-clock-rollback-poisons-without-reentry",
+        "passed": true
+      }
+    ],
+    "metric_pose": null,
+    "native_qualified": false,
+    "physical_accuracy": null
+  },
+  "steps": {
+    "actual-controls": {
+      "status": "passed",
+      "pid": 339611,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 2.6188590560050216
+    },
+    "tracking240": {
+      "status": "passed",
+      "pid": 339625,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 12.238248013018165,
+      "summary": {
+        "status": "completed-exact-continuity-source-replay",
+        "expected": 601,
+        "completed": 601,
+        "numericalParity": 601,
+        "completeCertificates": 601,
+        "restoredTrials": 364,
+        "acceptedTrials": 1962,
+        "maximumSnapshotBytes": 13010,
+        "groundTruthRead": false,
+        "providerRevival": false,
+        "nativeQualified": false,
+        "physicalAccuracy": null,
+        "disposed": true,
+        "tape": {
+          "bytes": 3229711,
+          "sha256": "68774d994091602e5ce34ebded5c779f617e90b685213724843766b094b8a9dc",
+          "callCount": 7190,
+          "status": "completed-exact-continuity-source-replay"
+        },
+        "retirement": {
+          "complete": true,
+          "contract": "basalt-trial-continuity-retirement-v1",
+          "retired": true,
+          "eof_finished": true,
+          "pending_camera_discarded": false,
+          "initialization_count": 1,
+          "world_establishment_count": 1,
+          "last_frame_sequence": "601",
+          "physical_same_world": null,
+          "provider_recovery_authorized": false
+        }
+      }
+    },
+    "exploratory480": {
+      "status": "passed",
+      "pid": 339722,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "group_absent": true,
+      "wall_s": 30.270292094006436,
+      "summary": {
+        "status": "completed-exact-continuity-source-replay",
+        "expected": 601,
+        "completed": 601,
+        "numericalParity": 601,
+        "completeCertificates": 601,
+        "restoredTrials": 76,
+        "acceptedTrials": 1913,
+        "maximumSnapshotBytes": 45566,
+        "groundTruthRead": false,
+        "providerRevival": false,
+        "nativeQualified": false,
+        "physicalAccuracy": null,
+        "disposed": true,
+        "tape": {
+          "bytes": 5242053,
+          "sha256": "56bf4ebbc203435a70b99beb0a9d3ebf2733a30b39994d6b8bba335509e40882",
+          "callCount": 7190,
+          "status": "completed-exact-continuity-source-replay"
+        },
+        "retirement": {
+          "complete": true,
+          "contract": "basalt-trial-continuity-retirement-v1",
+          "retired": true,
+          "eof_finished": true,
+          "pending_camera_discarded": false,
+          "initialization_count": 1,
+          "world_establishment_count": 1,
+          "last_frame_sequence": "601",
+          "physical_same_world": null,
+          "provider_recovery_authorized": false
+        }
+      }
+    }
+  }
+}

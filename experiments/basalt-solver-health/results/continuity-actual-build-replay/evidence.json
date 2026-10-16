@@ -1,0 +1,79 @@
+{
+  "schema": "basalt-trial-continuity-actual-build-replay-publication-v1",
+  "status": "actual-build-and-fixed-replay-passed-independent-admission-pending",
+  "build_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+    "bytes": 1928074,
+    "sha256": "b5380c90301ee69f10b7e6305d2c0b7ea6aca1fd79bb0b340bd90883af5813c9"
+  },
+  "replay_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+    "bytes": 656290,
+    "sha256": "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4"
+  },
+  "outer_receipt": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-replay-guard-b892d247/receipt.json",
+    "bytes": 2210,
+    "sha256": "385cd3138df8676f61644bd007c7fd00232b6c9f63d7b2b921168370a0b9b6f5"
+  },
+  "modules": {
+    "tracking240": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/tracking240/reactor.wasm",
+      "bytes": 5284421,
+      "sha256": "cd743aab243362c29b72794a593d2a262cc1f490ef7fe7f571e158a2fe144e23"
+    },
+    "exploratory480": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/exploratory480/reactor.wasm",
+      "bytes": 5284421,
+      "sha256": "968eb8b0f74b6904003f7dcd04d2a849f11a9218fa8a55b91945b6dc175b7f7b"
+    }
+  },
+  "successful_build_s": 160.01990053299232,
+  "failed_runtime_environment_preflight_s": 0.9688721059937961,
+  "successful_guarded_replay_s": 50.97505773298326,
+  "sum_three_measured_attempt_intervals_s": 211.96383037196938,
+  "interval_sum_is_not_a_continuous_wallclock_or_cumulative_limit": true,
+  "prior_five_failed_builds": "retained in existing publications; not overwritten or relabelled",
+  "same_05cd_build_plan": true,
+  "same_698c_inner_replay_plan_after_environment_fix": true,
+  "source_or_math_changes": false,
+  "outer_runtime_environment_change": "remove exactly NODE_OPTIONS,NODE_PATH,LD_PRELOAD; actually present NODE_PATH only; no values published",
+  "outer_guard_controls": [
+    {
+      "tests": 3,
+      "tool_exit": 0,
+      "tool_s": 0.605330634
+    },
+    {
+      "tests": 4,
+      "tool_exit": 0,
+      "tool_s": 0.933883388
+    }
+  ],
+  "build_pins_before_after": 1625,
+  "replay_pins_before_after": 1635,
+  "baseline_byte_exact": true,
+  "tracking240_relink_byte_exact": true,
+  "build_max_sample_gap_s": 9.647884759993758,
+  "replay_max_sample_gap_s": 1.0549005990033038,
+  "resource_enforcement": "sampled-best-effort-not-quota",
+  "live_individual_RSS_observation": "one clang++ observation only; child-list FileNotFound correction retained, not aggregate peak/reservation",
+  "public_rows": 1202,
+  "complete_certificates": 1202,
+  "exact_numeric_parities": 1202,
+  "authored_control_emissions_separate": 6,
+  "actual_control_groups": 9,
+  "consumer_prefix_checks": {
+    "count": 202,
+    "extra_estimator_queries": 0,
+    "status": "pending-independent-consumer"
+  },
+  "source_scope": "selected public logical trial fields only; private caches/damping/priors/IMU/reverse indices omitted",
+  "whole_frame_rollback": false,
+  "strict_provider_revived": false,
+  "independent_compiled_closure_review": "pending; prepared-source hash is lineage only",
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "GT_read": false,
+  "raw_rows_tapes_coordinates_in_Git": false
+}

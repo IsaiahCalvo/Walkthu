@@ -1,0 +1,65 @@
+{
+  "status": "failed-inner-replay",
+  "passed": false,
+  "whole_cap_s": 600,
+  "inner_execution_cap_s": 540,
+  "replay_plan_sha256": "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+  "plan_sha256": "c2dba53b52f07ed73da800a7cbc74340c55f33cd42d1d56144d8292e213756de",
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 9545707520,
+    "peak_memory_current_bytes": 12264992768,
+    "minimum_disk_free_bytes": 2028163072,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 295399424,
+      "shmem": 7437963264,
+      "kernel": 1812344832,
+      "memory_current": 12264992768,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 2028163072,
+      "conservative_bytes": 9545707520,
+      "stage": "outer-terminal",
+      "monotonic_s": 157752.719598827,
+      "ordinal": 3
+    }
+  },
+  "pid": 339194,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/run_replay.py",
+    "--plan",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-2f237bbe.json",
+    "--sha256",
+    "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+    "--output",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-replay-2f237bbe-ced9-4b54-8c3a-266f8c763a91"
+  ],
+  "started_utc": "2026-10-16T21:45:47Z",
+  "latest_output_bytes": 0,
+  "exit_code": 1,
+  "source_after_verified": true,
+  "inner_receipt_sha256": "d05f7e87ba811f05634381105e9c886af76d8458bcb9ed411fe1dbd480a71d6c",
+  "inner_status": "failed",
+  "inner_passed": false,
+  "inner_group_absent": true,
+  "total_output_bytes": 639,
+  "elapsed_s": 0.9688721059937961,
+  "post_publication_checkpoint_s": 0.9694495750009082
+}
