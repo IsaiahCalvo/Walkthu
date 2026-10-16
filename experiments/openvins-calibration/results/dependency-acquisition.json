@@ -1,0 +1,952 @@
+{
+  "status": "verified",
+  "protocol_sha256": "7ad62a813cc2c2527f10a382b909c43a88c99890b96caa8128469413aaacd8cc",
+  "dependency_pins_sha256": "9fc4fc7b0237f2e7f0626176f5c356a5cbc5a9e4475ee762c1755339bb14695a",
+  "transfer_bytes": 41967896,
+  "regular_bytes": 384102369,
+  "attempts": [
+    {
+      "package": "libamd3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 49176
+    },
+    {
+      "package": "libblas-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 169684
+    },
+    {
+      "package": "libblas3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 159604
+    },
+    {
+      "package": "libboost-atomic1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 235544
+    },
+    {
+      "package": "libboost-atomic1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 234080
+    },
+    {
+      "package": "libboost-chrono1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 245680
+    },
+    {
+      "package": "libboost-chrono1.83.0t64",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 240268
+    },
+    {
+      "package": "libboost-date-time1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 239308
+    },
+    {
+      "package": "libboost-date-time1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 230316
+    },
+    {
+      "package": "libboost-filesystem1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 297460
+    },
+    {
+      "package": "libboost-filesystem1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 281648
+    },
+    {
+      "package": "libboost-serialization1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 373056
+    },
+    {
+      "package": "libboost-serialization1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 333492
+    },
+    {
+      "package": "libboost-system1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 231676
+    },
+    {
+      "package": "libboost-system1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 230532
+    },
+    {
+      "package": "libboost-thread1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 276784
+    },
+    {
+      "package": "libboost-thread1.83.0",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 269544
+    },
+    {
+      "package": "libboost1.83-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 10588968
+    },
+    {
+      "package": "libbtf2",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 33160
+    },
+    {
+      "package": "libcamd3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 45928
+    },
+    {
+      "package": "libccolamd3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 47688
+    },
+    {
+      "package": "libceres-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 1579604
+    },
+    {
+      "package": "libceres4t64",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 1006004
+    },
+    {
+      "package": "libcholmod5",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 647572
+    },
+    {
+      "package": "libcolamd3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 40996
+    },
+    {
+      "package": "libcxsparse4",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 92412
+    },
+    {
+      "package": "libeigen3-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 1034496
+    },
+    {
+      "package": "libgflags-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 100112
+    },
+    {
+      "package": "libgflags2.2",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 83452
+    },
+    {
+      "package": "libgmp-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 642124
+    },
+    {
+      "package": "libgoogle-glog-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 101724
+    },
+    {
+      "package": "libgoogle-glog0v6t64",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 66148
+    },
+    {
+      "package": "libklu2",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 99076
+    },
+    {
+      "package": "liblapack-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 4990812
+    },
+    {
+      "package": "liblapack3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 2446688
+    },
+    {
+      "package": "libldl3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 32948
+    },
+    {
+      "package": "liblzma-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 348120
+    },
+    {
+      "package": "libmpfr-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 268136
+    },
+    {
+      "package": "libopencv-calib3d-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 1113732
+    },
+    {
+      "package": "libopencv-contrib-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 4992320
+    },
+    {
+      "package": "libopencv-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 95716
+    },
+    {
+      "package": "libopencv-dnn-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 2026812
+    },
+    {
+      "package": "libopencv-highgui-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 176276
+    },
+    {
+      "package": "libopencv-ml-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 279964
+    },
+    {
+      "package": "libopencv-objdetect-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 619460
+    },
+    {
+      "package": "libopencv-photo-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 225092
+    },
+    {
+      "package": "libopencv-shape-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 72124
+    },
+    {
+      "package": "libopencv-stitching-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 254016
+    },
+    {
+      "package": "libopencv-superres-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 62860
+    },
+    {
+      "package": "libopencv-video-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 254352
+    },
+    {
+      "package": "libopencv-videoio-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 360144
+    },
+    {
+      "package": "libopencv-videostab-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 104716
+    },
+    {
+      "package": "libopencv-viz-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 174464
+    },
+    {
+      "package": "libparu1",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 73556
+    },
+    {
+      "package": "librbio4",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 48368
+    },
+    {
+      "package": "libspex3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 68380
+    },
+    {
+      "package": "libspqr4",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 154512
+    },
+    {
+      "package": "libsuitesparse-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 1483956
+    },
+    {
+      "package": "libsuitesparse-mongoose3",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 55604
+    },
+    {
+      "package": "libsuitesparseconfig7",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 32260
+    },
+    {
+      "package": "libumfpack6",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 288460
+    },
+    {
+      "package": "libunwind-dev",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 500480
+    },
+    {
+      "package": "libunwind8",
+      "attempt": 1,
+      "state": "verified",
+      "received_bytes": 56252
+    }
+  ],
+  "packages": [
+    {
+      "package": "libamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 49176,
+      "sha256": "2afe52d511404ba372f4a26675866ddd9e5a207fdec19639cfaf5b6a9c97d65e",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 113740
+    },
+    {
+      "package": "libblas-dev",
+      "version": "3.12.1-6",
+      "bytes": 169684,
+      "sha256": "14c7a43c849ddca01f5650983c431be943daa28389e03c59884e827cb8d8cf34",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1153977
+    },
+    {
+      "package": "libblas3",
+      "version": "3.12.1-6",
+      "bytes": 159604,
+      "sha256": "4af245ecafc30bfa1de9d20af02fec96654ead2f06b1dac40cb03fc9eb0bfbe6",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 514211
+    },
+    {
+      "package": "libboost-atomic1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 235544,
+      "sha256": "d10e48cc19a8d693a87f03030854d37fc4809baab059ebb2e8b2ed4a99cb805c",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2204125
+    },
+    {
+      "package": "libboost-atomic1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 234080,
+      "sha256": "2b612ebd5a7d9bfcd395af58c05b1b55e9e83f4b93db182fb269dd8478d27e54",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2199474
+    },
+    {
+      "package": "libboost-chrono1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 245680,
+      "sha256": "4b9729862d76f52c395983d4ec29066e411bf12bca172a2cbb2e3827b2f8e82d",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2346394
+    },
+    {
+      "package": "libboost-chrono1.83.0t64",
+      "version": "1.83.0-4.2",
+      "bytes": 240268,
+      "sha256": "59ffe41ccadbaba0701ab17e77830022d7a0c9b7f5bf3f8d685c3f5dcb86bfc5",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2220184
+    },
+    {
+      "package": "libboost-date-time1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 239308,
+      "sha256": "37a186258ebd043d33b8cc5f1f7b4e2b6107ee1b6631e9084ec37dd46bed83c8",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2198937
+    },
+    {
+      "package": "libboost-date-time1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 230316,
+      "sha256": "5e13c1cf49e2f7e5fafdaf6687c6d6783ccd7e1ffb30e3171a0f0ed80083ba7e",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2195063
+    },
+    {
+      "package": "libboost-filesystem1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 297460,
+      "sha256": "9a50fa4c8da94cef192a9139a9d26961689f8bc901ea4fdd5e5a912581f4a135",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2615295
+    },
+    {
+      "package": "libboost-filesystem1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 281648,
+      "sha256": "6b587623a4fd1824613e7ee02ba35b84cd9534b520b7f3d08d15f9ed85f28cf3",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2339111
+    },
+    {
+      "package": "libboost-serialization1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 373056,
+      "sha256": "c1c71dfd14710e86eab7cd49d6be4722595d1bf4b48b4934e0136742a374c964",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 4214278
+    },
+    {
+      "package": "libboost-serialization1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 333492,
+      "sha256": "5c0f28f2464e72c16c01440db47122e23ae0b4147e11e0e6d3b4ced86190324c",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2673074
+    },
+    {
+      "package": "libboost-system1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 231676,
+      "sha256": "ac60c2e1bdee779633fad66212b638bf77ddf1e99d650d06bd65ac55577e9839",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2191297
+    },
+    {
+      "package": "libboost-system1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 230532,
+      "sha256": "a453edc44ae53303495d6e123b3ea659431849dd52b075459518cfffc49ff179",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2195058
+    },
+    {
+      "package": "libboost-thread1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 276784,
+      "sha256": "839f2580bbe2032248736057075ac6c636964f49cbece146ad2145f3b53ba0cb",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2528815
+    },
+    {
+      "package": "libboost-thread1.83.0",
+      "version": "1.83.0-4.2",
+      "bytes": 269544,
+      "sha256": "00d3ec4fa47bb2bab1afa3ef5cd354e1afd47eacf08bb7db6c4092218008ebbb",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2322665
+    },
+    {
+      "package": "libboost1.83-dev",
+      "version": "1.83.0-4.2",
+      "bytes": 10588968,
+      "sha256": "1f11fc6fb2ffe9378a0f0ebc8f2fd9223fb958b4a40bb9381c67a8857d947ca3",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 151800221
+    },
+    {
+      "package": "libbtf2",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 33160,
+      "sha256": "9bf184ab7b22cfef7b6fb0a38f474702ce74e2668ee847f705af542658016333",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 80852
+    },
+    {
+      "package": "libcamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 45928,
+      "sha256": "36f34973f9ec021ae8bd15174ab40b6772446f7af1ee2c65c303cb0b5d444c30",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 109631
+    },
+    {
+      "package": "libccolamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 47688,
+      "sha256": "c96f0cc73e92b2295b4f58a62e5cf5e7e32fc4f940c3df2e40ccd34bd3a2c593",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 109633
+    },
+    {
+      "package": "libceres-dev",
+      "version": "2.2.0+dfsg-4.1+b2",
+      "bytes": 1579604,
+      "sha256": "dff6b68cb53db5b329fde420b866006a6ddec6e65cb4ef6b6ebd580182aa9736",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 19457462
+    },
+    {
+      "package": "libceres4t64",
+      "version": "2.2.0+dfsg-4.1+b2",
+      "bytes": 1006004,
+      "sha256": "8ae41e57fa950b926fd3e885cad2e011ffbcaf7be12873d398579ecb167d2ff4",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 5867225
+    },
+    {
+      "package": "libcholmod5",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 647572,
+      "sha256": "00c51ce82fd1ab979149bea33d259691f814da5e900737f5a5f37eff003c4b0b",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2018685
+    },
+    {
+      "package": "libcolamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 40996,
+      "sha256": "d7c29037782075ffa73e9414af4e95a3ee2dc0dc35443cae7de04ba1d66de277",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 93184
+    },
+    {
+      "package": "libcxsparse4",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 92412,
+      "sha256": "fce916ace35e2ab4a08769e01390ecdbb8d55335e20d709d99035f2cb26fa85d",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 258711
+    },
+    {
+      "package": "libeigen3-dev",
+      "version": "3.4.0-5",
+      "bytes": 1034496,
+      "sha256": "123ff96e6929713b852f58a53727379149fc4a2b682bd04605e784f6620ac08e",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 8700942
+    },
+    {
+      "package": "libgflags-dev",
+      "version": "2.2.2-2",
+      "bytes": 100112,
+      "sha256": "055ca9ee17b57159926eea04ee32da8d3332c4e24e3bf028276d89106a75418a",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 629486
+    },
+    {
+      "package": "libgflags2.2",
+      "version": "2.2.2-2",
+      "bytes": 83452,
+      "sha256": "288af17a1d3a0955f56c8347ea81bd33534add8b22c5b1b4771d8ac1c85b5ba0",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 333986
+    },
+    {
+      "package": "libgmp-dev",
+      "version": "2:6.3.0+dfsg-3",
+      "bytes": 642124,
+      "sha256": "68f392cc03f896ecc3764eb4844d2a898ff016f47dda160465f152f811152b81",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1935304
+    },
+    {
+      "package": "libgoogle-glog-dev",
+      "version": "0.6.0-2.1",
+      "bytes": 101724,
+      "sha256": "cc5d53e611cb691fde3df751a297d3405ddd0de0e69f628a03525a283b40a2a4",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 441986
+    },
+    {
+      "package": "libgoogle-glog0v6t64",
+      "version": "0.6.0-2.1",
+      "bytes": 66148,
+      "sha256": "c280f5a3a1ea6c3dfe0e114037ab975f360bdb7c2462fa333f3c2f142d487570",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 176186
+    },
+    {
+      "package": "libklu2",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 99076,
+      "sha256": "ed35201bf329dee5e849a46b13a025bf0cde4c50e6f68c66138b5a71c5d0d88e",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 267951
+    },
+    {
+      "package": "liblapack-dev",
+      "version": "3.12.1-6",
+      "bytes": 4990812,
+      "sha256": "1ba8db2690012d7526b8d842b0c97839a94570647772971cbd3d18fe7443957c",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 26799343
+    },
+    {
+      "package": "liblapack3",
+      "version": "3.12.1-6",
+      "bytes": 2446688,
+      "sha256": "abfc59c8410beee738617bb6daf86b295e45ec0bd08cc0e97bfecc3cfa40fe75",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 7612603
+    },
+    {
+      "package": "libldl3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 32948,
+      "sha256": "1848bdf42fc53152338376fb015f489a8ed4f856f73ece48092a7f0873bf29b6",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 80820
+    },
+    {
+      "package": "liblzma-dev",
+      "version": "5.8.1-1+deb13u1",
+      "bytes": 348120,
+      "sha256": "adb39ccf80b0a4347e303920a0b2c4e4f9bbca318f68e8c768dfec8029013c7a",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 828545
+    },
+    {
+      "package": "libmpfr-dev",
+      "version": "4.2.2-1",
+      "bytes": 268136,
+      "sha256": "43cbe73a48cce65232ad5d4219a67dfdd0974f45aa88d381ae051d64052b996a",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1347454
+    },
+    {
+      "package": "libopencv-calib3d-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 1113732,
+      "sha256": "9db0e8b4f57d7e48fcc85d2f1afbe3ea33e3b85648eb9dbf2b7fbaa19e781eaa",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 6788770
+    },
+    {
+      "package": "libopencv-contrib-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 4992320,
+      "sha256": "bd005f08f09d1c620c1834f8f76314b910ed130abaca1710d8613a4575014d33",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 30817245
+    },
+    {
+      "package": "libopencv-core-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 2013996,
+      "sha256": "06ecdfca0a8ce36c1120f5467d64ad258e128b03419c90dec90e863529d11927",
+      "origin": "authenticated-prior-cache",
+      "extracted_regular_bytes": 15861699
+    },
+    {
+      "package": "libopencv-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 95716,
+      "sha256": "2af94f845677c7769825959ce1aba1796f03a81f0f4666079348625c05fe035f",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 377790
+    },
+    {
+      "package": "libopencv-dnn-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 2026812,
+      "sha256": "b6644bbf9e1929c75d6404715878b7b87aeb784422d23b1b6d8d9aceaf661b08",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 17414382
+    },
+    {
+      "package": "libopencv-features2d-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 367816,
+      "sha256": "351404fb3d68b38ad5cbf2a0928b51896ab15cd14058461442db19f5b4436d37",
+      "origin": "authenticated-prior-cache",
+      "extracted_regular_bytes": 2133363
+    },
+    {
+      "package": "libopencv-flann-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 204160,
+      "sha256": "f212723891375714b6354645df54d86d361f9aaf47240f0fd9afc0cc9d2dede1",
+      "origin": "authenticated-prior-cache",
+      "extracted_regular_bytes": 1706369
+    },
+    {
+      "package": "libopencv-highgui-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 176276,
+      "sha256": "6022c1ff90daae7c919b8137327758d7aa0e14a711ba38d744ccc7e34f2f5fa2",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1059583
+    },
+    {
+      "package": "libopencv-imgcodecs-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 211636,
+      "sha256": "c4af24bbe24e588de336e241ef45b49354186a84f091fd011fbb2ce250d09a46",
+      "origin": "authenticated-prior-cache",
+      "extracted_regular_bytes": 1504877
+    },
+    {
+      "package": "libopencv-imgproc-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 1871608,
+      "sha256": "7fca2f9b4298240100978ddbfd6f1c72954d4cbd0c847d2809658ffe1c4472fb",
+      "origin": "authenticated-prior-cache",
+      "extracted_regular_bytes": 13555703
+    },
+    {
+      "package": "libopencv-ml-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 279964,
+      "sha256": "bab8abbe00bf83ee0cac831203d0d06eeea9ec7e31e842466cd69bba4aadff82",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1614074
+    },
+    {
+      "package": "libopencv-objdetect-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 619460,
+      "sha256": "f44a022369408868744b4a22c7f9b810be979f88b411717005f16a3a52157e68",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2724980
+    },
+    {
+      "package": "libopencv-photo-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 225092,
+      "sha256": "ec59841977a1f750261d41411b806b9d17c1574316cb65820e6e835b3a1cdffa",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1470652
+    },
+    {
+      "package": "libopencv-shape-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 72124,
+      "sha256": "a94a98c16713b7ef748c9cced60b85ac10171858f33170be5b708908cd617bba",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 438419
+    },
+    {
+      "package": "libopencv-stitching-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 254016,
+      "sha256": "23ec86f5a98c97b3e013fe27ee4af382f650ee908132c7d141c48d29611cbccb",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1733112
+    },
+    {
+      "package": "libopencv-superres-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 62860,
+      "sha256": "41097c9e38f46411a82436bb8052b6954e08862ce5ecc101d282de361c4e7679",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 368916
+    },
+    {
+      "package": "libopencv-video-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 254352,
+      "sha256": "d3b8103b0f0c8292b38f515a1e88a287c714cf99bfb4b29441ce121e511d1314",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1539164
+    },
+    {
+      "package": "libopencv-videoio-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 360144,
+      "sha256": "09470833e78d514d9ddc306c71c69750ed37364c87f52e645f2955823e388c34",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 2283445
+    },
+    {
+      "package": "libopencv-videostab-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 104716,
+      "sha256": "092e4e10e32fccd50d561be2f70d131f24a78e5b916383741ac716d226ed5fc6",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 671549
+    },
+    {
+      "package": "libopencv-viz-dev",
+      "version": "4.10.0+dfsg-5",
+      "bytes": 174464,
+      "sha256": "b0b85e48f55fec5ecd73794bb48f414e4efab1b303adcdc0a60d5062a428d6a9",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 1323911
+    },
+    {
+      "package": "libparu1",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 73556,
+      "sha256": "a04d2a875941d605963353a6e7cbaa6d6668c648a6acb650f48f68ae6cae4174",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 180396
+    },
+    {
+      "package": "librbio4",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 48368,
+      "sha256": "3c5bc4f647decab5b3272c5b961a9192878e0d99aa63d30a34653d826893bdc7",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 117917
+    },
+    {
+      "package": "libspex3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 68380,
+      "sha256": "95498e3f8d05226d3c2e2bef86685ead6f7b7da8348b8777922708be44958ede",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 187188
+    },
+    {
+      "package": "libspqr4",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 154512,
+      "sha256": "38aba4010b9a29cd5bcffaa63837e470e531dd1c0d9dd2626c8677f79bc83c27",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 442470
+    },
+    {
+      "package": "libsuitesparse-dev",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 1483956,
+      "sha256": "877e6c63aafbe9290b89fd6e586a5c10ea75b1a642ee66a561dac6e220f78c83",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 7911141
+    },
+    {
+      "package": "libsuitesparse-mongoose3",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 55604,
+      "sha256": "dcb94a86c41876ff297fd356d5dca583618ef6c354b6019445e6e3d61e510f5c",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 135180
+    },
+    {
+      "package": "libsuitesparseconfig7",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 32260,
+      "sha256": "a2e1b39c3a99510765edea933127c501941311801edc917b8e84a5b5db347530",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 76942
+    },
+    {
+      "package": "libumfpack6",
+      "version": "1:7.10.1+dfsg-1",
+      "bytes": 288460,
+      "sha256": "4cb7e3c228981c4937739a48529d70caed1fcde81c3bb26440701992f0fe5f99",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 857252
+    },
+    {
+      "package": "libunwind-dev",
+      "version": "1.8.1-0.1",
+      "bytes": 500480,
+      "sha256": "75a4f9c3951039bca66ad7e6c83ef74deed9999919c8208b54296d60d9832026",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 3427644
+    },
+    {
+      "package": "libunwind8",
+      "version": "1.8.1-0.1",
+      "bytes": 56252,
+      "sha256": "db21a86dd05c93413f0ef36282a9c64d32410d240f332273a53be1408bec1f62",
+      "origin": "anonymous-authenticated-Debian-HTTPS",
+      "extracted_regular_bytes": 202328
+    }
+  ],
+  "signature": {
+    "verified": true,
+    "command": [
+      "sqv",
+      "--keyring",
+      "/usr/share/keyrings/debian-archive-keyring.pgp",
+      "--output",
+      "/workspace/scratch/openvins-calibration-external/dependency-authenticated-Release",
+      "--cleartext",
+      "/workspace/scratch/basalt-public-replay-external/debian/InRelease"
+    ],
+    "signature_log_sha256": "9fb1e564bc75479f3a55496684b8d72b3c91d182d32a8bba3324354de4ae04c0",
+    "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+    "inrelease_sha256": "0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675",
+    "index_sha256": "7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498"
+  },
+  "wall_s": 79.40718084599939,
+  "system_install": false,
+  "compiler_or_estimator_started": false
+}

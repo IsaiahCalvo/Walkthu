@@ -1,0 +1,18 @@
+{
+  "scope": "Static existing executable identities; no compiler/build execution in this inventory",
+  "declared_previous_version_metadata": {
+    "gcc": "14.2.0",
+    "cmake": "3.31.6",
+    "ninja": "1.11.1.git.kitware.jobserver-1"
+  },
+  "files": {
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake": "169f99a396ea0aee16600831edbed72ec198daca5f4ef10ae9418cab02d3dc99",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake": "57452fa01ed0f69552c06d3e25edd0d9375347b982dfb709393526cb45396d6b",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/usr/bin/x86_64-linux-gnu-g++-14": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1plus": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948",
+    "/usr/libexec/gcc/x86_64-linux-gnu/14/collect2": "ea31a4cebd9df1b6428c463428d461ccecfe66c897936409d5b2cde0b3af9e27",
+    "/usr/bin/x86_64-linux-gnu-as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "/usr/bin/x86_64-linux-gnu-ld.bfd": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b"
+  }
+}

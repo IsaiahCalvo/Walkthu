@@ -1,0 +1,6090 @@
+{
+  "scope": "Read-only signed-package notices and ELF/CMake/header metadata; no configure/compile/library execution/benchmark data",
+  "dependency_receipt_sha256": "38ce0ed4b013d38c47f95ef119fedaee2ed24d9bef0ee58ba22e4e21158a22bc",
+  "source_receipt_sha256": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
+  "source_license": {
+    "root_notice_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "license": "GPLv3 root and GPL-3.0-or-later source headers; standalone experiment, not app integration"
+  },
+  "packages": [
+    {
+      "package": "libamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libamd3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libblas-dev",
+      "version": "3.12.1-6",
+      "copyright_sha256": "145be93a3312bd4365e4a6042a6c3ec63ae7bc6648d747b81f2e986824704480",
+      "copyright_relative_path": "usr/share/doc/libblas-dev/copyright",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause-intel"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libblas3",
+      "version": "3.12.1-6",
+      "copyright_sha256": "145be93a3312bd4365e4a6042a6c3ec63ae7bc6648d747b81f2e986824704480",
+      "copyright_relative_path": "usr/share/doc/libblas3/copyright",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause-intel"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-atomic1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-atomic1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-atomic1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-atomic1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-chrono1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-chrono1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-chrono1.83.0t64",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-chrono1.83.0t64/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-date-time1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-date-time1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-date-time1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-date-time1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-filesystem1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-filesystem1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-filesystem1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-filesystem1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-serialization1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-serialization1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-serialization1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-serialization1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-system1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-system1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-system1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-system1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-thread1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-thread1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost-thread1.83.0",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost-thread1.83.0/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libboost1.83-dev",
+      "version": "1.83.0-4.2",
+      "copyright_sha256": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "copyright_relative_path": "usr/share/doc/libboost1.83-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSL-1.0",
+        "BSD2",
+        "BSD2 and BSL-1.0",
+        "BSD3_DEShaw",
+        "BSD3_DEShaw and BSL-1.0",
+        "BSD3_Google",
+        "BSL-1.0",
+        "BSL-1.0 and CrystalClear",
+        "BSL-1.0 and HP and SGI",
+        "BSL-1.0 and Jam",
+        "BSL-1.0 and Kempf",
+        "BSL-1.0 and MIT",
+        "BSL-1.0 and NIST",
+        "BSL-1.0 and OldBoost1",
+        "BSL-1.0 and OldBoost2",
+        "BSL-1.0 and Python",
+        "BSL-1.0 and SGI",
+        "BSL-1.0 and Zlib",
+        "Caramel",
+        "CrystalClear",
+        "HP",
+        "Jam",
+        "Kempf",
+        "MIT",
+        "NIST",
+        "OldBoost1",
+        "OldBoost2",
+        "OldBoost3",
+        "Python",
+        "SGI",
+        "Spencer",
+        "Zlib"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libbtf2",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libbtf2/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libcamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libcamd3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libccolamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libccolamd3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libceres-dev",
+      "version": "2.2.0+dfsg-4.1+b2",
+      "copyright_sha256": "31b8e0b903dd8b4f4db39e0b83bd829425d7aed24f7279143f3cc894db8dd3cb",
+      "copyright_relative_path": "usr/share/doc/libceres-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2",
+        "BSD-3-Clause",
+        "BSD-3-Clause and Expat",
+        "Expat"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libceres4t64",
+      "version": "2.2.0+dfsg-4.1+b2",
+      "copyright_sha256": "31b8e0b903dd8b4f4db39e0b83bd829425d7aed24f7279143f3cc894db8dd3cb",
+      "copyright_relative_path": "usr/share/doc/libceres4t64/copyright",
+      "declared_license_fields": [
+        "Apache-2",
+        "BSD-3-Clause",
+        "BSD-3-Clause and Expat",
+        "Expat"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libcholmod5",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libcholmod5/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libcolamd3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libcolamd3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libcxsparse4",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libcxsparse4/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libeigen3-dev",
+      "version": "3.4.0-5",
+      "copyright_sha256": "d86a43829b598ef251601455af9c6a05027aec31f6380266890ea016c7ba5fb7",
+      "copyright_relative_path": "usr/share/doc/libeigen3-dev/copyright",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "LGPL-2.1+",
+        "LGPL-2.1+ or MPL-2",
+        "MPL-2"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libgflags-dev",
+      "version": "2.2.2-2",
+      "copyright_sha256": "7ed7d2089e2c1628cc19c17ada394056f391d819aa814b1df86213a721b62ee5",
+      "copyright_relative_path": "usr/share/doc/libgflags-dev/copyright",
+      "declared_license_fields": [
+        "BSD-3-Clause"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libgflags2.2",
+      "version": "2.2.2-2",
+      "copyright_sha256": "7ed7d2089e2c1628cc19c17ada394056f391d819aa814b1df86213a721b62ee5",
+      "copyright_relative_path": "usr/share/doc/libgflags2.2/copyright",
+      "declared_license_fields": [
+        "BSD-3-Clause"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libgmp-dev",
+      "version": "2:6.3.0+dfsg-3",
+      "copyright_sha256": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+      "copyright_relative_path": "usr/share/doc/libgmp-dev/copyright",
+      "declared_license_fields": [
+        "GPL-2+",
+        "GPL-2+ or LGPL-3+",
+        "GPL-3+",
+        "GPL-3+ with Bison exception",
+        "LGPL-3+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libgoogle-glog-dev",
+      "version": "0.6.0-2.1",
+      "copyright_sha256": "381035c8cfc0bde809e1b53b056d16fc61d7b2814c8e89b58a042f9a3ae65f4c",
+      "copyright_relative_path": "usr/share/doc/libgoogle-glog-dev/copyright",
+      "declared_license_fields": [
+        "BSD-3-Clause"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libgoogle-glog0v6t64",
+      "version": "0.6.0-2.1",
+      "copyright_sha256": "381035c8cfc0bde809e1b53b056d16fc61d7b2814c8e89b58a042f9a3ae65f4c",
+      "copyright_relative_path": "usr/share/doc/libgoogle-glog0v6t64/copyright",
+      "declared_license_fields": [
+        "BSD-3-Clause"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libklu2",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libklu2/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "liblapack-dev",
+      "version": "3.12.1-6",
+      "copyright_sha256": "145be93a3312bd4365e4a6042a6c3ec63ae7bc6648d747b81f2e986824704480",
+      "copyright_relative_path": "usr/share/doc/liblapack-dev/copyright",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause-intel"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "liblapack3",
+      "version": "3.12.1-6",
+      "copyright_sha256": "145be93a3312bd4365e4a6042a6c3ec63ae7bc6648d747b81f2e986824704480",
+      "copyright_relative_path": "usr/share/doc/liblapack3/copyright",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause-intel"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libldl3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libldl3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "liblzma-dev",
+      "version": "5.8.1-1+deb13u1",
+      "copyright_sha256": "d755588e2d89d7845d0d4e718ac45d49ae9fc53cec4540af105963c20598f9d7",
+      "copyright_relative_path": "usr/share/doc/liblzma-dev/copyright",
+      "declared_license_fields": [
+        "0BSD",
+        "Different licenses apply to different files in this package. Here",
+        "FSFUL",
+        "FSFULLR",
+        "GPL-2+",
+        "GPL-3.0-or-later-WITH-Autoconf-exception-macro",
+        "LGPL-2.1+",
+        "PD",
+        "PD-debian",
+        "noderivs",
+        "none",
+        "permissive-nowarranty"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libmpfr-dev",
+      "version": "4.2.2-1",
+      "copyright_sha256": "c434a44e656a89e72b5cee13bba6719011e0899bfc626ab9c08205010ab2dbbe",
+      "copyright_relative_path": "usr/share/doc/libmpfr-dev/copyright",
+      "declared_license_fields": [],
+      "structured_fields_present": false
+    },
+    {
+      "package": "libopencv-calib3d-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-calib3d-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-contrib-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-contrib-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-core-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-core-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-dnn-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-dnn-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-features2d-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-features2d-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-flann-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-flann-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-highgui-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-highgui-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-imgcodecs-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-imgcodecs-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-imgproc-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-imgproc-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-ml-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-ml-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-objdetect-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-objdetect-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-photo-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-photo-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-shape-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-shape-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-stitching-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-stitching-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-superres-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-superres-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-video-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-video-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-videoio-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-videoio-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-videostab-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-videostab-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libopencv-viz-dev",
+      "version": "4.10.0+dfsg-5",
+      "copyright_sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "copyright_relative_path": "usr/share/doc/libopencv-viz-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libparu1",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libparu1/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "librbio4",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/librbio4/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libspex3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libspex3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libspqr4",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libspqr4/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libsuitesparse-dev",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libsuitesparse-dev/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libsuitesparse-mongoose3",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libsuitesparse-mongoose3/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libsuitesparseconfig7",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libsuitesparseconfig7/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libumfpack6",
+      "version": "1:7.10.1+dfsg-1",
+      "copyright_sha256": "94a7ebb1b64781500a60bb16730784fe3a64ed42ddaa9fa85486590b87366b61",
+      "copyright_relative_path": "usr/share/doc/libumfpack6/copyright",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-2-clause and GPL-2",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "LPPL-1.0+",
+        "LPPL-1.3c+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libunwind-dev",
+      "version": "1.8.1-0.1",
+      "copyright_sha256": "977d981f5677652884b09cccef6b62f992aa9c74b7a748bfe9863a703f5aed58",
+      "copyright_relative_path": "usr/share/doc/libunwind-dev/copyright",
+      "declared_license_fields": [
+        "Expat",
+        "GPL-2+"
+      ],
+      "structured_fields_present": true
+    },
+    {
+      "package": "libunwind8",
+      "version": "1.8.1-0.1",
+      "copyright_sha256": "977d981f5677652884b09cccef6b62f992aa9c74b7a748bfe9863a703f5aed58",
+      "copyright_relative_path": "usr/share/doc/libunwind8/copyright",
+      "declared_license_fields": [
+        "Expat",
+        "GPL-2+"
+      ],
+      "structured_fields_present": true
+    }
+  ],
+  "package_copyright_notices": 68,
+  "prefix_elf_objects_inspected": 36,
+  "runtime_roots": [
+    "libceres.so.4",
+    "libboost_system.so.1.83.0",
+    "libboost_filesystem.so.1.83.0",
+    "libboost_thread.so.1.83.0",
+    "libboost_date_time.so.1.83.0",
+    "libopencv_core.so.410",
+    "libopencv_imgproc.so.410",
+    "libopencv_imgcodecs.so.410",
+    "libopencv_features2d.so.410",
+    "libopencv_flann.so.410",
+    "libopencv_calib3d.so.410",
+    "libopencv_video.so.410",
+    "libopencv_highgui.so.410"
+  ],
+  "resolved_elf_closure": {
+    "libopencv_highgui.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_highgui.so.4.10.0",
+      "sha256": "20c7c1ff2b2e45d0b27741db654839650e433c2f1dc4e92dfc87811f349640d5",
+      "origin": "existing-system",
+      "needed": [
+        "libOpenGL.so.0",
+        "libQt5Test.so.5",
+        "libQt5OpenGL.so.5",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libQt5Widgets.so.5",
+        "libQt5Gui.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_highgui.so.410"
+    },
+    "libc.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "origin": "existing-system",
+      "needed": [
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libc.so.6"
+    },
+    "ld-linux-x86-64.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+      "origin": "existing-system",
+      "needed": [],
+      "SONAME": "ld-linux-x86-64.so.2"
+    },
+    "libgcc_s.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgcc_s.so.1"
+    },
+    "libstdc++.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libstdc++.so.6"
+    },
+    "libm.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libm.so.6"
+    },
+    "libQt5Core.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libQt5Core.so.5.15.15",
+      "sha256": "f38042edda40c5648293f1d4d1827bbb38b49e7898903c11a68a5465272b58cb",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libdouble-conversion.so.3",
+        "libicui18n.so.76",
+        "libicuuc.so.76",
+        "libpcre2-16.so.0",
+        "libzstd.so.1",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libQt5Core.so.5"
+    },
+    "libglib-2.0.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8400.4",
+      "sha256": "980ab64e995225de1543779e3bafafac9d705904d42ca3b5eb76e7a336cc5e1d",
+      "origin": "existing-system",
+      "needed": [
+        "libatomic.so.1",
+        "libm.so.6",
+        "libpcre2-8.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libglib-2.0.so.0"
+    },
+    "libpcre2-8.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.14.0",
+      "sha256": "8dde125b341abfdf4a596d2974cd3048e350cbc8d2d77acd54ea044f7815ca77",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libpcre2-8.so.0"
+    },
+    "libatomic.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libatomic.so.1.2.0",
+      "sha256": "9558489f171274c220104894258f483055853ed8a23d4ff754c850ce55765aa2",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libatomic.so.1"
+    },
+    "libzstd.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+      "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libzstd.so.1"
+    },
+    "libpcre2-16.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpcre2-16.so.0.14.0",
+      "sha256": "0fdf097ef761185317ab3bcae0f2d21946c2fb5bda636235b2129dfeb7df0157",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libpcre2-16.so.0"
+    },
+    "libicuuc.so.76": {
+      "path": "/usr/lib/x86_64-linux-gnu/libicuuc.so.76.1",
+      "sha256": "a8e433e81075732faf255b17d4a25ce28632e41fef1a75e727ee7f4ed73ab151",
+      "origin": "existing-system",
+      "needed": [
+        "libicudata.so.76",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libicuuc.so.76"
+    },
+    "libicudata.so.76": {
+      "path": "/usr/lib/x86_64-linux-gnu/libicudata.so.76.1",
+      "sha256": "a04b2b906193fa1e40f968a3d16d7d6c844a1fafbdd5bce6e9f67b01c124ff24",
+      "origin": "existing-system",
+      "needed": [],
+      "SONAME": "libicudata.so.76"
+    },
+    "libicui18n.so.76": {
+      "path": "/usr/lib/x86_64-linux-gnu/libicui18n.so.76.1",
+      "sha256": "596132c352dc25d1e8a1f91e2c5790262ed02376d27afc14b545a1952341b3fc",
+      "origin": "existing-system",
+      "needed": [
+        "libicuuc.so.76",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libicui18n.so.76"
+    },
+    "libdouble-conversion.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libdouble-conversion.so.3.1",
+      "sha256": "e24833daaa56c3143a7c5d75c75e7357e3841061bd11ffee07d7ff5499da1c58",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libdouble-conversion.so.3"
+    },
+    "libz.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+      "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libz.so.1"
+    },
+    "libQt5Gui.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libQt5Gui.so.5.15.15",
+      "sha256": "c8c0933ffcfd8d19230a682fbc416c6222f1e764a4d2ed995148cd621a118218",
+      "origin": "existing-system",
+      "needed": [
+        "libQt5Core.so.5",
+        "libGL.so.1",
+        "libpng16.so.16",
+        "libz.so.1",
+        "libharfbuzz.so.0",
+        "libmd4c.so.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libQt5Gui.so.5"
+    },
+    "libmd4c.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libmd4c.so.0.5.2",
+      "sha256": "f0c4381220fe58ea01660ade411d2d3bdbfffee24793a2fbb91c75f40eed8e02",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libmd4c.so.0"
+    },
+    "libharfbuzz.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libharfbuzz.so.0.61020.0",
+      "sha256": "c0cc41333a8fc0c24428a61ba0af6380aabb1f0d91ac48c13ed743b06c8ccc87",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libfreetype.so.6",
+        "libglib-2.0.so.0",
+        "libgraphite2.so.3",
+        "libc.so.6"
+      ],
+      "SONAME": "libharfbuzz.so.0"
+    },
+    "libgraphite2.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgraphite2.so.3.2.1",
+      "sha256": "5c4b17bdbd121d3c65f28c22d9c2a0504ca493d9e8fa7d7d31383c72237416b4",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgraphite2.so.3"
+    },
+    "libfreetype.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreetype.so.6.20.2",
+      "sha256": "9e376992a91e92d86809893a3b9eea22a4e27849db1686f6ca58032f79cdafb5",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libbz2.so.1.0",
+        "libpng16.so.16",
+        "libbrotlidec.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libfreetype.so.6"
+    },
+    "libbrotlidec.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.1.0",
+      "sha256": "06530583d5927000480f4214d80d0213fec3d34cc448527f932a6eceb50cefef",
+      "origin": "existing-system",
+      "needed": [
+        "libbrotlicommon.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libbrotlidec.so.1"
+    },
+    "libbrotlicommon.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.1.0",
+      "sha256": "7b0b0de90d8d3d4f07b99738c0285c6a0dbb6611d774ca44e7ea53a19a01ea68",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libbrotlicommon.so.1"
+    },
+    "libpng16.so.16": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpng16.so.16.48.0",
+      "sha256": "56485ea502d222fa8b0d99f899470c1bacdca815a958d83c1b349d4e8f605255",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libpng16.so.16"
+    },
+    "libbz2.so.1.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+      "sha256": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libbz2.so.1.0"
+    },
+    "libGL.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libGL.so.1.7.0",
+      "sha256": "b01915dfedf03be4710d3184bc62a3364880fc950043742fd5e07659b409ef1e",
+      "origin": "existing-system",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libGLX.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libGL.so.1"
+    },
+    "libGLX.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0",
+      "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+      "origin": "existing-system",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libX11.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libGLX.so.0"
+    },
+    "libX11.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+      "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+      "origin": "existing-system",
+      "needed": [
+        "libxcb.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libX11.so.6"
+    },
+    "libxcb.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0",
+      "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+      "origin": "existing-system",
+      "needed": [
+        "libXau.so.6",
+        "libXdmcp.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libxcb.so.1"
+    },
+    "libXdmcp.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0",
+      "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libXdmcp.so.6"
+    },
+    "libXau.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0",
+      "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libXau.so.6"
+    },
+    "libGLdispatch.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0",
+      "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libGLdispatch.so.0"
+    },
+    "libQt5Widgets.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libQt5Widgets.so.5.15.15",
+      "sha256": "e9db09b93f796f880eb574f3792ac0bbc77fb3f205309f62d67eb44b5a720fc2",
+      "origin": "existing-system",
+      "needed": [
+        "libQt5Gui.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libQt5Widgets.so.5"
+    },
+    "libopencv_core.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+      "sha256": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libGLX.so.0",
+        "liblapack.so.3",
+        "libblas.so.3",
+        "libtbb.so.12",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_core.so.410"
+    },
+    "libtbb.so.12": {
+      "path": "/usr/lib/x86_64-linux-gnu/libtbb.so.12.15",
+      "sha256": "134b73cd640bf9ae6b8b7e266332a421bd19f892ce428032b4c173eefeecde0c",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libtbb.so.12"
+    },
+    "libblas.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1",
+      "sha256": "2b3fdbf8e9daa85ce62e449b9738cad4c8b50ba220342f51501c9ade19670895",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libblas.so.3"
+    },
+    "liblapack.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1",
+      "sha256": "7efae004d2cafae3d37c7690bbf3c1ad9e4cd01db01c125755d2db74f7a565b1",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libblas.so.3",
+        "libgfortran.so.5",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "liblapack.so.3"
+    },
+    "libgfortran.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+      "sha256": "d1c716d10039872bb5481b921d2142577c7873cad4d8d9f09028231aa7e42127",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgfortran.so.5"
+    },
+    "libopencv_imgproc.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0",
+      "sha256": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_imgproc.so.410"
+    },
+    "libQt5OpenGL.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libQt5OpenGL.so.5.15.15",
+      "sha256": "09e295fea000cc4019898754b5641e8223674914c2c8b0977c6e236ede2c96d7",
+      "origin": "existing-system",
+      "needed": [
+        "libQt5Widgets.so.5",
+        "libQt5Gui.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libQt5OpenGL.so.5"
+    },
+    "libQt5Test.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libQt5Test.so.5.15.15",
+      "sha256": "f7feb7246edd51c370d37f61affb52af55f3ba942d49145f1c923e4b551291da",
+      "origin": "existing-system",
+      "needed": [
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libQt5Test.so.5"
+    },
+    "libOpenGL.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libOpenGL.so.0.0.0",
+      "sha256": "b437e2bc5a58dd89f7ec78cac73ddb34b22fc724d5a2246d93ee06a8453f0e86",
+      "origin": "existing-system",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libOpenGL.so.0"
+    },
+    "libopencv_video.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_video.so.4.10.0",
+      "sha256": "e2b88f7417b4c06ca5f503a1239b4640ef57035e1d8b214c219ba9130e43bdc1",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_dnn.so.410",
+        "libopencv_calib3d.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_video.so.410"
+    },
+    "libopencv_calib3d.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+      "sha256": "2d4805cc932590ee280f63f7c16ed047aafc4b692c5add31891611c07ab01d56",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_features2d.so.410",
+        "libopencv_flann.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_calib3d.so.410"
+    },
+    "libopencv_flann.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0",
+      "sha256": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_flann.so.410"
+    },
+    "libopencv_features2d.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0",
+      "sha256": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_flann.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_features2d.so.410"
+    },
+    "libopencv_dnn.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.4.10.0",
+      "sha256": "718ef8bffd51da239ad1a59012021aff525d14ab7f007576d05aaa9f7f63baa5",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_imgproc.so.410",
+        "libprotobuf.so.32",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libopencv_dnn.so.410"
+    },
+    "libprotobuf.so.32": {
+      "path": "/usr/lib/x86_64-linux-gnu/libprotobuf.so.32.0.12",
+      "sha256": "993fe6c3aa495bf8efac8a0b73f14a1a12a4d028816eb4f55c704ddbf1403e3a",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libprotobuf.so.32"
+    },
+    "libopencv_imgcodecs.so.410": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so.4.10.0",
+      "sha256": "76d27673d79f237703c1a5a974949a7f7fd1156a812f0248ce214f9e7ac113c7",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_imgproc.so.410",
+        "libjpeg.so.62",
+        "libwebp.so.7",
+        "libpng16.so.16",
+        "libgdcmMSFF.so.3.0",
+        "libtiff.so.6",
+        "libopenjp2.so.7",
+        "libOpenEXR-3_1.so.30",
+        "libgdal.so.36",
+        "libopencv_core.so.410",
+        "libgdcmDSED.so.3.0",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_imgcodecs.so.410"
+    },
+    "libgdcmDSED.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmDSED.so.3.0.24",
+      "sha256": "09c76e6157aa038bc76b6818e19e7bb805a7ef301c80be6495b925c57122ebde",
+      "origin": "existing-system",
+      "needed": [
+        "libgdcmCommon.so.3.0",
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmDSED.so.3.0"
+    },
+    "libgdcmCommon.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmCommon.so.3.0.24",
+      "sha256": "4e83650da3e3b414985aa2de8fca342d4a3290d3dc2f46da72c5a9bdcbb7018c",
+      "origin": "existing-system",
+      "needed": [
+        "libcrypto.so.3",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmCommon.so.3.0"
+    },
+    "libcrypto.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "sha256": "8bb5f3fdffe280d4453eb79a4663c2c47af70b7c247fe2e94e2da703cee1fd3d",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libzstd.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libcrypto.so.3"
+    },
+    "libgdal.so.36": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdal.so.36.3.10.3",
+      "sha256": "6dcf0cf936e06c34552c2b25f10fd6155e8c1f6912d76c7ce26dfdf06bda3e34",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libcurl-gnutls.so.4",
+        "libodbc.so.2",
+        "libodbcinst.so.2",
+        "libxml2.so.2",
+        "libcrypto.so.3",
+        "liblzma.so.5",
+        "libdeflate.so.0",
+        "liblz4.so.1",
+        "libblosc.so.1",
+        "libarmadillo.so.14",
+        "libqhull_r.so.8.0",
+        "libxerces-c-3.2.so",
+        "libjpeg.so.62",
+        "libtiff.so.6",
+        "libgeotiff.so.5",
+        "libavif.so.16",
+        "libheif.so.1",
+        "libpng16.so.16",
+        "libzstd.so.1",
+        "libaec.so.0",
+        "libpoppler.so.147",
+        "libgif.so.7",
+        "libnetcdf.so.22",
+        "libcfitsio.so.10",
+        "libhdf5_serial.so.310",
+        "libm.so.6",
+        "libwebp.so.7",
+        "libsqlite3.so.0",
+        "libpq.so.5",
+        "libopenjp2.so.7",
+        "libkmlbase.so.1",
+        "libkmldom.so.1",
+        "libkmlengine.so.1",
+        "libfyba.so.0",
+        "libpcre2-8.so.0",
+        "libspatialite.so.8",
+        "libmariadb.so.3",
+        "libfreexl.so.1",
+        "libogdi.so.4.1",
+        "libexpat.so.1",
+        "libgeos_c.so.1",
+        "libproj.so.25",
+        "libjson-c.so.5",
+        "libdfalt.so.0",
+        "libmfhdfalt.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgdal.so.36"
+    },
+    "libmfhdfalt.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libmfhdfalt.so.0.0.0",
+      "sha256": "a4d1b7df7defcd146bc06c1d77973e06217fab067d582d891ef04409b1fdff70",
+      "origin": "existing-system",
+      "needed": [
+        "libdfalt.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libmfhdfalt.so.0"
+    },
+    "libdfalt.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libdfalt.so.0.0.0",
+      "sha256": "52c6f1036419951c7a508bafd2128e7dc00688608679003d2797555f6912ba08",
+      "origin": "existing-system",
+      "needed": [
+        "libsz.so.2",
+        "libjpeg.so.62",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libdfalt.so.0"
+    },
+    "libjpeg.so.62": {
+      "path": "/usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0",
+      "sha256": "0928fd49fa79e10f72eb3276f1cf603d928201a628cd78e0118a2e9c01fd2dac",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libjpeg.so.62"
+    },
+    "libsz.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsz.so.2.0.1",
+      "sha256": "6ba3f6b139bef0cae81f9edc54ac5862d6d14e09d8d05167e7fd28bc50f61255",
+      "origin": "existing-system",
+      "needed": [
+        "libaec.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libsz.so.2"
+    },
+    "libaec.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libaec.so.0.1.3",
+      "sha256": "2fe4cf3269ae27f95fa28eb4b3717170609cbfbc2d5ce35e45565eaaa07771f7",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libaec.so.0"
+    },
+    "libjson-c.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libjson-c.so.5.4.0",
+      "sha256": "e89c0b57f2cb3b2b6aea9231fe8cec777ba4a553a790fc2cb68673c34fde5149",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libjson-c.so.5"
+    },
+    "libproj.so.25": {
+      "path": "/usr/lib/x86_64-linux-gnu/libproj.so.25.9.6.0",
+      "sha256": "8290d3e1116139cea04d2e74336aa077d8974f3e3c285e1a2420c1f210973fa4",
+      "origin": "existing-system",
+      "needed": [
+        "libsqlite3.so.0",
+        "libtiff.so.6",
+        "libcurl-gnutls.so.4",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libproj.so.25"
+    },
+    "libcurl-gnutls.so.4": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "sha256": "2bb1c5c8ee8800820269aee650e3c316a9dea080f4888cf69612badf48bf56d0",
+      "origin": "existing-system",
+      "needed": [
+        "libnghttp3.so.9",
+        "libngtcp2_crypto_gnutls.so.8",
+        "libngtcp2.so.16",
+        "libnghttp2.so.14",
+        "libidn2.so.0",
+        "librtmp.so.1",
+        "libssh2.so.1",
+        "libpsl.so.5",
+        "libnettle.so.8",
+        "libgnutls.so.30",
+        "libgssapi_krb5.so.2",
+        "libldap.so.2",
+        "liblber.so.2",
+        "libzstd.so.1",
+        "libbrotlidec.so.1",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libcurl-gnutls.so.4"
+    },
+    "liblber.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/liblber.so.2.0.200",
+      "sha256": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "liblber.so.2"
+    },
+    "libldap.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libldap.so.2.0.200",
+      "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a",
+      "origin": "existing-system",
+      "needed": [
+        "liblber.so.2",
+        "libsasl2.so.2",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libc.so.6"
+      ],
+      "SONAME": "libldap.so.2"
+    },
+    "libssl.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+      "sha256": "4b34859318555bf96d518131bed5fc4d5e35fefa4e1729f49eaa26bd05263850",
+      "origin": "existing-system",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6"
+      ],
+      "SONAME": "libssl.so.3"
+    },
+    "libsasl2.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25",
+      "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd",
+      "origin": "existing-system",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6"
+      ],
+      "SONAME": "libsasl2.so.2"
+    },
+    "libgssapi_krb5.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2",
+      "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0",
+      "origin": "existing-system",
+      "needed": [
+        "libkrb5.so.3",
+        "libk5crypto.so.3",
+        "libcom_err.so.2",
+        "libkrb5support.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libgssapi_krb5.so.2"
+    },
+    "libkrb5support.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1",
+      "sha256": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libkrb5support.so.0"
+    },
+    "libcom_err.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcom_err.so.2.1",
+      "sha256": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libcom_err.so.2"
+    },
+    "libk5crypto.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1",
+      "sha256": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1",
+      "origin": "existing-system",
+      "needed": [
+        "libkrb5support.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libk5crypto.so.3"
+    },
+    "libkrb5.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3",
+      "sha256": "c4ab64e6bc2874a83e649e4439be752465da027a0041e2bb5343f81c80f0882d",
+      "origin": "existing-system",
+      "needed": [
+        "libk5crypto.so.3",
+        "libcom_err.so.2",
+        "libkrb5support.so.0",
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6"
+      ],
+      "SONAME": "libkrb5.so.3"
+    },
+    "libresolv.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+      "sha256": "d41dd4adacf5a35df426461dd8a92d7bdd5ba29bb61a1c3531bec0ada386f8dd",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libresolv.so.2"
+    },
+    "libkeyutils.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10",
+      "sha256": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libkeyutils.so.1"
+    },
+    "libgnutls.so.30": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30.40.3",
+      "sha256": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822",
+      "origin": "existing-system",
+      "needed": [
+        "libp11-kit.so.0",
+        "libidn2.so.0",
+        "libunistring.so.5",
+        "libtasn1.so.6",
+        "libhogweed.so.6",
+        "libnettle.so.8",
+        "libgmp.so.10",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgnutls.so.30"
+    },
+    "libgmp.so.10": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0",
+      "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgmp.so.10"
+    },
+    "libnettle.so.8": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnettle.so.8.10",
+      "sha256": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libnettle.so.8"
+    },
+    "libhogweed.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libhogweed.so.6.10",
+      "sha256": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380",
+      "origin": "existing-system",
+      "needed": [
+        "libnettle.so.8",
+        "libgmp.so.10",
+        "libc.so.6"
+      ],
+      "SONAME": "libhogweed.so.6"
+    },
+    "libtasn1.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.4",
+      "sha256": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libtasn1.so.6"
+    },
+    "libunistring.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libunistring.so.5.2.0",
+      "sha256": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libunistring.so.5"
+    },
+    "libidn2.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0",
+      "sha256": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf",
+      "origin": "existing-system",
+      "needed": [
+        "libunistring.so.5",
+        "libc.so.6"
+      ],
+      "SONAME": "libidn2.so.0"
+    },
+    "libp11-kit.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.4.1",
+      "sha256": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f",
+      "origin": "existing-system",
+      "needed": [
+        "libffi.so.8",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libp11-kit.so.0"
+    },
+    "libffi.so.8": {
+      "path": "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+      "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libffi.so.8"
+    },
+    "libpsl.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpsl.so.5.3.4",
+      "sha256": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef",
+      "origin": "existing-system",
+      "needed": [
+        "libunistring.so.5",
+        "libidn2.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libpsl.so.5"
+    },
+    "libssh2.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libssh2.so.1.0.1",
+      "sha256": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca",
+      "origin": "existing-system",
+      "needed": [
+        "libcrypto.so.3",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libssh2.so.1"
+    },
+    "librtmp.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/librtmp.so.1",
+      "sha256": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130",
+      "origin": "existing-system",
+      "needed": [
+        "libgnutls.so.30",
+        "libhogweed.so.6",
+        "libnettle.so.8",
+        "libgmp.so.10",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "librtmp.so.1"
+    },
+    "libnghttp2.so.14": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnghttp2.so.14.28.3",
+      "sha256": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libnghttp2.so.14"
+    },
+    "libngtcp2.so.16": {
+      "path": "/usr/lib/x86_64-linux-gnu/libngtcp2.so.16.2.9",
+      "sha256": "ac58fdb952991fdb624bcb275e9a9ded9e59228eb7a989c4d18b4339103f50d3",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libngtcp2.so.16"
+    },
+    "libngtcp2_crypto_gnutls.so.8": {
+      "path": "/usr/lib/x86_64-linux-gnu/libngtcp2_crypto_gnutls.so.8.2.0",
+      "sha256": "32ff8ebba031c45a407f0d4bb7f0f97b372089789de05e43a8d9deb97f569edf",
+      "origin": "existing-system",
+      "needed": [
+        "libngtcp2.so.16",
+        "libgnutls.so.30",
+        "libc.so.6"
+      ],
+      "SONAME": "libngtcp2_crypto_gnutls.so.8"
+    },
+    "libnghttp3.so.9": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnghttp3.so.9.2.6",
+      "sha256": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libnghttp3.so.9"
+    },
+    "libtiff.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libtiff.so.6.1.0",
+      "sha256": "7f2309b13404f98171b54c07f75ad7c54673cec26ecaa874ac5273feda916c6f",
+      "origin": "existing-system",
+      "needed": [
+        "libwebp.so.7",
+        "libzstd.so.1",
+        "liblzma.so.5",
+        "libLerc.so.4",
+        "libjbig.so.0",
+        "libjpeg.so.62",
+        "libdeflate.so.0",
+        "libz.so.1",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libtiff.so.6"
+    },
+    "libdeflate.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libdeflate.so.0",
+      "sha256": "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libdeflate.so.0"
+    },
+    "libjbig.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libjbig.so.0",
+      "sha256": "7a4ff4cd3d0012f610f9eaed154ce593c5a26aaf08993456dbb3f4ac2d23cc6c",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libjbig.so.0"
+    },
+    "libLerc.so.4": {
+      "path": "/usr/lib/x86_64-linux-gnu/libLerc.so.4",
+      "sha256": "b04bc6a13a8cda1d3f60b7e8b9b69e38f8a998b3364705168510285c29719bee",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libLerc.so.4"
+    },
+    "liblzma.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+      "sha256": "01e05a4b5268805a10a2414a8904fb1fb45c60626dce53b5ea19c1d491049b99",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "liblzma.so.5"
+    },
+    "libwebp.so.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.10",
+      "sha256": "5f547b804f9c8f70aa2d64a70d49eb406ec4e295fa0772ebcadfba719f8c8668",
+      "origin": "existing-system",
+      "needed": [
+        "libsharpyuv.so.0",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libwebp.so.7"
+    },
+    "libsharpyuv.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.1.1",
+      "sha256": "36969fea33a1afb64c381f053a8870b486c41cba93e9cc4779a42687c1b391ca",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libsharpyuv.so.0"
+    },
+    "libsqlite3.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6",
+      "sha256": "14c4418a06c5c2e30f5fb57bc8add93762236ae17898c6708984cf15e680ca71",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libsqlite3.so.0"
+    },
+    "libgeos_c.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1.19.2",
+      "sha256": "50a74a5e45e18803ee2af907724cfc824add2294b9d273849e8f206bcf45591f",
+      "origin": "existing-system",
+      "needed": [
+        "libgeos.so.3.13.1",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgeos_c.so.1"
+    },
+    "libgeos.so.3.13.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgeos.so.3.13.1",
+      "sha256": "6c45eaeaa14224a136814fde55a67de4d7ff030c77aa0dc147e9a34dcd0c9379",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgeos.so.3.13.1"
+    },
+    "libexpat.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libexpat.so.1.12.3",
+      "sha256": "0fd7d092bd0bf5dcc29f31daaba2bad993b0d18a1ab771fb844e0a6dfa8efe18",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libexpat.so.1"
+    },
+    "libogdi.so.4.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libogdi.so.4.1",
+      "sha256": "bb0a20881ce0d5cb3af7473434c9e323687e558223aa125be17dfaf0665f1c00",
+      "origin": "existing-system",
+      "needed": [
+        "libtirpc.so.3",
+        "libz.so.1",
+        "libexpat.so.1",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libogdi.so.4.1"
+    },
+    "libtirpc.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libtirpc.so.3.0.0",
+      "sha256": "fb1bea42ac131a4da3b085d7d51f2d329b9f61b100338918d7415d9a94e0bc1f",
+      "origin": "existing-system",
+      "needed": [
+        "libgssapi_krb5.so.2",
+        "libc.so.6"
+      ],
+      "SONAME": "libtirpc.so.3"
+    },
+    "libfreexl.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreexl.so.1.2.0",
+      "sha256": "3098b54a5d3361c698456ffeeec49229a8c753eae3a0278a950d5f859263c548",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libexpat.so.1",
+        "libminizip.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libfreexl.so.1"
+    },
+    "libminizip.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libminizip.so.1.0.0",
+      "sha256": "24a231d99ee8ca630e520bf8742d4263f2a5e6eb024716c8bd6e6afa426c60cd",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libminizip.so.1"
+    },
+    "libmariadb.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libmariadb.so.3",
+      "sha256": "d283268434adf3cc3ffcb0580b384f3e13c91bd24b58114022073694dbcc2928",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libc.so.6"
+      ],
+      "SONAME": "libmariadb.so.3"
+    },
+    "libspatialite.so.8": {
+      "path": "/usr/lib/x86_64-linux-gnu/libspatialite.so.8.1.0",
+      "sha256": "8772117bda560c886148075b638a7d5dc7f482e7bf005c08922ced4a25db1acf",
+      "origin": "existing-system",
+      "needed": [
+        "libxml2.so.2",
+        "libsqlite3.so.0",
+        "libm.so.6",
+        "libminizip.so.1",
+        "librttopo.so.1",
+        "libfreexl.so.1",
+        "libproj.so.25",
+        "libz.so.1",
+        "libgeos_c.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libspatialite.so.8"
+    },
+    "librttopo.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/librttopo.so.1.1.0",
+      "sha256": "3aed7e57ebeaea8258e759a673d2447661cecb0e6b1083bdb9169a55f3a895da",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libgeos_c.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "librttopo.so.1"
+    },
+    "libxml2.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14",
+      "sha256": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "liblzma.so.5",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libxml2.so.2"
+    },
+    "libfyba.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfyba.so.0.0.0",
+      "sha256": "cd8add5d269746cd41353fbc95965dc0644ea7131a32a4d301ac27845789d79a",
+      "origin": "existing-system",
+      "needed": [
+        "libfyut.so.0",
+        "libfygm.so.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libfyba.so.0"
+    },
+    "libfygm.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfygm.so.0.0.0",
+      "sha256": "8e92d3e7ceb7078f6f21ea896a4e9e91f754763adb045ec787aa811cbe2d2cb9",
+      "origin": "existing-system",
+      "needed": [
+        "libfyut.so.0",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libfygm.so.0"
+    },
+    "libfyut.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfyut.so.0.0.0",
+      "sha256": "f65b53e897dfed347401aafef9a481ff3fc1e1d329398efe8d0d6c647f868616",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libfyut.so.0"
+    },
+    "libkmlengine.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkmlengine.so.1.3.0",
+      "sha256": "cd0c33caaa3403af13c25ba801ce04efc8f44906ea51648eba4f9c85c81d38e2",
+      "origin": "existing-system",
+      "needed": [
+        "libkmldom.so.1",
+        "libkmlbase.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libkmlengine.so.1"
+    },
+    "libkmlbase.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkmlbase.so.1.3.0",
+      "sha256": "45be56c2b2e7351ebbd89c312d1a36697ec950e70ece8ec24287a963c237e064",
+      "origin": "existing-system",
+      "needed": [
+        "libexpat.so.1",
+        "libz.so.1",
+        "libminizip.so.1",
+        "liburiparser.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libkmlbase.so.1"
+    },
+    "liburiparser.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/liburiparser.so.1.0.31",
+      "sha256": "3bb30d33e25477ab9734a6987c1e7161e50ab04ec48c8d9f7d2c6f53fd3ea353",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "liburiparser.so.1"
+    },
+    "libkmldom.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libkmldom.so.1.3.0",
+      "sha256": "31fc2048b0ef0c99577bb35103d0c034ff712152421f9163af1ecbdc261b15f1",
+      "origin": "existing-system",
+      "needed": [
+        "libkmlbase.so.1",
+        "libexpat.so.1",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libkmldom.so.1"
+    },
+    "libopenjp2.so.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopenjp2.so.2.5.3",
+      "sha256": "aa1654c4757c8b37f744d1b12c75f19166b298c05c0c8dbcff5467e300e3da18",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libopenjp2.so.7"
+    },
+    "libpq.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpq.so.5.17",
+      "sha256": "f64dcec14657e4123621448442cd3d0795744d238e588774f5c864f592f4860d",
+      "origin": "existing-system",
+      "needed": [
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libgssapi_krb5.so.2",
+        "libm.so.6",
+        "libldap.so.2",
+        "libc.so.6"
+      ],
+      "SONAME": "libpq.so.5"
+    },
+    "libhdf5_serial.so.310": {
+      "path": "/usr/lib/x86_64-linux-gnu/libhdf5_serial.so.310.5.0",
+      "sha256": "a544be0de301b91dcca21095442ff03e18f07d8ca8cd7a8150bbd08790d9e7bf",
+      "origin": "existing-system",
+      "needed": [
+        "libcrypto.so.3",
+        "libcurl.so.4",
+        "libsz.so.2",
+        "libz.so.1",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libhdf5_serial.so.310"
+    },
+    "libcurl.so.4": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0",
+      "sha256": "8427e62c31f9dbe0291e24db9dd338e2e584033f781253f92d94a97acd2e4acf",
+      "origin": "existing-system",
+      "needed": [
+        "libnghttp3.so.9",
+        "libnghttp2.so.14",
+        "libidn2.so.0",
+        "librtmp.so.1",
+        "libssh2.so.1",
+        "libpsl.so.5",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libgssapi_krb5.so.2",
+        "libldap.so.2",
+        "liblber.so.2",
+        "libzstd.so.1",
+        "libbrotlidec.so.1",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libcurl.so.4"
+    },
+    "libcfitsio.so.10": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcfitsio.so.10.0.0",
+      "sha256": "ddadb7c4de64a5e21dcc2f34b9cce16371cfc506f9b55db9f4e3c8a9399bd99a",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libcurl-gnutls.so.4",
+        "libz.so.1",
+        "libbz2.so.1.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libcfitsio.so.10"
+    },
+    "libnetcdf.so.22": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnetcdf.so.22",
+      "sha256": "b7d5b055223f20a6b3baa28461e1d0e10612ae43661ce5ba9e41286834d23aee",
+      "origin": "existing-system",
+      "needed": [
+        "libcurl-gnutls.so.4",
+        "libhdf5_serial_hl.so.310",
+        "libm.so.6",
+        "libxml2.so.2",
+        "libhdf5_serial.so.310",
+        "libc.so.6"
+      ],
+      "SONAME": "libnetcdf.so.22"
+    },
+    "libhdf5_serial_hl.so.310": {
+      "path": "/usr/lib/x86_64-linux-gnu/libhdf5_serial_hl.so.310.0.5",
+      "sha256": "cc227859900c69227872f0c2b8cc3d523b299822738749a6b98900a1281e95dc",
+      "origin": "existing-system",
+      "needed": [
+        "libhdf5_serial.so.310",
+        "libc.so.6"
+      ],
+      "SONAME": "libhdf5_serial_hl.so.310"
+    },
+    "libgif.so.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgif.so.7.2.0",
+      "sha256": "6cd3c080a86388318765b6c5d2fda2439f5f7cb537bcd4a463ce297b50b60fcb",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgif.so.7"
+    },
+    "libpoppler.so.147": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpoppler.so.147.0.0",
+      "sha256": "8f199d8f320d485c8a0051676b8a0d6c6019900e5643b685afd7e304250ef340",
+      "origin": "existing-system",
+      "needed": [
+        "libfreetype.so.6",
+        "libz.so.1",
+        "libfontconfig.so.1",
+        "libjpeg.so.62",
+        "libcurl-gnutls.so.4",
+        "libgpgmepp.so.6",
+        "libopenjp2.so.7",
+        "liblcms2.so.2",
+        "libpng16.so.16",
+        "libtiff.so.6",
+        "libnss3.so",
+        "libsmime3.so",
+        "libplc4.so",
+        "libnspr4.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libpoppler.so.147"
+    },
+    "libnspr4.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnspr4.so",
+      "sha256": "bd0acf4c8a3e08970b0a187d4e2cbb52fefe2b5ccb9761d86b21d18d5f109830",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libnspr4.so"
+    },
+    "libplc4.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libplc4.so",
+      "sha256": "6236e9a36b61830d671668d0db7311042b5b48a226702c29523a12c25906798f",
+      "origin": "existing-system",
+      "needed": [
+        "libnspr4.so",
+        "libc.so.6"
+      ],
+      "SONAME": "libplc4.so"
+    },
+    "libsmime3.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsmime3.so",
+      "sha256": "959dc25a7396f70eefdccff49b246cb91224b52e5b1b4f7ab8a4879b5e070aee",
+      "origin": "existing-system",
+      "needed": [
+        "libnss3.so",
+        "libnssutil3.so",
+        "libplc4.so",
+        "libplds4.so",
+        "libnspr4.so",
+        "libc.so.6"
+      ],
+      "SONAME": "libsmime3.so"
+    },
+    "libplds4.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libplds4.so",
+      "sha256": "cb1c194a3c6c7e8e16fcc99d2b3bf1f71e35c599179bda43fa883ec23a195aef",
+      "origin": "existing-system",
+      "needed": [
+        "libnspr4.so",
+        "libc.so.6"
+      ],
+      "SONAME": "libplds4.so"
+    },
+    "libnssutil3.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnssutil3.so",
+      "sha256": "17048afceb6088836f42049dfbda80d2f096fb69a65786d51af8864fe783506e",
+      "origin": "existing-system",
+      "needed": [
+        "libplc4.so",
+        "libplds4.so",
+        "libnspr4.so",
+        "libc.so.6"
+      ],
+      "SONAME": "libnssutil3.so"
+    },
+    "libnss3.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libnss3.so",
+      "sha256": "b13e6eedabfe3d1cc2aa6d3d75da9cbfe894902d22a8012fff7f1ada25b7d0ed",
+      "origin": "existing-system",
+      "needed": [
+        "libnssutil3.so",
+        "libplc4.so",
+        "libplds4.so",
+        "libnspr4.so",
+        "libc.so.6"
+      ],
+      "SONAME": "libnss3.so"
+    },
+    "liblcms2.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/liblcms2.so.2.0.16",
+      "sha256": "a0afaac586186b4e6b06c157e48c49480fde35d671052ee1309f36881a4508e7",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "liblcms2.so.2"
+    },
+    "libgpgmepp.so.6": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgpgmepp.so.6.21.2",
+      "sha256": "2c8ce3c7cd6de04cb3fc656615291a799f03fd433548b5897b65598807157a74",
+      "origin": "existing-system",
+      "needed": [
+        "libgpgme.so.11",
+        "libstdc++.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libgpgmepp.so.6"
+    },
+    "libgpgme.so.11": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgpgme.so.11.33.2",
+      "sha256": "04eadac3a19e7b37ac8cf4bd8a80d70722c44923a6f1b349979e1f123f80595a",
+      "origin": "existing-system",
+      "needed": [
+        "libassuan.so.9",
+        "libgpg-error.so.0",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgpgme.so.11"
+    },
+    "libgpg-error.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.38.0",
+      "sha256": "0f791efb82fb4a48f2704bd2bebc509e97d91aeec6102f7148a9dadca1cb7594",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgpg-error.so.0"
+    },
+    "libassuan.so.9": {
+      "path": "/usr/lib/x86_64-linux-gnu/libassuan.so.9.0.2",
+      "sha256": "3cb64a2b25aa728b908fe9c3c11c17aeaba566c2c4ba90d82cb087b402d92207",
+      "origin": "existing-system",
+      "needed": [
+        "libgpg-error.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "libassuan.so.9"
+    },
+    "libfontconfig.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.1",
+      "sha256": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee",
+      "origin": "existing-system",
+      "needed": [
+        "libfreetype.so.6",
+        "libexpat.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libfontconfig.so.1"
+    },
+    "libheif.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libheif.so.1.19.8",
+      "sha256": "72fa0d914abe972a6e4157c1f601b4d29f93b514ca375a4a8eb034e98b1deaba",
+      "origin": "existing-system",
+      "needed": [
+        "libsharpyuv.so.0",
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libheif.so.1"
+    },
+    "libavif.so.16": {
+      "path": "/usr/lib/x86_64-linux-gnu/libavif.so.16.2.1",
+      "sha256": "221910702cacbfaa78a1a02eb2b3d9408d28420c91d424cb3b1ae39bba75b1b0",
+      "origin": "existing-system",
+      "needed": [
+        "libyuv.so.0",
+        "libdav1d.so.7",
+        "libgav1.so.1",
+        "librav1e.so.0.7",
+        "libSvtAv1Enc.so.2",
+        "libaom.so.3",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libavif.so.16"
+    },
+    "libaom.so.3": {
+      "path": "/usr/lib/x86_64-linux-gnu/libaom.so.3.12.1",
+      "sha256": "85a81615a4994aa59be5795aecd60b4146926ef2c0e88812d2f38aa8e91f894f",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libaom.so.3"
+    },
+    "libSvtAv1Enc.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.2.3.0",
+      "sha256": "48713dd9caf08909462bad0274cc9d9b249ccf836a9be72fd731f8d8096c4d35",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libSvtAv1Enc.so.2"
+    },
+    "librav1e.so.0.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/librav1e.so.0.7.2",
+      "sha256": "10bf3d6ee37a1c2b69736ea333278b5053c80f894e8dc656cc377d9312b1839b",
+      "origin": "existing-system",
+      "needed": [
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "librav1e.so.0.7"
+    },
+    "libgav1.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgav1.so.1.0.0",
+      "sha256": "dee27a6677269aea4defe679127097456dde2478eeeebe681c522dd8b91921aa",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_synchronization.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libgav1.so.1"
+    },
+    "libabsl_synchronization.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_synchronization.so.20240722.0.0",
+      "sha256": "c41a4504d3be4bbc45adbf68d350441f303c0c7af66aaa4ac15a82cf61634809",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_graphcycles_internal.so.20240722",
+        "libabsl_kernel_timeout_internal.so.20240722",
+        "libabsl_stacktrace.so.20240722",
+        "libabsl_symbolize.so.20240722",
+        "libabsl_time.so.20240722",
+        "libabsl_malloc_internal.so.20240722",
+        "libabsl_base.so.20240722",
+        "libabsl_spinlock_wait.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_synchronization.so.20240722"
+    },
+    "libabsl_raw_logging_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_raw_logging_internal.so.20240722.0.0",
+      "sha256": "e47ad22ddf37a5b46545f3ec19e95b83a0fd83f71ba08b97bf87e9262af30449",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_raw_logging_internal.so.20240722"
+    },
+    "libabsl_spinlock_wait.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_spinlock_wait.so.20240722.0.0",
+      "sha256": "be72e6ea2a3cc5c2fe05d0d70bd22fa2c0b45b1beb57835a6d79fb99bdb2ed02",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_spinlock_wait.so.20240722"
+    },
+    "libabsl_base.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_base.so.20240722.0.0",
+      "sha256": "ce6e0277f39095e41c702f07d0296613998f28ff5a91cd1386d1d3421e4d9c78",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_raw_logging_internal.so.20240722",
+        "libabsl_spinlock_wait.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libabsl_base.so.20240722"
+    },
+    "libabsl_malloc_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_malloc_internal.so.20240722.0.0",
+      "sha256": "d983ae0d418415512f4fbe21d78f48afeffe6e3acd16fb5e39d5219f92dad6f9",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_base.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libabsl_spinlock_wait.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_malloc_internal.so.20240722"
+    },
+    "libabsl_time.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_time.so.20240722.0.0",
+      "sha256": "2ee94f4f464d255862c2bbd8a9cc203a50c8189db0c21feb29a5d769e63507b5",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_strings.so.20240722",
+        "libabsl_time_zone.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_time.so.20240722"
+    },
+    "libabsl_time_zone.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_time_zone.so.20240722.0.0",
+      "sha256": "f05758bb944d5659a99423dad00a79a5573ab128fdf72e364abb769c43e2728a",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_time_zone.so.20240722"
+    },
+    "libabsl_strings.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_strings.so.20240722.0.0",
+      "sha256": "070e9f258c9e9f9c2334265f5a2067a75ef25afe6457102cc4152a727ef66008",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_strings_internal.so.20240722",
+        "libabsl_string_view.so.20240722",
+        "libabsl_throw_delegate.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_strings.so.20240722"
+    },
+    "libabsl_throw_delegate.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722.0.0",
+      "sha256": "5561dd4aafeb487395c0d3cd20e372c3818a1bef496c750217b132480b9549b6",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libabsl_throw_delegate.so.20240722"
+    },
+    "libabsl_string_view.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_string_view.so.20240722.0.0",
+      "sha256": "577dc7860074ae44b2287349b61960403db9353c1764eaf6006791bb65c3edfb",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_string_view.so.20240722"
+    },
+    "libabsl_strings_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_strings_internal.so.20240722.0.0",
+      "sha256": "d77d607a37405d45adcf2987d1e83690a2796221eb3d2c73f3523c3fba838c12",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_strings_internal.so.20240722"
+    },
+    "libabsl_symbolize.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_symbolize.so.20240722.0.0",
+      "sha256": "2d78269db6eb85a7620b6531542fd4ac7a19142967f4e30e18420486a0a19479",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_debugging_internal.so.20240722",
+        "libabsl_demangle_internal.so.20240722",
+        "libabsl_malloc_internal.so.20240722",
+        "libabsl_base.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_symbolize.so.20240722"
+    },
+    "libabsl_demangle_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20240722.0.0",
+      "sha256": "7db343e0f82b2c727b14c99d710cbb786cabeab8ae973f8f9242d4e9ba299da5",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_demangle_rust.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_demangle_internal.so.20240722"
+    },
+    "libabsl_demangle_rust.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_demangle_rust.so.20240722.0.0",
+      "sha256": "6633d804d318e522111fe01775bdcd6fbecae23537ac0b83d9e04ca8d8c83ff8",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_decode_rust_punycode.so.20240722",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_demangle_rust.so.20240722"
+    },
+    "libabsl_decode_rust_punycode.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_decode_rust_punycode.so.20240722.0.0",
+      "sha256": "cf57510609f019b8317ede2068ca854576aebffd22727d25c7787c54f502591f",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_utf8_for_code_point.so.20240722",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_decode_rust_punycode.so.20240722"
+    },
+    "libabsl_utf8_for_code_point.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722.0.0",
+      "sha256": "2e1337d52ae937b6c3ce68c7a8f1cab01aca3aff9dd4a1f1a265fa12feb59cec",
+      "origin": "existing-system",
+      "needed": [],
+      "SONAME": "libabsl_utf8_for_code_point.so.20240722"
+    },
+    "libabsl_debugging_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20240722.0.0",
+      "sha256": "d01e490e9c9fc5418757546bf1cee078a3bb6d122b47a358c5ea8e69cb52bf70",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_debugging_internal.so.20240722"
+    },
+    "libabsl_stacktrace.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_stacktrace.so.20240722.0.0",
+      "sha256": "656acc5c75a7b334e854e01e89b4f899775e927c472468425466bfe2e0ec5c66",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_debugging_internal.so.20240722",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_stacktrace.so.20240722"
+    },
+    "libabsl_kernel_timeout_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_kernel_timeout_internal.so.20240722.0.0",
+      "sha256": "07c594332bd057eeb95c7f2200fe5e36e514d37c47d13c8751b56575a7e45c50",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_time.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_kernel_timeout_internal.so.20240722"
+    },
+    "libabsl_graphcycles_internal.so.20240722": {
+      "path": "/usr/lib/x86_64-linux-gnu/libabsl_graphcycles_internal.so.20240722.0.0",
+      "sha256": "d288cfb08341417f60f9b435a3c68715bbfab564e857b9aab6aa97950ae6c626",
+      "origin": "existing-system",
+      "needed": [
+        "libabsl_malloc_internal.so.20240722",
+        "libabsl_base.so.20240722",
+        "libabsl_raw_logging_internal.so.20240722",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libabsl_graphcycles_internal.so.20240722"
+    },
+    "libdav1d.so.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/libdav1d.so.7.0.0",
+      "sha256": "1d7a4182344230d5f4cf9f58bf4485da2801c411e9c9fd6d8471460c75ae8fbf",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libdav1d.so.7"
+    },
+    "libyuv.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libyuv.so.0.0.1904",
+      "sha256": "d97b6e2cb9084cf874fa39bd4ff072d9f6d9b8671a479d0650c8d6dd1a51b445",
+      "origin": "existing-system",
+      "needed": [
+        "libjpeg.so.62",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libyuv.so.0"
+    },
+    "libgeotiff.so.5": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgeotiff.so.5.2.3",
+      "sha256": "eea1b2dca0f3770eef6e8fba31f6ff71a5d36df42c2ff87902936fc812cbbbae",
+      "origin": "existing-system",
+      "needed": [
+        "libtiff.so.6",
+        "libproj.so.25",
+        "libc.so.6"
+      ],
+      "SONAME": "libgeotiff.so.5"
+    },
+    "libxerces-c-3.2.so": {
+      "path": "/usr/lib/x86_64-linux-gnu/libxerces-c-3.2.so",
+      "sha256": "a4c2b234fb38209123cd702e6269e7dfd0dd77c819da319dfc031881b770d1a6",
+      "origin": "existing-system",
+      "needed": [
+        "libcurl-gnutls.so.4",
+        "libicuuc.so.76",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libxerces-c-3.2.so"
+    },
+    "libqhull_r.so.8.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libqhull_r.so.8.0.2",
+      "sha256": "08f4bb2c9388d18bda3c3696464869c3b2ef9a897d098e62a51305840d0608c6",
+      "origin": "existing-system",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libqhull_r.so.8.0"
+    },
+    "libarmadillo.so.14": {
+      "path": "/usr/lib/libarmadillo.so.14.2.3",
+      "sha256": "3e8906909984c69b27c938280f4b0b9a90b575bd3358e57d78f673c8e5f004b2",
+      "origin": "existing-system",
+      "needed": [
+        "libblas.so.3",
+        "liblapack.so.3",
+        "libarpack.so.2",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libarmadillo.so.14"
+    },
+    "libarpack.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libarpack.so.2.1.0",
+      "sha256": "22145260dc30fae16ae703137f2713a67590e2beefc69db3d6ee83224a937fc9",
+      "origin": "existing-system",
+      "needed": [
+        "liblapack.so.3",
+        "libblas.so.3",
+        "libgfortran.so.5",
+        "libm.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libarpack.so.2"
+    },
+    "libblosc.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libblosc.so.1.21.5",
+      "sha256": "121e01873f7961b397debed4a4bb110b4fb21028c6fb4a5b64615e8f3382d4a9",
+      "origin": "existing-system",
+      "needed": [
+        "liblz4.so.1",
+        "libsnappy.so.1",
+        "libz.so.1",
+        "libzstd.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libblosc.so.1"
+    },
+    "libsnappy.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libsnappy.so.1.2.2",
+      "sha256": "ec0adbc41eb69633a846e676b11aa16cdcf460f84906bc362424b71f8a4b37f3",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libsnappy.so.1"
+    },
+    "liblz4.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/liblz4.so.1.10.0",
+      "sha256": "67bf8b84af77e962e09be661944f7c61393c4806746734e36db9fbdaebc1de36",
+      "origin": "existing-system",
+      "needed": [
+        "libxxhash.so.0",
+        "libc.so.6"
+      ],
+      "SONAME": "liblz4.so.1"
+    },
+    "libxxhash.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libxxhash.so.0.8.3",
+      "sha256": "7dd49b353facbee50c371d0559ce29db5afee5ac33249ca5c7068420fb642762",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libxxhash.so.0"
+    },
+    "libodbcinst.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libodbcinst.so.2.0.0",
+      "sha256": "5b0b22a649f23fa1c3dc0af2d40e7d29c4e339a68581cc922fdf5dd16128bf0b",
+      "origin": "existing-system",
+      "needed": [
+        "libltdl.so.7",
+        "libc.so.6"
+      ],
+      "SONAME": "libodbcinst.so.2"
+    },
+    "libltdl.so.7": {
+      "path": "/usr/lib/x86_64-linux-gnu/libltdl.so.7.3.3",
+      "sha256": "b1c24cddbf2709e4c9b83a74aba40635629805bfb452b7fe074860e0c7b3357d",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libltdl.so.7"
+    },
+    "libodbc.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libodbc.so.2.0.0",
+      "sha256": "f51ac70c241676eee2d118e7ef427797ba3e2df76248960d51a34f466dd0bfbb",
+      "origin": "existing-system",
+      "needed": [
+        "libltdl.so.7",
+        "libc.so.6"
+      ],
+      "SONAME": "libodbc.so.2"
+    },
+    "libOpenEXR-3_1.so.30": {
+      "path": "/usr/lib/x86_64-linux-gnu/libOpenEXR-3_1.so.30.13.1",
+      "sha256": "a2c777b2c6fcddc4ffc271998bc1cfc0b411924ad5ea6ff8efc74019b9792dce",
+      "origin": "existing-system",
+      "needed": [
+        "libImath-3_1.so.29",
+        "libIlmThread-3_1.so.30",
+        "libz.so.1",
+        "libIex-3_1.so.30",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libOpenEXR-3_1.so.30"
+    },
+    "libIex-3_1.so.30": {
+      "path": "/usr/lib/x86_64-linux-gnu/libIex-3_1.so.30.13.1",
+      "sha256": "2d6c6e53067e7f9d67afc05a09441ff913fefe38ad076b45f6586b5d8c601699",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libIex-3_1.so.30"
+    },
+    "libIlmThread-3_1.so.30": {
+      "path": "/usr/lib/x86_64-linux-gnu/libIlmThread-3_1.so.30.13.1",
+      "sha256": "0c6fce3377c37563bab8a00498b0e68662ea0f14ffb700ed712df1128f2433ec",
+      "origin": "existing-system",
+      "needed": [
+        "libIex-3_1.so.30",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libIlmThread-3_1.so.30"
+    },
+    "libImath-3_1.so.29": {
+      "path": "/usr/lib/x86_64-linux-gnu/libImath-3_1.so.29.11.0",
+      "sha256": "dcf5400ee224af08e57cf2098476ab3c84db66512307343b22e2c087b0b9bea5",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libImath-3_1.so.29"
+    },
+    "libgdcmMSFF.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmMSFF.so.3.0.24",
+      "sha256": "227dd0eaf011baae29fd7abc61eecbdb7cb9d2d7337582025d1a4522c80724db",
+      "origin": "existing-system",
+      "needed": [
+        "libgdcmDICT.so.3.0",
+        "libgdcmjpeg8.so.3.0",
+        "libgdcmjpeg12.so.3.0",
+        "libgdcmjpeg16.so.3.0",
+        "libopenjp2.so.7",
+        "libcharls.so.2",
+        "libuuid.so.1",
+        "libjson-c.so.5",
+        "libgdcmIOD.so.3.0",
+        "libgdcmDSED.so.3.0",
+        "libgdcmCommon.so.3.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmMSFF.so.3.0"
+    },
+    "libgdcmIOD.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmIOD.so.3.0.24",
+      "sha256": "900ade3b37a03af883644743a8b6f64b94a3f850f4c79f2a94ffe533623d1c6e",
+      "origin": "existing-system",
+      "needed": [
+        "libgdcmDSED.so.3.0",
+        "libgdcmCommon.so.3.0",
+        "libexpat.so.1",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmIOD.so.3.0"
+    },
+    "libuuid.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0",
+      "sha256": "632fd43a9d8d6f3496833b7e62e7840f397163373dddf8b8eb0b2b7f36593117",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libuuid.so.1"
+    },
+    "libcharls.so.2": {
+      "path": "/usr/lib/x86_64-linux-gnu/libcharls.so.2.4.2",
+      "sha256": "6b72ba0cd8c4ce32332dd67b375b443b3a5f702278ee393ed9b41872aa87b90c",
+      "origin": "existing-system",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libcharls.so.2"
+    },
+    "libgdcmjpeg16.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg16.so.3.0.24",
+      "sha256": "711a4c249e785e126ca9540cd955142b0e1c1058518855372d580a7e0dabea72",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmjpeg16.so.3.0"
+    },
+    "libgdcmjpeg12.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg12.so.3.0.24",
+      "sha256": "649c1d6df9ca743d022159048ba5f65a72f12b5dd821ceb89632779029c0b603",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmjpeg12.so.3.0"
+    },
+    "libgdcmjpeg8.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmjpeg8.so.3.0.24",
+      "sha256": "a2849df354d3fb3fbff9e2cb9302b4a1795a6314079673d238a66333c54e1db6",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmjpeg8.so.3.0"
+    },
+    "libgdcmDICT.so.3.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgdcmDICT.so.3.0.24",
+      "sha256": "e504d72cc830670093e0cb511f3da199339c3730e357c1da131a0e13220d768a",
+      "origin": "existing-system",
+      "needed": [
+        "libgdcmIOD.so.3.0",
+        "libgdcmDSED.so.3.0",
+        "libgdcmCommon.so.3.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgdcmDICT.so.3.0"
+    },
+    "libboost_date_time.so.1.83.0": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_date_time.so.1.83.0",
+      "sha256": "c2f445c3efee37ac4d043cc8ac7124308f9fd4ee4378d7e7246977353985537d",
+      "origin": "isolated-prefix",
+      "needed": [],
+      "SONAME": "libboost_date_time.so.1.83.0"
+    },
+    "libboost_thread.so.1.83.0": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_thread.so.1.83.0",
+      "sha256": "d194d1c6aef3ad0020f1a20dd804a9c3fa3e7d9d49fa4ca1fe8275247c219313",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libboost_thread.so.1.83.0"
+    },
+    "libboost_filesystem.so.1.83.0": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_filesystem.so.1.83.0",
+      "sha256": "2c7b57a0b57199accc88c1882db981a2181f313b2ad15e5a40a0e28914bf78fd",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libboost_filesystem.so.1.83.0"
+    },
+    "libboost_system.so.1.83.0": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_system.so.1.83.0",
+      "sha256": "bfa8d5c8214eda806fa4c9f2f8b46ab16e8e13d93f822b6357b0cb9486f6bdb2",
+      "origin": "isolated-prefix",
+      "needed": [],
+      "SONAME": "libboost_system.so.1.83.0"
+    },
+    "libceres.so.4": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libceres.so.2.2.0",
+      "sha256": "75b134461cf06693394f97ef25c2d18fdb5500097c38232150655d7459aee5eb",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libglog.so.1",
+        "libcholmod.so.5",
+        "libspqr.so.4",
+        "liblapack.so.3",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libceres.so.4"
+    },
+    "libspqr.so.4": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libspqr.so.4.3.4",
+      "sha256": "547424db30ec0e2a0b6290d655f5cb6cb1afe8fb5ca0001e6871cbb1df19c67d",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libcholmod.so.5",
+        "liblapack.so.3",
+        "libblas.so.3",
+        "libsuitesparseconfig.so.7",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libspqr.so.4"
+    },
+    "libsuitesparseconfig.so.7": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libsuitesparseconfig.so.7.10.1",
+      "sha256": "133ec1f1a0655f5b2fc43b43605a0c2986ba00addad144bb3096a99045bfb155",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libm.so.6",
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libsuitesparseconfig.so.7"
+    },
+    "libgomp.so.1": {
+      "path": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",
+      "sha256": "6456b504ac347bd50c419667440b691f6966ad8aff5309d2f06c977fe2f9debe",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libgomp.so.1"
+    },
+    "libcholmod.so.5": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libcholmod.so.5.3.1",
+      "sha256": "1bbfc9827a3e94d409cbea5177daca34f38c84cee605642066e830e98fe15835",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libamd.so.3",
+        "libcolamd.so.3",
+        "libcamd.so.3",
+        "libccolamd.so.3",
+        "libm.so.6",
+        "liblapack.so.3",
+        "libblas.so.3",
+        "libsuitesparseconfig.so.7",
+        "libgomp.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libcholmod.so.5"
+    },
+    "libccolamd.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libccolamd.so.3.3.4",
+      "sha256": "6cc91ec408c78680a3b52f48dc53bc17efb01f49b0188f3f68dd17de3d6f5208",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libsuitesparseconfig.so.7",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libccolamd.so.3"
+    },
+    "libcamd.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libcamd.so.3.3.3",
+      "sha256": "ba0b10aa69b987e5930e05366d6393e6b6d406c6745d189c3f0e58e783097f7b",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libsuitesparseconfig.so.7",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libcamd.so.3"
+    },
+    "libcolamd.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libcolamd.so.3.3.4",
+      "sha256": "35f564c522b6fb9b72e71014dd1e43da7f12b2d73fbd117ae5aaba635a8759d6",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libsuitesparseconfig.so.7",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libcolamd.so.3"
+    },
+    "libamd.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libamd.so.3.3.3",
+      "sha256": "a4654cdedb47d7806a0c0ede323e40d152b2f1de6f52a22dfa763b8c9a7b4be8",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libsuitesparseconfig.so.7",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "SONAME": "libamd.so.3"
+    },
+    "libglog.so.1": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libglog.so.0.6.0",
+      "sha256": "d4eb002b0824e1b182ee0d3aa255e78c7f032189979724567269cb7f10b0014e",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libgflags.so.2.2",
+        "libunwind.so.8",
+        "libstdc++.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "SONAME": "libglog.so.1"
+    },
+    "libunwind.so.8": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libunwind.so.8.1.0",
+      "sha256": "2da9fe641c4824df74830606e6e6b6642ed9fb530ed7a67c4aff54afa08dfa45",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-x86-64.so.2",
+        "liblzma.so.5"
+      ],
+      "SONAME": "libunwind.so.8"
+    },
+    "libgflags.so.2.2": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libgflags.so.2.2.2",
+      "sha256": "66cb4d1aee4f1bbd6b27907210239b1ad004a31d9ed2944ba067f02df5ce8840",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libpthread.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libgflags.so.2.2"
+    },
+    "libpthread.so.0": {
+      "path": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+      "sha256": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+      "origin": "existing-system",
+      "needed": [
+        "libc.so.6"
+      ],
+      "SONAME": "libpthread.so.0"
+    }
+  },
+  "unresolved_sonames": [],
+  "abi_metadata": {
+    "ceres_exact_eigen_requirement": "3.4.0",
+    "eigen_headers": [
+      3,
+      4,
+      0
+    ],
+    "opencv_headers": [
+      4,
+      10,
+      0
+    ],
+    "ceres_requires_cxx17": true,
+    "openvins_has_ceres22_manifold_branch": true,
+    "system_runtime_abi_execution_tested": false
+  },
+  "system_runtime_notices": [
+    {
+      "package": "libabsl20240722:amd64",
+      "notice_path": "/usr/share/doc/libabsl20240722/copyright",
+      "sha256": "11c5c45f066788910b5c5eb70875d8a2db0084561ea2cfbbe7b794b1fc61074b",
+      "declared_license_fields": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "package": "libaec0:amd64",
+      "notice_path": "/usr/share/doc/libaec0/copyright",
+      "sha256": "d4db5de948df5daca9cffd24de298cda96616b0b9c66a967d0b20be664f0ebda",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libaom3:amd64",
+      "notice_path": "/usr/share/doc/libaom3/copyright",
+      "sha256": "4bb7b0d9f568bb6fd91b6505f7d6c81edab21e12707b7fd28bc2bcbb01af9d4d",
+      "declared_license_fields": [
+        "BSD-2-Clause",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "Expat",
+        "ISC",
+        "public-domain-md5"
+      ]
+    },
+    {
+      "package": "libarmadillo14",
+      "notice_path": "/usr/share/doc/libarmadillo14/copyright",
+      "sha256": "27e33857725a4581e2207b6dea0b27f3d9790cdc2767cc4c4a40cd5b42d3465b",
+      "declared_license_fields": [
+        "Apache",
+        "GPL-2"
+      ]
+    },
+    {
+      "package": "libarpack2t64:amd64",
+      "notice_path": "/usr/share/doc/libarpack2t64/copyright",
+      "sha256": "ad019136ed1cb4a3f626b103473303a86570401629c9eb5feb10bd3b43a74e1c",
+      "declared_license_fields": [
+        "BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libassuan9:amd64",
+      "notice_path": "/usr/share/doc/libassuan9/copyright",
+      "sha256": "77098ae4bd20a17039c27a742aaec873c0317793a2867332b3083509c16cfb9a",
+      "declared_license_fields": [
+        "FSFULLR",
+        "FSFULLRWD",
+        "GPL-2+ with Autoconf-data exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-2.with.nonstandard.Autoconf-data.exception",
+        "GPL-3+",
+        "GPL-3+ with Autoconf-2.0~Archive exception",
+        "GPL-3+ with Autoconf-data exception",
+        "LGPL-2.1",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "X11"
+      ]
+    },
+    {
+      "package": "libatomic1:amd64",
+      "notice_path": "/usr/share/doc/libatomic1/copyright",
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libavif16:amd64",
+      "notice_path": "/usr/share/doc/libavif16/copyright",
+      "sha256": "fc37e07c55411d3c9317858e81987f0422c79f0cd50b0f4c52d652ec0a656aae",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "CC0-1.0",
+        "MIT",
+        "custom-1"
+      ]
+    },
+    {
+      "package": "libblosc1:amd64",
+      "notice_path": "/usr/share/doc/libblosc1/copyright",
+      "sha256": "59814c3cd1ba765e7e8d80640b8820a351d47039b1954250097bfc4966630b67",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "Expat",
+        "Expat and BSD-3-clause",
+        "Zlib",
+        "Zlib and BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libbrotli1:amd64",
+      "notice_path": "/usr/share/doc/libbrotli1/copyright",
+      "sha256": "24a64e5bb83d0960d1835696a1e23c0896ad6055b0ca47c66ab0eb9a766324b1",
+      "declared_license_fields": [
+        "MIT"
+      ]
+    },
+    {
+      "package": "libbz2-1.0:amd64",
+      "notice_path": "/usr/share/doc/libbz2-1.0/copyright",
+      "sha256": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+      "declared_license_fields": [
+        "BSD-variant",
+        "GPL-2"
+      ]
+    },
+    {
+      "package": "libc6:amd64",
+      "notice_path": "/usr/share/doc/libc6/copyright",
+      "sha256": "f5788886720a2605a946e81d571e6c8162b09f58d2e2ceb8d36e5768fccd850d",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-2-clause or GPL-2",
+        "BSD-3-clause-Berkeley",
+        "BSD-3-clause-Berkeley and BSD-3-clause-WIDE",
+        "BSD-3-clause-Berkeley and DEC",
+        "BSD-3-clause-Berkeley and DEC and IBM and ISC",
+        "BSD-3-clause-Berkeley and DEC and ISC",
+        "BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+",
+        "BSD-3-clause-Berkeley and DEC and LGPL-2.1+",
+        "BSD-3-clause-Berkeley and ISC",
+        "BSD-3-clause-Berkeley and LGPL-2.1+",
+        "BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra",
+        "BSD-3-clause-Carnegie",
+        "BSD-3-clause-Oracle",
+        "BSD-3-clause-WIDE",
+        "BSD-like-Spencer",
+        "BSL-1.0",
+        "CORE-MATH",
+        "Carnegie",
+        "Carnegie and LGPL-2.1+",
+        "DEC",
+        "FSFAP",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+-with-link-exception",
+        "GPL-3+",
+        "IBM",
+        "IBM and ISC",
+        "ISC",
+        "ISC and LGPL-2.1+",
+        "Inner-Net",
+        "Inner-Net and LGPL-2.1+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "LGPL-2.1+ and GPL-2",
+        "LGPL-2.1+ and SunPro",
+        "LGPL-2.1+-with-link-exception",
+        "LGPL-3+",
+        "MIT-like-Lord",
+        "PCRE",
+        "SunPro",
+        "Unicode-DFS-2016",
+        "Univ-Coimbra",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libcfitsio10t64:amd64",
+      "notice_path": "/usr/share/doc/libcfitsio10t64/copyright",
+      "sha256": "49a9e0e350e805d0f1861c2b0bdf42087322d99dd155b92979f90520b1b5fbdb",
+      "declared_license_fields": [
+        "FSFAP",
+        "FSFUL",
+        "FSFULLR",
+        "FSFULLR and GPL-2+ with Libtool exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-3+ with Bison-2.2 exception",
+        "LGPL-2+",
+        "LGPL-2+ or cfortran",
+        "NOSA",
+        "SAO",
+        "X11",
+        "cfortran"
+      ]
+    },
+    {
+      "package": "libcharls2:amd64",
+      "notice_path": "/usr/share/doc/libcharls2/copyright",
+      "sha256": "5dff0985c79ec7a0c1cf7af81af2041ed2d63ddbc77820b481a0c8007cfa12e7",
+      "declared_license_fields": [
+        "BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libcom-err2:amd64",
+      "notice_path": "/usr/share/doc/libcom-err2/copyright",
+      "sha256": "2041b5febdc110151ca3372d01b16b85dda1888e33f3f60fce0f59940eed7d19",
+      "declared_license_fields": [
+        "0BSD",
+        "Apache-2",
+        "BSD-3-Clause",
+        "BSD-3-Clause-Variant",
+        "BSD-4-Clause-CMU",
+        "Expat",
+        "GPL or MIT-US-export",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ with Texinfo exception",
+        "ISC",
+        "Kazlib",
+        "LGPL-2",
+        "Latex2e"
+      ]
+    },
+    {
+      "package": "libcurl3t64-gnutls:amd64",
+      "notice_path": "/usr/share/doc/libcurl3t64-gnutls/copyright",
+      "sha256": "e1b7678c8443b4f8ac69350e1eefd6132339b010cc3b870675fec0c0c29779a5",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "BSD-4-Clause-UC",
+        "FSFULLR",
+        "GPL-2+ with Autoconf-data exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-3+ with Autoconf-data exception",
+        "ISC",
+        "OLDAP-2.8",
+        "X11",
+        "curl",
+        "curl and ISC"
+      ]
+    },
+    {
+      "package": "libcurl4t64:amd64",
+      "notice_path": "/usr/share/doc/libcurl4t64/copyright",
+      "sha256": "e1b7678c8443b4f8ac69350e1eefd6132339b010cc3b870675fec0c0c29779a5",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "BSD-4-Clause-UC",
+        "FSFULLR",
+        "GPL-2+ with Autoconf-data exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-3+ with Autoconf-data exception",
+        "ISC",
+        "OLDAP-2.8",
+        "X11",
+        "curl",
+        "curl and ISC"
+      ]
+    },
+    {
+      "package": "libdav1d7:amd64",
+      "notice_path": "/usr/share/doc/libdav1d7/copyright",
+      "sha256": "38aaebbbf5ab0c19a5d4029acb5ce6566f8bd95e07eff6f6472753f5bea83d97",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "ISC",
+        "ISC and BSD-2-clause",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libdeflate0:amd64",
+      "notice_path": "/usr/share/doc/libdeflate0/copyright",
+      "sha256": "b08d3438a0eadaee3103fba087a3e0f639506388ed71e7e2dfbb3e3484e9742c",
+      "declared_license_fields": [
+        "Expat"
+      ]
+    },
+    {
+      "package": "libdouble-conversion3:amd64",
+      "notice_path": "/usr/share/doc/libdouble-conversion3/copyright",
+      "sha256": "1cc0b36cdfe5a674e11cb9907a88291c7602d3805bddd334cc07d57231a0cd00",
+      "declared_license_fields": [
+        "BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libexpat1:amd64",
+      "notice_path": "/usr/share/doc/libexpat1/copyright",
+      "sha256": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+      "declared_license_fields": [
+        "MIT"
+      ]
+    },
+    {
+      "package": "libffi8:amd64",
+      "notice_path": "/usr/share/doc/libffi8/copyright",
+      "sha256": "25ee86cfccc2b7eb9a156a127f1e1b38c46c231f516ff201912223eaf62ee186",
+      "declared_license_fields": [
+        "Expat",
+        "GPL",
+        "GPL-2+",
+        "GPL-3+",
+        "MPL-1.1 or GPL-2+ or LGPL-2.1+",
+        "X11",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libfontconfig1:amd64",
+      "notice_path": "/usr/share/doc/libfontconfig1/copyright",
+      "sha256": "b215a61cdd3e62b5b17cc28b1852c78acb3dd38be0fb30706f7efc050dba91db",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libfreetype6:amd64",
+      "notice_path": "/usr/share/doc/libfreetype6/copyright",
+      "sha256": "acdab1506824347784d2cc0a634cfa17dbf525c0d5b4902b4ac9d0d4e1fed6c7",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "BSL-1.0",
+        "Expat",
+        "FSFAP",
+        "FTL",
+        "FTL and Expat",
+        "GPL-2+",
+        "GPL-3+",
+        "MIT-Modern-Variant",
+        "MIT-SMC",
+        "OpenGroup-MIT",
+        "Public-Domain",
+        "Zlib"
+      ]
+    },
+    {
+      "package": "libfreexl1:amd64",
+      "notice_path": "/usr/share/doc/libfreexl1/copyright",
+      "sha256": "1e86249b527eeff75801cfef63834b3e3a2552c8f358726c1c88efd7955b5049",
+      "declared_license_fields": [
+        "GPL-2+",
+        "LGPL-2.1+",
+        "MPL-1.1",
+        "MPL-1.1 or GPL-2+ or LGPL-2.1+"
+      ]
+    },
+    {
+      "package": "libfyba0t64:amd64",
+      "notice_path": "/usr/share/doc/libfyba0t64/copyright",
+      "sha256": "ae36a5e8e4924ceda8de7d9eb7a7ce1e4e09bd3526b01e9d55fd8fcfb7aaea16",
+      "declared_license_fields": [
+        "GPL-2.0+",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libgav1-1:amd64",
+      "notice_path": "/usr/share/doc/libgav1-1/copyright",
+      "sha256": "f59fe0f4c6233d87249d96e147cae7330c97f1a99275c23dfb4b999f9fcf234a",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libgcc-s1:amd64",
+      "notice_path": "/usr/share/doc/libgcc-s1/copyright",
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libgdal36:amd64",
+      "notice_path": "/usr/share/doc/libgdal36/copyright",
+      "sha256": "6d926d5103a157b579d120247cfbd552b503bdb072b1887f5b912db06d3cc701",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 and BSD-3-Clause",
+        "BSD-3-Clause",
+        "Base64",
+        "Expat",
+        "Expat and Base64",
+        "Expat and GPL-3+ with Bison exception",
+        "Expat and PostgreSQL",
+        "Expat and zlib",
+        "Expat or LGPL-2+",
+        "GPL-3+ with Bison exception",
+        "HPND-3i",
+        "HPND-disclaimer",
+        "HPND-eos",
+        "HPND-p-sl-sgi",
+        "HPND-sl-gl-sgi",
+        "HPND-sl-sgi",
+        "IJG",
+        "ISC",
+        "ITT",
+        "Info-ZIP",
+        "LGPL-2+",
+        "PostgreSQL",
+        "Qhull",
+        "cpl-mem-cache",
+        "fontconfig",
+        "libpng",
+        "public-domain",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libgdcm3.0t64:amd64",
+      "notice_path": "/usr/share/doc/libgdcm3.0t64/copyright",
+      "sha256": "7bbc4d0e411bd978f2c6f40853717cb84690c3b4a7143a566fa073121eee7dd1",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause-alike-CREATIS",
+        "BSD-3-clause-alike-Jan-de-Vaan",
+        "BSD-3-clause-alike-Mathieu-Malaterre",
+        "BSD-3-clause-alike-Theodore-Ts",
+        "BSD-4-clause",
+        "BSL",
+        "Expat",
+        "LGPL-2+",
+        "Zlib",
+        "gdcmjpeg",
+        "public-domain",
+        "socketxx",
+        "zlib/libpng"
+      ]
+    },
+    {
+      "package": "libgeos-c1t64:amd64",
+      "notice_path": "/usr/share/doc/libgeos-c1t64/copyright",
+      "sha256": "50b855dede6a9b43159d8b71a94ee00a9798b30ae472d2d8f3ea35ae1b54771e",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 or BSL-1.0",
+        "BSL-1.0",
+        "Expat",
+        "LGPL-2.1+",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libgeos3.13.1:amd64",
+      "notice_path": "/usr/share/doc/libgeos3.13.1/copyright",
+      "sha256": "50b855dede6a9b43159d8b71a94ee00a9798b30ae472d2d8f3ea35ae1b54771e",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 or BSL-1.0",
+        "BSL-1.0",
+        "Expat",
+        "LGPL-2.1+",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libgeotiff5:amd64",
+      "notice_path": "/usr/share/doc/libgeotiff5/copyright",
+      "sha256": "a169e90e51d1bb58a305eb1b8425f5265819d7b8bf90ab9ea753a07fc3a34b15",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "BSD-4-Clause",
+        "GPL-2+",
+        "HPND-sl-sgi",
+        "MIT",
+        "attribution"
+      ]
+    },
+    {
+      "package": "libgfortran5:amd64",
+      "notice_path": "/usr/share/doc/libgfortran5/copyright",
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libgif7:amd64",
+      "notice_path": "/usr/share/doc/libgif7/copyright",
+      "sha256": "479e834b17e61f0afe5f4a62e1794a4543208dea955820399e2d9589a1938fb0",
+      "declared_license_fields": [
+        "ISC",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libgl1:amd64",
+      "notice_path": "/usr/share/doc/libgl1/copyright",
+      "sha256": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-1-clause",
+        "GPL",
+        "GPL-3+",
+        "MIT",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libglib2.0-0t64:amd64",
+      "notice_path": "/usr/share/doc/libglib2.0-0t64/copyright",
+      "sha256": "b9fe78c8a0720c051c9ac8e8c6f25663b54f228e501d24fc0ba89c66cec7f7c1",
+      "declared_license_fields": [
+        "AFL-2.0",
+        "AFL-2.0 or LGPL-2.1+",
+        "Apache-2.0 with LLVM exception",
+        "CC-BY-SA-3.0",
+        "CC0-1.0",
+        "CC0-1.0 or Mingw-PD",
+        "Expat",
+        "FSFULLR",
+        "GPL-2+",
+        "Iconv-PD",
+        "Janik-permissive",
+        "Janik-permissive and old-glib-tests",
+        "Kuchling-PD",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "LGPL-2.1+ and Kuchling-PD and Plumb-PD",
+        "LGPL-3+",
+        "Mingw-PD",
+        "Plumb-PD",
+        "Unicode-DFS-2016",
+        "bzip2-1.0.6",
+        "cmph",
+        "old-glib-tests"
+      ]
+    },
+    {
+      "package": "libglvnd0:amd64",
+      "notice_path": "/usr/share/doc/libglvnd0/copyright",
+      "sha256": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-1-clause",
+        "GPL",
+        "GPL-3+",
+        "MIT",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libglx0:amd64",
+      "notice_path": "/usr/share/doc/libglx0/copyright",
+      "sha256": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-1-clause",
+        "GPL",
+        "GPL-3+",
+        "MIT",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libgmp10:amd64",
+      "notice_path": "/usr/share/doc/libgmp10/copyright",
+      "sha256": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+      "declared_license_fields": [
+        "GPL-2+",
+        "GPL-2+ or LGPL-3+",
+        "GPL-3+",
+        "GPL-3+ with Bison exception",
+        "LGPL-3+"
+      ]
+    },
+    {
+      "package": "libgnutls30t64:amd64",
+      "notice_path": "/usr/share/doc/libgnutls30t64/copyright",
+      "sha256": "a07e99815cf1998f1dabbc21fe199460bfa09b85ead0d56b49a32cac3d1791b5",
+      "declared_license_fields": [
+        "# Licensed under the Apache License, Version 2.0 (the \"License\");",
+        "* Redistribution and use in source and binary forms, with or without",
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "CC0 license",
+        "Expat",
+        "FSFAP",
+        "GPLv3+",
+        "LGPLv2.1+",
+        "LGPLv3+_or_GPLv2+",
+        "Public domain.",
+        "The main library is licensed under GNU Lesser",
+        "based on Russian standard GOST 28147-89"
+      ]
+    },
+    {
+      "package": "libgomp1:amd64",
+      "notice_path": "/usr/share/doc/libgomp1/copyright",
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libgpg-error0:amd64",
+      "notice_path": "/usr/share/doc/libgpg-error0/copyright",
+      "sha256": "1edb3be55cf9371e8e7a71e53fadc2a3d33b44d7d7f15c78a7669c92ce0fade2",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "GPL-3+",
+        "LGPL-2.1+",
+        "LGPL-2.1+ or BSD-3-clause",
+        "g10-permissive"
+      ]
+    },
+    {
+      "package": "libgpgme11t64:amd64",
+      "notice_path": "/usr/share/doc/libgpgme11t64/copyright",
+      "sha256": "634b667cb8c01f73d9d59ce522faee9f6c7e910f431b084e247d5e07634cbb03",
+      "declared_license_fields": [
+        "GPL-2+",
+        "GPL-3+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+"
+      ]
+    },
+    {
+      "package": "libgpgmepp6t64:amd64",
+      "notice_path": "/usr/share/doc/libgpgmepp6t64/copyright",
+      "sha256": "634b667cb8c01f73d9d59ce522faee9f6c7e910f431b084e247d5e07634cbb03",
+      "declared_license_fields": [
+        "GPL-2+",
+        "GPL-3+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+"
+      ]
+    },
+    {
+      "package": "libgraphite2-3:amd64",
+      "notice_path": "/usr/share/doc/libgraphite2-3/copyright",
+      "sha256": "a33017ba0308c41bdbde4751bff349ab7b26af45fadbb1e3e7ac67c372985572",
+      "declared_license_fields": [
+        "Artistic",
+        "Artistic or GPL-1+",
+        "GPL-1+",
+        "GPL-2+",
+        "LGPL-2.1+",
+        "LGPL-2.1+ or GPL-2+ or MPL-1.1",
+        "LGPL-2.1+ or MPL-1.1 or GPL-2+",
+        "MPL-1.1",
+        "custom-sil-open-font-license",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libgssapi-krb5-2:amd64",
+      "notice_path": "/usr/share/doc/libgssapi-krb5-2/copyright",
+      "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libharfbuzz0b:amd64",
+      "notice_path": "/usr/share/doc/libharfbuzz0b/copyright",
+      "sha256": "9295e101a07824e8ae77c448884bd357a64b831cd4c47f125bf4ac7ea0d8f911",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "CC0-1.0",
+        "Expat",
+        "FSFAP",
+        "FSFUL",
+        "FSFULLR",
+        "GPL-2+ with AutoConf exception",
+        "GPL-2+ with Font exception",
+        "GPL-2+ with LibTool exception",
+        "GPL-3+",
+        "GPL-3+ with AutoConf exception",
+        "ISC",
+        "LGPL-2.1+",
+        "MIT",
+        "Monotype",
+        "OFL-1.1",
+        "UFL-1.0",
+        "Unicode"
+      ]
+    },
+    {
+      "package": "libhdf4-0-alt:amd64",
+      "notice_path": "/usr/share/doc/libhdf4-0-alt/copyright",
+      "sha256": "63767f6e742832ec46843889005041bce52a624282f997739764920f328f672a",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "GPL-2+",
+        "GPL-3+ with Bison exception",
+        "HDF4",
+        "HDF4Examples",
+        "HPND-sl-gl-sgi",
+        "NetCDF",
+        "NetCDF and HDF4"
+      ]
+    },
+    {
+      "package": "libhdf5-310:amd64",
+      "notice_path": "/usr/share/doc/libhdf5-310/copyright",
+      "sha256": "bf0f82a70730b2965dd16f3a7f548c82b9902d91bac1919114f534c1b0f3b455",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-clause",
+        "Copyright Notice and License Terms for ",
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "libhdf5-hl-310:amd64",
+      "notice_path": "/usr/share/doc/libhdf5-hl-310/copyright",
+      "sha256": "bf0f82a70730b2965dd16f3a7f548c82b9902d91bac1919114f534c1b0f3b455",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-clause",
+        "Copyright Notice and License Terms for ",
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "libheif1:amd64",
+      "notice_path": "/usr/share/doc/libheif1/copyright",
+      "sha256": "c98ad382697d5b6a6b3166b593d3ca4028361f5df0ccffdc2638b87aedb606ad",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSD-4-Clause-UC",
+        "BSL-1.0",
+        "Expat",
+        "GPL-3+",
+        "LGPL-3+",
+        "LGPL-3+ and BSD-2-clause"
+      ]
+    },
+    {
+      "package": "libhogweed6t64:amd64",
+      "notice_path": "/usr/share/doc/libhogweed6t64/copyright",
+      "sha256": "344396197142cd506468b20029ea5722d507c980129bb3db4af02424ed6f39c6",
+      "declared_license_fields": [
+        "Expat",
+        "GAP",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3+ with Autoconf exception",
+        "LGPL-2+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libicu76:amd64",
+      "notice_path": "/usr/share/doc/libicu76/copyright",
+      "sha256": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68",
+      "declared_license_fields": [
+        "GPL-3",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libidn2-0:amd64",
+      "notice_path": "/usr/share/doc/libidn2-0/copyright",
+      "sha256": "32df8170a3c5e55c553f684576a2911e6a0611320ccd7fd65f7dceae26be61ee",
+      "declared_license_fields": [
+        "Expat",
+        "GPL-2+",
+        "GPL-3+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "Unicode"
+      ]
+    },
+    {
+      "package": "libimath-3-1-29t64:amd64",
+      "notice_path": "/usr/share/doc/libimath-3-1-29t64/copyright",
+      "sha256": "4bf0f39309999e8f77a203b91b87e53b27a3e590b828ee5a09119491fa9b60e8",
+      "declared_license_fields": [
+        "imath"
+      ]
+    },
+    {
+      "package": "libjbig0:amd64",
+      "notice_path": "/usr/share/doc/libjbig0/copyright",
+      "sha256": "89ab20c324a191652e94598f2144a65442faed4f14f77bbd10516130ee20f05a",
+      "declared_license_fields": [
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "libjpeg62-turbo:amd64",
+      "notice_path": "/usr/share/doc/libjpeg62-turbo/copyright",
+      "sha256": "3821184e23385bf2cdc01f56bd999b34036fc3aa03d5135d41680374eb81bf8a",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-BY-LC-NE",
+        "Expat",
+        "NTP",
+        "Zlib",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libjson-c5:amd64",
+      "notice_path": "/usr/share/doc/libjson-c5/copyright",
+      "sha256": "95f676ac96c7f4771bba4f17a11bddca699f7cba8317dd099cfd5600a81aa848",
+      "declared_license_fields": [
+        "Expat"
+      ]
+    },
+    {
+      "package": "libk5crypto3:amd64",
+      "notice_path": "/usr/share/doc/libk5crypto3/copyright",
+      "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libkeyutils1:amd64",
+      "notice_path": "/usr/share/doc/libkeyutils1/copyright",
+      "sha256": "73f5682b0466f41cea2b9b7f1ff8a8052464f6c09fb29eeac4490512af09bd50",
+      "declared_license_fields": [
+        "GPL-2+",
+        "LGPL-2+"
+      ]
+    },
+    {
+      "package": "libkmlbase1t64:amd64",
+      "notice_path": "/usr/share/doc/libkmlbase1t64/copyright",
+      "sha256": "2ae76adeb402322425ee0a57d3728a46e606df0b769bba5be61d88016f37c92f",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "GPL-3+",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libkmldom1t64:amd64",
+      "notice_path": "/usr/share/doc/libkmldom1t64/copyright",
+      "sha256": "2ae76adeb402322425ee0a57d3728a46e606df0b769bba5be61d88016f37c92f",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "GPL-3+",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libkmlengine1t64:amd64",
+      "notice_path": "/usr/share/doc/libkmlengine1t64/copyright",
+      "sha256": "2ae76adeb402322425ee0a57d3728a46e606df0b769bba5be61d88016f37c92f",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "GPL-3+",
+        "zlib"
+      ]
+    },
+    {
+      "package": "libkrb5-3:amd64",
+      "notice_path": "/usr/share/doc/libkrb5-3/copyright",
+      "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libkrb5support0:amd64",
+      "notice_path": "/usr/share/doc/libkrb5support0/copyright",
+      "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "declared_license_fields": []
+    },
+    {
+      "package": "liblcms2-2:amd64",
+      "notice_path": "/usr/share/doc/liblcms2-2/copyright",
+      "sha256": "420fd2c72204652c08a48548a0d1002edab3d9b180d3c416578c61f74092f460",
+      "declared_license_fields": [
+        "GPL-2+",
+        "GPL-3",
+        "IJG",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libldap2:amd64",
+      "notice_path": "/usr/share/doc/libldap2/copyright",
+      "sha256": "2656a8ac4f2fda614be8fe6fd7f649665a6ca3abcf19f6ac125e2ff165b60939",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause-California",
+        "BSD-3-clause-variant",
+        "BSD-4-clause-California",
+        "Beerware",
+        "Expat",
+        "Expat-ISC",
+        "Expat-UNM",
+        "F5",
+        "FSF-unlimited",
+        "FSF-unlimited and GPL-2+ with Autoconf exception",
+        "FSF-unlimited and GPL-2+ with Libtool exception",
+        "FSF-unlimited and OpenLDAP-2.8",
+        "GPL-2+",
+        "GPL-2+ with Autoconf exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-2+ with Libtool exception and GPL-3+ with Libtool exception and GPL-3+",
+        "GPL-3+",
+        "GPL-3+ with Autoconf exception",
+        "GPL-3+ with Libtool exception",
+        "JCG",
+        "MIT-XC",
+        "NeoSoft-permissive",
+        "OpenLDAP-2.8",
+        "OpenLDAP-2.8 and BSD-3-clause",
+        "OpenLDAP-2.8 and BSD-3-clause-variant",
+        "OpenLDAP-2.8 and BSD-4-clause-California",
+        "OpenLDAP-2.8 and Beerware",
+        "OpenLDAP-2.8 and Expat",
+        "OpenLDAP-2.8 and Expat-ISC",
+        "OpenLDAP-2.8 and Expat-UNM",
+        "OpenLDAP-2.8 and FSF-unlimited and GPL-2+ with Libtool exception",
+        "OpenLDAP-2.8 and JCG and UMich",
+        "OpenLDAP-2.8 and UMich",
+        "OpenLDAP-2.8 and UMich and F5",
+        "UMich",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "liblerc4:amd64",
+      "notice_path": "/usr/share/doc/liblerc4/copyright",
+      "sha256": "6e694f6e6063e7b1ffb5f723ce4e696aa015944cf1b4d15e8f3ea7e90417a71d",
+      "declared_license_fields": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "package": "libltdl7:amd64",
+      "notice_path": "/usr/share/doc/libltdl7/copyright",
+      "sha256": "89186d1b870fc70e23f3cac2ccfa657c1697a53c1386e85dbaaa2042d4b76048",
+      "declared_license_fields": [
+        "GFDL-NIV-1.3+",
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "liblz4-1:amd64",
+      "notice_path": "/usr/share/doc/liblz4-1/copyright",
+      "sha256": "8dce0cb8c5a4486e4aac00466e4dd4b0b5b28d70efe3b3256ea4594099a8509c",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-2-clause or GPL-2+",
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "liblzma5:amd64",
+      "notice_path": "/usr/share/doc/liblzma5/copyright",
+      "sha256": "d755588e2d89d7845d0d4e718ac45d49ae9fc53cec4540af105963c20598f9d7",
+      "declared_license_fields": [
+        "0BSD",
+        "Different licenses apply to different files in this package. Here",
+        "FSFUL",
+        "FSFULLR",
+        "GPL-2+",
+        "GPL-3.0-or-later-WITH-Autoconf-exception-macro",
+        "LGPL-2.1+",
+        "PD",
+        "PD-debian",
+        "noderivs",
+        "none",
+        "permissive-nowarranty"
+      ]
+    },
+    {
+      "package": "libmariadb3:amd64",
+      "notice_path": "/usr/share/doc/libmariadb3/copyright",
+      "sha256": "622b401d8d7fa65042d00c9f7f261e9994f80c70633c121f2f6f694987237aa9",
+      "declared_license_fields": [
+        "Artistic",
+        "BSD-2-Clause",
+        "BSD-2-clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "GPL-2",
+        "GPL-2 or Artistic",
+        "GPL-2+",
+        "GPL-2+-with-bison-exception",
+        "GPL-3+-with-bison-exception",
+        "LGPL-2",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "SWsoft",
+        "public-domain",
+        "unlimited-free-doc",
+        "zlib/libpng"
+      ]
+    },
+    {
+      "package": "libmd4c0:amd64",
+      "notice_path": "/usr/share/doc/libmd4c0/copyright",
+      "sha256": "9d28637a59aabfb177971159ca182f6fc039e3f8fce383a6cfff7b821ececfbf",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "CC-BY-SA-4.0",
+        "Expat"
+      ]
+    },
+    {
+      "package": "libminizip1t64:amd64",
+      "notice_path": "/usr/share/doc/libminizip1t64/copyright",
+      "sha256": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+      "declared_license_fields": [
+        "Zlib"
+      ]
+    },
+    {
+      "package": "libnetcdf22:amd64",
+      "notice_path": "/usr/share/doc/libnetcdf22/copyright",
+      "sha256": "acd8c580c1dad40f032923525c44234bfea79a18f868ed6eea3d386e8915f083",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "BSD-3-Clause and HDF5",
+        "BSD-3-Clause and curl",
+        "BSL-1.0",
+        "CC-BY-4.0",
+        "Expat",
+        "GPL-3+ with Bison exception",
+        "HDF5",
+        "NetCDF",
+        "NetCDF and BSL-1.0",
+        "Unicode-data",
+        "Zlib",
+        "curl",
+        "ncxml",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libnettle8t64:amd64",
+      "notice_path": "/usr/share/doc/libnettle8t64/copyright",
+      "sha256": "344396197142cd506468b20029ea5722d507c980129bb3db4af02424ed6f39c6",
+      "declared_license_fields": [
+        "Expat",
+        "GAP",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3+ with Autoconf exception",
+        "LGPL-2+",
+        "LGPL-3+",
+        "LGPL-3+ or GPL-2+",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libnghttp2-14:amd64",
+      "notice_path": "/usr/share/doc/libnghttp2-14/copyright",
+      "sha256": "a34ae32a5eba61e535835a8de7c398f47e420247d339bc400a3b9c618ba29a3d",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "Expat",
+        "GPL-3+ with autoconf exception",
+        "MIT",
+        "all-permissive"
+      ]
+    },
+    {
+      "package": "libnghttp3-9:amd64",
+      "notice_path": "/usr/share/doc/libnghttp3-9/copyright",
+      "sha256": "e66d68610e086493b2dcf19539793786017922591dee5d0795b57e4219e5cc91",
+      "declared_license_fields": [
+        "FSFAP",
+        "FSFUL",
+        "FSFULLR",
+        "FSFULLR and MIT",
+        "GPL-2+ with Autoconf generic exception",
+        "GPL-2+ with Libtool Exception",
+        "GPL-3+",
+        "GPL-3+ with Autoconf generic exception",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libngtcp2-16:amd64",
+      "notice_path": "/usr/share/doc/libngtcp2-16/copyright",
+      "sha256": "e192f8ca275520fbd3f2f75251483cbf208ef6bd8759d6b736b8fc0b59f8fb55",
+      "declared_license_fields": [
+        "FSFAP",
+        "FSFUL",
+        "FSFULLR",
+        "FSFULLR and MIT",
+        "GPL-2+ with Autoconf generic exception",
+        "GPL-2+ with Libtool Exception",
+        "GPL-3+",
+        "GPL-3+ with Autoconf generic exception",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libngtcp2-crypto-gnutls8:amd64",
+      "notice_path": "/usr/share/doc/libngtcp2-crypto-gnutls8/copyright",
+      "sha256": "e192f8ca275520fbd3f2f75251483cbf208ef6bd8759d6b736b8fc0b59f8fb55",
+      "declared_license_fields": [
+        "FSFAP",
+        "FSFUL",
+        "FSFULLR",
+        "FSFULLR and MIT",
+        "GPL-2+ with Autoconf generic exception",
+        "GPL-2+ with Libtool Exception",
+        "GPL-3+",
+        "GPL-3+ with Autoconf generic exception",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libnspr4:amd64",
+      "notice_path": "/usr/share/doc/libnspr4/copyright",
+      "sha256": "3c4fcc131809b2b6993513bfe4cf6f1ede391ec84f1d5ceca78fb75537b22452",
+      "declared_license_fields": [
+        "MPL-2.0"
+      ]
+    },
+    {
+      "package": "libnss3:amd64",
+      "notice_path": "/usr/share/doc/libnss3/copyright",
+      "sha256": "3f450f9453233852b3a469a36a897cc68fb87be3e8b3a5ba64f63a7904528408",
+      "declared_license_fields": [
+        "BSD-3",
+        "MPL-2.0",
+        "Zlib",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libodbc2:amd64",
+      "notice_path": "/usr/share/doc/libodbc2/copyright",
+      "sha256": "c204f83219805812affd9113d46d15cf91fd0d0a8a6e081ba4e4e1ec2ce6e841",
+      "declared_license_fields": [
+        "GPL-2+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "ppowell"
+      ]
+    },
+    {
+      "package": "libodbcinst2:amd64",
+      "notice_path": "/usr/share/doc/libodbcinst2/copyright",
+      "sha256": "c204f83219805812affd9113d46d15cf91fd0d0a8a6e081ba4e4e1ec2ce6e841",
+      "declared_license_fields": [
+        "GPL-2+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "ppowell"
+      ]
+    },
+    {
+      "package": "libogdi4.1:amd64",
+      "notice_path": "/usr/share/doc/libogdi4.1/copyright",
+      "sha256": "7caa11024d8e1362316a33c36a79f9a8b375a69981d6a1821463c463ff9d2669",
+      "declared_license_fields": [
+        "GPL-2+",
+        "LGPL-2.1+",
+        "MIT",
+        "MIT or LGPL-2.1+",
+        "OGDI-3I",
+        "OGDI-LAS",
+        "OGDI-QUEEN",
+        "VPFLIB",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libopencv-calib3d410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-calib3d410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-core410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-core410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-dnn410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-dnn410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-features2d410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-features2d410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-flann410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-flann410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-highgui410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-highgui410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-imgcodecs410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-imgcodecs410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-imgproc410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-imgproc410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopencv-video410:amd64",
+      "notice_path": "/usr/share/doc/libopencv-video410/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Apache-2.0 AND BSD-3-Clause",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Expat",
+        "GPL-2.0+",
+        "ISC",
+        "STEREO_CALIB_PERMISSIVE"
+      ]
+    },
+    {
+      "package": "libopenexr-3-1-30:amd64",
+      "notice_path": "/usr/share/doc/libopenexr-3-1-30/copyright",
+      "sha256": "3557d6675517d972a2d4d1ba2488e4c7202e6451dbdb4024c0eb72603af82b38",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "openexr"
+      ]
+    },
+    {
+      "package": "libopengl0:amd64",
+      "notice_path": "/usr/share/doc/libopengl0/copyright",
+      "sha256": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-1-clause",
+        "GPL",
+        "GPL-3+",
+        "MIT",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libopenjp2-7:amd64",
+      "notice_path": "/usr/share/doc/libopenjp2-7/copyright",
+      "sha256": "ba3ae385ad2337d6cfc862e280a9f155bb421b43f6ee47e77ebcaaf24e992151",
+      "declared_license_fields": [
+        "BSD-2",
+        "BSD-3",
+        "LIBPNG",
+        "LIBTIFF",
+        "LIBTIFF-GLARSON",
+        "LIBTIFF-PIXAR",
+        "MIT",
+        "ZLIB"
+      ]
+    },
+    {
+      "package": "libp11-kit0:amd64",
+      "notice_path": "/usr/share/doc/libp11-kit0/copyright",
+      "sha256": "008107de203c9f89a6c71b625fb47e10074c6b7ccb0e310694014d4551f67b2b",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-clause",
+        "FSFAP",
+        "FSFULLR",
+        "GPL-2+ with Autoconf-data exception",
+        "GPL-3+ with Autoconf-data exception",
+        "ISC",
+        "LGPL-2.1+",
+        "X11",
+        "customFSFUL",
+        "customFSFULLRWD"
+      ]
+    },
+    {
+      "package": "libpcre2-16-0:amd64",
+      "notice_path": "/usr/share/doc/libpcre2-16-0/copyright",
+      "sha256": "e915cde4251f96ec6af107ecd2e194440a4e69440893b0c982802f8a1e4ae40a",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSD-3-clause-Cambridge with BINARY LIBRARY-LIKE PACKAGES exception",
+        "X11",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libpcre2-8-0:amd64",
+      "notice_path": "/usr/share/doc/libpcre2-8-0/copyright",
+      "sha256": "e915cde4251f96ec6af107ecd2e194440a4e69440893b0c982802f8a1e4ae40a",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSD-3-clause-Cambridge with BINARY LIBRARY-LIKE PACKAGES exception",
+        "X11",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libpng16-16t64:amd64",
+      "notice_path": "/usr/share/doc/libpng16-16t64/copyright",
+      "sha256": "7e729164c60950b2b57f1712d82a051c9ba54f421c9b69815d9e4686ddc5709b",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-clause",
+        "BSD-like-with-advertising-clause",
+        "GPL-2+",
+        "GPL-2+ or BSD-like-with-advertising-clause",
+        "expat",
+        "libpng",
+        "libpng OR Apache-2.0 OR BSD-3-clause"
+      ]
+    },
+    {
+      "package": "libpoppler147:amd64",
+      "notice_path": "/usr/share/doc/libpoppler147/copyright",
+      "sha256": "484de4197d7d27f12f5b18df19e557808fa0bbbd060004bd56385c5f7cbfd880",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "GPL-2",
+        "GPL-2 or GPL-3",
+        "GPL-3"
+      ]
+    },
+    {
+      "package": "libpq5:amd64",
+      "notice_path": "/usr/share/doc/libpq5/copyright",
+      "sha256": "afcc052a946b4117667527211b4ca303f07044f5585222f4c8f577e0764b2123",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-Clause",
+        "BSD-3-clause",
+        "Custom-Unicode",
+        "Custom-pg_dump",
+        "Custom-regex",
+        "PostgreSQL",
+        "PostgreSQL and Custom-regex and Tcl",
+        "Tcl",
+        "double-metaphone",
+        "nagaysau-ishii"
+      ]
+    },
+    {
+      "package": "libproj25:amd64",
+      "notice_path": "/usr/share/doc/libproj25/copyright",
+      "sha256": "085ef8ad08f89df1293a8443190867e7aaa39923db631317dc57fa703dc6aa08",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Expat",
+        "GPL-2+",
+        "GPL-3+ with Bison exception",
+        "LRUCache11",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libprotobuf32t64:amd64",
+      "notice_path": "/usr/share/doc/libprotobuf32t64/copyright",
+      "sha256": "77ae762c8b3aa11e07a48184818111d28e2274229a8eb121e19477d1a40f3b76",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "BSD-3-Clause~Google",
+        "Expat",
+        "GPL-3",
+        "GPLWithACException",
+        "Public-Domain",
+        "Public-Domain or Expat"
+      ]
+    },
+    {
+      "package": "libpsl5t64:amd64",
+      "notice_path": "/usr/share/doc/libpsl5t64/copyright",
+      "sha256": "bbafb0cf52d34465fc69f5ffd22d724224f6a2f28402c88b045c69d88af06aaf",
+      "declared_license_fields": [
+        "Chromium",
+        "MIT",
+        "gnulib"
+      ]
+    },
+    {
+      "package": "libqhull-r8.0:amd64",
+      "notice_path": "/usr/share/doc/libqhull-r8.0/copyright",
+      "sha256": "1a6b74a4dea43e7d8266d0fc1efd01e00dd66eb7cdc6a6ffba2f78f100d18861",
+      "declared_license_fields": [
+        "GPL-3+",
+        "Qhull"
+      ]
+    },
+    {
+      "package": "libqt5core5t64:amd64",
+      "notice_path": "/usr/share/doc/libqt5core5t64/copyright",
+      "sha256": "a645f3c29ddf7e5a54dfdd093c7bea7114eb3d7a25c6e44286ac1c1f3ca8e8b8",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSL-1.0",
+        "Bitstream",
+        "CC0-1.0",
+        "Expat",
+        "FTL",
+        "GFDL-NIV-1.3",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ or FTL",
+        "GPL-3",
+        "GPL-3 with Qt-1.0 exception",
+        "Harfbuzz",
+        "Hybrid-BSD",
+        "ICC",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3 or GPL-2",
+        "LGPL-3 or GPL-2+",
+        "MPL-2.0",
+        "MPL-2.0 or GPL-2+ or LGPL-2.1+",
+        "Unicode",
+        "W3C",
+        "Zlib",
+        "brg-endian",
+        "libjpeg",
+        "libjpeg and BSD-3-clause and Zlib",
+        "libpng",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libqt5gui5t64:amd64",
+      "notice_path": "/usr/share/doc/libqt5gui5t64/copyright",
+      "sha256": "a645f3c29ddf7e5a54dfdd093c7bea7114eb3d7a25c6e44286ac1c1f3ca8e8b8",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSL-1.0",
+        "Bitstream",
+        "CC0-1.0",
+        "Expat",
+        "FTL",
+        "GFDL-NIV-1.3",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ or FTL",
+        "GPL-3",
+        "GPL-3 with Qt-1.0 exception",
+        "Harfbuzz",
+        "Hybrid-BSD",
+        "ICC",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3 or GPL-2",
+        "LGPL-3 or GPL-2+",
+        "MPL-2.0",
+        "MPL-2.0 or GPL-2+ or LGPL-2.1+",
+        "Unicode",
+        "W3C",
+        "Zlib",
+        "brg-endian",
+        "libjpeg",
+        "libjpeg and BSD-3-clause and Zlib",
+        "libpng",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libqt5opengl5t64:amd64",
+      "notice_path": "/usr/share/doc/libqt5opengl5t64/copyright",
+      "sha256": "a645f3c29ddf7e5a54dfdd093c7bea7114eb3d7a25c6e44286ac1c1f3ca8e8b8",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSL-1.0",
+        "Bitstream",
+        "CC0-1.0",
+        "Expat",
+        "FTL",
+        "GFDL-NIV-1.3",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ or FTL",
+        "GPL-3",
+        "GPL-3 with Qt-1.0 exception",
+        "Harfbuzz",
+        "Hybrid-BSD",
+        "ICC",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3 or GPL-2",
+        "LGPL-3 or GPL-2+",
+        "MPL-2.0",
+        "MPL-2.0 or GPL-2+ or LGPL-2.1+",
+        "Unicode",
+        "W3C",
+        "Zlib",
+        "brg-endian",
+        "libjpeg",
+        "libjpeg and BSD-3-clause and Zlib",
+        "libpng",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libqt5test5t64:amd64",
+      "notice_path": "/usr/share/doc/libqt5test5t64/copyright",
+      "sha256": "a645f3c29ddf7e5a54dfdd093c7bea7114eb3d7a25c6e44286ac1c1f3ca8e8b8",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSL-1.0",
+        "Bitstream",
+        "CC0-1.0",
+        "Expat",
+        "FTL",
+        "GFDL-NIV-1.3",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ or FTL",
+        "GPL-3",
+        "GPL-3 with Qt-1.0 exception",
+        "Harfbuzz",
+        "Hybrid-BSD",
+        "ICC",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3 or GPL-2",
+        "LGPL-3 or GPL-2+",
+        "MPL-2.0",
+        "MPL-2.0 or GPL-2+ or LGPL-2.1+",
+        "Unicode",
+        "W3C",
+        "Zlib",
+        "brg-endian",
+        "libjpeg",
+        "libjpeg and BSD-3-clause and Zlib",
+        "libpng",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libqt5widgets5t64:amd64",
+      "notice_path": "/usr/share/doc/libqt5widgets5t64/copyright",
+      "sha256": "a645f3c29ddf7e5a54dfdd093c7bea7114eb3d7a25c6e44286ac1c1f3ca8e8b8",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSL-1.0",
+        "Bitstream",
+        "CC0-1.0",
+        "Expat",
+        "FTL",
+        "GFDL-NIV-1.3",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-2+ or FTL",
+        "GPL-3",
+        "GPL-3 with Qt-1.0 exception",
+        "Harfbuzz",
+        "Hybrid-BSD",
+        "ICC",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3 or GPL-2",
+        "LGPL-3 or GPL-2+",
+        "MPL-2.0",
+        "MPL-2.0 or GPL-2+ or LGPL-2.1+",
+        "Unicode",
+        "W3C",
+        "Zlib",
+        "brg-endian",
+        "libjpeg",
+        "libjpeg and BSD-3-clause and Zlib",
+        "libpng",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "librav1e0.7:amd64",
+      "notice_path": "/usr/share/doc/librav1e0.7/copyright",
+      "sha256": "e07d0f301681c1e8eede9c1bc91e3bc27fbd83b035941e4f2c59134d2787a872",
+      "declared_license_fields": [
+        "BSD-2-Clause",
+        "BSD-2-clause",
+        "ISC"
+      ]
+    },
+    {
+      "package": "librtmp1:amd64",
+      "notice_path": "/usr/share/doc/librtmp1/copyright",
+      "sha256": "4302abcc1ea1b6cbe8d19c79b892acf78878030220210707c19006828866207c",
+      "declared_license_fields": []
+    },
+    {
+      "package": "librttopo1:amd64",
+      "notice_path": "/usr/share/doc/librttopo1/copyright",
+      "sha256": "9fa38c115ff104f8f4e526771f74f3008ebe8389b956906cc7b38aca8dfad48f",
+      "declared_license_fields": [
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "libsasl2-2:amd64",
+      "notice_path": "/usr/share/doc/libsasl2-2/copyright",
+      "sha256": "ddb128a81d3a140ef5b3574ae000a1a50d0cb9a2ec59917121a155f91b670166",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-2-clause and MIT-CMU",
+        "BSD-2.2-clause",
+        "BSD-3-Clause-Attribution",
+        "BSD-3-Clause-Attribution and IBM-as-is",
+        "BSD-3-Clause-Attribution and MIT-Export",
+        "BSD-3-clause",
+        "BSD-3-clause-JANET",
+        "BSD-3-clause-JANET and BSD-3-Clause-Attribution",
+        "BSD-3-clause-PADL",
+        "BSD-3-clause-PADL and MIT-OpenVision",
+        "BSD-4-clause-UC",
+        "FSFULLR",
+        "FSFULLR and MIT-CMU",
+        "GPL-3",
+        "GPL-3+",
+        "IBM-as-is",
+        "MIT-CMU",
+        "MIT-Export",
+        "MIT-OpenVision",
+        "OpenLDAP",
+        "RSA-MD"
+      ]
+    },
+    {
+      "package": "libsharpyuv0:amd64",
+      "notice_path": "/usr/share/doc/libsharpyuv0/copyright",
+      "sha256": "725344c9200f6e6dad88d1ea88add2d673cdf1d8fbc3961bcd2693ab0c26d30d",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ]
+    },
+    {
+      "package": "libsnappy1v5:amd64",
+      "notice_path": "/usr/share/doc/libsnappy1v5/copyright",
+      "sha256": "6e3b7206a2a68d959274c289922e06bd19788a3d48d3bf74e92db43ee21593e6",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "CC-BY-3.0",
+        "CC-BY-4.0",
+        "MIT",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libspatialite8t64:amd64",
+      "notice_path": "/usr/share/doc/libspatialite8t64/copyright",
+      "sha256": "5d2da9865c0f5fa1aac5923e0d2589a949f9206215710a7bed88cbbbdbf23726",
+      "declared_license_fields": [
+        "BSD-4-Clause",
+        "GPL-2+",
+        "GPL-3+",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "MPL-1.1",
+        "MPL-1.1 or GPL-2+ or LGPL-2.1+",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libsqlite3-0:amd64",
+      "notice_path": "/usr/share/doc/libsqlite3-0/copyright",
+      "sha256": "7b1679aaa97e6e49ec12460eefa85a82b432053bc468dd89dbdb50f2326589f3",
+      "declared_license_fields": [
+        "GPL-2+",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libssh2-1t64:amd64",
+      "notice_path": "/usr/share/doc/libssh2-1t64/copyright",
+      "sha256": "fb5d6b7a53710b6ba04e412a016d222a3e56b9d6e1a2572a8ffc2eae05e6acfb",
+      "declared_license_fields": [
+        "BSD3",
+        "ISC"
+      ]
+    },
+    {
+      "package": "libssl3t64:amd64",
+      "notice_path": "/usr/share/doc/libssl3t64/copyright",
+      "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "Artistic",
+        "Artistic or GPL-1+",
+        "GPL-1+"
+      ]
+    },
+    {
+      "package": "libstdc++6:amd64",
+      "notice_path": "/usr/share/doc/libstdc++6/copyright",
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libsvtav1enc2:amd64",
+      "notice_path": "/usr/share/doc/libsvtav1enc2/copyright",
+      "sha256": "66433ce51ad1f83c561940a0af5f78e45a1beee67e5cc5087c1f0c5d2736e1e4",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-Clause-Clear",
+        "BSD-3-clause",
+        "Expat",
+        "ISC",
+        "LGPL-2.1+"
+      ]
+    },
+    {
+      "package": "libsz2:amd64",
+      "notice_path": "/usr/share/doc/libsz2/copyright",
+      "sha256": "d4db5de948df5daca9cffd24de298cda96616b0b9c66a967d0b20be664f0ebda",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libtasn1-6:amd64",
+      "notice_path": "/usr/share/doc/libtasn1-6/copyright",
+      "sha256": "5f9f7b538d221104bdb561ae80fd794ec5f813eb8fd04650293bddcc0f856e7d",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libtbb12:amd64",
+      "notice_path": "/usr/share/doc/libtbb12/copyright",
+      "sha256": "73250336f90b9e772acb04daf1cb8f2a6f98ca57f18e236a145ac44bdf6e1eae",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "BSD-like-bzip2",
+        "GPL-1+",
+        "GPL-2",
+        "MIT"
+      ]
+    },
+    {
+      "package": "libtiff6:amd64",
+      "notice_path": "/usr/share/doc/libtiff6/copyright",
+      "sha256": "d73e31b03a0d7a515851601c19fee5792c7db03a312efacae146ddf9c91f86f1",
+      "declared_license_fields": [
+        "Hylafax"
+      ]
+    },
+    {
+      "package": "libtirpc3t64:amd64",
+      "notice_path": "/usr/share/doc/libtirpc3t64/copyright",
+      "sha256": "62dace47736a4373ec5b19af67e82518ef43b243e9e87f753421213c5f1688df",
+      "declared_license_fields": [
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-4-Clause",
+        "GPL-2",
+        "LGPL-2.1+",
+        "PERMISSIVE",
+        "__AUTO_PERMISSIVE__"
+      ]
+    },
+    {
+      "package": "libunistring5:amd64",
+      "notice_path": "/usr/share/doc/libunistring5/copyright",
+      "sha256": "a585cd2cc2a5fcb8e58f12c7a710a35e06e5b897c59cd5ae4a7d835f0b49eae3",
+      "declared_license_fields": [
+        "BSD-3-clause or LGPL-2.1+",
+        "BSD-3-clause or LGPL-3+",
+        "FreeSoftware",
+        "GFDL-1.2+ or GPL-3+ or LGPL-3",
+        "GFDL-1.3+",
+        "GPL-2+",
+        "GPL-2+ with distribution exception",
+        "GPL-2+ with distribution exception, Expat and GPL-2+",
+        "GPL-3+",
+        "ISC or LGPL-2.1+",
+        "LGPL-2+",
+        "LGPL-2+ or LGPL-3+",
+        "LGPL-2.1+",
+        "LGPL-3",
+        "LGPL-3+",
+        "Unicode-DFS-2016",
+        "X11",
+        "bsd-3-clause",
+        "gfdl-1.2+",
+        "gfdl-1.3+",
+        "isc",
+        "public-domain",
+        "unicode-dfs-2016"
+      ]
+    },
+    {
+      "package": "liburiparser1:amd64",
+      "notice_path": "/usr/share/doc/liburiparser1/copyright",
+      "sha256": "7e26dd1dfcf57c28aea75ca67a010f5fc9e0bb8f22845b0489d1f8d255213af6",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "Expat",
+        "GPL-3+",
+        "LGPL-2.1+"
+      ]
+    },
+    {
+      "package": "libuuid1:amd64",
+      "notice_path": "/usr/share/doc/libuuid1/copyright",
+      "sha256": "56b67e2eb8bac5a15d91e261d558d73f1f029113cced229753138194997366b6",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-3-clause",
+        "BSD-4-clause",
+        "BSLA",
+        "Expat",
+        "GPL-2",
+        "GPL-2+",
+        "GPL-3+",
+        "ISC",
+        "LGPL",
+        "LGPL-2+",
+        "LGPL-2.1+",
+        "LGPL-3+",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libwebp7:amd64",
+      "notice_path": "/usr/share/doc/libwebp7/copyright",
+      "sha256": "725344c9200f6e6dad88d1ea88add2d673cdf1d8fbc3961bcd2693ab0c26d30d",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ]
+    },
+    {
+      "package": "libx11-6:amd64",
+      "notice_path": "/usr/share/doc/libx11-6/copyright",
+      "sha256": "0b380a7fd5b2228f26e9585e56f14812efd3350f3df307507d2bc055dfd8de3e",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libxau6:amd64",
+      "notice_path": "/usr/share/doc/libxau6/copyright",
+      "sha256": "118dd263a7b91c8f21c489f949bf13281dff9e766deea92b829dac4dce66601a",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libxcb1:amd64",
+      "notice_path": "/usr/share/doc/libxcb1/copyright",
+      "sha256": "4f7cb9db6bf6542f5417e3d674c780d3a5fd12291a54d63054fb576ee0cfae80",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libxdmcp6:amd64",
+      "notice_path": "/usr/share/doc/libxdmcp6/copyright",
+      "sha256": "1bcbb50f8603fe8b86d330bfa460b772ea04fbd3c70e4499f0768b5340b9fd6e",
+      "declared_license_fields": []
+    },
+    {
+      "package": "libxerces-c3.2t64:amd64",
+      "notice_path": "/usr/share/doc/libxerces-c3.2t64/copyright",
+      "sha256": "2b9fd427c0846a407b2b9bc16546a8519f4cf8bda85458a46401706650a3fd84",
+      "declared_license_fields": [
+        "Apache-2.0",
+        "GPL-2+ with Autoconf exception",
+        "GPL-2+ with Libtool exception",
+        "GPL-3+ with Autoconf exception",
+        "X11-install-sh",
+        "permissive-configure",
+        "permissive-fsf",
+        "xerces-Apache-2.0"
+      ]
+    },
+    {
+      "package": "libxml2:amd64",
+      "notice_path": "/usr/share/doc/libxml2/copyright",
+      "sha256": "ee746b96cfa5be73c3ea3e4cfb1285e9b315d4c9267f99b2ee9c5d911d9fe3f4",
+      "declared_license_fields": [
+        "ISC",
+        "MIT-1"
+      ]
+    },
+    {
+      "package": "libxxhash0:amd64",
+      "notice_path": "/usr/share/doc/libxxhash0/copyright",
+      "sha256": "81affefe3047c8a88a9e4c94c8c698f51a7e0787e75b58e901bf1f8fcd433f58",
+      "declared_license_fields": [
+        "BSD-2-clause",
+        "BSD-2-clause or GPL-2+",
+        "GPL-2+"
+      ]
+    },
+    {
+      "package": "libyuv0:amd64",
+      "notice_path": "/usr/share/doc/libyuv0/copyright",
+      "sha256": "55b6dd1060bb758a1bd19a9b60f975dc223975c4941bb16dfd080e978ab90bcb",
+      "declared_license_fields": [
+        "BSD-3-Clause",
+        "public-domain"
+      ]
+    },
+    {
+      "package": "libzstd1:amd64",
+      "notice_path": "/usr/share/doc/libzstd1/copyright",
+      "sha256": "5cec9fef4d3fa7e0371fbef4ec3fc416e0105dc2a9922117f84e825cb11f50f8",
+      "declared_license_fields": [
+        "BSD-3-clause",
+        "BSD-3-clause or GPL-2",
+        "Expat",
+        "GPL-2",
+        "zlib"
+      ]
+    },
+    {
+      "package": "zlib1g:amd64",
+      "notice_path": "/usr/share/doc/zlib1g/copyright",
+      "sha256": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+      "declared_license_fields": [
+        "Zlib"
+      ]
+    }
+  ],
+  "system_runtime_package_ownership_missing": [],
+  "rights_limits": [
+    "All acquired package copyright texts retained in isolated prefix; fields summarize notices, not silent permissive relicensing",
+    "SuiteSparse includes LGPL/GPL/BSD/Apache components; standalone GPL route only, app distribution not reviewed",
+    "Existing system codec/GUI/math/runtime package ownership and installed copyright hashes inspected; not silently relicensed",
+    "Source/header/SONAME closure is not successful link or physical calibration proof; compiler preflight still required"
+  ],
+  "checker_sha256": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767"
+}

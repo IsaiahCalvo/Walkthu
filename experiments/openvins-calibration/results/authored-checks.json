@@ -1,0 +1,11 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+  "exit_code": 0,
+  "tests": 27,
+  "failures": 0,
+  "test_report_wall_s": 0.892,
+  "log_path": "/tmp/walkthu-openvins-authored-preflight-final.log",
+  "log_sha256": "83105136f44e5b10b245994bc9634d820cec4abee02ed35be5db83d3ecc0dc10",
+  "scope": "Authored guards and pinned upstream source shape only; tiny authored Python children, no compiler/CMake/estimator/benchmark/phone",
+  "preflight_freeze_sha256": "43ce34a1418ee188b94f2a1ca382cb20f32e0daba0bcdf0fe64026ddf8a6477f"
+}

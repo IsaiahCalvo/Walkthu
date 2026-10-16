@@ -1,0 +1,282 @@
+{
+  "scope": "Pre-data source-only configuration and real-library descriptor; no CMake/native execution",
+  "checker_sha256": "9ef3469471dc1d7dc86ac93791422cdc680e0e374346a8bd50b46aa0fb950342",
+  "protocol_sha256": "43f9e40f8045204667789e8defc348f7c0cee6a49c063735a6514635304d2183",
+  "dependency_audit_sha256": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+  "stock_opencv_config_files": {
+    "OpenCVConfig-version.cmake": "130160226c1a20f4b843adca0f3c1067cdeb251adf22a0261bb1f4d055cd1fd7",
+    "OpenCVConfig.cmake": "0ffbc98f780f436c539f9f8e7cea4d1775a61c092e14c667ceed3206a147b768",
+    "OpenCVModules-release.cmake": "ff30c7584f5c1377b055f2a6c4b0a31b13fe4c260e36fb3ce9a0805d2698422b",
+    "OpenCVModules.cmake": "575212dda7a5976b7ac39c91be060a98dea4b4d186afc168919fe7bd9143269b"
+  },
+  "stock_imported_paths_absent_in_dev_prefix": [
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_hdf.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_intensity_transform.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_ml.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_phase_unwrapping.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_photo.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_plot.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_quality.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_reg.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_signal.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_surface_matching.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_viz.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_xphoto.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_alphamat.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_dnn_superres.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_freetype.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_fuzzy.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_hfs.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_img_hash.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_line_descriptor.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_saliency.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_text.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_videoio.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_cvv.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_datasets.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_highgui.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_mcc.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_objdetect.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_rapid.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_rgbd.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_shape.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_stitching.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_structured_light.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_video.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_videostab.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_wechat_qrcode.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_ximgproc.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_xobjdetect.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_aruco.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_bgsegm.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_bioinspired.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_ccalib.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_dnn_objdetect.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_dpm.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_face.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_optflow.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_superres.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_tracking.so.4.10.0",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libopencv_stereo.so.4.10.0"
+  ],
+  "stock_configure_attempted": false,
+  "real_descriptor": {
+    "OpenCVConfig.cmake": "0e7da99f3d90b2cb8ca1aa6e87943953e1f7fc5412417a2c6ea7805c439b30d4",
+    "OpenCVConfigVersion.cmake": "460bdb9c73bc5b996ab1fccd67d06c8ebfe9c48fcdc8bb9464a3e8e33836e452"
+  },
+  "opencv_runtime_files": {
+    "core": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+      "sha256": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+      "origin": "existing-system",
+      "needed": [
+        "libz.so.1",
+        "libGLX.so.0",
+        "liblapack.so.3",
+        "libblas.so.3",
+        "libtbb.so.12",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_core.so.410"
+    },
+    "imgproc": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0",
+      "sha256": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_imgproc.so.410"
+    },
+    "imgcodecs": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so.4.10.0",
+      "sha256": "76d27673d79f237703c1a5a974949a7f7fd1156a812f0248ce214f9e7ac113c7",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_imgproc.so.410",
+        "libjpeg.so.62",
+        "libwebp.so.7",
+        "libpng16.so.16",
+        "libgdcmMSFF.so.3.0",
+        "libtiff.so.6",
+        "libopenjp2.so.7",
+        "libOpenEXR-3_1.so.30",
+        "libgdal.so.36",
+        "libopencv_core.so.410",
+        "libgdcmDSED.so.3.0",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_imgcodecs.so.410"
+    },
+    "features2d": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0",
+      "sha256": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_flann.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_features2d.so.410"
+    },
+    "flann": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0",
+      "sha256": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_flann.so.410"
+    },
+    "calib3d": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+      "sha256": "2d4805cc932590ee280f63f7c16ed047aafc4b692c5add31891611c07ab01d56",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_features2d.so.410",
+        "libopencv_flann.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_calib3d.so.410"
+    },
+    "video": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_video.so.4.10.0",
+      "sha256": "e2b88f7417b4c06ca5f503a1239b4640ef57035e1d8b214c219ba9130e43bdc1",
+      "origin": "existing-system",
+      "needed": [
+        "libopencv_dnn.so.410",
+        "libopencv_calib3d.so.410",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_video.so.410"
+    },
+    "highgui": {
+      "path": "/usr/lib/x86_64-linux-gnu/libopencv_highgui.so.4.10.0",
+      "sha256": "20c7c1ff2b2e45d0b27741db654839650e433c2f1dc4e92dfc87811f349640d5",
+      "origin": "existing-system",
+      "needed": [
+        "libOpenGL.so.0",
+        "libQt5Test.so.5",
+        "libQt5OpenGL.so.5",
+        "libopencv_imgproc.so.410",
+        "libopencv_core.so.410",
+        "libQt5Widgets.so.5",
+        "libQt5Gui.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "libopencv_highgui.so.410"
+    }
+  },
+  "seed_configs": [
+    {
+      "focal_fraction": 0.25,
+      "refine": false,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/frozen",
+      "files": {
+        "estimator_config.yaml": "0db47fdf0d1ac71ca93e2bad4e7827b3a9626dac000853ade7fe907a2c4ce2a0",
+        "guessed-imucam.yaml": "155aad6eec87960996dd2b75f97ee7fac263d70327c21225874a12856094e719",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    },
+    {
+      "focal_fraction": 0.25,
+      "refine": true,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.25-/refine",
+      "files": {
+        "estimator_config.yaml": "214efadf9f3b93d1ee70b0d17c69e3a4ebb9a5510bc3f97f701e5070a2f86cd2",
+        "guessed-imucam.yaml": "155aad6eec87960996dd2b75f97ee7fac263d70327c21225874a12856094e719",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    },
+    {
+      "focal_fraction": 0.5,
+      "refine": false,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/frozen",
+      "files": {
+        "estimator_config.yaml": "0db47fdf0d1ac71ca93e2bad4e7827b3a9626dac000853ade7fe907a2c4ce2a0",
+        "guessed-imucam.yaml": "d3201602a8ceda7f301addc0d64d718943d2c7fca1f33450c403098d5f7cdd82",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    },
+    {
+      "focal_fraction": 0.5,
+      "refine": true,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-0.5-/refine",
+      "files": {
+        "estimator_config.yaml": "214efadf9f3b93d1ee70b0d17c69e3a4ebb9a5510bc3f97f701e5070a2f86cd2",
+        "guessed-imucam.yaml": "d3201602a8ceda7f301addc0d64d718943d2c7fca1f33450c403098d5f7cdd82",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    },
+    {
+      "focal_fraction": 1.0,
+      "refine": false,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/frozen",
+      "files": {
+        "estimator_config.yaml": "0db47fdf0d1ac71ca93e2bad4e7827b3a9626dac000853ade7fe907a2c4ce2a0",
+        "guessed-imucam.yaml": "7fd2ad6f93d56e313ffeae0d8bfd765c2a306feca024af1de3064f8aeb54c10d",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    },
+    {
+      "focal_fraction": 1.0,
+      "refine": true,
+      "directory": "/workspace/scratch/openvins-calibration-external/seed-configs/focal-1-/refine",
+      "files": {
+        "estimator_config.yaml": "214efadf9f3b93d1ee70b0d17c69e3a4ebb9a5510bc3f97f701e5070a2f86cd2",
+        "guessed-imucam.yaml": "7fd2ad6f93d56e313ffeae0d8bfd765c2a306feca024af1de3064f8aeb54c10d",
+        "kalibr_imu_chain.yaml": "cb598952ee3766492a332eaae8567fe2b63a9bf6d63b9c0a7b9d988471600a3d",
+        "mask_tumvi0.png": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f"
+      }
+    }
+  ],
+  "limits": [
+    "Not link/ABI execution proof; no benchmark rows opened",
+    "All guessed focal values are supplied priors, not recovered calibration",
+    "Original source true-K YAML never placed in candidate seed directories",
+    "Native smoke must assert BOTH manager and initializer maps match supplied seed before sensors"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "stage": "Read-only installed package copyright extension after initial successful ELF/header audit",
+  "failure": "dpkg-query wildcard ownership lookup hit20s guard; no compile/data/acquisition rerun",
+  "failure_log_sha256": "27a8bde610014dc536f59511a11343009dbf6e6feeda8f910583727bf40f5799",
+  "corrective_implementation": "single pass over installed dpkg .list metadata; same required library identities and rights gates"
+}

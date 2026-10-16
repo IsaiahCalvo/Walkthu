@@ -1,0 +1,167 @@
+# OpenVINS initial-intrinsics experiment: acquisition and native preflight
+
+This checkpoint has **no OpenVINS build, linked-library execution, benchmark row
+read, estimator result or native-phone qualification**. It prepares an actual
+ROS-free OpenVINS executable, rather than a replacement numerical model. Native
+execution requires the separately reviewed compiler slot after the incremental
+Basalt attempt. The later six-case sensor runner/scorer needs its own final
+pre-data review before it can open the existing public dataset.
+
+The committed protocol fixes three guessed focal lengths and frozen versus
+normal online intrinsics refinement, six cases total. The experiment asks whether
+the genuine filter's online updates can recover broad initial K errors under its
+original narrow priors. It does not assume unknown camera family, unknown
+extrinsics, unknown source acquisition time or arbitrary device carry are solved.
+Original equidistant lens family, source resolution, extrinsics, IMU corrected
+frame/noise priors and official masks are explicitly supplied. No hidden true-K
+undistortion, fitted scale, later origin or reference-selected seed is allowed.
+
+## Pinned primary source and rights
+
+OpenVINS is pinned to [69488123ed9362dd44b6f28e7f4680abbff1442b](https://github.com/rpng/open_vins/tree/69488123ed9362dd44b6f28e7f4680abbff1442b).
+The 125-file native/config/license allowlist declares 1,352,433 bytes. Each file
+was checked against its Git blob SHA-1 including the Git object header, exact
+length and observed SHA-256. Actual new transfer was 912,967 bytes in 54.154 s;
+matching existing public source bodies were reused. No 416 MB repository archive
+was acquired. The source receipt preserves the initial protocol hash; later
+pre-data dependency-deadline and mask amendments remain separate commits/receipts.
+
+The root [LICENSE](https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/LICENSE)
+is GPLv3; original source headers permit GPL-3.0-or-later. All source bodies and
+notices remain external. This is a standalone GPL-aware research executable.
+Nothing here silently relicenses that source, imports it into the Walkthu app or
+approves application distribution. Debian copyright notices are retained for all
+68 acquired packages and the installed recursive runtime closure, including
+copyleft components; a single permissive label would be inaccurate.
+
+The official `config/tum_vi/mask_tumvi0.png` and `mask_tumvi1.png` were separately
+frozen before acquisition: Git blobs `0eaa66d15c9f53dd1bd52b326eb1184ddf49f065`
+and `9b47e567613a79862595e9cf457b027ef56b2551`, 12,277 and 11,930 bytes. Both
+PNG headers declare 512×512. Their combined 24,207 bytes fit the separate 256 KiB
+mask cap and existing 2 MiB combined source cap. No mask-specific permissive grant
+was found in the inspected project metadata; no MIT or dataset-license claim is
+made. These are disclosed image-domain priors, not camera imagery from a customer
+or the benchmark. Camera0 mask bytes are identical in every candidate config.
+
+## Actual dependency and ABI metadata
+
+Anonymous Debian acquisition used the already cached signed trixie InRelease and
+Packages index, independently verified with the system archive keyring. Exact
+package names, versions, filenames, signed-index lengths and SHA-256 values are
+in `dependency-pins.json`. No system install, apt update or paid service ran.
+
+The 68 selected `.deb` bodies declare 46,637,112 bytes; 41,967,896 bytes were new
+transfer, the remainder reused from matching public package cache. Safe extraction
+wrote 384,102,369 regular bytes in 79.407 s, below the 128 MiB transfer and 512 MiB
+extraction caps. Paths, link destinations, differing shared-file overwrites and
+prospective global bytes are checked before member writes. Copyright texts are
+retained in the isolated prefix, not removed by an assumed permissive license.
+
+Static inspection found 36 prefix ELF objects and resolved 205 recursive runtime
+objects from Ceres, four Boost and the eight OpenCV roots. No unresolved SONAME or
+missing system runtime package owner/copyright remained. Exact paths, ELF NEEDED
+names, SONAMEs, SHA-256 values and notice hashes are in `results/dependency-audit.json`.
+This is not a successful link or an executed ABI test.
+
+The important version boundary is explicit: Debian Ceres 2.2 requires **Eigen
+3.4.0 exactly**, matching the acquired headers. The separate Basalt Eigen5 cache
+is not used. Ceres's imported target requires C++17; the pinned OpenVINS source
+has a Ceres2.2 Manifold compatibility branch. OpenCV headers and existing actual
+runtime roots are 4.10.0. Existing GCC14.2/CMake3.31.6/Ninja1.11 tools and compiler
+helpers are pinned by observed file hash without invoking compilation.
+
+The preserved stock OpenCV config imports every development target and expects
+runtime `.so.4.10.0` files under its extracted prefix. Those locations are absent;
+the corresponding required runtime libraries exist in the system path. This is
+a **source/existence-check incompatibility**, not a claimed failed configure run.
+An original isolated CMake descriptor imports exactly eight real audited SHARED
+libraries: core, imgproc, imgcodecs, features2d, flann, calib3d, video and highgui.
+It has no numerical stub, fake implementation or algorithm patch. Its version
+descriptor rejects major3 so upstream's initial OpenCV3 search cannot mislabel4.
+
+An initial metadata audit used 12 OpenCV roots and is retained separately. The
+final approved eight-root audit reduces the actual closure to 205 files. A
+first runtime-notice lookup exceeded its 20 s metadata guard; its failed receipt
+and log hash are retained. The replacement scans installed package file lists
+once instead of making hundreds of repeated wildcard dpkg searches. No estimator
+or source threshold changed after these metadata-only corrections.
+
+## Source plumbing and causal audit contract
+
+Both genuine option loaders read `relative_config_imucam`: [VioManagerOptions.h](https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_msckf/src/core/VioManagerOptions.h#L250)
+and [InertialInitializerOptions.h](https://github.com/rpng/open_vins/blob/69488123ed9362dd44b6f28e7f4680abbff1442b/ov_init/src/init/InertialInitializerOptions.h#L284).
+Each of six generated config directories contains only its guessed-K camera YAML,
+the original IMU config, original mask0 and sanitized estimator config. No true-K
+camera YAML is copied alongside. Before constructing the manager or reading
+sensors, the native driver asserts **both** parsed maps equal the declared seed
+and zero distortion. The no-sensor smoke mode is planned, not yet executed.
+
+Changes to the estimator config are limited to the predeclared monocamera,
+calibration switches and serial scheduling, plus the guessed-camera YAML path.
+Unused ROS output/GT paths and camera1 mask entry are removed. Original detector,
+mask, initialization, noise and calibration covariance settings remain. In
+particular the original normal intrinsic covariance remains narrow; broad seed
+success is not inferred from merely enabling the flag.
+
+The original serial driver uses `feed_measurement_imu` and
+`feed_measurement_camera`, source grayscale16 pixels quantized exactly by integer
+division by256, original 512×512 images and no source GT/simulator APIs. Integer
+nanosecond source clocks are parsed as int64, a common integer source epoch is
+subtracted before double relative seconds, and host steady emission/receipt
+clocks remain separate. Source integer clocks do not become native acquisition
+qualification through that conversion. An actual future IMU interpolation bracket
+is explicitly retained as consumed input rather than called target-time-only
+causality.
+
+Metadata-only hooks observe raw source identities at static initializer numeric
+mean loops and propagator direct raw copies/interpolation endpoints. They do not
+modify original numeric expressions, measurements or control flow. A pinned
+unified source patch and all130 generated source/asset/helper file hashes remain
+external. Ingested identity and actual observed numeric use are separate; an
+unmapped observation makes the consumption contract unknown. Dynamic init and
+ZUPT are disabled in this ablation, and the driver never calls fast propagation.
+The source prefix is bounded by its declared input limits; no unbounded history
+or raw camera frames are added to Walkthu journals.
+
+The driver exposes raw current/shared software feature-ID counts, image bbox,
+finite original state/K, exact source and host clock provenance, consumed source
+watermark and gap metadata externally. These are candidate diagnostic values,
+not physical feature identities, calibrated positions, walking direction or
+native backend availability. Nonfinite output values are explicit null/failed
+states. All raw images, IMU values, features, poses and coordinate rows stay out
+of Git and messages.
+
+## Checks run and exact remaining task
+
+Executed acquisition/preparation commands, from this worktree:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/acquire_source.py --external /workspace/scratch/openvins-calibration-external
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/acquire_dependencies.py --external /workspace/scratch/openvins-calibration-external
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/acquire_masks.py --external /workspace/scratch/openvins-calibration-external
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/audit_dependencies.py --external /workspace/scratch/openvins-calibration-external --output experiments/openvins-calibration/results/dependency-audit.json
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/prepare_native.py --external /workspace/scratch/openvins-calibration-external --output experiments/openvins-calibration/results/native-preparation.json
+PYTHONDONTWRITEBYTECODE=1 python experiments/openvins-calibration/patch_observer.py --external /workspace/scratch/openvins-calibration-external --generation preflight --output experiments/openvins-calibration/results/observer-preparation.json
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v
+```
+
+The final authored run passed **27 tests in0.892s**. These cover exact Git body
+checks, extraction bounds/links/overwrites, all six guessed configs, preserved
+source hooks, malformed config/runtime-file rejection, real small authored child
+output, nonzero/timeout/flood termination and pre-spawn disk/deadline/freeze guards.
+No compiler, estimator, benchmark rows or original test images were used by these
+tests. Earlier complete 27-test runs took0.285s and2.283s and also passed; timings are
+execution observations, not estimator performance. No repository-wide app verify
+was rerun for this isolated experiment; parent owns the separate app integration
+gate and compiler/browser queue.
+
+Next: independent source/freeze review, wait for incremental whole-attempt
+no-child release, then one serial native attempt with `build_native.py --execute`
+under the aggregate900s/2GiB build budget and six no-sensor parser smokes. The
+helper creates fresh pending/failed/passed receipts, retains nonzero logs and
+charges all execution attempts to one budget. It does not accept dataset paths.
+Before any TUM-VI rows are read, freeze/review the actual six-case narrow-input
+runner and post-run-only scorer and validate original consumption hooks with
+authored native inputs. A failed build or no initialization is a result, not
+permission to substitute a toy estimator, tune priors, restart or skip missing
+query denominators. Native physical calibration/carry remains unknown throughout.

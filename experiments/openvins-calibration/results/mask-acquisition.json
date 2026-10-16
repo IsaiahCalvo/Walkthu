@@ -1,0 +1,32 @@
+{
+  "status": "verified",
+  "protocol_sha256": "43f9e40f8045204667789e8defc348f7c0cee6a49c063735a6514635304d2183",
+  "files": [
+    {
+      "path": "config/tum_vi/mask_tumvi0.png",
+      "git_blob_sha1": "0eaa66d15c9f53dd1bd52b326eb1184ddf49f065",
+      "bytes": 12277,
+      "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi/mask_tumvi0.png",
+      "sha256": "62dfc1053f336d1adb4ae01519579532370d1b211894566a7a4ec167dd8c3f4f",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "config/tum_vi/mask_tumvi1.png",
+      "git_blob_sha1": "9b47e567613a79862595e9cf457b027ef56b2551",
+      "bytes": 11930,
+      "url": "https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi/mask_tumvi1.png",
+      "sha256": "67ff644599f862f2437026d9c43ef0a0887907470179a53e34447fb95cbd35ba",
+      "dimensions": [
+        512,
+        512
+      ]
+    }
+  ],
+  "transfer_bytes": 24207,
+  "native_or_benchmark_execution": false,
+  "body_bytes": 24207,
+  "wall_s": 0.7223638590076007
+}
