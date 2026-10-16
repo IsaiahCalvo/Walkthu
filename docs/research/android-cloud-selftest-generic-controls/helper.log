@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: four fulfilled results bind actual contexts and exact lease artifacts before both owner retirements
+ok 1 - four fulfilled results bind actual contexts and exact lease artifacts before both owner retirements
+  ---
+  duration_ms: 87.213896
+  type: 'test'
+  ...
+# Subtest: initial state has no invented manifest/context observation
+ok 2 - initial state has no invented manifest/context observation
+  ---
+  duration_ms: 0.332745
+  type: 'test'
+  ...
+# Subtest: old659 protocol/artifacts cannot mount or initialize generic source
+ok 3 - old659 protocol/artifacts cannot mount or initialize generic source
+  ---
+  duration_ms: 0.959468
+  type: 'test'
+  ...
+# Subtest: missing initialized context cannot count initialization or result
+ok 4 - missing initialized context cannot count initialization or result
+  ---
+  duration_ms: 1.336576
+  type: 'test'
+  ...
+# Subtest: changed actual per-frame context refuses fulfilled transport result
+ok 5 - changed actual per-frame context refuses fulfilled transport result
+  ---
+  duration_ms: 1.606367
+  type: 'test'
+  ...
+# Subtest: asset manifest cannot change between the two profile leases
+ok 6 - asset manifest cannot change between the two profile leases
+  ---
+  duration_ms: 34.142212
+  type: 'test'
+  ...
+# Subtest: unconfirmed Worker termination never counts clean disposal or completion
+ok 7 - unconfirmed Worker termination never counts clean disposal or completion
+  ---
+  duration_ms: 33.913285
+  type: 'test'
+  ...
+# Subtest: asset stop fulfillment without stopped:true is not retirement evidence
+ok 8 - asset stop fulfillment without stopped:true is not retirement evidence
+  ---
+  duration_ms: 32.172154
+  type: 'test'
+  ...
+# Subtest: retirement before execution prevents acquisition
+ok 9 - retirement before execution prevents acquisition
+  ---
+  duration_ms: 1.779051
+  type: 'test'
+  ...
+# Subtest: portable fixture encoding preserves the original four authored rasters byte for byte
+ok 10 - portable fixture encoding preserves the original four authored rasters byte for byte
+  ---
+  duration_ms: 139.322153
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 597.24844

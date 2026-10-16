@@ -1,0 +1,79 @@
+{
+  "kind": "authored-controls-not-guest",
+  "before": {
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": "3b4a4c10aac669f779ca19a91f94551a82b910d117501a22f774821c1451432d",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.d.mts": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d",
+    "experiments/android-cloud-runtime/run.py": "2c774ed85bcc7d53b9d423e5b37aa102d7d5ee77255097beb53c6966b6854f82",
+    "experiments/android-cloud-runtime/selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "experiments/android-cloud-runtime/generic_flow.py": "fdccd0acd4a6c5e67e0a99a7fdfe8192cf4c9769c0acb91f2c04aa148057302e",
+    "experiments/android-cloud-runtime/test_generic_flow.py": "0063460dceba331467d8631cc507ed2dfeaaddc610bb9290f42c987f86e19313"
+  },
+  "initial_helper_attempt": {
+    "exit": 1,
+    "tests": 10,
+    "passed": 9,
+    "failed": 1,
+    "reason": "authored test expected38 fields; actual agreed37; no runtime source fix"
+  },
+  "commands": [
+    {
+      "name": "helper",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs"
+      ],
+      "exit": 0,
+      "wall_s": 0.7529766609950457
+    },
+    {
+      "name": "parser",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "test_generic_flow",
+        "test_authored_flow",
+        "test_original_flow",
+        "test_selftest"
+      ],
+      "exit": 0,
+      "wall_s": 0.3541840000252705
+    },
+    {
+      "name": "component",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ],
+      "exit": 1,
+      "wall_s": 4.965309432998765
+    }
+  ],
+  "after": {
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": "3b4a4c10aac669f779ca19a91f94551a82b910d117501a22f774821c1451432d",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.d.mts": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d",
+    "experiments/android-cloud-runtime/run.py": "2c774ed85bcc7d53b9d423e5b37aa102d7d5ee77255097beb53c6966b6854f82",
+    "experiments/android-cloud-runtime/selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "experiments/android-cloud-runtime/generic_flow.py": "fdccd0acd4a6c5e67e0a99a7fdfe8192cf4c9769c0acb91f2c04aa148057302e",
+    "experiments/android-cloud-runtime/test_generic_flow.py": "0063460dceba331467d8631cc507ed2dfeaaddc610bb9290f42c987f86e19313"
+  },
+  "source_unchanged": true,
+  "wall_s": 6.073735732992645
+}

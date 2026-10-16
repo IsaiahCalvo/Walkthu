@@ -1,0 +1,48 @@
+apps/mobile/src/components/WalkthroughLogo.tsx(3,38): error TS2307: Cannot find module 'react-native-svg' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeTrackingProvider.test.ts(7,38): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeTrackingProvider.test.ts(8,37): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHost.test.ts(3,38): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHost.test.ts(10,39): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(3,76): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(4,37): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(5,39): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(19,13): error TS7006: Parameter 'e' implicitly has an 'any' type.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(21,12): error TS7006: Parameter 'text' implicitly has an 'any' type.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(21,79): error TS7006: Parameter 'fn' implicitly has an 'any' type.
+apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts(21,134): error TS7006: Parameter 'fn' implicitly has an 'any' type.
+apps/mobile/src/features/capture/NativeViewerHostBridge.ts(2,81): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-protocol' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.ts(3,142): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/transport' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.ts(4,44): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/adapter' or its corresponding type declarations.
+apps/mobile/src/features/capture/NativeViewerHostBridge.ts(176,199): error TS18046: 'd' is of type 'unknown'.
+apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts(13,38): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts(14,41): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts(34,417): error TS7006: Parameter 's' implicitly has an 'any' type.
+apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx(14,44): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/transport' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(6,73): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(7,37): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(8,38): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(9,74): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-decoder' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(10,39): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-auxiliary-protocol' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(20,178): error TS7006: Parameter 'e' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(21,25): error TS7006: Parameter 'event' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(21,140): error TS7006: Parameter 'e' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(21,222): error TS7006: Parameter 'raw' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(21,226): error TS7006: Parameter 'd' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(22,195): error TS7006: Parameter 'text' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(22,262): error TS7006: Parameter 'fn' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts(22,317): error TS7006: Parameter 'fn' implicitly has an 'any' type.
+apps/mobile/src/features/capture/native-auxiliary-source.test.ts(4,21): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/fixtures' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-source.ts(3,98): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/adapter' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-source.ts(4,50): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/processor-port' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-source.ts(5,58): error TS2307: Cannot find module '../../../../../experiments/native-auxiliary-adapter/transport' or its corresponding type declarations.
+apps/mobile/src/features/capture/native-auxiliary-source.ts(22,99): error TS7006: Parameter 'result' implicitly has an 'any' type.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(6,73): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider' or its corresponding type declarations.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(7,42): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow' or its corresponding type declarations.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(8,41): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture' or its corresponding type declarations.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(26,153): error TS7006: Parameter 'e' implicitly has an 'any' type.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(26,360): error TS7006: Parameter 'text' implicitly has an 'any' type.
+apps/mobile/src/features/capture/original-flow-viewer-source.test.ts(26,398): error TS7006: Parameter 'fn' implicitly has an 'any' type.
+apps/mobile/src/features/capture/original-flow-worker-status.test.ts(7,41): error TS2307: Cannot find module '../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture' or its corresponding type declarations.
+apps/mobile/src/lib/supabase.ts(2,26): error TS2307: Cannot find module '@react-native-async-storage/async-storage' or its corresponding type declarations.
+apps/mobile/src/sync/syncCoordinator.ts(1,21): error TS2307: Cannot find module '@react-native-community/netinfo' or its corresponding type declarations.
+apps/mobile/src/sync/syncQueue.ts(1,21): error TS2307: Cannot find module '@react-native-community/netinfo' or its corresponding type declarations.

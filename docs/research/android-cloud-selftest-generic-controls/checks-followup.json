@@ -1,0 +1,50 @@
+{
+  "kind": "changed-component-import-controls-types-lint",
+  "before": {
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": "74f6182c4a78c5d5eed180925dabc4042259445f00494b3e8487aac3f8b6532d",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.d.mts": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d"
+  },
+  "commands": [
+    {
+      "name": "component-fixed",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ],
+      "exit": 0,
+      "wall_s": 5.1974789290106855
+    },
+    {
+      "name": "mobile-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "apps/mobile/tsconfig.json"
+      ],
+      "exit": 2,
+      "wall_s": 24.91594346499187
+    }
+  ],
+  "after": {
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": "74f6182c4a78c5d5eed180925dabc4042259445f00494b3e8487aac3f8b6532d",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.d.mts": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d"
+  },
+  "source_unchanged": true,
+  "wall_s": 30.1158369689947
+}

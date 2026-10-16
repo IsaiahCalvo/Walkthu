@@ -1,0 +1,67 @@
+{
+  "protocol": "walkthu-authored-generic-flow-source-checkpoint/v1",
+  "base_commit": "7dc8226566aa229545b1c3d5629ea96f2b14e38c",
+  "status": "implemented-authored-controls-types-lint-passed-no-guest",
+  "marker_protocol": "walkthu-authored-generic-flow-selftest/v1",
+  "marker_prefix": "WALKTHU_AUTHORED_GENERIC_FLOW_STATUS ",
+  "marker_fields": 37,
+  "menu_label_owned_by_other_agent": "Run authored generic Worker check",
+  "mobile_component": "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx",
+  "counts": {
+    "helper_controls": 10,
+    "component_controls": 7,
+    "real_authored_input_fixture_controls": 2,
+    "final_parser_and_old_lane_regressions": 79
+  },
+  "full_mobile_types_exit": 0,
+  "scoped_lint_exit": 0,
+  "scoped_lint_warnings": 2,
+  "guest_executed": false,
+  "actual_native_worker_executed": false,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "final_packaged_manifest": "pending-final-generic-runtime-assets-and-inspected-APK",
+  "source_sha256": {
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": "74f6182c4a78c5d5eed180925dabc4042259445f00494b3e8487aac3f8b6532d",
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.d.mts": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b",
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.test.ts": "731168057ae77de79e9d101d99f609714e0ca72ad618cd152323403aac1a5b40",
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d",
+    "experiments/android-cloud-runtime/run.py": "ea5caf4f55a3042eca7d05b9922f04e345e02637f42d51fcc5faf30c9774694f",
+    "experiments/android-cloud-runtime/selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "experiments/android-cloud-runtime/generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "experiments/android-cloud-runtime/test_generic_flow.py": "72150c225703c61f97d4cfe90af390096dca546f032b6f848a51167185558f67"
+  },
+  "current_dependency_sha256": {
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": "856c4d935731b48dae9e8fecfde14da2f9aedb3ff606ce11636e1371cfc94af4",
+    "experiments/basalt-generic-native-worker/software-context.mjs": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec",
+    "experiments/basalt-generic-native-worker/input.mjs": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
+    "experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.mjs": "8f38fef616d7a8203effb9a9fa6b729eaf23a9c9f0ded425877ebe8fd25b6ce1",
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/fixture.mjs": "063561aa33b60dcc7419963dfdb87426d43c0f90f1e02b1fcceb2ee8604ca891",
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/pixels.mjs": "96578119b9962ddf96b3d61bda820050c9b09af00ec66c003d7f8eb09db97e51",
+    "apps/mobile/modules/walkthu-vio-assets/generic-flow.ts": "c991dff546b56a4c7a9f100cf1626b0dd465209f56e038c71845f802ec4849ef"
+  },
+  "attempt_receipts": [
+    "docs/research/android-cloud-selftest-generic-controls/checks-config-followup.json",
+    "docs/research/android-cloud-selftest-generic-controls/checks-final.json",
+    "docs/research/android-cloud-selftest-generic-controls/checks-followup.json",
+    "docs/research/android-cloud-selftest-generic-controls/checks-sparse-followup.json",
+    "docs/research/android-cloud-selftest-generic-controls/checks.json"
+  ],
+  "preserved_failures": [
+    "initial helper expected38 fields; actual37,9/10 passed",
+    "component collection wrong new import path; corrected only test import",
+    "initial fulltypes sparse source omissions, then isolated package dependency resolution; corrected checkout/dependency symlinks only",
+    "ESLint invoked without existing workspace config; corrected explicit existing config path"
+  ],
+  "limits": {
+    "frame_work_ms": 900,
+    "rn_js_heartbeat_max_gap_ms": 250,
+    "whole_helper_ms": 45000,
+    "initialize_ms": 5000
+  },
+  "authority": "authored generic native-wire software only; numerical parity failed, geometry/physical/native qualification unknown"
+}

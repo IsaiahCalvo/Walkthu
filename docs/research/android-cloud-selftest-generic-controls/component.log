@@ -1,0 +1,33 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-generic-cloud-selftest/apps/mobile
+
+ ❯ src/features/capture/AuthoredGenericFlowSelfTest.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  23:17:27
+   Duration  3.99s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 3.15s)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/AuthoredGenericFlowSelfTest.test.ts [ src/features/capture/AuthoredGenericFlowSelfTest.test.ts ]
+Error: Failed to resolve import "../../../../../experiments/basalt-frontend-pipeline/native-worker-host/AuthoredGenericFlowSelfTest" from "src/features/capture/AuthoredGenericFlowSelfTest.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/indoor-generic-cloud-selftest/apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts:12:0
+  69 |  const __vi_import_0__ = await import("react");
+  70 |  const __vi_import_1__ = await import("@testing-library/react");
+  71 |  const __vi_import_2__ = await import("../../../../../experiments/basalt-frontend-pipeline/native-worker-host/Authored...
+     |                                       ^
+  72 |  // SPDX-License-Identifier: MIT
+  73 |  // @vitest-environment jsdom
+ ❯ TransformPluginContext._formatLog ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29960:39
+ ❯ TransformPluginContext.error ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29957:14
+ ❯ normalizeUrl ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:26993:18
+ ❯ ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27056:30
+ ❯ TransformPluginContext.transform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27024:4
+ ❯ EnvironmentPluginContainer.transform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29745:14
+ ❯ loadAndTransform ../../../indoor-runtime/node_modules/vite/dist/node/chunks/node.js:19729:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
