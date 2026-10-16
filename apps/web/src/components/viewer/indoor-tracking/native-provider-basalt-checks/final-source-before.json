@@ -1,0 +1,14 @@
+{
+  "apps/mobile/src/features/capture/NativeViewerHost.test.ts": "e0513059115e52dc5cd3d15479a2261466b33e1a3e6d4ef6aae560f9bb037708",
+  "apps/mobile/src/features/capture/NativeViewerHost.tsx": "5419b34660cd44416f5dfa12f83f47fc65953c1e99fe44fcd840a1e9bb0b243c",
+  "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts": "a58d9224935b4cb953bcbd33d28bb67b4af5001f93ee50e44e1a7f187d8a076a",
+  "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": "2d5e1785b02d876a54fd952e8247536cdfe0b57b0682d57d35e6c2a726301c6a",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider-integration.md": "c455a44ee1d5abf5c22ff0857215292a62b220760f37d12fb992d01f943918c5",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx": "d1bbaa0c387ea22908a07f3a351341d315c010cff0473fc35f600348cef586ef",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts": "79b85d095baa509e53e58c96c76f2dd45fb9f1adbeefe836ddce17eff9fa6cf0",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": "6ff1abcd44e2e2e9f1ab07e4f85a56f4236162a5334c1d98e3f271b3403c1a6f",
+  "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": "a5ce8649c040f23e8cf62431f826bdc39c0448186a0ee993ddfa03de8ef615b4",
+  "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": "c40fb86746bd6853c1424906c6bae9bac3a0d5b6e3df97bf4aeea43e6eda0020",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2"
+}

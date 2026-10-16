@@ -1,0 +1,34 @@
+src/features/capture/NativeTrackingProvider.test.ts(24,74): error TS1005: '>' expected.
+src/features/capture/NativeTrackingProvider.test.ts(24,81): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(24,92): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(24,110): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(24,128): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(24,129): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,36): error TS1005: '>' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,43): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,54): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,65): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,72): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,83): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,90): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(31,91): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,67): error TS1005: '>' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,70): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,79): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,97): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,108): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,115): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,131): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(36,132): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,43): error TS1005: '>' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,46): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,56): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,65): error TS1136: Property assignment expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,96): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,98): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,109): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,116): error TS1005: ',' expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,132): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(39,133): error TS1109: Expression expected.
+src/features/capture/NativeTrackingProvider.test.ts(42,1): error TS1128: Declaration or statement expected.
+src/features/capture/NativeTrackingProvider.test.ts(42,2): error TS1128: Declaration or statement expected.

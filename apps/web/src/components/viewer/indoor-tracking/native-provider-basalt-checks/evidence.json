@@ -1,0 +1,227 @@
+{
+  "schema": "walkthu-native-viewer-basalt-checks/v1",
+  "source_commit": "804f3db8867be40c782b08662fd035703e56a8f1",
+  "source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+      "sha256": "93e0c5299e0452d298346ad2b1971f71b4388a46f72098cbf67ce9ba5418c777"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "sha256": "c40fb86746bd6853c1424906c6bae9bac3a0d5b6e3df97bf4aeea43e6eda0020"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.test.ts",
+      "sha256": "e0513059115e52dc5cd3d15479a2261466b33e1a3e6d4ef6aae560f9bb037708"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHost.tsx",
+      "sha256": "5419b34660cd44416f5dfa12f83f47fc65953c1e99fe44fcd840a1e9bb0b243c"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts",
+      "sha256": "a58d9224935b4cb953bcbd33d28bb67b4af5001f93ee50e44e1a7f187d8a076a"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "sha256": "2d5e1785b02d876a54fd952e8247536cdfe0b57b0682d57d35e6c2a726301c6a"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts",
+      "sha256": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts",
+      "sha256": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-integration.md",
+      "sha256": "97ca296994a8cd8cfa16f2ca48a66f46dc2f9b99c55bf4922f92ab6fa26d978d"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "sha256": "d1bbaa0c387ea22908a07f3a351341d315c010cff0473fc35f600348cef586ef"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "sha256": "79b85d095baa509e53e58c96c76f2dd45fb9f1adbeefe836ddce17eff9fa6cf0"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+      "sha256": "6ff1abcd44e2e2e9f1ab07e4f85a56f4236162a5334c1d98e3f271b3403c1a6f"
+    }
+  ],
+  "dependencies": {
+    "shared_initial": "196551b",
+    "shared_stereo_amendment": "3ac95c8",
+    "public_barrel": "b0dd92f",
+    "actual_candidate_source_input_api": "55547f8",
+    "BasaltIndoorSession": "b5c0a6f",
+    "note": "These producer-owned dependencies were cherry-picked unchanged; no producer native/WASM/hardware qualification is inferred from viewer checks."
+  },
+  "results": {
+    "distinct_tests_passed": 84,
+    "web": {
+      "exit_code": 0,
+      "tests": 59,
+      "files": 3,
+      "vitest_duration_s": 50.5,
+      "log": "web-frozen.log",
+      "coverage": "38 client (including unchanged19 ARCore controls),8 actual panel,13 old panel"
+    },
+    "mobile_host_bridge": {
+      "exit_code": 1,
+      "tests_passed": 22,
+      "files_passed": 2,
+      "one_other_test_file_transform_failed": true,
+      "vitest_duration_s": 29.8,
+      "log": "mobile-frozen.log"
+    },
+    "mobile_selector_corrected": {
+      "exit_code": 0,
+      "tests": 3,
+      "vitest_duration_s": 18.23,
+      "log": "mobile-corrected.log"
+    },
+    "full_mobile_types": {
+      "exit_code": 0,
+      "log": "mobile-types-final.log"
+    },
+    "scoped_es2017_web_adapter_types": {
+      "exit_code": 0,
+      "log": "adapter-types-final.log"
+    },
+    "scoped_six_file_web_lint": {
+      "exit_code": 0,
+      "log": "web-lint-final.log"
+    }
+  },
+  "initial_failures_retained": [
+    {
+      "log": "adapter-types.log",
+      "exit_code": 2,
+      "reason": "Authored spy field-key array widened to string; corrected to literal tuple."
+    },
+    {
+      "log": "mobile-frozen.log",
+      "exit_code": 1,
+      "reason": "Authored selector JSX in .test.ts; mobile config includes .test.ts only. Replaced test JSX with createElement; product unchanged."
+    },
+    {
+      "log": "mobile-types.log",
+      "exit_code": 2,
+      "reason": "Same authored test syntax failure before createElement correction."
+    }
+  ],
+  "commands": {
+    "test_program": "node ../../node_modules/vitest/vitest.mjs run <files> --maxWorkers=1",
+    "web_cwd": "apps/web",
+    "web_files": [
+      "src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx"
+    ],
+    "mobile_cwd": "apps/mobile",
+    "mobile_files": [
+      "src/features/capture/NativeViewerHostBridge.test.ts",
+      "src/features/capture/NativeViewerHost.test.ts",
+      "src/features/capture/NativeTrackingProvider.test.ts"
+    ],
+    "mobile_corrected_file": "src/features/capture/NativeTrackingProvider.test.ts",
+    "test_caps_s": {
+      "web": 90,
+      "mobile_initial": 90,
+      "mobile_corrected": 60
+    },
+    "mobile_types": "timeout --signal=TERM --kill-after=2s 90s node ../../node_modules/typescript/bin/tsc --noEmit",
+    "adapter_types": "timeout --signal=TERM --kill-after=2s 45s node ../../node_modules/typescript/bin/tsc --noEmit --strict --target ES2017 --module ESNext --moduleResolution Bundler --skipLibCheck --lib ESNext,DOM native-provider.ts native-provider-protocol.ts native-provider-basalt.ts native-provider-basalt-fixture.ts native-provider.test.ts (full indoor-tracking paths)",
+    "web_lint": "node ../../node_modules/eslint/bin/eslint.js (six owned web TS/TSX files), GNU timeout45s/TERM+2KILL"
+  },
+  "input_stability": "Before/after small source ledgers differ only in corrected selector test. Later documentation labels initial57-test history and points to this additive evidence; runtime/test source hashes above bind final product commit.",
+  "cleanup": {
+    "all_scoped_sessions_terminal": true,
+    "current_worktree_node_or_timeout_processes": [],
+    "foreign_root_gradle_and_js_jobs_untouched": true
+  },
+  "limits": [
+    "Authored native rendering/transport seams with real web/shared engine and actual PDF point geometry.",
+    "No real WebView injection, Android camera/IMU, native broker hardware-close, estimator/native capture or physical accuracy qualification.",
+    "Basalt coordinates use explicit unmeasured camera/configured-gravity assumptions; physical up/error/floor/walking heading remain unknown.",
+    "Raw native camera/source/receipt clocks and sensor registrations remain original provenance; consumed derived-grid dependencies are not raw ABI-pop equivalence.",
+    "Web envelope remains receipt-only with mapping/error null; no native-to-web clock subtraction.",
+    "No full web type pass claimed: previous separate movement lane full-web60/90 timeouts remain; this lane passes scoped adapter ES2017 types and full mobile types.",
+    "No full application gate/build/deployment claimed; process durations quoted are Vitest, not independently measured whole wall."
+  ],
+  "artifacts": [
+    {
+      "file": "adapter-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "adapter-types.log",
+      "sha256": "6c0dc5570d65aa57f7b49f9e238cc0d86e5b21e668c14a3214ffda281e346586",
+      "bytes": 774
+    },
+    {
+      "file": "client.log",
+      "sha256": "8ae67968441a97d74f4d65d2f89573a30660bea2ea7e6ce372af727f1fa10707",
+      "bytes": 237
+    },
+    {
+      "file": "final-source-after.json",
+      "sha256": "dbc6275c5f7a95e5a24420f145dd17671e0faeda5ec058f170baca41a0866fdf",
+      "bytes": 1699
+    },
+    {
+      "file": "final-source-before.json",
+      "sha256": "e3703f2cccddc9510778fa1b51a90b172b61d940841a935f4628f89ec391a615",
+      "bytes": 1699
+    },
+    {
+      "file": "mobile-corrected.log",
+      "sha256": "69b87bb992249f93c041fe9e218c4b72d03ac7857ea02bca01430408d6219566",
+      "bytes": 240
+    },
+    {
+      "file": "mobile-frozen.log",
+      "sha256": "0965a66ea2635203d3b55380d34bd0a900b7a21ebfde389f479d28f1b74ad5d8",
+      "bytes": 3668
+    },
+    {
+      "file": "mobile-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "mobile-types.log",
+      "sha256": "dbf0e2248c804914b787b8b7a9e1602fa446c184423faadbc1c65201c7910f7a",
+      "bytes": 3115
+    },
+    {
+      "file": "web-final.log",
+      "sha256": "e358a3740dfe88b460fe6d903817edf7cd3af2bf6a3e73c88b1a68efa3370eec",
+      "bytes": 241
+    },
+    {
+      "file": "web-focused.log",
+      "sha256": "97b18deb846933ae4ace49802b0f02ac259e4221ff72a9dba7ff381a078069c9",
+      "bytes": 241
+    },
+    {
+      "file": "web-frozen.log",
+      "sha256": "7f9bfdb2b16d65ed4e602a5c6f902e2525f32aaf0317dc6c792e4a18f9be7b6f",
+      "bytes": 243
+    },
+    {
+      "file": "web-lint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "web-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}
