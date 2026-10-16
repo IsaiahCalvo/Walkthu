@@ -1,0 +1,10 @@
+{
+  "state": "passed-source-metadata-control",
+  "assertions": 4,
+  "only_relink_argv_change": "fresh output basename matches exact original output basename",
+  "baseline_hash_gate_unchanged": true,
+  "wall_s": 0.00011733899009414017,
+  "plan_sha256": "f7be7a38696bdff731dffa73000b1e28b639fe8b916b7a8f79554cab33a35f4e",
+  "wasm_execution": false,
+  "comparator_tests_rerun": false
+}

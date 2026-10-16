@@ -1,0 +1,153 @@
+{
+  "state": "artifact-and-sealed-tape-inspected-not-replayed",
+  "candidateSha256": "4c39b58f658cea648f9d9792314c22329510192fc9cc2fb628eedecb8be695dd",
+  "candidateBytes": 4669271,
+  "baselineSha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+  "imports": [
+    {
+      "module": "env",
+      "name": "__cxa_allocate_exception",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "__cxa_throw",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "__cxa_free_exception",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "__cxa_begin_catch",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "__cxa_end_catch",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "__cxa_rethrow",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_sizes_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "clock_time_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_close",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_fdstat_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_fdstat_set_flags",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_get",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_dir_name",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_read",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_seek",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_write",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "path_open",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "proc_exit",
+      "kind": "function"
+    }
+  ],
+  "exports": [
+    {
+      "name": "memory",
+      "kind": "memory"
+    },
+    {
+      "name": "_initialize",
+      "kind": "function"
+    },
+    {
+      "name": "walkthu_alloc",
+      "kind": "function"
+    },
+    {
+      "name": "walkthu_free",
+      "kind": "function"
+    },
+    {
+      "name": "walkthu_result_ptr",
+      "kind": "function"
+    },
+    {
+      "name": "walkthu_result_len",
+      "kind": "function"
+    },
+    {
+      "name": "walkthu_call",
+      "kind": "function"
+    }
+  ],
+  "importsExportsEqual": true,
+  "wasmInstantiated": false,
+  "numericalCalls": 0,
+  "tapeSha256": "afdf6219a44239caf3cab7717f7ac0e7658d8b679a0cd5804a31269d1bdabc0a",
+  "tapeBytes": 1231617,
+  "commands": 2403,
+  "actions": {
+    "create": 1,
+    "imu": 1999,
+    "camera": 201,
+    "pump": 201,
+    "finish": 1
+  },
+  "tapeTerminalStatus": "completed-offline-source-comparison",
+  "filesSha256": {
+    "calibration.json": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+    "config.json": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "configOriginal7": true,
+  "wallMs": 244.13785700000003
+}

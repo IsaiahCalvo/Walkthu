@@ -1,0 +1,92 @@
+{
+  "state": "frozen-link-only-not-executed",
+  "execution_cap_s": 80,
+  "cleanup_cap_s": 10,
+  "postcheck_cap_s": 30,
+  "whole_cap_s": 120,
+  "compile_directory": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1",
+  "compile_receipt": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/receipt.json",
+  "executed_plan": "/workspace/scratch/indoor-basalt-wasm-optimization/experiments/basalt-wasm-optimization/results/failed-dependency-alias/executed-plan.json",
+  "executed_plan_sha256": "f7be7a38696bdff731dffa73000b1e28b639fe8b916b7a8f79554cab33a35f4e",
+  "compiled_object": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/scalar-o3-estimator.o",
+  "depfile": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/optimized.d",
+  "original_module": "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm",
+  "relinked_baseline": "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/reactor.wasm",
+  "pinned": {
+    "/workspace/scratch/basalt-wasm-external/wasi-sdk-27.0-x86_64-linux.tar.gz": "b7d4d944c88503e4f21d84af07ac293e3440b1b6210bfd7fe78e0afd92c23bc2",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++": "e78c818b321d834a20df5796afa9a9329dc53fd1f0a2597166c7a283b355be77",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/wasm-ld": "7857dd8cb330a9dce5dc9bbcd9a18763e5654cb13ede56390a60d91a6a809fce",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg": "61c6cded13c3b915cf17bd2c3be30d23a9eba934c49d7ea55924c815ff7f9fce",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/crt1-reactor.o": "a8455a3c855bb912ed98c86ac24a9e24ba46f3d13cc0ed07320a4cc44b313387",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++.a": "8cd0881d929807f27a653854633fc7f4225ed63792685371a2c87b02d561252e",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++abi.a": "952e807b65870823a99b88ee97c404108cab81c0957a71e1be408c2b3729af15",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc.a": "8e79a8b06402c7a8e93bbed56a17b4827c81e29451f73c3f47669a7ea7494006",
+    "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/lib/clang/20/lib/wasm32-unknown-wasi/libclang_rt.builtins.a": "03497af18df426a7152a7303a4ea18e530b7f0621664ec84e94cc1ff6f334024",
+    "/workspace/scratch/indoor-basalt-wasm-optimization/experiments/basalt-wasm-optimization/results/failed-dependency-alias/executed-plan.json": "f7be7a38696bdff731dffa73000b1e28b639fe8b916b7a8f79554cab33a35f4e",
+    "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/receipt.json": "3b8400225c46f950c8db94d6ea7f17733298cdcc9de511c005430102d9d0cae9",
+    "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/scalar-o3-estimator.o": "49ca612524044cfeb54e34cb1b1381a1558f8309113011ccbe4f1a34810b752f",
+    "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/optimized.d": "b778394033e8a7c18af1baf78dfc7ee2e419d43a3740a078b14f4f11f14e4277",
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+    "/workspace/scratch/basalt-wasm-optimization-external/f70d06b6547e40e4bfcc92ac0bea1ce1/reactor.wasm": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+    "/workspace/scratch/indoor-basalt-wasm-optimization/experiments/basalt-wasm-optimization/finish.py": "da81ad7f2ceab5e2019a0ff1e3d5a618eb31f3e02cf6053459cdf31666f27596",
+    "/workspace/scratch/indoor-basalt-wasm-optimization/experiments/basalt-wasm-optimization/build.py": "66d3c028cc90a05d713baf1a27c61f2fdcf84e6926641c020c13729cfd797f55",
+    "/workspace/scratch/indoor-basalt-wasm-optimization/experiments/basalt-wasm-optimization/test_finish.py": "7cc2aea460b75f58dc850579816a02d7950b878b2b448bd61123107b588c5bbd"
+  },
+  "needed_sdk_files_official_archive_checked": [
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang-20",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/bin/clang-20",
+      "sha256": "e78c818b321d834a20df5796afa9a9329dc53fd1f0a2597166c7a283b355be77"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/wasm-ld",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/lld",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/bin/lld",
+      "sha256": "7857dd8cb330a9dce5dc9bbcd9a18763e5654cb13ede56390a60d91a6a809fce"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/bin/clang++.cfg",
+      "sha256": "61c6cded13c3b915cf17bd2c3be30d23a9eba934c49d7ea55924c815ff7f9fce"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/crt1-reactor.o",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/crt1-reactor.o",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/crt1-reactor.o",
+      "sha256": "a8455a3c855bb912ed98c86ac24a9e24ba46f3d13cc0ed07320a4cc44b313387"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++.a",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++.a",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++.a",
+      "sha256": "8cd0881d929807f27a653854633fc7f4225ed63792685371a2c87b02d561252e"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++abi.a",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++abi.a",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc++abi.a",
+      "sha256": "952e807b65870823a99b88ee97c404108cab81c0957a71e1be408c2b3729af15"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc.a",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc.a",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasi/libc.a",
+      "sha256": "8e79a8b06402c7a8e93bbed56a17b4827c81e29451f73c3f47669a7ea7494006"
+    },
+    {
+      "path": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/lib/clang/20/lib/wasm32-unknown-wasi/libclang_rt.builtins.a",
+      "resolved": "/workspace/scratch/basalt-wasm-external/toolchain/wasi-sdk-27.0-x86_64-linux/lib/clang/20/lib/wasm32-unknown-wasi/libclang_rt.builtins.a",
+      "archive_member": "wasi-sdk-27.0-x86_64-linux/lib/clang/20/lib/wasm32-unknown-wasi/libclang_rt.builtins.a",
+      "sha256": "03497af18df426a7152a7303a4ea18e530b7f0621664ec84e94cc1ff6f334024"
+    }
+  ],
+  "prior_attempt_wall_s": [
+    31.727610567002557,
+    320.72417997798766
+  ],
+  "recompile": false,
+  "gate_changes": false,
+  "paired_replay": false
+}

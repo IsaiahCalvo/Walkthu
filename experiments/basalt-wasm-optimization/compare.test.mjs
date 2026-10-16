@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import {difference,parseAbiTape} from './compare.mjs';
+import {difference,parseAbiTape,requireNumericalExercise} from './compare.mjs';
 test('exact raw ns strings cannot round into parity',()=>{
  assert.notEqual(difference({target_ns:'9007199254740992'},{target_ns:'9007199254740993'}),null);
 });
@@ -89,4 +89,8 @@ test('create must be first and scope is never inferred from later calls',()=>{
 });
 test('receipt substitution and rounded numeric ns cannot replace exact source strings',()=>{
  const f=fixture();f.rows[2].input.source_ns=9007199254740992;assert.throws(()=>parseAbiTape(f.encode(),f.expected),/explicit-source-ns/);
+});
+test('paired gate requires real emitted output and optimizer attempts in BOTH modules',()=>{
+ assert.doesNotThrow(()=>requireNumericalExercise(1,[1,1]));
+ for(const [emitted,counts]of [[0,[1,1]],[1,[0,1]],[1,[1,0]],[1,[]],[1,[null,1]]])assert.throws(()=>requireNumericalExercise(emitted,counts),/numerical-estimator-not-exercised/);
 });

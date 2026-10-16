@@ -1,0 +1,40 @@
+{
+  "files": {
+    "artifact-tape-inspection.json": {
+      "bytes": 3433,
+      "sha256": "174530f260cae02bbcd86178c211a40ce088b8737c3042ebed066e42107a9550"
+    },
+    "basename-correction-control.json": {
+      "bytes": 383,
+      "sha256": "d7c2bf566b8e8550156be5e7955777594e6698cf50260ce1b371b07aaff7445a"
+    },
+    "canonical-controls.json": {
+      "bytes": 457,
+      "sha256": "94101746f428c14874e6c615f62d0293c4b7e923a1461c89e929570c2bc7b18a"
+    },
+    "canonical-controls.log": {
+      "bytes": 101,
+      "sha256": "2c37d50a88147ca2ebd5197d74ee37d462dab650d793512e849814c28d5a38f0"
+    },
+    "executed-link-plan.json": {
+      "bytes": 8142,
+      "sha256": "d8f15bff38922ea6781efc7b6ecce059c6f5384c6a45780a42938e33b9f9b67a"
+    },
+    "link.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "positive-numerical-gate-control.log": {
+      "bytes": 348,
+      "sha256": "3070ebfa27bbd114a881d47998f46e8d927484505796c55b4d40b30eaa64b87a"
+    },
+    "receipt.json": {
+      "bytes": 4431,
+      "sha256": "e608955f859a030711382db18133557dcf851f7fe51143303585915ff52641ec"
+    },
+    "summary.json": {
+      "bytes": 1257,
+      "sha256": "527537121c602730fbc2acb778fd0417aedc8f41980134ad7a79ec0063be18ff"
+    }
+  }
+}

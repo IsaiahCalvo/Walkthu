@@ -1,0 +1,21 @@
+{
+  "state": "passed",
+  "exit_code": 0,
+  "wall_s": 0.3328704859886784,
+  "argv": [
+    "timeout",
+    "--kill-after=5s",
+    "30s",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "experiments/basalt-wasm-optimization",
+    "-p",
+    "test_finish.py"
+  ],
+  "checks": 3,
+  "stdout_sha256": "2c37d50a88147ca2ebd5197d74ee37d462dab650d793512e849814c28d5a38f0",
+  "numerical_execution": false
+}

@@ -1,0 +1,37 @@
+{
+  "state": "compiled-not-numerically-qualified",
+  "artifact": {
+    "path": "/workspace/scratch/basalt-wasm-optimization-external/link-8afc3355bf644350a2aa3db0a3d21b0a/scalar-o3-estimator.wasm",
+    "bytes": 4669271,
+    "sha256": "4c39b58f658cea648f9d9792314c22329510192fc9cc2fb628eedecb8be695dd"
+  },
+  "attempts": [
+    {
+      "state": "failed-baseline-byte-identity",
+      "wall_s": 31.727610567002557
+    },
+    {
+      "state": "failed-lexical-dependency-admission-after-compile-exit0",
+      "wall_s": 320.72417997798766
+    },
+    {
+      "state": "compiled-not-numerically-qualified",
+      "wall_s": 9.108815054991283
+    }
+  ],
+  "cumulative_attempt_wall_s": 361.5606055999815,
+  "estimator_compile_wall_s": 301.1228953009995,
+  "retained_existing_comparator_tests_passed": 19,
+  "new_canonical_tests_passed": 3,
+  "new_positive_numerical_gate_selected_test_passed": 1,
+  "new_gate_selected_test_scope": "One selected test only; existing19 not rerun",
+  "source_and_objects_unchanged": true,
+  "owned_group_final": [],
+  "cleanup_errors": [],
+  "imports_exports_match_baseline": true,
+  "wasm_instantiated": false,
+  "paired_replay_executed": false,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "timing_qualification": null
+}

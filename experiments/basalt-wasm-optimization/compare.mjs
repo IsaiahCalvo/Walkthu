@@ -94,6 +94,9 @@ export function parseAbiTape(text,expected) {
   return {commands,header,footer};
 }
 function percentile(values,q){if(!values.length)return null;const v=[...values].sort((a,b)=>a-b);return v[Math.ceil(q*v.length)-1];}
+export function requireNumericalExercise(emitted,optimizerCounts) {
+  if(!Number.isSafeInteger(emitted)||emitted<1||!Array.isArray(optimizerCounts)||optimizerCounts.length!==2||optimizerCounts.some(count=>!Number.isSafeInteger(count)||count<1))throw Error('numerical-estimator-not-exercised');
+}
 async function main(){
   const [manifestPath,output]=process.argv.slice(2);if(!manifestPath||!output||fs.existsSync(output))throw Error('fresh-output-required');
   const started=performance.now(),report={state:'pending',commands:0,cameras:0,emitted:0,parity:false,firstDifference:null,nativeQualified:false,physicalAccuracy:null,liveLatencyQualified:false};
@@ -102,6 +105,7 @@ async function main(){
     const meta=bounded(manifestPath,65536);const m=JSON.parse(meta);
     if(m.protocol!=='walkthu-o3-paired-ABI/v1'||!['authored','public-licensed'].includes(m.evidenceClass)||!Number.isSafeInteger(m.expectedCommands)||m.expectedCommands<1||m.expectedCommands>65536||!Number.isSafeInteger(m.expectedCameras)||m.expectedCameras<0||m.expectedCameras>601)throw Error('frozen-replay-shape');
     report.manifestSha256=HASH(meta);report.inputEvidenceClass=m.evidenceClass;
+    readPinned({path:fileURLToPath(import.meta.url),sha256:m.comparatorSha256},65536);
     const baseline=readPinned(m.baseline,16*1024*1024),candidate=readPinned(m.candidate,16*1024*1024),host=readPinned(m.host,1024*1024);
     if(HASH(baseline)!=='922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f'||HASH(host)!=='8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223')throw Error('fixed-baseline-host');
     const built=JSON.parse(readPinned(m.buildReceipt,1024*1024));
@@ -133,6 +137,7 @@ async function main(){
       if(responses[0].status==='emitted')report.emitted++;
     }
     if(report.cameras!==m.expectedCameras)throw Error('camera-denominator');
+    requireNumericalExercise(report.emitted,optimizerTimes.map(values=>values.length));
     report.state='paired-ABI-parity-passed-unqualified';report.parity=true;
   }catch(error){report.state='failed';report.error=String(error.message).slice(0,256);}
   finally{
