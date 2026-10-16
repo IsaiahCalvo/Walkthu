@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NativeViewerProviderPortProps } from "./NativeViewerHostBridge";
 import { NativeTrackingProvider } from "./NativeTrackingProvider";
 import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture";
 
 const mock=vi.hoisted(()=>({basalt:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,
-  arcore:null as Record<string,unknown>|null,active:[] as string[]}));
+  arcore:null as Record<string,unknown>|null,flow:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,verified:false,badVersion:false,active:[] as string[]}));
 vi.mock("react-native",async()=>{const React=await import("react");return{
   StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
   Text:({children}:{children:React.ReactNode})=>React.createElement("span",null,children),
@@ -15,10 +15,12 @@ vi.mock("react-native",async()=>{const React=await import("react");return{
 vi.mock("./BasaltIndoorSession",async()=>{const React=await import("react");return{BasaltIndoorSession:(props:NonNullable<typeof mock.basalt>)=>{
   mock.basalt=props;React.useEffect(()=>{mock.active.push("basalt");return()=>{mock.active=mock.active.filter(s=>s!=="basalt");};},[]);
   return React.createElement("div",{"data-testid":"basalt-source"});}};});
+vi.mock("../../../modules/walkthu-vio-assets/original-flow",()=>({probeOriginalFlowAssetCapability:async()=>({status:mock.verified?"available":"unavailable",assetsVerified:mock.verified,runtimeProtocol:mock.badVersion?"old":"walkthu-original-flow-native-worker-assets/v1",frontendSha256:"fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",backendSha256:"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"})}));
+vi.mock("./OriginalFlowIndoorSession",async()=>{const React=await import("react");return{OriginalFlowIndoorSession:(props:NonNullable<typeof mock.flow>)=>{mock.flow=props;React.useEffect(()=>{mock.active.push("original-flow");return()=>{mock.active=mock.active.filter(s=>s!=="original-flow");};},[]);return React.createElement("div",{"data-testid":"original-flow-source"});}};});
 vi.mock("./ArcoreIndoorSession",async()=>{const React=await import("react");return{ArcoreIndoorSession:(props:Record<string,unknown>)=>{
   mock.arcore=props;React.useEffect(()=>{mock.active.push("arcore");return()=>{mock.active=mock.active.filter(s=>s!=="arcore");};},[]);
   return React.createElement("div",{"data-testid":"arcore-source"});}};});
-afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;});
+afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;});
 const request:NativeViewerProviderPortProps["request"]={schema:"walkthu-native-viewer/v1",ownerId:"owner",walkthroughId:"walk",navigationNonce:"navigation",requestId:"request",webSessionId:"web"};
 describe("exclusive actual native viewer source chooser (native rendering seams)",()=>{
   it("mounts no camera until a source is explicitly chosen, then forwards exact OSS events",()=>{
@@ -40,4 +42,10 @@ describe("exclusive actual native viewer source chooser (native rendering seams)
     view.rerender(createElement(NativeTrackingProvider,{key:"second",request:{...request,requestId:"second"},onEvent:vi.fn(),onClose:close}));
     expect(mock.active).toEqual([]);fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));expect(mock.active).toEqual(["arcore"]);
   });
+  it("does not offer the new source without verified versioned assets",async()=>{render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));expect(screen.queryByRole("button",{name:"Experimental camera tracking"})).toBeNull();expect(mock.active).toEqual([]);});
+  it("mounts the new source only after verified capability and explicit selection",async()=>{mock.verified=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));const button=await screen.findByRole("button",{name:"Experimental camera tracking"});expect(mock.active).toEqual([]);fireEvent.click(button);expect(mock.active).toEqual(["original-flow"]);expect(mock.flow!.ownerScope).toBe(request.requestId);expect(screen.queryByTestId("basalt-source")).toBeNull();expect(screen.queryByTestId("arcore-source")).toBeNull();});
+  it("retires selection when request identity changes even without an external React key",async()=>{mock.verified=true;const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));fireEvent.click(await screen.findByRole("button",{name:"Experimental camera tracking"}));ui.rerender(createElement(NativeTrackingProvider,{request:{...request,requestId:"fresh"},onEvent:vi.fn(),onClose:vi.fn()}));await waitFor(()=>expect(mock.active).toEqual([]));expect(screen.queryByTestId("original-flow-source")).toBeNull();});
+
+  it("does not expose an old asset protocol even with a truthy verification claim",async()=>{mock.verified=true;mock.badVersion=true;render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn()}));await act(async()=>{await Promise.resolve();});expect(screen.queryByRole("button",{name:"Experimental camera tracking"})).toBeNull();});
+
 });
