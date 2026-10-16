@@ -334,6 +334,20 @@ describe("actual native getter, auxiliary and checked metadata ingress",()=>{
     wait.resolve(readResponse());await microtasks();expect(c.snapshot()).toEqual(pending);expect(replacement.readElapsedRealtimeClock).not.toHaveBeenCalled();
     await c.readNativeClock(ticket);expect(replacement.readElapsedRealtimeClock).toHaveBeenCalledOnce();expect(c.snapshot().nativeClockRead?.reason).toBe("relative-clock-rate-unbounded");
   });
+  it("fails and retires a same-scope decreasing native clock across two real reads without inferring an offset",async()=>{
+    let now=10;const read=vi.fn().mockResolvedValueOnce(readResponse()).mockResolvedValueOnce({...readResponse(),valueNs:"9007199254740992"});
+    const {controller:c,ticket}=await clockCapture(read,()=>now);await microtasks();expect(c.snapshot().nativeClockRead?.reason).toBe("relative-clock-rate-unbounded");
+    now=1010;await c.readNativeClock(ticket);expect(read).toHaveBeenCalledTimes(2);
+    expect(c.snapshot().nativeClockRead).toMatchObject({state:"failed",reason:"native-clock-read-rollback",response:{valueNs:"9007199254740992"},bracket:null,mapping:null});
+    now=2010;await c.readNativeClock(ticket);expect(read).toHaveBeenCalledTimes(2);expect(c.snapshot().active).toBe(true);
+  });
+  it("retains equal native reads as unknown resolution and resets the read watermark only on a new transport scope",async()=>{
+    let now=10;const read=vi.fn(async()=>readResponse());const {controller:c,ticket}=await clockCapture(read,()=>now);await microtasks();now=1010;
+    await c.readNativeClock(ticket);expect(c.snapshot().nativeClockRead?.reason).toBe("relative-clock-rate-unbounded");expect(read).toHaveBeenCalledTimes(2);
+    const replacement={acknowledgeFrame:async()=>true,acknowledgeImu:async()=>true,readElapsedRealtimeClock:vi.fn(async()=>({...readResponse(),valueNs:"1"}))};
+    c.setTransport(ticket,replacement);await microtasks();expect(c.snapshot().nativeClockRead?.reason).toBe("relative-clock-rate-unbounded");
+    expect(c.snapshot().nativeClockRead?.response?.valueNs).toBe("1");
+  });
   it("reports optional-method absence separately from unavailable/failed/malformed/foreign native responses",async()=>{
     const absent=await clockCapture();expect(absent.controller.snapshot().nativeClockRead?.reason).toBe("native-clock-method-unavailable");
     for(const response of [{...readResponse(),status:"unavailable",sessionEpoch:null,valueNs:null},

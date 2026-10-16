@@ -139,7 +139,7 @@ existing mounted IndoorCaptureSession and feature processor. Their exact four
 source hashes and four read-only contract/helper inputs are in
 `native-capture-consumer-focused/metadata-source/source-freeze.json`.
 
-**38 controller cases +4 actual-component cases are authored but UNRUN.** Full
+**40 controller cases +4 actual-component cases are authored but UNRUN.** Full
 mobile typing/lint and existing12 composition cases have not been rerun on this
 source. Native API10/old39 mobile passes are historical prerequisites, not this
 consumer's execution evidence. No camera source, data, clock, native, package,
@@ -162,7 +162,10 @@ mapIndoorClockBracket returns UNKNOWN rather than a guessed zero bound or
 first-callback offset. Camera/IMU family binding is separately checked; this
 clock-read result never supplies acquisition timing, video calibration, camera
 IMU extrinsics, backend consumption or a metric pose. No 19-digit ns is converted
-to a JS integer. The source packet and derived receipt-relative frontend clock
+to a JS integer. A per-generation/native-epoch/transport native-read watermark
+compares exact BigInt values across actual reads; a decrease latches FAILED and
+retires all brackets for that scope until a new owner scope. Equality remains
+unknown resolution/rate, not evidence of measured zero elapsed time. The source packet and derived receipt-relative frontend clock
 remain distinct.
 
 The shared frame normalizer receives raw native metadata plus an independently

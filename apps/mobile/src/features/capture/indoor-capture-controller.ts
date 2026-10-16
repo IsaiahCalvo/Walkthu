@@ -252,6 +252,8 @@ export class IndoorCaptureController {
   private auxiliaryBusy: { ticket: number } | null = null;
   private clockBusy: { ticket: number; handle: CaptureTransport } | null = null;
   private lastClockRequestMs: number | null = null;
+  private lastNativeReadNs: bigint | null = null;
+  private nativeReadScopeFailed = false;
   private readonly clockOrigin = performance.now();
   private readonly hostClockEpoch: string;
   private auxiliaryNs: Partial<Record<NativeAuxiliarySample["kind"], bigint>> = {};
@@ -278,7 +280,7 @@ export class IndoorCaptureController {
   setAppActive(value: boolean) { this.appActive = value; if (!value) this.stop("app-backgrounded"); }
   setTransport(ticket: number, value: CaptureTransport | null) {
     if (ticket === this.state.generation) {
-      if (this.transport !== value) { this.lastClockRequestMs = null; this.update({ nativeClockRead: null }); }
+      if (this.transport !== value) { this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false; this.update({ nativeClockRead: null }); }
       this.transport = value; if (value && this.nativeEpoch) void this.readNativeClock(ticket);
     }
   }
@@ -287,6 +289,7 @@ export class IndoorCaptureController {
   async readNativeClock(ticket: number): Promise<void> {
     const handle = this.transport, epoch = this.nativeEpoch;
     if (!this.owns(ticket) || !handle || !epoch) return;
+    if (this.nativeReadScopeFailed) return;
     const diagnostic = (state: NativeClockReadDiagnostic["state"], reason: string, extra: Partial<NativeClockReadDiagnostic> = {}): NativeClockReadDiagnostic =>
       Object.freeze({ state, reason, generation: ticket, sessionEpoch: epoch, hostBeforeMs: null, hostAfterMs: null,
         response: null, bracket: null, mapping: null, physicalAcquisitionErrorMs: null, ...extra });
@@ -324,6 +327,16 @@ export class IndoorCaptureController {
         this.update({ nativeClockRead: diagnostic(raw.status === "failed" ? "failed" : "unknown", raw.reason,
           { hostBeforeMs: before, hostAfterMs: after, response: raw }) }); return;
       }
+      const nativeNs = BigInt(raw.valueNs!);
+      if (this.lastNativeReadNs !== null && nativeNs < this.lastNativeReadNs) {
+        // Native clock reads are nondecreasing, independently of unbounded source↔host rate.
+        // Retire this scope until a fresh generation/epoch/transport; never reuse the old bracket.
+        this.nativeReadScopeFailed = true;
+        this.update({ nativeClockRead: diagnostic("failed", "native-clock-read-rollback",
+          { hostBeforeMs: before, hostAfterMs: after, response: raw }) }); return;
+      }
+      // Equality is retained: API/read resolution is unknown and no observed cadence is inferred.
+      this.lastNativeReadNs = nativeNs;
       const scope: IndoorClockScope = Object.freeze({ sessionId: `${this.hostClockEpoch}:generation:${ticket}`, sourceClockId: raw.clockId,
         sourceEpoch: epoch, hostClockId: "js-performance-session", hostEpoch: `${this.hostClockEpoch}:generation:${ticket}` });
       const bracket: IndoorClockBracket = Object.freeze({ scope, sourceNanoseconds: raw.valueNs!, hostBeforeMs: before, hostAfterMs: after, rate: null });
@@ -349,7 +362,7 @@ export class IndoorCaptureController {
       if (!this.mounted || !this.appActive || this.pendingStart?.generation !== ticket || this.state.generation !== ticket) return false;
       if (permission?.granted !== true) { this.update({ phase: "denied", reason: "camera-permission-not-granted" }); return false; }
       this.nativeEpoch = null; this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
-      this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null;
+      this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
       this.update({ phase: "starting", reason: "native-session-pending", active: true, pixelsEnabled: this.options.processor !== undefined });
       return true;
     }, () => {
@@ -361,7 +374,7 @@ export class IndoorCaptureController {
   stop(reason = "explicit-stop") {
     this.pendingStart?.cancel(); this.pendingStart = null; this.transport = null; this.nativeEpoch = null;
     this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
-    this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null;
+    this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
     // In-flight local JS work cannot be preempted. Its eventual completion cannot touch a later owner.
     try { this.options.processor?.reset(); } catch { reason = "processor-reset-failed"; }
     this.update({ active: false, pixelsEnabled: false, phase: "idle", reason, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(), nativeClockRead: null, frameMetadata: null,
