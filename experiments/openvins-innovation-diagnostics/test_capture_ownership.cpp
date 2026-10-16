@@ -17,7 +17,9 @@ int main() {
   SerialCaptureOwner owner;
   auto engine = std::make_shared<int>(1);
   std::weak_ptr<int> lifetime = engine;
-  owner.start_driver(); owner.register_engine(engine); owner.begin_camera(0);
+  owner.start_driver(); owner.register_engine(engine);
+  engine.reset(); assert(!lifetime.expired()); // Owner alone retains the state.
+  engine = lifetime.lock(); owner.begin_camera(0);
   auto first = owner.bind(engine);
   assert(owner.matches(first));
   assert(rejected([&] { owner.end_camera(); })); // Live updater prevents rollover.
