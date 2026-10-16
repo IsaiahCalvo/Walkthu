@@ -1,0 +1,839 @@
+{
+  "schemaVersion": 1,
+  "evidenceTier": "authored Node/React/fake-indexeddb and native Node gzip; no actual browser/hardware",
+  "final": {
+    "path": "/workspace/scratch/session-archive-focused-checks/1a3caa15-8a71-46dd-a59f-9e68fc63cbe5/receipt.json",
+    "sha256": "acc0af4911381703a4bae9645f0a4c075e584b5c5dda709ef7d71ae1d22ee49f",
+    "bytes": 13685,
+    "phase": "completed",
+    "passed": true,
+    "cap_seconds": 180,
+    "authorization": "separate parent-authorized final corrected-source focused phase; original300 lease remains failed",
+    "started_utc": "2026-10-16T10:21:48Z",
+    "started_monotonic": 116712.767926234,
+    "source_commit": "ada219ead4bada2c6cbca88570f362883c6910df",
+    "stages": [
+      {
+        "stage": "journal-tests",
+        "command": [
+          "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+          "run",
+          "src/indoor/journal.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive/packages/shared",
+        "phase": "completed",
+        "per_stage_cap_seconds": 20,
+        "timeout_seconds": 20,
+        "pid": 201132,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 3.752918475991464,
+        "log_sha256": "2e86aec00893e84f3254fa94adf33b0e6b569d1493ae073a8541b131aad6d5d0"
+      },
+      {
+        "stage": "archive-tests",
+        "command": [
+          "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+          "run",
+          "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+          "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+          "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+          "src/components/viewer/indoor-tracking/session-archive.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+        "phase": "completed",
+        "per_stage_cap_seconds": 75,
+        "timeout_seconds": 75,
+        "pid": 201167,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 39.28828645400063,
+        "log_sha256": "38952882d5e2318057134700f100535bed5d033094b30824286065c6e3acb4f3"
+      },
+      {
+        "stage": "web-types",
+        "command": [
+          "/workspace/scratch/indoor-runtime/node_modules/.bin/tsc",
+          "-p",
+          "tsconfig.json",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+        "phase": "completed",
+        "per_stage_cap_seconds": 90,
+        "timeout_seconds": 90,
+        "pid": 201240,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 78.15941290100454,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "scoped-lint",
+        "command": [
+          "/workspace/scratch/indoor-runtime/node_modules/.bin/eslint",
+          "src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+          "src/components/viewer/indoor-tracking/session-archive-export.ts",
+          "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+          "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+          "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+          "src/components/viewer/indoor-tracking/session-archive-runtime.ts",
+          "src/components/viewer/indoor-tracking/session-archive-store.ts",
+          "src/components/viewer/indoor-tracking/session-archive-writer.ts",
+          "src/components/viewer/indoor-tracking/session-archive.test.ts",
+          "src/components/viewer/indoor-tracking/session-archive.ts",
+          "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+          "src/components/viewer/walkthrough-viewer.tsx"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+        "phase": "completed",
+        "per_stage_cap_seconds": 30,
+        "timeout_seconds": 30,
+        "pid": 201299,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 12.369819518004078,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "syntax-session-archive-browser-reader.cjs",
+        "command": [
+          "node",
+          "--check",
+          "scripts/session-archive-browser-reader.cjs"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive",
+        "phase": "completed",
+        "per_stage_cap_seconds": 5,
+        "timeout_seconds": 5,
+        "pid": 201310,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 0.12251677901076619,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "syntax-check-indoor-runtime-browser.cjs",
+        "command": [
+          "node",
+          "--check",
+          "scripts/check-indoor-runtime-browser.cjs"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive",
+        "phase": "completed",
+        "per_stage_cap_seconds": 5,
+        "timeout_seconds": 5,
+        "pid": 201317,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 0.17258329299511388,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "syntax-check-camera-observations-browser.cjs",
+        "command": [
+          "node",
+          "--check",
+          "scripts/check-camera-observations-browser.cjs"
+        ],
+        "cwd": "/workspace/scratch/indoor-session-archive",
+        "phase": "completed",
+        "per_stage_cap_seconds": 5,
+        "timeout_seconds": 5,
+        "pid": 201324,
+        "timed_out": false,
+        "exit_code": 0,
+        "elapsed_seconds": 0.11952967901015654,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_inventory_sha256": "e85b3d623f11520dfd305093c4d91eb004e481df6f02d9660aae40b20ee9d6a9",
+    "source_before": [
+      {
+        "path": "apps/web/package.json",
+        "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40",
+        "bytes": 2934
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad",
+        "bytes": 17017
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+        "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831",
+        "bytes": 1951
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+        "sha256": "c0edbee7d89115dc40801538deffc4c1a0a8f918e91ede8d345e96ed2f019778",
+        "bytes": 5223
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+        "sha256": "6994c0da405762064da3e12edf3f062fa65b30339f43f65f49ab218c9358de3a",
+        "bytes": 8138
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+        "sha256": "c3178691c331358585a139b0a5ce4f8d0b80b4d085de6f8dbddd4508ce764034",
+        "bytes": 4279
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+        "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb",
+        "bytes": 4119
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+        "sha256": "18bb1ed86d4a4d93eab39d02b0ff6c6c4260e0d72c26883723a846a04668ad49",
+        "bytes": 10928
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+        "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff",
+        "bytes": 11669
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "sha256": "319ca161847d932222f7ac15eb723b7a3509fe9a489ef411a6d08e1f57240461",
+        "bytes": 16355
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+        "sha256": "8b64d023a1b66cecaa026434dab37eef2ce0cb009bac964f3d7809c0c53b954a",
+        "bytes": 5796
+      },
+      {
+        "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+        "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3",
+        "bytes": 20075
+      },
+      {
+        "path": "docs/research/indoor-session-archive-results.md",
+        "sha256": "5b5aa34bc5dfc6b07d0ce1bff4990548789ee1070840338453ab0ac067d1a299",
+        "bytes": 34606
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+        "bytes": 684740
+      },
+      {
+        "path": "packages/shared/src/indoor/journal.test.ts",
+        "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+        "bytes": 12056
+      },
+      {
+        "path": "packages/shared/src/indoor/journal.ts",
+        "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+        "bytes": 11555
+      },
+      {
+        "path": "scripts/check-camera-observations-browser.cjs",
+        "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c",
+        "bytes": 16762
+      },
+      {
+        "path": "scripts/check-indoor-runtime-browser.cjs",
+        "sha256": "6de0581bbb0168a16b765947661d99efda893a99a4b923e1e8fe2db8e51b60f9",
+        "bytes": 34317
+      },
+      {
+        "path": "scripts/session-archive-browser-reader.cjs",
+        "sha256": "969e7005d5ba871a0040c7a1c1ff7db9c1e5340fb64c191be5b50ad2f162f17f",
+        "bytes": 6191
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-runtime.ts",
+        "sha256": "e4162b16b3c35f4fe509e14b19b1727aff0a00f3c342a3e5e010eae09e238164",
+        "bytes": 2656
+      }
+    ],
+    "worktree_status": "",
+    "cached_dependency_identity": "965a1366b78c5818176c4d667013d65e8bcfa66a4eefa6236dba4e1a25107d20",
+    "source_after": [
+      {
+        "path": "apps/web/package.json",
+        "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40",
+        "bytes": 2934
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad",
+        "bytes": 17017
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+        "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831",
+        "bytes": 1951
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+        "sha256": "c0edbee7d89115dc40801538deffc4c1a0a8f918e91ede8d345e96ed2f019778",
+        "bytes": 5223
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+        "sha256": "6994c0da405762064da3e12edf3f062fa65b30339f43f65f49ab218c9358de3a",
+        "bytes": 8138
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+        "sha256": "c3178691c331358585a139b0a5ce4f8d0b80b4d085de6f8dbddd4508ce764034",
+        "bytes": 4279
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+        "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb",
+        "bytes": 4119
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+        "sha256": "18bb1ed86d4a4d93eab39d02b0ff6c6c4260e0d72c26883723a846a04668ad49",
+        "bytes": 10928
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+        "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff",
+        "bytes": 11669
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "sha256": "319ca161847d932222f7ac15eb723b7a3509fe9a489ef411a6d08e1f57240461",
+        "bytes": 16355
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+        "sha256": "8b64d023a1b66cecaa026434dab37eef2ce0cb009bac964f3d7809c0c53b954a",
+        "bytes": 5796
+      },
+      {
+        "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+        "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3",
+        "bytes": 20075
+      },
+      {
+        "path": "docs/research/indoor-session-archive-results.md",
+        "sha256": "5b5aa34bc5dfc6b07d0ce1bff4990548789ee1070840338453ab0ac067d1a299",
+        "bytes": 34606
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+        "bytes": 684740
+      },
+      {
+        "path": "packages/shared/src/indoor/journal.test.ts",
+        "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074",
+        "bytes": 12056
+      },
+      {
+        "path": "packages/shared/src/indoor/journal.ts",
+        "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45",
+        "bytes": 11555
+      },
+      {
+        "path": "scripts/check-camera-observations-browser.cjs",
+        "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c",
+        "bytes": 16762
+      },
+      {
+        "path": "scripts/check-indoor-runtime-browser.cjs",
+        "sha256": "6de0581bbb0168a16b765947661d99efda893a99a4b923e1e8fe2db8e51b60f9",
+        "bytes": 34317
+      },
+      {
+        "path": "scripts/session-archive-browser-reader.cjs",
+        "sha256": "969e7005d5ba871a0040c7a1c1ff7db9c1e5340fb64c191be5b50ad2f162f17f",
+        "bytes": 6191
+      },
+      {
+        "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-runtime.ts",
+        "sha256": "e4162b16b3c35f4fe509e14b19b1727aff0a00f3c342a3e5e010eae09e238164",
+        "bytes": 2656
+      }
+    ],
+    "source_unchanged": true,
+    "elapsed_seconds": 134.1469913440087,
+    "owned_process_groups": [
+      201132,
+      201167,
+      201240,
+      201299,
+      201310,
+      201317,
+      201324
+    ],
+    "remaining_processes": [],
+    "live_owned_processes": 0,
+    "tests": {
+      "sharedJournal": 14,
+      "archive": 38,
+      "testFiles": 5
+    }
+  },
+  "initial_300_second_lease": {
+    "passed": false,
+    "final_cumulative_seconds": 289.7576063995948,
+    "phases": [
+      {
+        "path": "/workspace/scratch/session-archive-focused-checks/59c428c7-5186-4e0b-8940-baa35de86f01/receipt.json",
+        "sha256": "47e77b17bc8462dd6dbf6fbb89e044a782fd912743f18fe1f13df2ebdb0e79a0",
+        "bytes": 26664,
+        "phase": "failed",
+        "passed": false,
+        "elapsed_seconds": 52.70711652000318,
+        "source_before": [
+          {
+            "path": "apps/web/package.json",
+            "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+            "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+            "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+            "sha256": "f9b1b15260ce4b5ebc500dfef4b82b3d6a204fc17db1effc4413952b5e57d923"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+            "sha256": "dde8be9eb8676ea92dc9a7899d678759631d532b6ada3b5d9d63a5a1e9b840ca"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+            "sha256": "9c973f07ef57639847f9567b89938def98be29504da39c23b239f56a11a085a6"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+            "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+            "sha256": "89a8a508f1525fbfda4346fc9616577cf2979685ea8ded80a8ecace8c4ce8212"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+            "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+            "sha256": "e3cdd94d2b09b66a34b97840250e6e6cea5a452f20613aea014d5e5cfe321503"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+            "sha256": "620cc196f67d00478a1b3323117e06349fac4575b21b6ff6d4cd9e2136dd23cd"
+          },
+          {
+            "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+            "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+          },
+          {
+            "path": "docs/research/indoor-session-archive-results.md",
+            "sha256": "37542d02dbbc968e2d403bd631b9d071c3b8fb5511bab1a4f94cba20a40e78a5"
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.test.ts",
+            "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.ts",
+            "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45"
+          },
+          {
+            "path": "scripts/check-camera-observations-browser.cjs",
+            "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c"
+          },
+          {
+            "path": "scripts/check-indoor-runtime-browser.cjs",
+            "sha256": "6de0581bbb0168a16b765947661d99efda893a99a4b923e1e8fe2db8e51b60f9"
+          },
+          {
+            "path": "scripts/session-archive-browser-reader.cjs",
+            "sha256": "969e7005d5ba871a0040c7a1c1ff7db9c1e5340fb64c191be5b50ad2f162f17f"
+          }
+        ],
+        "source_unchanged": true,
+        "stages": [
+          {
+            "stage": "offline-lock",
+            "command": [
+              "npm",
+              "install",
+              "--package-lock-only",
+              "--offline",
+              "--ignore-scripts",
+              "--no-audit",
+              "--no-fund"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive",
+            "phase": "completed",
+            "timeout_seconds": 30,
+            "pid": 199842,
+            "timed_out": false,
+            "exit_code": 0,
+            "elapsed_seconds": 4.940817975992104,
+            "log_sha256": "4c2a0edc189edd72682ff8adda87e72f27972256071a3d6d6047b99e6aa11b40"
+          },
+          {
+            "stage": "journal-tests",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+              "run",
+              "src/indoor/journal.test.ts",
+              "--maxWorkers=1",
+              "--no-file-parallelism"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/packages/shared",
+            "phase": "completed",
+            "timeout_seconds": 30,
+            "pid": 199862,
+            "timed_out": false,
+            "exit_code": 0,
+            "elapsed_seconds": 2.3406881249975413,
+            "log_sha256": "77f5d6c1ee020ba62021ae245001c552fffab36dec363f031eb399352783a59d"
+          },
+          {
+            "stage": "archive-tests",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+              "run",
+              "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+              "src/components/viewer/indoor-tracking/session-archive.test.ts",
+              "--maxWorkers=1",
+              "--no-file-parallelism"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+            "phase": "failed",
+            "timeout_seconds": 110,
+            "pid": 199953,
+            "timed_out": false,
+            "exit_code": 1,
+            "elapsed_seconds": 45.305963679988054,
+            "log_sha256": "298cc5574d6cd7284ef83cb58ac9028485dcd7d5cccb860655129667f542ad17"
+          }
+        ]
+      },
+      {
+        "path": "/workspace/scratch/session-archive-focused-checks/a0b23d6f-4c90-44d0-9836-7688da3e11a9/receipt.json",
+        "sha256": "e8a95eeed65bdaeb2bcbe0c486f1827cbfbe807c3e11cc0705b99783d57cc554",
+        "bytes": 26935,
+        "phase": "failed",
+        "passed": false,
+        "elapsed_seconds": 223.3417824874341,
+        "source_before": [
+          {
+            "path": "apps/web/package.json",
+            "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+            "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+            "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+            "sha256": "f9b1b15260ce4b5ebc500dfef4b82b3d6a204fc17db1effc4413952b5e57d923"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+            "sha256": "dde8be9eb8676ea92dc9a7899d678759631d532b6ada3b5d9d63a5a1e9b840ca"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+            "sha256": "9c973f07ef57639847f9567b89938def98be29504da39c23b239f56a11a085a6"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+            "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+            "sha256": "18bb1ed86d4a4d93eab39d02b0ff6c6c4260e0d72c26883723a846a04668ad49"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+            "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+            "sha256": "053e8ea8c141b03f7317b492267daef82c56963675fd329091991736000b10f9"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+            "sha256": "620cc196f67d00478a1b3323117e06349fac4575b21b6ff6d4cd9e2136dd23cd"
+          },
+          {
+            "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+            "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+          },
+          {
+            "path": "docs/research/indoor-session-archive-results.md",
+            "sha256": "37542d02dbbc968e2d403bd631b9d071c3b8fb5511bab1a4f94cba20a40e78a5"
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.test.ts",
+            "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.ts",
+            "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45"
+          },
+          {
+            "path": "scripts/check-camera-observations-browser.cjs",
+            "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c"
+          },
+          {
+            "path": "scripts/check-indoor-runtime-browser.cjs",
+            "sha256": "6de0581bbb0168a16b765947661d99efda893a99a4b923e1e8fe2db8e51b60f9"
+          },
+          {
+            "path": "scripts/session-archive-browser-reader.cjs",
+            "sha256": "969e7005d5ba871a0040c7a1c1ff7db9c1e5340fb64c191be5b50ad2f162f17f"
+          }
+        ],
+        "source_unchanged": true,
+        "stages": [
+          {
+            "stage": "archive-tests",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+              "run",
+              "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+              "src/components/viewer/indoor-tracking/session-archive.test.ts",
+              "--maxWorkers=1",
+              "--no-file-parallelism"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+            "phase": "completed",
+            "timeout_seconds": 110,
+            "pid": 200152,
+            "timed_out": false,
+            "exit_code": 0,
+            "elapsed_seconds": 44.57766217700555,
+            "log_sha256": "6ae11903801a02ae4c486012cdc31b63d58f7e1efe158ba33c8279044624d865"
+          },
+          {
+            "stage": "shared-types",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/tsc",
+              "-p",
+              "tsconfig.json",
+              "--noEmit"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/packages/shared",
+            "phase": "completed",
+            "timeout_seconds": 30,
+            "pid": 200318,
+            "timed_out": false,
+            "exit_code": 0,
+            "elapsed_seconds": 10.403566850000061,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "stage": "web-types",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/tsc",
+              "-p",
+              "tsconfig.json",
+              "--noEmit",
+              "--incremental",
+              "false"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+            "phase": "failed",
+            "timeout_seconds": 80,
+            "pid": 200327,
+            "timed_out": false,
+            "exit_code": 2,
+            "elapsed_seconds": 72.98157276700658,
+            "log_sha256": "d541ad966aa2cc1ece37b056f2644dcc6a367650a16ef922724bed6613de2bed"
+          }
+        ]
+      },
+      {
+        "path": "/workspace/scratch/session-archive-focused-checks/398811ec-6236-452a-a64b-be0c7f5b3d79/receipt.json",
+        "sha256": "e9cb441f876b212dbdc62669d288ca3f22e422fff2d9aa8296bb579c6bec6289",
+        "bytes": 26312,
+        "phase": "failed",
+        "passed": false,
+        "elapsed_seconds": 289.7576063995948,
+        "source_before": [
+          {
+            "path": "apps/web/package.json",
+            "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+            "sha256": "6083e9cd08f8774ca0ee42649d8ae5cfbaf06c8312cc873f2f05bfd5d86ac2ad"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+            "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+            "sha256": "52075716a1395a348bc4986a0400cf78d0334b91a38d5f22dcf57219ac9845dc"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+            "sha256": "dde8be9eb8676ea92dc9a7899d678759631d532b6ada3b5d9d63a5a1e9b840ca"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+            "sha256": "aab022c8071364e22a3df20ced7426bde26461d9bc6fc45b281599b7641bb15b"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+            "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+            "sha256": "18bb1ed86d4a4d93eab39d02b0ff6c6c4260e0d72c26883723a846a04668ad49"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+            "sha256": "39e969503fbb567b7c306c624d14bb683e3f0a14bba8d201879e272627f47bff"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+            "sha256": "17e877f11e1b3ccf099d2db53fdbfbb9dba3e8428e8201d7d06245b322ca80e0"
+          },
+          {
+            "path": "apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+            "sha256": "279145b79e3f224baa6a0a92297a2c2e980de297cd6203bf09ff112ce24143f0"
+          },
+          {
+            "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+            "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+          },
+          {
+            "path": "docs/research/indoor-session-archive-results.md",
+            "sha256": "37542d02dbbc968e2d403bd631b9d071c3b8fb5511bab1a4f94cba20a40e78a5"
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.test.ts",
+            "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074"
+          },
+          {
+            "path": "packages/shared/src/indoor/journal.ts",
+            "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45"
+          },
+          {
+            "path": "scripts/check-camera-observations-browser.cjs",
+            "sha256": "101f178ec4cd2690ec61934d23dae6534c15cd57412eb1bcb8126760f07e3e4c"
+          },
+          {
+            "path": "scripts/check-indoor-runtime-browser.cjs",
+            "sha256": "6de0581bbb0168a16b765947661d99efda893a99a4b923e1e8fe2db8e51b60f9"
+          },
+          {
+            "path": "scripts/session-archive-browser-reader.cjs",
+            "sha256": "969e7005d5ba871a0040c7a1c1ff7db9c1e5340fb64c191be5b50ad2f162f17f"
+          }
+        ],
+        "source_unchanged": true,
+        "stages": [
+          {
+            "stage": "scoped-lint",
+            "command": [
+              "/workspace/scratch/indoor-runtime/node_modules/.bin/eslint",
+              "src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-export.ts",
+              "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+              "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+              "src/components/viewer/indoor-tracking/session-archive-store.ts",
+              "src/components/viewer/indoor-tracking/session-archive-writer.ts",
+              "src/components/viewer/indoor-tracking/session-archive.test.ts",
+              "src/components/viewer/indoor-tracking/session-archive.ts",
+              "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+              "src/components/viewer/walkthrough-viewer.tsx"
+            ],
+            "cwd": "/workspace/scratch/indoor-session-archive/apps/web",
+            "phase": "failed",
+            "timeout_seconds": 26.03121723739605,
+            "pid": 200497,
+            "timed_out": false,
+            "exit_code": 1,
+            "elapsed_seconds": 15.765814609010704,
+            "log_sha256": "6e6e41ea95934d457f3c8227ab4e8a92e4bd88735da593a194d312d0830f61bc"
+          }
+        ]
+      }
+    ],
+    "cleanup": {
+      "path": "/workspace/scratch/session-archive-focused-checks/initial-lease-cleanup.json",
+      "sha256": "4d54f839396e6b8e122a8822645e850fcfd14931cec0e81982f6462d5139d61d",
+      "bytes": 192
+    }
+  },
+  "npm_normalization": {
+    "normalized_lock": {
+      "path": "/workspace/scratch/session-archive-focused-checks/59c428c7-5186-4e0b-8940-baa35de86f01/npm-normalized-package-lock.json",
+      "sha256": "e5be431a473cab55f3220afad758206d69aaa3c56936a54ea14648989d1ef2ed",
+      "bytes": 682749
+    },
+    "diff": {
+      "path": "/workspace/scratch/session-archive-focused-checks/59c428c7-5186-4e0b-8940-baa35de86f01/npm-lock-normalization.patch",
+      "sha256": "da7481624bbc75488a4cd6db7eb10d12b09657a6dd490effa4656b81637436ef",
+      "bytes": 9238
+    },
+    "restored_before_source_postcheck": true
+  },
+  "source_only_audits": [
+    {
+      "path": "/tmp/walkthu-indoor-session-archive-viewer-source-independent-audit.json",
+      "sha256": "7ae00a3f2d8ddd6bf7a82e630d534e01aac5468cb8c3194792c1c985a547725b",
+      "bytes": 9331
+    },
+    {
+      "path": "/tmp/walkthu-indoor-session-archive-fifth-browser-source-independent-audit.json",
+      "sha256": "c2b31d67ce513e90005e3c861aaff2e8ef8d7f8c9570873291ded452f7cd318d",
+      "bytes": 3679
+    },
+    {
+      "path": "/tmp/walkthu-indoor-session-archive-controller-source-independent-audit.json",
+      "sha256": "25617f76a043c481b60f2ec569fa7c7b58d55ef7b4cb55d52b87f32976b4728e",
+      "bytes": 8650
+    }
+  ],
+  "limits": [
+    "Exact physical-source acquisition/frame/calibration unknowns are preserved; no qualification is added.",
+    "180000 events is a logical30min/100Hz authored fixture with small packets, not measured30min realtime/background/physical accuracy.",
+    "Payload byte count and30min compressed export size unmeasured; checked payload<256MiB and exact180000records/zero gaps/179992ring evictions.",
+    "FakeIndexedDB reopen/React tests do not prove browser disk persistence; parent actual5+2browser run is separate and pending.",
+    "Original web type/lint/test failures remain retained; final runtime source is ada219e, subsequent report-only publication is not another test run.",
+    "No raw journals/events/images/coordinates copied into this aggregate."
+  ]
+}
