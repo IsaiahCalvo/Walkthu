@@ -13,7 +13,47 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 23:33 UTC
+## Current execution checkpoint — 2026-10-16 23:51 UTC
+
+Goal ACTIVE. Actual-viewer links are delivered; sustained usable tracking remains
+unfinished. Current app/runtime source is frozen at the v12 gate snapshot
+bc03267a (104e assets/a3d0 processing), with later commits confined to new
+experiments, build helpers and evidence. Unchanged full `npm run verify:lint`
+v12 is ACTUALLY RUNNING: lint,624 shared tests and2295 web tests/302 files PASS
+(web787.51s). Mobile tests/types/build/audit remain pending; no whole PASS yet.
+Outer resource plan c5324806, session95163, original caps/unknowns retained.
+
+Higher-detail PRIMARY actual native config7 public610 replay completed PASS
+104.670s/600 and fixed post4.098s/60: all610 ACKs,202 exact logical prefixes,
+explicit negative poison/disposal/exit. Four fixed schedules at EACH rate produce
+ZERO map estimates. Source20Hz has8 candidates/max1.44mm chord; authored0,2 10Hz
+has37/max51.5mm; neither reaches unchanged0.5m registration separation. These
+rates cover different durations. Publication3065fce0; no default promotion.
+Exact source audit shows first losses are eight accepted optimizer attempts at
+the configured seven upper bound (loop inclusive), not rejected steps/damping
+termination. Upstream publishes retained state without a convergence veto, but
+rank/conditioning/step size/accuracy remain UNKNOWN. Existing gates unchanged.
+
+Two new disjoint diagnostic lanes are prepared: config-only7→15 ablation source
+ce1bf9b5 has14/14 controls PASS9.464s and source bundle PASS3.037s; actual manifest
+45b29bf3/runtime plan1585903c remain UNRUN. Fixed-anchor causal post-only reference
+scorer source0aad3075 has40 authored definitions, no actual imports/tests/GT-vector
+or pose parsing yet; plan7ec71442 awaits independent review. It forbids future
+fit/scale/clock tuning and retains all201 denominators, raw flags and unknowns.
+Real-time independent-producer harness has5 pure controls PASS5.955s, but actual
+104e browser/WASM cadence remains HELD until full-gate terminal.
+
+Final local Android build inputs are bound, release FALSE: Native worktree clean
+0d38aa9d, final wrapper37b0ae52 forces EXPO_NO_DOTENV=1 and passes19 controls;
+504 packaging sources/54 tools/27 external files pinned. Plan c1f4ee22 is UNRUN.
+No prebuild/Gradle/new APK/guest. Preserve old5a05 APK and immutable stopped-AVD
+quarantine. After full-gate terminal, admit bounded real-time/config comparison
+and then local APK with fresh independent resource handoffs; warm guest requires
+new APK/collector fingerprint binding and corrected4.25GiB QEMU forecast.
+No paidservice/build, requiredAI/survey, customerupload, new ownerwalk, lab/QR/
+inbox/production change, merge or hourly reminder. Continue concrete work.
+
+## Earlier execution checkpoint — 2026-10-16 23:33 UTC
 
 Goal ACTIVE. Actual-viewer links are delivered; sustained tracking and required
 final application verification remain unfinished. Root5495b59a now integrates
