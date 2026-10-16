@@ -9,6 +9,8 @@ export type ArcorePoseHandle = {
   start(exclusiveCameraLease: string): Promise<Record<string, unknown>>;
   stop(): Promise<Record<string, unknown>>;
   acknowledgePose(token: string): Promise<boolean>;
+  /** Independent status channel; ACK promptly even when pose tracking is unavailable. */
+  acknowledgeStatus(token: string): Promise<boolean>;
 };
 export type ArcorePoseProps = ViewProps & {
   ref?: Ref<ArcorePoseHandle>;

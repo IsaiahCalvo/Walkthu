@@ -1,0 +1,23 @@
+{
+  "stage": "public-official-artifact-only-not-api-build",
+  "authorization": "Root authorized exact1.57.0AAR+publisherdigest <=5MB only after JS post-only10s explicit release; API compile remains held",
+  "script_sha256": "ebd286213e5ee78e5f8bd2d02fc1e00543074a3463cba6dbad482f1dcaa409f0",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-arcore-pose/apps/mobile/modules/walkthu-arcore-pose/api-check/acquire.py",
+    "--external",
+    "/workspace/scratch/arcore-pose-api-check/artifact"
+  ],
+  "body_cap_bytes": 5000000,
+  "timeout_wrapper": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=3s",
+    "60s"
+  ],
+  "no_retry": true,
+  "artifact": "com.google.ar:core:1.57.0",
+  "publisher_digest": "official GoogleMaven .aar.sha1; observed SHA256 also retained",
+  "sdk_execution": false,
+  "api_compilation": false
+}

@@ -1,0 +1,26 @@
+{
+  "scope": "Installed Expo55 source reference only; no compilation/runtime claim",
+  "source_license": "expo-modules-core MIT",
+  "files": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt",
+      "sha256": "5f2cf7710f40843847f6e9144d8b114b2dfe84c15e07bf1ade08999511776527",
+      "bytes": 1624
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEvent.kt",
+      "sha256": "90133e0f2fd1191d20975b0857453c8a28e6c3db042f7542ac4f04667c94d917",
+      "bytes": 2316
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/KModuleEventEmitterWrapper.kt",
+      "sha256": "bef9ac8448eb016ede023eaf98ea750184b31f89c9925fb09877f21c8b4ecaf2",
+      "bytes": 5157
+    }
+  ],
+  "observations": [
+    "EventDispatcher accepts explicit Short coalescing-key generator; default null",
+    "UIEvent.canCoalesce is true only with nonnull key",
+    "ARCore status uses constant key per view/event and suppresses unchanged identity; pose uses explicit transport ACK instead"
+  ]
+}

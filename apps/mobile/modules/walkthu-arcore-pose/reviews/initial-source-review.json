@@ -1,0 +1,39 @@
+{
+  "kind": "Compact independent SOURCE-only ARCore review; no imports/tests/build/runtime/acquisition",
+  "reviewed_commit": "2da8795",
+  "freeze_sha256": "c6f7e694e6a746cab2d6a079b714f77c738bf5f99c9632faace22fd3d7c90aca",
+  "immutable_git_files_verified": 15,
+  "findings_sent_to_owner": [
+    {
+      "id": "published-ack-reference-reset",
+      "status": "Owner acknowledged; amended snapshot pending final read",
+      "finding": "Reference/GL/tracking invalidation cleared an already published pending pose token, bypassing one-unACKed bound across reference resets.",
+      "requested": "Keep published transport ACK ownership for Run; separate reference eligibility/unpublished withdrawal."
+    },
+    {
+      "id": "hidden-attached-view-camera",
+      "status": "Owner acknowledged; amended snapshot pending final read",
+      "finding": "Preparation/start lacked shown/window-visible admission and visibility loss retirement for attached view in resumed Activity.",
+      "requested": "Reject hidden prepare/start; stop on visibility loss with no auto restart."
+    },
+    {
+      "id": "status-bridge-coalescing",
+      "status": "Sent; awaiting owner response",
+      "finding": "MAIN pending status slot cannot bound already emitted JS events; EventDispatcher default null coalescingKey disables downstream coalescing while tracking loss status repeats each GL draw.",
+      "requested": "Explicit framework coalescing/unchanged suppression or qualified transport-bound documentation."
+    }
+  ],
+  "positive_source_notes": [
+    "worldFromReference.inverse.compose(worldFromCamera) direction is coherent; same-update raw anchor/camera/Android sensor poses stay explicit.",
+    "Quaternion/unit checks and configured0<range<=8m are engineering guards; no physical error bound is inferred.",
+    "SDK plane/up candidate remains conditional; physical up/floor/heading/acquisition clock mapping stay null.",
+    "Expo55 ViewDefinitionBuilder.build explicitly binds view AsyncFunctions to MAIN; no missing MAIN binding defect found."
+  ],
+  "limits": [
+    "Optional ARCore runtime is proprietary/free platform service; SDK client artifact identity is not loaded native runtime proof.",
+    "CameraLease excludes only ARCore module copies; consumer-supplied token does not prove external CameraX/Expo release.",
+    "PoseClock accepts positive monotonic gaps without a source-gap qualification; current estimatorAdmission=false is required, and reference epoch must not be treated as physical continuity qualification.",
+    "Authored54 controls remain unexecuted in original snapshot; no Android/API/hardware correctness claimed."
+  ],
+  "clock_consumer_checkpoint": "Existing diagnostic product64dc8b3+fixture45d84bd passed39types proofdc82f51; next readElapsedRealtimeClock/shared clock-bracket wiring is plan only, pending frozen/API-checked native checkpoint and explicit scope agreement."
+}

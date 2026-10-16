@@ -4,7 +4,7 @@ An original, default-off Expo native module now exists at
 `apps/mobile/modules/walkthu-arcore-pose`. This is **source implementation, not a
 successful API build or device test**. It is not mounted by any app/controller.
 The current CameraX module, phone lab, QR, app/shared providers and microphone are
-untouched. Its 54 authored mechanical checks and real-API compile remain unrun.
+untouched. Its 63 authored mechanical checks and real-API compile remain unrun.
 
 ## Useful capability and its limits
 
@@ -75,7 +75,9 @@ position using current SDK-world axes, then computes
 `inverse(worldFromReferenceAnchor) * worldFromCamera` from one SDK update. This
 is a conditional anchor-relative candidate, not a surveyed building frame. A new
 reference epoch is created after tracking loss or GL context replacement; old
-ACK/registration is retired rather than restored. Native map revision remains
+registration eligibility is retired rather than restored. Published transport
+remains pending until exact receipt ACK; only never-published stale dispatches
+can be withdrawn. Native map revision remains
 unknown. Initial anchor PAUSED is allowed to initialize without repeatedly
 recreating it; loss after actual tracking retires it.
 
@@ -90,11 +92,15 @@ packet. Activity, phone yaw, point counts or convergence are not consulted.
 One live ARCore run is allowed process-wide **within this module**. The consumer
 must first confirm release of other camera modules, then grant an exclusive
 camera lease. It must wait for explicit released state before opening another
-camera. Mount/disable/pause/detach/destroy never transfer ownership silently.
+camera. Mount/disable/pause/visibility loss/detach/destroy never transfer ownership silently.
 This module does not use SHARED_CAMERA or acquire microphone ownership.
 
 There is one native Session, one GL surface/texture, one anchor, one pending
-pose ACK, one queued pose dispatch and one coalesced status mailbox. Tracking
+pose ACK, one queued pose dispatch and one status ACK with one latest replacement.
+Status ACK is independent of pose and survives native-run stop until view dispose;
+the consumer must wire/ACK it from initial mount. Unchanged identities are
+suppressed and an explicit Expo coalescing key adds staging coalescence, without
+relying on that RN mechanism as the JS-backlog bound. Tracking
 loss is evaluated even on repeated image timestamps. Startup zero/duplicates
 produce no new pose; backward/nonpositive-after-capture timestamps seal the
 session. Pose arrays are copied and finite/unit-quaternion guarded before an
@@ -149,9 +155,28 @@ customer document was downloaded.
 
 `api-check-plan.md` proposes a separately leased <=180s inclusive real-API check:
 reuse the actual Android/Expo/RN baseline, acquire only the pinned AAR/annotation
-if absent under new finite limits, run 54 pure authored controls, compile every
+if absent under new finite limits, run 63 pure authored controls, compile every
 Kotlin file against actual ARCore/Android/Expo APIs, and narrow TS typecheck.
 Freeze exact commands/tools/closure first. No fabricated SDK stubs. Preserve
 failed launches/cleanup and source identities. Only after that can a consumer
 camera/disclosure integration be considered. No report/source success here
 qualifies a phone, pose accuracy, acquisition timing, floor or a map registration.
+
+## Pre-build source corrections
+
+The initial 2da8795/c6f7e694 checkpoint is retained in Git. Independent source
+review found reference invalidation could clear an already published ACK and
+bypass transport backpressure; publication and receipt ownership are now
+separate from reference eligibility, with seven additional authored guards.
+It also found an attached hidden view could start/retain camera: preparation
+and start now require attached/shown/visible, visibility loss retires the run
+without automatic restart. These Android lifecycle paths remain unexecuted.
+The actual baseline also showed lifecycle-runtime must be an explicit dependency
+because Expo Core implementation dependencies are not exported; it is pinned2.6.2.
+No API build or hardware result is inferred from these source fixes.
+
+The independent review also found MAIN-thread status coalescence alone did not
+bound the downstream JS event queue. A separate status receipt ACK/latest slot
+now supplies the actual bound; the initial idle callback is included. Two extra
+cross-channel controls were added. Installed Expo source hashes/semantics are in
+`expo-event-source-evidence.json`; no Expo runtime was executed.

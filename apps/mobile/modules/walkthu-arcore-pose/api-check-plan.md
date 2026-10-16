@@ -17,7 +17,7 @@ extra unresolved dependencies, stop and report the concrete bounded alternative.
 Proposed <=180s cumulative inclusive actual API/controls lease (one attempt):
 
 * Compile/run only `PoseContracts.kt` + `controls/PoseContractsCheck.kt` with the
-  baseline's actual Kotlin/JVM compiler and JDK, assert exact 54 checks and exit0.
+  baseline's actual Kotlin/JVM compiler and JDK, assert exact 63 checks and exit0.
 * Compile **all module Kotlin sources** against the actual official ARCore AAR,
   actual Android API, Expo/RN and AndroidX declarations using the baseline's
   proven real-API harness. No fabricated ARCore/Session/Pose classes, no symbolic

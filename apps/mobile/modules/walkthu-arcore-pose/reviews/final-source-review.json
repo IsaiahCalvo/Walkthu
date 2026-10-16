@@ -1,0 +1,27 @@
+{
+  "kind": "Compact independent SOURCE-ONLY final delta ACK; no tests/imports/build/runtime/downloads",
+  "state": "source-review-ack",
+  "freeze_sha256": "a982a11f40fc3885bbdc6f1b0fb58abd3f3ae83e0e35e7781fe45d32da0c122e",
+  "files_verified": 17,
+  "installed_Expo_event_references_verified": 3,
+  "source_findings_resolved": [
+    "Pose transport ACK stays published/run-owned through reference/GL/tracking loss; only exact unpublished packet can be withdrawn; main checks stop/reference/owner before publication.",
+    "Preparation/start require attached/shown/window-visible view; visibility loss stops without auto-restart.",
+    "Status has view-lifetime receipt ACK plus one latest slot, unchanged-identity suppression and explicit framework coalescing; consumer is told to ACK initial idle independently."
+  ],
+  "additional_source_notes": [
+    "Pose/reference/Android-sensor composition remains coherent and same-update scoped.",
+    "Source clock raw undefined timebase and null physical acquisition/mapping/error are retained; monotonic positive gaps do not imply physical continuity qualification.",
+    "0<reference range<=8m and one-degree normal agreement are engineering guards, not measured physical accuracy/up/floor/heading.",
+    "Lifecycle-runtime dependency explicit; Expo55 view AsyncFunctions build on MAIN."
+  ],
+  "authored_controls_defined": 63,
+  "authored_controls_executed": false,
+  "qualification_limits": [
+    "No Kotlin/SDK API compile or hardware/permission/service/GL execution by reviewer.",
+    "ARCore is optional proprietary free platform runtime, not an open-source estimator/runtime; declared client/install metadata is not loaded native build proof.",
+    "ARCore CameraLease excludes own module only; cross CameraX/Expo release still requires actual consumer/native release proof before app start.",
+    "Old native-run/view callbacks require consumer generation retirement; status ACK is receipt, never backend consumption/physical tracking authority."
+  ],
+  "clock_consumer_next": "Plan only: optional native MAIN read, raw exact ns/current epoch, actual JS before/response host-session bracket, one sparse in-flight call, stale-generation rejection, rate evidence null=>UNKNOWN; camera source clock-family and physical acquisition gates separate."
+}

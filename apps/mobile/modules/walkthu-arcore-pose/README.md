@@ -29,9 +29,16 @@ geospatial, API key, account, subscription or billed API is used here.
    stop or claim ownership of the microphone. Audio ownership remains with the
    consumer's independent recording controller.
 4. Process `onPose` only as a conditional native candidate, and acknowledge its
-   exact `ackToken`. There is one outstanding pose at most; no ACK means no
-   further pose dispatch. Tracking/loss status has a separate coalescing mailbox.
-5. On pause, detach, disable or stop, previous registration is invalid. Native GL
+   exact `ackToken`. There is one outstanding pose at most per native run; no ACK
+   means no further pose dispatch. Always wire `onPoseStatus` from initial mount,
+   including initial idle states, and independently call `acknowledgeStatus` for
+   its exact token. Status owns one outstanding event plus one latest replacement;
+   it cannot grow the JS queue while awaiting acknowledgement. Native reference
+   invalidation is immediate even if status delivery awaits an earlier status ACK.
+   Status transport lasts for the view (including stop/new session) and retires
+   only on dispose; pose transport retires on native-run stop. Retire any old
+   consumer packet handlers before granting a fresh run's camera lease.
+5. On pause, visibility loss, detach, disable or stop, previous registration is invalid. Native GL
    pauses before SDK pause; expensive SDK close runs on one background worker.
    `stop()` means **closing**, not released. Wait for
    `getArcoreCameraLeaseState(token) === 'released'` before opening another
@@ -58,7 +65,8 @@ the packet labels raw `worldFromCamera` and `worldFromReferenceAnchor` with a
 `referenceAnchorFromCamera = inverse(worldFromReferenceAnchor) * worldFromCamera`.
 The reference anchor is created at the first tracked camera location with the
 then-current SDK world axes. Camera/reference tracking loss or GL context reset
-retires it and its ACK scope. A fresh reference epoch requires new registration;
+retires its eligibility. Published transport remains pending until exact receipt ACK;
+only a never-published queued packet can be withdrawn. A fresh reference epoch requires new registration;
 there is no inferred bridge between epochs. These consumer epochs do not claim a
 native world revision API. An anchor's tracking does not prove metric accuracy,
 unchanged map topology, global stability or independent observability.
@@ -110,7 +118,7 @@ or camera imagery enter Git, logs, a hosted inbox or any upload here.
 
 ## Validation status
 
-`controls/PoseContractsCheck.kt` defines 54 authored mechanical checks: source
+`controls/PoseContractsCheck.kt` defines 63 authored mechanical checks: source
 watermark/sealing, exact one-slot acknowledgements, finite/unit quaternion and
 module-local lease lifecycle. They are unrun. They do not test actual ARCore
 tracking, anchor geometry, GL scheduling or Android hardware. See

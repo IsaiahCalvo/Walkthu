@@ -21,19 +21,31 @@ internal class PoseClock {
 internal class PoseAck(private val scope: String) {
   private var ordinal = 0L
   private var pending: String? = null
+  private var published = false
   private var retired = false
   @Synchronized fun offer(): String? {
     if (retired || pending != null || ordinal == Long.MAX_VALUE) return null
     ordinal += 1
+    published = false
     return "$scope:$ordinal".also { pending = it }
   }
+  @Synchronized fun markPublished(token: String): Boolean {
+    if (retired || token != pending || published) return false
+    published = true
+    return true
+  }
   @Synchronized fun acknowledge(token: String): Boolean {
-    if (retired || token != pending) return false
+    if (retired || token != pending || !published) return false
+    pending = null
+    published = false
+    return true
+  }
+  @Synchronized fun withdrawUnpublished(token: String): Boolean {
+    if (retired || token != pending || published) return false
     pending = null
     return true
   }
-  @Synchronized fun invalidate() { pending = null }
-  @Synchronized fun retire() { retired = true; pending = null }
+  @Synchronized fun retire() { retired = true; pending = null; published = false }
 }
 
 internal fun validPose(translation: FloatArray, quaternion: FloatArray): Boolean {

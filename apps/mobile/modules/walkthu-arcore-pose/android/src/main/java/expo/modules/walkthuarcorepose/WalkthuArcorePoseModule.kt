@@ -20,6 +20,7 @@ class WalkthuArcorePoseModule : Module() {
       }
       AsyncFunction("stop") { view: ArcorePoseView -> view.stop("consumer-stop") }
       AsyncFunction("acknowledgePose") { view: ArcorePoseView, token: String -> view.acknowledgePose(token) }
+      AsyncFunction("acknowledgeStatus") { view: ArcorePoseView, token: String -> view.acknowledgeStatus(token) }
       OnViewDestroys { view: ArcorePoseView -> view.dispose() }
     }
   }

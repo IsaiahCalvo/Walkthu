@@ -1,0 +1,69 @@
+{
+  "schema": "walkthu-optional-arcore-source-freeze-v1",
+  "base_git_commit": "32324a3e65cd0a13292966ee9b6a2420755a186f",
+  "status": "source-only-api-tests-runtime-unexecuted",
+  "official_source_body_bytes": 3201490,
+  "authored_checks_defined_not_run": 54,
+  "files": {
+    "apps/mobile/modules/walkthu-arcore-pose/LICENSE": {
+      "sha256": "2425e59f40f5834eead039c4811a543feaf3e23d0c3705215628296a8ff5564b",
+      "bytes": 1241
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/README.md": {
+      "sha256": "c6837b5b9e3c9289440ee8a614369d837b6a660e0e88c61517168d4e6d0b16f1",
+      "bytes": 7578
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle": {
+      "sha256": "9e63cd83c827f66dc357a75c9f3f8b4d3abd88ab1799a0f37b61e1fad91ec7f0",
+      "bytes": 406
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml": {
+      "sha256": "4c50609138aa4720718dd01c04377bd4f4c803b19bcea8c8ff3ef0c09f8d4e8f",
+      "bytes": 485
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": {
+      "sha256": "eac596cac8d73f9c935e84e31a7a183b34abc2a7bf84fcd06a80f069f2676997",
+      "bytes": 23180
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": {
+      "sha256": "30a23ba6906405f91073ea2106ad1ae18739f7ae799a0d4fab70c63960c04b98",
+      "bytes": 3576
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": {
+      "sha256": "7c70d90a5afe7c0d9ffb5e3efecca4fdefc03a82a39910943ad3f46769f44471",
+      "bytes": 1300
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md": {
+      "sha256": "089405e6a08fd9bf5b1fccebf312b91f495394a2b59efb9e3b57bccf637ac122",
+      "bytes": 2286
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt": {
+      "sha256": "00980e7d62e67b310a7f87a50ea9570066e0379d5e319836b29dd62956d92ec0",
+      "bytes": 5226
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json": {
+      "sha256": "9b31ce4a16690d6fe7297ff9efee4b6c057522b3a611bc8f32c7449bba8b5527",
+      "bytes": 125
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/index.ts": {
+      "sha256": "2651b2960cb2f5096ce82514013530e85c65ba30a3d6f4f9fea60869531daa6c",
+      "bytes": 2011
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/package.json": {
+      "sha256": "f74ced87d64563e2de4946f9a646108ad78431f28a61e54c830b5259228a9942",
+      "bytes": 119
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/protocol.md": {
+      "sha256": "896eaccffbdda771334b2dcdd5f57e6307c272d6cc693e5cde0f9f01267d142d",
+      "bytes": 2370
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/source-acquisition.json": {
+      "sha256": "4cb2c1df76aea4868d67104f02e37a600a998502128910ab4cba40fd2460ea97",
+      "bytes": 6084
+    },
+    "docs/research/android-arcore-pose.md": {
+      "sha256": "3dd9b1e5b0ea78c5b046550e1fe898d928e795906b1c741941e1dc3121db151d",
+      "bytes": 10451
+    }
+  }
+}

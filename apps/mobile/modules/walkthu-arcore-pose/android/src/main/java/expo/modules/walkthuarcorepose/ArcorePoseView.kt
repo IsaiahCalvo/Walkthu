@@ -9,6 +9,7 @@ import android.opengl.GLSurfaceView
 import android.os.Build
 import android.os.SystemClock
 import android.view.Surface
+import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
@@ -33,7 +34,7 @@ import javax.microedition.khronos.opengles.GL10
 /** Optional local VIO source. No camera, service install or GL worker is created on mount. */
 class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(context, appContext), DefaultLifecycleObserver {
   override val shouldUseAndroidLayout = true
-  private val onPoseStatus by EventDispatcher<Map<String, Any?>>()
+  private val onPoseStatus by EventDispatcher<Map<String, Any?>>(coalescingKey = { 0.toShort() })
   private val onPose by EventDispatcher<Map<String, Any?>>()
   private val main = ContextCompat.getMainExecutor(context)
   private val closeWorker = Executors.newSingleThreadExecutor { task -> Thread(task, "walkthu-arcore-close") }
@@ -46,10 +47,15 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
   private var closing = false
   private var statusPending = false
   private var latestStatus: Map<String, Any?>? = null
+  private var lastStatusIdentity: List<String?>? = null
   private var statusOrdinal = 0L
+  private val statusAck = PoseAck("status:${UUID.randomUUID()}")
   @Volatile private var maximumReferenceDistanceMetres = 8.0
   private var referenceLimitValid = true
   private var planeUpEvidenceEnabled = false
+  private var initialized = false
+
+  init { initialized = true }
 
   private class Run(val id: String, val lease: String, val session: Session, val serviceSnapshot: Map<String, Any?>, val planeUpEnabled: Boolean) {
     val clock = PoseClock()
@@ -76,6 +82,14 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     owner?.lifecycle?.removeObserver(this)
     owner = null
     super.onDetachedFromWindow()
+  }
+  override fun onVisibilityChanged(changedView: View, visibility: Int) {
+    super.onVisibilityChanged(changedView, visibility)
+    if (initialized && !isShown) stop("view-hidden")
+  }
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    if (initialized && visibility != View.VISIBLE) stop("window-hidden")
   }
   override fun onPause(owner: LifecycleOwner) { stop("activity-paused") }
   override fun onResume(owner: LifecycleOwner) {
@@ -104,6 +118,8 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     if (destroyed) return
     stop("view-destroyed")
     destroyed = true
+    statusAck.retire()
+    synchronized(this) { latestStatus = null }
     owner?.lifecycle?.removeObserver(this)
     owner = null
     closeWorker.shutdown() // Already queued close may finish; new work cannot accumulate.
@@ -111,7 +127,8 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
 
   fun prepareService(disclosureAcknowledged: Boolean): Map<String, Any?> {
     prepared = false
-    if (!enabled || destroyed || closing || run != null) return result("unknown", "not-idle-enabled")
+    if (!enabled || destroyed || closing || run != null || !isShown || windowVisibility != View.VISIBLE || !isAttachedToWindow)
+      return result("unknown", "not-visible-idle-enabled")
     if (!disclosureAcknowledged) return result("unknown", "arcore-terms-disclosure-required")
     val activity = appContext.currentActivity ?: return result("unknown", "activity-missing")
     if (owner?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true)
@@ -144,6 +161,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
   fun start(exclusiveCameraLease: String): Map<String, Any?> {
     if (!enabled || destroyed || !prepared || !referenceLimitValid || run != null || closing)
       return result("unknown", "explicit-preparation-or-close-required")
+    if (!isShown || windowVisibility != View.VISIBLE || !isAttachedToWindow) return result("unknown", "view-not-visible-attached")
     if (owner?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true)
       return result("unknown", "activity-not-resumed")
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
@@ -199,6 +217,11 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
   }
 
   fun acknowledgePose(token: String): Boolean = run?.takeUnless { it.retired }?.ack?.acknowledge(token) ?: false
+  fun acknowledgeStatus(token: String): Boolean {
+    val accepted = statusAck.acknowledge(token)
+    if (accepted) dispatchStatus()
+    return accepted
+  }
 
   fun stop(reason: String): Map<String, Any?> {
     prepared = false
@@ -238,6 +261,9 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
   private fun status(state: String, reason: String, current: Run? = run) {
     synchronized(this) {
       if (destroyed) return
+      val identity = listOf(state, reason, current?.id, current?.referenceEpoch)
+      if (identity == lastStatusIdentity) return
+      lastStatusIdentity = identity
       if (statusOrdinal == Long.MAX_VALUE) return
       statusOrdinal += 1
       latestStatus = mapOf(
@@ -247,18 +273,29 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
         "hardwareQualified" to false, "estimatorAdmission" to false,
         "positionState" to "unknown",
       )
-      if (statusPending) return
+    }
+    dispatchStatus()
+  }
+
+  private fun dispatchStatus() {
+    val token = synchronized(this) {
+      if (destroyed || statusPending || latestStatus == null) return
+      val offered = statusAck.offer() ?: return
       statusPending = true
+      offered
     }
     main.execute {
-      val next = synchronized(this) { statusPending = false; latestStatus.also { latestStatus = null } }
-      if (!destroyed && next != null) onPoseStatus(next)
+      val next = synchronized(this) {
+        statusPending = false
+        latestStatus?.plus("ackToken" to token).also { latestStatus = null }
+      }
+      if (!destroyed && next != null && statusAck.markPublished(token)) onPoseStatus(next)
+      else statusAck.withdrawUnpublished(token)
     }
   }
 
   private fun fail(current: Run, reason: String) {
     if (current.stopScheduled.compareAndSet(false, true)) {
-      current.ack.invalidate()
       main.execute { if (run === current && !current.retired) stop(reason) }
     }
   }
@@ -268,7 +305,6 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     private var width = 1
     private var height = 1
     private fun invalidateReference() {
-      current.ack.invalidate()
       current.referenceEpoch = null
       current.referenceWasTracking = false
       current.anchor?.detach()
@@ -384,7 +420,9 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
         )
         main.execute {
           current.poseDispatchPending.set(false)
-          if (!destroyed && run === current && !current.retired && current.referenceEpoch == reference) onPose(packet)
+          if (!destroyed && run === current && !current.retired && !current.stopScheduled.get() && current.referenceEpoch == reference) {
+            if (current.ack.markPublished(token)) onPose(packet)
+          } else current.ack.withdrawUnpublished(token)
         }
       } catch (failure: Exception) { fail(current, "update-${failure.javaClass.simpleName}") }
     }

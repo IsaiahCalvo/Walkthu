@@ -30,5 +30,5 @@ transforms. Optional defaultoff SDK horizontal-plane evidence visits at most32
 updated trackables, stores at most8 tracked upward normals, and requires all
 pairwise directions within one degree; incomplete/invalid/disagreeing stays
 UNKNOWN. This is a fixed metadata-consistency gate, not a physical accuracy
-threshold, plane-floor label or future movement authority.54 authored controls
+threshold, plane-floor label or future movement authority.63 authored controls
 remain unrun; no target sensor data/labels were accessed or tuned against.
