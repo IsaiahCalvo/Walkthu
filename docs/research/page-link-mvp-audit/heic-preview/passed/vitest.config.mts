@@ -1,0 +1,2 @@
+import {defineConfig} from "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/config.js";
+export default defineConfig({cacheDir:"/tmp/walkthu-heic-checks/vite-cache",resolve:{alias:{"@":"/workspace/scratch/indoor-runtime/apps/web/src"}},test:{root:"/workspace/scratch/page-link-mvp-audit/apps/web",environment:"node",setupFiles:["/workspace/scratch/page-link-mvp-audit/apps/web/src/test/web-storage.ts"],include:["src/components/viewer/page-links/{heic-page-preview,page-preview-session}.test.ts"],maxWorkers:1,fileParallelism:false,testTimeout:5000,hookTimeout:10000}});

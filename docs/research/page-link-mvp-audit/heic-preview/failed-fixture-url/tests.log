@@ -1,0 +1,25 @@
+
+ RUN  v4.1.10 /workspace/scratch/page-link-mvp-audit/apps/web
+
+ ❯ src/components/viewer/page-links/heic-page-preview.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/viewer/page-links/heic-page-preview.test.ts [ src/components/viewer/page-links/heic-page-preview.test.ts ]
+TypeError: The URL must be of scheme file
+ ❯ src/components/viewer/page-links/heic-page-preview.test.ts:8:32
+      6| import { createPagePreviewSession } from "./page-preview-session";
+      7|
+      8| const fixture = new Uint8Array(readFileSync(new URL("./fixtures/author…
+       |                                ^
+      9| const signal = () => new AbortController().signal;
+     10| afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  7 passed (7)
+   Start at  22:00:40
+   Duration  6.71s (transform 472ms, setup 120ms, import 440ms, tests 250ms, environment 4.13s)
+

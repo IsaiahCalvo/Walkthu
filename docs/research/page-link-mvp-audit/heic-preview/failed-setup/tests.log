@@ -1,0 +1,19 @@
+
+ RUN  v4.1.10 /workspace/scratch/page-link-mvp-audit/apps/web
+
+ ❯ src/components/viewer/page-links/heic-page-preview.test.ts (0 test)
+ ❯ src/components/viewer/page-links/page-preview-session.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/viewer/page-links/heic-page-preview.test.ts [ src/components/viewer/page-links/heic-page-preview.test.ts ]
+ FAIL  src/components/viewer/page-links/page-preview-session.test.ts [ src/components/viewer/page-links/page-preview-session.test.ts ]
+Error: Cannot find module '/@fs/workspace/scratch/indoor-runtime/apps/web/src/test/web-storage.ts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  21:59:50
+   Duration  15.06s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 13.71s)
+

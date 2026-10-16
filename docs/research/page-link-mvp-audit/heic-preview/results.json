@@ -1,0 +1,163 @@
+{
+  "schema": "walkthu-page-link-heic-results-v1",
+  "source_commit": "236c69c1903fe3814c15f8388a372fb4eb523730",
+  "status": "focused-checks-passed",
+  "tests": {
+    "files": 2,
+    "passed": 21,
+    "failed": 0,
+    "real_codec": "heic-decode@2.1.0, installed libheif-js WASM",
+    "canvas_boundary": "authored jsdom canvas; actual HEIC bytes and RGBA decoded, browser drawing not executed",
+    "lossy_pixel_control": "mean absolute RGB error <30 against exact area-resized authored PNG; actual numerical mean not logged"
+  },
+  "source_files": {
+    "apps/web/src/components/viewer/page-links/heic-page-preview.ts": "7773c659e6c5023a1d9ac5c872072933fb21074f04dbc4c58cac89b41a83af19",
+    "apps/web/src/components/viewer/page-links/heic-page-preview.test.ts": "a04c3521839d5d9be0f0b4caf86c1a9a658b1edeede89dd034e529ab14f295c0",
+    "apps/web/src/components/viewer/page-links/page-preview-session.ts": "9e19a0a732c4328bbdf2e5adb62b0ca0c8331529ec8c2f150f600c74a183d550",
+    "apps/web/src/components/viewer/page-links/page-preview-session.test.ts": "b59b24eb0807b0ec8c5eb1bd2569e750d363282910b299edf651a344ed110c0e",
+    "apps/web/src/components/viewer/page-links/fixtures/authored-page.heic": "e09d12b946c2692042b6efe8011ff198624addb70f860948705c2e4b613dd6d8",
+    "apps/web/src/components/viewer/page-links/fixtures/authored-page.rgb": "aa137bbad55d55066b4848cc0ef6feb621555d5063c02c960422272ed7e95805"
+  },
+  "tools": {
+    "/usr/bin/ffmpeg": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "/usr/lib/x86_64-linux-gnu/libx265.so.215": "9bc81380a0ffefeff2dc18bc67858d5e65a691c14b0cb1a45131e6c1f64a3fa7",
+    "/usr/bin/magick-im7.q16": "3a2aef540af10c1bb1b7ec7204ccd8991a31b194451d93ac87d8c0fc9d36c233",
+    "/usr/lib/x86_64-linux-gnu/libheif.so.1": "72fa0d914abe972a6e4157c1f601b4d29f93b514ca375a4a8eb034e98b1deaba"
+  },
+  "decoder_sources": {
+    "/workspace/scratch/page-link-mvp-audit/node_modules/heic-decode/package.json": "09260e8245ad8d44ba69e9de966b6c01b2a34406d59fa2a9a368af52300d9c4b",
+    "/workspace/scratch/page-link-mvp-audit/node_modules/heic-decode/index.js": "b859430727d74d6f956a6ea5e6c1a1b2be7f6d0e9135afc2116bc93d19269003",
+    "/workspace/scratch/page-link-mvp-audit/node_modules/heic-decode/lib.js": "5d9225ef0a8c55622f54d4a805c641ce355626bb3242dc67b5d8decc4ec94f0e",
+    "/workspace/scratch/page-link-mvp-audit/node_modules/libheif-js/package.json": "d0f77d41626e23135505d130b3c5c9b3398a600ca32ff024c2f720054a4c2153"
+  },
+  "fixture": {
+    "source_git_commit": "adf0a01d01c99c710edff3ab604b88785f9b680d",
+    "source_path": "apps/web/public/dev-page-link-fixtures/image-page.png",
+    "source_sha256": "8305e09de3e20f59120f16e17d81a9426cb8fe84d3d13ad29c36041447fa3bd5",
+    "source_origin_commit": "19cae6b25ccff06b86efa95c9cddbf55b59f97bd",
+    "output_bytes": 2761,
+    "dimensions": [
+      32,
+      24
+    ],
+    "prefix_hex": "000000186674797068656963000000006d6966316865696300000a676d657461",
+    "license": "MIT, Walkthu contributors; existing page-links/LICENSE retained; synthetic authored fixture only",
+    "no_download": true,
+    "imagemagick": "HEIC read-only; no ImageMagick encoding attempted",
+    "encoder": "cached FFmpeg/libx265 one frame, one codec thread, pools disabled; stdlib wrapper preserves hvcC and coded sample",
+    "encoder_monitor_limit": "50ms process-group RSS samples, not an exact peak-memory/thread certificate"
+  },
+  "attempts": [
+    {
+      "status": "failed-preflight",
+      "wall_s": 2.1340714360121638,
+      "reason": "nonexistent /usr/local/bin/python; no encoder started"
+    },
+    {
+      "status": "derived-fixture",
+      "wall_s": 0.5063250950188376
+    },
+    {
+      "status": "failed-setup",
+      "wall_s": 19.19003012997564,
+      "reason": "Vite refused external setup path, zero tests collected"
+    },
+    {
+      "status": "failed-fixture-url",
+      "wall_s": 21.492414414009545,
+      "reason": "Vite transformed new URL fixture to HTTP; seven existing tests passed, HEIC suite zero collected"
+    },
+    {
+      "status": "passed",
+      "wall_s": 46.44601929100463
+    }
+  ],
+  "cumulative_observed_stage_wall_s": 89.7688603660208,
+  "cumulative_cap_s": 120,
+  "timing_limit": "Sum of separate measured execution intervals; no continuous end-to-end task-wall or exact post-receipt-publication duration claimed. Source preparation excluded.",
+  "phases": [
+    {
+      "name": "tests",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-heic-checks/vitest.config.mts",
+        "--maxWorkers=1",
+        "--no-cache"
+      ],
+      "cap_s": 40,
+      "pid": 343766,
+      "exit_code": 0,
+      "wall_s": 10.590531393012498,
+      "failure": null,
+      "remaining_group": [],
+      "log_sha256": "6a6cc1c982bda9e06bbb283a8f31f94a40ea9b636861a726443eab37b09d9c34"
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/page-links/heic-page-preview.ts",
+        "src/components/viewer/page-links/heic-page-preview.test.ts",
+        "src/components/viewer/page-links/page-preview-session.ts",
+        "src/components/viewer/page-links/page-preview-session.test.ts"
+      ],
+      "cap_s": 25,
+      "pid": 343843,
+      "exit_code": 0,
+      "wall_s": 11.892013081000187,
+      "failure": null,
+      "remaining_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "types",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "-p",
+        "/tmp/walkthu-heic-checks/tsconfig.json"
+      ],
+      "cap_s": 40,
+      "pid": 343943,
+      "exit_code": 0,
+      "wall_s": 22.75507144801668,
+      "failure": null,
+      "remaining_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "resource_policy": {
+    "cpu": 0,
+    "heap_mib": 256,
+    "projected_conservative_cap_gib": 15,
+    "tmp_reserve_mib": 512,
+    "overlay_reserve_mib": 128,
+    "output_cap_mib": 16,
+    "sample_interval_s": 0.5,
+    "oom_delta": 0,
+    "all_declared_groups_absent": true,
+    "source_unchanged": true
+  },
+  "limitations": [
+    "No new Chromium/server/real browser canvas check",
+    "Scoped source/test TypeScript check; no full web typecheck/build/full verify",
+    "No customer files/upload, physical fix/graph/engine/calibration changes",
+    "Original setup failures remain failed"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/page-link-mvp-audit/docs/research/page-link-mvp-audit/heic-preview/derive-fixture.py",
+    "/tmp/walkthu-heic-source.png",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/fixtures/authored-page.heic",
+    "/tmp/walkthu-heic-derive-actual"
+  ],
+  "elapsed_s": 0.5063250950188376,
+  "exit_code": 0,
+  "failure": null,
+  "peak_group_rss_bytes": 10711040,
+  "peak_group_threads": 1,
+  "group_absent": true,
+  "memory_cap_bytes": 134217728,
+  "wall_cap_s": 30,
+  "output_cap_bytes": 1048576
+}
