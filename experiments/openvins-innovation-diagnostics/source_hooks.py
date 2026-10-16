@@ -27,6 +27,8 @@ REPLACEMENTS = {
     TARGETS[2]: (
         ('#include "utils/walkthu_imu_observer.h"', '#include "utils/walkthu_imu_observer.h"\n#include "update/walkthu_innovation_observer.h"'),
         ('    std::int64_t epoch = integer(argv[5]);', '    walkthu_innovation::start();\n    std::int64_t epoch = integer(argv[5]);'),
+        ('    ObservedManager manager(params);',
+         '    ObservedManager manager(params);\n    walkthu_innovation::register_engine(manager.get_state());'),
         ('      cv::Mat original = cv::imread(camera.path, cv::IMREAD_UNCHANGED);',
          '      walkthu_innovation::begin_camera(query, camera.ns, imus[next_imu - 1].ns);\n'
          '      cv::Mat original = cv::imread(camera.path, cv::IMREAD_UNCHANGED);'),
@@ -76,7 +78,7 @@ def prepare_overlay(source, output):
     output.mkdir()
     for name, text in modified.items():
         target = output / name; target.parent.mkdir(parents=True, exist_ok=True); target.write_text(text)
-    for name in ("walkthu_innovation_observer.h", "walkthu_innovation_observer.cpp"):
+    for name in ("walkthu_innovation_observer.h", "walkthu_innovation_observer.cpp", "capture_ownership.h"):
         (output / "ov_msckf/src/update" / name).write_bytes((HERE / name).read_bytes())
     receipt = {"status": "source-overlay-only", "source_root": str(source), "overlay": str(output),
                "primary_source_files": pins["primary_source_files"], "wall_s": time.monotonic() - started,

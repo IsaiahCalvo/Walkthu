@@ -1,0 +1,181 @@
+{
+  "schema": "walkthu-openvins-innovation-initial-independent-source-review-v1",
+  "status": "source-findings-awaiting-owner-amendment",
+  "passed": false,
+  "reviewed_commit": "c7b0f76bf0ce9f17e6be925a412991f792680cbc",
+  "source_freeze_sha256": "8ce87bf012c7341308253ce2bab1a1b58470859ca689a28531bcba7a0247a454",
+  "check_count": 38,
+  "checks": [
+    {
+      "check": "exact original9file freeze",
+      "passed": true
+    },
+    {
+      "check": "originalsource PROTOCOL.md",
+      "passed": true
+    },
+    {
+      "check": "originalsource diagnostic_contract.py",
+      "passed": true
+    },
+    {
+      "check": "originalsource process_stream.py",
+      "passed": true
+    },
+    {
+      "check": "originalsource source-hooks.patch",
+      "passed": true
+    },
+    {
+      "check": "originalsource source-pins.json",
+      "passed": true
+    },
+    {
+      "check": "originalsource source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "originalsource test_diagnostics.py",
+      "passed": true
+    },
+    {
+      "check": "originalsource walkthu_innovation_observer.cpp",
+      "passed": true
+    },
+    {
+      "check": "originalsource walkthu_innovation_observer.h",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/cmake/ROS1.cmake",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/walkthu_calibration_driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/src/update/UpdaterHelper.cpp",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/src/state/State.h",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_msckf/src/state/StateOptions.h",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_core/src/types/PoseJPL.h",
+      "passed": true
+    },
+    {
+      "check": "exact primary/supporting source ov_core/src/types/Vec.h",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/#include \"UpdaterMSCKF.h\"",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/  // Return if no features",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    if (ct_meas < 2) {",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    if (!success_tri || !success_refine) {",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/    // Check if we should delete or not",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/src/update/UpdaterMSCKF.cpp/  // Our noise is isotropic, so make it here after our compression",
+      "passed": true
+    },
+    {
+      "check": "all original source lines retained ov_msckf/src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/cmake/ROS1.cmake/        src/update/UpdaterMSCKF.cpp",
+      "passed": true
+    },
+    {
+      "check": "all original source lines retained ov_msckf/cmake/ROS1.cmake",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/#include \"utils/walkthu_imu_observer.h\"",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/    std::int64_t epoch = integer(argv[5]);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/      cv::Mat original = cv::imread(camera.path, cv::IMREAD_UNCHANGED);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/      manager.feed_measurement_camera(packet);",
+      "passed": true
+    },
+    {
+      "check": "unique additive anchor ov_msckf/walkthu_calibration_driver.cpp/    }",
+      "passed": true
+    },
+    {
+      "check": "all original source lines retained ov_msckf/walkthu_calibration_driver.cpp",
+      "passed": true
+    },
+    {
+      "check": "AST only diagnostic_contract.py",
+      "passed": true
+    },
+    {
+      "check": "AST only process_stream.py",
+      "passed": true
+    },
+    {
+      "check": "AST only source_hooks.py",
+      "passed": true
+    },
+    {
+      "check": "AST only test_diagnostics.py",
+      "passed": true
+    },
+    {
+      "check": "20authored definitions NOT RUN",
+      "passed": true
+    }
+  ],
+  "blockers": [
+    {
+      "id": "async-owner-context",
+      "finding": "Update constructor binds only mutable globalcamera_open/cameras; an updater starting on another thread during newer window may attach to that newer target. Bind registered driver-thread/camera owner plus actual state lifetime; unsupported async/cross-engine activity must fail capture."
+    },
+    {
+      "id": "boolean-camera-context",
+      "finding": "Update/end tuple equality can accept True as camera1. Require exact nonboolean integer identities/counters throughout packet context/footer."
+    }
+  ],
+  "math_review": "Existing copied NIS/DOF/threshold precede original gate; accepted compressedJacobian snapshot precedes unchangedEKF update. IsotropicR whitening and fixed512px/1distortion/1rad/1m scales are conditional diagnostic conventions. Normalized-nuisance SVDspan projection/no prior/frozen tolerance appropriate localproxy, never globalobservability certificate or calibrationaccuracy.",
+  "tests_imports_numerical_or_native_data_executed": false,
+  "native_qualified_positions": 0,
+  "limits": [
+    "Initial exact immutable source checkpoint only; future corrected source requires separate final SHA binding.",
+    "20authored controls unrun; no NumPy/project imports, numericaltest, overlayexecution, compiler/loader/candidate/sensor/K/reference/pose-label reads.",
+    "No solver/seed/noise/gate changes permitted; source-only additivity does not establish compilednative parity or capturedcorrectness.",
+    "Source packet/localrank/innovation metadata cannot promote metric tracking or replace missingextrinsics/camera calibration."
+  ]
+}

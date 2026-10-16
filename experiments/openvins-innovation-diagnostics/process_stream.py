@@ -15,6 +15,10 @@ def exact_ns(value):
     return int(value)
 
 
+def exact_count(value, expected):
+    return type(value) is int and value == expected
+
+
 def process_packets(packets, deadline, expected_cameras=MAX_CAMERAS):
     if type(expected_cameras) is not int or not 1 <= expected_cameras <= MAX_CAMERAS:
         raise ValueError("Fixed camera denominator invalid")
@@ -31,9 +35,11 @@ def process_packets(packets, deadline, expected_cameras=MAX_CAMERAS):
             raise ValueError("Diagnostic schema/order invalid or trailing packets")
         kind = row.get("type")
         if not started:
-            if (kind != "start" or row.get("expected_cameras") != expected_cameras or
+            if (kind != "start" or not exact_count(row.get("expected_cameras"), expected_cameras) or
+                    not exact_count(row.get("max_updates"), MAX_UPDATES) or
+                    not exact_count(row.get("max_bytes"), MAX_STREAM_BYTES) or
                     row.get("global_observability_certificate") is not False or row.get("seed_selected") is not None or
-                    row.get("native_qualified_positions") != 0):
+                    not exact_count(row.get("native_qualified_positions"), 0)):
                 raise ValueError("Frozen diagnostic stream header absent")
             started = True
             continue
@@ -47,7 +53,7 @@ def process_packets(packets, deadline, expected_cameras=MAX_CAMERAS):
             update_count = 0
             last_target = target
         elif kind in ("update", "camera_end"):
-            if camera is None or (row.get("query"), exact_ns(row.get("camera_source_ns")),
+            if camera is None or type(row.get("query")) is not int or (row.get("query"), exact_ns(row.get("camera_source_ns")),
                                   exact_ns(row.get("required_raw_bracket_ns"))) != camera:
                 raise ValueError("Stale or unmapped update/ending context")
             if kind == "camera_end":
@@ -74,7 +80,8 @@ def process_packets(packets, deadline, expected_cameras=MAX_CAMERAS):
                             "information": information, "seed_selected": None, "metric_provider_qualified": False})
             updates += 1; update_count += 1
         elif kind == "finish":
-            if camera is not None or cameras != expected_cameras or row.get("cameras") != cameras or row.get("updates") != updates or row.get("native_qualified_positions") != 0:
+            if (camera is not None or cameras != expected_cameras or not exact_count(row.get("cameras"), cameras) or
+                    not exact_count(row.get("updates"), updates) or not exact_count(row.get("native_qualified_positions"), 0)):
                 raise ValueError("Incomplete camera/update stream; retain unknown")
             finished = True
         else:

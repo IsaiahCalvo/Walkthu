@@ -1,0 +1,11 @@
+# Pre-execution context-contract amendment
+
+Initial source c7b0f76/freeze8ce87bf0 and its38-check independent finding720c7e6a are preserved in Git and `history/`. No numerical imports, controls, native build or data execution occurred under that initial method.
+
+The independent review found two blockers. An updater could adopt a newer camera query merely because a global camera window was open; its original thread/state identity was not bound. Separately, Python equality could accept boolean query/counter fields as integer0/1. Those are source admission defects, not measured estimator or calibration failures.
+
+The revised adapter registers the actual driver thread at stream start and the actual manager state immediately after construction. A strong shared owner prevents state-address reuse. Each camera opens a generation token and cannot close with live updater bindings. Constructor, drop counters, gate, matrix capture and destructor require that same active driver thread, strong engine identity and camera generation. Unsupported asynchronous/cross-engine/stale capture fails; no new engine or camera window can silently take over. This supports only the existing synchronous serial driver call chain, with no arbitrary asynchronous adapter qualification. The ownership class is shared by actual observer code and an authored standalone C++ regression source, which remains uncompiled/unexecuted.
+
+Packet query/update/header/footer counters now require exact nonboolean integers. The revised Python control covers false-as-query0 and true-as-query1, boolean update counts and native-position/header/footer counters. The original twenty Python controls remain, with this21st grouped regression added. The separate C++ source exercises actual owner/thread/state/lifetime code, including a late bind during the next camera, live-scope rollover rejection, changed engine rejection and strong lifetime retention. No native ownership result is claimed from Python/static controls.
+
+NIS, solver/gate decisions, compressed Jacobian math, whitening, parameter scales, numerical rank tolerances, prior/seed configurations and the immutable original public6 experiment are unchanged. Independent exact final source review and explicit CPU admission remain required before controls or compiler execution.

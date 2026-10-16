@@ -1,21 +1,26 @@
 {
   "schema": "walkthu-openvins-innovation-source-freeze-v1",
-  "scope": "SOURCE ONLY actual hook overlay, bounded packet observer/processor and twenty unexecuted authored controls; not a built/calibrated/observable provider",
+  "scope": "SOURCE ONLY amended serial owner/state/lifetime and strict packet context contracts; actual hook overlay, bounded packet observer/processor,21 unexecuted Python controls and separate uncompiled C++ ownership regressions",
   "base_commit": "0408e631bbb553f02f30d316a594c4a42ff8c77e",
   "owned_files": {
-    "PROTOCOL.md": "c2b8f475a72b2df02ac913a8b0bb94558c915d21fc74f54bd6ed7ac260b25e06",
+    "AMENDMENT.md": "8ac9af87a21365aa842c939e3d8fed69be6f9b7d2c1d1ada161489119457554f",
+    "PROTOCOL.md": "338e883655ecb2bb2a8c05c0e39dd2cf4c6e4d20eccf539366aa245967d1a606",
+    "capture_ownership.h": "1d5f29201f7776ad47d7c45effe3e29d86d4bc1c9615503d328d265916422b87",
     "diagnostic_contract.py": "440057817877c5d0dd51d1d4983a545ae71b66bde58481d50f67429139ec70d8",
-    "process_stream.py": "fb08588033bf6ccc05188e8d3d2d7c149b3cf7a917567bf94b1b85efb3d53160",
-    "source-hooks.patch": "ce27fdd9f0045c3180180f3c3920cec8b444588354d6560a5f83f990fef923a9",
+    "history/initial-independent-source-audit.json": "720c7e6a4acc13ad6079e4667a5e4c3da018d8ca8fd861fdda9f96dfa36865f7",
+    "history/initial-source-freeze.json": "8ce87bf012c7341308253ce2bab1a1b58470859ca689a28531bcba7a0247a454",
+    "process_stream.py": "21aa2eb57a3e326e921fe64128654e4f1afdc49026438c12671fbb676c4a8ba7",
+    "source-hooks.patch": "a65d31d0affa079a1560dfaa007ece362f69640b8d7bb6fb8b7f235534e7f7e2",
     "source-pins.json": "9c3aad57f5c446e1f8cb5c8cdc9c812be040e6124fbc11449316673e2f69dfd9",
-    "source_hooks.py": "4037065b6a60b8c1742a16628a9ccb0248f3712aa1715e136851c995ce407e36",
-    "test_diagnostics.py": "cb61433e6dec22010f78f268799cebf584f1ca86ca639edf317ce65fd1825abb",
-    "walkthu_innovation_observer.cpp": "67dfa4b8191b593f1b82f54bfec011c861873af44f41f945b2c5aaa21cb592f7",
-    "walkthu_innovation_observer.h": "e7446fb6f6f388be7d9402258174a75c2a49cf2b83f09ed2452df5724816f5f4"
+    "source_hooks.py": "3440de68da367fecc3170c06e82b5630ecc0916b2879e2c66059681f0dd8901c",
+    "test_capture_ownership.cpp": "e2f132d68834e21e786c97b7fc460def270411f6830a52ea7f17a33a42160301",
+    "test_diagnostics.py": "0aae77c29908771a276863bd1b29b451e3f71ea6633b6119a3d309b01fa7d44a",
+    "walkthu_innovation_observer.cpp": "6797aa4a7e75345baf9ca3ecaeb637e4469bed2a0b24db09885504122ef16dad",
+    "walkthu_innovation_observer.h": "f237589a70b6ecb5a9adfcb378fdbf39656232068911a671495c9349178f0ebe"
   },
   "report": {
     "path": "docs/research/openvins-innovation-diagnostics-source.md",
-    "sha256": "f7087c0e3feb8222466a3bf6de37f5b120887f8170da34820e6cd31b86bd5293"
+    "sha256": "80f90fb9de4eab0b817ba606a2d54aa6de981647c480822db82b6c7196d31c03"
   },
   "primary_source_files": {
     "ov_msckf/src/update/UpdaterMSCKF.cpp": "b0c2c51bb7e5a0593702cba93c006304fd9408be0c5b1bbfd79499248a6327b5",
@@ -60,7 +65,7 @@
     "BLAS_NUM_THREADS": "1"
   },
   "controls_outer_cap_s": 20,
-  "authored_controls": 20,
+  "authored_controls": 21,
   "authored_control_names": [
     "test_zero_design_has_zero_local_information",
     "test_orthogonal_unit_scaled_information_rank_eight",
@@ -81,7 +86,8 @@
     "test_unavailable_jacobian_retains_unknown_rank",
     "test_deadline_and_oversized_line_bound",
     "test_actual_pinned_source_patch_only_adds_observer_hooks",
-    "test_changed_or_repeated_source_anchor_refuses_overlay"
+    "test_changed_or_repeated_source_anchor_refuses_overlay",
+    "test_boolean_packet_context_and_header_footer_counters_rejected"
   ],
   "controls_executed": false,
   "numerical_project_imports_executed": false,
@@ -129,5 +135,47 @@
   "seed_selected": null,
   "metric_provider_qualified": false,
   "native_qualified_positions": 0,
-  "next_admission": "Independent exact source ACK, then explicit root20-second control CPU lease; separate future native build/capture protocol still required"
+  "next_admission": "Independent exact source ACK, then explicit root20-second control CPU lease; separate future native build/capture protocol still required",
+  "prior_source_review": {
+    "commit": "c7b0f76bf0ce9f17e6be925a412991f792680cbc",
+    "freeze_path": "history/initial-source-freeze.json",
+    "freeze_sha256": "8ce87bf012c7341308253ce2bab1a1b58470859ca689a28531bcba7a0247a454",
+    "finding_path": "history/initial-independent-source-audit.json",
+    "finding_sha256": "720c7e6a4acc13ad6079e4667a5e4c3da018d8ca8fd861fdda9f96dfa36865f7",
+    "status": "two source-only blockers corrected before execution; old snapshot/finding unchanged"
+  },
+  "capture_owner_contract": {
+    "driver_thread_registered_at_start": true,
+    "actual_manager_state_registered_once": true,
+    "strong_engine_reference": true,
+    "per_camera_generation": true,
+    "live_bindings_block_rollover": true,
+    "constructor_drop_gate_system_destructor_same_owner_required": true,
+    "unsupported_async_or_cross_engine_capture": "fails",
+    "engine_addresses_serialized": false
+  },
+  "strict_context_integer_contract": "Exact nonboolean integer queries/update counters/header/footer counts including zero native-qualified positions",
+  "numerical_body_unchanged_from_initial_sha256": "440057817877c5d0dd51d1d4983a545ae71b66bde58481d50f67429139ec70d8",
+  "ownership_cpp_controls": {
+    "source": "test_capture_ownership.cpp",
+    "uses_same_header_as_actual_observer": true,
+    "compiled_or_executed": false,
+    "future_separate_outer_cap_s": 20,
+    "compiler_path": "/usr/bin/x86_64-linux-gnu-g++-14",
+    "compiler_previously_frozen_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "compile_command": [
+      "/usr/bin/x86_64-linux-gnu-g++-14",
+      "-std=c++17",
+      "-O0",
+      "-pthread",
+      "-UNDEBUG",
+      "experiments/openvins-innovation-diagnostics/test_capture_ownership.cpp",
+      "-o",
+      "FRESH_EXTERNAL_DIRECTORY/ownership-control"
+    ],
+    "execute_command": [
+      "FRESH_EXTERNAL_DIRECTORY/ownership-control"
+    ],
+    "admission": "Separate parent compiler/execution lease required; not part of the frozen21-Python-control command"
+  }
 }

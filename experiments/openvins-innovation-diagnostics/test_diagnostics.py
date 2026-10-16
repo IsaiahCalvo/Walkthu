@@ -45,7 +45,7 @@ def counts(accepted=1, rejected=0, short=0, triangulation=0):
 def stream(update=None):
     common = {"schema": "walkthu-openvins-innovation-v1"}
     context = {"query": 0, "camera_source_ns": "100", "required_raw_bracket_ns": "105"}
-    rows = [dict(common, type="start", expected_cameras=1, global_observability_certificate=False,
+    rows = [dict(common, type="start", expected_cameras=1, max_updates=2048, max_bytes=67108864, global_observability_certificate=False,
                  seed_selected=None, native_qualified_positions=0), dict(common, type="camera_begin", **context)]
     if update:
         rows.append(dict(common, type="update", **context, **update))
@@ -207,6 +207,30 @@ class DiagnosticControls(unittest.TestCase):
         sources = {name: (Path(pins["source_root"]) / name).read_text() for name in TARGETS}
         sources[TARGETS[0]] += '\n#include "UpdaterMSCKF.h"\n'
         with self.assertRaises(ValueError): patched_sources(sources)
+
+    def test_boolean_packet_context_and_header_footer_counters_rejected(self):
+        base = stream(update_packet())
+        cases = []
+        for index, field, value in ((0, "expected_cameras", True), (0, "native_qualified_positions", False),
+                                    (0, "max_updates", True), (0, "max_bytes", True),
+                                    (2, "query", False), (2, "update", False),
+                                    (3, "query", False), (3, "updates", True),
+                                    (4, "cameras", True), (4, "updates", True),
+                                    (4, "native_qualified_positions", False)):
+            rows = copy.deepcopy(base); rows[index][field] = value; cases.append((rows, 1))
+        two = copy.deepcopy(base)
+        two[0]["expected_cameras"] = 2
+        second = copy.deepcopy(base[1:4])
+        for row in second:
+            row.update(query=1, camera_source_ns="200", required_raw_bracket_ns="205")
+        second[1]["update"] = 1
+        two[-1].update(cameras=2, updates=2)
+        two[-1:-1] = second
+        for index in (5, 6):
+            rows = copy.deepcopy(two); rows[index]["query"] = True; cases.append((rows, 2))
+        for rows, cameras in cases:
+            with self.subTest(packet=rows), self.assertRaises(ValueError):
+                process_packets(rows, time.monotonic() + 5, expected_cameras=cameras)
 
 
 if __name__ == "__main__":
