@@ -11,6 +11,7 @@ from pathlib import Path
 import time
 import sys
 from pipeline import MotionActivityAdmissionPipeline
+from admission import exact_ns
 
 HERE = Path(__file__).resolve().parent
 FILES = {
@@ -125,15 +126,80 @@ def rows(path, labels=False):
             yield event, {'index':index,'ns':ns,'source_segment':segment,'invalid':not valid or ns is None}, label
 
 
+SCOPE_KEYS = ['source_clock', 'frame_id', 'epoch', 'adapter_epoch', 'clock_kind']
+
+
+def scope(provenance):
+    return None if not provenance else [provenance.get(key) for key in SCOPE_KEYS]
+
+
 def compact(cue, current, legacy=False):
-    provenance = cue.get('query_source_provenance')or{}
-    used = cue.get('last_used_source_provenance')or{}
-    target = str(current['ns'])if legacy and current['ns']is not None else cue.get('query_bin_end_ns')
-    return {'k':'reference_query'if legacy else cue['query_kind'],'t':target,'i':current['index'],
-            's':cue['state'],'r':cue['reason'],'seg':current['source_segment'],
-            'n':cue.get('window_samples'),'u':current['index']if legacy else used.get('sample_index'),
-            'ut':str(current['ns'])if legacy and current['ns']is not None else used.get('timestamp_ns'),
-            'a':str(current['ns'])if legacy and current['ns']is not None else provenance.get('source_domain_available_ns'),'ae':provenance.get('adapter_epoch')}
+    provenance = cue.get('source_provenance') if legacy else cue.get('query_source_provenance')
+    provenance = provenance or {}
+    if legacy and provenance:
+        provenance = {**provenance, 'adapter_epoch': 'identity', 'clock_kind': 'distributed-recording'}
+    used = provenance if legacy else (cue.get('last_used_source_provenance') or {})
+    first = cue.get('first_used_source_provenance') or {}
+    query_scope = scope(provenance)
+    encode = lambda value: 0 if scope(value) == query_scope and query_scope is not None else scope(value)
+    target = str(current['ns']) if legacy and current['ns'] is not None else cue.get('query_bin_end_ns')
+    return {'k': 'reference_query' if legacy else cue['query_kind'], 't': target, 'i': current['index'],
+            's': cue['state'], 'r': cue['reason'], 'seg': current['source_segment'],
+            'cs': cue['source_segment'], 'qs': query_scope, 'us': encode(used), 'fs': encode(first),
+            'w0': cue.get('window_start_ns'), 'w1': cue.get('window_end_ns'),
+            'n': cue.get('window_samples'), 'fi': first.get('sample_index'), 'ft': first.get('timestamp_ns'),
+            'u': current['index'] if legacy else used.get('sample_index'),
+            'ut': str(current['ns']) if legacy and current['ns'] is not None else used.get('timestamp_ns'),
+            'qt': str(current['ns']) if legacy and current['ns'] is not None else provenance.get('timestamp_ns'),
+            'a': str(current['ns']) if legacy and current['ns'] is not None else provenance.get('source_domain_available_ns')}
+
+
+def decoded_scope(value, query=None):
+    if type(value) is int and value == 0 and query is not None:
+        return query
+    if type(value) is not list or len(value) != 5 or any(type(v) is not str or not v.strip() or len(v) > 128 for v in value):
+        raise ValueError('Exact bounded source scope required')
+    return tuple(value)
+
+
+def paired_window_identity(row):
+    query_scope = decoded_scope(row['qs'])
+    if query_scope[4] not in {'distributed-recording', 'native-source'}:
+        raise ValueError('Unqualified clock cannot claim an actual measured window')
+    if type(row['cs']) is not int or row['cs'] < 0 or type(row['seg']) is not int or row['seg'] < 0:
+        raise ValueError('Explicit candidate and raw continuity segments required')
+    target, query = exact_ns(row['t']), exact_ns(row['qt'])
+    if target > query or (row['a'] is not None and exact_ns(row['a']) < query):
+        raise ValueError('Query cannot consume a future source sample')
+    if row['w0'] is None and row['w1'] is None:
+        if row['s'] != 'unknown':
+            raise ValueError('Startup without full window must stay unknown')
+        return None
+    start, end = exact_ns(row['w0']), exact_ns(row['w1'])
+    if end - start != 4_000_000_000 or target != end:
+        raise ValueError('Exact complete four-second window required')
+    first_scope = decoded_scope(row['fs'], query_scope)
+    used_scope = decoded_scope(row['us'], query_scope)
+    if first_scope != query_scope or used_scope != query_scope:
+        raise ValueError('Query/window first/last source scope mismatch')
+    if any(type(row[k]) is not int or row[k] < 0 for k in ['fi', 'u', 'i']):
+        raise ValueError('Exact used-source row identities required')
+    first, last = exact_ns(row['ft']), exact_ns(row['ut'])
+    if not row['fi'] <= row['u'] <= row['i'] or not start <= first <= last < end:
+        raise ValueError('Used source samples do not belong to scored window')
+    # Adapter epochs and actual used indices differ by method; raw scope/window must match.
+    return (row['seg'], query_scope[0], query_scope[1], query_scope[2], query_scope[4], start, end, target)
+
+
+def paired_summary(left, right):
+    shared = set(left) & set(right)
+    coarse_left = {(key[0], key[-1]) for key in left}
+    coarse_right = {(key[0], key[-1]) for key in right}
+    shared_coarse = {(key[0], key[-1]) for key in shared}
+    return {'matched_queries': len(shared), 'fifty_only': len(set(left)-set(right)),
+            'twenty_only': len(set(right)-set(left)),
+            'same_query_different_window_or_scope': len((coarse_left & coarse_right)-shared_coarse),
+            'state_disagreements': sum(left[key] != right[key] for key in shared)}
 
 
 def observe_interval(histogram, value):
@@ -147,9 +213,17 @@ def predict(path, folder, original_type, artifact_budget):
     methods = {'original50':original_type(),'timebin50':MotionActivityAdmissionPipeline(50),
                'retained20':MotionActivityAdmissionPipeline(20,derived_from_50hz=True)}
     handles = {name:(folder/(name+'.jsonl')).open('x')for name in METHODS}
+    handles['evaluation-slots']=(folder/'evaluation-slots.jsonl').open('x')
     size = Counter();totals={name:Counter()for name in METHODS};reasons={name:Counter()for name in METHODS}
+    def write_line(name, value):
+        line=json.dumps(value,separators=(',',':'),allow_nan=False)+'\n';length=len(line.encode())
+        size[name]+=length;artifact_budget['bytes']+=length
+        if size[name]>FILE_CAP or artifact_budget['bytes']>TREE_CAP-FILE_CAP:
+            raise ValueError('Bounded decision/combined output cap with metadata reserve')
+        handles[name].write(line)
     raw_rows = invalid = 0
     previous_raw = previous_selected = None
+    evaluation_anchor=evaluation_segment=evaluation_target=None;evaluation_count=0
     raw_intervals=Counter();selected_intervals=Counter();selection_schedule_lag=Counter();selection_raw_age=Counter()
     try:
         for event, current, _ in rows(path,labels=False):
@@ -158,6 +232,16 @@ def predict(path, folder, original_type, artifact_budget):
                 if previous_raw is not None and previous_raw[0]==current['source_segment']:
                     observe_interval(raw_intervals,current['ns']-previous_raw[1])
                 previous_raw=(current['source_segment'],current['ns'])
+            if current['invalid']:
+                evaluation_anchor=None
+            elif evaluation_anchor is None or evaluation_segment!=current['source_segment']:
+                evaluation_anchor=current['ns'];evaluation_segment=current['source_segment'];evaluation_target=evaluation_anchor+100_000_000
+            elif current['ns']>=evaluation_target:
+                if current['ns']>=evaluation_target+100_000_000:
+                    raise ValueError('Evaluation cannot pad unobserved source bins')
+                write_line('evaluation-slots',{'t':str(evaluation_target),'i':current['index'],
+                    'seg':current['source_segment'],'qs':scope(event),'a':str(current['ns'])})
+                evaluation_count+=1;evaluation_target+=100_000_000
             legacy = {'source_clock':event['source_clock'],'frame_id':event['frame_id'],'epoch':event['epoch'],
                       'sample_index':event['sample_index'],'timestamp_ms':current['ns']/1e6 if current['ns']is not None else None,
                       'acceleration_unit':'g','gravity_included':True,'acceleration_g':event['acceleration_g']}
@@ -176,19 +260,13 @@ def predict(path, folder, original_type, artifact_budget):
                 if value is None:
                     continue
                 result = compact(value,current,legacy=name=='original50')
-                line = json.dumps(result,separators=(',',':'),allow_nan=False)+'\n'
-                size[name] += len(line.encode())
-                if size[name]>FILE_CAP:
-                    raise ValueError('Bounded decision file cap')
-                artifact_budget['bytes'] += len(line.encode())
-                if artifact_budget['bytes'] > TREE_CAP-FILE_CAP:
-                    raise ValueError('Bounded combined output cap with metadata reserve')
-                handles[name].write(line)
+                write_line(name,result)
                 totals[name][result['s']]+=1;reasons[name][result['r']]+=1
     finally:
         for handle in handles.values():
             handle.close()
     return {'raw_rows':raw_rows,'invalid_source_rows':invalid,
+            'evaluation_slots':evaluation_count,'evaluation_slot_sha256':sha(folder/'evaluation-slots.jsonl'),
             'observed_source_intervals_ns':dict(raw_intervals),
             'retained20_observed_raw_intervals_ns':dict(selected_intervals),
             'retained20_available_minus_schedule_ns':dict(selection_schedule_lag),
@@ -211,43 +289,101 @@ def label_segments(path):
     return segments
 
 
-def score(path, segments):
-    counts = defaultdict(Counter);excluded=Counter();targets={};cursor=0;queries=0;lag=Counter()
-    with path.open()as source:
+def score(path, segments, evaluation_path=None):
+    counts = defaultdict(Counter)
+    excluded = Counter()
+    diagnostics = Counter()
+    evaluation_reasons = Counter()
+    targets = {}
+    actual = {}
+    legacy = []
+    lag = Counter()
+    with path.open() as source:
         for line in source:
-            row=json.loads(line)
-            if row['k']=='reset' or row['t']is None:
-                excluded['not_scheduled_query']+=1;continue
-            queries+=1;target=int(row['t'])
-            while cursor<len(segments)and segments[cursor]['last']<row['i']:
-                cursor+=1
-            segment=segments[cursor]if cursor<len(segments)else None
-            if row['k']=='completed_bin':
-                key=(row['seg'],target)
-                if key in targets:
-                    raise ValueError('Duplicate scheduled source query')
-                targets[key]=row['s']
-            if row['a']is not None:
-                delay=int(row['a'])-target
-                if delay<0:
-                    raise ValueError('Future target incorrectly scored as available')
-                lag['count']+=1;lag['sum_ns']+=delay;lag['maximum_ns']=max(lag['maximum_ns'],delay)
-            if segment is None or not segment['first']<=row['i']<=segment['last'] or segment['label']not in LABELS:
-                excluded['unscorable_label']+=1
-            elif segment['seg']!=row['seg']or not segment['start']<=target<=segment['end']:
-                excluded['source_or_label_boundary']+=1
-            elif target-segment['start']<1_000_000_000 or segment['end']-target<1_000_000_000:
-                excluded['one_second_boundary_guard']+=1
+            row = json.loads(line)
+            if row['k'] == 'reset' or row['t'] is None:
+                diagnostics['reset_or_unscheduled_cue'] += 1
+                continue
+            if row['k'] == 'completed_bin':
+                full_key = paired_window_identity(row)
+                if full_key is None:
+                    diagnostics['pair_excluded_startup_window'] += 1
+                elif full_key in targets:
+                    raise ValueError('Duplicate actual full-window query')
+                else:
+                    targets[full_key] = row['s']
+                key = (row['seg'], exact_ns(row['t']))
+                if key in actual:
+                    raise ValueError('Duplicate actual scheduled cue')
+                actual[key] = row
+            elif row['k'] == 'reference_query':
+                legacy.append(row)
             else:
-                counts[str(segment['label'])][row['s']]+=1
-    by_class={str(key):{'name':LABELS[key],'support':sum(counts[str(key)].values()),
-                        **{state:counts[str(key)][state]for state in STATES}}for key in sorted(LABELS)}
-    grouped={name:Counter()for name in ['positive','negative']}
-    for label,value in counts.items():
-        grouped['positive'if int(label)in POSITIVE else'negative'].update(value)
-    return {'scheduled_queries':queries,'excluded':dict(excluded),'by_class':by_class,
-            'grouped':{name:{'support':sum(value.values()),**{state:value[state]for state in STATES}}for name,value in grouped.items()},
-            'source_domain_query_availability':dict(lag)},targets
+                raise ValueError('Unknown actual query kind')
+            if row['a'] is not None:
+                delay = exact_ns(row['a'])-exact_ns(row['t'])
+                if delay < 0:
+                    raise ValueError('Future target cannot be available')
+                lag['count'] += 1; lag['sum_ns'] += delay
+                lag['maximum_ns'] = max(lag['maximum_ns'], delay)
+    actual_count = len(actual)
+    matched_actual = set()
+    if evaluation_path is None:
+        queries = legacy
+    else:
+        if legacy:
+            raise ValueError('Original phase reference cannot masquerade as time-bin evaluation')
+        queries = []
+        seen = set()
+        with evaluation_path.open() as source:
+            for line in source:
+                slot = json.loads(line)
+                target = exact_ns(slot['t']); available = exact_ns(slot['a'])
+                raw_scope = decoded_scope(slot['qs'])
+                key = (slot['seg'], target)
+                if key in seen or available < target:
+                    raise ValueError('Invalid duplicate/future evaluation slot')
+                seen.add(key)
+                cue = actual.get(key)
+                state, reason = 'unknown', 'no_candidate_at_observed_source_slot'
+                if cue is not None:
+                    cue_scope = decoded_scope(cue['qs'])
+                    if cue_scope[:3]+cue_scope[4:] != raw_scope[:3]+raw_scope[4:]:
+                        reason = 'source_scope_mismatch'
+                    elif cue['a'] is None or exact_ns(cue['a']) > available or cue['i'] > slot['i']:
+                        reason = 'candidate_not_available_at_evaluation_slot'
+                    else:
+                        state, reason = cue['s'], 'actual_candidate_available'
+                        matched_actual.add(key)
+                # This is an evaluation UNKNOWN, never an invented measured-window cue.
+                queries.append({'t':slot['t'],'i':slot['i'],'seg':slot['seg'],'s':state})
+                evaluation_reasons[reason] += 1
+    cursor = 0
+    for row in queries:
+        target = exact_ns(row['t'])
+        while cursor < len(segments) and segments[cursor]['last'] < row['i']:
+            cursor += 1
+        segment = segments[cursor] if cursor < len(segments) else None
+        if segment is None or not segment['first'] <= row['i'] <= segment['last'] or segment['label'] not in LABELS:
+            excluded['unscorable_label'] += 1
+        elif segment['seg'] != row['seg'] or not segment['start'] <= target <= segment['end']:
+            excluded['source_or_label_boundary'] += 1
+        elif target-segment['start'] < 1_000_000_000 or segment['end']-target < 1_000_000_000:
+            excluded['one_second_boundary_guard'] += 1
+        else:
+            counts[str(segment['label'])][row['s']] += 1
+    by_class = {str(key): {'name': LABELS[key], 'support': sum(counts[str(key)].values()),
+                          **{state: counts[str(key)][state] for state in STATES}} for key in sorted(LABELS)}
+    grouped = {name: Counter() for name in ['positive', 'negative']}
+    for label, value in counts.items():
+        grouped['positive' if int(label) in POSITIVE else 'negative'].update(value)
+    return {'scheduled_queries': len(queries), 'actual_scheduled_cue_queries': actual_count,
+            'actual_cues_not_used_at_evaluation_slot': len(set(actual)-matched_actual) if evaluation_path is not None else 0,
+            'evaluation_unknown_or_available_reasons': dict(evaluation_reasons),
+            'excluded': dict(excluded), 'diagnostics': dict(diagnostics), 'by_class': by_class,
+            'grouped': {name: {'support': sum(value.values()), **{state: value[state] for state in STATES}}
+                        for name, value in grouped.items()},
+            'source_domain_actual_cue_availability': dict(lag)}, targets
 
 
 def main():
@@ -291,11 +427,9 @@ def main():
         for subject in FILES:
             segments=label_segments(cache/(subject+'.csv'));scores={};targets={}
             for method in METHODS:
-                scores[method],targets[method]=score(run/subject/(method+'.jsonl'),segments)
-            left,right=targets['timebin50'],targets['retained20'];shared=set(left)&set(right)
-            paired={'matched_queries':len(shared),'fifty_only':len(set(left)-set(right)),
-                    'twenty_only':len(set(right)-set(left)),
-                    'state_disagreements':sum(left[k]!=right[k]for k in shared)}
+                scores[method],targets[method]=score(run/subject/(method+'.jsonl'),segments,
+                    None if method=='original50' else run/subject/'evaluation-slots.jsonl')
+            paired=paired_summary(targets['timebin50'],targets['retained20'])
             result['subjects'][subject].update(split='diagnostic'if subject in ['S024','S025']else'original-heldout-regression',
                                                scores=scores,paired_timebin50_retained20=paired)
             save()

@@ -97,6 +97,7 @@ class TimeBinActivityAdmission:
                 'position_m': None, 'floor': None, 'physical_stationary_proof': None,
                 'native_hardware_qualification': None, 'source_to_session_mapping': None,
                 'query_source_provenance': copy.deepcopy(source), 'last_used_source_provenance': None,
+                'first_used_source_provenance': None,
                 'query_kind': 'reset', 'query_bin_end_ns': None,
                 'window_start_ns': None, 'window_end_ns': None, 'window_samples': 0,
                 'profile_rate_hz': self.rate_hz, 'source_segment': self.segment,
@@ -129,11 +130,13 @@ class TimeBinActivityAdmission:
         result = self._unknown('insufficient_past_window', clean)
         count = sum(block['samples'] for block in self.blocks)
         result.update(query_kind='completed_bin', query_bin_end_ns=str(edge), window_samples=count,
-                      last_used_source_provenance=copy.deepcopy(self.blocks[-1]['last']))
+                      last_used_source_provenance=copy.deepcopy(self.blocks[-1]['last']),
+                      first_used_source_provenance=copy.deepcopy(self.blocks[0]['first']))
         if len(self.blocks) < WINDOW_BINS:
             return result
         result.update(window_start_ns=str(edge - WINDOW_BINS * BIN_NS), window_end_ns=str(edge),
-                      window_samples=count, last_used_source_provenance=copy.deepcopy(self.blocks[-1]['last']))
+                      window_samples=count, last_used_source_provenance=copy.deepcopy(self.blocks[-1]['last']),
+                      first_used_source_provenance=copy.deepcopy(self.blocks[0]['first']))
         if not PROFILE[self.rate_hz][3] <= count <= PROFILE[self.rate_hz][4]:
             result['reason'] = 'observed_window_cadence_mismatch'
             return result
@@ -169,16 +172,18 @@ class TimeBinActivityAdmission:
         if self.sealed:
             self._clear('context_capacity_requires_fresh_candidate', clean)
             return self.estimate()
-        previous = self.watermarks.get(context)
+        # Adapter continuity epochs reset windows, not the original raw-clock watermark.
+        raw_context = context[:3] + context[4:]
+        previous = self.watermarks.get(raw_context)
         if previous is not None and (stamp <= previous[0] or clean['sample_index'] <= previous[1]):
             self._clear('nonincreasing_source_time_or_index', clean)
             return self.estimate()
-        if context not in self.watermarks and len(self.watermarks) >= MAX_CONTEXTS:
+        if raw_context not in self.watermarks and len(self.watermarks) >= MAX_CONTEXTS:
             self.sealed = True
             self._clear('context_capacity_requires_fresh_candidate', clean)
             return self.estimate()
         # Observed valid clocks survive invalid acceleration/units; replay cannot rewind them.
-        self.watermarks[context] = stamp, clean['sample_index']
+        self.watermarks[raw_context] = stamp, clean['sample_index']
         try:
             magnitude, _ = acceleration(event, clean)
         except ValueError as error:

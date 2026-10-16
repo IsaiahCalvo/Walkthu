@@ -4,8 +4,8 @@
   "environment": {
     "PYTHONDONTWRITEBYTECODE": "1"
   },
-  "source_freeze_sha256": "5cec53c51f3c4832e111c0ddd24e6c3ce042550b44c85cca5375eddbf5da85c5",
-  "source_text_preflight_sha256": "003541795077f508e66dbc07a03f96c4acd1e8f765f1341014941ab12b4c3911",
+  "source_freeze_sha256": "8704efe087f719ad1eac5313f9b57819c4746bff618616e2c0113b7dce87b404",
+  "source_text_preflight_sha256": "c20e5a9e22406f30663c4bb2c319f2084ad0b6d2cc58f15c09826d05be0be2de",
   "serial_phases": [
     {
       "phase": "controls",

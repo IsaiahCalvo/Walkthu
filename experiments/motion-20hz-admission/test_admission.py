@@ -167,13 +167,23 @@ class AdmissionControls(unittest.TestCase):
 
     def test_synthetic_turn_without_magnitude_change_cannot_supply_heading(self):
         left = list(stream(20, 8, 2))
+        for value in left:
+            value['acceleration_g'][0:2] = [.3, .4]
         right = copy.deepcopy(left)
         for value in right[120:]:
             x, y, z = value['acceleration_g']
             value['acceleration_g'] = [-y, x, z]
             value['synthetic_turn_truth_rad'] = math.pi / 2
-        self.assertEqual(decisions(MotionActivityAdmissionPipeline(20), left),
-                         decisions(MotionActivityAdmissionPipeline(20), right))
+        self.assertNotEqual(left[120]['acceleration_g'], right[120]['acceleration_g'])
+        a = decisions(MotionActivityAdmissionPipeline(20), left)
+        b = decisions(MotionActivityAdmissionPipeline(20), right)
+        self.assertEqual([v['state']for v in a], [v['state']for v in b])
+        for first, second in zip(a, b):
+            if first['deviation_g']is not None:
+                self.assertAlmostEqual(first['deviation_g'], second['deviation_g'], places=12)
+                self.assertAlmostEqual(first['periodicity'], second['periodicity'], places=12)
+            self.assertIsNone(second['walking_heading_rad'])
+            self.assertIsNone(second['position_m'])
 
     def test_eighteen_hz_point_sampling_alias_is_not_hardware_evidence(self):
         high = decisions(MotionActivityAdmissionPipeline(20), stream(20, 8, 18))

@@ -1,0 +1,41 @@
+{
+  "status": "prepared-not-executed",
+  "cwd": "/workspace/scratch/motion-20hz-admission",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "source_freeze_sha256": "5cec53c51f3c4832e111c0ddd24e6c3ce042550b44c85cca5375eddbf5da85c5",
+  "source_text_preflight_sha256": "003541795077f508e66dbc07a03f96c4acd1e8f765f1341014941ab12b4c3911",
+  "serial_phases": [
+    {
+      "phase": "controls",
+      "budget_s": 60,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/supervise.py",
+        "--phase",
+        "controls"
+      ]
+    },
+    {
+      "phase": "replay",
+      "budget_s": 240,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/supervise.py",
+        "--phase",
+        "replay"
+      ]
+    }
+  ],
+  "requires": [
+    "independent source review",
+    "parent explicit serial CPU release",
+    "actual same-frozen controls pass before public data"
+  ],
+  "cache": "/workspace/scratch/harth-activity-data",
+  "external": "/workspace/scratch/motion-20hz-admission-external",
+  "new_download_bytes": 0,
+  "new_owner_walks": 0,
+  "native_qualified_positions": 0
+}

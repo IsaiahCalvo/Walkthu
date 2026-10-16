@@ -149,3 +149,23 @@ with persistent pending/failed/complete receipts and cumulative failed costs.
 Raw input/decision rows external, stage artifacts<=256MiB, each<=32MiB, reserve
 1GiB. Only source, input/source hashes and derived aggregate evidence enter Git.
 No application verify while root's V4 exclusive application gate is active.
+
+## Pre-data source-review amendment
+
+See amendment-source-review.md. Initial572e880/source5cec53c5 and independent
+initial review remain preserved before any target data/execution. Exact raw
+clock/frame/raw epoch/clock kind and [window_start,window_end)/query identify
+primary actual window pairs; each method's distinct first/last used source and
+adapter/candidate segments are retained and validated, not forced equal. Warmup,
+reset, one-sided and scope/window mismatch stay explicit.
+
+A separate observed-source100ms evaluation schedule supplies UNKNOWN coverage
+when admission has no usable cue. It does not fabricate feature samples, bins or
+measured windows, and does not recreate a sealed candidate. Label support includes
+these UNKNOWNs. A cue available only after the original evaluation callback/index
+cannot backfill that earlier query. Actual full-window pairing is distinct from
+coverage counts. Raw watermark scopes exclude derived adapter epoch; raw monotonic
+time/index still cannot rewind across a derived window reset. At most8raw scopes
+remain; ninth seals UNKNOWN permanently. Nonzero(.3,.4)→(-.4,.3)turn controls
+replace the no-op lateral rotation; identical hand/walk ambiguity remains separate.
+No numeric classifier/window/gap threshold, split or physical qualification changes.

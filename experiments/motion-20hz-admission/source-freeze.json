@@ -1,20 +1,22 @@
 {
   "scope": "source-only before tests/imports/replay/newtargetrows/metrics",
   "declaration_commit": "3bc12c2",
-  "protocol_sha256": "87dce50173e73603a59e416443089068c904f15fa8c85c5654cbbd54eee816f3",
+  "protocol_sha256": "dea3f9d2befa99d568335a455f27df28377f00aa0af091022a1a3c2942de5b58",
   "files_sha256": {
     ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
     "LICENSE": "a6c235338683980a7eb325231289be3bc0d849e1778638decdd33a344ddfcaef",
-    "README.md": "5213fab2c437dde7182265aa89698999500eb20ca306f2267309f8d61a0d30d7",
-    "admission.py": "9e960c66e897bb12e6e1801a72c6302d62f825ceba05a74667f4e9ca2eb3d041",
+    "README.md": "0a197a7298a2c1f0bc1b6a05ca37bedce89bd69b4896efdf04e03f31600f58ba",
+    "admission.py": "967ee971adf5eb29e26cfd60b521a19e9e7a0d19d5222ab0291691a74f464979",
+    "amendment-source-review.md": "306abd6bea6a932fa1c60d0b708c4ff6c342ed99ca130ac967614e4b492f8df6",
     "capped_entry.py": "47b3a3e94400c211a9a9fa4fa395c9dd6a31919ae51d660f515988c3afc280c7",
-    "controls.py": "93aa4f88260306cbc7101d0b1f99e21a33e26508f528a5657e0bdbda212a9856",
+    "controls.py": "e90e1c9407520964baa0b1806c38e40dbc3937b4a691e80cca0bd239f9932315",
     "pipeline.py": "44f5c441a30a05fc8d0f4350a85b7be79c35df6361e889819190c6ca28c01ce3",
-    "protocol.md": "87dce50173e73603a59e416443089068c904f15fa8c85c5654cbbd54eee816f3",
-    "public_replay.py": "833615f9b2d96f85ab97dff63b28474e25f2dbc3297b53b3ea053498728f7ce1",
-    "retention.py": "6f25d67c37348907ed835d6ca405b4d23ce3805b5e31e1aebe7c7d23c17d33d1",
+    "protocol.md": "dea3f9d2befa99d568335a455f27df28377f00aa0af091022a1a3c2942de5b58",
+    "public_replay.py": "d18aa46f2847f5779dad36299ec2456111b3398fa752d7550bd0e4309970bae3",
+    "retention.py": "83c96a029f2183a26d01c0b50b4dff8275ffcf70dada0a05f6638773ef53ad49",
     "supervise.py": "ce52f909c326567d2fd1a1cfccd9b67d315838ae2f44d574ca1beaf787ba8068",
-    "test_admission.py": "910a40ed39dbedc3504c575c65a5520237cdc3837fa1139bfa9f4b1e6d5e18c8"
+    "test_admission.py": "b5dceabc41f69b5367b452aaf047148b633e56687611f7d3e53585b60fb31c2b",
+    "test_replay_contract.py": "f5d0ec452b7b7e768ab403b260ca7840cb0f4a4026449dfe91012e1ae213db06"
   },
   "interpreter_resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
   "interpreter_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
@@ -28,5 +30,8 @@
     "experiments/basalt-incremental-support/execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
     "experiments/basalt-vio-reactor/processes.py": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4"
   },
-  "source_path_semantics": "owned files and explicit imported-reference whitelist resolved in executing current checkout"
+  "source_path_semantics": "owned files and explicit imported-reference whitelist resolved in executing current checkout",
+  "predata_source_amendment": "exact window/used scope, independent observed-source UNKNOWN slots, no historical backfill, raw watermark vs adapter epoch, nonzero lateral turn",
+  "initial_source_checkpoint": "572e880030016e9f4fd52555fff5487b61aa419f",
+  "initial_review_sha256": "f27978acf0ad501b08d2c979a1b9c0729c80ae42c651f524a40172dedfbe92b2"
 }

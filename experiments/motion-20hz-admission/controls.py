@@ -20,12 +20,17 @@ def fixtures(rate, kind):
             value+=.5
         elif kind=='18hz-point-sampling':
             value+=.1*math.sin(2*math.pi*18*t)
+        xyz=[0.,0.,value]
+        if kind in {'periodic-walk-like','identical-periodic-hand','authored-turn-same-magnitude'}:
+            xyz=[.3,.4,value]
+            if kind=='authored-turn-same-magnitude'and t>=6:
+                xyz=[-.4,.3,value]
         yield {'source_clock':'authored-source-clock','frame_id':'authored-device','epoch':'one',
                'adapter_epoch':'identity','clock_kind':'native-source','sample_index':index,
                'timestamp_ns':str(index*(1_000_000_000//rate)),'raw_timestamp':None,
                'source_domain_available_ns':None,'derived_schedule_target_ns':None,
                'source_to_session_mapping':None,'acceleration_unit':'g','gravity_included':True,
-               'acceleration_g':[0.,0.,value]}
+               'acceleration_g':xyz}
 
 
 def run():
@@ -54,9 +59,13 @@ def run():
                                         'reasons':dict(reasons),'source_packet_sha256':digest.hexdigest(),
                                         'candidate_output_sha256':cue_digest.hexdigest()}
         first=result['cases'][name]['periodic-walk-like']
-        for kind in ['identical-periodic-hand','authored-turn-same-magnitude']:
-            if first!=result['cases'][name][kind]:
-                raise ValueError('Same sensor packets must not invent walking/turn truth')
+        if first!=result['cases'][name]['identical-periodic-hand']:
+            raise ValueError('Same sensor packets must not invent walking truth')
+        turn=result['cases'][name]['authored-turn-same-magnitude']
+        if turn['source_packet_sha256']==first['source_packet_sha256']:
+            raise ValueError('Turn control must actually alter nonzero lateral vectors')
+        if any(turn[key]!=first[key]for key in ['all_query_states','full_window_states']):
+            raise ValueError('Unchanged magnitude cannot invent heading from a turn')
     result['passed']=True
     return result
 

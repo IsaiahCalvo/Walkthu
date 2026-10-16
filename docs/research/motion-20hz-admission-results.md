@@ -48,7 +48,7 @@ unknown denominators, per-class cycling/shuffling failures, unmatched paired
 queries and availability distinctions stay visible. Body-mounted/downsampled
 performance will not qualify native20Hz handheld walking.
 
-Seventeen authored unit checks and a fixed21-case negative/control matrix are
+Twenty-four authored unit checks and a fixed21-case negative/control matrix are
 written, unrun. They cover true20/50cadence mismatch, exact4s closure/last-used
 sample, past-only selection, source/epoch/unit/clock invalidation, bounded memory,
 finite overflow, immutable prefixes/snapshots and hand/walk/turn ambiguity plus
@@ -60,6 +60,30 @@ Prepared execution is the two supervise.py phases in the experiment README:
 failed costs persist, OS child file cap32MiB, stage raw accounting256MiB with
 metadata reserve and explicit free-space reservation. Independent source ACK
 and parent's separate CPU release are required; current application verification
-must finish first. Eight source files passed static AST text parsing without import/execution; this
+must finish first. Nine source files passed static AST text parsing without import/execution; this
 is syntax inspection, not test execution. No test, replay, source module import
 or large-data hash ran.
+
+## Pre-execution review correction
+
+The initial independent source audit f27978acf0ad501b08d2c979a1b9c0729c80ae42c651f524a40172dedfbe92b2
+records23 source/AST/small-pin checks and two findings. Compact output previously
+omitted exact windows/used-source scope, and the turn probe rotated zero lateral
+components. Initial572e880/freeze5cec53c5 are preserved. No target rows, labels,
+new20Hz metrics, tests or source imports were run before correction. The suspected
+execution-helper import issue was explicitly retracted after following its guard.
+
+The amended code preserves query, first/last-used source scope/time/index, exact
+four-second window and candidate/adapter/raw continuity segments. Primary actual
+50/20pairs require the same exact raw scope/window/query; method-specific used
+indices and adapter epochs remain distinct. Nonzero(.3,.4)lateral vectors now
+rotate to(-.4,.3)in the authored turn, with unchanged magnitude and no heading.
+
+Independent100ms observed-source evaluation slots keep missing/reset/capacity/late
+activity cues UNKNOWN inside class support. They do not invent measured windows
+or samples. Late arrivals cannot retrospectively change an earlier UNKNOWN. Raw
+watermarks are keyed separately from derived adapter epochs: an adapter reset
+clears its window but cannot rewind raw time/index or consume a new raw-clock
+entry. Ninth distinct raw scope still seals UNKNOWN; it is never silently evicted
+or recreated. This is source/coverage hardening, not held-out tuning. All24unit
+checks and21controls remain unrun until independent ACK and parent CPU release.

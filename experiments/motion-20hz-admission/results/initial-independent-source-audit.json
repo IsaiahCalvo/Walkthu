@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-motion20hz-initial-independent-source-audit-v1",
+  "result": "changes-requested-source-only",
+  "source_commit": "572e880030016e9f4fd52555fff5487b61aa419f",
+  "source_freeze_sha256": "5cec53c51f3c4832e111c0ddd24e6c3ce042550b44c85cca5375eddbf5da85c5",
+  "check_count": 23,
+  "checks": [
+    "owned source pin .gitignore",
+    "owned source pin LICENSE",
+    "owned source pin README.md",
+    "owned source pin admission.py",
+    "owned source pin capped_entry.py",
+    "owned source pin controls.py",
+    "owned source pin pipeline.py",
+    "owned source pin protocol.md",
+    "owned source pin public_replay.py",
+    "owned source pin retention.py",
+    "owned source pin supervise.py",
+    "owned source pin test_admission.py",
+    "pinned reference source experiments/activity-eligibility/activity.py",
+    "pinned reference source experiments/basalt-incremental-support/execution.py",
+    "pinned reference source experiments/basalt-vio-reactor/processes.py",
+    "AST source parse retention.py",
+    "AST source parse supervise.py",
+    "AST source parse test_admission.py",
+    "AST source parse capped_entry.py",
+    "AST source parse admission.py",
+    "AST source parse controls.py",
+    "AST source parse pipeline.py",
+    "AST source parse public_replay.py"
+  ],
+  "findings": [
+    {
+      "id": "saved-window-identity",
+      "detail": "public compact() currently omits exact window bounds and candidate segment/source scope. Primary paired comparison uses only CSVsegment/querytarget, so a reset/phase-different candidate window may be counted as samewindow. Preserve exact rawclock/frame/rawepoch/continuity+[start,end)/target identity, report each method distinct usedsource/adapter fields and separate mismatched/startup/one-sided counts."
+    },
+    {
+      "id": "turn-control-is-noop",
+      "detail": "The purported synthetic-turn test rotates x=y=0 and controls authoredturn is identical XYZ; add a nonzero lateral vector/permutation preserving magnitude, with headingstillnull. Keep identical-sensor hand/walk ambiguity separately."
+    }
+  ],
+  "positive_scope": [
+    "Native20/50 rawtimestampint64strings and clockkind/unit/gravity unknown handling explicit.",
+    "Derived20 retention selects only latest actual sample<=schedule, tracks sourceavailability/age separately, doesnot interpolate or retimestamp;40/60ms sampleinterval distinction retained.",
+    "8contextmaps seal aftercapacity ratherthan evict/replay; strictvalidclockwatermarks survive malformedacceleration and resets.",
+    "40halfopen100ms bins use only pastsamples, closing sample excluded, observed64..96/160..240 counts required; fixed originalthresholds and nullphysicalheading/pose/floor qualifications.",
+    "Labels not passed to candidate and scored only after all4subjects allpredictionpasses. KnownCCBY4HARTHregression split; noncommercialHAPT/privatephone excluded.",
+    "Cumulativecontrols60/publicreplay240 use pinned helper/OSfilecaps/unknowncleanup guards; no new repeatedsurvey or tuning."
+  ],
+  "retracted_initial_concern": "Execution-helper imports are already transitiveprechecked: pinned e0959936 verifies95b8a60 processes.py before importing. No change needed; earlier message toowner corrected.",
+  "limits": [
+    "Source/AST/smallhashes only; no sourceimport,17authoredtests/21controlmatrix, datasetsrows/sourceCSVhash, scorer/replay/compiler/browser/native or SDK/runtimebroadhash.",
+    "No new20Hz metrics seen; current source not cleared for execution pending findings/finalfreeze.",
+    "Publicretained20 bodymounted data doesnot qualify phone20Hz acquisition/carry/anti-aliasing/heading or physicalmotion.",
+    "Source code caps can legitimately seal after8continuitycontexts; later unknowncoverage mustremain visible, not restartfresh silently."
+  ]
+}

@@ -23,7 +23,7 @@ PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python exper
 PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/motion-20hz-admission/supervise.py --phase replay
 ```
 
-Controls have one cumulative60s budget (17 authored tests plus21 negative/control
+Controls have one cumulative60s budget (24 authored tests plus21 negative/control
 cases), public replay/scoring one cumulative240s budget. Failed actual costs
 persist; interrupted pending attempts cannot silently reset. Public data cannot
 open until the same frozen controls have actually passed/terminated. The process
@@ -36,3 +36,10 @@ before labels; raw inputs/decisions/source timestamps stay outside Git.
 Public acquisition can test a known body-mounted source after causal retention.
 It cannot qualify actual20Hz phone hardware, native acquisition/receipt mapping,
 anti-alias filtering, handheld carry, walking direction or physical stationarity.
+
+The pre-data source-review amendment preserves exact measured-window/raw-scope
+identity, retains method-specific used-source metadata and tests a nonzero-axis
+turn. Independent observed-source evaluation slots count missing/late/sealed
+cues as UNKNOWN without padding measurements or backfilling historical queries.
+Raw watermark scopes are separate from derived adapter window epochs; ninth raw
+scope seals rather than evicts. See amendment-source-review.md and initial audit.

@@ -44,15 +44,16 @@ class PastOnly20HzRetention:
             return {'selected': None, 'reset_reason': str(error)}
         if self.sealed:
             return {'selected': None, 'reset_reason': 'context_capacity_requires_fresh_adapter'}
-        previous = self.watermarks.get(context)
+        raw_context = context[:3] + context[4:]
+        previous = self.watermarks.get(raw_context)
         if previous is not None and (stamp <= previous[0] or clean['sample_index'] <= previous[1]):
             self._reset()
             return {'selected': None, 'reset_reason': 'nonincreasing_source_time_or_index'}
-        if context not in self.watermarks and len(self.watermarks) >= MAX_CONTEXTS:
+        if raw_context not in self.watermarks and len(self.watermarks) >= MAX_CONTEXTS:
             self.sealed = True
             self._reset()
             return {'selected': None, 'reset_reason': 'context_capacity_requires_fresh_adapter'}
-        self.watermarks[context] = stamp, clean['sample_index']
+        self.watermarks[raw_context] = stamp, clean['sample_index']
         try:
             _, xyz = acceleration(event, clean)
         except ValueError as error:

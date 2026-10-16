@@ -8,10 +8,11 @@
     "public_replay.py",
     "retention.py",
     "supervise.py",
-    "test_admission.py"
+    "test_admission.py",
+    "test_replay_contract.py"
   ],
-  "authored_tests_written_not_run": 17,
+  "authored_tests_written_not_run": 24,
   "authored_controls_written_not_run": 21,
   "new_dataset_hash_or_rows_read": false,
-  "source_freeze_sha256": "5cec53c51f3c4832e111c0ddd24e6c3ce042550b44c85cca5375eddbf5da85c5"
+  "source_freeze_sha256": "8704efe087f719ad1eac5313f9b57819c4746bff618616e2c0113b7dce87b404"
 }
