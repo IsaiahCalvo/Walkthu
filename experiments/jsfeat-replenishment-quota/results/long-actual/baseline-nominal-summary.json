@@ -1,0 +1,52 @@
+{
+  "method": "baseline",
+  "case": "nominal",
+  "status": "pending",
+  "expected": 601,
+  "processed": 581,
+  "emitted": 581,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "seeded": 19,
+    "tracked": 544,
+    "unknown": 18
+  },
+  "frontendReasons": {
+    "source-context-seeded": 1,
+    "pixel-correspondences-only": 544,
+    "insufficient-consistent-tracks": 18,
+    "features-reseeded": 18
+  },
+  "providerStates": {
+    "waiting": 34,
+    "conditional": 106,
+    "lost": 441
+  },
+  "providerReasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 25,
+    "optimizer-not-converged": 444,
+    "qualifying-current-graph-lineage": 2,
+    "experimental-current-source-candidate": 106
+  },
+  "candidates": 106,
+  "firstCandidateIndex": 34,
+  "lastCandidateIndex": 139,
+  "sourceRejected": 0,
+  "originalSupport": 369,
+  "graphBeforeNonempty": 389,
+  "graphAfterNonempty": 404,
+  "maximumBeforeAssociatedIds": 69,
+  "maximumAfterAssociatedIds": 69,
+  "optimizerAttempted": 577,
+  "optimizerConverged": 476,
+  "observedPackets": 544,
+  "maximumCurrentObservations": 74,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 140,
+  "maximumKernelCallWallMs": 633.5210000000079,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false
+}

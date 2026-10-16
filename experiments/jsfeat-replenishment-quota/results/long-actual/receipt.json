@@ -1,0 +1,1171 @@
+{
+  "id": "403df1a9-060e-4d44-8620-acfcc9f89575",
+  "status": "failed",
+  "passed": false,
+  "whole_cap_s": 600,
+  "execution_cap_s": 590,
+  "affinity": [
+    2
+  ],
+  "groundTruthRead": false,
+  "cases": {
+    "baseline-nominal": {
+      "status": "failed",
+      "expected": 601,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "baseline",
+        "nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/baseline-nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 90.7670698230213,
+      "summary": {
+        "method": "baseline",
+        "case": "nominal",
+        "status": "pending",
+        "expected": 601,
+        "processed": 581,
+        "emitted": 581,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 19,
+          "tracked": 544,
+          "unknown": 18
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 544,
+          "insufficient-consistent-tracks": 18,
+          "features-reseeded": 18
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 106,
+          "lost": 441
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 444,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 106
+        },
+        "candidates": 106,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 139,
+        "sourceRejected": 0,
+        "originalSupport": 369,
+        "graphBeforeNonempty": 389,
+        "graphAfterNonempty": 404,
+        "maximumBeforeAssociatedIds": 69,
+        "maximumAfterAssociatedIds": 69,
+        "optimizerAttempted": 577,
+        "optimizerConverged": 476,
+        "observedPackets": 544,
+        "maximumCurrentObservations": 74,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 140,
+        "maximumKernelCallWallMs": 633.5210000000079,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "ec5fc0b130c7acaa2e699ba1da55016f28d4b250637d5abc6a37350bb7f6e6eb"
+    },
+    "baseline-prefix": {
+      "status": "completed",
+      "expected": 301,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "baseline",
+        "prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/baseline-prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 59.68296458001714,
+      "summary": {
+        "method": "baseline",
+        "case": "prefix",
+        "status": "completed-offline-source-comparison",
+        "expected": 301,
+        "processed": 301,
+        "emitted": 301,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 7,
+          "tracked": 288,
+          "unknown": 6
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 288,
+          "insufficient-consistent-tracks": 6,
+          "features-reseeded": 6
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 106,
+          "lost": 161
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 164,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 106
+        },
+        "candidates": 106,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 139,
+        "sourceRejected": 0,
+        "originalSupport": 264,
+        "graphBeforeNonempty": 212,
+        "graphAfterNonempty": 219,
+        "maximumBeforeAssociatedIds": 63,
+        "maximumAfterAssociatedIds": 63,
+        "optimizerAttempted": 297,
+        "optimizerConverged": 265,
+        "observedPackets": 288,
+        "maximumCurrentObservations": 68,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 140,
+        "maximumKernelCallWallMs": 1543.3519070000002,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "inputDigest": "db6a8f07c7f9ea28821db7d7560c681fbfe46e52a1f5b93fa460e43acbdc06ca",
+        "rawBytes": 4553081,
+        "sourceSpanS": 15.000629614,
+        "rawSha256": "ccf2848610c0d15064f0eced74b32ce7818df3529f1d48ea27a0be1c69c4a92a",
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "56d617ffb3dd5d07ff54c2defa66bfb692acec13d4fd5edcb1fe1dc584c5fdf0"
+    },
+    "baseline-empty": {
+      "status": "completed",
+      "expected": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "baseline",
+        "empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/baseline-empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 7.6936456819821615,
+      "summary": {
+        "method": "baseline",
+        "case": "empty",
+        "status": "completed-offline-source-comparison",
+        "expected": 1,
+        "processed": 1,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "insufficient-seed-features": 1
+        },
+        "providerStates": {
+          "lost": 1
+        },
+        "providerReasons": {
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 0,
+        "maximumKernelCallWallMs": 105.06799599999977,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "inputDigest": "7c8ab0cf73a61092a8e2ac8f24faf5b7c21037d3cbb7e4def61abff8fe292acb",
+        "rawBytes": 2742,
+        "sourceSpanS": 0,
+        "rawSha256": "b187b3d8b10eb5c682c655ad7b392bb798fd152ef028f432608c66b2e4f752d4",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "bec9779c00e2fea086766ea03b0538b5ae0eb80ca8c5165ca00dfad45855ed6f"
+    },
+    "baseline-frozen": {
+      "status": "completed",
+      "expected": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "baseline",
+        "frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/baseline-frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 7.174830194999231,
+      "summary": {
+        "method": "baseline",
+        "case": "frozen",
+        "status": "completed-offline-source-comparison",
+        "expected": 2,
+        "processed": 2,
+        "emitted": 1,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 1,
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "repeated-pixels-capture-freshness-unknown": 1
+        },
+        "providerStates": {
+          "waiting": 1,
+          "lost": 1
+        },
+        "providerReasons": {
+          "optimizer-warmup": 1,
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 1,
+        "maximumKernelCallWallMs": 86.53482199999962,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "inputDigest": "f4d9ff7cf2671946db9a5f20d4bec2d7c3f518f6c12dd39cef3184a95dcb7ce8",
+        "rawBytes": 9525,
+        "sourceSpanS": 0.050001,
+        "rawSha256": "c6aac454432566de6fae6187790763f9c2207757867772f6fe8ab058c1d26fd7",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "b36a813123d4d32a3e5a2972d3cee06232da5f2bef26f70381e211b9e203f117"
+    },
+    "legacy80-nominal": {
+      "status": "failed",
+      "expected": 601,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "legacy80",
+        "nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/legacy80-nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 93.44669918698492,
+      "summary": {
+        "method": "legacy80",
+        "case": "nominal",
+        "status": "pending",
+        "expected": 601,
+        "processed": 236,
+        "emitted": 236,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 6,
+          "tracked": 225,
+          "unknown": 5
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 225,
+          "insufficient-consistent-tracks": 5,
+          "features-reseeded": 5
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 39,
+          "lost": 163
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 166,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 39
+        },
+        "candidates": 39,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 72,
+        "sourceRejected": 0,
+        "originalSupport": 219,
+        "graphBeforeNonempty": 163,
+        "graphAfterNonempty": 168,
+        "maximumBeforeAssociatedIds": 77,
+        "maximumAfterAssociatedIds": 78,
+        "optimizerAttempted": 232,
+        "optimizerConverged": 214,
+        "observedPackets": 225,
+        "maximumCurrentObservations": 80,
+        "topupEvents": 90,
+        "topupDetectionsAdded": 265,
+        "firstLostIndex": 73,
+        "maximumKernelCallWallMs": 2438.3630550000016,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "b224e8cc90c984fa96f99be815891225c0a94c155c4e8f84251b2dd32947896b"
+    },
+    "legacy80-prefix": {
+      "status": "failed",
+      "expected": 301,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "legacy80",
+        "prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/legacy80-prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 69.37390272700577,
+      "summary": {
+        "method": "legacy80",
+        "case": "prefix",
+        "status": "pending",
+        "expected": 301,
+        "processed": 139,
+        "emitted": 139,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 1,
+          "tracked": 138
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 138
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 39,
+          "lost": 66
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 69,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 39
+        },
+        "candidates": 39,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 72,
+        "sourceRejected": 0,
+        "originalSupport": 137,
+        "graphBeforeNonempty": 110,
+        "graphAfterNonempty": 111,
+        "maximumBeforeAssociatedIds": 77,
+        "maximumAfterAssociatedIds": 77,
+        "optimizerAttempted": 135,
+        "optimizerConverged": 129,
+        "observedPackets": 138,
+        "maximumCurrentObservations": 80,
+        "topupEvents": 32,
+        "topupDetectionsAdded": 39,
+        "firstLostIndex": 73,
+        "maximumKernelCallWallMs": 1512.1144090000016,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "ddee1399585e19d111c69bd6c803f7b40fbd1d3bb4ae8d3314c17aec59302866"
+    },
+    "legacy80-empty": {
+      "status": "failed",
+      "expected": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "legacy80",
+        "empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/legacy80-empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 21.23138320801081,
+      "summary": {
+        "method": "legacy80",
+        "case": "empty",
+        "status": "pending",
+        "expected": 1,
+        "processed": 0,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {},
+        "frontendReasons": {},
+        "providerStates": {},
+        "providerReasons": {},
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": null,
+        "maximumKernelCallWallMs": 0,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "d62c8b46b5b3005e36592a45b2b6d4b472d53df687c779ec7a6f199c0570d996"
+    },
+    "legacy80-frozen": {
+      "status": "failed",
+      "expected": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "legacy80",
+        "frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/legacy80-frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 20.98978070699377,
+      "summary": {
+        "method": "legacy80",
+        "case": "frozen",
+        "status": "pending",
+        "expected": 2,
+        "processed": 0,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {},
+        "frontendReasons": {},
+        "providerStates": {},
+        "providerReasons": {},
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": null,
+        "maximumKernelCallWallMs": 0,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "4cb3628560daeab7ddf0b8082de70076ebcf105f88d1876b97dd97692ef3f232"
+    },
+    "quota60-nominal": {
+      "status": "failed",
+      "expected": 601,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "quota60",
+        "nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/quota60-nominal",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 91.22601635201136,
+      "summary": {
+        "method": "quota60",
+        "case": "nominal",
+        "status": "pending",
+        "expected": 601,
+        "processed": 401,
+        "emitted": 401,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 8,
+          "tracked": 386,
+          "unknown": 7
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 386,
+          "insufficient-consistent-tracks": 7,
+          "features-reseeded": 7
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 109,
+          "lost": 258
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 261,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 109
+        },
+        "candidates": 109,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 142,
+        "sourceRejected": 0,
+        "originalSupport": 378,
+        "graphBeforeNonempty": 302,
+        "graphAfterNonempty": 310,
+        "maximumBeforeAssociatedIds": 69,
+        "maximumAfterAssociatedIds": 69,
+        "optimizerAttempted": 397,
+        "optimizerConverged": 350,
+        "observedPackets": 386,
+        "maximumCurrentObservations": 73,
+        "topupEvents": 107,
+        "topupDetectionsAdded": 327,
+        "firstLostIndex": 143,
+        "maximumKernelCallWallMs": 735.5780049999994,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "ca290b3334781e48903f2ad56966aab95ee4b8af6a27b310e7a9304896dfcbf1"
+    },
+    "quota60-prefix": {
+      "status": "failed",
+      "expected": 301,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "quota60",
+        "prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/quota60-prefix",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 60.889904082985595,
+      "summary": {
+        "method": "quota60",
+        "case": "prefix",
+        "status": "pending",
+        "expected": 301,
+        "processed": 211,
+        "emitted": 211,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "seeded": 4,
+          "tracked": 204,
+          "unknown": 3
+        },
+        "frontendReasons": {
+          "source-context-seeded": 1,
+          "pixel-correspondences-only": 204,
+          "insufficient-consistent-tracks": 3,
+          "features-reseeded": 3
+        },
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 109,
+          "lost": 68
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 71,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 109
+        },
+        "candidates": 109,
+        "firstCandidateIndex": 34,
+        "lastCandidateIndex": 142,
+        "sourceRejected": 0,
+        "originalSupport": 200,
+        "graphBeforeNonempty": 152,
+        "graphAfterNonempty": 156,
+        "maximumBeforeAssociatedIds": 63,
+        "maximumAfterAssociatedIds": 63,
+        "optimizerAttempted": 207,
+        "optimizerConverged": 187,
+        "observedPackets": 204,
+        "maximumCurrentObservations": 68,
+        "topupEvents": 35,
+        "topupDetectionsAdded": 76,
+        "firstLostIndex": 143,
+        "maximumKernelCallWallMs": 1022.3219510000017,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "eec4ccf99509630d84dce5ad1c3bde68bde1aceba83662caa845c56de26d2e89"
+    },
+    "quota60-empty": {
+      "status": "completed",
+      "expected": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "quota60",
+        "empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/quota60-empty",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 11.339456695015542,
+      "summary": {
+        "method": "quota60",
+        "case": "empty",
+        "status": "completed-offline-source-comparison",
+        "expected": 1,
+        "processed": 1,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {
+          "unknown": 1
+        },
+        "frontendReasons": {
+          "insufficient-seed-features": 1
+        },
+        "providerStates": {
+          "lost": 1
+        },
+        "providerReasons": {
+          "source-failure-reset-required": 1
+        },
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 1,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": 0,
+        "maximumKernelCallWallMs": 215.33416600000055,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false,
+        "inputDigest": "7c8ab0cf73a61092a8e2ac8f24faf5b7c21037d3cbb7e4def61abff8fe292acb",
+        "rawBytes": 2815,
+        "sourceSpanS": 0,
+        "rawSha256": "1de0843316e7b5a971378cbe08bcfde4662160d92a725bddab719f20c1903894",
+        "hostRetirement": {
+          "beforeState": "poisoned",
+          "afterState": "poisoned",
+          "reason": "source-failure-reset-required",
+          "activeFinished": false,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        }
+      },
+      "summary_sha256": "1e887ada6f5e0829b258786a1a0a255beb018e0cf9ede8e23c17292d62ee2c1f"
+    },
+    "quota60-frozen": {
+      "status": "failed",
+      "expected": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=256",
+        "--experimental-strip-types",
+        "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs",
+        "quota60",
+        "frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/quota60-frozen",
+        "/tmp/walkthu-jsfeat-replenishment-quota-external/89abc566-e7cf-49ee-a969-384efbca4e36/runtime-pins.json"
+      ],
+      "timed_out": true,
+      "exit_code": null,
+      "adopted_after_leader_exit": [],
+      "remaining_owned": [],
+      "wall_s": 17.029977168975165,
+      "summary": {
+        "method": "quota60",
+        "case": "frozen",
+        "status": "pending",
+        "expected": 2,
+        "processed": 0,
+        "emitted": 0,
+        "missingAfterTerminal": 0,
+        "frontendStates": {},
+        "frontendReasons": {},
+        "providerStates": {},
+        "providerReasons": {},
+        "candidates": 0,
+        "firstCandidateIndex": null,
+        "lastCandidateIndex": null,
+        "sourceRejected": 0,
+        "originalSupport": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "observedPackets": 0,
+        "maximumCurrentObservations": 0,
+        "topupEvents": 0,
+        "topupDetectionsAdded": 0,
+        "firstLostIndex": null,
+        "maximumKernelCallWallMs": 0,
+        "nativeQualifiedPositions": 0,
+        "groundTruthRead": false,
+        "liveLatencyQualified": false
+      },
+      "summary_sha256": "73536becf82aad32a6a6999e809f0e419bf1b568b1cacfa672fa77f8005eb7d2"
+    }
+  },
+  "prefix_comparisons": {
+    "baseline": {
+      "status": "not-executed"
+    },
+    "legacy80": {
+      "status": "not-executed"
+    },
+    "quota60": {
+      "status": "not-executed"
+    }
+  },
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "actual_affinity": [
+    2
+  ],
+  "plan_sha256": "b9d2ee7cda1ba4de6dbd83b75f2e4f1cca2f3e1f5fbbf994b818441690ab5234",
+  "source_before": {
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/profiles_vio.cpp": {
+      "bytes": 14723,
+      "sha256": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/frontend.mjs": {
+      "bytes": 6545,
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/test_tracker.mjs": {
+      "bytes": 6006,
+      "sha256": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs": {
+      "bytes": 15818,
+      "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-contract.test.mjs": {
+      "bytes": 2805,
+      "sha256": "698ce24f0d06ce6bf2951edfbedd9e7f4467f98f7f457f2d55df8fd6089ab13c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py": {
+      "bytes": 3594,
+      "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md": {
+      "bytes": 7636,
+      "sha256": "0c4f5fe6e537184e838e64f0447719b32ae0951bc5bd9ddd2f88b80e00ffdcb6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py": {
+      "bytes": 12610,
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/protocol.md": {
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/test_long_run.py": {
+      "bytes": 2207,
+      "sha256": "ee70e444cb8074e481a9edf3010556c112c558d776cea6614d485aed9dfb8cda"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.test.mjs": {
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "latest_disk_preflight": {
+    "case": "quota60-frozen",
+    "available_bytes": 6105219072,
+    "required_bytes": 2147483648
+  },
+  "same_input_digests_across_methods": {
+    "nominal": false,
+    "prefix": false,
+    "empty": false,
+    "frozen": false
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/frontend.mjs": {
+      "bytes": 6519,
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/producer.py": {
+      "bytes": 2721,
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-device-profiles/profiles_vio.cpp": {
+      "bytes": 14723,
+      "sha256": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/frontend.mjs": {
+      "bytes": 6545,
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/test_tracker.mjs": {
+      "bytes": 6006,
+      "sha256": "5bac1a898a575114fee3a124db567625180be7e5945b2f287488f8a3cbcec4a4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment/tracker.mjs": {
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/LICENSE": {
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-case.mjs": {
+      "bytes": 15818,
+      "sha256": "134742d86fea1ca790dffe0bc82b8813a4f41e68ea94bbeb269662cf699ca7ea"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-contract.test.mjs": {
+      "bytes": 2805,
+      "sha256": "698ce24f0d06ce6bf2951edfbedd9e7f4467f98f7f457f2d55df8fd6089ab13c"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-producer.py": {
+      "bytes": 3594,
+      "sha256": "094f6b41075ba9ef6ed277d31d4c2b7788717ee978e08de736db54f8891758c4"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md": {
+      "bytes": 7636,
+      "sha256": "0c4f5fe6e537184e838e64f0447719b32ae0951bc5bd9ddd2f88b80e00ffdcb6"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py": {
+      "bytes": 12610,
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/protocol.md": {
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/test_long_run.py": {
+      "bytes": 2207,
+      "sha256": "ee70e444cb8074e481a9edf3010556c112c558d776cea6614d485aed9dfb8cda"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.mjs": {
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/tracker.test.mjs": {
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/native-worker-vio/public-observer-check/producer.py": {
+      "bytes": 4877,
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/public-worker-vio/retirement.mjs": {
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/package.json": {
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    "/workspace/scratch/indoor-jsfeat-long-walk/packages/shared/src/indoor/basalt-provider-state.ts": {
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/build/reactor.wasm": {
+      "bytes": 4657484,
+      "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js": {
+      "bytes": 83249,
+      "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+    },
+    "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/preparation.json": {
+      "bytes": 1259,
+      "sha256": "8d0241c5407fa75d9864fa2c7973cd2aa2a47e8e4a01caabaf27873e9d51d889"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json": {
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+      "bytes": 66602737,
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv": {
+      "bytes": 124149,
+      "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+    },
+    "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/imu0/data.csv": {
+      "bytes": 2831804,
+      "sha256": "8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2"
+    }
+  },
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "elapsed_s": 573.6858807679964
+}

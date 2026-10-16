@@ -1,0 +1,105 @@
+{
+  "status": "failed-actual-comparison-partial-evidence-no-GT-or-position-qualification",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment-quota/describe-long.py",
+      "bytes": 7984,
+      "sha256": "74a3bc8f3d464e5f5d5750fcc9d9784414534582f6921d576e0e5751b75485fa"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-actual-results.md",
+      "bytes": 5160,
+      "sha256": "6db70b469688afbd8bcccd91f4a4a081e197f50709181825c61b886098542554"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/aggregate.json",
+      "bytes": 983,
+      "sha256": "70465ba32e777afd29af0b6c7e852edd639ef41535dc6a2a9003daaca5ee94f3"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/baseline-empty-summary.json",
+      "bytes": 1445,
+      "sha256": "bec9779c00e2fea086766ea03b0538b5ae0eb80ca8c5165ca00dfad45855ed6f"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/baseline-frozen-summary.json",
+      "bytes": 1561,
+      "sha256": "b36a813123d4d32a3e5a2972d3cee06232da5f2bef26f70381e211b9e203f117"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/baseline-nominal-summary.json",
+      "bytes": 1322,
+      "sha256": "ec5fc0b130c7acaa2e699ba1da55016f28d4b250637d5abc6a37350bb7f6e6eb"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/baseline-prefix-summary.json",
+      "bytes": 1803,
+      "sha256": "56d617ffb3dd5d07ff54c2defa66bfb692acec13d4fd5edcb1fe1dc584c5fdf0"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/derived-metadata.json",
+      "bytes": 21516,
+      "sha256": "b6c6b366745dbd6970a34c39a219dc04aa6ee7a44f902fdb366e6a82e91190dd"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/external-artifacts.json",
+      "bytes": 12265,
+      "sha256": "6635c208c8881bacee7985bedcf30481a03687620dc1068536daa358a6a738ce"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/first-loss-derived.json",
+      "bytes": 4138,
+      "sha256": "667d042d437a7f620a6982ffb81a057d2142b7c6ce89fa7fa557379144bda62c"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/legacy80-empty-summary.json",
+      "bytes": 812,
+      "sha256": "d62c8b46b5b3005e36592a45b2b6d4b472d53df687c779ec7a6f199c0570d996"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/legacy80-frozen-summary.json",
+      "bytes": 813,
+      "sha256": "4cb3628560daeab7ddf0b8082de70076ebcf105f88d1876b97dd97692ef3f232"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/legacy80-nominal-summary.json",
+      "bytes": 1317,
+      "sha256": "b224e8cc90c984fa96f99be815891225c0a94c155c4e8f84251b2dd32947896b"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/legacy80-prefix-summary.json",
+      "bytes": 1226,
+      "sha256": "ddee1399585e19d111c69bd6c803f7b40fbd1d3bb4ae8d3314c17aec59302866"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/quota60-empty-summary.json",
+      "bytes": 1444,
+      "sha256": "1e887ada6f5e0829b258786a1a0a255beb018e0cf9ede8e23c17292d62ee2c1f"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/quota60-frozen-summary.json",
+      "bytes": 812,
+      "sha256": "73536becf82aad32a6a6999e809f0e419bf1b568b1cacfa672fa77f8005eb7d2"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/quota60-nominal-summary.json",
+      "bytes": 1321,
+      "sha256": "ca290b3334781e48903f2ad56966aab95ee4b8af6a27b310e7a9304896dfcbf1"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/quota60-prefix-summary.json",
+      "bytes": 1317,
+      "sha256": "eec4ccf99509630d84dce5ad1c3bde68bde1aceba83662caa845c56de26d2e89"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/receipt.json",
+      "bytes": 46141,
+      "sha256": "7ab275e081a956c3ac2d0b645fb31ca6d1c3463d8f981e711af9785695a63911"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-actual/runtime-pins.json",
+      "bytes": 3719,
+      "sha256": "555cb115b65ddc54cb5a8f34a30eacd2d640e638f877389daa8942cb566c91b9"
+    }
+  ]
+}

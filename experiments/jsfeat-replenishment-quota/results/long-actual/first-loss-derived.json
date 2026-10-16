@@ -1,0 +1,161 @@
+{
+  "baseline": {
+    "index": 140,
+    "reason": "optimizer-not-converged",
+    "frontend_state": "tracked",
+    "frontend_reason": "pixel-correspondences-only",
+    "frontend_quality": {
+      "seeded": 0,
+      "previous": 48,
+      "forwardAccepted": 48,
+      "retained": 48,
+      "retainedRatio": 1
+    },
+    "support_count": 48,
+    "persistent_ids": 48,
+    "pixel_bbox_area_ratio": 0.33077526690807835,
+    "support_lost": false,
+    "source_valid": true,
+    "pre_graph_associated": 35,
+    "post_graph_associated": 35,
+    "optimizer_begin": {
+      "attempted": true,
+      "active_states": 3
+    },
+    "optimizer_finish": {
+      "converged": false,
+      "terminated": false,
+      "iterations": 8,
+      "rejected_iterations": 0,
+      "source_reason": "",
+      "reason_bytes": 0,
+      "reason_truncated": false
+    },
+    "last_prior_candidate_lineage": {
+      "index": 139,
+      "continuous_landmarks": 35,
+      "consecutive_supported": 3
+    },
+    "observer_faults": {
+      "metadata_complete": true,
+      "invalid_event": false,
+      "duplicate_events": 0,
+      "dropped_events": 0,
+      "linearization_order_failures": 0,
+      "callback_faults_before_emit": 0,
+      "invalid_raw_clock_events": 0,
+      "dropped_frames": 0
+    },
+    "linearizations": {
+      "count": 8,
+      "last_iteration": 7,
+      "all_numerically_valid": true
+    }
+  },
+  "legacy80": {
+    "index": 73,
+    "reason": "optimizer-not-converged",
+    "frontend_state": "tracked",
+    "frontend_reason": "pixel-correspondences-only",
+    "frontend_quality": {
+      "seeded": 0,
+      "previous": 78,
+      "forwardAccepted": 78,
+      "retained": 78,
+      "retainedRatio": 1
+    },
+    "support_count": 78,
+    "persistent_ids": 78,
+    "pixel_bbox_area_ratio": 0.5352082584699958,
+    "support_lost": false,
+    "source_valid": true,
+    "pre_graph_associated": 47,
+    "post_graph_associated": 47,
+    "optimizer_begin": {
+      "attempted": true,
+      "active_states": 3
+    },
+    "optimizer_finish": {
+      "converged": false,
+      "terminated": false,
+      "iterations": 8,
+      "rejected_iterations": 0,
+      "source_reason": "",
+      "reason_bytes": 0,
+      "reason_truncated": false
+    },
+    "last_prior_candidate_lineage": {
+      "index": 72,
+      "continuous_landmarks": 47,
+      "consecutive_supported": 3
+    },
+    "observer_faults": {
+      "metadata_complete": true,
+      "invalid_event": false,
+      "duplicate_events": 0,
+      "dropped_events": 0,
+      "linearization_order_failures": 0,
+      "callback_faults_before_emit": 0,
+      "invalid_raw_clock_events": 0,
+      "dropped_frames": 0
+    },
+    "linearizations": {
+      "count": 8,
+      "last_iteration": 7,
+      "all_numerically_valid": true
+    }
+  },
+  "quota60": {
+    "index": 143,
+    "reason": "optimizer-not-converged",
+    "frontend_state": "tracked",
+    "frontend_reason": "pixel-correspondences-only",
+    "frontend_quality": {
+      "seeded": 0,
+      "previous": 60,
+      "forwardAccepted": 60,
+      "retained": 60,
+      "retainedRatio": 1
+    },
+    "support_count": 60,
+    "persistent_ids": 57,
+    "pixel_bbox_area_ratio": 0.5700995259209958,
+    "support_lost": false,
+    "source_valid": true,
+    "pre_graph_associated": 48,
+    "post_graph_associated": 48,
+    "optimizer_begin": {
+      "attempted": true,
+      "active_states": 3
+    },
+    "optimizer_finish": {
+      "converged": false,
+      "terminated": false,
+      "iterations": 8,
+      "rejected_iterations": 1,
+      "source_reason": "",
+      "reason_bytes": 0,
+      "reason_truncated": false
+    },
+    "last_prior_candidate_lineage": {
+      "index": 142,
+      "continuous_landmarks": 36,
+      "consecutive_supported": 3
+    },
+    "observer_faults": {
+      "metadata_complete": true,
+      "invalid_event": false,
+      "duplicate_events": 0,
+      "dropped_events": 0,
+      "linearization_order_failures": 0,
+      "callback_faults_before_emit": 0,
+      "invalid_raw_clock_events": 0,
+      "dropped_frames": 0
+    },
+    "linearizations": {
+      "count": 8,
+      "last_iteration": 7,
+      "all_numerically_valid": true
+    }
+  }
+}
