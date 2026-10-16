@@ -1,3 +1,7 @@
+Current source-closure/native parity amendment supersedes the initial proposal
+below. See native-method.md and native_parity.py; actual source was acquired
+within frozen caps. No compile/runtime has occurred.
+
 # Proposed next executable task — NOT authorized/executed by this source study
 
 First prove only the scheduler adaptation, using cached actual native frontend.

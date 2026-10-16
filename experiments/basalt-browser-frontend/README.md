@@ -23,3 +23,12 @@ been acquired. No replacement detector, dependency install/download, app change,
 root reactor edit, public diagnostic or browser/phone qualification is included.
 Wrappers are MIT; original Basalt/headers BSD3 notices remain in included and
 prepared source. Existing native OpenCV closure remains local/undistributed.
+
+A later source-closure amendment acquired26 matching primary Debian files
+(598,653B) under frozen caps. Actual FAST16/makeOffsets/cornerScore16 functions
+and Basalt detector bodies are mechanically extracted into external TUs, with
+an explicit bounded image/storage adapter. This removes the missing detector
+source blocker; native parity and WASM compilation remain unproven. Read
+native-method.md for frozen seven-job native checks. native_parity.py provides
+freeze/build/run actions; ONLY freeze/source controls have been invoked here.
+Build/run require independent review and parent CPU release. No public replay.

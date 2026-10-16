@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "python_controls": 9,
+  "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'",
+  "latest_wall_s": 0.074,
+  "frozen_inputs": 4835,
+  "freeze_sha256": "73ed8f3d7ad3256809897240fb382f0813856601be7b1d13e4a93fd5266336df",
+  "source_only": true,
+  "compiler_invoked": false,
+  "detector_or_authored_images_executed": false,
+  "public_sensor_data_read": false
+}

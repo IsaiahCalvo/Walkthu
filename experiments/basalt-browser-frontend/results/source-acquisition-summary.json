@@ -1,0 +1,142 @@
+{
+  "status": "selected-source-acquired-no-compile",
+  "version": "4.10.0+dfsg-5",
+  "file_count": 26,
+  "transferred_bytes": 598653,
+  "selected_source_bytes": 598653,
+  "receipt_sha256": "4f8a4ce609e76977ec631eb8d14035e5ec73e8e9f92bdb7020216aaf128fa2a1",
+  "files": {
+    "LICENSE": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    "debian/copyright": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/copyright",
+      "sha256": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+      "bytes": 13708
+    },
+    "debian/patches/series": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/series",
+      "sha256": "56a05cd364c3c22ca8e9d3fe32734f04211f0ad7bf3a2f2606329dc770e5f0b0",
+      "bytes": 261
+    },
+    "modules/features2d/src/fast.cpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/fast.cpp",
+      "sha256": "52fdef066234a790e269b01f3cd3af75350b2529d253535b82233556d682d129",
+      "bytes": 22857
+    },
+    "modules/features2d/src/fast_score.cpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/fast_score.cpp",
+      "sha256": "4b0aa2e330d1756bc4918fa95c8fa8ac0a18ebfb6838a45b6e0f8fbe862b57ae",
+      "bytes": 11255
+    },
+    "modules/features2d/src/fast_score.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/fast_score.hpp",
+      "sha256": "eaf25e83d4026204d57b42513143a3deff5ba6ee22d4da31692cc6a3d29c99a3",
+      "bytes": 2240
+    },
+    "modules/features2d/src/precomp.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/precomp.hpp",
+      "sha256": "6da73e994f7bb694223c2e290ca506b0f40f4fbb9e12fb1353986027720d2842",
+      "bytes": 2451
+    },
+    "modules/features2d/src/hal_replacement.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/hal_replacement.hpp",
+      "sha256": "1d2578debb9cf5c2c1a857252a5f56f5aef0370ab077570032038daccad2392c",
+      "bytes": 5550
+    },
+    "modules/features2d/src/fast.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/features2d/src/fast.hpp",
+      "sha256": "98eefbec40a25e7c8219755ce383b6ba4872a12703adb25e8e4d923ae7806159",
+      "bytes": 2373
+    },
+    "modules/core/src/buffer_area.cpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/src/buffer_area.cpp",
+      "sha256": "741f021ba72a976e366c08ec6afd65399108ff11b774cafd21f3f5608f6b7d5e",
+      "bytes": 4453
+    },
+    "modules/core/include/opencv2/core/utils/buffer_area.private.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core/utils/buffer_area.private.hpp",
+      "sha256": "3f51e899790c855c331013f5c056a5fc1647b62e48952e311f800dd97d230ce5",
+      "bytes": 4424
+    },
+    "modules/core/src/alloc.cpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/src/alloc.cpp",
+      "sha256": "9f812a69b38c886aea8583a8d67332749aa8af8c2b157fb54ffe306936e01a66",
+      "bytes": 7590
+    },
+    "modules/core/src/matrix.cpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/src/matrix.cpp",
+      "sha256": "9cc6b08af49aba9b5eeb443d68f755a60cf674a24afe77711b61ff5e193d9d26",
+      "bytes": 36954
+    },
+    "modules/core/src/precomp.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/src/precomp.hpp",
+      "sha256": "c36a34c0251af3e39f7b5e069b74e93db489a2fcf9633088af63cd12ae804e94",
+      "bytes": 12936
+    },
+    "modules/core/include/opencv2/core.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core.hpp",
+      "sha256": "ac5e6329f120d4fba86d5cc6a5e954246ea225ba5ac8e25c145c0dd48fd7af74",
+      "bytes": 157253
+    },
+    "modules/core/include/opencv2/core/mat.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core/mat.hpp",
+      "sha256": "5a1bfa94bd8e34e677938c89b48f8331892984a0887eaa69f233105c7252967c",
+      "bytes": 165648
+    },
+    "modules/core/include/opencv2/core/types.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core/types.hpp",
+      "sha256": "36492d4be823d05803afa52aa0645adecb28a1bead2e63d6957bf14dee1ec872",
+      "bytes": 73179
+    },
+    "modules/core/include/opencv2/core/cvstd.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core/cvstd.hpp",
+      "sha256": "96a1ddefb0539061389be0704b554e5ab30f20132944485f4c70644ceeb4a0d2",
+      "bytes": 6079
+    },
+    "modules/core/include/opencv2/core/private.hpp": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/modules/core/include/opencv2/core/private.hpp",
+      "sha256": "2834b4785087022e45214e663225dc59806dd3e79a44b8edc81e2095fb8c1002",
+      "bytes": 33763
+    },
+    "debian/patches/change_jquery.js_path": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/change_jquery.js_path",
+      "sha256": "c063250de97c539de52b57eab78f2a9795ff4f0da26475a8d9ff545e51c2cc59",
+      "bytes": 1109
+    },
+    "debian/patches/cmake-dont-install-inexistent-files.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/cmake-dont-install-inexistent-files.patch",
+      "sha256": "1a8bcd1867cf9c6347c1e59c73b0d4c8b5c20fa8535055f448d31c476d682ba6",
+      "bytes": 642
+    },
+    "debian/patches/0006-Fix-LAPACK-finding-CMake-code.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/0006-Fix-LAPACK-finding-CMake-code.patch",
+      "sha256": "8523c6b1c58b0c002ba98f937b17b165b2f8ff7a50bb903e4742095f8823afbf",
+      "bytes": 1437
+    },
+    "debian/patches/0008-Do-not-embed-build-directory-in-binaries.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/0008-Do-not-embed-build-directory-in-binaries.patch",
+      "sha256": "a943a3aad83a35cda35396fab83e221b7c90a1fda1331db21ad036dfbed50349",
+      "bytes": 6578
+    },
+    "debian/patches/0009-Do-not-embed-build-directory-in-documentation.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/0009-Do-not-embed-build-directory-in-documentation.patch",
+      "sha256": "434f2ee1604977903409eae97101de7240050754a6e3149eac993fc1fdbc6e2b",
+      "bytes": 2307
+    },
+    "debian/patches/cmake-no-download.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/cmake-no-download.patch",
+      "sha256": "ebf25038d1d0579abeeef52dac44d247203d440db9bfb5f8a60f77d177f6628e",
+      "bytes": 10571
+    },
+    "debian/patches/setup-py-for-egg.patch": {
+      "url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/debian/patches/setup-py-for-egg.patch",
+      "sha256": "e348143649c935f35f6a7d6d5cf2f7022913661b2e9ca85678ba3cbb30370cbb",
+      "bytes": 1677
+    }
+  },
+  "network_failures": [],
+  "no_packages_or_dataset_or_compilation": true
+}

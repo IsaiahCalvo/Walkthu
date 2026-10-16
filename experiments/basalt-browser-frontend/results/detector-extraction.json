@@ -1,0 +1,45 @@
+{
+  "status": "source-extracted-uncompiled",
+  "algorithm": "actual OpenCV4.10.0+dfsg-5 scalar FAST16, original Basalt grid detector",
+  "functions_sha256": {
+    "FAST_t": "1d81079f215b6810d3538f115540ba53588c52787a79878340cfdc88b2bb5465",
+    "makeOffsets": "dd33d023cff41459acebbc5597426fb8ab71e971dd1315469fda801cb0cad09c",
+    "cornerScore16": "9a769bdec4fc2b9d488c5ed7454422faa866a94f403ec7cfa435f25378b8f2a7",
+    "detectKeypoints": "0dd376097ff34e87939f37ea823d224197489a91d1b824f551766214711c4342"
+  },
+  "all_function_body_bytes_exact": true,
+  "native_only_symbol_renames": [
+    "detectKeypoints\u2192detectKeypointsExtracted",
+    "detectKeypoints\u2192detectKeypointsScalar"
+  ],
+  "inactive_original_branches": [
+    "CV_SIMD128=0",
+    "CV_TRY_AVX2=0",
+    "VERIFY_CORNERS=0"
+  ],
+  "omitted_unselected_dispatch": [
+    "OpenCL",
+    "OpenVX",
+    "custom HAL",
+    "other pattern sizes",
+    "FeatureDetector object API"
+  ],
+  "storage_adaptation": "bounded Mat/InputArray/KeyPoint/BufferArea surface, explicitly not full OpenCV API",
+  "sources_sha256": {
+    "modules/features2d/src/fast.cpp": "52fdef066234a790e269b01f3cd3af75350b2529d253535b82233556d682d129",
+    "modules/features2d/src/fast_score.cpp": "4b0aa2e330d1756bc4918fa95c8fa8ac0a18ebfb6838a45b6e0f8fbe862b57ae",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "debian/copyright": "30663fd618fd5682ba70756a685858e789c2adac32ea2adeee5f0f2584ef378c",
+    "modules/features2d/src/fast.hpp": "98eefbec40a25e7c8219755ce383b6ba4872a12703adb25e8e4d923ae7806159"
+  },
+  "generated_sha256": {
+    "opencv_fast_scalar.cpp": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184",
+    "basalt_detect_native.cpp": "27bd732f4facd7d67244194b1cb5cbf39630f030acffd0e671e8ede0da05aa22",
+    "bounded_cv.hpp": "199de3cc39feba5f8e764002fcda39155ebe17ee970993005d4df04b3726d598",
+    "basalt_detect_scalar.cpp": "2269ea220bf2d756d1782fd62f696e1061555b6e0313e67d11d3ebe19f7e0522",
+    "basalt_detect_entry.cpp": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94"
+  },
+  "compiled": false,
+  "runtime_equivalence": "unproven; required default and optimized-disabled native ordered output comparison; ties/ISA differences retained",
+  "targetWASM": "not compiled; no ABI/portability qualification"
+}

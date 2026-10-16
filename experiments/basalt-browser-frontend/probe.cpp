@@ -5,12 +5,14 @@
 #include <tbb/global_control.h>
 #include <fstream>
 #include <set>
+#include <opencv2/core/utility.hpp>
 using Flow=basalt::FrameToFrameOpticalFlow<float,basalt::Pattern51>;
 using Json=nlohmann::json;
 static void insist(bool ok){if(!ok)throw std::runtime_error("Authored frontend parity contract");}
 template<class T>void bytes(std::ofstream& out,const T& v){out.write(reinterpret_cast<const char*>(&v),sizeof(v));}
 int main(int argc,char**argv){
- if(argc!=3)return 2;
+ if(argc!=3&&argc!=4)return 2;
+ if(argc==4){insist(std::string(argv[3])=="disable-optimized");cv::setUseOptimized(false);}
  auto calib=loadCalibration(argv[1],true);calib.resolution[0]=Eigen::Vector2i(320,240);
  auto& camera=calib.intrinsics[0];const auto original=camera.getParam();auto value=original;value[0]*=320./512;value[1]*=240./512;value[2]=(original[2]+.5)*320./512-.5;value[3]=(original[3]+.5)*240./512-.5;camera.applyInc(value-original);
  basalt::VioConfig config;config.optical_flow_detection_grid_size=40;config.optical_flow_levels=3;config.optical_flow_pattern=51;config.optical_flow_skip_frames=1;config.optical_flow_max_iterations=5;config.optical_flow_max_recovered_dist2=.04;config.optical_flow_epipolar_error=.005;
@@ -38,5 +40,5 @@ int main(int argc,char**argv){
 #endif
   flow.reset();counts[kind]=Json{{"frames",16},{"maximum_current_ids",maximum},{"maximum_shared_ids",sharedMaximum},{"native_qualified_positions",0}};
  }
- out.flush();insist(bool(out));std::cout<<Json{{"scope","authored-scheduling-parity-not-acquisition-or-tracking-qualification"},{"cases",counts},{"source_ns_exact",true},{"native_qualified_positions",0}}.dump()<<'\n';
+ out.flush();insist(bool(out));std::cout<<Json{{"scope","authored-scheduling-parity-not-acquisition-or-tracking-qualification"},{"cases",counts},{"source_ns_exact",true},{"opencv_use_optimized",cv::useOptimized()},{"native_qualified_positions",0}}.dump()<<'\n';
 }

@@ -1,0 +1,19 @@
+{
+  "status": "frozen-before-source-transfer",
+  "source_package": "opencv",
+  "debian_version": "4.10.0+dfsg-5",
+  "primary_base_url": "https://sources.debian.org/data/main/o/opencv/4.10.0%2Bdfsg-5/",
+  "primary_metadata_url": "https://sources.debian.org/api/src/opencv/4.10.0%2Bdfsg-5/",
+  "selection_policy": "selected source/API files only; follow actual includes and Debian patch notices within this exact version; no full archive or detector substitution",
+  "initial_files": ["LICENSE", "debian/copyright", "debian/patches/series", "modules/features2d/src/fast.cpp", "modules/features2d/src/fast_score.cpp", "modules/features2d/src/fast_score.hpp", "modules/features2d/src/precomp.hpp", "modules/features2d/src/hal_replacement.hpp"],
+  "transfer_cap_bytes": 16777216,
+  "source_cap_bytes": 33554432,
+  "per_request_cap_bytes": 1048576,
+  "per_request_timeout_s": 20,
+  "external_root": "/workspace/scratch/basalt-browser-frontend-external",
+  "no_package_install": true,
+  "no_compiler_or_pixels_or_replay": true,
+  "failures": "retain HTTP/error/body byte counts; fail closed at either budget or unexpected host/version/content; no archive fallback exceeding cap",
+  "native_wrapper_build_proposal_s": 180,
+  "native_parity_runtime_proposal_s": 30
+}

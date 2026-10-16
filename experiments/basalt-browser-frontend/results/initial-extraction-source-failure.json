@@ -1,0 +1,7 @@
+{
+  "status": "source-generation-failed-before-output",
+  "failure": "Nonunique makeOffsets end delimiter occurred in later score functions; changed delimiter to exact following testCorner declaration",
+  "compiler_invoked": false,
+  "native_detector_executed": false,
+  "source_math_changed": false
+}

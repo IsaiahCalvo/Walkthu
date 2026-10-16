@@ -81,3 +81,47 @@ A fixed320×240 original20Hz known-room1 diagnostic is separately proposed only
 after those proofs and parent approval; it is not run or scheduled here. Details
 and proposed bounds are in experiments/basalt-browser-frontend/next-task.md.
 Canonical frontend, actual app and root reactor remain untouched.
+
+## Selected-source closure amendment (still uncompiled)
+
+The parent authorized free matching primary-source acquisition after the initial
+study.26selected Debian4.10.0+dfsg-5 files,598,653B total, were fetched with exact
+URL/hash/byte receipts under16MiB transfer/32MiB source caps. No full archive,
+package installation or dataset was acquired. Selected FAST/core and seven
+Debian patches/notices remain external. Source-acquisition policy was frozen
+before transfer. No patch changes selected detector equations; one core-private
+build-directory patch affects an unselected full-core alternative.
+
+The exact small target boundary is now concrete: original OpenCV FAST_t<16>,
+makeOffsets and cornerScore<16> numerical function text, original Basalt
+keypoint-grid function, and original float Pattern51 frontend header. An explicit
+bounded image/storage adapter supplies only Mat/InputArray/KeyPoint/BufferArea
+operations exercised by those functions; it is not full OpenCV core/API.
+Original numeric source, nonmax strict comparisons, score, scan and border loops
+are unchanged. SIMD/AVX/OpenCL/OpenVX/customHAL and other detector dispatch are
+omitted explicitly. Actual full-core alloc/matrix/buffer sources were inspected
+and pinned as references but are not claimed to be compiled by this target.
+No substituted detector, new score threshold or response tie-break is introduced.
+
+The scalar target's OpenCV numerical closure is two original source files plus
+the adapter and preserved notices; no additional OpenCV source is silently
+required. Basalt/Eigen/Sophus/cereal/fmt/JSON/TBB headers and native comparison
+runtime are existing pinned cached dependencies. Generated extraction hashes,
+original function hashes and all receipts are saved. One initial nonunique
+source delimiter failure is retained; the corrected exact boundary changes no
+numeric source. Scalar bodies are still uncompiled and unexecuted.
+
+The frozen native method adds full detector extraction parity and authentic
+OpenCV default/optimized-disabled comparisons for seeded,empty,frozen,tied,
+edge/border,stride/crop inputs and40/20/10/5thresholds/nonmax modes. Native
+scheduler controls compare ordered IDs and full affines from threaded, direct,
+and direct+scalar frontends. CMake reuses the exact previous keypoints object;
+no backend rebuild. Proposed180s build/30s runtime caps are enforced by a
+source-prepared fail-closed runner; neither build nor run has been invoked.
+Any ISA or response-sort tie differences must be retained, without tuning.
+Native samples cannot prove all-input or cross-stdlib/WASM equivalence.
+
+Next executable task is independent pre-data source review and parent-assigned
+native parity CPU slot. WASM remains a separate uncompiled target: memory ABI,
+compiler exception/trap behavior, serial-TBB parity and cross-stdlib tie behavior
+still need actual proofs. No public320×240 sensor diagnostic is authorized yet.

@@ -22,25 +22,19 @@
   "scheduling_patch_sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60",
   "entire_processFrame_track_add_filter_body_exact": true,
   "new_compiled_or_WASM_qualification": false,
-  "WASM_blocker": "Original detector requires actual OpenCV FAST; only native ELF/headers available, no exact FAST source/WASM dependency closure acquired",
+  "WASM_blocker": "Actual scalar FAST source acquired and extracted with explicit bounded storage; native parity, target compilation/ABI and cross-stdlib tie behavior remain unproven",
   "native_units": [
     "probe.cpp",
     "source/src/utils/keypoints.cpp"
   ],
   "native_reuse": "Previously compiled backend archive supplies VioConfig; no backend rebuild needed",
   "WASM_candidate_units": [
-    "probe.cpp with prepared header",
-    "exact detectKeypoints extraction plus EDGE_THRESHOLD=19",
-    "actual matching OpenCV FAST/core source closure (not present; precise downstream unit list unverified)"
+    "future bounded pixel ingress ABI TU with prepared FrameToFrameOpticalFlow<float,Pattern51> header",
+    "generated opencv_fast_scalar.cpp with bounded_cv.hpp",
+    "generated basalt_detect_entry.cpp with exact original function body",
+    "existing original Basalt/Eigen/Sophus/cereal/fmt/JSON/serial-TBB dependencies; target link not attempted"
   ],
   "source_clock": "caller-owned exact int64 ns; frontend passes timestamp through but supplies no acquisition/IMU clock validation",
   "native_qualified_positions": 0,
-  "source_controls": {
-    "passed": 3,
-    "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-browser-frontend -p 'test_*.py'"
-  },
-  "native_probe_compiled": false,
-  "native_probe_authored_images_generated": false,
-  "public_sensor_rows_or_images_read": false,
-  "dependency_acquisition": false
+  "prepared_header_path": "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h"
 }
