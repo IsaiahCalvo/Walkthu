@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "actual_exit_code": 0,
+  "wall_s": 0.5140204810013529,
+  "cap_s": 20,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=3s",
+    "20s",
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+    "-p",
+    "test_backend.py",
+    "-v"
+  ],
+  "cpu_affinity": [
+    3
+  ],
+  "contention": "shared Gradle/root work; no performance qualification",
+  "source_sha256": {
+    "backend_plan.py": "00a3b68ffcab89cbf166fb3a18ba60e2f16a3d0eea563c60675c833742c66caf",
+    "process_runner.py": "0f12998bc20fcc3a9981aa8409a292fc504d3adb8ff8823a163031f76300f196",
+    "sdk_check.py": "0786ad6c5cc5ef4c0fc6b9e8e368cc2f5c24195b8c0c5e6055bbd650594fd0de",
+    "build_backend.py": "5c516f3fcc09f20f3fcecbe224f15c9a619d30c2be26e727cb69075c77b3bdf8",
+    "verify_runtime_context.py": "fe9e057b15280a5eab4f4097cdb5b6d7818423c4d1b976541bc7b86cc8b56e77",
+    "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97"
+  },
+  "stdout_sha256": "b81a1e8fe17f1e370dd58c63bae911cf2c0cf886b6e69d990f9ac7360d5b5517",
+  "compiler_or_target_or_dataset_executed": false
+}

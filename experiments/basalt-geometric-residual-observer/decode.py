@@ -17,7 +17,7 @@ KEY_FIELDS={'camera','id','status','associated','stored_current','host_source_ns
 PHASE_FIELDS={'metadata_complete','contract_valid','helper_flags','source_key_count_known','source_keys','retained_keys','dropped_keys',
               'associated_among_retained','stored_current_among_retained','statuses','all','host_self','older_host',
               'other_camera_same_time','residual_available_for_every_stored_current',
-              'valid_projection_fraction_of_stored_current','huber_transition_px','observation_stddev_px','keys'}
+              'finite_residual_fraction_of_stored_current','huber_transition_px','observation_stddev_px','keys'}
 TOP_FIELDS={'schema','available','diagnostic_target_ns','binding_complete','metadata_complete','binding',
             'diagnostic_owner_epoch','calibration_sha256','config_sha256','restart_key','image_processing_identity',
             'image_processing_scope_known','binding_authority','phase_scope','pre','post','callback_faults_before_seal',
@@ -139,7 +139,7 @@ def check_phase(p,target):
     for name,subset in groups.items(): check_moments(p[name],subset,huber)
     count=statuses['finite-residual']
     if p['residual_available_for_every_stored_current']!=(stored>0 and count==stored): raise ValueError('coverage mismatch')
-    ratio=p['valid_projection_fraction_of_stored_current']
+    ratio=p['finite_residual_fraction_of_stored_current']
     if stored:
         if not same(finite(ratio),count/stored): raise ValueError('projection fraction mismatch')
     elif ratio is not None: raise ValueError('zero denominator must yield null')

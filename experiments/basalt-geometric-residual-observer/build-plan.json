@@ -1,17 +1,17 @@
 {
   "schema": "walkthu-geometric-residual-source-build-plan-v1",
-  "status": "source-only; all proposed compiler/test/runtime steps unexecuted",
+  "status": "prospective ordinary control plan after actual retained attempts; heavy backend build unexecuted",
   "source_worktree": "/workspace/scratch/indoor-basalt-geometric-residual-observer",
   "fresh_authored_output_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v3",
   "routine_control_budget_s": 300,
-  "routine_control_fixed_step_cap_sum_s": 285,
-  "metadata_cleanup_reserve_s": 15,
+  "routine_control_fixed_step_cap_sum_s": 280,
+  "metadata_cleanup_reserve_s": 20,
   "future_backend_build_budget_s": 900,
   "future_backend_runtime_budget_s": 60,
   "routine_controls": [
     {
       "name": "python-authored",
-      "cap_s": 10,
+      "cap_s": 45,
       "command": [
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
         "-B",
@@ -24,11 +24,11 @@
         "test_*.py",
         "-v"
       ],
-      "expected_tests": 21
+      "expected_tests": 30
     },
     {
       "name": "compile-real-projection-control",
-      "cap_s": 190,
+      "cap_s": 155,
       "command": [
         "/usr/bin/c++",
         "-std=c++17",
@@ -65,7 +65,7 @@
     },
     {
       "name": "compile-new-bridge-integration-control",
-      "cap_s": 70,
+      "cap_s": 65,
       "command": [
         "/usr/bin/c++",
         "-std=c++17",
@@ -323,12 +323,14 @@
   "old_abi_or_header_layout_changed": false,
   "filterOutliers_called": false,
   "physical_accuracy_or_statistical_inliers_or_observability_claimed": false,
-  "prepared_source_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/source-v3",
-  "preparation_receipt_sha256": "49c42bce40e4d215ca0ac0f673e9332e1ec0a78e8ad182da212f169ec499a28c",
+  "prepared_source_directory": "/workspace/scratch/basalt-geometric-residual-observer-external/source-v4",
+  "preparation_receipt_sha256": "d5a12711de8679579b05bca953312054697ca7945502048b1cba87f643181314",
   "authored_test_source_sha256": {
-    "test_decode.py": "9dfdaee901bcc16bc2172a07ec6fa2c089e02d2366afcbac1635fb4420a6b978",
+    "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97",
+    "test_decode.py": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
     "test_integration.cpp": "0bbd2d714369d155e7727bc0fc702faada61aa24299472f8fdb6bb48301ff8a2",
     "test_prepare.py": "6db82b073912df6cdc21ca70455969e7e88c64c23873c2e605100b73a2809478",
+    "test_process_runner.py": "4e53d707d38e00ff838ea1744da41026b7f6cbbef8f1847619f9c15214a00148",
     "test_projection.cpp": "69105d3ffa17ff23977e0724cbac1acc928cb3e7b1d9cd6de61b0cb2169fc469"
   },
   "control_compile_amendment": "Split real projection/Eigen TU from JSON bridge serialization TU; link exact pinned fmt archive; authored O0/DNDEBUG only, backend O1 unchanged",

@@ -1,0 +1,73 @@
+{
+  "schema": "walkthu-geometric-residual-authored-controls-actual-v1",
+  "status": "failed",
+  "source_commit": "d74253809b29da63a2ffba2a2a817f5092b96699",
+  "cpu_affinity": [
+    3
+  ],
+  "contention": "CPU3 shared with native Gradle; no performance qualification",
+  "budget_s": 240,
+  "prior_cost_charged_s": 71.58307628199691,
+  "original_attempt_wall_s": 61.552811205998296,
+  "post_exit_cleanup_wall_s": 5.030265075998614,
+  "failed_early_continuation_setup_charge_s": 5.0,
+  "failed_setup_wall_semantics": "5s conservative charge exceeds observed0.826s tool duration; no child spawned",
+  "historical_original_group_absent": false,
+  "historical_original_zombie_pid": 277970,
+  "prior_receipt_sha256": "35ea27b121cc66f325437743c382009de0fdc4df119c26db92dbd4f907413e49",
+  "amendment": "authored C++ only -O1 to -O0 for compile cost; backend source/flags unchanged; original timeout retained",
+  "reserve_s": 15,
+  "steps": [
+    {
+      "name": "compile-real-projection-control",
+      "status": "failed",
+      "command": [
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-DFMT_HEADER_ONLY",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-I/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-runtime/authored",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/src/tbb/../../include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_projection.cpp",
+        "-pthread",
+        "-o",
+        "/workspace/scratch/basalt-geometric-residual-observer-external/authored-controls-v2/projection-check"
+      ],
+      "cap_s": 100,
+      "pid": 278375,
+      "process_group": 278375,
+      "actual_exit_code": -15,
+      "timed_out": true,
+      "wall_s": 101.41186078899773,
+      "remaining_group": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_bytes": 0
+    }
+  ],
+  "backend_or_public_rows": false,
+  "wall_s": 101.49630211899057,
+  "cumulative_wall_s": 173.07937840098748,
+  "initial_source_pins_verified": true,
+  "error": "RuntimeError: authored step failed: compile-real-projection-control",
+  "within_budget": true,
+  "no_child_running": true,
+  "artifacts": {
+    "compile-real-projection-control.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "actual_exit_code": 0,
+  "wall_s": 5.10557644101209,
+  "cap_s": 20,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=3s",
+    "20s",
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+    "-p",
+    "test_process_runner.py",
+    "-v"
+  ],
+  "source_sha256": {
+    "process_runner.py": "0f12998bc20fcc3a9981aa8409a292fc504d3adb8ff8823a163031f76300f196",
+    "test_process_runner.py": "771f12cea9603334342ed86e0b4f4d355587c5e33fe49cf23448e474d3751011"
+  },
+  "stdout_sha256": "61b077f9de98ebdffc64d51ecab5ea790e7484e8e225e2786b973a09bf25c344",
+  "actual_compiler_or_backend_or_sensor_data": false
+}

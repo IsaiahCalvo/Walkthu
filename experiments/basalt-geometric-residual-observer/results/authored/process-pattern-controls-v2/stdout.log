@@ -1,0 +1,8 @@
+test_actual_timeout_retains_real_signal_exit_and_reaps_before_failure (test_process_runner.ProcessOwnershipControls.test_actual_timeout_retains_real_signal_exit_and_reaps_before_failure) ... ok
+test_normal_owned_process_retains_exit_and_strict_group_absence (test_process_runner.ProcessOwnershipControls.test_normal_owned_process_retains_exit_and_strict_group_absence) ... ok
+test_term_ignoring_detached_child_reaped_after_actual_leader_exit (test_process_runner.ProcessOwnershipControls.test_term_ignoring_detached_child_reaped_after_actual_leader_exit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.486s
+
+OK

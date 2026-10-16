@@ -1,0 +1,29 @@
+{
+  "matched_only_exact_authored_fork_program": true,
+  "records": [
+    {
+      "temporary_directory": "/tmp/tmpr6sy950o",
+      "receipt_sha256": "4f8ed0e5c73894872a7c15d871cab8ac2e430607baa4a9b1b04f67aa86ded35f",
+      "commands": [
+        {
+          "name": "detached",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-c",
+            "import os,signal,time; p=os.fork();\nif p==0:\n os.setsid(); signal.signal(signal.SIGTERM,signal.SIG_IGN); time.sleep(30)\nelse:\n time.sleep(.2)"
+          ],
+          "status": "running",
+          "declared_inclusive_cap_s": 8,
+          "actual_exit_code": null,
+          "timed_out": false,
+          "cleanup_complete": null,
+          "pid": 283272,
+          "process_group": 283272
+        }
+      ],
+      "current_members": []
+    }
+  ],
+  "live_owned_members": [],
+  "historical_failure_unchanged": true
+}

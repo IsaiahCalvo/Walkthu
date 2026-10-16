@@ -1,0 +1,7 @@
+test_normal_owned_process_retains_exit_and_strict_group_absence (test_process_runner.ProcessOwnershipControls.test_normal_owned_process_retains_exit_and_strict_group_absence) ... ok
+test_real_timeout_reaps_term_ignoring_detached_child_after_leader_exit (test_process_runner.ProcessOwnershipControls.test_real_timeout_reaps_term_ignoring_detached_child_after_leader_exit) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.357s
+
+OK

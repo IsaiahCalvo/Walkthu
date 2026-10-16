@@ -38,6 +38,9 @@ def plan(output=DEFAULT_OUTPUT):
                 cap=240 if label=='native-estimator' else 450 if label=='wasm-estimator' else 60
             jobs.append({'name':label,'command':command,'inclusive_cap_s':cap})
     inputs={**old['external_inputs_sha256'],**old['cached_link_objects_sha256']}
+    for path,digest in json.loads((HERE/'dependency-license-pins.json').read_bytes())['files_sha256'].items():
+        if path in inputs and inputs[path]!=digest:raise ValueError('Conflicting source license declaration')
+        inputs[path]=digest
     # These original declarations remain facts about the old build. Current
     # bytes of every declared input are verified before and after fresh jobs.
     return {'schema':'walkthu-geometric-residual-backend-plan-v1','status':'prepared; not executed',

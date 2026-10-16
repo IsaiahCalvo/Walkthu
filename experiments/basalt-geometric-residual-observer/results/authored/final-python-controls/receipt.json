@@ -1,0 +1,41 @@
+{
+  "status": "failed",
+  "actual_exit_code": -9,
+  "wall_s": 24.525183615012793,
+  "cap_s": 20,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=3s",
+    "20s",
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "source_sha256": {
+    "test_decode.py": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
+    "test_process_runner.py": "4e53d707d38e00ff838ea1744da41026b7f6cbbef8f1847619f9c15214a00148",
+    "sdk_check.py": "0786ad6c5cc5ef4c0fc6b9e8e368cc2f5c24195b8c0c5e6055bbd650594fd0de",
+    "test_prepare.py": "6db82b073912df6cdc21ca70455969e7e88c64c23873c2e605100b73a2809478",
+    "prepare.py": "b651fd9bc59f4e2897d1391232e99d8223a1f23e38ccd9c757d0bf4af6344f77",
+    "decode.py": "30a677787cbdecd4ca0f6345d149ee4bd3507106277155a77fde3946cc0a4bc1",
+    "verify_runtime_context.py": "fe9e057b15280a5eab4f4097cdb5b6d7818423c4d1b976541bc7b86cc8b56e77",
+    "process_runner.py": "0f12998bc20fcc3a9981aa8409a292fc504d3adb8ff8823a163031f76300f196",
+    "backend_plan.py": "e2569869dc9d7d14f1ed0f79a0b3fe3f0ed9cf233b9d3c17e132457848fcbf68",
+    "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97",
+    "build_backend.py": "5c516f3fcc09f20f3fcecbe224f15c9a619d30c2be26e727cb69075c77b3bdf8"
+  },
+  "source_unchanged": true,
+  "stdout_sha256": "0eec1cc37869f2fe4d6005d31f20626a099b55cd766829ca0a49a2e228bb2a51",
+  "actual_compiler_or_backend_or_sensor_data": false
+}

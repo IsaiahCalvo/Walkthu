@@ -15,7 +15,7 @@
     "residual_integration.h": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
     "residual_collector.h": "694ec42a5c496b68f85c911aeadaa6562513b209fe02f086a477e98d8d036799",
     "residual_observer.inc": "dbf8d0cbceab2f175c60fd1629b1cbf7e0990a737a3bcb8028f3f0af1176c954",
-    "residual_serializer.h": "de2a88ff8efa4c99446fc12d77fff1041b08b1d3d478fe843f178390c5f65756",
+    "residual_serializer.h": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce",
     "sqrt_keypoint_vio.cpp": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4",
     "reactor.cpp": "a7517644811f95e46755a8cf7c8cda702d85bf4dc10355f9184585d3bdf9bdd5",
     "residual_abi.h": "c4928b9458bdcc8304fa0fe414b72a4b4cc4e8ae1bb061c20148d9f8df646862"

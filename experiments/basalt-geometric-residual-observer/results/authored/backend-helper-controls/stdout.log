@@ -1,0 +1,11 @@
+test_actual_make_dependency_wrapping_and_escaped_space_parse (test_backend.BackendControls.test_actual_make_dependency_wrapping_and_escaped_space_parse) ... ok
+test_changed_file_and_processing_scope_are_rejected (test_backend.BackendControls.test_changed_file_and_processing_scope_are_rejected) ... ok
+test_every_actual_output_is_fresh_and_separate_from_original_cache (test_backend.BackendControls.test_every_actual_output_is_fresh_and_separate_from_original_cache) ... ok
+test_exact_actual_file_binding_is_usable_but_never_physical_qualification (test_backend.BackendControls.test_exact_actual_file_binding_is_usable_but_never_physical_qualification) ... ok
+test_failed_or_unbound_build_receipt_cannot_admit_future_runtime (test_backend.BackendControls.test_failed_or_unbound_build_receipt_cannot_admit_future_runtime) ... ok
+test_real_estimator_reactor_and_separate_callback_are_rebuilt_for_both_targets (test_backend.BackendControls.test_real_estimator_reactor_and_separate_callback_are_rebuilt_for_both_targets) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK

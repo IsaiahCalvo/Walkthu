@@ -1,8 +1,9 @@
 The new `experiments/basalt-geometric-residual-observer/` component implements
 read-only **PRE/POST current-observation pixel reprojection diagnostics** using
 Basalt's existing `computeRelPose`, current `getPose()` and calibrated
-`linearizePoint` implementation. This is source preparation. No tests, C++
-compilation, WASM instantiation, sensor/pose/truth rows or numerical replay have
+`linearizePoint` implementation. Authored Python and small real-projection/C++
+plumbing controls now pass. The actual estimator TU and WASM artifact have not
+been rebuilt or instantiated, no sensor/pose/truth rows or numerical replay have
 run, and the existing `92242375…` artifact still has no such diagnostic.
 
 The source-copy generator patches only the already completed incremental
@@ -30,7 +31,8 @@ calibrated resolution, association/storage/validity status and scalar pixel-erro
 norm/squared error. No pixel coordinates, 3D points, poses, IMU vectors, GT or
 Jacobian arrays cross the new ABI. Counters distinguish missing current
 observations, missing/nonfinite state, invalid calibration, invalid projection
-and nonfinite residual. Finite errors have unweighted squared-pixel sum, pixel
+and nonfinite residual. The fraction is explicitly **finite residual coverage**,
+not the camera model's raw validity return alone. Finite errors have unweighted squared-pixel sum, pixel
 RMSE/max and fixed inclusive upper-edge bins at .5,1,2,4,8,16,32,64,128 pixels
 plus the greater-than128 bin. These are descriptive bins, not gates.
 
@@ -76,17 +78,19 @@ to unknown, so a fresh artifact needs actual verified input bindings to report
 complete metadata. No canonical reactor has been changed or built, and no
 current artifact admission is inferred from source reconstruction.
 
-Fifteen decoder and six preparation controls are authored but unrun. The
-authored C++ program calls the real Basalt projection function and camera on
+Fifteen decoder, six preparation and six backend/context controls pass. The
+authored projection C++ program calls the real Basalt projection function and camera on
 tiny explicit values, tests finite zero/5-pixel/invalid/missing/nonfinite cases,
 empty denominators, ID0, overflow, owner reuse and immutable target snapshots.
 Its containers are authored interface fixtures, not a replacement estimator or
 hardware proof. A second authored C++ program exercises the actual new bridge,
 registration, empty phase, unknown build context and transport-overflow path.
-The projection program can emit one fresh scalar-only packet for a real C++→Python
-serialization check. `build-plan.json` records exact proposed commands and
-existing source/tool/cache declarations. No binary cache was copied or freshly
-hashed during this preparation.
+The bridge program emits one fresh scalar-only packet for the actual C++→Python
+serialization check; its 5px input is authored, and the separate projection
+program checks the same explicit 5px example using real Basalt equations.
+`build-plan.json` records exact control commands and existing source/tool/cache
+declarations. No binary cache was copied. The standalone projection control
+links the unchanged 207,488B pinned fmt archive, separately from any estimator.
 
 `negative-plan.json` freezes baseline plus wrong-ID coordinate association,
 fixed +8px x shift and +1rad/s gyro-x interventions on indices60–79 of the same
@@ -99,15 +103,77 @@ fit or automatic correction is introduced. Optimization may absorb wrong
 geometry or bias, so the eventual response is evidence to measure, not a
 promised rejection.
 
-A later native/WASM stage must rebuild the changed estimator TU and new bridge
-and diagnostic caller, verify actual header/link/object closure before reusing
-unchanged objects, preserve licenses and original outputs after stripping only
-this extension, and retain a fresh compiled-artifact receipt. Proposed serial
-backend budget is 900s, with fixed 60s backend parity/negative work only after
-an independently checked new artifact exists. Separate prospective 120s source
-controls cover the 21 Python controls, real projection/bridge C++ compilation
-and execution, and C++→Python packet validation. These are proposals, not executed
-or CPU-released stages. Low fitted pixel error will still not prove physical
+`build_backend.py` and `backend-build-plan.json` prepare a fresh 900s serial
+native/WASM build: nine compiler actions and two links, including changed
+estimator, separate new bridge and diagnostic reactor; existing native/WASM
+math cache objects remain read-only. The builder checks original source/cache
+and 1,740-header declarations, compares the existing SDK extraction with its
+archive in an owned bounded child, captures actual preprocessor dependencies
+before compilation, compares compile dependency sets, and rechecks bytes after
+the build. Its Linux subreaper, identity-checked member signaling and repeated
+adopted-child reaping follow the root gate pattern; final unknown/live/zombie
+residue fails. All outputs go to a fresh external prefix. No heavy build has
+started. Native loader tracing would be separate from numerical or parser proof.
+
+The build requires explicit calibration/config files and image-processing
+identity and compiles their hashes into the reactor extension. The future runtime
+caller must use `verify_runtime_context.py` against the expected build receipt
+before inputs; changed files or processing identity fail. These bindings identify
+software inputs and never establish physical K, camera–IMU origin or timing.
+Existing source/header/cache declarations are checked, not rewritten; this does
+not claim complete operating-system/ABI attestation. No old compiled module is
+promoted to having geometric diagnostics.
+
+Fixed 60s backend parity/negative work follows only after a fresh artifact and
+actual closure check. Memory exhaustion or a WASM trap may still terminate the
+fresh runtime; ordinary C++ handled callback failures do not imply universal
+fail-open behavior under the original WASM exception flags. Low fitted pixel error will still not prove physical
 correspondence, metric scale, calibration, observability, walking accuracy or
 recovery. All geometric inlier, covariance, recovery and physical qualification
 fields stay null/false.
+
+Actual authored evidence retains both early failures. The first O1/header-only
+fmt compile timed out at its 55s cap (61.552811s whole attempt); its immediate
+cleanup was false, and the compiler later became PID277970 zombie/PPID1 in group
+277969. The separate post-exit observation had zero live workers but strict group
+absence remained false. A first continuation assertion failed before spawning
+because that cleanup flag was false. The next O0/header-only compile timed out at
+100s (101.496302s attempt), with corrected subreaper/reap cleanup proving its new
+group absent. Those failures remain failed.
+
+Separating projection/Eigen from JSON serialization and linking pinned fmt
+reduced compilation work without changing backend O1 flags. A subsequently
+authorized complete 300s control run passed all six commands in 113.656006s:
+21 Python controls, 46 real-projection checks, 17 bridge checks and real C++ JSON
+decoding; all six launched groups were absent. Six new backend/context controls
+then passed in 0.514020s/20. Finally the fraction field was named precisely
+`finite_residual_fraction_of_stored_current`; a narrow continuation reran all
+27 Python controls, rebuilt/ran the 17-check bridge, and decoded its packet in
+28.720519s. Combined with the successful complete run, its recorded pre-final-
+publication lower bound was 142.376492s/300. The real projection/helper bytes
+were unchanged by that semantic field rename. CPU3 was shared with Gradle/root
+work throughout, so none of these times qualifies performance. Current successful
+groups were absent; this does not rewrite the historical zombie result.
+
+Three additional actual-process controls passed in 5.806691s/20: a normal
+leader, a separately-sessioned TERM-ignoring adopted child after leader exit,
+and a real timeout retaining signal exit -9/failed command while requiring
+strict cleanup. An extra combined 30-Python run subsequently failed its 20s
+outer bound (actual outer -9, 24.525184s tool-observed wall). Its stdout completed
+29 tests; the final detached-child test was interrupted with its inner receipt
+still pending and cleanup unknown. The old leader group was later absent and
+an exact authored-program argv scan found no current live match, but the
+detached child's exact terminal identity was not retained. This does not prove
+strict/global absence or a passing combined suite. The prior targeted 27-Python
+and separate three-process passes remain separate evidence; no further broad
+rerun was made. The prospective routine plan gives Python discovery 45s within
+the same finite 300s ordinary-control ceiling rather than hiding this failure.
+
+Receipts/logs and sanitized hashes are in `results/authored/` and
+`results/authored-summary.json`. Binaries and authored packets remain external.
+The final same-process publication/return tail is unmeasured; retained external
+tool exits distinguish terminal success from persisted lower-bound timestamps.
+
+The interrupted raw Python stdout ends with its original trailing space. That
+exact evidence is retained; source/code/documentation whitespace checks exclude
+raw `.log` files rather than editing or relabeling the captured bytes.

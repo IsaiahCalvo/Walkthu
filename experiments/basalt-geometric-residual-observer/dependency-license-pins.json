@@ -1,0 +1,20 @@
+{
+  "scope": "license/notice source pins only; no vendored dependency code/binaries",
+  "files_sha256": {
+    "/workspace/scratch/basalt-runtime-external/source/LICENSE": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "/workspace/scratch/basalt-runtime-external/headers/LICENSE": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/LICENSE": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MPL2": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+    "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/LICENSE.txt": "22ba6b6434263aea3a4c80328257e8b23ff3148930d3ce8320cc1cb33e085c5d",
+    "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/LICENSE": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+    "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/LICENSE.MIT": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+    "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/LICENSE": "58604a126af6a671ea390ee3d5b3e42228aa59b2858fb7af1d5b20b31739ccbb",
+    "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/LICENSE": "642e7003561473f4f1f3dd09e053ee2a6ecfb0563e961a3392e914295f9d350c",
+    "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/rapidjson/LICENSE": "dc2ef044e52a4c0ea784f9b54229775ce5275505cc09f21283dfa301e9c962fa",
+    "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include/cereal/external/rapidjson/msinttypes/LICENSE": "bf3c9bf6a176c890c7387c71f9ae5bcaf9d33324b9d4a5f8524a6f8bf3063097",
+    "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/LICENSE": "bd227b8a5586dc73012262abfc0fc4eb84c2a91ad3f93b3591f8148fe17324d3",
+    "/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "/workspace/scratch/basalt-runtime-external/deps/tbb-extracted/oneTBB-2022.0.0/third-party-programs.txt": "1634857eb058dce5278c57a832b8974190785145f4be9acdbdb511f3a0c4091c"
+  },
+  "total_bytes": 68907
+}

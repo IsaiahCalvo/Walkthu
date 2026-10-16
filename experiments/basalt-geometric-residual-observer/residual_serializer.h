@@ -60,7 +60,7 @@ inline Json phase(const Phase& p) {
     {"statuses",statuses},{"all",moments(p.all)},{"host_self",moments(p.host_self)},
     {"older_host",moments(p.older_host)},{"other_camera_same_time",moments(p.other_camera_same_time)},
     {"residual_available_for_every_stored_current",p.stored>0 && p.stored==p.all.count},
-    {"valid_projection_fraction_of_stored_current",p.stored?Json(double(p.all.count)/p.stored):Json(nullptr)},
+    {"finite_residual_fraction_of_stored_current",p.stored?Json(double(p.all.count)/p.stored):Json(nullptr)},
     {"huber_transition_px",std::isfinite(p.header.huber_transition_px) && p.header.huber_transition_px>0?Json(p.header.huber_transition_px):Json(nullptr)},
     {"observation_stddev_px",std::isfinite(p.header.observation_stddev_px) && p.header.observation_stddev_px>0?Json(p.header.observation_stddev_px):Json(nullptr)},
     {"keys",keys}};

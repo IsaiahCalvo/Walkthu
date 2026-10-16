@@ -1,0 +1,78 @@
+import ctypes, hashlib, json, os, resource, signal, subprocess, time
+from pathlib import Path
+started=time.monotonic()
+os.sched_setaffinity(0,{3})
+assert ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0
+root=Path('/workspace/scratch/indoor-basalt-geometric-residual-observer')
+here=root/'experiments/basalt-geometric-residual-observer'
+plan=json.loads((here/'build-plan.json').read_bytes())
+output=Path(plan['fresh_authored_output_directory']); output.mkdir(exist_ok=False)
+receipt={'schema':'walkthu-geometric-residual-authored-controls-actual-v1','status':'pending','source_commit':'2ff7aef','cpu_affinity':[3],'contention':'CPU3 shared with native Gradle; no performance qualification','budget_s':300,'prior_failures_preserved':['authored-controls-v1','authored-controls-v2'],'historical_group277969_absence':False,'reserve_s':15,'steps':[],'backend_or_public_rows':False}
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def save():
+    receipt['wall_s']=time.monotonic()-started
+    tmp=output/'receipt.tmp'; tmp.write_text(json.dumps(receipt,indent=2)+'\n'); tmp.replace(output/'receipt.json')
+def members(group):
+    found=[]
+    for p in Path('/proc').iterdir():
+        if not p.name.isdecimal(): continue
+        try:
+            s=(p/'stat').read_text(); f=s[s.rfind(')')+2:].split()
+            if int(f[2])==group: found.append({'pid':int(p.name),'state':f[0]})
+        except (OSError,ValueError,IndexError): pass
+    return found
+def reap():
+    while True:
+        try:
+            pid,_=os.waitpid(-1,os.WNOHANG)
+            if pid==0: break
+        except ChildProcessError: break
+save()
+try:
+    pins=json.loads((here/'source-pins.json').read_bytes())
+    for name,entry in pins['own_relative_files'].items():
+        assert sha(root/name)==entry['sha256'],name
+    receipt['initial_source_pins_verified']=True; save()
+    for step in plan['routine_controls']:
+        left=300-(time.monotonic()-started)-15
+        if left<=0: raise RuntimeError('whole authored budget exhausted before spawn')
+        item={'name':step['name'],'status':'pending','command':step['command'],'cap_s':min(step['cap_s'],left)}
+        receipt['steps'].append(item); save()
+        log=output/(step['name']+'.log'); child_start=time.monotonic()
+        def limits():
+            resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+            resource.setrlimit(resource.RLIMIT_FSIZE,(32*1024*1024,32*1024*1024))
+        with log.open('wb') as stream:
+            process=subprocess.Popen(step['command'],cwd=root,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1'))
+            item.update(pid=process.pid,process_group=process.pid); save()
+            timed=False
+            try: process.wait(timeout=item['cap_s'])
+            except subprocess.TimeoutExpired: timed=True
+            for sig in (signal.SIGTERM,signal.SIGKILL):
+                try: os.killpg(process.pid,sig)
+                except ProcessLookupError: pass
+                if sig==signal.SIGTERM:
+                    try: process.wait(timeout=.25)
+                    except subprocess.TimeoutExpired: pass
+            process.wait(timeout=2)
+        reap_deadline=time.monotonic()+5
+        while True:
+            reap(); final=members(process.pid)
+            if not final or time.monotonic()>=reap_deadline: break
+            time.sleep(.02)
+        item.update(actual_exit_code=process.returncode,timed_out=timed,wall_s=time.monotonic()-child_start,remaining_group=final,log_sha256=sha(log),log_bytes=log.stat().st_size,status='passed' if process.returncode==0 and not timed and not final else 'failed')
+        save()
+        if item['status']!='passed': raise RuntimeError('authored step failed: '+step['name'])
+    for name,entry in pins['own_relative_files'].items():
+        assert sha(root/name)==entry['sha256'],name
+    receipt['source_unchanged']=True
+    receipt['status']='passed'
+except BaseException as error:
+    receipt.update(status='failed',error=type(error).__name__+': '+str(error))
+finally:
+    reap(); receipt['within_budget']=time.monotonic()-started<=300
+    if not receipt['within_budget']: receipt['status']='failed'
+    receipt['no_child_running']=all(not s.get('remaining_group',[True]) for s in receipt['steps'])
+    receipt['artifacts']={p.name:{'sha256':sha(p),'bytes':p.stat().st_size} for p in output.iterdir() if p.is_file() and p.name not in ('receipt.json','receipt.tmp')}
+    save(); print(json.dumps({'status':receipt['status'],'wall_s':receipt['wall_s'],'receipt':str(output/'receipt.json'),'error':receipt.get('error'),'steps':[(s['name'],s['status']) for s in receipt['steps']]}))
+raise SystemExit(0 if receipt['status']=='passed' else 1)

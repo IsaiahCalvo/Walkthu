@@ -31,7 +31,7 @@ def phase(keys):
         'associated_among_retained':sum(k['associated'] for k in keys),'stored_current_among_retained':stored,
         'statuses':{s:sum(k['status']==s for k in keys) for s in STATUSES},**stats,
         'residual_available_for_every_stored_current':stored>0 and stored==valid,
-        'valid_projection_fraction_of_stored_current':valid/stored if stored else None,
+        'finite_residual_fraction_of_stored_current':valid/stored if stored else None,
         'huber_transition_px':1,'observation_stddev_px':.5,'keys':keys}
 
 
@@ -64,7 +64,7 @@ class DecodeControls(unittest.TestCase):
 
     def test_zero_denominator_has_null_not_zero_error_or_health(self):
         out=self.check(packet([])); self.assertIsNone(out['pre']['all']['rmse_px'])
-        self.assertIsNone(out['pre']['valid_projection_fraction_of_stored_current'])
+        self.assertIsNone(out['pre']['finite_residual_fraction_of_stored_current'])
         self.assertFalse(out['pre']['residual_available_for_every_stored_current'])
 
     def test_projection_invalid_is_counted_without_invented_numeric_error(self):

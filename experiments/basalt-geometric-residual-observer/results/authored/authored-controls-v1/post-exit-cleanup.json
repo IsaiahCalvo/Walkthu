@@ -1,0 +1,24 @@
+{
+  "original_receipt_unchanged": true,
+  "original_cleanup_claim": false,
+  "before": [
+    {
+      "pid": 277970,
+      "state": "Z",
+      "ppid": 1,
+      "group": 277969,
+      "start_ticks": "14415938",
+      "exe": null,
+      "authored_source_in_argv": false
+    }
+  ],
+  "after": {
+    "pid": 277970,
+    "state": "Z",
+    "ppid": 1,
+    "group": 277969
+  },
+  "wall_s": 5.030265075998614,
+  "no_live_owned_worker": true,
+  "strict_group_absence": false
+}

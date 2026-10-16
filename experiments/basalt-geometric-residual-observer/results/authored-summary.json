@@ -1,0 +1,136 @@
+{
+  "schema": "walkthu-geometric-residual-authored-aggregate-v1",
+  "original_timeouts_preserved": [
+    {
+      "path": "authored-controls-v1/receipt.json",
+      "status": "failed",
+      "wall_s": 61.552811205998296,
+      "compiler_cap_s": 55,
+      "original_no_child_running": false,
+      "later_state": "PID277970 zombie/PPID1/group277969,0live; strict historical group absence false"
+    },
+    {
+      "path": "authored-controls-v2/receipt.json",
+      "status": "failed",
+      "wall_s": 101.49630211899057,
+      "compiler_cap_s": 100,
+      "original_no_child_running": true
+    }
+  ],
+  "successful_source_commit": "2ff7aef",
+  "successful_complete_controls": {
+    "path": "authored-controls-v3/receipt.json",
+    "status": "passed",
+    "wall_s": 113.65600649500266,
+    "cap_s": 300,
+    "python_tests": 21,
+    "real_basalt_projection_checks": 46,
+    "actual_bridge_serializer_checks": 17,
+    "cpp_packet_python_decode": "passed",
+    "all6_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "source_input_set_unchanged": true,
+    "all6_new_groups_absent": true
+  },
+  "additional_backend_plan_context_controls": {
+    "status": "passed",
+    "tests": 6,
+    "wall_s": 0.5140204810013529,
+    "cap_s": 20,
+    "source_scope": {
+      "backend_plan.py": "00a3b68ffcab89cbf166fb3a18ba60e2f16a3d0eea563c60675c833742c66caf",
+      "process_runner.py": "0f12998bc20fcc3a9981aa8409a292fc504d3adb8ff8823a163031f76300f196",
+      "sdk_check.py": "0786ad6c5cc5ef4c0fc6b9e8e368cc2f5c24195b8c0c5e6055bbd650594fd0de",
+      "build_backend.py": "5c516f3fcc09f20f3fcecbe224f15c9a619d30c2be26e727cb69075c77b3bdf8",
+      "verify_runtime_context.py": "fe9e057b15280a5eab4f4097cdb5b6d7818423c4d1b976541bc7b86cc8b56e77",
+      "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97"
+    }
+  },
+  "observed_primary_attempt_walls_s_sum": 336.27153365898994,
+  "budget_scope": "original120s and continuation240s receipts retained failed; independently authorized complete300s ordinary control run then20s light helper checks; not a reset/promotion of the old failures",
+  "compiler_contention": "CPU3 shared with Gradle/root work, no speed/performance qualification",
+  "successful_cpp_outputs_external_only": {
+    "projection-check": {
+      "sha256": "a21bb32c1fa6664095440cf7b27901e61e40e0f57b996f0ed21e5e0788bfd915",
+      "bytes": 1095912
+    },
+    "integration-check": {
+      "sha256": "f78ea1ee8489148a519761e2196ad5336a24afb18836c9807de977e9727f4e2f",
+      "bytes": 1293776
+    },
+    "authored-packet.json": {
+      "sha256": "5695a852bb02060b9a28a893ff7a6f0f798ecf3aeb68a5e3d612350bf8f11f28",
+      "bytes": 6989
+    }
+  },
+  "fmt_archive_current_identity": {
+    "sha256": "ac24fbbf5ff411575ba29d6b7a085e555fad46b67df9b069e8ffeb638e497cc5",
+    "scope": "207488B existing pinned archive; standalone control linkage, not estimator runtime proof"
+  },
+  "earliest_unreceipted_continuation_setup_failure": "Assertion before any child because old cleanup flag false; original traceback retained in tool transcript,5s conservative charge retained by v2 receipt",
+  "light_helpers_created_during_controls": "not imported by the original21 tests; independently checked afterward by6 new controls",
+  "real_backend_compiled": false,
+  "numerical_sensor_pose_or_reference_rows": false,
+  "hardware_or_physical_accuracy_qualification": false,
+  "final_semantic_label_controls": {
+    "status": "passed",
+    "path": "authored/finite-residual-label-controls/receipt.json",
+    "new_wall_s": 28.720519106980646,
+    "combined_successful_controls_lower_bound_s": 142.37649237600272,
+    "combined_cap_s": 300,
+    "python_tests": 27,
+    "bridge_checks": 17,
+    "packet_decode": "passed",
+    "source_sha256_unchanged_before_after": {
+      "test_integration.cpp": "0bbd2d714369d155e7727bc0fc702faada61aa24299472f8fdb6bb48301ff8a2",
+      "test_decode.py": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
+      "test_projection.cpp": "69105d3ffa17ff23977e0724cbac1acc928cb3e7b1d9cd6de61b0cb2169fc469",
+      "sdk_check.py": "0786ad6c5cc5ef4c0fc6b9e8e368cc2f5c24195b8c0c5e6055bbd650594fd0de",
+      "residual_bridge.cpp": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+      "residual_integration.h": "c99e77dbdd9d3c58a5d98c01723c66ef615d65ef72e3f1119f726fc71fb3cefc",
+      "test_prepare.py": "6db82b073912df6cdc21ca70455969e7e88c64c23873c2e605100b73a2809478",
+      "prepare.py": "b651fd9bc59f4e2897d1391232e99d8223a1f23e38ccd9c757d0bf4af6344f77",
+      "decode.py": "30a677787cbdecd4ca0f6345d149ee4bd3507106277155a77fde3946cc0a4bc1",
+      "residual_collector.h": "694ec42a5c496b68f85c911aeadaa6562513b209fe02f086a477e98d8d036799",
+      "verify_runtime_context.py": "fe9e057b15280a5eab4f4097cdb5b6d7818423c4d1b976541bc7b86cc8b56e77",
+      "residual_observer.inc": "dbf8d0cbceab2f175c60fd1629b1cbf7e0990a737a3bcb8028f3f0af1176c954",
+      "residual_serializer.h": "9a4eceface87005cfa3e91865ab8ae52211defd1db32b067639653020ce28cce",
+      "process_runner.py": "0f12998bc20fcc3a9981aa8409a292fc504d3adb8ff8823a163031f76300f196",
+      "backend_plan.py": "00a3b68ffcab89cbf166fb3a18ba60e2f16a3d0eea563c60675c833742c66caf",
+      "test_backend.py": "4de76366527b50cee3adb79191ddb2fc6371b70a979ced570af839aa3e8afc97",
+      "build_backend.py": "5c516f3fcc09f20f3fcecbe224f15c9a619d30c2be26e727cb69075c77b3bdf8",
+      "residual_abi.h": "c4928b9458bdcc8304fa0fe414b72a4b4cc4e8ae1bb061c20148d9f8df646862"
+    },
+    "all4_new_groups_absent": true,
+    "projection_helper_source_unchanged": true,
+    "field_name": "finite_residual_fraction_of_stored_current"
+  },
+  "actual_process_ownership_controls": {
+    "status": "passed",
+    "tests": 3,
+    "wall_s": 5.806690636003623,
+    "cap_s": 20,
+    "source_unchanged": true,
+    "scope": "normal leader; detached TERM-ignoring adoptee after leader exit; actual timeout with real -9 and failed command retained, all three assert strict cleanup"
+  },
+  "last_combined_python_attempt": {
+    "status": "failed",
+    "actual_exit_code": -9,
+    "wall_s": 24.525183615012793,
+    "declared_cap_s": 20,
+    "stdout_completed_tests": 29,
+    "planned_tests": 30,
+    "uncompleted": "detached child control; exact child terminal identity unknown",
+    "source_unchanged": true,
+    "strict_cleanup": "unknown; interrupted fake-child command receipt retained pending",
+    "current_exact_fake_program_live_matches": [],
+    "no_global_absence_claim": true,
+    "overall_pass_claim": false
+  }
+}
