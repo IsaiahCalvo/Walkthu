@@ -11,3 +11,10 @@ export function normalizePdfPageRotation(value: unknown): PageRotation {
     ? normalized
     : 0;
 }
+
+/** React-PDF originalWidth/Height already include intrinsic rotation. Canonical pins do not. */
+export function canonicalPdfPageSize(displaySize: { width: number; height: number } | null, rotation: PageRotation) {
+  if (!displaySize) return null;
+  return rotation === 90 || rotation === 270 ?
+    { width: displaySize.height, height: displaySize.width } : { ...displaySize };
+}

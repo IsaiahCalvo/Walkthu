@@ -38,6 +38,7 @@ def main():
         ('causal-orientation-join', [py, '-m', 'unittest', 'discover', '-s', 'experiments/oss-indoor-evaluation', '-p', 'test_*.py', '-v'], ROOT),
         ('magnetic-revisit-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/magnetic-revisit', '-v'], ROOT),
         ('carry-heading-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/carry-heading', '-v'], ROOT),
+        ('activity-eligibility-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/activity-eligibility', '-v'], ROOT),
         ('axis-control-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/axis-controls', '-v'], ROOT),
         ('ipin-axis-adapter-invariants', [py, '-m', 'unittest', 'discover', '-s', 'experiments/ipin-axis-replay', '-v'], ROOT),
         ('carry-heading-fixtures', [py, 'experiments/carry-heading/run.py', '--output', str(out / 'carry-heading.json')], ROOT),
@@ -64,7 +65,7 @@ def main():
         if args.phone:
             suites.append(('real-phone-orientation', [args.oss_python, 'experiments/oss-indoor-evaluation/replay_orientation.py', str(args.phone.resolve()), '--cache', cache, '--output', str(out / 'orientation.json')], ROOT))
     if args.web:
-        suites.append(('page-link-model-ui', ['npm', 'exec', '--', 'vitest', 'run', 'src/components/viewer/page-links', 'src/lib/indoor-page-links.test.ts', 'src/components/dev/indoor-page-links', 'src/components/viewer/viewer-toolbar-layout.test.tsx', 'src/components/viewer/viewer-toolbar-readonly.test.tsx'], ROOT / 'apps/web'))
+        suites.append(('page-link-model-ui', ['npm', 'exec', '--', 'vitest', 'run', 'src/components/viewer/page-links', 'src/components/viewer/indoor-tracking', 'src/components/viewer/walkthrough-viewer.smoke.test.tsx', 'src/lib/indoor-page-links.test.ts', 'src/components/dev/indoor-page-links', 'src/components/viewer/viewer-toolbar-layout.test.tsx', 'src/components/viewer/viewer-toolbar-readonly.test.tsx'], ROOT / 'apps/web'))
     results = []
     for name, command, cwd in suites:
         started = time.monotonic()

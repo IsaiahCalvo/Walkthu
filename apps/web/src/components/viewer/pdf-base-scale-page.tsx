@@ -33,7 +33,7 @@ import {
   isControlledImportedPdfAnnotation,
   type PdfAnnotationAppearancePage,
 } from "./pdf-imported-annotation-rendering";
-import { normalizePdfPageRotation } from "./pdf-page-pin-rotation";
+import { canonicalPdfPageSize, normalizePdfPageRotation } from "./pdf-page-pin-rotation";
 import type { PageRotation } from "@walkthrough/shared";
 
 export {
@@ -381,6 +381,8 @@ function BaseScalePage({
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
+      data-page-source-width={canonicalPdfPageSize(originalSize, pageRotation)?.width}
+      data-page-source-height={canonicalPdfPageSize(originalSize, pageRotation)?.height}
       data-page-rotation={pageRotation}
       data-pdf-asset-id={assetId}
       data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}

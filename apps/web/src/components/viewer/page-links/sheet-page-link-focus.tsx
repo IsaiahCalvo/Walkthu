@@ -9,19 +9,19 @@ import type { FocusRect } from "./focus-layout";
 
 /** Real viewer identities in; preview-only rendering and explicit link commands out. */
 export function SheetPageLinkFocus({ sheets, activeAssetIds, physicalFloors, currentKey,
-  links, onLinksChange, onNavigate, onExit, getPageSize, renderPreview, entryPageRect }: {
+  links, onLinksChange, onNavigate, onExit, getPageSize, renderPreview, entryPageRect, changeNotice }: {
   sheets: readonly SheetEntry[]; activeAssetIds: Readonly<Record<string, string>>;
   physicalFloors?: Readonly<Record<string, { id: string; label: string }>>;
   currentKey: string; links: readonly PageLink[]; onLinksChange: (links: PageLink[]) => void;
   onNavigate: (key: string) => void; onExit: () => void;
   getPageSize: (sheet: SheetEntry) => { width: number; height: number };
   renderPreview: (sheet: SheetEntry, thumbnail: boolean) => ReactNode;
-  entryPageRect?: FocusRect;
+  entryPageRect?: FocusRect; changeNotice?: string;
 }) {
   const pages = linkPagesFromSheets(sheets, activeAssetIds, physicalFloors);
   const byKey = new Map(sheets.map(sheet => [sheet.key, sheet]));
   return <PageLinkFocusView pages={pages} links={links} currentKey={currentKey}
-    onNavigate={onNavigate} onLinksChange={onLinksChange} onExit={onExit} entryPageRect={entryPageRect}
+    onNavigate={onNavigate} onLinksChange={onLinksChange} onExit={onExit} entryPageRect={entryPageRect} changeNotice={changeNotice}
     getPageSize={page => getPageSize(byKey.get(page.key)!)}
     renderPreview={(page, thumbnail) => renderPreview(byKey.get(page.key)!, thumbnail)} />;
 }

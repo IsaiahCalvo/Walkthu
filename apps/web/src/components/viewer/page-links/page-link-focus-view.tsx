@@ -11,12 +11,12 @@ import "./page-link-focus.css";
 
 /** Preview-only leaf: never registers duplicate PDF canvases or consumes physical pose. */
 export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLinksChange,
-  getPageSize, renderPreview, onExit, entryPageRect }: {
+  getPageSize, renderPreview, onExit, entryPageRect, changeNotice }: {
   pages: readonly LinkPage[]; links: readonly PageLink[]; currentKey: string;
   onNavigate: (key: string) => void; onLinksChange: (links: PageLink[]) => void; onExit: () => void;
   getPageSize: (page: LinkPage) => { width: number; height: number };
   renderPreview: (page: LinkPage, thumbnail: boolean) => ReactNode;
-  entryPageRect?: FocusRect;
+  entryPageRect?: FocusRect; changeNotice?: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -82,9 +82,9 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
     {side && layout.picker && <div className="plf-picker-position" data-placement={layout.picker.mode} data-side={side} style={rect(layout.picker)}>
       <PageLinkPicker key={`${currentKey}:${revisionKey}:${side}`} pages={pages} links={safeLinks} current={current} side={side}
         renderPreview={renderPreview} onClose={closePicker} onNavigate={key => { closePicker(); onNavigate(key); }}
-        onUnlink={() => { onLinksChange(unlinkPageSide(safeLinks, currentKey, side)); closePicker(); setNotice("Unlinked both pages."); }}
+        onUnlink={() => { onLinksChange(unlinkPageSide(safeLinks, currentKey, side)); closePicker(); setNotice(changeNotice ?? "Unlinked both pages."); }}
         onConnect={(key, replace) => {
-          try { const next = connectPageSide(pages, safeLinks, currentKey, side, key, { replace }); onLinksChange(next); closePicker(); setNotice(next.at(-1)?.status === "pending-floor" ? "Connected; floor confirmation pending." : "Connected both page edges."); }
+          try { const next = connectPageSide(pages, safeLinks, currentKey, side, key, { replace }); onLinksChange(next); closePicker(); setNotice(changeNotice ?? (next.at(-1)?.status === "pending-floor" ? "Connected; floor confirmation pending." : "Connected both page edges.")); }
           catch (error) { setNotice(error instanceof Error ? error.message : "Connection unavailable."); }
         }} />
     </div>}

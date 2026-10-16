@@ -1,0 +1,285 @@
+/* Actual viewer/PDF/provider integration, synthetic browser XR hardware only. */
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const { chromium } = require(process.env.WALKTHU_PLAYWRIGHT_MODULE || "/workspace/Survey/node_modules/playwright");
+
+const output = path.resolve(process.argv[2] || "/tmp/walkthu-indoor-runtime-browser");
+const url = process.env.WALKTHU_INDOOR_RUNTIME_URL || "http://localhost:3031/dev/indoor-page-links/host";
+fs.mkdirSync(output, { recursive: true });
+
+function installSyntheticXR() {
+  const fixture = window.__walkthuSyntheticXR = { pose: { x: 0, y: 1.7, z: 0 }, frames: 0,
+    sessions: [], requests: [], ended: 0, lostContexts: 0, clearedFrames: 0 };
+  class Session extends EventTarget {
+    constructor() {
+      super(); this.visibilityState = "visible"; this.domOverlayState = { type: "screen" };
+      this.reference = new EventTarget(); this.callbacks = new Set(); this.closed = false;
+    }
+    requestReferenceSpace(type) { fixture.referenceType = type; return Promise.resolve(this.reference); }
+    requestAnimationFrame(callback) {
+      const id = window.requestAnimationFrame(time => {
+        this.callbacks.delete(id);
+        if (this.closed) return;
+        fixture.frames++;
+        // Deliberately omit predictedDisplayTime: the actual provider must retain unknown source time.
+        callback(time, { getViewerPose: () => fixture.pose ? {
+          emulatedPosition: false, transform: { position: { ...fixture.pose } },
+        } : null });
+      });
+      this.callbacks.add(id); return id;
+    }
+    cancelAnimationFrame(id) { window.cancelAnimationFrame(id); this.callbacks.delete(id); }
+    updateRenderState(state) { fixture.layerWasSet = !!state.baseLayer; }
+    async end() {
+      if (this.closed) return;
+      fixture.ended++; this.closed = true;
+      for (const id of this.callbacks) window.cancelAnimationFrame(id);
+      this.callbacks.clear(); this.dispatchEvent(new Event("end"));
+    }
+  }
+  Object.defineProperty(navigator, "xr", { configurable: true, value: {
+    isSessionSupported: async () => true,
+    requestSession: (mode, options) => {
+      const root = options.domOverlay?.root;
+      fixture.requests.push({ mode, requiredFeatures: options.requiredFeatures,
+        optionalFeatures: options.optionalFeatures,
+        overlayHasLocationControls: !!root && root.textContent.includes("I am here") && root.textContent.includes("Pause"),
+        overlayHasRecordingControl: !!root?.querySelector('[aria-label*="record" i], [data-testid*="record" i]') || !!root?.textContent.includes("Start"),
+        overlayIsActualViewer: root?.dataset.testid === "walkthrough-viewer" });
+      const session = new Session(); fixture.sessions.push(session); return Promise.resolve(session);
+    },
+  } });
+  window.XRWebGLLayer = class { constructor() { this.framebuffer = null; } };
+  const realGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+    if (kind !== "webgl" && kind !== "experimental-webgl") return realGetContext.call(this, kind, ...args);
+    return { makeXRCompatible: async () => {}, FRAMEBUFFER: 36160, COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256,
+      bindFramebuffer() {}, clearColor() {}, clear() { fixture.clearedFrames++; },
+      getExtension(name) { return name === "WEBGL_lose_context" ? { loseContext() { fixture.lostContexts++; } } : null; } };
+  };
+}
+
+async function openFixture(browser, viewport, syntheticXR) {
+  const context = await browser.newContext({ viewport, acceptDownloads: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => { errors.push(error.message); fs.appendFileSync(path.join(output, "page-errors.log"), error.stack + "\n"); });
+  await page.route("**/api/walkthroughs/synthetic-page-link-host/annotations?**", route => route.fulfill({ json: { annotations: [] } }));
+  if (syntheticXR) await page.addInitScript(installSyntheticXR);
+  else await page.addInitScript(() => { Object.defineProperty(navigator, "xr", { configurable: true, value: undefined }); });
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.locator('[data-page-key="fixture-pdf:0"] canvas').first().waitFor({ timeout: 120000 });
+  await page.waitForFunction(() => {
+    const page = document.querySelector('[data-page-key="fixture-pdf:0"]');
+    return Number(page?.dataset.pageSourceWidth) > 0 && Number(page?.dataset.pageSourceHeight) > 0;
+  });
+  const needsFit = await page.locator('[data-page-key="fixture-pdf:0"]').evaluate(node => {
+    const page = node.getBoundingClientRect();
+    const viewport = document.querySelector('[data-testid="viewer-viewport"]').getBoundingClientRect();
+    return page.left < viewport.left || page.right > viewport.right;
+  });
+  if (needsFit) {
+    await page.getByRole("button", { name: "Edit page number", exact: true }).click();
+    await page.getByRole("textbox", { name: "Page number", exact: true }).fill("1");
+    await page.getByRole("textbox", { name: "Page number", exact: true }).press("Enter");
+    // Existing Fit Page means 100% in this viewer. Exercise real zoom controls to fit a narrow display.
+    for (let clicks = 0; clicks < 12; clicks++) {
+      const geometry = await page.locator('[data-page-key="fixture-pdf:0"]').evaluate(node => {
+        const source = node.getBoundingClientRect();
+        const viewport = document.querySelector('[data-testid="viewer-viewport"]').getBoundingClientRect();
+        return { width: source.width, fits: source.left >= viewport.left - 1 && source.right <= viewport.right + 1 };
+      });
+      if (geometry.fits) break;
+      await page.getByRole("button", { name: "Zoom out", exact: true }).click();
+      await page.waitForFunction(before => document.querySelector('[data-page-key="fixture-pdf:0"]').getBoundingClientRect().width < before - 1,
+        geometry.width);
+    }
+  }
+  await page.getByRole("button", { name: /^Location/ }).click();
+  await page.getByRole("button", { name: "I am here", exact: true }).waitFor();
+  return { context, page, errors };
+}
+
+async function feedPose(page, x) {
+  const target = await page.evaluate(x => {
+    window.__walkthuSyntheticXR.pose = { x, y: 1.7, z: 0 };
+    return window.__walkthuSyntheticXR.frames + 3;
+  }, x);
+  await page.waitForFunction(target => window.__walkthuSyntheticXR.frames >= target, target);
+}
+
+async function assertLocationCardFits(page) {
+  const card = await page.locator('section[aria-label="Indoor location"]').boundingBox();
+  const viewport = await page.getByTestId("viewer-viewport").boundingBox();
+  assert(card && viewport && card.x >= viewport.x - 1 && card.y >= viewport.y - 1 &&
+    card.x + card.width <= viewport.x + viewport.width + 1 && card.y + card.height <= viewport.y + viewport.height + 1,
+  `Location card must fit inside actual plan viewport: ${JSON.stringify({ card, viewport })}`);
+  return card;
+}
+
+async function confirmOnPdf(page, xPct, yPct = 0.7) {
+  await assertLocationCardFits(page);
+  await page.getByRole("button", { name: "I am here", exact: true }).click();
+  await page.getByTestId("physical-location-picker").waitFor();
+  const selectionCard = await assertLocationCardFits(page);
+  const source = await page.locator('[data-page-key="fixture-pdf:0"]').evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    return { left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+      sourceWidth: Number(node.dataset.pageSourceWidth), sourceHeight: Number(node.dataset.pageSourceHeight) };
+  });
+  assert(source.sourceWidth > 0 && source.sourceHeight > 0, "Must use rendered PDF source dimensions");
+  const point = { x: source.left + source.width * xPct, y: source.top + source.height * yPct };
+  const viewport = await page.getByTestId("viewer-viewport").boundingBox();
+  assert(point.x >= viewport.x && point.x <= viewport.x + viewport.width && point.y >= viewport.y && point.y <= viewport.y + viewport.height,
+    "Synthetic physical fix point must be visible inside actual viewer viewport");
+  assert(!(point.x >= selectionCard.x && point.x <= selectionCard.x + selectionCard.width &&
+    point.y >= selectionCard.y && point.y <= selectionCard.y + selectionCard.height),
+  "Compact location selection card must not cover the chosen PDF point");
+  await page.mouse.click(point.x, point.y);
+  await page.getByTestId("physical-location-picker").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "I am here", exact: true }).waitFor();
+  await assertLocationCardFits(page);
+  return { sourceWidth: source.sourceWidth, sourceHeight: source.sourceHeight, xPct, yPct };
+}
+
+async function downloadJournal(page, name) {
+  const [download] = await Promise.all([page.waitForEvent("download"),
+    page.getByRole("button", { name: "Save local session", exact: true }).click()]);
+  const filename = path.join(output, `${name}.json`);
+  await download.saveAs(filename);
+  return JSON.parse(fs.readFileSync(filename, "utf8"));
+}
+
+function journalEvents(journal) {
+  assert(Array.isArray(journal.events), "Journal must contain explicit raw events");
+  return journal.events.map(value => value.event || value);
+}
+
+async function metricScenario(browser, viewport) {
+  const { context, page, errors } = await openFixture(browser, viewport, true);
+  try {
+    console.log(`Synthetic XR ${viewport.width}: actual viewer ready`);
+    await page.getByRole("button", { name: "Camera motion", exact: true }).click();
+    await page.getByText("Camera motion connected.", { exact: true }).waitFor({ timeout: 15000 });
+    const setup = await page.evaluate(() => ({ requests: window.__walkthuSyntheticXR.requests,
+      referenceType: window.__walkthuSyntheticXR.referenceType, layerWasSet: window.__walkthuSyntheticXR.layerWasSet }));
+    assert.equal(setup.requests.length, 1);
+    assert.equal(setup.requests[0].mode, "immersive-ar");
+    assert.deepEqual(setup.requests[0].requiredFeatures, ["local-floor"]);
+    assert.deepEqual(setup.requests[0].optionalFeatures, ["dom-overlay"]);
+    assert(setup.requests[0].overlayIsActualViewer && setup.requests[0].overlayHasLocationControls && setup.requests[0].overlayHasRecordingControl,
+      "Actual DOM overlay must retain location and recording controls");
+    assert.equal(setup.referenceType, "local-floor"); assert(setup.layerWasSet);
+    console.log(`Synthetic XR ${viewport.width}: actual provider session started`);
+    await feedPose(page, 0);
+    const fix1 = await confirmOnPdf(page, 0.2);
+    await feedPose(page, 1);
+    const fix2 = await confirmOnPdf(page, 0.4);
+    await feedPose(page, 2);
+    const marker = page.getByLabel("Experimental estimated location", { exact: true });
+    await marker.waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const marker = document.querySelector('[aria-label="Experimental estimated location"]')?.getBoundingClientRect();
+      const source = document.querySelector('[data-page-key="fixture-pdf:0"]')?.getBoundingClientRect();
+      return marker && source && Math.abs((marker.left + marker.width / 2 - source.left) / source.width - 0.6) < 0.015 &&
+        Math.abs((marker.top + marker.height / 2 - source.top) / source.height - 0.7) < 0.015;
+    }, null, { timeout: 10000 });
+    await page.getByText("Source timing unavailable; receipt age only.", { exact: true }).waitFor();
+    await assertLocationCardFits(page);
+    const estimate = await marker.evaluate(node => {
+      const marker = node.getBoundingClientRect();
+      const source = document.querySelector('[data-page-key="fixture-pdf:0"]').getBoundingClientRect();
+      return { xPct: (marker.left + marker.width / 2 - source.left) / source.width,
+        yPct: (marker.top + marker.height / 2 - source.top) / source.height };
+    });
+    assert(Math.abs(estimate.xPct - 0.6) < 0.015 && Math.abs(estimate.yPct - 0.7) < 0.015,
+      `Two synthetic metre/plan ties should project third pose at .6/.7, got ${JSON.stringify(estimate)}`);
+    console.log(`Synthetic XR ${viewport.width}: actual PDF fix/pose projection passed`);
+    const before = await downloadJournal(page, `synthetic-before-links-${viewport.width}`);
+    const beforeEvents = journalEvents(before);
+    assert.equal(beforeEvents.filter(event => event.kind === "confirm-location").length, 2);
+    const poseEvents = beforeEvents.filter(event => event.kind === "provider-pose" && event.pose.tracking === "tracking");
+    assert(poseEvents.length > 0 && poseEvents.every(event => event.clock.semantics === "receipt-only" && event.clock.mappedSessionMs === null),
+      "Missing exposed prediction must remain explicitly receipt-only");
+    assert.equal(before.snapshot.localPose.timeBasis, "receipt-only");
+    assert.equal(before.snapshot.uncertainty, "unknown");
+    assert.equal(before.snapshot.state, "estimated");
+    await page.screenshot({ path: path.join(output, `synthetic-estimated-${viewport.width}.png`) });
+
+    await page.getByRole("button", { name: "Link pages", exact: true }).click();
+    const overlay = page.getByTestId("viewer-page-link-overlay");
+    await overlay.locator('.plh-preview[data-preview-state="ready"]').first().waitFor();
+    await page.getByRole("button", { name: "Connect page right", exact: true }).click();
+    await page.getByRole("button", { name: /^Page 3,/ }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Add pending connection", exact: true }).click();
+    await page.getByRole("button", { name: "Manage right connection to Page 3", exact: true }).click();
+    await page.getByRole("button", { name: "Open Page 3", exact: true }).click();
+    await page.getByRole("button", { name: "Manage left connection to Page 1", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    const after = await downloadJournal(page, `synthetic-after-links-${viewport.width}`);
+    const afterEvents = journalEvents(after);
+    assert.equal(afterEvents.filter(event => event.kind === "confirm-location").length, 2);
+    assert.deepEqual(after.snapshot.lastConfirmedFix, before.snapshot.lastConfirmedFix,
+      "Page-link creation and browsing must never create or rewrite a physical fix");
+    await page.evaluate(() => {
+      const session = window.__walkthuSyntheticXR.sessions.at(-1);
+      session.visibilityState = "hidden"; session.dispatchEvent(new Event("visibilitychange"));
+    });
+    await marker.waitFor({ state: "detached" });
+    const hidden = await downloadJournal(page, `synthetic-hidden-${viewport.width}`);
+    assert.equal(hidden.snapshot.localPose, null);
+    assert.equal(journalEvents(hidden).filter(event => event.kind === "provider-pose").at(-1).pose.tracking, "lost");
+    assert.equal(hidden.snapshot.pageEstimate, null);
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await page.waitForFunction(() => window.__walkthuSyntheticXR.ended === 1 && window.__walkthuSyntheticXR.lostContexts === 1);
+    await page.getByRole("button", { name: "Resume", exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+    return { viewport, evidenceTier: "synthetic-browser-XR-hardware-actual-viewer-and-provider",
+      physicalAccuracyQualified: false, setup, fix1, fix2, estimate,
+      receiptOnlyUnknownTiming: true, pageBrowsingPreservedPhysicalFix: true,
+      locationCardContained: true, compactSelectionUncovered: true,
+      hiddenPoseLost: true, stopCleanedSessionAndGL: true, pageErrors: errors };
+  } catch (error) {
+    await page.screenshot({ path: path.join(output, `failure-${viewport.width}.png`) }).catch(() => {});
+    throw error;
+  } finally { await context.close(); }
+}
+
+async function unsupportedScenario(browser) {
+  const viewport = { width: 390, height: 844 };
+  const { context, page, errors } = await openFixture(browser, viewport, false);
+  try {
+    await page.getByRole("button", { name: "Camera motion", exact: true }).click();
+    await page.getByText("Camera motion is unavailable on this browser.", { exact: true }).waitFor();
+    await confirmOnPdf(page, 0.4);
+    assert.equal(await page.getByLabel("Experimental estimated location", { exact: true }).count(), 0);
+    const journal = await downloadJournal(page, "unsupported-manual-only");
+    const events = journalEvents(journal);
+    assert.equal(events.filter(event => event.kind === "confirm-location").length, 1);
+    assert.equal(events.filter(event => event.kind === "provider-pose").length, 0);
+    assert.equal(journal.snapshot.pageEstimate, null);
+    assert.equal(journal.snapshot.signalStatus.vio.status, "unsupported");
+    assert.deepEqual(errors, []);
+    return { viewport, browserXRAbsent: true, manualFixRecorded: true, inventedMarker: false, pageErrors: errors };
+  } finally { await context.close(); }
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  try {
+    const results = [];
+    for (const viewport of [{ width: 1504, height: 1046 }, { width: 390, height: 844 }]) {
+      results.push(await metricScenario(browser, viewport));
+      fs.writeFileSync(path.join(output, "progress.json"), JSON.stringify(results, null, 2) + "\n");
+    }
+    const unsupported = await unsupportedScenario(browser);
+    const result = { url, browserVersion: browser.version(), scriptSha256: crypto.createHash("sha256").update(fs.readFileSync(__filename)).digest("hex"),
+      evidenceLimits: ["All XR hardware and motion are synthetic", "Actual app viewer, PDF rendering, provider and engine execute",
+        "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"], results, unsupported };
+    fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(result, null, 2) + "\n");
+    console.log(JSON.stringify({ passed: results.length + 1, output }));
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); fs.writeFileSync(path.join(output, "failure.txt"), String(error.stack || error) + "\n"); process.exitCode = 1; });

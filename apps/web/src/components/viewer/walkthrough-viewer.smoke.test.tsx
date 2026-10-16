@@ -450,7 +450,7 @@ describe("Walkthrough viewer smoke", () => {
   function linkedFixture() {
     const data = walkthroughFixture();
     data.floors.push({ ...data.floors[0], id: "floor-2", active_asset_id: "asset-2",
-      floor_assets: [{ ...data.floors[0].floor_assets[0], id: "asset-2", format: "pdf", signedUrl: "/synthetic-two-page.pdf" }] });
+      floor_assets: [{ ...data.floors[0].floor_assets[0], id: "asset-2", format: "png", signedUrl: "/synthetic-second-image.png" }] });
     return data;
   }
 
@@ -479,7 +479,7 @@ describe("Walkthrough viewer smoke", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Page 2,/ }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "Add pending connection" }));
-    fireEvent.click(screen.getByRole("button", { name: "Manage right connection to Page 2" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Manage right connection to Page 2" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Page 2" }));
     expect(screen.getByRole("button", { name: "Manage left connection to Page 1" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));

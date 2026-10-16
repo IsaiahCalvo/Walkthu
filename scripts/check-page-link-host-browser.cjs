@@ -70,7 +70,22 @@ fs.mkdirSync(output, { recursive: true });
       assert(await page.evaluate(() => window.__pageLinkOriginalNodes.every(node => node.isConnected)));
       assert(await page.evaluate(() => document.querySelector('[data-testid="viewer-viewport"] > div').style.transform === window.__pageLinkOriginalTransform));
       assert.equal(await page.getByTestId("viewer-viewport").getAttribute("inert"), null);
+      const saved = await page.evaluate(() => new Promise((resolve, reject) => {
+        const request = indexedDB.open("walkthu.viewer-page-links.v1", 1);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("scopes", "readonly");
+          const read = tx.objectStore("scopes").getAll();
+          tx.oncomplete = () => { const records = read.result; db.close(); resolve(records.map(record => ({ version: record.version, links: record.links.length }))); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+        };
+      }));
+      assert(saved.some(record => record.version === 1 && record.links === 1), "Actual IndexedDB must commit a link");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.locator('[data-page-key="fixture-pdf:0"] canvas').first().waitFor();
       await page.getByRole("button", { name: "Link pages", exact: true }).click();
+      await page.getByRole("button", { name: `Manage right connection to Page ${targetNumber}`, exact: true }).waitFor();
       await page.getByRole("button", { name: "Pan tool", exact: true }).click();
       assert.equal(await page.getByTestId("viewer-page-link-overlay").count(), 0);
       await page.getByRole("button", { name: "Link pages", exact: true }).click();
@@ -80,7 +95,7 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(await page.getByRole("button", { name: "Link pages", exact: true }).count(), 0);
       assert.deepEqual(errors, []);
       results.push({ viewport, controls, sourceNumber, targetNumber, restoredMountedNodes: true,
-        restoredTransform: true, sessionOnly: true, readonlyGuard: true, revisionExit: true, pageErrors: errors });
+        restoredTransform: true, persistence: "device-only", reopenedSavedLinks: true, readonlyGuard: true, revisionExit: true, pageErrors: errors });
       await page.close();
     }
     fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(results, null, 2) + "\n");

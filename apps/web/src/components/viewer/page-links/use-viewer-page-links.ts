@@ -5,19 +5,18 @@ import { retainCurrentPageLinks, type PageLink } from "@/lib/indoor-page-links";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset, type SheetEntry } from "../floor-rail-model";
 import type { FocusRect } from "./focus-layout";
+import { PageLinkLocalStore, type PageLinkLocalResult } from "./page-link-local-store";
 import { linkPagesFromSheets } from "./page-link-sheet-adapter";
 
 /** Focus navigation is local: never jump the production canvas or infer physical pose. */
-export function useViewerPageLinks({ walkthroughId, sheets, floors, sourceKey, enabled, open, setOpen,
-  viewportRef, cancelNavigation, captureView }: {
-  walkthroughId: string; sheets: readonly SheetEntry[]; floors: readonly FloorRecord[];
+export function useViewerPageLinks({ walkthroughId, ownerId, sheets, floors, sourceKey, enabled, open, setOpen,
+  viewportRef, cancelNavigation, captureView, pdfPageCounts, pdfMetadataAssets }: {
+  pdfPageCounts: Readonly<Record<string, number>>; pdfMetadataAssets: Readonly<Record<string, string>>;
+  walkthroughId: string; ownerId: string; sheets: readonly SheetEntry[]; floors: readonly FloorRecord[];
   sourceKey: string | null; enabled: boolean; open: boolean; setOpen: (open: boolean) => void;
   viewportRef: RefObject<HTMLDivElement | null>; cancelNavigation: () => void;
   captureView: () => () => void;
 }) {
-  const [stored, setStored] = useState<{ walkthroughId: string; links: PageLink[] }>({ walkthroughId, links: [] });
-  const links = stored.walkthroughId === walkthroughId ? stored.links : [];
-  const setLinks = useCallback((next: PageLink[]) => setStored({ walkthroughId, links: next }), [walkthroughId]);
   const [selection, setSelection] = useState<{ key: string; entryPageRect?: FocusRect; signature: string } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const restore = useRef<(() => void) | null>(null);
@@ -25,6 +24,58 @@ export function useViewerPageLinks({ walkthroughId, sheets, floors, sourceKey, e
     const asset = resolveActiveFloorAsset(floor);
     return asset ? [[floor.id, asset.id]] : [];
   })), [floors]);
+  const pages = useMemo(() => linkPagesFromSheets(sheets, assetIds), [sheets, assetIds]);
+  const scope = JSON.stringify([ownerId, walkthroughId, assetIds]);
+  const ready = floors.every(floor => {
+    const asset = resolveActiveFloorAsset(floor);
+    return !asset || asset.format !== "pdf" || (pdfMetadataAssets[floor.id] === asset.id &&
+      Number.isSafeInteger(pdfPageCounts[floor.id]) && pdfPageCounts[floor.id] > 0);
+  });
+  // Node counts, titles and refreshed signed URLs cannot reload or erase a local graph.
+  const topology = JSON.stringify(pages.map(page => ({ ...page, title: "", sheetNumber: page.pageIndex + 1 })));
+  const storagePages = useMemo(() => JSON.parse(topology) as typeof pages, [topology]);
+  const store = useMemo(() => new PageLinkLocalStore({ ownerId, walkthroughId, readOnly: !enabled }),
+    [ownerId, walkthroughId, enabled]);
+  const [stored, setStored] = useState<{ scope: string; requestKey: string; links: PageLink[]; result: PageLinkLocalResult | null }>({ scope, requestKey: "", links: [], result: null });
+  const generation = useRef(0);
+  const busy = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [reload, setReload] = useState(0);
+  const requestKey = JSON.stringify([scope, topology, enabled, ready, reload]);
+  useEffect(() => {
+    const ticket = ++generation.current;
+    busy.current = false;
+    if (!ready) return () => { generation.current = ticket + 1; };
+    void store.load(storagePages).then(result => {
+      if (ticket !== generation.current) return;
+      setStored(previous => ({ scope, requestKey, links: "links" in result ? result.links :
+        ["unavailable", "denied", "blocked", "quota"].includes(result.status) && previous.scope === scope ? previous.links : [], result }));
+      setSaving(false);
+    });
+    return () => { generation.current = ticket + 1; };
+  }, [store, storagePages, scope, ready, requestKey]);
+  const result = stored.requestKey === requestKey ? stored.result : null;
+  const links = stored.scope === scope ? stored.links : [];
+  const writable = !saving && result && ["loaded", "saved", "missing", "unavailable", "denied", "blocked", "quota"].includes(result.status);
+  const setLinks = useCallback((next: PageLink[]) => {
+    if (!enabled || !writable || busy.current) return;
+    busy.current = true; setSaving(true);
+    const ticket = generation.current;
+    const version = result && "version" in result ? result.version ?? 0 : 0;
+    void store.save(storagePages, next, version).then(saved => {
+      if (ticket !== generation.current) return;
+      const unavailable = ["unavailable", "denied", "blocked", "quota"].includes(saved.status);
+      setStored(previous => ({ scope, requestKey, links: "links" in saved ? saved.links : unavailable ? next : previous.links, result: saved }));
+    }).finally(() => { if (ticket === generation.current) { busy.current = false; setSaving(false); } });
+  }, [enabled, writable, result, store, storagePages, scope, requestKey, setSaving, setStored]);
+  const resetStale = useCallback(() => {
+    if (!enabled || !ready || busy.current || result?.status !== "stale-assets" || !result.version) return;
+    busy.current = true; setSaving(true);
+    const ticket = generation.current;
+    void store.resetStale(storagePages, result.version).then(saved => {
+      if (ticket === generation.current) setStored({ scope, requestKey, links: "links" in saved ? saved.links : [], result: saved });
+    }).finally(() => { if (ticket === generation.current) { busy.current = false; setSaving(false); } });
+  }, [enabled, ready, result, store, storagePages, scope, requestKey, setSaving, setStored]);
   const signature = `${walkthroughId}:${JSON.stringify(assetIds)}`;
   const active = open && enabled && selection?.signature === signature && sheets.some(sheet => sheet.key === selection.key);
   const exit = useCallback((restoreFocus = true) => {
@@ -64,7 +115,9 @@ export function useViewerPageLinks({ walkthroughId, sheets, floors, sourceKey, e
   const navigate = useCallback((key: string) => {
     if (sheets.some(sheet => sheet.key === key)) setSelection(previous => previous ? { ...previous, key, entryPageRect: undefined } : previous);
   }, [sheets]);
-  const currentLinks = retainCurrentPageLinks(linkPagesFromSheets(sheets, assetIds), links);
+  const currentLinks = retainCurrentPageLinks(pages, links);
   return { active, enter, exit, navigate, currentKey: selection?.key ?? sourceKey ?? sheets[0]?.key,
-    entryPageRect: selection?.entryPageRect, assetIds, links: currentLinks, setLinks };
+    entryPageRect: selection?.entryPageRect, assetIds, links: currentLinks, setLinks,
+    persistence: { status: !result ? "loading" : saving ? "saving" : result.status, editable: Boolean(writable),
+      reload: () => setReload(value => value + 1), resetStale } };
 }

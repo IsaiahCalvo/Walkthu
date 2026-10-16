@@ -16,6 +16,7 @@ import {
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
+import { IndoorTrackingPanel } from "./indoor-tracking/indoor-tracking-panel";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
@@ -88,10 +89,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
   const [pageLinksOpen, setPageLinksOpen] = useState(false);
+  const [trackingFixing, setTrackingFixing] = useState(false);
+  const [pdfMetadataAssets, setPdfMetadataAssets] = useState<Record<string, string>>({});
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool: initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
-    isActive: isActive && !pageLinksOpen,
+    isActive: isActive && !pageLinksOpen && !trackingFixing,
   });
   const {
     selectedTemplateId,
@@ -187,9 +190,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   const pageLinks = useViewerPageLinks({
-    walkthroughId: initialData.id, sheets: sheetEntries, floors: initialData.floors,
+    walkthroughId: initialData.id, ownerId: initialData.owner_id, sheets: sheetEntries, floors: initialData.floors,
     sourceKey: activeSheetEntry?.key ?? null, enabled: mode === "edit" && isActive,
     open: pageLinksOpen, setOpen: setPageLinksOpen, viewportRef, cancelNavigation: cancelPageJump,
+    pdfPageCounts, pdfMetadataAssets,
     captureView: () => {
       const saved = { ...transformRef.current };
       const moved = userMovedRef.current;
@@ -204,6 +208,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
   const changeTool: typeof setActiveTool = tool => {
     if (pageLinks.active) pageLinks.exit(false);
+    setTrackingFixing(false);
     setActiveTool(tool);
   };
 
@@ -274,7 +279,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
   return (
     <ViewerActiveStateProvider
-      value={{ walkthroughId: initialData.id, isActive: isActive && !pageLinks.active }}
+      value={{ walkthroughId: initialData.id, isActive: isActive && !pageLinks.active && !trackingFixing }}
     >
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
@@ -416,17 +421,25 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       }
                       searchResultsByPage={searchResultsByPage}
                       activeSearchResultId={activeSearchResultId}
-                      onPagesLoaded={handlePagesLoaded}
+                      onPagesLoaded={(floorId, count) => {
+                        handlePagesLoaded(floorId, count);
+                        const assetId = pageLinks.assetIds[floorId];
+                        if (assetId) setPdfMetadataAssets(previous => previous[floorId] === assetId ? previous : { ...previous, [floorId]: assetId });
+                      }}
                       onRendererReady={handleRendererReady}
                       onDeleteRecording={handleDeleteRecording}
                     />
                   )}
                 </div>
 
+                <div className="pointer-events-none absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]">
+                <IndoorTrackingPanel key={initialData.id} viewportRef={viewportRef} assetIds={pageLinks.assetIds}
+                  enabled={mode === "edit" && isActive} suspended={pageLinks.active} fixing={trackingFixing} onFixingChange={setTrackingFixing} />
+                </div>
                 {pageLinks.active && pageLinks.currentKey && <ViewerPageLinkOverlay
                   sheets={sheetEntries} assetIds={pageLinks.assetIds} currentKey={pageLinks.currentKey}
                   onNavigate={pageLinks.navigate} links={pageLinks.links} onLinksChange={pageLinks.setLinks}
-                  onExit={pageLinks.exit} entryPageRect={pageLinks.entryPageRect} />}
+                  onExit={pageLinks.exit} entryPageRect={pageLinks.entryPageRect} persistence={pageLinks.persistence} />}
 
                 {mode === "edit" && isActive && !pageLinks.active ? (
                   <FavoriteToolsDock

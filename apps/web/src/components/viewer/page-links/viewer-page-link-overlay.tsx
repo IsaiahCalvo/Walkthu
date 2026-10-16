@@ -9,10 +9,11 @@ import { SheetPageLinkFocus } from "./sheet-page-link-focus";
 import { SheetPreview } from "./sheet-preview";
 import "./viewer-page-links.css";
 
-export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate, links, onLinksChange, onExit, entryPageRect }: {
+export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate, links, onLinksChange, onExit, entryPageRect, persistence }: {
   sheets: readonly SheetEntry[]; assetIds: Readonly<Record<string, string>>; currentKey: string;
   onNavigate: (key: string) => void; links: readonly PageLink[]; onLinksChange: (links: PageLink[]) => void;
   onExit: () => void; entryPageRect?: FocusRect;
+  persistence?: { status: string; editable: boolean; reload: () => void; resetStale: () => void };
 }) {
   const session = useMemo(() => createPagePreviewSession(), []);
   const mounted = useRef(false);
@@ -29,12 +30,19 @@ export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate
     setSizes(previous => previous[key]?.width === width && previous[key]?.height === height ? previous : { ...previous, [key]: { width, height } });
   }, []);
   return <div className="plh-overlay" data-testid="viewer-page-link-overlay">
-    <div className="plh-chrome"><span title="Connections are retained while this walkthrough view is mounted; they are not saved to the server.">Session links</span>
+    <div className="plh-chrome"><span title="Connections are local to this browser and device; they are not saved to the server.">
+      {persistence?.status === "saving" ? "Saving…" : ["loaded", "saved", "missing"].includes(persistence?.status ?? "") ? "Saved on this device" : persistence?.status === "loading" ? "Loading device links…" : "Changes not saved"}</span>
       <button type="button" onClick={onExit}>Done</button></div>
-    <SheetPageLinkFocus sheets={sheets} activeAssetIds={assetIds} currentKey={currentKey} onNavigate={onNavigate}
+    {persistence && !persistence.editable && !["saving", "loading"].includes(persistence.status) && <div className="plh-storage-notice" role="alert">
+      {persistence.status === "stale-assets" ? <>Plans were replaced. Old connections were not applied. <button type="button" onClick={persistence.resetStale}>Discard links for replaced plans</button></> :
+        <>Device links could not be loaded or changed ({persistence.status}). <button type="button" onClick={persistence.reload}>Reload saved links</button></>}
+    </div>}
+    <div className="plh-link-content" inert={persistence ? !persistence.editable : false} aria-busy={persistence?.status === "loading" || persistence?.status === "saving"}>
+    <SheetPageLinkFocus changeNotice="Connection change requested." sheets={sheets} activeAssetIds={assetIds} currentKey={currentKey} onNavigate={onNavigate}
       links={links} onLinksChange={onLinksChange} onExit={onExit} entryPageRect={entryPageRect}
       getPageSize={sheet => sizes[sheet.key] ?? { width: entryPageRect?.width || 612, height: entryPageRect?.height || 792 }}
       renderPreview={(sheet, thumbnail) => <SheetPreview key={`${assetIds[sheet.floorId]}:${sheet.key}:${thumbnail}`}
         sheet={sheet} assetId={assetIds[sheet.floorId]} thumbnail={thumbnail} session={session} onSize={onSize} />} />
+    </div>
   </div>;
 }

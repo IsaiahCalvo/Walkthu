@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Walkthu contributors. See components/viewer/page-links/LICENSE.
 /** Document-relative adjacency only: these offsets express ordering, never metres or north. */
 export const PAGE_SIDES = ["top", "right", "bottom", "left"] as const;
 export type PageSide = (typeof PAGE_SIDES)[number];
