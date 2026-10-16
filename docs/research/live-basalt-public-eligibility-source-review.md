@@ -196,3 +196,40 @@ Dataset archive/CSV identities are taken from the already frozen plan, not
 re-read sensor contents: archive20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f;
 cam0 CSV95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb;
 IMU CSV8cd471ca2c1425260534228fbe0f3e27bd6711199dfce7c971447cdf184569e2.
+
+## Completed isolated correction and checks
+
+The review source correction is now implemented in commits0982862 and53b5e9e:
+positive current state count with actual attempted solves, strict first0/
+increasing linearization indices (gaps allowed), real boolean finish flags and
+counters, and complete nonconvergence routed to startupwaiting/post-candidate
+loss. All original30/30/.05 and8mature-ID/3supported-transition gates, numerical
+validation, source ownership, exact clocks and unknown physical fields remain.
+The actual final leaf SHA256 is
+`5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55`.
+
+The final65 authored tests, full shared types and public-barrel-plus-leaf ES2017
+types all pass. Test stage2.788843s, shared types13.822409s, public types8.927502s;
+execution25.567935s, cleanup0.261022s, whole25.985317s within110+10/120s. All63
+source/config inputs and4 tools match before/after; original and final owned
+process sets are empty. Root quiet PDF and Physical UI checks could overlap by
+explicit authorization, so no isolated runtime-speed inference is made.
+
+Final receipt SHA256:
+`004ad9878504892de5c8d9a125c4645f82e6a26f13ed152604d87214b25fb3eb`.
+Final aggregate SHA256:
+`1acdbda536ba5c3befce57b4fed6cbd914b6d357bfa6d7b55dcfc91e5c5f9192`.
+The earlier55-case rolling-window-only pass is retained separately (48.380390s,
+receiptf3d4f881adf021d1fc29dfba548f1e46e931ed1fc585efe00eb5f4a1392c9962).
+Its source precedes the complete solver-semantics refinement; that pass is not
+borrowed as proof of the final source. No actual test failure occurred in this
+isolated correction lane.
+
+Small exact receipts/freezes/runners/stdout/aggregates are committed under
+`packages/shared/src/indoor/basalt-provider-state-results/solver-final65` and
+`rolling-window-first55`. Full Vitest JSON remains external and hash-pinned;
+logs contain authored test names/static compiler output, not sensor rows. No
+new source replay, estimator execution, phone walk, hardware/physical calibration
+or121-sample candidate availability is claimed. JS runtime owner has the final
+source hash and explicit CPU release to refresh assets and execute the separately
+authorized unchanged public method.

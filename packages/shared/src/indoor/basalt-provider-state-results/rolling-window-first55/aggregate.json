@@ -1,0 +1,12 @@
+{
+  "source_commit": "09828629f395b0594c330cfbfb0566b37b2958b1",
+  "passed": true,
+  "execution_elapsed_s": 47.591081689985,
+  "cleanup_elapsed_s": 0.6289385790005326,
+  "total_elapsed_s": 48.38039046799531,
+  "source_unchanged": true,
+  "tools_unchanged": true,
+  "remaining_owned_members": [],
+  "passedTests": 55,
+  "receiptSha256": "f3d4f881adf021d1fc29dfba548f1e46e931ed1fc585efe00eb5f4a1392c9962"
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-basalt-solver-correction-publication-v1",
+  "files": [
+    {
+      "path": "docs/research/live-basalt-public-eligibility-source-review.md",
+      "sha256": "527c8cb1028fe770e191e04de354c7eea0fd764a18666be0b7023a5dfda039be",
+      "bytes": 15812
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/aggregate.json",
+      "sha256": "c889053c8ab86653cc100e3e44b61f1da1d8f57796b009ef41c068aec2453424",
+      "bytes": 405
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/new-observer-provider-tests.log",
+      "sha256": "fbcf54940dc81cd325fbadc2e2ccadd4bdfdaa27b4ecdd012636b30b0a5c8ba9",
+      "bytes": 10831
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/public-and-new-leaf-es2017.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/receipt.json",
+      "sha256": "f3d4f881adf021d1fc29dfba548f1e46e931ed1fc585efe00eb5f4a1392c9962",
+      "bytes": 25792
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/run.py",
+      "sha256": "45d7ad21970dc3947a95eea0364d7b358cf935af494ba5a528cc0a8689e573d4",
+      "bytes": 6372
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/shared-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/source-freeze.json",
+      "sha256": "d5f386b1d5bc30c4d412c1dab9da0e8a01e8aafb4822fe8213e6964b8b12f675",
+      "bytes": 11450
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/aggregate.json",
+      "sha256": "1acdbda536ba5c3befce57b4fed6cbd914b6d357bfa6d7b55dcfc91e5c5f9192",
+      "bytes": 933
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/new-observer-provider-tests.log",
+      "sha256": "a8c89af2a78c95fd8900760d8282feac42af2346ee4967c8e7f29c03b7f0bf1c",
+      "bytes": 12802
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/public-and-new-leaf-es2017.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/receipt.json",
+      "sha256": "004ad9878504892de5c8d9a125c4645f82e6a26f13ed152604d87214b25fb3eb",
+      "bytes": 25794
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/run.py",
+      "sha256": "e2414245d285413d81b38f7d19b3fbccbf2e7546e970a06735e1a26401663385",
+      "bytes": 6372
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/shared-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "packages/shared/src/indoor/basalt-provider-state-results/solver-final65/source-freeze.json",
+      "sha256": "82b60a6875e58bb6ca4095b2bfb0d40ef991ead3de6f77f3d51916f6152d4b6e",
+      "bytes": 11674
+    }
+  ]
+}

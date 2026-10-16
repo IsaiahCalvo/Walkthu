@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "53b5e9efc841948f1be5ec923ae75e350476a77c",
+  "receiptSha256": "004ad9878504892de5c8d9a125c4645f82e6a26f13ed152604d87214b25fb3eb",
+  "testReportSha256": "74c9606dcb8f0e5670e5e5610ba9c437f7cb3f127e60b61780fae21a517b503e",
+  "passedTests": 65,
+  "failedTests": 0,
+  "testFiles": 1,
+  "sourcePins": 63,
+  "toolPins": 4,
+  "passed": true,
+  "sourceUnchanged": true,
+  "toolsUnchanged": true,
+  "executionElapsedS": 25.567935180995846,
+  "cleanupElapsedS": 0.2610218190238811,
+  "wholeElapsedS": 25.985316521982895,
+  "capS": 120,
+  "originalOwnedMembers": [],
+  "remainingOwnedMembers": [],
+  "concurrency": "Root quiet PDF singlefile and Physical page-link checks may overlap by explicit authorization; no isolated performance inference",
+  "limit": "Authored solver/graph/source protocol and shared/public static types only; no new backend/native/browser replay, physical accuracy or source121availability claim"
+}
