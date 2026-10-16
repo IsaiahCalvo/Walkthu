@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "elapsed_s": 2.246855420002248,
+  "aggregate_exactly_matches_retained_initial_attempt": true,
+  "independent_assessment_completed": true,
+  "upstream_attempt_passed": false,
+  "whole_original_attempt_elapsed_s": null,
+  "original_elapsed_reason": "initial runner cleanup threw before final duration was saved; no combined-duration claim",
+  "source_and_inputs_pre_post_identical": true,
+  "owned_children_remaining": 0
+}

@@ -1,0 +1,10 @@
+{
+  "exit_code": 1,
+  "whole_pass": false,
+  "phase": "finally-cleanup",
+  "failure": "FileNotFoundError reading process-own children via getpid path; assessment completed but final source/input verification receipt not saved",
+  "elapsed_s": null,
+  "elapsed_reason": "exception in finally prevented receipt finalization",
+  "source_rows_or_coordinates_published": false,
+  "retry": "runner cleanup path only; numerical scorer and thresholds unchanged"
+}

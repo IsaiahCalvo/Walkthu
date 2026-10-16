@@ -1,0 +1,17 @@
+test_arbitrary_first_rotation_translation_only (test_assess.RigidAssessment.test_arbitrary_first_rotation_translation_only) ... ok
+test_bracket_bound_exact_inclusive (test_assess.RigidAssessment.test_bracket_bound_exact_inclusive) ... ok
+test_duplicate_reference_and_target_rejected (test_assess.RigidAssessment.test_duplicate_reference_and_target_rejected) ... ok
+test_large_ns_small_differences_are_exact (test_assess.RigidAssessment.test_large_ns_small_differences_are_exact) ... ok
+test_malformed_ns_and_orientation_rejected (test_assess.RigidAssessment.test_malformed_ns_and_orientation_rejected) ... ok
+test_missing_first_reference_never_borrows_later_anchor (test_assess.RigidAssessment.test_missing_first_reference_never_borrows_later_anchor) ... ok
+test_missing_reference_gap_not_bridged_for_path (test_assess.RigidAssessment.test_missing_reference_gap_not_bridged_for_path) ... ok
+test_no_endpoint_extrapolation (test_assess.RigidAssessment.test_no_endpoint_extrapolation) ... ok
+test_no_oracle_scale_or_future_endpoint_fit (test_assess.RigidAssessment.test_no_oracle_scale_or_future_endpoint_fit) ... ok
+test_rigid_rotation_composition_preserves_metric_length (test_assess.RigidAssessment.test_rigid_rotation_composition_preserves_metric_length) ... ok
+test_sign_equivalent_quaternion_shortest_arc (test_assess.RigidAssessment.test_sign_equivalent_quaternion_shortest_arc) ... ok
+test_stationary_denominator_is_unknown (test_assess.RigidAssessment.test_stationary_denominator_is_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.012s
+
+OK

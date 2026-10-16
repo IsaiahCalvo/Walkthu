@@ -1,0 +1,60 @@
+{
+  "candidate_queries": 26,
+  "reference_bracket_available": 26,
+  "first_candidate_anchor_available": true,
+  "scored_queries": 26,
+  "unscorable_queries": 0,
+  "complete_reference_coverage": true,
+  "source_span_s": 1.250056052,
+  "translation_error_m_including_forced_anchor": {
+    "count": 26,
+    "mean": 0.0038576931494412347,
+    "rmse": 0.004162914211063305,
+    "median": 0.0039024718521661764,
+    "p95_nearest_rank": 0.006043405013147902,
+    "max": 0.006167371575732684
+  },
+  "translation_error_m_excluding_forced_anchor": {
+    "count": 25,
+    "mean": 0.004012000875418884,
+    "rmse": 0.004245356159124901,
+    "median": 0.00418863587450462,
+    "p95_nearest_rank": 0.006043405013147902,
+    "max": 0.006167371575732684
+  },
+  "consecutive_translation_step_error_m": {
+    "count": 25,
+    "mean": 0.0006540077164226921,
+    "rmse": 0.00079505926227786,
+    "median": 0.00048372561912803395,
+    "p95_nearest_rank": 0.0013608879052498563,
+    "max": 0.0018151414844600274
+  },
+  "reference_bracket_width_ms": {
+    "count": 26,
+    "mean": 8.333,
+    "rmse": 8.333,
+    "median": 8.333,
+    "p95_nearest_rank": 8.333,
+    "max": 8.333
+  },
+  "consecutive_reference_path_m": 0.013470901627176268,
+  "consecutive_aligned_estimate_path_m": 0.02307135877095133,
+  "reference_endpoint_displacement_m": 0.004486412769505973,
+  "aligned_estimate_endpoint_displacement_m": 0.00723809159586479,
+  "endpoint_translation_error_m": 0.005843535719679775,
+  "endpoint_error_per_reference_path_m": 0.43378950284151696,
+  "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+  "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+  "native_phone_accuracy": null,
+  "walking_direction": null,
+  "physical_floor": null,
+  "live_position_qualification": false,
+  "reference_rows": 16541,
+  "source_camera_indices": {
+    "first": 34,
+    "last": 59,
+    "count": 26
+  },
+  "upstream_status": "failed; prefix60 complete, UI gate failed; nominal deadline and incomplete comparison; frozen unknown"
+}

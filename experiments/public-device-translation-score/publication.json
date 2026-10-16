@@ -1,0 +1,95 @@
+{
+  "scope": "original scorer, fixed protocol, exact aggregate and retained failed runner; no raw rows",
+  "files": [
+    {
+      "path": "docs/research/public-device-translation-qualification.md",
+      "bytes": 6821,
+      "sha256": "789df0f3a78aa9cea504c18f486dad1998f34ba743a14d3082240db5c8aa7602"
+    },
+    {
+      "path": "experiments/public-device-translation-score/.gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "experiments/public-device-translation-score/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "experiments/public-device-translation-score/assess.py",
+      "bytes": 11101,
+      "sha256": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd"
+    },
+    {
+      "path": "experiments/public-device-translation-score/inputs.json",
+      "bytes": 2344,
+      "sha256": "35e60508437a008a1e7e4b41266579ce2c3ae8a1008a3c57df22ce843674c77e"
+    },
+    {
+      "path": "experiments/public-device-translation-score/protocol.md",
+      "bytes": 4331,
+      "sha256": "d7f2579116af8ae184f2f67c47044d164bbd7ab334a66533a00c5d8f95ba24b5"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/completed/aggregate.json",
+      "bytes": 2170,
+      "sha256": "b2b3df5bf260f574fc3d9a975e7aba1017cb3cc55e9815503f4bbe2cff58dd81"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/completed/authored-controls.log",
+      "bytes": 1605,
+      "sha256": "71f72ba796d018c80f43f65da331be30c31e4cf400148fa66d1e87c8b29b40d7"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/completed/receipt.json",
+      "bytes": 4905,
+      "sha256": "37d90bd250cf8f80bb2176ca9ae0342a0940faddf6787beef2f08d5212747912"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/completed/terminal.json",
+      "bytes": 443,
+      "sha256": "26d5f839981b0314fb4ef6e9045ea520f081d76e6fc7f34e4ed493d97d1cb216"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/initial-runner-failure/aggregate.json",
+      "bytes": 2170,
+      "sha256": "b2b3df5bf260f574fc3d9a975e7aba1017cb3cc55e9815503f4bbe2cff58dd81"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/initial-runner-failure/authored-controls.log",
+      "bytes": 1605,
+      "sha256": "b7ea76c43ed03fa38e91ad53b699b60ddbcddac78496456970852f4d0c7b7fb3"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/initial-runner-failure/executed-run.py",
+      "bytes": 6648,
+      "sha256": "eef5bfd3b551f56096591d4b65d184f57ce186ad55dbb77b370efc1973dd7cb5"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/initial-runner-failure/receipt.json",
+      "bytes": 2796,
+      "sha256": "b970ed30724bc6b95de2e47c5aa927a282e755c9818d1638d4959ea69ac76095"
+    },
+    {
+      "path": "experiments/public-device-translation-score/results/initial-runner-failure/terminal.json",
+      "bytes": 456,
+      "sha256": "905398dd930415f877c53506d447c176aa512992f5e44796a45cfa958c7458a2"
+    },
+    {
+      "path": "experiments/public-device-translation-score/run.py",
+      "bytes": 7715,
+      "sha256": "34b683e42345eae8410e5a01ba6b2a3e65d2e6b7afe815664ce418dbb452fb9a"
+    },
+    {
+      "path": "experiments/public-device-translation-score/runner-amendment.md",
+      "bytes": 1172,
+      "sha256": "da213658b76a88ab2ca10af3ce562f70c084d4fea6cd24cd9511a09f3e2451d4"
+    },
+    {
+      "path": "experiments/public-device-translation-score/test_assess.py",
+      "bytes": 4348,
+      "sha256": "ea890a33300dc2a623ef1869a0f36113c9f9e12e9127c2e8b4cb712db04e952a"
+    }
+  ]
+}

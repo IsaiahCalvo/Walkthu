@@ -1,0 +1,53 @@
+{
+  "sealed_publication_commit": "b8d00ab",
+  "files": [
+    {
+      "role": "candidate",
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/prefix-raw.jsonl",
+      "bytes": 556360,
+      "sha256": "033c196bf1c035f4d00438b1cca643b84033796f587485733b4539fb5e1d952a"
+    },
+    {
+      "role": "reference",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+      "bytes": 1876721,
+      "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+    },
+    {
+      "role": "publication",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/publication.json",
+      "bytes": 2307,
+      "sha256": "7f1b29e3d1398e68c0b058e82041378264e9d52faf5d762afb02932124ab1725"
+    },
+    {
+      "role": "source-pins",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/source-pins.json",
+      "bytes": 64189,
+      "sha256": "28312e6fc2f55fd1c20a6dc63dbef383074c55614874c1b64edda7a56b947b7f"
+    },
+    {
+      "role": "browser",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/browser.json",
+      "bytes": 86664,
+      "sha256": "27ff6c8ea301218be93752a6db0e7a696107f8b9862442468826bc1e4df4aad5"
+    },
+    {
+      "role": "observation",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/observation.json",
+      "bytes": 1135,
+      "sha256": "1c9cccfbb7cf81dfd8a907ab0ac8b07c652a0473fd1128a670bc310e15cf630a"
+    },
+    {
+      "role": "primary-author",
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152"
+    },
+    {
+      "role": "reference-loader",
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4"
+    }
+  ]
+}
