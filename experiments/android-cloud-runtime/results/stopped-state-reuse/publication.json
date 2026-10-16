@@ -1,0 +1,12 @@
+{
+  "files_sha256": {
+    "docs/research/android-cloud-selftest-stopped-state-reuse.md": "7b0e5e69d62a1fdb6270ee99abe590d765744db2a783a84f90229ca71a6cab6e",
+    "experiments/android-cloud-runtime/results/stopped-state-reuse/authored-controls.log": "e0bce9852257ce8ad743e7325b1dbc02da6d93853db465b637513918922663d3",
+    "experiments/android-cloud-runtime/results/stopped-state-reuse/summary.json": "a647e494ff73305f7bd72e945992aeedb905b5f47086e6a0787ac14f449ba59d",
+    "experiments/android-cloud-runtime/reuse_avd.py": "a575be8b29ff22a8db52729a679255b07d4ac4bd563f00275a711b45793e5c72",
+    "experiments/android-cloud-runtime/test_reuse_avd.py": "dcb41330be4686edb3c6e506916f2f1633ded86bc45a9e360ddfbd712fddff81"
+  },
+  "manifest_excludes_itself": true,
+  "no_guest_or_large_clone_executed": true,
+  "protocol": "walkthu-stopped-state-source-and-checks-publication/v1"
+}

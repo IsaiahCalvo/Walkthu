@@ -1,0 +1,154 @@
+{
+  "actual_apk_sha256": "5a05e2577293762ad20c29349f2fc0ed980b9cf71779288f2ef3507108f5b02b",
+  "actual_qemu_img_readonly_checks": {
+    "commands": [
+      {
+        "exit": 0,
+        "image_role": "userdata-qemu.img",
+        "mode": "info",
+        "output_bytes": 497,
+        "output_sha256": "04e3b8b066d6b3dc71e9ce3275101a59bc229f5570994a47419f012f22ba9fa9",
+        "seconds": 0.06767005199799314
+      },
+      {
+        "exit": 0,
+        "image_role": "userdata-qemu.img",
+        "mode": "check",
+        "output_bytes": 287,
+        "output_sha256": "467b05b73aad53cc3eaed479837d5e5bfbec568a22f9421cde0355ae3cbdb68e",
+        "seconds": 0.04708408800070174
+      },
+      {
+        "exit": 0,
+        "image_role": "userdata-qemu.img.qcow2",
+        "mode": "info",
+        "output_bytes": 749,
+        "output_sha256": "f24603e10fbce7ef67c40fd14ce648cc8d8d4f8660fb77f0ded9c0b55ceffd5d",
+        "seconds": 0.05434151197550818
+      },
+      {
+        "exit": 0,
+        "image_role": "userdata-qemu.img.qcow2",
+        "mode": "check",
+        "output_bytes": 330,
+        "output_sha256": "0851148e497136f0fd3d2c6965be8a838598a8f1299f6ea28ae636d443daecb4",
+        "seconds": 0.0692838869872503
+      },
+      {
+        "exit": 0,
+        "image_role": "encryptionkey.img.qcow2",
+        "mode": "info",
+        "output_bytes": 742,
+        "output_sha256": "bb42a7bd3626e459bf6a40eb80f58d1e2baff14f04bf1b463702f367d44c382d",
+        "seconds": 0.039684229996055365
+      },
+      {
+        "exit": 0,
+        "image_role": "encryptionkey.img.qcow2",
+        "mode": "check",
+        "output_bytes": 321,
+        "output_sha256": "2876d1498f50645bb36501b7986f2b64a0a31efb4f1fa60d7c5d9008f59981a4",
+        "seconds": 0.031060988985700533
+      },
+      {
+        "exit": 0,
+        "image_role": "cache.img.qcow2",
+        "mode": "info",
+        "output_bytes": 717,
+        "output_sha256": "f0b18bf7041db8a154d916199ef88706a7378f0558642eab10aae49fe9820bb5",
+        "seconds": 0.054025063989683986
+      },
+      {
+        "exit": 0,
+        "image_role": "cache.img.qcow2",
+        "mode": "check",
+        "output_bytes": 253,
+        "output_sha256": "a6862ea800acff93a71c75e71e1a6d4eb9f7cfe6e66ca13a22a3d8c658b87d89",
+        "seconds": 0.03514634200837463
+      }
+    ],
+    "no_guest_started": true,
+    "no_repair_flag": true,
+    "seconds": 0.4081149010162335,
+    "status": "observed-offline-read-only-checks",
+    "tool_sha256": "7d3ff90024b99afab84f4c15322f1f0d9a6baf1ca89c1158ab8e48fc273c305c"
+  },
+  "apk_matches_frozen": true,
+  "backing_chain": "All three QCOW2 top disks use exact relative peer basenames; userdata base QCOW2 has no backing; raw key/cache bases are retained with their tops. No arbitrary external backing accepted.",
+  "clone_executed": false,
+  "clone_only_required_free_bytes": 1201246208,
+  "controls_actual": {
+    "all_passed": true,
+    "commands": [
+      {
+        "exit": 0,
+        "log_sha256": "e0bce9852257ce8ad743e7325b1dbc02da6d93853db465b637513918922663d3",
+        "name": "authored-controls",
+        "seconds": 0.48744722199626267
+      },
+      {
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "actual-read-only-audit",
+        "seconds": 7.942694484023377
+      }
+    ],
+    "sources_after": {
+      "reuse_avd.py": "a575be8b29ff22a8db52729a679255b07d4ac4bd563f00275a711b45793e5c72",
+      "test_reuse_avd.py": "dcb41330be4686edb3c6e506916f2f1633ded86bc45a9e360ddfbd712fddff81"
+    },
+    "sources_before": {
+      "reuse_avd.py": "a575be8b29ff22a8db52729a679255b07d4ac4bd563f00275a711b45793e5c72",
+      "test_reuse_avd.py": "dcb41330be4686edb3c6e506916f2f1633ded86bc45a9e360ddfbd712fddff81"
+    },
+    "tests": 16,
+    "whole_seconds_lower_bound": 8.434527422010433
+  },
+  "disk_clone_allocated_bytes": 660180992,
+  "example_256MiB_growth_admission_required_free_bytes": 1469681664,
+  "existing_install_diagnosis": {
+    "artd_observed_exit_statuses": {
+      "0": 1
+    },
+    "artd_start_requests": 2,
+    "installd_exit_observed": false,
+    "installd_start_requests": 1,
+    "interpretation": "No package readiness query or post-install-timeout AndroidRuntime/logcat snapshot exists. ART lazy service messages do not establish install cause.",
+    "package_manager_error_observed_in_kernel_console": false,
+    "push_completed": true,
+    "terminal_install_result_observed": false
+  },
+  "filesystem_consistency": "unknown",
+  "metric_pose": null,
+  "native_qualified": false,
+  "new_guest_write_budget_not_in_clone_requirement": true,
+  "no_emulator_started": true,
+  "offline_qcow_check_errors": 0,
+  "offline_qcow_dirty_flags": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "package_manager_readiness": "unknown",
+  "protocol": "walkthu-stopped-state-reuse-actual/v1",
+  "quarantine_manifest_sha256": "86fd3e572b74a4269ebb3549882fa201461f5100f60c232452a2d6149139f821",
+  "restoration_ready": false,
+  "source_reference": {
+    "installed_binary_source_correspondence": "unknown",
+    "relevant_lines": [
+      "1003-1006 existing encryption-key image retained",
+      "2241 firstTimeSetup requires wipe or absent userdata path",
+      "2443-2474 first-time data free-space check",
+      "2508-2540 ext4-only resize branch"
+    ],
+    "saved_body_sha256": "9469dc908eb4d1b1866b94bdc87f7816a65dc18070986af4728cc3beb5131cb9",
+    "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android-qemu2-glue/main.cpp"
+  },
+  "status": "readonly-files-and-chain-verified",
+  "tmp_free_at_report_bytes": 946057216,
+  "userdata_virtual_bytes": 6442450944,
+  "verified_allocated_bytes": 662421504,
+  "verified_files": 22,
+  "verified_logical_bytes": 761495303
+}
