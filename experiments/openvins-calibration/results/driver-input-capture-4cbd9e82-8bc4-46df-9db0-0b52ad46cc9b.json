@@ -1,0 +1,308 @@
+{
+  "status": "captured-needs-independent-source-review",
+  "scope": "Current cache metadata only; no compiler/runtime/public data",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-n",
+        "-v",
+        "walkthu_calibration_driver"
+      ],
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.04596630099695176,
+      "log_sha256": "857fb34cc1d1b37cd37895a996905cfa3b0844203a150c6341cc56363349db1f",
+      "log_bytes": 3710,
+      "pid": 192135
+    }
+  ],
+  "cache": "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+  "closure": "/workspace/scratch/openvins-calibration-external/driver-inputs/4cbd9e82-8bc4-46df-9db0-0b52ad46cc9b/closure.json",
+  "closure_sha256": "c4a5d461fe84069480b528c2d65d99193c7b0e98d60fc41ea2500e0bc2fd3557",
+  "saved_deps_text_sha256": "1a85b4109f59e1f61e6063c48a97d477394bf906e1ec6669cec9563979b326a5",
+  "pending_commands": {
+    "CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o": "/usr/bin/g++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DENABLE_ARUCO_TAGS=0 -DGFLAGS_IS_A_DLL=0 -DGLOG_CUSTOM_PREFIX_SUPPORT -DROS_AVAILABLE=0 -I/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/src -I/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/../ov_core/src -I/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/../ov_init/src -isystem /workspace/scratch/openvins-calibration-external/native-prefix/usr/include/eigen3 -isystem /workspace/scratch/openvins-calibration-external/native-prefix/usr/include -isystem /workspace/scratch/openvins-calibration-external/native-prefix/usr/include/opencv4 -O3 -fsee -fomit-frame-pointer -fno-signed-zeros -fno-math-errno -funroll-loops -g3 -Wall -Wuninitialized -fno-omit-frame-pointer -O1 -DNDEBUG -g0 -std=c++17 -MD -MT CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o -MF CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o.d -o CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o -c /workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf/walkthu_calibration_driver.cpp",
+    "walkthu_calibration_driver": ": && /usr/bin/g++ -O3 -fsee -fomit-frame-pointer -fno-signed-zeros -fno-math-errno -funroll-loops -g3 -Wall -Wuninitialized -fno-omit-frame-pointer -O1 -DNDEBUG -g0 -rdynamic  -Wl,--dependency-file=CMakeFiles/walkthu_calibration_driver.dir/link.d CMakeFiles/walkthu_calibration_driver.dir/walkthu_calibration_driver.cpp.o -o walkthu_calibration_driver  -Wl,-rpath,/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas:/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack:/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu:/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build  libov_msckf_lib.so  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_system.so.1.83.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_filesystem.so.1.83.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_thread.so.1.83.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_date_time.so.1.83.0  /usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_video.so.4.10.0  /usr/lib/x86_64-linux-gnu/libopencv_highgui.so.4.10.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libceres.so.2.2.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libboost_atomic.so.1.83.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libglog.so.0.6.0  /workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/libgflags.so.2.2.2  -lpthread && :"
+  },
+  "cache_descriptors": {
+    "build.ninja": "baa0a91de8f82bcbe3dbf9fd886bfa4c5c60d8d0d87e3b4a2e7a3aed1d3a61ac",
+    "CMakeCache.txt": "60ae7f28d09fd3f17595699d5f3f4dca52069f674b1ccbc19f057e92ed4a832f",
+    "compile_commands.json": "a7050f6e9a7cbd2c776f29ff992e85bbe3a82a93efd66d5d13d6a758a10f5922",
+    ".ninja_log": "5f95294f4f946b0493eb7943267ccf2f4a046b97a0e3b321b2f5d47055cece6a",
+    ".ninja_deps": "d3590229ba773b07724af0b9fdcad01e4e42a2f3142fbb5d7ed4500522b5b837"
+  },
+  "cached_action_records": {
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV1.cpp.o": [
+      "15",
+      "36519",
+      "1792137739240257272",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV1.cpp.o",
+      "b265c6964df360ee"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV2.cpp.o": [
+      "36529",
+      "80907",
+      "1792137783654340223",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/cpi/CpiV2.cpp.o",
+      "552dd554bcc978f2"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/dummy.cpp.o": [
+      "80907",
+      "80945",
+      "1792137783699842893",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/dummy.cpp.o",
+      "f4d4844409d528e1"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/Feature.cpp.o": [
+      "80945",
+      "84853",
+      "1792137787602169820",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/Feature.cpp.o",
+      "f5418a8005bedb7c"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureDatabase.cpp.o": [
+      "84853",
+      "92047",
+      "1792137794797859168",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureDatabase.cpp.o",
+      "db1e4a31c749b46d"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureInitializer.cpp.o": [
+      "92048",
+      "151119",
+      "1792137853867308542",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/feat/FeatureInitializer.cpp.o",
+      "d366a0c0b87414b0"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/sim/BsplineSE3.cpp.o": [
+      "151120",
+      "173484",
+      "1792137876226343134",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/sim/BsplineSE3.cpp.o",
+      "6a020855bb8d1c48"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackAruco.cpp.o": [
+      "173484",
+      "191356",
+      "1792137894105570125",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackAruco.cpp.o",
+      "f61c851fadf99fc5"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackBase.cpp.o": [
+      "191357",
+      "205509",
+      "1792137908212960403",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackBase.cpp.o",
+      "8844661f2053d781"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackDescriptor.cpp.o": [
+      "205511",
+      "269956",
+      "1792137972698168206",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackDescriptor.cpp.o",
+      "18b99ff0932fb981"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackKLT.cpp.o": [
+      "269956",
+      "283720",
+      "1792137986469572903",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackKLT.cpp.o",
+      "ddfdd9aff0e81f26"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackSIM.cpp.o": [
+      "283720",
+      "292474",
+      "1792137995217194772",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/track/TrackSIM.cpp.o",
+      "5f333e08b63c5a8e"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/types/Landmark.cpp.o": [
+      "292474",
+      "295347",
+      "1792137998097070193",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/types/Landmark.cpp.o",
+      "2d971c3282f819e8"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/print.cpp.o": [
+      "295347",
+      "295898",
+      "1792137998645046489",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/print.cpp.o",
+      "2552da7d69e8407a"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/walkthu_imu_observer.cpp.o": [
+      "295898",
+      "296187",
+      "1792137998937033859",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_core/src/utils/walkthu_imu_observer.cpp.o",
+      "1cddb1b20c49745a"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_GenericPrior.cpp.o": [
+      "296187",
+      "335969",
+      "1792138038719312823",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_GenericPrior.cpp.o",
+      "5137588c5f590881"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImageReprojCalib.cpp.o": [
+      "335969",
+      "363560",
+      "1792138066306118965",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImageReprojCalib.cpp.o",
+      "cb4ed9a6c88b69e9"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImuCPIv1.cpp.o": [
+      "363560",
+      "394302",
+      "1792138097036789415",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/Factor_ImuCPIv1.cpp.o",
+      "5d66147427eaef4a"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/State_JPLQuatLocal.cpp.o": [
+      "394303",
+      "420519",
+      "1792138123263654888",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/ceres/State_JPLQuatLocal.cpp.o",
+      "4a7c7e10d95e81f3"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dummy.cpp.o": [
+      "420519",
+      "420589",
+      "1792138123334391969",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dummy.cpp.o",
+      "f0649bfbc9a16220"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dynamic/DynamicInitializer.cpp.o": [
+      "420589",
+      "512482",
+      "1792138215223678175",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/dynamic/DynamicInitializer.cpp.o",
+      "445ac90e15b4c0ea"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/init/InertialInitializer.cpp.o": [
+      "512482",
+      "557467",
+      "1792138260213733523",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/init/InertialInitializer.cpp.o",
+      "4f3546646865916b"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/sim/SimulatorInit.cpp.o": [
+      "557467",
+      "588444",
+      "1792138291188381780",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/sim/SimulatorInit.cpp.o",
+      "cdf3f11780f582dc"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/static/StaticInitializer.cpp.o": [
+      "588445",
+      "625991",
+      "1792138328734758258",
+      "CMakeFiles/ov_msckf_lib.dir/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_init/src/static/StaticInitializer.cpp.o",
+      "a8d374f11db719e9"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/dummy.cpp.o": [
+      "625992",
+      "626111",
+      "1792138328862752722",
+      "CMakeFiles/ov_msckf_lib.dir/src/dummy.cpp.o",
+      "14c171d08aafc888"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/sim/Simulator.cpp.o": [
+      "626111",
+      "672139",
+      "1792138374884761789",
+      "CMakeFiles/ov_msckf_lib.dir/src/sim/Simulator.cpp.o",
+      "5ec37501197be74d"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/state/State.cpp.o": [
+      "672140",
+      "690060",
+      "1792138392811986140",
+      "CMakeFiles/ov_msckf_lib.dir/src/state/State.cpp.o",
+      "d49c3b1c8c6e4fcc"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/state/StateHelper.cpp.o": [
+      "45",
+      "65923",
+      "1792140952649250824",
+      "CMakeFiles/ov_msckf_lib.dir/src/state/StateHelper.cpp.o",
+      "a6a9b64f2fdf68f4"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/state/Propagator.cpp.o": [
+      "65923",
+      "143768",
+      "1792141030497886377",
+      "CMakeFiles/ov_msckf_lib.dir/src/state/Propagator.cpp.o",
+      "2bab04b1cd0ca980"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/core/VioManager.cpp.o": [
+      "143768",
+      "199571",
+      "1792141086299472915",
+      "CMakeFiles/ov_msckf_lib.dir/src/core/VioManager.cpp.o",
+      "82b01cedaa6f54e3"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/core/VioManagerHelper.cpp.o": [
+      "199573",
+      "274401",
+      "1792141161132240193",
+      "CMakeFiles/ov_msckf_lib.dir/src/core/VioManagerHelper.cpp.o",
+      "806a054e2fa29201"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterHelper.cpp.o": [
+      "274402",
+      "297334",
+      "1792141184067250169",
+      "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterHelper.cpp.o",
+      "33ea7a5e59431bb9"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterMSCKF.cpp.o": [
+      "297335",
+      "366400",
+      "1792141253132269331",
+      "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterMSCKF.cpp.o",
+      "a6d152b34d81ec9"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterSLAM.cpp.o": [
+      "366400",
+      "415996",
+      "1792141302718131679",
+      "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterSLAM.cpp.o",
+      "6e283989335418c0"
+    ],
+    "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterZeroVelocity.cpp.o": [
+      "415997",
+      "448291",
+      "1792141335024738482",
+      "CMakeFiles/ov_msckf_lib.dir/src/update/UpdaterZeroVelocity.cpp.o",
+      "d7584193a7cb5c3"
+    ],
+    "libov_msckf_lib.so": [
+      "448292",
+      "448591",
+      "1792141335327350348",
+      "libov_msckf_lib.so",
+      "dc397263b1c639c2"
+    ]
+  },
+  "object_count": 35,
+  "link_record_count": 1,
+  "library_link_dependency_count": 67,
+  "unique_current_files": 3628,
+  "historical_cached_header_attestation": false,
+  "historical_link_input_attestation": false,
+  "wall_s": 3.135697171004722,
+  "prior_capture_wall_s": 3.8240033610054525,
+  "within_60s": true,
+  "program_sha256": "1a159c15d579c77207a127f9f2d6c78a067636b074c6de0e9005850f4aab70ec"
+}

@@ -1,0 +1,35 @@
+{
+  "status": "failed",
+  "scope": "Current cache metadata only; no compiler/runtime/public data",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-C",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/8b1ddb82-c6b5-4feb-9a62-7e74a5aaf1d4/build",
+        "-n",
+        "-v",
+        "walkthu_calibration_driver"
+      ],
+      "started": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 0,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 0.03636124401236884,
+      "log_sha256": "857fb34cc1d1b37cd37895a996905cfa3b0844203a150c6341cc56363349db1f",
+      "log_bytes": 3710,
+      "pid": 191909
+    }
+  ],
+  "failure_type": "KeyError",
+  "failure": "'system_top'",
+  "wall_s": 2.3049161759990966,
+  "prior_capture_wall_s": 0,
+  "within_60s": true,
+  "program_sha256": "5d08a7d10637c061b4fac7b22b1b858b0d9129dcdc4f420ce425db43bdc63839"
+}

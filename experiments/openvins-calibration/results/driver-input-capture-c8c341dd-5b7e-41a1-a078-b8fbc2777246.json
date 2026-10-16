@@ -1,0 +1,11 @@
+{
+  "status": "failed",
+  "scope": "Current cache metadata only; no compiler/runtime/public data",
+  "processes": [],
+  "failure_type": "ValueError",
+  "failure": "Dependency is not an existing regular file",
+  "wall_s": 1.5190871850063559,
+  "prior_capture_wall_s": 2.3049161759990966,
+  "within_60s": true,
+  "program_sha256": "a916db4967bf462e0851cf65c23944b6a7c05f432366b53549cc4639642dcbd7"
+}

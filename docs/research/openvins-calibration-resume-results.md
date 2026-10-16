@@ -178,3 +178,34 @@ read-only 35-object/library/dependency audit, then a separately frozen and revie
 single-driver completion proposal with the original source/flags and both failed
 stage histories intact. No new compiler budget or public sensor stage follows
 from this partial result alone.
+
+
+The independent post-exit audit now passes 2,165 checks. Its byte-identical
+aggregate copy is `results/independent-resume-actual.json`, SHA256
+`8a62499bb3ee3a98b88ea7a1e66f724e74ae66ec9d1af1ece20a1f3347181f36`.
+It verifies 35 ELF objects totaling 7,289,536 bytes and the 2,811,872-byte library,
+all eight new registered actions and all 27 preserved original objects. Actual
+35-object dependency records contain 31,884 occurrences and 1,580 unique files;
+the separate library link record has 67 inputs. Eleven CRT/static/script inputs
+are newly observed current identities, without retrospective link-input
+attestation. Static library resolution is not an actual loader trace. The audit
+confirms the two PID1 zombies, zero live workers, both failed cleanup flags, the
+1388.4828875899839-second combined actual wall, and no driver/parser/data result.
+
+A separately predeclared driver-only proposal is now being prepared under
+`driver-completion-protocol.md` (protocol commit `e6a3550`). Its proposed maximum
+is 240 inclusive seconds, with 60-second final-check and 20-second parser reserves.
+It permits exactly the original driver translation unit and executable link,
+forbids library relinking and cached rebuilding, and requires another independent
+source review and explicit CPU release. It is not an execution authorization.
+Its metadata-only preparation retained two failures: a missing optional
+`system_top` compatibility key (2.304916176 seconds), then an incorrect assumed
+location for the generated driver source (1.519087185 seconds). Both receipts
+and exact failed program snapshots are retained. The successful capture uses
+the actual compilation-database source path and charges 3.135697171 seconds,
+for 6.959700532 cumulative preparation seconds under its separate 60-second
+metadata cap. It pins 3,628 current files, distinguishes 35 compile records
+from one 67-input library link record, and captures exactly two pending commands.
+No compiler, native check or benchmark row was opened during preparation.
+Current input pins do not retroactively qualify either earlier build's headers
+or link inputs.
