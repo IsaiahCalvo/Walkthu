@@ -9,7 +9,7 @@ test('transport waits for each ACK and withholds later sensor events', async () 
     assert.equal(active, false); active = true;
     await new Promise(resolve => setImmediate(resolve)); seen.push(input.action);
     let status;
-    if (input.action === 'create') status = 'created';
+    if (input.action === 'create') { assert.equal(input.mode, 'stereo'); status = 'created'; }
     else if (input.action === 'camera') {
       if (done === input.source_ns) status = 'duplicate';
       else if (pending) status = 'duplicate-pending';
@@ -25,7 +25,7 @@ test('transport waits for each ACK and withholds later sensor events', async () 
     active = false;
     return { status, handle: 1, ...(status === 'emitted' ? { diagnostic_output: { target_ns: done } } : {}) };
   };
-  const result = await sequence({ mode: 'mono', qualification: 'authored-simulation-only', source_clock: 'one', clock_epoch: 'one', frame_epoch: 'one' },
+  const result = await sequence({ mode: 'empty', qualification: 'authored-simulation-only', source_clock: 'one', clock_epoch: 'one', frame_epoch: 'one' },
     [{ type: 'camera', t_ns: '100', capture_id: 'one', observations: [[]] }, { type: 'imu', t_ns: '101', accel: [0,0,1], gyro: [0,0,0] }], send,
     async value => { await new Promise(resolve => setImmediate(resolve)); outputs.push(value); });
   assert.equal(result.emitted_states, 1); assert.equal(result.waiting_imu_responses, 1); assert.equal(result.duplicate_responses, 2);
