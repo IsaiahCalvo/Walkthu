@@ -1,0 +1,336 @@
+{
+  "status": "failed",
+  "source_commit": "16d96ee",
+  "freeze": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f",
+  "controls": {
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0,
+    "whole_stage": "passed"
+  },
+  "expected_frames": 63,
+  "completed_frontend_transactions_from_trace": 61,
+  "kernel_emissions": 60,
+  "unexecuted_frames": 2,
+  "cases": {
+    "nominal": {
+      "raw_records": 40,
+      "kernel_emissions": 40,
+      "finite_emissions": 40,
+      "diagnostic_mechanical_support_count": 38,
+      "first_mechanical_query_index": 2,
+      "last_mechanical_query_index": 39,
+      "all_synthetic_eligibility_false": true,
+      "native_qualified_positions": 0,
+      "event_counts": {
+        "case-start": 1,
+        "ui-heartbeat-start": 1,
+        "ui-phase-setup": 1,
+        "ui-phase-init": 1,
+        "rpc-dispatched": 42,
+        "ui-heartbeat": 161,
+        "worker-rpc-begin": 42,
+        "kernel-call-begin": 477,
+        "kernel-call-end": 477,
+        "ui-phase-ready": 41,
+        "ui-phase-fixture": 40,
+        "fixture-preparation-begin": 40,
+        "worker-rpc-end": 42,
+        "rpc-returned": 42,
+        "fixture-preparation-end": 40,
+        "ui-phase-processing": 40,
+        "string-post-begin": 40,
+        "string-post-end": 40,
+        "iframe-string-received": 40,
+        "transport-ack-posted": 40,
+        "transport-ack-received": 40,
+        "jsfeat-begin": 40,
+        "jsfeat-end": 40,
+        "pump-emitted": 40,
+        "frontend-completion-posted": 40,
+        "frontend-completion-received": 40,
+        "ui-phase-cleanup": 1,
+        "endpoint-retired": 1
+      },
+      "heartbeat_samples": 161,
+      "maximum_heartbeat_gap_ms": 604.5,
+      "initial_heartbeat_gap_ms": 123.70000000298023,
+      "maximum_heartbeat_interval": {
+        "transaction": null,
+        "nowMs": 3867.0999999940395,
+        "timeOrigin": 1792156885173,
+        "realm": "page",
+        "heartbeat": {
+          "startNowMs": 1193.699999988079,
+          "previousNowMs": 3262.5999999940395,
+          "gapMs": 604.5,
+          "maximumGapMs": 604.5,
+          "samples": 21,
+          "fromPhase": "init",
+          "toPhase": "init"
+        }
+      },
+      "fixture_ms": {
+        "count": 40,
+        "min": 30.599999994039536,
+        "median": 61.149999998509884,
+        "max": 1474.7000000029802
+      },
+      "worker_frontend_ms": {
+        "count": 40,
+        "min": 10.400000005960464,
+        "median": 40.00000000745058,
+        "max": 154.59999999403954
+      },
+      "page_send_to_completion_ms": {
+        "count": 40,
+        "min": 56.1000000089407,
+        "median": 152.60000000149012,
+        "max": 571.6000000089407
+      },
+      "frontend_state_counts": {
+        "seeded": 1,
+        "tracked": 39
+      },
+      "source_rejected_camera_count": 0,
+      "feature_count_range": [
+        0,
+        49
+      ],
+      "lookahead_source_ms_range": [
+        0.101527,
+        4.958527
+      ],
+      "consumed_lookahead_source_ms_range": [
+        0.101527,
+        4.958527
+      ]
+    },
+    "prefix": {
+      "raw_records": 20,
+      "kernel_emissions": 20,
+      "finite_emissions": 20,
+      "diagnostic_mechanical_support_count": 18,
+      "first_mechanical_query_index": 2,
+      "last_mechanical_query_index": 19,
+      "all_synthetic_eligibility_false": true,
+      "native_qualified_positions": 0,
+      "event_counts": {
+        "case-start": 1,
+        "ui-heartbeat-start": 1,
+        "ui-phase-setup": 1,
+        "ui-phase-init": 1,
+        "rpc-dispatched": 22,
+        "ui-heartbeat": 61,
+        "worker-rpc-begin": 22,
+        "kernel-call-begin": 237,
+        "ui-phase-ready": 21,
+        "ui-phase-fixture": 20,
+        "fixture-preparation-begin": 20,
+        "kernel-call-end": 237,
+        "worker-rpc-end": 22,
+        "rpc-returned": 22,
+        "fixture-preparation-end": 20,
+        "ui-phase-processing": 20,
+        "string-post-begin": 20,
+        "string-post-end": 20,
+        "iframe-string-received": 20,
+        "transport-ack-posted": 20,
+        "transport-ack-received": 20,
+        "jsfeat-begin": 20,
+        "jsfeat-end": 20,
+        "pump-emitted": 20,
+        "frontend-completion-posted": 20,
+        "frontend-completion-received": 20,
+        "case-end": 1,
+        "ui-phase-cleanup": 1,
+        "endpoint-retired": 1
+      },
+      "heartbeat_samples": 61,
+      "maximum_heartbeat_gap_ms": 114.90000000596046,
+      "initial_heartbeat_gap_ms": 101,
+      "maximum_heartbeat_interval": {
+        "transaction": 3,
+        "nowMs": 4139.5999999940395,
+        "timeOrigin": 1792156904994.6,
+        "realm": "page",
+        "heartbeat": {
+          "startNowMs": 1024.2999999970198,
+          "previousNowMs": 4024.699999988079,
+          "gapMs": 114.90000000596046,
+          "maximumGapMs": 114.90000000596046,
+          "samples": 31,
+          "fromPhase": "processing",
+          "toPhase": "processing"
+        }
+      },
+      "fixture_ms": {
+        "count": 20,
+        "min": 33.19999998807907,
+        "median": 56.100000001490116,
+        "max": 528.8999999910593
+      },
+      "worker_frontend_ms": {
+        "count": 20,
+        "min": 20.099999994039536,
+        "median": 34.899999998509884,
+        "max": 101.6000000089407
+      },
+      "page_send_to_completion_ms": {
+        "count": 20,
+        "min": 64.79999999701977,
+        "median": 95.85000000149012,
+        "max": 202.79999999701977
+      },
+      "frontend_state_counts": {
+        "seeded": 1,
+        "tracked": 19
+      },
+      "source_rejected_camera_count": 0,
+      "feature_count_range": [
+        0,
+        49
+      ],
+      "lookahead_source_ms_range": [
+        0.101527,
+        4.958527
+      ],
+      "consumed_lookahead_source_ms_range": [
+        0.101527,
+        4.958527
+      ]
+    },
+    "empty": {
+      "raw_records": 1,
+      "kernel_emissions": 0,
+      "finite_emissions": 0,
+      "diagnostic_mechanical_support_count": 0,
+      "first_mechanical_query_index": null,
+      "last_mechanical_query_index": null,
+      "all_synthetic_eligibility_false": null,
+      "native_qualified_positions": 0,
+      "event_counts": {
+        "case-start": 1,
+        "ui-heartbeat-start": 1,
+        "ui-phase-setup": 1,
+        "ui-phase-init": 1,
+        "rpc-dispatched": 3,
+        "worker-rpc-begin": 3,
+        "ui-heartbeat": 13,
+        "kernel-call-begin": 8,
+        "ui-phase-ready": 2,
+        "ui-phase-fixture": 1,
+        "fixture-preparation-begin": 1,
+        "kernel-call-end": 7,
+        "worker-rpc-end": 3,
+        "rpc-returned": 3,
+        "fixture-preparation-end": 1,
+        "ui-phase-processing": 1,
+        "string-post-begin": 1,
+        "string-post-end": 1,
+        "iframe-string-received": 1,
+        "transport-ack-posted": 1,
+        "transport-ack-received": 1,
+        "jsfeat-begin": 1,
+        "jsfeat-end": 1,
+        "frontend-completion-posted": 1,
+        "frontend-completion-received": 1,
+        "case-end": 1,
+        "ui-phase-cleanup": 1,
+        "endpoint-retired": 1
+      },
+      "heartbeat_samples": 13,
+      "maximum_heartbeat_gap_ms": 108.70000000298023,
+      "initial_heartbeat_gap_ms": 100.40000000596046,
+      "maximum_heartbeat_interval": {
+        "transaction": null,
+        "nowMs": 1174.5,
+        "timeOrigin": 1792156913236.3,
+        "realm": "page",
+        "heartbeat": {
+          "startNowMs": 664.8999999910593,
+          "previousNowMs": 1065.7999999970198,
+          "gapMs": 108.70000000298023,
+          "maximumGapMs": 108.70000000298023,
+          "samples": 5,
+          "fromPhase": "init",
+          "toPhase": "init"
+        }
+      },
+      "fixture_ms": {
+        "count": 1,
+        "min": 468,
+        "median": 468,
+        "max": 468
+      },
+      "worker_frontend_ms": {
+        "count": 1,
+        "min": 61.20000000298023,
+        "median": 61.20000000298023,
+        "max": 61.20000000298023
+      },
+      "page_send_to_completion_ms": {
+        "count": 1,
+        "min": 110.79999999701977,
+        "median": 110.79999999701977,
+        "max": 110.79999999701977
+      },
+      "frontend_state_counts": {
+        "unknown": 1
+      },
+      "source_rejected_camera_count": 1,
+      "feature_count_range": [
+        0,
+        0
+      ],
+      "lookahead_source_ms_range": [
+        2.518843,
+        2.518843
+      ]
+    },
+    "frozen": {
+      "raw_records": 0,
+      "kernel_emissions": 0,
+      "finite_emissions": 0,
+      "diagnostic_mechanical_support_count": 0,
+      "first_mechanical_query_index": null,
+      "last_mechanical_query_index": null,
+      "all_synthetic_eligibility_false": null,
+      "native_qualified_positions": 0,
+      "event_counts": {},
+      "heartbeat_samples": 0,
+      "maximum_heartbeat_gap_ms": null,
+      "initial_heartbeat_gap_ms": null,
+      "fixture_ms": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "worker_frontend_ms": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "page_send_to_completion_ms": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    }
+  },
+  "case_statuses": {
+    "nominal": "failed-heartbeat",
+    "prefix": "passed",
+    "empty": "failed-cleanup-after-frontend-completed-source-rejection",
+    "frozen": "not-executed"
+  },
+  "original_comparison_status": "not-executed",
+  "separate_authorized_post_comparison": "passed-exact20-of20-source-IMU-input-feature-logical-output-pairs",
+  "raw_analysis_method": "json.loads parses complete raw diagnostic objects; position/quaternion fields not used for these descriptive aggregates. No GT/fit/residual calculation. Separate exact equality uses original compare.cjs after original attempt exits.",
+  "performance_limit": "Root reported Git push start13:21:48UTC; same-host Chromium epochs put prefix pageevents13:21:46.019100\u201313:21:52.208400UTC, nominal peak13:21:28.435600\u201313:21:29.040100UTC. Overlap with prefix possible/likely by these coordination clocks; exact push finish not independently read. Cause of nominal stall UNKNOWN; no isolated performance inference.",
+  "ground_truth_read": false,
+  "native_qualified_positions": 0
+}

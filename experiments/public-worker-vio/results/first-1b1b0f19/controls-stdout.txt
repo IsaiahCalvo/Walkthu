@@ -1,0 +1,49 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.319s
+
+OK
+✔ authored WASM math executes in this host only; absence/failure remain distinct (17.809944ms)
+✔ JSON string roundtrip preserves exact ns and unknown mapping/frame/native build (2.985063ms)
+✔ input receipt is never reported as acquired or consumed before backend acknowledgement (1.703592ms)
+✔ consumed watermark is a copy of explicitly attested raw input, never an ingestion inference (0.535097ms)
+✔ backend cannot silently mutate provenance passed to it (0.528115ms)
+✔ backend failure preserves failure and ingestion cannot replay after partial side effects (1.360561ms)
+✔ future or duplicate consumed ordinals cannot be acknowledged (1.207692ms)
+✔ closing suppresses late backend completion without inventing consumption (1.4044ms)
+✔ wrong bridge epoch and unsafe indices stay unknown/failed (3.282979ms)
+✔ source clock rollback and context changes require explicit fresh epoch (1.727288ms)
+✔ null source clock does not erase prior comparable watermark (0.49098ms)
+✔ exact allowlist rejects pixels, pose, calibration, expanded schema and units (0.345624ms)
+✔ record and text caps reject without queuing (0.799754ms)
+✔ a bridge receipt must itself preserve explicit receipt-only clock identity (0.274947ms)
+✔ sparse arrays and extra array properties cannot silently serialize to a different valid contract (0.691825ms)
+✔ reusable receipt providers retain ownership and later updates cannot rewrite prior acknowledgements (0.386174ms)
+✔ roundtrip preserves source fields exactly and decodes owned gray8 (14.150792ms)
+✔ receipt is transport only, completion and backend unknown are separate (10.98327ms)
+✔ only explicit callback subset becomes conditional consumed ordinals (2.055481ms)
+✔ realistic 512x384 frame fits frozen transport bound (34.958117ms)
+✔ oversize, malformed padding, sparse IMU and forged calibration fail (1.295816ms)
+✔ native throw delivery unknown poisons sender epoch (2.286109ms)
+✔ timeout and clock reset retire rather than retry (4.069335ms)
+✔ wrong epoch/replayed ACK retires sender (1.173488ms)
+✔ backend failure and close during work never emit completion (15.823199ms)
+✔ changed frame/source context retires receiver (6.506497ms)
+✔ invented consumed ordinal is rejected and receiver retired (3.624426ms)
+✔ unchanged repeated pixels are transported without a freshness claim (1.931147ms)
+✔ fixed exact prefix compares20 with no wallclock equality or fitted origin (62.019605ms)
+✔ all20 missing denominators and partial-output mismatch remain explicit (2.602002ms)
+✔ same-count changed source IMU vector fails actual normalized-source input comparison (31.511348ms)
+✔ v1 retains16/32KiB; v2 explicitly64/128KiB; neither accepts other wire version (8.401342ms)
+✔ 20/40/64 signal records preserve exact raw64bit source scopes without truncation (44.661503ms)
+✔ 64 records and maximum frame stay independently under finite packet cap (43.510909ms)
+✔ v2 receipt does not release frame; actual subset and unknown partition remain separate (14.140741ms)
+✔ v2 keeps sparse/clock-reset/forged-calibration contract guards (2.049636ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 514.400891

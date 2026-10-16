@@ -1,0 +1,1 @@
+{"expected":20,"full_rows":40,"prefix_rows":20,"compared":20,"mismatches":[],"passed":true,"excluded_fields":["emission_steady_ns","receipt_steady_ns"],"truth_read":false,"fit":"none","inputs":{"expected":20,"passed":true}}

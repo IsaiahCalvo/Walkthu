@@ -1,0 +1,128 @@
+{
+  "uuid": "3621705f-101d-4647-a928-8193d089d662",
+  "action": "browser",
+  "status": "failed",
+  "whole_cap_s": 120,
+  "cleanup_reserved_s": 4,
+  "exit_code": 1,
+  "native_qualified_positions": 0,
+  "target_execution": "started",
+  "public_input": true,
+  "expected_controls": null,
+  "expected_cases": {
+    "nominal": 40,
+    "prefix": 20,
+    "empty": 1,
+    "frozen": 2
+  },
+  "freeze_sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 226714,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 226730,
+  "cleanup": {
+    "observed_owned_processes": 13,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "actual_exit_code": 1,
+  "adopted_cleanup": {
+    "reaped": [
+      {
+        "pid": 226767,
+        "wait_status": 0
+      },
+      {
+        "pid": 226769,
+        "wait_status": 0
+      },
+      {
+        "pid": 226745,
+        "wait_status": 0
+      }
+    ],
+    "signalled": [
+      {
+        "pid": 226745,
+        "signal": 15
+      },
+      {
+        "pid": 226767,
+        "signal": 15
+      },
+      {
+        "pid": 226769,
+        "signal": 15
+      }
+    ],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "process_group_absent": true,
+  "post_source_guards": "passed",
+  "retained_files": {
+    "nominal-input-identities.jsonl": {
+      "bytes": 19030,
+      "sha256": "5c3c77e6c75be36104802aec9c3a8e6bc517fe7b2b7fe822a66a9bc9f0c5c342"
+    },
+    "prefix-input-identities.jsonl": {
+      "bytes": 9510,
+      "sha256": "dfa46cbfa7605460eabe019d4d102e74af3c5a99a3dd00a64442881e364032d9"
+    },
+    "prefix-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker-frontend.js": {
+      "bytes": 108496,
+      "sha256": "1834be9d3351afedf130100cd66b0d2ded085d7f887ed77935c0c73a791ae398"
+    },
+    "empty-input-identities.jsonl": {
+      "bytes": 475,
+      "sha256": "a23d6f1e709e268bce4dedac12c5fc91db2df45aad461b4b3d36999a4b2b3000"
+    },
+    "browser.json": {
+      "bytes": 28869,
+      "sha256": "e186d0abdb021de388225dc3c1154f6826c90bba9a2ffd31b970461c0517a399"
+    },
+    "nominal-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prefix-raw.jsonl": {
+      "bytes": 65142,
+      "sha256": "bc3f21fcda7f63bf41c43aaa66a4cdb4e977c085d72e55fdf1034de94c89d42c"
+    },
+    "empty-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "empty-raw.jsonl": {
+      "bytes": 333,
+      "sha256": "17b6c1a48aacc10a295145d11714a17df6503f40533b93fa8cf19d492c5a4dd0"
+    },
+    "trace.jsonl": {
+      "bytes": 601689,
+      "sha256": "e7868b65ff3490d19ff098010d77ac3f288633aa42c6a1822e967c50a3b91b9e"
+    },
+    "frontend.js": {
+      "bytes": 9225,
+      "sha256": "4a7e5e088022d98071f0bd8fd3c9d26ecad87607ad3ce9f517fad2c7cc1b93a8"
+    },
+    "stdout.log": {
+      "bytes": 22,
+      "sha256": "00c2e9c6207ab40be1f2a8306c49d101bfe203d3ce3a78219dd73901abf9d9e5"
+    },
+    "nominal-raw.jsonl": {
+      "bytes": 132146,
+      "sha256": "027e41eb6d0d2e085cbd34cc978921175ca4900c3550b8a2377ccef173848f3b"
+    },
+    "provided-q2-calibration.json": {
+      "bytes": 2971,
+      "sha256": "24fabb2ac6a24e1cb04da6bc2a2b432c0ad89574e934187862bb80ad2125c3b3"
+    }
+  },
+  "wall_s": 39.60201211400272,
+  "wall_measurement": "lower-bound-through-all-final-guards-and-artifact-hashes; post-write observation separately gates success"
+}

@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "scope": "separate authorized post-result; original browser FAILED and original comparison not-executed unchanged",
+  "old_run": "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662",
+  "source_freeze_sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f",
+  "cap_s": 10,
+  "truth_read": false,
+  "new_candidates": 0,
+  "native_qualified_positions": 0,
+  "original_groups_absent": {
+    "226659": true,
+    "226660": true,
+    "226714": true,
+    "226730": true
+  },
+  "pre_guards": "passed",
+  "pid": 227131,
+  "child_exit": 0,
+  "child_group_absent": true,
+  "comparison": {
+    "expected": 20,
+    "full_rows": 40,
+    "prefix_rows": 20,
+    "compared": 20,
+    "mismatches": [],
+    "passed": true,
+    "excluded_fields": [
+      "emission_steady_ns",
+      "receipt_steady_ns"
+    ],
+    "truth_read": false,
+    "fit": "none",
+    "inputs": {
+      "expected": 20,
+      "passed": true
+    }
+  },
+  "post_guards": "passed",
+  "wall_s": 1.8028185430011945,
+  "measurement_scope": "through guards/child return/cleanup; final receipt write and stdout excluded lower-bound tail"
+}

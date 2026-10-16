@@ -1,0 +1,95 @@
+{
+  "scope": "Opaque original artifacts only; images/features/poses/sensor/normalized input identity rows remain external",
+  "files": {
+    "/workspace/scratch/public-worker-vio-external/runs/8af06d91-9ec1-4fee-a7ca-80c3cac202c8/stdout.log": {
+      "bytes": 3346,
+      "sha256": "a9c74cd01d76580e7dcfa464a3ff7395fc6c6220aaad41f0053ec30f72b18548",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/8af06d91-9ec1-4fee-a7ca-80c3cac202c8/supervisor.json": {
+      "bytes": 1378,
+      "sha256": "e5bfe0efc62377513b33f84b977d83d4517e2d10c8e77896efe55668c8d80c6e",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/browser.json": {
+      "bytes": 28869,
+      "sha256": "e186d0abdb021de388225dc3c1154f6826c90bba9a2ffd31b970461c0517a399",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/empty-input-identities.jsonl": {
+      "bytes": 475,
+      "sha256": "a23d6f1e709e268bce4dedac12c5fc91db2df45aad461b4b3d36999a4b2b3000",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/empty-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/empty-raw.jsonl": {
+      "bytes": 333,
+      "sha256": "17b6c1a48aacc10a295145d11714a17df6503f40533b93fa8cf19d492c5a4dd0",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/frontend.js": {
+      "bytes": 9225,
+      "sha256": "4a7e5e088022d98071f0bd8fd3c9d26ecad87607ad3ce9f517fad2c7cc1b93a8",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/nominal-input-identities.jsonl": {
+      "bytes": 19030,
+      "sha256": "5c3c77e6c75be36104802aec9c3a8e6bc517fe7b2b7fe822a66a9bc9f0c5c342",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/nominal-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/nominal-raw.jsonl": {
+      "bytes": 132146,
+      "sha256": "027e41eb6d0d2e085cbd34cc978921175ca4900c3550b8a2377ccef173848f3b",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/prefix-input-identities.jsonl": {
+      "bytes": 9510,
+      "sha256": "dfa46cbfa7605460eabe019d4d102e74af3c5a99a3dd00a64442881e364032d9",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/prefix-producer.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/prefix-raw.jsonl": {
+      "bytes": 65142,
+      "sha256": "bc3f21fcda7f63bf41c43aaa66a4cdb4e977c085d72e55fdf1034de94c89d42c",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/provided-q2-calibration.json": {
+      "bytes": 2971,
+      "sha256": "24fabb2ac6a24e1cb04da6bc2a2b432c0ad89574e934187862bb80ad2125c3b3",
+      "content_in_git": false
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/stdout.log": {
+      "bytes": 22,
+      "sha256": "00c2e9c6207ab40be1f2a8306c49d101bfe203d3ce3a78219dd73901abf9d9e5",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/supervisor.json": {
+      "bytes": 3696,
+      "sha256": "f5b5b040bedeb8b97aeb36589d710dbbba85be7878b16635fd5ed10979caa30a",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/trace.jsonl": {
+      "bytes": 601689,
+      "sha256": "e7868b65ff3490d19ff098010d77ac3f288633aa42c6a1822e967c50a3b91b9e",
+      "content_in_git": true
+    },
+    "/workspace/scratch/public-worker-vio-external/runs/3621705f-101d-4647-a928-8193d089d662/worker-frontend.js": {
+      "bytes": 108496,
+      "sha256": "1834be9d3351afedf130100cd66b0d2ded085d7f887ed77935c0c73a791ae398",
+      "content_in_git": false
+    }
+  }
+}
