@@ -210,7 +210,8 @@ cleanup_complete = final_members == [] and not cleanup_errors and cleanup_elapse
 passed = code == 0 and not timed and not failure and not interrupt_signals and unchanged and cleanup_complete
 result = {**base, 'state': 'finished', 'passed': passed, 'failure': failure,
           'source_commit': head, 'source_trees': source, 'post_source_trees': post_trees,
-          'source_trees_unchanged': unchanged, 'wall_cap_s': 2400, 'execution_cap_s': 2400,
+          'source_trees_unchanged': unchanged, 'execution_cap_s': 2400,
+          'total_planned_phase_cap_s': 2480,
           'preflight_cap_s': 30, 'postcheck_cap_s': 30, 'cleanup_cap_s': 20,
           'process_group_id': child.pid if child is not None else None,
           'elapsed_s': time.monotonic() - start, 'execution_elapsed_s': execution_elapsed,
