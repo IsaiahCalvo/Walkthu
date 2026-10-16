@@ -1,0 +1,13 @@
+{"stage":"create-begin","monotonicMs":603.142865,"elapsedMs":0.7958470000000943,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"encode-files-begin","monotonicMs":605.876962,"elapsedMs":3.0493450000000166,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"encode-files-end","monotonicMs":607.753649,"elapsedMs":4.925984000000085,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"binary-ingress-begin","monotonicMs":607.864548,"elapsedMs":5.038536000000022,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"binary-ingress-end","monotonicMs":607.99264,"elapsedMs":5.164535000000001,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"compile-begin","monotonicMs":609.700387,"elapsedMs":6.872922000000017,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"compile-end","monotonicMs":657.000077,"elapsedMs":54.173065000000065,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"instantiate-begin","monotonicMs":657.199673,"elapsedMs":54.37131600000009,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"instantiate-end","monotonicMs":667.340931,"elapsedMs":64.58291000000008,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"wasi-initialize-begin","monotonicMs":667.683784,"elapsedMs":64.85666900000001,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"wasi-initialize-end","monotonicMs":690.233114,"elapsedMs":87.40475300000003,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"client-ready","monotonicMs":691.690226,"elapsedMs":88.8617210000001,"realm":"case-node-performance","nativeQualified":false}
+{"stage":"create-end","monotonicMs":692.448379,"elapsedMs":89.61993800000005,"realm":"case-node-performance","nativeQualified":false}

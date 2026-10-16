@@ -1,0 +1,884 @@
+{
+  "status": "completed-offline-comparison",
+  "complete_outer_s": 127.31213694799226,
+  "whole_cap_s": 600,
+  "planned": 610,
+  "processed": 610,
+  "finite_emissions": 606,
+  "candidate_records_including_fresh_prefix": 424,
+  "cases": [
+    {
+      "name": "jsfeat-nominal",
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "finite_emissions": 201,
+      "candidates": 125,
+      "first_candidate": 33,
+      "last_candidate": 157,
+      "first_loss": 158,
+      "wall_s": 46.81955514897709,
+      "source_rejected": 0,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-prefix",
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "finite_emissions": 101,
+      "candidates": 68,
+      "first_candidate": 33,
+      "last_candidate": 100,
+      "first_loss": null,
+      "wall_s": 15.356325192988152,
+      "source_rejected": 0,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-empty",
+      "status": "completed",
+      "expected": 1,
+      "processed": 1,
+      "finite_emissions": 0,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 0,
+      "wall_s": 2.7471149769844487,
+      "source_rejected": 1,
+      "group_absent": true
+    },
+    {
+      "name": "jsfeat-frozen",
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "finite_emissions": 1,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 1,
+      "wall_s": 3.250593256991124,
+      "source_rejected": 1,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-nominal",
+      "status": "completed",
+      "expected": 201,
+      "processed": 201,
+      "finite_emissions": 201,
+      "candidates": 163,
+      "first_candidate": 33,
+      "last_candidate": 195,
+      "first_loss": 196,
+      "wall_s": 34.20827255898621,
+      "source_rejected": 0,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-prefix",
+      "status": "completed",
+      "expected": 101,
+      "processed": 101,
+      "finite_emissions": 101,
+      "candidates": 68,
+      "first_candidate": 33,
+      "last_candidate": 100,
+      "first_loss": null,
+      "wall_s": 14.43613944601384,
+      "source_rejected": 0,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-empty",
+      "status": "completed",
+      "expected": 1,
+      "processed": 1,
+      "finite_emissions": 0,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 0,
+      "wall_s": 2.0122697789920494,
+      "source_rejected": 1,
+      "group_absent": true
+    },
+    {
+      "name": "basalt-frozen",
+      "status": "completed",
+      "expected": 2,
+      "processed": 2,
+      "finite_emissions": 1,
+      "candidates": 0,
+      "first_candidate": null,
+      "last_candidate": null,
+      "first_loss": 1,
+      "wall_s": 2.110497749003116,
+      "source_rejected": 1,
+      "group_absent": true
+    }
+  ],
+  "prefix_comparisons": {
+    "jsfeat": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "basalt": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    }
+  },
+  "input_comparisons": {
+    "nominal-same-exact-source-pixels-IMU": true,
+    "prefix-same-exact-source-pixels-IMU": true,
+    "empty-same-exact-source-pixels-IMU": true,
+    "frozen-same-exact-source-pixels-IMU": true
+  },
+  "all_final_guards_passed": true,
+  "remaining_owned": [],
+  "loss_metadata": [
+    {
+      "case": "jsfeat-nominal",
+      "index": 157,
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "continuous_landmarks": 32,
+      "current": 44,
+      "shared": 44,
+      "bbox_ratio": 0.24649356613597226,
+      "support_lost": false,
+      "source_valid": true,
+      "graph_before": 32,
+      "graph_after": 32,
+      "optimizer": {
+        "converged": true,
+        "iterations": 5,
+        "reason_bytes": 0,
+        "reason_truncated": false,
+        "rejected_iterations": 2,
+        "source_reason": "",
+        "terminated": true
+      }
+    },
+    {
+      "case": "jsfeat-nominal",
+      "index": 158,
+      "state": "lost",
+      "reason": "original-current-visual-support-insufficient",
+      "continuous_landmarks": null,
+      "current": 0,
+      "shared": 0,
+      "bbox_ratio": 0,
+      "support_lost": false,
+      "source_valid": true,
+      "graph_before": 0,
+      "graph_after": 0,
+      "optimizer": {
+        "converged": true,
+        "iterations": 5,
+        "reason_bytes": 0,
+        "reason_truncated": false,
+        "rejected_iterations": 2,
+        "source_reason": "",
+        "terminated": true
+      }
+    },
+    {
+      "case": "basalt-nominal",
+      "index": 195,
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "continuous_landmarks": 8,
+      "current": 72,
+      "shared": 67,
+      "bbox_ratio": 0.7006362679101755,
+      "support_lost": false,
+      "source_valid": true,
+      "graph_before": 49,
+      "graph_after": 49,
+      "optimizer": {
+        "converged": true,
+        "iterations": 2,
+        "reason_bytes": 0,
+        "reason_truncated": false,
+        "rejected_iterations": 0,
+        "source_reason": "",
+        "terminated": true
+      }
+    },
+    {
+      "case": "basalt-nominal",
+      "index": 196,
+      "state": "lost",
+      "reason": "current-landmark-lineage-lost",
+      "continuous_landmarks": null,
+      "current": 70,
+      "shared": 63,
+      "bbox_ratio": 0.7061011508107186,
+      "support_lost": false,
+      "source_valid": true,
+      "graph_before": 47,
+      "graph_after": 47,
+      "optimizer": {
+        "converged": true,
+        "iterations": 2,
+        "reason_bytes": 0,
+        "reason_truncated": false,
+        "rejected_iterations": 0,
+        "source_reason": "",
+        "terminated": true
+      }
+    }
+  ],
+  "original_to_new_math_and_inputs_comparison": {
+    "cases": {
+      "jsfeat-nominal": {
+        "expected": 201,
+        "exact": 201,
+        "passed": true
+      },
+      "jsfeat-prefix": {
+        "expected": 101,
+        "exact": 101,
+        "passed": true
+      },
+      "jsfeat-empty": {
+        "expected": 1,
+        "exact": 1,
+        "passed": true
+      },
+      "jsfeat-frozen": {
+        "expected": 2,
+        "exact": 2,
+        "passed": true
+      },
+      "basalt-nominal": {
+        "expected": 201,
+        "exact": 201,
+        "passed": true
+      },
+      "basalt-prefix": {
+        "expected": 101,
+        "exact": 101,
+        "passed": true
+      },
+      "basalt-frozen": {
+        "expected": 2,
+        "exact": 2,
+        "passed": true
+      }
+    },
+    "excluded": "entire provider result (intentional lifecycle authority), support_lost and new support_lifecycle_contract; four host-receipt/emission clock names. All other input/frontend/ID/affine/pose/observer/solver fields compared exactly.",
+    "old_native_empty": "incomplete; excluded honestly, not a matched pair"
+  },
+  "host_initialization": [
+    {
+      "case": "jsfeat-nominal",
+      "completed": true,
+      "total_ms": 145.10460799999987,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 1.9664499999998952,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 5.020295000000033,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 6.122346999999991,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 6.526331999999911,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 6.683929000000035,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 9.269866000000093,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 86.12141100000008,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 86.95109899999989,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 134.65074200000004,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 137.48068399999988,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 144.32359599999995,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 144.89402399999994,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 145.10460799999987,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "jsfeat-prefix",
+      "completed": true,
+      "total_ms": 98.73557899999992,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 1.3439270000000079,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 2.008805999999936,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 4.767923999999994,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 4.995624000000021,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 5.943201999999928,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 7.495148999999969,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 51.1627739999999,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 51.339962000000014,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 61.818179999999984,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 62.33251199999995,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 91.57859200000007,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 98.34303099999988,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 98.73557899999992,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "jsfeat-empty",
+      "completed": true,
+      "total_ms": 83.86895599999991,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 0.7938969999999017,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 3.160580999999979,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 4.140781999999945,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 4.614883999999961,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 4.853713999999968,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 6.007225999999946,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 42.647794999999974,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 42.786658999999986,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 50.643463,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 50.97857399999998,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 82.549936,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 83.58204799999999,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 83.86895599999991,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "jsfeat-frozen",
+      "completed": true,
+      "total_ms": 89.61993800000005,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 0.7958470000000943,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 3.0493450000000166,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 4.925984000000085,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 5.038536000000022,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 5.164535000000001,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 6.872922000000017,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 54.173065000000065,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 54.37131600000009,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 64.58291000000008,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 64.85666900000001,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 87.40475300000003,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 88.8617210000001,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 89.61993800000005,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "basalt-nominal",
+      "completed": true,
+      "total_ms": 98.3657609999999,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 4.834039999999959,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 7.330659999999966,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 9.94396699999993,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 10.053671000000008,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 10.150564999999915,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 12.371040999999991,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 50.49686899999995,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 50.60915699999998,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 59.35008099999993,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 59.63664799999992,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 97.33997599999998,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 98.15481899999997,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 98.3657609999999,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "basalt-prefix",
+      "completed": true,
+      "total_ms": 112.64748400000008,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 4.176627000000053,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 4.870644999999968,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 5.998164000000088,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 6.52183100000002,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 7.34646500000008,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 12.460100000000011,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 48.527243,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 49.07643000000007,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 100.33688800000004,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 100.79807000000005,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 108.66265199999998,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 111.28284299999996,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 112.64748400000008,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "basalt-empty",
+      "completed": true,
+      "total_ms": 64.03638299999994,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 0.8279870000000074,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 1.4982140000000186,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 2.276791000000003,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 2.7960259999999835,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 3.746500000000026,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 4.96792099999999,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 34.187205000000006,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 34.44786600000003,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 42.21342899999996,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 42.404128999999955,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 62.92135200000001,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 63.91778100000005,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 64.03638299999994,
+          "realm": "case-node-performance"
+        }
+      ]
+    },
+    {
+      "case": "basalt-frozen",
+      "completed": true,
+      "total_ms": 66.05688500000008,
+      "phases": [
+        {
+          "stage": "create-begin",
+          "elapsedMs": 0.27860800000007657,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-begin",
+          "elapsedMs": 1.7695449999999937,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "encode-files-end",
+          "elapsedMs": 4.0881760000000895,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-begin",
+          "elapsedMs": 4.668085000000019,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "binary-ingress-end",
+          "elapsedMs": 6.603934999999979,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-begin",
+          "elapsedMs": 12.10723100000007,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "compile-end",
+          "elapsedMs": 43.97504200000003,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-begin",
+          "elapsedMs": 44.18951100000004,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "instantiate-end",
+          "elapsedMs": 55.75824699999998,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-begin",
+          "elapsedMs": 55.92404900000008,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "wasi-initialize-end",
+          "elapsedMs": 65.142201,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "client-ready",
+          "elapsedMs": 65.86068,
+          "realm": "case-node-performance"
+        },
+        {
+          "stage": "create-end",
+          "elapsedMs": 66.05688500000008,
+          "realm": "case-node-performance"
+        }
+      ]
+    }
+  ],
+  "native_qualified_positions": 0,
+  "live_latency_qualified": false,
+  "ground_truth_read": false,
+  "limits": [
+    "known calibrated public regression; no heldout/phone/accuracy claim",
+    "offline processes, native/full app jobs on other CPUs; no isolated latency claim",
+    "old failed attempts immutable",
+    "full raw objects parsed postexit for equality and loss metadata; pose/feature/vector values used only exact cross-run equality, never fitting/scoring/selection",
+    "native loss196 is startup-chain lineage attrition despite47 adjacent mature common IDs, not raw support/solver failure; unchanged leaf intersects chain indefinitely"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "method": "jsfeat",
+  "case": "empty",
+  "status": "completed-offline-source-comparison",
+  "expected": 1,
+  "processed": 1,
+  "emitted": 0,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "unknown": 1
+  },
+  "frontendReasons": {
+    "insufficient-seed-features": 1
+  },
+  "providerStates": {
+    "lost": 1
+  },
+  "providerReasons": {
+    "source-failure-reset-required": 1
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 1,
+  "originalSupport": 0,
+  "graphBeforeNonempty": 0,
+  "graphAfterNonempty": 0,
+  "maximumBeforeAssociatedIds": 0,
+  "maximumAfterAssociatedIds": 0,
+  "optimizerAttempted": 0,
+  "optimizerConverged": 0,
+  "observedPackets": 0,
+  "maximumCurrentObservations": 0,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 0,
+  "maximumKernelCallWallMs": 79.99749999999995,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "maximumOptimizerAttempts": 16,
+  "hostInit": {
+    "stage": "create-end",
+    "monotonicMs": 832.087367,
+    "elapsedMs": 83.86895599999991,
+    "realm": "case-node-performance",
+    "nativeQualified": false
+  },
+  "maximumFrontendWallMs": 143.76221199999986,
+  "inputDigest": "7c8ab0cf73a61092a8e2ac8f24faf5b7c21037d3cbb7e4def61abff8fe292acb",
+  "rawBytes": 2740,
+  "sourceSpanS": 0,
+  "rawSha256": "e9d3f9db510eecc4339a37cf19ca16eb0d076472fd12e2c5f5176a27c5549c2d",
+  "hostRetirement": {
+    "beforeState": "poisoned",
+    "afterState": "poisoned",
+    "reason": "source-failure-reset-required",
+    "activeFinished": false,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 8481,
+    "sha256": "c698c38bd9eb3961e177466e2ad7e3da33195c7735fededba7087b1c6bea094a",
+    "callCount": 7,
+    "status": "completed-offline-source-comparison"
+  }
+}

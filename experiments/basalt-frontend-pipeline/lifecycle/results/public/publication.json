@@ -1,0 +1,122 @@
+{
+  "basalt-empty-init-phases.jsonl": {
+    "bytes": 1818,
+    "sha256": "c15a99321f9eb0a23c3b48a1adea9143d8a32c02469fb554c717994bc07c5909"
+  },
+  "basalt-empty-stdout.txt": {
+    "bytes": 1811,
+    "sha256": "2afdf142e464f48fa62cd25d215bb801cfaf55692dc446f955156fd9a63d80fe"
+  },
+  "basalt-empty-summary.json": {
+    "bytes": 2107,
+    "sha256": "cbb42b59b181480e05bf572914e80b49baa0884c544860774b8e6cc38883f1cb"
+  },
+  "basalt-frozen-init-phases.jsonl": {
+    "bytes": 1801,
+    "sha256": "0207f89ed1154bbaae3dab98a64b9f78786ac077b9d788600a7f31cfc5bbe616"
+  },
+  "basalt-frozen-stdout.txt": {
+    "bytes": 1884,
+    "sha256": "c8da4fa63bcca8e060e90289ad35c148f874bb707750c1c07b87858a49c29fcb"
+  },
+  "basalt-frozen-summary.json": {
+    "bytes": 2202,
+    "sha256": "51164b26cd20b5775010f6e985402dd6aea742901545d313a58e60e710f072dd"
+  },
+  "basalt-nominal-init-phases.jsonl": {
+    "bytes": 1814,
+    "sha256": "59c939ddbfe80be5dbf165fbb1ff114cc487106d443049dabd7b50ad2fc01d16"
+  },
+  "basalt-nominal-stdout.txt": {
+    "bytes": 2116,
+    "sha256": "0bd7dbe156eadfc7b69c4d7dbbec1f4fba78957c55656273c8e0b33280819ad5"
+  },
+  "basalt-nominal-summary.json": {
+    "bytes": 2470,
+    "sha256": "f9dd1517f1b91a4e55e5977bc6008e6e0719b1f6e504d65ea7bdeb344f563734"
+  },
+  "basalt-prefix-init-phases.jsonl": {
+    "bytes": 1822,
+    "sha256": "50d3598181bd098e7926ad5d1b0a446b665cc52bc7e3e3ffba009b2f8e5c2eda"
+  },
+  "basalt-prefix-stdout.txt": {
+    "bytes": 2067,
+    "sha256": "5ed93a7ceeff2763a79f5a409946c2602a5a7a69882929d1298dfe589e07e8dc"
+  },
+  "basalt-prefix-summary.json": {
+    "bytes": 2409,
+    "sha256": "dbeaacc76994400f571a65f4fcaaf197c692f5a705ad652a2dafb29caaac1d5e"
+  },
+  "external-inventory.json": {
+    "bytes": 19362,
+    "sha256": "e9685e87252a8487c1174d99932cbcb50079eb679683a886e2f2e0da66c79195"
+  },
+  "jsfeat-empty-init-phases.jsonl": {
+    "bytes": 1799,
+    "sha256": "d7a87f042c518979d03b16af24a7ba21c024f453fe006d7be99a0e554204e792"
+  },
+  "jsfeat-empty-stdout.txt": {
+    "bytes": 1726,
+    "sha256": "0fd2d19da071ea608bda6ea90e580f0ad267982db073efe4614ca8ccc8f6cf12"
+  },
+  "jsfeat-empty-summary.json": {
+    "bytes": 1991,
+    "sha256": "b08b0af3d784fbbed38f060ffe25bb70c23de60910526358dea3aff1e5cc6611"
+  },
+  "jsfeat-frozen-init-phases.jsonl": {
+    "bytes": 1815,
+    "sha256": "c1b4a4f0167971c7ecbc1abad9722c4755a8b0ae9db212432180e150bc51085b"
+  },
+  "jsfeat-frozen-stdout.txt": {
+    "bytes": 1813,
+    "sha256": "2180b31aba4fb52686908d56031075c4ac45fc0d1be0a064ab71e7432865f76b"
+  },
+  "jsfeat-frozen-summary.json": {
+    "bytes": 2102,
+    "sha256": "20923837a29a064bca571417e9d4ee40b96bdb2824836660a2bb733699499099"
+  },
+  "jsfeat-nominal-init-phases.jsonl": {
+    "bytes": 1832,
+    "sha256": "40306b7890ebb876e1944823eca59a8e7047990bda4595cfc3b1508edca85882"
+  },
+  "jsfeat-nominal-stdout.txt": {
+    "bytes": 2074,
+    "sha256": "42634782772d257fdfcea3990c8c356b636f4c0e6da4151e1233b9b69fc4d964"
+  },
+  "jsfeat-nominal-summary.json": {
+    "bytes": 2411,
+    "sha256": "5713fed6ca11404203bfd0aaef51c6dd7c3e8569b03d80092fbf640c17dcd0d4"
+  },
+  "jsfeat-prefix-init-phases.jsonl": {
+    "bytes": 1822,
+    "sha256": "7de5027ab58034caf55cc80dde6189f91cb21c517d7b8539792636840678914c"
+  },
+  "jsfeat-prefix-stdout.txt": {
+    "bytes": 1935,
+    "sha256": "5ba4f31c958e6a5af7e9b7de14e97e1e1516aa48b1c5c8423ff79414360afa3d"
+  },
+  "jsfeat-prefix-summary.json": {
+    "bytes": 2242,
+    "sha256": "65e68dbfa9294e80ce44470aeadfe0decdb59a6b3c9020918f02e1c6d7f8d676"
+  },
+  "observation.json": {
+    "bytes": 1873,
+    "sha256": "ecb3aff408fdbb8bb554d2e7211416638dcc7eff92b675d19843358fa506e573"
+  },
+  "outer-stdout.txt": {
+    "bytes": 177,
+    "sha256": "0183455d3ebdd98a13a0a1eec37bbdaf1891dab279001ddb0da53a2af67b0923"
+  },
+  "receipt.json": {
+    "bytes": 85650,
+    "sha256": "6faa8f3806b761bfc25cf3d4dd4e96d37c27174bf67166209b668f671a99c0e5"
+  },
+  "runtime-plan.json": {
+    "bytes": 1606343,
+    "sha256": "eb74a64ad99cd7307b3d20569c63f2c3ad3e97a5f915312079a91b5dd7d8e085"
+  },
+  "summary.json": {
+    "bytes": 24397,
+    "sha256": "93f24dde0dd4b424f65afe1c5cb0543bf0984061a30a71937f1617335350071c"
+  }
+}
