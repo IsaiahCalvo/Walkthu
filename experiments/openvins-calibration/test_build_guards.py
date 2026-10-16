@@ -9,7 +9,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from build_native import ProcessFailure, bounded_process, remaining_budget, sha, verify_files
+from build_native import ProcessFailure, actual_loaded_libraries, bounded_process, remaining_budget, sha, verify_files
 
 
 class BuildGuards(unittest.TestCase):
@@ -107,6 +107,20 @@ class BuildGuards(unittest.TestCase):
                 self.assertFalse(row['benchmark_started'])
                 self.assertTrue(row['no_children_remaining'])
                 self.assertGreaterEqual(row['wall_s'], 0)
+
+    def test_actual_loader_paths_must_match_real_audited_file_hashes(self):
+        with tempfile.TemporaryDirectory() as t:
+            library = Path(t) / 'libauthored.so'
+            library.write_bytes(b'authored metadata fixture; not a numeric library')
+            approved = {str(library): sha(library)}
+            text = f'linux-vdso.so.1 (0x1234)\n libauthored.so => {library} (0x1234)\n'
+            self.assertEqual(actual_loaded_libraries(text, approved)[0]['path'], str(library))
+            for bad in ('libmissing.so => not found\n', 'unexpected output\n', ''):
+                with self.assertRaises(ValueError):
+                    actual_loaded_libraries(bad, approved)
+            library.write_bytes(b'changed metadata')
+            with self.assertRaises(ValueError):
+                actual_loaded_libraries(text, approved)
 
 
 if __name__ == '__main__':

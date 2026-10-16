@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import selectors
 import shutil
@@ -153,6 +154,28 @@ def remaining_budget(previous, started, now):
     return MAX_SECONDS - sum(values) - (now - started)
 
 
+def actual_loaded_libraries(text, approved):
+    if 'not found' in text:
+        raise ValueError('Actual loader has an unresolved library')
+    rows = []
+    for line in text.splitlines():
+        if 'linux-vdso.so' in line:
+            continue
+        match = re.search(r'(?:=>\s*)?(/\S+)\s+\(0x[0-9a-fA-F]+\)', line)
+        if not match:
+            if line.strip():
+                raise ValueError('Unrecognized actual loader observation')
+            continue
+        path = Path(match[1]).resolve()
+        expected = approved.get(str(path))
+        if expected is None or sha(path) != expected:
+            raise ValueError('Loaded library differs from approved ELF closure')
+        rows.append({'path': str(path), 'sha256': expected})
+    if not rows:
+        raise ValueError('No actual loader observations')
+    return rows
+
+
 def validate_frozen_inputs(external, freeze):
     verify_files(HERE, freeze['owned_files'])
     for name, expected in freeze['tool_files'].items():
@@ -223,9 +246,10 @@ def main():
             raise ValueError('Native output reservation unavailable')
         prefix = external / 'native-prefix/usr'
         libraries = prefix / 'lib/x86_64-linux-gnu'
+        runtime_library_dirs = [libraries / 'blas', libraries / 'lapack', libraries]
         source = source_tree / 'ov_msckf'
         env = os.environ.copy()
-        env['LD_LIBRARY_PATH'] = str(libraries) + ':/usr/lib/x86_64-linux-gnu'
+        env['LD_LIBRARY_PATH'] = ':'.join(map(str, runtime_library_dirs)) + ':/usr/lib/x86_64-linux-gnu'
         env['OMP_NUM_THREADS'] = '1'
         env['OPENBLAS_NUM_THREADS'] = '1'
         env['BLAS_NUM_THREADS'] = '1'
@@ -240,7 +264,11 @@ def main():
                      # call and ignore the known incomplete stock target map.
                      '-DCMAKE_PREFIX_PATH=' + str(external / 'opencv-real-eight') + ';' + str(prefix),
                      '-DCMAKE_IGNORE_PATH=' + str(libraries / 'cmake/opencv4'),
-                     '-DCMAKE_BUILD_RPATH=' + str(libraries)],
+                     # Debian's generic math alternatives are real files in
+                     # nested vendor dirs; find_library and the ELF loader do
+                     # not recursively search the parent prefix directory.
+                     '-DCMAKE_LIBRARY_PATH=' + ';'.join(map(str, runtime_library_dirs)),
+                     '-DCMAKE_BUILD_RPATH=' + ';'.join(map(str, runtime_library_dirs))],
                     [str(CMAKE), '--build', str(build), '--target', 'walkthu_calibration_driver', '--parallel', '1']]
         execution_started = time.monotonic()
         deadline = time.monotonic() + remaining_budget(previous, started, time.monotonic()) - POSTCHECK_RESERVE_SECONDS
@@ -259,6 +287,15 @@ def main():
             receipt['compiler_started'] = True if index == 1 else None
             receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
         binary = build / 'walkthu_calibration_driver'
+        abi = json.loads((HERE / 'results/dependency-audit.json').read_text())
+        approved = {str(Path(row['path']).resolve()): row['sha256'] for row in abi['resolved_elf_closure'].values()}
+        approved[str((build / 'libov_msckf_lib.so').resolve())] = sha(build / 'libov_msckf_lib.so')
+        stage = {'command': ['/usr/bin/ldd', str(binary)], 'status': 'pending', 'log': str(attempt / 'actual-loader.log')}
+        receipt['processes'].append(stage)
+        receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
+        stage.update(bounded_process(stage['command'], Path(stage['log']), deadline, build, env))
+        receipt['actual_loaded_runtime'] = actual_loaded_libraries(Path(stage['log']).read_text(), approved)
+        stage['status'] = 'passed'
         for index, case in enumerate(preparation['seed_configs']):
             command = [str(binary), '--smoke', str(Path(case['directory']) / 'estimator_config.yaml'),
                        str(case['focal_fraction']), 'refine' if case['refine'] else 'frozen']

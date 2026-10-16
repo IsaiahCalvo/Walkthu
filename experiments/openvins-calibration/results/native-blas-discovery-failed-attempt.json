@@ -1,0 +1,65 @@
+{
+  "attempt": "a8f6bf35-c31d-49f0-bf63-77c086097431",
+  "status": "failed",
+  "processes": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake",
+        "-S",
+        "/workspace/scratch/openvins-calibration-external/instrumented-source-preflight/ov_msckf",
+        "-B",
+        "/workspace/scratch/openvins-calibration-external/build-attempts/a8f6bf35-c31d-49f0-bf63-77c086097431/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -g0",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DENABLE_ROS=OFF",
+        "-DENABLE_ARUCO_TAGS=OFF",
+        "-DOpenCV_DIR=/workspace/scratch/openvins-calibration-external/opencv-real-eight",
+        "-DCMAKE_PREFIX_PATH=/workspace/scratch/openvins-calibration-external/opencv-real-eight;/workspace/scratch/openvins-calibration-external/native-prefix/usr",
+        "-DCMAKE_IGNORE_PATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+        "-DCMAKE_BUILD_RPATH=/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu"
+      ],
+      "status": "failed",
+      "log": "/workspace/scratch/openvins-calibration-external/build-attempts/a8f6bf35-c31d-49f0-bf63-77c086097431/process-0.log",
+      "failure": "Native process returned nonzero: 1",
+      "started": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "termination": {
+        "sigterm_sent": false,
+        "sigkill_sent": false,
+        "leader_exit_code": 1,
+        "original_process_group_still_present": false
+      },
+      "wall_s": 2.278848054003902,
+      "log_sha256": "77a556ddaccebe9b80255be466d04aa34810446f94364d21304e7241ba7f54e2",
+      "log_bytes": 2270,
+      "pid": 178597
+    }
+  ],
+  "scope": "Original native OpenVINS build plus guessed-K option-parser smokes only; no sensors/reference",
+  "native_process_started": true,
+  "compiler_started": null,
+  "benchmark_started": false,
+  "native_qualified": false,
+  "freeze_sha256": "af172cfff9af10bf3da1e8997f5c42f780ea5cd2a08ff4099eacf9a1fc134a6e",
+  "tools": {
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/cmake": "169f99a396ea0aee16600831edbed72ec198daca5f4ef10ae9418cab02d3dc99",
+    "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025",
+    "/usr/bin/x86_64-linux-gnu-g++-14": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+  },
+  "failure_type": "ProcessFailure",
+  "failure": "Native process returned nonzero: 1",
+  "no_children_remaining": true,
+  "frozen_inputs_postcheck": {
+    "status": "passed"
+  },
+  "wall_s": 17.76214366199565,
+  "execution_wall_s": 6.4281206500018016,
+  "aggregate_remaining_wall_s": 861.6851852030086,
+  "checker_sha256": "7ea344636c1d60ea70f37b097968d4592b2c920815d22145438a0ed3f4d29bbf"
+}

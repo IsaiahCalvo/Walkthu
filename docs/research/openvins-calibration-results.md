@@ -227,3 +227,33 @@ paths/hashes, public documentation links and observed cache value are retained i
 `results/cmake-search-correction-source.json`. No follow-up configure/compiler is
 run until the next compiler owner releases and this correction is independently
 reviewed. Work continues on the separate, still unexecuted benchmark source.
+
+## Second configure attempt: real math-library discovery
+
+The reviewed retry `a8f6bf35-c31d-49f0-bf63-77c086097431` got past OpenCV and
+Boost, then Ceres's FindSuiteSparse failed to discover BLAS. Configure exited1 in
+2.279s; whole attempt17.762s and the first20.553s stay charged to the same900s
+budget. The failure receipt is copied unchanged at
+`results/native-blas-discovery-failed-attempt.json`, SHA256
+`b93992810dc55d73457dea92b28163c58468daf690f1fef9bd0c835aa586d9c8`.
+Post-attempt frozen input checks passed and the original child group was absent;
+the CPU slot was explicitly released. No source target, sensor or reference ran.
+
+The actual authenticated BLAS and LAPACK libraries already exist under nested
+`lib/x86_64-linux-gnu/blas` and `lapack` directories, with SONAMEs libblas.so.3 and
+liblapack.so.3. Their exact paths, hashes and recursive dependencies were already
+in the205-file ABI audit. CMake and the ELF loader do not recursively search a
+parent directory. The next source-only correction adds those exact directories
+to CMAKE_LIBRARY_PATH, build RPATH and LD_LIBRARY_PATH. It does not invent
+BLAS_FOUND, skip a symbol/link test, alter a package, introduce a stub or change
+the estimator's numerical source/config/priors.
+
+A successful future target build will additionally run the actual system loader's
+dependency trace under the same library path. Every resolved nonvirtual library
+must match the previously audited file hash (plus the newly built original
+OpenVINS shared library); missing/unrecognized/different paths fail the attempt.
+This checks actual cloud loader selection rather than presuming the intended
+prefix is used. It is not a native-phone, physical calibration or runtime plugin
+exhaustiveness claim. The loader tool/shell/notices are pinned before execution.
+The remaining aggregate budget after both configure failures is861.685s, not a
+new900s attempt. No retry happens until source review and CPU release.

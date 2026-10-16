@@ -1,0 +1,36 @@
+{
+  "scope": "Read-only actual failed configure diagnosis; no new configure/compiler/data",
+  "existing_audited_runtime_files": {
+    "libblas.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1",
+      "sha256": "2b3fdbf8e9daa85ce62e449b9738cad4c8b50ba220342f51501c9ade19670895",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "SONAME": "libblas.so.3"
+    },
+    "liblapack.so.3": {
+      "path": "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1",
+      "sha256": "7efae004d2cafae3d37c7690bbf3c1ad9e4cd01db01c125755d2db74f7a565b1",
+      "origin": "isolated-prefix",
+      "needed": [
+        "libblas.so.3",
+        "libgfortran.so.5",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "SONAME": "liblapack.so.3"
+    }
+  },
+  "primary_doc": {
+    "path": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Help/variable/CMAKE_LIBRARY_PATH.rst",
+    "sha256": "2f8a9b4536b29fb465060ebcc68465e861f29abc2d84e54facdbdf6eb8f01dd1",
+    "url": "https://cmake.org/cmake/help/v3.31/variable/CMAKE_LIBRARY_PATH.html"
+  },
+  "correction": "Add actual nested BLAS/LAPACK directories to CMAKE_LIBRARY_PATH, build RPATH and LD_LIBRARY_PATH. Do not invent BLAS_FOUND or bypass symbol/link tests. No numerical or package body changes.",
+  "new_acquisition_or_native_execution": false
+}
