@@ -22,6 +22,10 @@ Verify the existing QR PNG remains byte-identical, and upload only the closed
 static file list (no recordings, source workspace, credentials or customer files).
 The optional camera release uses manifest version 0.4.0 with the same runtime,
 scope, experience URL and QR; physical camera support remains unqualified.
+Preparation prepends the camera module's MIT and the pinned frontend's required
+notices as JavaScript comments. Record both the raw export hash and the served
+bundle hash; verify their suffix equality and JS syntax rather than expecting
+those two hashes to match each other.
 
 The owner successfully opened the initial build and supplied an 80-second real iPhone recording. Version0.2 adds playback/turn controls, automatic permission-gated location, honest rates/values and private one-tap sending. See [backend/README.md](./backend/README.md) for future-agent retrieval through the existing Supabase connector. Never ask the owner to attach JSON as the default path now.
 
