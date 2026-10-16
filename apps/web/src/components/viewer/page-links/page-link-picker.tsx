@@ -40,9 +40,9 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
   const searchRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (reviewing || removing) panelRef.current?.querySelector<HTMLButtonElement>("footer .plf-primary")?.focus();
-    else if (choosing) searchRef.current?.focus();
-    else panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (reviewing || removing) panelRef.current?.querySelector<HTMLButtonElement>("footer .plf-primary")?.focus({ preventScroll: true });
+    else if (choosing) searchRef.current?.focus({ preventScroll: true });
+    else panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }, [choosing, reviewing, removing]);
   const lookup = (key: string) => pages.find(p => p.key === key)!;
   const selectedPage = selected && pages.find(p => p.key === selected);

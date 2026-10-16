@@ -473,5 +473,6 @@ export function useViewerPageNavigation({
     handlePageNumberChange,
     handlePagesLoaded,
     handleRendererReady,
+    cancelPageJump: () => pageJumpAbortRef.current?.abort(),
   };
 }

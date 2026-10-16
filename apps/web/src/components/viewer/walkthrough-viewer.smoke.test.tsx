@@ -7,6 +7,13 @@ import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { WalkthroughViewer } from "./walkthrough-viewer";
 
+vi.mock("./page-links/page-preview-session", () => ({
+  createPagePreviewSession: () => ({
+    request: async (sheet: { pageIndex: number }) => ({ src: `data:image/png;base64,fixture-${sheet.pageIndex}`, width: 1200, height: 800 }),
+    dispose: vi.fn(),
+  }),
+}));
+
 const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   renameWalkthroughAction: vi.fn(),
@@ -366,6 +373,7 @@ describe("Walkthrough viewer smoke", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
   it("renders a walkthrough-like viewer and opens a pin notes workflow", async () => {
@@ -437,5 +445,72 @@ describe("Walkthrough viewer smoke", () => {
       position: "relative",
       overflow: "hidden",
     });
+  });
+
+  function linkedFixture() {
+    const data = walkthroughFixture();
+    data.floors.push({ ...data.floors[0], id: "floor-2", active_asset_id: "asset-2",
+      floor_assets: [{ ...data.floors[0].floor_assets[0], id: "asset-2", format: "pdf", signedUrl: "/synthetic-two-page.pdf" }] });
+    return data;
+  }
+
+  it("runs page linking in the real host while preserving the mounted canvas, annotation selection and view", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1280);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
+    const data = linkedFixture();
+    window.sessionStorage.setItem(`walkthrough.viewerSession.v1:${data.id}`, JSON.stringify({
+      activeTool: "select", activePageKey: "floor-1:0", zoomMode: "custom", transform: { tx: 120, ty: -400, scale: 1.6 },
+    }));
+    render(<WalkthroughViewer initialData={data} />);
+    const viewport = screen.getByTestId("viewer-viewport");
+    const canvasShell = viewport.parentElement!.parentElement!;
+    canvasShell.scrollLeft = 83;
+    const originalPage = document.querySelector('[data-page-key="floor-1:0"]');
+    const originalImages = screen.getAllByTestId("image-renderer");
+    const pin = await screen.findByRole("button", { name: "Pin Kitchen sink note" });
+    fireEvent.doubleClick(pin);
+    const popup = await screen.findByTestId("pin-popup");
+    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    expect(viewport).toHaveAttribute("inert");
+    expect(viewport).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("viewer-page-link-overlay")).toBeInTheDocument();
+    canvasShell.scrollLeft = 404; // even programmatic scroll must not leak into the original view
+    fireEvent.click(screen.getByRole("button", { name: "Connect page right" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Page 2,/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add pending connection" }));
+    fireEvent.click(screen.getByRole("button", { name: "Manage right connection to Page 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Page 2" }));
+    expect(screen.getByRole("button", { name: "Manage left connection to Page 1" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(viewport).not.toHaveAttribute("inert");
+    expect(canvasShell.scrollLeft).toBe(83);
+    expect(document.querySelector('[data-page-key="floor-1:0"]')).toBe(originalPage);
+    expect(screen.getAllByTestId("image-renderer")[0]).toBe(originalImages[0]);
+    expect(screen.getByTestId("pin-popup")).toBe(popup);
+    await waitFor(() => expect(window.sessionStorage.getItem(`walkthrough.viewerSession.v1:${data.id}`)).toContain('"scale":1.6'));
+    expect(mocks.createAnnotationAction).not.toHaveBeenCalled();
+    expect(mocks.updateNodeAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    expect(screen.getByRole("button", { name: "Manage right connection to Page 2" })).toBeInTheDocument();
+  });
+
+  it("exits on another tool, readonly transition and asset replacement without duplicating canvases", async () => {
+    const data = linkedFixture();
+    const { rerender } = render(<WalkthroughViewer initialData={data} />);
+    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    rerender(<WalkthroughViewer initialData={data} mode="readonly" />);
+    expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link pages" })).toBeNull();
+    rerender(<WalkthroughViewer initialData={data} />);
+    fireEvent.click(screen.getByRole("button", { name: "Link pages" }));
+    const revised = { ...data, floors: data.floors.map(floor => ({ ...floor, active_asset_id: `${floor.active_asset_id}-new`,
+      floor_assets: floor.floor_assets.map(asset => ({ ...asset, id: `${asset.id}-new` })) })) };
+    rerender(<WalkthroughViewer initialData={revised} />);
+    await waitFor(() => expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull());
+    expect(screen.getAllByTestId("asset-canvas")).toHaveLength(2);
   });
 });

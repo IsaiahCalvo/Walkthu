@@ -34,6 +34,9 @@ import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { PageLinkToolButton } from "./page-links/link-icon";
+import { useViewerPageLinks } from "./page-links/use-viewer-page-links";
+import { ViewerPageLinkOverlay } from "./page-links/viewer-page-link-overlay";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -84,10 +87,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 }: Props) {
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
+  const [pageLinksOpen, setPageLinksOpen] = useState(false);
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool: initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
-    isActive,
+    isActive: isActive && !pageLinksOpen,
   });
   const {
     selectedTemplateId,
@@ -163,6 +167,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     handlePageNumberChange,
     handlePagesLoaded,
     handleRendererReady,
+    cancelPageJump,
   } = useViewerPageNavigation({
     isActive,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
@@ -180,6 +185,27 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
   });
+
+  const pageLinks = useViewerPageLinks({
+    walkthroughId: initialData.id, sheets: sheetEntries, floors: initialData.floors,
+    sourceKey: activeSheetEntry?.key ?? null, enabled: mode === "edit" && isActive,
+    open: pageLinksOpen, setOpen: setPageLinksOpen, viewportRef, cancelNavigation: cancelPageJump,
+    captureView: () => {
+      const saved = { ...transformRef.current };
+      const moved = userMovedRef.current;
+      const savedZoom = zoomMode;
+      return () => {
+        setTransform(saved);
+        applyLiveTransform(saved);
+        userMovedRef.current = moved;
+        setZoomMode(savedZoom);
+      };
+    },
+  });
+  const changeTool: typeof setActiveTool = tool => {
+    if (pageLinks.active) pageLinks.exit(false);
+    setActiveTool(tool);
+  };
 
   usePersistViewerSession({
     walkthroughId: initialData.id,
@@ -248,18 +274,26 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
   return (
     <ViewerActiveStateProvider
-      value={{ walkthroughId: initialData.id, isActive }}
+      value={{ walkthroughId: initialData.id, isActive: isActive && !pageLinks.active }}
     >
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}
-          className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
+          data-linking={pageLinks.active}
+          className="plh-host viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}
+          onKeyDown={event => {
+            if (pageLinks.active && event.key === "Escape") {
+              event.preventDefault(); event.stopPropagation(); pageLinks.exit();
+            }
+          }}
         >
           <ViewerToolbar
             activeTool={activeTool}
-            onToolChange={setActiveTool}
+            onToolChange={changeTool}
+            afterPin={<PageLinkToolButton active={pageLinks.active} disabled={!isActive || sheetEntries.length < 2}
+              onClick={() => pageLinks.active ? pageLinks.exit() : pageLinks.enter()} />}
             actions={
               <ViewerTopBar
                 walkthroughId={initialData.id}
@@ -298,15 +332,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               floors={initialData.floors}
               nodes={initialData.nodes}
               pdfPageCounts={pdfPageCounts}
-              activePageKey={activePageKey}
+              activePageKey={pageLinks.active ? pageLinks.currentKey ?? null : activePageKey}
               searchResults={searchResults}
               activeSearchResultId={activeSearchResultId}
               onSearchResultsChange={setSearchResults}
-              onActiveSearchResultChange={setActiveSearchResultId}
-              onJump={handleJump}
-              onJumpToSearchResult={handleJumpToSearchResult}
+              onActiveSearchResultChange={pageLinks.active ? () => {} : setActiveSearchResultId}
+              onJump={(floorId, pageIndex) => pageLinks.active ? pageLinks.navigate(`${floorId}:${pageIndex}`) : handleJump(floorId, pageIndex)}
+              onJumpToSearchResult={result => pageLinks.active ? pageLinks.navigate(result.sheetKey) : handleJumpToSearchResult(result)}
               footerAction={
-                mode === "edit" ? (
+                mode === "edit" && !pageLinks.active ? (
                   <ViewerRailActions
                     walkthroughId={initialData.id}
                     title={name}
@@ -318,7 +352,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden"
+              style={{ overflow: pageLinks.active ? "clip" : undefined }}>
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
@@ -329,7 +364,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
-                  className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
+                  data-linking={pageLinks.active}
+                  inert={pageLinks.active}
+                  aria-hidden={pageLinks.active}
+                  className={`plh-document absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
@@ -385,10 +423,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   )}
                 </div>
 
-                {mode === "edit" && isActive ? (
+                {pageLinks.active && pageLinks.currentKey && <ViewerPageLinkOverlay
+                  sheets={sheetEntries} assetIds={pageLinks.assetIds} currentKey={pageLinks.currentKey}
+                  onNavigate={pageLinks.navigate} links={pageLinks.links} onLinksChange={pageLinks.setLinks}
+                  onExit={pageLinks.exit} entryPageRect={pageLinks.entryPageRect} />}
+
+                {mode === "edit" && isActive && !pageLinks.active ? (
                   <FavoriteToolsDock
                     activeTool={activeTool}
-                    onToolChange={setActiveTool}
+                    onToolChange={changeTool}
                     selectedNodeTypeId={selectedNodeTypeId}
                     onNodeTypeChange={setSelectedNodeTypeId}
                   />
@@ -397,11 +440,17 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               <div
                 id={notesRailRootId}
+                inert={pageLinks.active}
+                aria-hidden={pageLinks.active}
+                style={{ visibility: pageLinks.active ? "hidden" : undefined }}
                 className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div
                 id={pinSidebarRootId}
+                inert={pageLinks.active}
+                aria-hidden={pageLinks.active}
+                style={{ visibility: pageLinks.active ? "hidden" : undefined }}
                 className="pointer-events-none absolute inset-y-0 right-0 z-40"
               />
             </div>
