@@ -9,6 +9,7 @@ import type {OriginalFlowSessionDiagnostic} from "./original-flow-viewer-source"
 import {createOriginalFlowWorkerStatus,type OriginalFlowWorkerStatus} from "./original-flow-worker-status";
 import {probeOriginalFlowAssetCapability} from "../../../modules/walkthu-vio-assets/original-flow";
 import {hasOriginalFlowAssetCapability} from "./original-flow-asset-capability";
+import {AuthoredOriginalFlowSelfTest} from "../../../../../experiments/basalt-frontend-pipeline/native-worker-host/AuthoredOriginalFlowSelfTest";
 import { IndoorCloudWorkerFixture } from "./IndoorCloudWorkerFixture";
 import { initialCloudWorkerStatus, type CloudWorkerStatus } from "./cloud-worker-status";
 
@@ -24,7 +25,7 @@ const increment = (value: number) => Math.min(Number.MAX_SAFE_INTEGER, value + 1
 
 /** Local smoke route: no plans, accounts, database, remote event sink or raw-event retention. */
 export function IndoorCloudSelfTest() {
-  const [mode, setMode] = useState<"capture" | "basalt" | "authored" | "original-flow" | null>(null);
+  const [mode, setMode] = useState<"capture" | "basalt" | "authored" | "authored-original-flow" | "original-flow" | null>(null);
   const [run, setRun] = useState(0);
   const [capture, setCapture] = useState<IndoorCaptureDiagnostics | null>(null);
   const [worker, setWorker] = useState<CloudWorkerStatus>(initialCloudWorkerStatus);
@@ -34,7 +35,7 @@ export function IndoorCloudSelfTest() {
   const generation = useRef(0);
   const [totals, setTotals] = useState<Totals>(initial);
   useEffect(() => () => { generation.current += 1; }, []);
-  const open = (next: "capture" | "basalt" | "authored" | "original-flow") => {
+  const open = (next: "capture" | "basalt" | "authored" | "authored-original-flow" | "original-flow") => {
     generation.current += 1; setRun(generation.current); setCapture(null); setWorker(initialCloudWorkerStatus()); setOriginalFlow(createOriginalFlowWorkerStatus().snapshot()); setMode(next);
   };
   const close = () => { generation.current += 1; setMode(null); };
@@ -77,8 +78,9 @@ export function IndoorCloudSelfTest() {
       <Pressable accessibilityRole="button" accessibilityLabel="Open capture diagnostics" testID="indoor-selftest-capture" style={styles.button} onPress={() => open("capture")}><Text style={styles.label}>Open capture diagnostics</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Open offline Basalt" testID="indoor-selftest-basalt" style={styles.button} onPress={() => open("basalt")}><Text style={styles.label}>Open offline Basalt</Text></Pressable>
       {originalFlowAvailable?<Pressable accessibilityRole="button" accessibilityLabel="Experimental camera tracking" testID="indoor-selftest-original-flow-open" style={styles.button} onPress={()=>open("original-flow")}><Text style={styles.label}>Experimental camera tracking</Text></Pressable>:null}
+      {originalFlowAvailable?<Pressable accessibilityRole="button" accessibilityLabel="Run authored OriginalFlow check" testID="indoor-selftest-authored-original-flow" style={styles.button} onPress={()=>open("authored-original-flow")}><Text style={styles.label}>Run authored OriginalFlow check</Text></Pressable>:null}
       <Pressable accessibilityRole="button" accessibilityLabel="Run authored Worker check" testID="indoor-selftest-authored" style={styles.button} onPress={() => open("authored")}><Text style={styles.label}>Run authored Worker check</Text></Pressable>
-    </View> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} onDiagnostics={onDiagnostics} /> : mode === "authored" ? <IndoorCloudWorkerFixture key={run} onClose={close} /> : mode === "original-flow" ? <OriginalFlowIndoorSession key={run} ownerScope={`cloud-original-flow:run-${run}`} onEvent={onEvent} onClose={close} onWorkerDiagnostics={onOriginalFlowDiagnostics}/> :
+    </View> : mode === "authored-original-flow" ? <AuthoredOriginalFlowSelfTest key={run} onClose={close}/> : mode === "capture" ? <IndoorCaptureSession key={run} onClose={close} onDiagnostics={onDiagnostics} /> : mode === "authored" ? <IndoorCloudWorkerFixture key={run} onClose={close} /> : mode === "original-flow" ? <OriginalFlowIndoorSession key={run} ownerScope={`cloud-original-flow:run-${run}`} onEvent={onEvent} onClose={close} onWorkerDiagnostics={onOriginalFlowDiagnostics}/> :
       <BasaltIndoorSession key={run} ownerScope={`cloud-selftest:run-${run}`} onEvent={onEvent} onClose={close} onWorkerDiagnostics={onWorkerDiagnostics} />}
   </View>;
 }
