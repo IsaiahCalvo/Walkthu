@@ -1,0 +1,24 @@
+--- observed9224/reactor.cpp
++++ experimental-lifecycle/reactor.cpp
+@@ -178,10 +178,9 @@
+       (maxX - minX) * (maxY - minY) / double(current->calibration.resolution[c].prod()));
+   }
+   for (const auto& id : ids) if (current->previousIds.count(id)) ++support.shared;
+-  const bool enough = support.count >= 30 && support.shared >= 30 && support.area >= .05;
+-  if (current->everSupported && !enough) current->supportLost = true;
+-  if (enough) current->everSupported = true;
+-  support.lost = current->supportLost;
++  // Current visual support is diagnostic. The strict versioned leaf owns
++  // eligible-to-lost stickiness; fatal source/clock integrity remains below.
++  support.lost = false;
+   require(current->captures.size() < 100000, "capture-history-cap");
+   current->captures.insert(support.capture); current->previousIds = std::move(ids);
+   current->pending = frame; current->pendingCanonical = canonical; current->pendingSupport = support;
+@@ -213,6 +212,7 @@
+     {"support_count", support.count}, {"persistent_ids", support.shared}, {"pixel_bbox_area_ratio", support.area},
+     {"source_valid", support.sourceValid}, {"source_integrity_basis", "caller-declared-software-gates-not-native-capture-attestation"},
+     {"support_lost", support.lost || current->diagnosticLost},
++    {"support_lifecycle_contract", "strict-leaf-eligible-sticky-v1"},
+     {"synthetic_support_eligible", eligible}, {"native_qualified_position", false}, {"finite", finite},
+     {"graph_health", nullptr}, {"optimizer_health", nullptr}, {"maximum_consumed_imu_gap_ns", std::to_string(current->maximumConsumedGap)}};
+   if (finite) {

@@ -1,0 +1,20 @@
+{
+  "contract": "strict-leaf-eligible-sticky-v1",
+  "original_reactor": {
+    "path": "/workspace/scratch/basalt-incremental-support-external/port/reactor.cpp",
+    "sha256": "1930fe7264aa6daf22fcd68ab4330b9bf903a8dfeb6138b7a729487a7c5bc12f"
+  },
+  "original_host": {
+    "path": "/workspace/scratch/basalt-incremental-support-external/host-f659e80b288c4f629aec472b295bc35b/host.js",
+    "sha256": "8a409cb4771d51ea11e098576ae8dbd0b59d09a8e594d27302de284c1e93e223"
+  },
+  "original_leaf": {
+    "path": "/workspace/scratch/indoor-basalt-provider-eligibility/packages/shared/src/indoor/basalt-provider-state.ts",
+    "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+  },
+  "reactor_reconstruction_exact": true,
+  "host_reconstruction_exact": true,
+  "provider_derivation": "Only exact newartifact SHA and required semanticcontract; all original positive/negative gates byte-identical",
+  "new_numerical_equations": false,
+  "old9224_modified": false
+}
