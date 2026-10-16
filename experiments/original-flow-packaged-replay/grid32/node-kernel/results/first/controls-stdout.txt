@@ -1,0 +1,12 @@
+✔ thin port preserves data and exact Node thread limits without evaluating module (9.994827ms)
+✔ Node memory controls stay separate from actual Worker protocol payload (1.857257ms)
+✔ actual termination is awaited and detached late messages cannot reach old callback (8.750621ms)
+✔ another URL cannot inherit the sealed Worker pin (0.597959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.608889

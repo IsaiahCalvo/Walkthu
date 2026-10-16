@@ -1,0 +1,65 @@
+{
+  "protocol": "walkthu-grid32-node-first-external/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/stdout.txt",
+      "bytes": 312,
+      "sha256": "54e515291e621cba0554fc934437c13dbae43e5e405645422fcd11499c07b62f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/receipt.json",
+      "bytes": 425564,
+      "sha256": "8563fb786fe6f9d30aa8558ac56e413ea784d64194a790afb7a148e6c8acccac"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/summary.json",
+      "bytes": 394873,
+      "sha256": "3b1ce39baecdc816e629eae0e2c994678d15692e8e9482f267b8f55156655f10"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/empty/trace.jsonl",
+      "bytes": 7971,
+      "sha256": "716c1b76a3c3b3527f7778ddc94f2919eb091cab11b27696a476f9b898e126d7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/empty/raw.jsonl",
+      "bytes": 2026,
+      "sha256": "b05fcf277bdc422a709a19b7d729b63429b718245f8309e780640611c941d3b4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/prefix/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/prefix/trace.jsonl",
+      "bytes": 187047,
+      "sha256": "b0cdb71b7e7dc5e4d703f8878801c89e02c2b92f22b9b2dd4ba1e022a7b79ecd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/prefix/raw.jsonl",
+      "bytes": 1450849,
+      "sha256": "0a727565aa56333755eee071cd268a8a60f5450026ef5451c6022e687787dbb4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/nominal/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/nominal/trace.jsonl",
+      "bytes": 366533,
+      "sha256": "579331ada985e94d124cf02c047457ec4a05e2f87f7b36dd80fbdaa0d10f979a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/nominal/raw.jsonl",
+      "bytes": 3165495,
+      "sha256": "99ecf7082ef33be05b5f06963b3fafd49888d390511feba1862493a8a9f4416f"
+    }
+  ]
+}
