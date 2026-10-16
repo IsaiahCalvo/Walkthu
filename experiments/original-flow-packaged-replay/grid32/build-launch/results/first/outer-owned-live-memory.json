@@ -1,0 +1,17 @@
+{
+  "scope": "one recursive snapshot of exact owned inner descendants; no global process scan; not peak aggregate or capacity reservation",
+  "observedMonotonic": 158010.249305584,
+  "processCount": 1,
+  "rows": [
+    {
+      "Name": "python",
+      "State": "S (sleeping)",
+      "VmPeak": "182128 kB",
+      "VmSize": "117216 kB",
+      "VmHWM": "17712 kB",
+      "VmRSS": "17260 kB",
+      "Threads": "2",
+      "depth": 0
+    }
+  ]
+}

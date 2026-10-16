@@ -1,0 +1,20 @@
+{
+  "status": "failed-unadmitted-unexecuted",
+  "artifacts": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-ab004074-1715-45a3-8095-dd03d1e0c630/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-ab004074-1715-45a3-8095-dd03d1e0c630/frontend.o",
+      "bytes": 558721,
+      "sha256": "0ff3372a70d70ee157823e6113da97600db657aecd37d56c6ae07dfc7dc1d980"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-build-ab004074-1715-45a3-8095-dd03d1e0c630/frontend.d",
+      "bytes": 157430,
+      "sha256": "a01e8d02e6f42db593ab488ce53a77d8e9cc6d0b16a2e8becd21f3dbc4e7697c"
+    }
+  ]
+}

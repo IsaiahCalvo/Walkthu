@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "sourceCommit": "a4ece68e",
+  "leaves": [
+    {
+      "path": "artifacts-unadmitted.json",
+      "bytes": 819,
+      "sha256": "9caaf8ae6b2fba6e3874ca26aa03d25a29c6002d15aa0297816b85e472159f5c"
+    },
+    {
+      "path": "inner-SDK-after.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "inner-SDK-before.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "inner-link-original-fast-grid-config.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "inner-new-grid32-wrapper.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "inner-receipt.json",
+      "bytes": 12924,
+      "sha256": "e574ab99294b8561bfb2bf56e377e9701a974e20e84aae659ed6b566d632a6e1"
+    },
+    {
+      "path": "observed-headers.json",
+      "bytes": 470742,
+      "sha256": "5c53f5daeb3d5f1d2f65bad69e9b0ff10bc6be76d08f2e05347916fc0ee503b0"
+    },
+    {
+      "path": "outer-dependency-source-investigation.json",
+      "bytes": 11316,
+      "sha256": "e0f4834c1157c780a1c4136c026d2bfdb20f8e576f6193a10ec36b6b5d48d667"
+    },
+    {
+      "path": "outer-inner-stdout.txt",
+      "bytes": 187,
+      "sha256": "499e9cc633afba4b198c6d636794e52fc013fa87bc66bd23405ea1d17c04eec2"
+    },
+    {
+      "path": "outer-owned-live-memory.json",
+      "bytes": 438,
+      "sha256": "b3d3e2119abb83b0fe8869b4c643c4a0684e6d1aa312c27cad337a86ac16aa27"
+    },
+    {
+      "path": "outer-receipt.json",
+      "bytes": 6274,
+      "sha256": "103bb181eb64ec1dfc9eeed1595efd59c8fe4c262d60cd4e82b16db8b506af0e"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1285,
+      "sha256": "bb466717a2428a7219fbe31038996183a7d67b43a457f06581c49528b1d8bbbe"
+    }
+  ],
+  "newArtifactAdmitted": false
+}

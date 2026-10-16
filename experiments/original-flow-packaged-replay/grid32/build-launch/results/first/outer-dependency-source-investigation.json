@@ -1,0 +1,229 @@
+{
+  "schema": "grid32-postfailed-dependency-source-investigation/v1",
+  "actualDependencyCount": 1093,
+  "missingKnownMapNonSDK": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+      "isSymlink": false,
+      "bytes": 33,
+      "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/blocked_range.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+      "isSymlink": false,
+      "bytes": 3036,
+      "sha256": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "sha256": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "sha256": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+          "sha256": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+      "isSymlink": false,
+      "bytes": 33,
+      "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/concurrent_unordered_map.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+      "isSymlink": false,
+      "bytes": 33,
+      "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/parallel_for.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+      "isSymlink": false,
+      "bytes": 33,
+      "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/concurrent_queue.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+      "isSymlink": false,
+      "bytes": 33,
+      "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe",
+      "exactSameSuffixAndBytePriorPins": [
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-incremental/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "realpath": "/workspace/scratch/indoor-basalt-vio-wasm/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        },
+        {
+          "path": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "realpath": "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-vio-wasm/shim/tbb/global_control.h",
+          "sha256": "8906e5637da0f6ba96a3f4f5e967a5a2601212a5a5abfef36c6785f163691ebe"
+        }
+      ],
+      "sameRealpathPriorPin": false
+    }
+  ],
+  "oldPlanKeys": [
+    "schema",
+    "status",
+    "sources",
+    "inputs",
+    "runtime",
+    "known_sha256",
+    "commands",
+    "original_sdk_verifier",
+    "SDK_namespace",
+    "SDK_archive_sha256",
+    "SDK_namespace_authority",
+    "new_target_tus",
+    "reused_config_object",
+    "new_backend_estimator_compile",
+    "opencv_or_poppler_linked",
+    "control_whole_s",
+    "build_whole_s",
+    "build_execution_s",
+    "compile_caps_s",
+    "authored_actual_cap_s",
+    "target_parity_packets",
+    "native_reference_id_count_order_clock_exact",
+    "translation_absolute_px_tolerance",
+    "linear_affine_absolute_tolerance",
+    "tolerances_frozen_before_outputs",
+    "new_disk_cap_bytes",
+    "file_cap_bytes",
+    "reserve_bytes",
+    "native_qualified",
+    "GT_read",
+    "preserved_depfiles",
+    "continuation_whole_s",
+    "continuation_execution_s",
+    "prior_failed_process_wall_s",
+    "prior_failed_candidate_wall_s",
+    "config_object_mapping",
+    "preserved_inputs"
+  ],
+  "originalPlanKeys": [
+    "schema",
+    "status",
+    "sources",
+    "inputs",
+    "runtime",
+    "known_sha256",
+    "commands",
+    "original_sdk_verifier",
+    "SDK_namespace",
+    "SDK_archive_sha256",
+    "SDK_namespace_authority",
+    "new_target_tus",
+    "reused_config_object",
+    "new_backend_estimator_compile",
+    "opencv_or_poppler_linked",
+    "control_whole_s",
+    "build_whole_s",
+    "build_execution_s",
+    "compile_caps_s",
+    "authored_actual_cap_s",
+    "target_parity_packets",
+    "native_reference_id_count_order_clock_exact",
+    "translation_absolute_px_tolerance",
+    "linear_affine_absolute_tolerance",
+    "tolerances_frozen_before_outputs",
+    "new_disk_cap_bytes",
+    "file_cap_bytes",
+    "reserve_bytes",
+    "native_qualified",
+    "GT_read"
+  ],
+  "compiledReceiptStatus": "failed-unchanged",
+  "action": "metadata-only; no compiler/SDK/target invocation"
+}
