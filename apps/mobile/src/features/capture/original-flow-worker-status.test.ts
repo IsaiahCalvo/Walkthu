@@ -17,4 +17,6 @@ describe("new primitive original Flow Worker projection",()=>{
  it.each([NaN,-1,Number.MAX_SAFE_INTEGER+1])("rejects invalid fulfilled counts %s",count=>{expect(createOriginalFlowWorkerStatus().worker(worker({completedFrames:count})).phase).toBe("failed");});
  it("rejects per-channel counter rewind even if totalcount stays unchanged",()=>{const s=createOriginalFlowWorkerStatus();s.capture(capture({transportAckSuccesses:2,frameAckSuccesses:1,imuAckSuccesses:1}));expect(s.capture(capture({transportAckSuccesses:2,frameAckSuccesses:0,imuAckSuccesses:2})).phase).toBe("failed");});
  it("keeps failed disposal unconfirmed",()=>{const s=createOriginalFlowWorkerStatus();s.retire("camera-stopped");expect(s.closed(false)).toMatchObject({phase:"failed",reason:"worker-disposal-unconfirmed",kernelReadyObserved:false,lastConsumedDerivedGridRecords:null});});
+ it("does not copy an arbitrary SDK or device identifier into the marker reason",()=>{const s=createOriginalFlowWorkerStatus();expect(s.worker(worker({reason:"personal-device-model"})).reason).toBe("unrecognized-runtime-state");expect(JSON.stringify(s.snapshot())).not.toContain("personal-device-model");});
+
 });

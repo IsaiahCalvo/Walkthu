@@ -9,7 +9,8 @@ export type OriginalFlowWorkerStatus=Readonly<{
  frameAckSuccesses:number|null;imuAckSuccesses:number|null;auxiliaryAckSuccesses:number|null;nativeQualified:false;metricPose:null;
 }>;
 const count=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
-const reason=(v:string)=>/^[a-z0-9-]{1,96}$/.test(v)?v:"unrecognized-runtime-state";
+const allowedReasons=new Set(["current-native-model-required","native-flow-camera-timestamp-source-unknown","native-flow-current-camera-intrinsics-unavailable","native-flow-current-declared-model-unavailable","native-flow-current-metadata-unavailable","native-flow-current-sensor-registration-unavailable","native-flow-dispose-unconfirmed","native-flow-ready-awaiting-current-source","native-flow-source-or-runtime-failed","native-flow-source-retired","native-flow-startup-source-unadmitted","actual-original-flow-completed-unqualified","original-flow-current-evidence-lost","original-flow-runtime-retired","original-flow-camera-stopped","original-flow-app-inactive","original-flow-source-closed","original-flow-session-unmounted","original-flow-back"]);
+const reason=(v:string)=>allowedReasons.has(v)?v:"unrecognized-runtime-state";
 /** Primitive projection of actual callbacks only. No pose, raw clock or sensor payload is retained. */
 export function createOriginalFlowWorkerStatus(){
  let retired=false;let state:OriginalFlowWorkerStatus={protocol:"walkthu-cloud-original-flow-status/v1",phase:"checking",reason:"not-started",generation:null,completedFrames:0,observations:null,kernelReadyObserved:false,lastConsumedDerivedGridRecords:null,startupFramesNotAdmitted:0,startupImuRecordsUnknown:0,retirements:0,captureCounterScope:null,captureGeneration:null,transportAckSuccesses:null,transportAckFailures:null,frameAckSuccesses:null,imuAckSuccesses:null,auxiliaryAckSuccesses:null,nativeQualified:false,metricPose:null};

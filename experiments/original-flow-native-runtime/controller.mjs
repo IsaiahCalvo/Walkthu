@@ -10,6 +10,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
  if(factory?.protocol!==PROTOCOL||factory?.authority!==AUTHORITY||typeof factory.create!=='function'||JSON.stringify(factory.artifacts)!==JSON.stringify(ARTIFACTS)||typeof deriveProfile!=='function')throw Error('versioned-native-flow-factory-required');
  if(![80,512].includes(maxFeatureCount))throw Error('native-flow-feature-display-cap');
  let phase='waiting-model',reason='current-native-model-required',generation=0,profile=null,input=null,mirror=null,port=null,initialization=null,creationFailed=false;
+ let backendAdmitted=false;
  let retired=false,failure=false,flight=null,backendFlight=null,closing=null,waiter=null,deferred=[],startupFrames=0,startupImu=0,completed=0,observations=null,lastClock=null,lastFrame=null,lastReceipt=null;
  const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
  const notify=()=>{try{onState(snapshot());}catch{}};
@@ -35,7 +36,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
   const validator=input??createOriginalFlowInputAdapter({profile:current,deriveProfile});
   try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}
   const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);
-  if(lastFrame!==null&&(source<=lastFrame||source-lastFrame>250000000n)||lastReceipt!==null&&receipt<lastReceipt)throw Error('native-flow-frame-clock-gap-or-order');
+  if(lastFrame!==null&&(source<=lastFrame||backendAdmitted&&source-lastFrame>250000000n)||lastReceipt!==null&&receipt<lastReceipt)throw Error('native-flow-frame-clock-gap-or-order');
   lastFrame=source;lastReceipt=receipt;return current;
  }
  function checkWaiter(){if(!waiter)return;try{if(clock()>=waiter.deadline)throw Error('native-flow-source-wait-deadline');const prepared=mirror.prepare(waiter.target);if(prepared){const own=waiter;waiter=null;clearTimeout(own.timer);own.resolve(prepared);}}catch{fail();}}
@@ -66,7 +67,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
     if(!prepared)prepared=await new Promise((resolve,reject)=>{waiter={target:frame.sourceClock.value,deadline:started+100,resolve,reject,timer:setTimeout(()=>{if(!retired)fail();},100)};});
     if(retired||generation!==own||clock()>=deadline)throw Error('native-flow-retired-before-post');
     const packet=input.prepareFrame(frame),processDeadline=Math.min(deadline,clock()+900);
-    const work=Promise.resolve().then(()=>{if(retired||generation!==own)throw Error('native-flow-retired-before-post');return port.process(packet);});backendFlight=work;void work.finally(()=>{if(backendFlight===work)backendFlight=null;}).catch(()=>{});
+    const work=Promise.resolve().then(()=>{if(retired||generation!==own)throw Error('native-flow-retired-before-post');backendAdmitted=true;return port.process(packet);});backendFlight=work;void work.finally(()=>{if(backendFlight===work)backendFlight=null;}).catch(()=>{});
     const result=await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('native-flow-frame-deadline')),Math.max(0,processDeadline-clock()));})]);
     if(retired||generation!==own||clock()>=processDeadline||clock()>=deadline)throw Error('native-flow-late-worker-result');
     const owned=copyData({sequence:result.sequence,nativeQualified:result.nativeQualified,metricPose:result.metricPose,diagnostic:result.diagnostic,backend:result.backend},131072);
