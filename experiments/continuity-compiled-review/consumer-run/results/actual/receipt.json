@@ -1,0 +1,667 @@
+{
+  "schema": "walkthu-continuity-saved-consumer-outer-v1",
+  "status": "completed",
+  "plan_sha256": "b1f0a3ba68d2118412725f051d8629ca80e7b6f903fa194a85d833d11cf2f4fe",
+  "uuid": "c595302f1c3e45a8affac1efce2886cf",
+  "binding_path": "/tmp/walkthu-certified-continuity-binding-c595302f1c3e45a8affac1efce2886cf.json",
+  "analysis_output": "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf",
+  "stages": [
+    {
+      "name": "metadata-seal",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/seal_binding.py",
+        "--source-plan-sha256",
+        "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+        "--build-plan",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-replay-closure-v8.json",
+        "--build-plan-sha256",
+        "05cd21b9dadf864f5572982471ee1f24630e6fe4c97b46afcf727d9dac173fc3",
+        "--build-receipt",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/receipt.json",
+        "--build-receipt-sha256",
+        "b5380c90301ee69f10b7e6305d2c0b7ea6aca1fd79bb0b340bd90883af5813c9",
+        "--replay-plan",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-replay-plan-b892d247.json",
+        "--replay-plan-sha256",
+        "698c326c16c7a0487ab1ea906a829f80a48f9f630928b56cfb5dc096c438019d",
+        "--replay-receipt",
+        "/tmp/walkthu-basalt-solver-health-external/continuity-replay-b892d247-3aef-478f-a3aa-f0735e9879a6/receipt.json",
+        "--replay-receipt-sha256",
+        "d597d94880652556879154ead9bd670ee3b8a4abf9341787c02d59be2eac0ab4",
+        "--independent-review",
+        "/tmp/walkthu-continuity-compiled-review/a4c280a6521a4ace924cf7b6d1836620/independent-review.json",
+        "--independent-review-sha256",
+        "ff1fe621d58d1e8b92c902ba404412131da2833819def1977eb0da1e74e35fa4",
+        "--output",
+        "/tmp/walkthu-certified-continuity-binding-c595302f1c3e45a8affac1efce2886cf.json"
+      ],
+      "cap_s": 120,
+      "status": "passed",
+      "pid": 347895,
+      "exit_code": 0,
+      "wall_s": 1.536754659988219,
+      "log_sha256": "8e842e2842b792374d41669762eb06e1d480736541f0f1ce966fd9675e84242c"
+    },
+    {
+      "name": "saved-consumer",
+      "argv": [
+        "taskset",
+        "-c",
+        "2",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/run_saved.py",
+        "--source-plan-sha256",
+        "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b",
+        "--binding",
+        "/tmp/walkthu-certified-continuity-binding-c595302f1c3e45a8affac1efce2886cf.json",
+        "--binding-sha256",
+        "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+        "--output",
+        "/tmp/walkthu-certified-continuity-analysis-c595302f1c3e45a8affac1efce2886cf"
+      ],
+      "cap_s": 300,
+      "status": "passed",
+      "pid": 347896,
+      "exit_code": 0,
+      "wall_s": 30.321751134004444,
+      "log_sha256": "52fb37cc94b62d7034c9daf19892a77a32619e88e9de5c83ce7b61926de00d2b"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.03175579197704792,
+      "conservative_bytes": 13484007424,
+      "memory_current_bytes": 16470716416,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 0.032813808997161686,
+      "conservative_bytes": 13484007424,
+      "memory_current_bytes": 16470716416,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 0.061352592980256304,
+      "conservative_bytes": 13485289472,
+      "memory_current_bytes": 16472027136,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 0.08237280498724431,
+      "conservative_bytes": 13485543424,
+      "memory_current_bytes": 16472121344,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 0.5856208239856642,
+      "conservative_bytes": 13497683968,
+      "memory_current_bytes": 16484532224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 1.0978238809912,
+      "conservative_bytes": 13497683968,
+      "memory_current_bytes": 16484532224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721360384
+    },
+    {
+      "at_s": 1.628719910979271,
+      "conservative_bytes": 13485355008,
+      "memory_current_bytes": 16472268800,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721339904
+    },
+    {
+      "at_s": 1.8029078359832056,
+      "conservative_bytes": 13485568000,
+      "memory_current_bytes": 16472403968,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721339904
+    },
+    {
+      "at_s": 2.3068982459953986,
+      "conservative_bytes": 13493751808,
+      "memory_current_bytes": 16480444416,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721237504
+    },
+    {
+      "at_s": 2.8100063169840723,
+      "conservative_bytes": 13494259712,
+      "memory_current_bytes": 16480968704,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721237504
+    },
+    {
+      "at_s": 3.3112030749907717,
+      "conservative_bytes": 13513756672,
+      "memory_current_bytes": 16500682752,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721233408
+    },
+    {
+      "at_s": 3.812938139977632,
+      "conservative_bytes": 13561958400,
+      "memory_current_bytes": 16548769792,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721233408
+    },
+    {
+      "at_s": 4.3164849749882706,
+      "conservative_bytes": 13576216576,
+      "memory_current_bytes": 16550551552,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721229312
+    },
+    {
+      "at_s": 4.817475518997526,
+      "conservative_bytes": 13585170432,
+      "memory_current_bytes": 16559726592,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721221120
+    },
+    {
+      "at_s": 5.318374369991943,
+      "conservative_bytes": 13585321984,
+      "memory_current_bytes": 16559722496,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721212928
+    },
+    {
+      "at_s": 5.8238331049797125,
+      "conservative_bytes": 13589643264,
+      "memory_current_bytes": 16564174848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721204736
+    },
+    {
+      "at_s": 6.326975957985269,
+      "conservative_bytes": 13593341952,
+      "memory_current_bytes": 16567607296,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721196544
+    },
+    {
+      "at_s": 6.827882646000944,
+      "conservative_bytes": 13594779648,
+      "memory_current_bytes": 16569171968,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721171968
+    },
+    {
+      "at_s": 7.332565522985533,
+      "conservative_bytes": 13594808320,
+      "memory_current_bytes": 16569065472,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721147392
+    },
+    {
+      "at_s": 7.836771565984236,
+      "conservative_bytes": 13594808320,
+      "memory_current_bytes": 16569053184,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721122816
+    },
+    {
+      "at_s": 8.338264028978301,
+      "conservative_bytes": 13595123712,
+      "memory_current_bytes": 16569602048,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721090048
+    },
+    {
+      "at_s": 8.851378888997715,
+      "conservative_bytes": 13595635712,
+      "memory_current_bytes": 16569876480,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721065472
+    },
+    {
+      "at_s": 9.353252223983873,
+      "conservative_bytes": 13595664384,
+      "memory_current_bytes": 16569864192,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721036800
+    },
+    {
+      "at_s": 9.85437267398811,
+      "conservative_bytes": 13597847552,
+      "memory_current_bytes": 16571944960,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1721012224
+    },
+    {
+      "at_s": 10.356148704973748,
+      "conservative_bytes": 13597847552,
+      "memory_current_bytes": 16571932672,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720983552
+    },
+    {
+      "at_s": 10.857811354973819,
+      "conservative_bytes": 13620854784,
+      "memory_current_bytes": 16594989056,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720975360
+    },
+    {
+      "at_s": 11.376621749979677,
+      "conservative_bytes": 13662773248,
+      "memory_current_bytes": 16646369280,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720971264
+    },
+    {
+      "at_s": 11.87876343098469,
+      "conservative_bytes": 13662773248,
+      "memory_current_bytes": 16693293056,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720971264
+    },
+    {
+      "at_s": 12.380013189977035,
+      "conservative_bytes": 13662773248,
+      "memory_current_bytes": 16707280896,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720967168
+    },
+    {
+      "at_s": 12.884101798990741,
+      "conservative_bytes": 13662773248,
+      "memory_current_bytes": 16707280896,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720963072
+    },
+    {
+      "at_s": 13.384988743986469,
+      "conservative_bytes": 13733933056,
+      "memory_current_bytes": 16708063232,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720958976
+    },
+    {
+      "at_s": 13.88584367299336,
+      "conservative_bytes": 13734473728,
+      "memory_current_bytes": 16708583424,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720954880
+    },
+    {
+      "at_s": 14.387179407989606,
+      "conservative_bytes": 13735038976,
+      "memory_current_bytes": 16709369856,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720950784
+    },
+    {
+      "at_s": 14.889027499972144,
+      "conservative_bytes": 13737791488,
+      "memory_current_bytes": 16712249344,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720946688
+    },
+    {
+      "at_s": 15.391398551990278,
+      "conservative_bytes": 13739098112,
+      "memory_current_bytes": 16713297920,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720942592
+    },
+    {
+      "at_s": 15.892950017994735,
+      "conservative_bytes": 13740343296,
+      "memory_current_bytes": 16714346496,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720942592
+    },
+    {
+      "at_s": 16.399211917974753,
+      "conservative_bytes": 13742374912,
+      "memory_current_bytes": 16716947456,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720938496
+    },
+    {
+      "at_s": 16.90075453798636,
+      "conservative_bytes": 13745602560,
+      "memory_current_bytes": 16720355328,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720934400
+    },
+    {
+      "at_s": 17.40309753298061,
+      "conservative_bytes": 13745573888,
+      "memory_current_bytes": 16720130048,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720926208
+    },
+    {
+      "at_s": 17.905148928985,
+      "conservative_bytes": 13746393088,
+      "memory_current_bytes": 16720912384,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720922112
+    },
+    {
+      "at_s": 18.406881571980193,
+      "conservative_bytes": 13746393088,
+      "memory_current_bytes": 16721174528,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720918016
+    },
+    {
+      "at_s": 18.90877604097477,
+      "conservative_bytes": 13749141504,
+      "memory_current_bytes": 16723628032,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720913920
+    },
+    {
+      "at_s": 19.409614781994605,
+      "conservative_bytes": 13750280192,
+      "memory_current_bytes": 16724873216,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720905728
+    },
+    {
+      "at_s": 19.914448386989534,
+      "conservative_bytes": 13750386688,
+      "memory_current_bytes": 16724824064,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720897536
+    },
+    {
+      "at_s": 20.41571860597469,
+      "conservative_bytes": 13753012224,
+      "memory_current_bytes": 16727699456,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720889344
+    },
+    {
+      "at_s": 20.916809643997112,
+      "conservative_bytes": 13753012224,
+      "memory_current_bytes": 16727695360,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720877056
+    },
+    {
+      "at_s": 21.41880200000014,
+      "conservative_bytes": 13753233408,
+      "memory_current_bytes": 16727953408,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720872960
+    },
+    {
+      "at_s": 21.92114302999107,
+      "conservative_bytes": 13755441152,
+      "memory_current_bytes": 16730050560,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720864768
+    },
+    {
+      "at_s": 22.42195076297503,
+      "conservative_bytes": 13755441152,
+      "memory_current_bytes": 16730046464,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720856576
+    },
+    {
+      "at_s": 22.92361376999179,
+      "conservative_bytes": 13755596800,
+      "memory_current_bytes": 16715612160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720844288
+    },
+    {
+      "at_s": 23.425120699976105,
+      "conservative_bytes": 13755453440,
+      "memory_current_bytes": 16681996288,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720836096
+    },
+    {
+      "at_s": 23.92633122598636,
+      "conservative_bytes": 13755453440,
+      "memory_current_bytes": 16681992192,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720832000
+    },
+    {
+      "at_s": 24.42822143898229,
+      "conservative_bytes": 13757665280,
+      "memory_current_bytes": 16684347392,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720819712
+    },
+    {
+      "at_s": 24.929086104995804,
+      "conservative_bytes": 13757665280,
+      "memory_current_bytes": 16684343296,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720811520
+    },
+    {
+      "at_s": 25.433126352989348,
+      "conservative_bytes": 13764804608,
+      "memory_current_bytes": 16691154944,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720803328
+    },
+    {
+      "at_s": 25.934134423994692,
+      "conservative_bytes": 13759361024,
+      "memory_current_bytes": 16685363200,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720795136
+    },
+    {
+      "at_s": 26.435168654978042,
+      "conservative_bytes": 13759361024,
+      "memory_current_bytes": 16685359104,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720786944
+    },
+    {
+      "at_s": 26.936975934979273,
+      "conservative_bytes": 13759361024,
+      "memory_current_bytes": 16685355008,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720774656
+    },
+    {
+      "at_s": 27.437877143995138,
+      "conservative_bytes": 13759229952,
+      "memory_current_bytes": 16685350912,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720762368
+    },
+    {
+      "at_s": 27.93873153597815,
+      "conservative_bytes": 13759418368,
+      "memory_current_bytes": 16685559808,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720741888
+    },
+    {
+      "at_s": 28.44026641099481,
+      "conservative_bytes": 13759954944,
+      "memory_current_bytes": 16686030848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720725504
+    },
+    {
+      "at_s": 28.941988009988563,
+      "conservative_bytes": 13759954944,
+      "memory_current_bytes": 16685858816,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720709120
+    },
+    {
+      "at_s": 29.442909687990323,
+      "conservative_bytes": 13760028672,
+      "memory_current_bytes": 16685854720,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720700928
+    },
+    {
+      "at_s": 29.944196241995087,
+      "conservative_bytes": 13777858560,
+      "memory_current_bytes": 16703934464,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720692736
+    },
+    {
+      "at_s": 30.445538802974625,
+      "conservative_bytes": 13827264512,
+      "memory_current_bytes": 16753217536,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720692736
+    },
+    {
+      "at_s": 30.948576382972533,
+      "conservative_bytes": 13548359680,
+      "memory_current_bytes": 16500023296,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720688640
+    },
+    {
+      "at_s": 31.45012442697771,
+      "conservative_bytes": 13517791232,
+      "memory_current_bytes": 16443752448,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720688640
+    },
+    {
+      "at_s": 32.31408961699344,
+      "conservative_bytes": 13511397376,
+      "memory_current_bytes": 16437194752,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 1720672256
+    }
+  ],
+  "phase_caps_s": {
+    "preflight": 20,
+    "metadata_seal": 120,
+    "saved_consumer": 300,
+    "postcheck": 20,
+    "cleanup": 20,
+    "planned_work_phases_total": 460,
+    "whole": 480
+  },
+  "whole_cap_s": 480,
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "contention": "Shared host; guest boot and separately assigned source/check lanes. No runtime-performance qualification.",
+  "admission": {
+    "observed_guest_rss_bytes": 3047034880,
+    "remaining_guest_forecast_bytes": 711061504,
+    "analysis_additional_forecast_bytes": 1342177280,
+    "conservative_plus_forecast_bytes": 15537246208,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 617840,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "binding_sha256": "af198ea0fbd14714d22633758002302c7dcff55f0f3a72a8c2c03dc6bafd6570",
+  "analysis_receipt_sha256": "2d38c3ba5aae6c01464591d8e144319ee92d157a4aca13f280387fd2c560445d",
+  "analysis_summary_sha256": "a8ff34186d51f25c23b46aaf8e8fd74b77fd6f6d47c34d23fdd60451ceb0bda7",
+  "work_elapsed_s": 31.953559759975178,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.34101098802057095,
+  "outputs": {
+    "saved-consumer.txt": {
+      "bytes": 152,
+      "sha256": "52fb37cc94b62d7034c9daf19892a77a32619e88e9de5c83ce7b61926de00d2b"
+    },
+    "metadata-seal.txt": {
+      "bytes": 221,
+      "sha256": "8e842e2842b792374d41669762eb06e1d480736541f0f1ce966fd9675e84242c"
+    }
+  },
+  "post_elapsed_s": 0.01960833399789408,
+  "whole_elapsed_s": 32.31421044797753
+}

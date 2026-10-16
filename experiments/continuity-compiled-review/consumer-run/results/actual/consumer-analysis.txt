@@ -1,0 +1,1 @@
+{"status":"passed-leaf-analysis-only","queries":1202,"certificate_valid":1202,"prefix_exact":202,"post_summary_wall_s_lower_bound":27.722917699999996}

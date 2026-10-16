@@ -1,0 +1,82 @@
+{
+  "schema": "walkthu-continuity-sanitized-intervals-v1",
+  "profiles": {
+    "tracking240": {
+      "strictAndCandidate": {
+        "totalQueries": 1,
+        "intervals": [
+          {
+            "firstIndex": 79,
+            "lastIndex": 79,
+            "queries": 1
+          }
+        ],
+        "firstInterval": {
+          "firstIndex": 79,
+          "lastIndex": 79,
+          "queries": 1
+        }
+      },
+      "conditionalReentry": {
+        "totalQueries": 0,
+        "intervals": [],
+        "firstInterval": null
+      },
+      "eligible": {
+        "totalQueries": 1,
+        "intervals": [
+          {
+            "firstIndex": 79,
+            "lastIndex": 79,
+            "queries": 1
+          }
+        ],
+        "firstInterval": {
+          "firstIndex": 79,
+          "lastIndex": 79,
+          "queries": 1
+        }
+      }
+    },
+    "exploratory480": {
+      "strictAndCandidate": {
+        "totalQueries": 122,
+        "intervals": [
+          {
+            "firstIndex": 34,
+            "lastIndex": 155,
+            "queries": 122
+          }
+        ],
+        "firstInterval": {
+          "firstIndex": 34,
+          "lastIndex": 155,
+          "queries": 122
+        }
+      },
+      "conditionalReentry": {
+        "totalQueries": 0,
+        "intervals": [],
+        "firstInterval": null
+      },
+      "eligible": {
+        "totalQueries": 122,
+        "intervals": [
+          {
+            "firstIndex": 34,
+            "lastIndex": 155,
+            "queries": 122
+          }
+        ],
+        "firstInterval": {
+          "firstIndex": 34,
+          "lastIndex": 155,
+          "queries": 122
+        }
+      }
+    }
+  },
+  "coordinatesRead": false,
+  "rawRowsRead": false,
+  "mapRegistrationEvaluated": false
+}
