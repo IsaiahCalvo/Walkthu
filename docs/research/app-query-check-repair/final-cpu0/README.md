@@ -1,0 +1,9 @@
+# Final focused source check —37/37 pass
+
+Exact clean source5e37d1b13a9161eef630b45c9e567816376217dd, pinned official Node22.23.3, direct Vitest with one worker. All37 cases in the complete three assigned test files PASS; scoped three-file ESLint PASS/no diagnostics. No case/hook/global timeout or product component was changed. The final source correction reuses the post-Keep unlink control after asserting it exists, rather than performing the same full accessible-role query again before the click.
+
+Actual test-child wall54.099390s (Vitest51.51s), lint8.955211s, whole64.652168/240s. Original5s cases/10s hooks remain. Target fixture timings: reciprocal connection1708ms, unlink review471ms, PDF authoritative drag499ms, toolbar tooltip772ms. These are test-run observations, not product latency contracts, causal improvement estimates or quiet-host qualification.
+
+Root releasedCPU0 exclusively after the previous APK attempt terminated. Full application verification remained onCPU1, Activity lint/types onCPU2 and Dense observer build onCPU3, so shared memory remained in use. Supervisor and child processes were pinnedCPU0. Original and final all-state process-group scans are empty for284782/284908, and all three before/after source hashes match. The exact original receipt/logs and executed supervisor are preserved unchanged. Receipt SHA25643052edd9bf111d43cc6b3c89192b8999049ca8a5d0caa433be6f2fb526b7ee1. The stage passed independently of the two earlier failed attempts; it does not rewrite those results.
+
+This is focused test/lint verification only. There is no new full-app/type/build/browser/native/device result. Rootfullv4 was still running at observation; its earlier original-source failures remain separate and no sole cause is established. Required integrated checks belong to the parent after source integration.
