@@ -1,0 +1,84 @@
+✘ [ERROR] Could not resolve "../../../packages/shared/src/indoor/android-capture-qualification"
+
+    page.mjs:7:38:
+      7 │ ...eFrame}from'../../../packages/shared/src/indoor/android-capture-...
+        ╵               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] Could not resolve "../../packages/shared/src/indoor/android-camera-calibration-prior"
+
+    ../../native-worker-vio/camera-prior-adapter.ts:2:54:
+      2 │ ...ior } from '../../packages/shared/src/indoor/android-camera-cali...
+        ╵               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+/workspace/Walkthu/node_modules/esbuild/lib/main.js:2436
+      throw reject;
+      ^
+
+Error: Build failed with 2 errors:
+page.mjs:7:38: ERROR: Could not resolve "../../../packages/shared/src/indoor/android-capture-qualification"
+../../native-worker-vio/camera-prior-adapter.ts:2:54: ERROR: Could not resolve "../../packages/shared/src/indoor/android-camera-calibration-prior"
+    at failureErrorWithLog (/workspace/Walkthu/node_modules/esbuild/lib/main.js:1748:15)
+    at /workspace/Walkthu/node_modules/esbuild/lib/main.js:1207:25
+    at /workspace/Walkthu/node_modules/esbuild/lib/main.js:1159:52
+    at buildResponseToResult (/workspace/Walkthu/node_modules/esbuild/lib/main.js:1205:7)
+    at /workspace/Walkthu/node_modules/esbuild/lib/main.js:1232:16
+    at responseCallbacks.<computed> (/workspace/Walkthu/node_modules/esbuild/lib/main.js:884:9)
+    at handleIncomingPacket (/workspace/Walkthu/node_modules/esbuild/lib/main.js:939:12)
+    at Socket.readFromStdout (/workspace/Walkthu/node_modules/esbuild/lib/main.js:862:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12) {
+  errors: [
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 38,
+        file: 'page.mjs',
+        length: 67,
+        line: 7,
+        lineText: "import{qualifyAndroidCaptureFrame}from'../../../packages/shared/src/indoor/android-capture-qualification';",
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Could not resolve "../../../packages/shared/src/indoor/android-capture-qualification"'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 54,
+        file: '../../native-worker-vio/camera-prior-adapter.ts',
+        length: 67,
+        line: 2,
+        lineText: "import { deriveDeclaredCamera2CalibrationPrior } from '../../packages/shared/src/indoor/android-camera-calibration-prior';",
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Could not resolve "../../packages/shared/src/indoor/android-camera-calibration-prior"'
+    }
+  ],
+  warnings: [
+    {
+      detail: undefined,
+      id: 'tsconfig.json',
+      location: {
+        column: 13,
+        file: '../../../apps/mobile/tsconfig.json',
+        length: 20,
+        line: 2,
+        lineText: '  "extends": "expo/tsconfig.base",',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Cannot find base config file "expo/tsconfig.base"'
+    }
+  ]
+}
+
+Node.js v24.19.0

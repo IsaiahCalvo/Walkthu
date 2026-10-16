@@ -626,6 +626,12 @@
       "sha256": "73b9c8616d2acca901b4e73015c924e621e1fa3808ab8b295ff5ca353c49c464"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/native-model-dependencies.json",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/native-model-dependencies.json",
+      "bytes": 3063,
+      "sha256": "bd3c59eb157b48cde89c958840ae08617ed5240d2a81380a44f4f65d75921de5"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/runtime.test.mjs",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/native-worker-host/runtime.test.mjs",
       "bytes": 3028,
@@ -986,6 +992,18 @@
       "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "bytes": 23531,
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-video-calibration.ts",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-video-calibration.ts",
+      "bytes": 17493,
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/registration.ts",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/registration.ts",
       "bytes": 5347,
@@ -1034,6 +1052,12 @@
       "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-capture-qualification.ts",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/phone-lab.test.ts",
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/phone-lab.test.ts",
       "bytes": 16845,
@@ -1044,6 +1068,12 @@
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/journal.test.ts",
       "bytes": 12056,
       "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/packages/shared/src/indoor/engine.ts",

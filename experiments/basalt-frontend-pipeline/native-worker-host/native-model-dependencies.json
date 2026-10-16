@@ -1,0 +1,64 @@
+{
+  "authority": "exact existing shared runtime source from Activity frozen source tree; no algorithm, calibration or reported-field semantics altered",
+  "sourceTreeHead": "7794e3a",
+  "files": [
+    {
+      "path": "packages/shared/src/indoor/android-video-calibration.ts",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-video-calibration.ts",
+      "bytes": 17493,
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-video-calibration.LICENSE",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-video-calibration.LICENSE",
+      "bytes": 1427,
+      "sha256": "73a601852dd6a6db2fb37fed81128d86f4393284e1ee3345f49b6b086a8788e6",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "bytes": 23531,
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-camera-imu-binding.LICENSE",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-camera-imu-binding.LICENSE",
+      "bytes": 1392,
+      "sha256": "d1b8d4bd528169033be2e1c627c85766215eebb61fbe2b982585923bf1d53ced",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-capture-qualification.ts",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-capture-qualification.LICENSE",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-capture-qualification.LICENSE",
+      "bytes": 1379,
+      "sha256": "1e939c3bbafd5bf7a9b82d7e3da33b201837c9950d5249b679c1ade3faba45a6",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1",
+      "identical": true
+    },
+    {
+      "path": "packages/shared/src/indoor/android-camera-calibration-prior.LICENSE",
+      "source": "/workspace/scratch/indoor-original-flow-native/packages/shared/src/indoor/android-camera-calibration-prior.LICENSE",
+      "bytes": 1479,
+      "sha256": "e3513b217426630afdcc35734462df1529893762ad4c53a6caefed49de45ca6a",
+      "identical": true
+    }
+  ],
+  "rootAlreadyHasDependencies": true,
+  "missingOldBasePreserved": true
+}
