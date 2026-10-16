@@ -1,0 +1,34 @@
+{
+  "format": "walkthu-sanitized-check-evidence/v1",
+  "source_commit": "7b7aa87fb51a18f6f5c0d444ec296cfe955e078b",
+  "files": {
+    "full-shared-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "public-barrel-es2017.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt.json": {
+      "bytes": 4967,
+      "sha256": "8c1f6bbf23a7bda0808a4a6baafbcfc2c12fdeac53f9a1c73524bf3b9bb51758"
+    },
+    "report.md": {
+      "bytes": 1798,
+      "sha256": "dd2187a99d175b0e9a7eb1deac68864af31f34251c2b89efc6848468437397df"
+    },
+    "run.py": {
+      "bytes": 5248,
+      "sha256": "d17676bea6d4c64b4a87f9d5b3befad7d120d0266e045920260dc4b6057c82d0"
+    },
+    "shared-input-contracts.log": {
+      "bytes": 448,
+      "sha256": "68fd1c6cbad5e01715edfd884e497c40a62f2a051062746a5b515054c4e444d5"
+    },
+    "tests.json": {
+      "bytes": 19923,
+      "sha256": "aaff6a9776fc319d623fd7e15e3d1bbd1ddb42ad9d1894e359a562801d406a2e"
+    }
+  }
+}

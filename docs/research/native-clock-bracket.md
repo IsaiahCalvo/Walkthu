@@ -21,7 +21,7 @@ physical acquisition-error bounds. The latter remains null.
 
 Engineering admission bounds are a100ms read round trip, a1000ms reference age
 and source extrapolation horizon, and a24-hour host session. Scope changes,
-rollback, unavailable reads, unbounded rates, out-of-horizon events and intervals
+internally reversed read brackets, unavailable reads, unbounded rates, out-of-horizon events and intervals
 crossing session origin never get a usable mapping. An entirely future interval
 relative to receipt fails; an interval partly beyond receipt stays unchanged and
 must mature before any downstream acquisition-time gate accepts it.
@@ -34,6 +34,7 @@ foreground, host clock or session epoch changes. Obtain/revalidate actual source
 evidence for the relative-rate model before using it. No source poses, physical
 floors or walking headings are produced by this primitive.
 
-Tests are authored interval/epoch contracts, not device synchronization evidence.
-They have not run yet; run focused shared tests/types after the active native
-compiler releases the shared CPU lease.
+The18 authored interval/epoch tests now pass, alongside31 binding controls, full
+shared types and the complete ES2017 public barrel. See [actual evidence](native-clock-bracket-checks/report.md). These are not device synchronization evidence.
+The owning adapter must detect source rollback across reads and retire its epoch;
+this stateless mapping function cannot observe a previous read.

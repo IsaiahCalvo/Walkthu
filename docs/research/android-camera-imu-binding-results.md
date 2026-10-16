@@ -1,6 +1,6 @@
 # Shared Android camera–IMU binding leaf — source checkpoint
 
-`packages/shared/src/indoor/android-camera-imu-binding.ts` implements the [primary-source contract](android-camera-imu-binding.md) as a pure synchronous function. No native producer, barrel export, existing module or application file is changed. This snapshot is **not executed**: authored tests, TypeScript checks and runtime integration await root's separate CPU lease. No hardware or capture result follows from this source checkpoint.
+`packages/shared/src/indoor/android-camera-imu-binding.ts` implements the [primary-source contract](android-camera-imu-binding.md) as a pure synchronous function. No native producer, barrel export, existing module or application file is changed. Root now executes all31 cases successfully with full shared and ES2017 public-barrel typechecks; see [actual proof](native-clock-bracket-checks/report.md). Runtime integration remains separate. No hardware or capture result follows from this source checkpoint.
 
 `deriveCameraImuBinding(snapshot, current)` takes bounded plain data plus an independently supplied active-owner scope. The scope includes session/camera/optical/frame/sensor-registration epochs, exact native image nanoseconds and an observation ordinal. The result independently reports device→camera rotation, camera position relative to the primary gyro, each selected sensor's device-axis position, common API clock family and the full camera→accelerometer-centred-body operation. Unknown components remain null while other supported components remain useful. A top-level `candidate` means at least one conditional metadata component exists, not complete calibration or estimator eligibility.
 
@@ -14,7 +14,7 @@ The reader copies a fixed whitelist through property descriptors, rejects recogn
 
 Optional raw names/vendor/getId and evidence references are local caller-supplied metadata, not an export policy. Prefer opaque recording-local registration/optical slots at the native boundary; do not start exporting hardware descriptors through JS/journals merely because the type accepts them. A serial in this contract is the AdditionalInfo frame serial, not a device serial. The current frozen producer remains unchanged and may keep physical identifiers internal and unavailable fields null.
 
-## Authored controls, unrun
+## Authored controls and actual root execution
 
 The new Vitest file has31 authored cases (27 direct tests plus four owner-scope parameter cases) covering the ten research rejection cases and mathematical direction/origin checks: 90° quaternion inversion, sign equivalence, mm→m locations, retained raw rounding, explicit primary-gyro versus selected-sensor join, unchanged vectors under nonidentity placement, per-component unknowns, complete/current batch requirements, callback ordering, wrong physical/composite/dynamic sensors, exact ns scope joins, declared priors, invalid/reflected/overflowing inputs, bounded/getter-safe reads and frozen owned copies. These are authored metadata tests, not a numerical backend stub or phone calibration proof. No old assertions or test inventory is edited.
 

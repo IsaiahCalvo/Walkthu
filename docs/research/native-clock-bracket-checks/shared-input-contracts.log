@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+ ✓ src/indoor/android-camera-imu-binding.test.ts (31 tests) 123ms
+ ✓ src/indoor/clock-bracket.test.ts (18 tests) 56ms
+
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+   Start at  13:13:07
+   Duration  2.13s (transform 450ms, setup 0ms, import 631ms, tests 179ms, environment 1ms)
+
+JSON report written to /workspace/scratch/shared-clock-binding-checks-20261016/tests.json
