@@ -1,0 +1,105 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/packages/shared
+
+
+ Test Files  29 passed (29)
+      Tests  624 passed (624)
+   Start at  20:44:23
+   Duration  17.17s (transform 3.44s, setup 0ms, import 5.69s, tests 8.36s, environment 15ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/web
+
+ ❯ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx (13 tests | 1 failed) 8902ms
+     × loads and maps annotations once per page 6288ms
+ ❯ |postgres-integration| src/lib/auth-account-delete-cascade-postgres.test.ts (24 tests | 1 failed) 284329ms
+     × restores the account-deletion boundary after KAL-355 rollback and re-forward 91563ms
+ ❯ |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts (10 tests | 1 failed) 140949ms
+     × keeps one SQL built-in manifest in exact parity with the runtime 88678ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > loads and maps annotations once per page
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/use-pdf-imported-annotations.test.tsx:191:3
+    189|   });
+    190|
+    191|   it("loads and maps annotations once per page", async () => {
+       |   ^
+    192|     const annotations: RawPdfAnnotation[] = [
+    193|       {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |postgres-integration| src/lib/auth-account-delete-cascade-postgres.test.ts > KAL-362 Supabase Auth account deletion cascade > restores the account-deletion boundary after KAL-355 rollback and re-forward
+Error: Hook timed out in 30000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/lib/auth-account-delete-cascade-postgres.test.ts:107:1
+    105| // WASM startup is fixture work: cold readiness exceeded the assertion…
+    106| // Keep migration/security SQL in each test, and retain a fresh databa…
+    107| beforeEach(async () => {
+       | ^
+    108|   preparedDatabase = new PGlite();
+    109|   databases.push(preparedDatabase);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > keeps one SQL built-in manifest in exact parity with the runtime
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/transcript-cleanup-postgres.test.ts:38:3
+     36|
+     37| describe("KAL-37 transcript cleanup persistence", () => {
+     38|   it("keeps one SQL built-in manifest in exact parity with the runtime…
+       |   ^
+     39|     expect(migrationSql).toContain(
+     40|       "create or replace function private.transcript_cleanup_builtin_r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 297 passed (300)
+      Tests  3 failed | 2223 passed (2226)
+   Start at  20:44:42
+   Duration  1099.96s (transform 42.17s, setup 11.70s, import 147.14s, tests 1462.04s, environment 348.29s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/web
+npm error workspace @walkthrough/web@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/web
+npm error command failed
+npm error command sh -c vitest run

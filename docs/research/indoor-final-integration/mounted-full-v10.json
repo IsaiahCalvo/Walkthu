@@ -1,0 +1,91 @@
+{
+  "schema": "walkthu-application-gate-v1",
+  "label": "mounted-full-v10",
+  "stage": "full",
+  "full_verification": true,
+  "cpu_affinity": [
+    1,
+    4
+  ],
+  "attempt": "e82a37ad-5e25-409b-824f-eb83af8dbae1",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "2"
+  },
+  "supervisor_sha256": "c3ca44190786615c5b676d2f4502b654ff1272d939e113b0bd81a28beaeefa73",
+  "node_tool": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "state": "finished",
+  "passed": false,
+  "failure": null,
+  "source_commit": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "source_trees": {
+    "apps": "0f2f0d7fc2c3d5c1abbbc05f3b7cfb579d197ff3",
+    "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d"
+  },
+  "post_source_trees": {
+    "apps": "0f2f0d7fc2c3d5c1abbbc05f3b7cfb579d197ff3",
+    "packages": "b8e33d50332055dc1d3735e3f9f564a3b0bc2a84",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "adc20c7668ee5285341fc6d115261d24e365b0de",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d"
+  },
+  "source_trees_unchanged": true,
+  "execution_cap_s": 3600,
+  "total_planned_phase_cap_s": 3680,
+  "preflight_cap_s": 30,
+  "postcheck_cap_s": 30,
+  "cleanup_cap_s": 20,
+  "process_group_id": 322438,
+  "command_started": true,
+  "elapsed_s": 1262.7523347600072,
+  "execution_elapsed_s": 1259.901840111008,
+  "preflight_elapsed_s": 2.139642583002569,
+  "postcheck_elapsed_s": 0.34506750901346095,
+  "phase_within_caps": {
+    "preflight": true,
+    "execution": true,
+    "cleanup": true,
+    "postcheck": true
+  },
+  "phase_cap_failures": [],
+  "exit_code": 1,
+  "timed_out": false,
+  "interrupt_signals": [],
+  "linux_child_subreaper": true,
+  "cleanup_errors": [],
+  "original_members_after_exit": [],
+  "original_members_observation": "command return or interruption, before owned cleanup",
+  "original_live_members_after_exit": 0,
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 0.3654419709928334,
+  "cleanup_complete": true,
+  "log_sha256": "47aa0c09fa926201e402d491df6c5b1e5a9d11a251fd6b2bc9ba697a8877aafe",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages and root dependency snapshot.",
+    "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+    "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+  ]
+}

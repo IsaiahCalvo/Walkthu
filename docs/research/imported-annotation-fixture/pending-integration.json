@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-pending-source-integration-v1",
+  "at_utc": "2026-10-16T20:58:29.747863+00:00",
+  "source_commit": "0954e4d3c0aceff6a2a61e91e017db839882ff7d",
+  "target": "apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx",
+  "expected_old_blob": "ba8ad8599777a1b8ffe5f100553511471cf04bcc",
+  "proposed_new_blob": "17cdac1325671b3f9ed1d9b09940039afcecdbe3",
+  "patch_sha256": "749d90dfd298a2b1b7d405f849794b7916966c3c52f0d91e2a520dbb04ec0755",
+  "state": "pending; not applied to root app source",
+  "reason": "Preserve frozen mounted-full-v10 until actual terminal result; retain source patch remotely without triggering hosted CI on a separate branch.",
+  "focused_evidence": "13 cases and scoped lint pass in docs/research/imported-annotation-fixture; full failure cause not assigned until final stack"
+}

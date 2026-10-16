@@ -1,0 +1,46 @@
+diff --git a/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx b/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
+index ba8ad859..17cdac13 100644
+--- a/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
++++ b/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
+@@ -1,6 +1,6 @@
+ // @vitest-environment jsdom
+ 
+-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+ import { useEffect, useState } from "react";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+@@ -197,18 +197,25 @@ describe("usePdfImportedAnnotations", () => {
+       },
+     ];
+     const getAnnotations = vi.fn(async () => annotations);
+-    render(<HookHarness pdfPage={page(getAnnotations)} />);
+-
+-    const loadButton = screen.getByRole("button", { name: "Load" });
+-    fireEvent.click(loadButton);
+-    fireEvent.click(loadButton);
++    const pdfPage = page(getAnnotations);
++    const { result } = renderHook(() => usePdfImportedAnnotations({
++      floorId: "floor-1", pageIndex: 0, pageKey: "floor-1:0", viewportScale: 2,
++    }));
+ 
+-    await waitFor(() => {
+-      expect(screen.getByTestId("count").textContent).toBe("1");
++    await act(async () => {
++      const first = result.current.loadAnnotations(pdfPage);
++      const second = result.current.loadAnnotations(pdfPage);
++      expect(second).toBe(first);
++      await first;
+     });
++    expect(result.current.annotations).toHaveLength(1);
+     expect(getAnnotations).toHaveBeenCalledTimes(1);
+     expect(getAnnotations).toHaveBeenCalledWith({ intent: "display" });
+-    expect(screen.getByTestId("first-left").textContent).toBe("20");
++    expect(result.current.annotations[0].left).toBe(20);
++
++    await act(async () => { await result.current.loadAnnotations(pdfPage); });
++    expect(getAnnotations).toHaveBeenCalledTimes(1);
++    expect(result.current.annotations).toHaveLength(1);
+   });
+ 
+   it("hydrates preloaded exact-scope edits without refetching annotation metadata", async () => {
