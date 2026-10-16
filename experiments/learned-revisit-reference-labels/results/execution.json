@@ -1,0 +1,32 @@
+{
+  "source_commit": "b02ae9cf5ef65598402bcaf170f2d210da9d5516",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/workspace/scratch/learned-revisit-qualification/experiments/learned-revisit-reference-labels",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "cap_s": 20,
+  "wall_before_write_s": 2.6468338170088828,
+  "source_before": {
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/learned-revisit-reference-labels/test_reference_labels.py": "31a379d655ebba91474c908d8ec142ed145e65c3398d886c3819fceb8541ab33"
+  },
+  "source_after": {
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/learned-revisit-reference-labels/test_reference_labels.py": "31a379d655ebba91474c908d8ec142ed145e65c3398d886c3819fceb8541ab33"
+  },
+  "source_unchanged": true,
+  "remaining_owned_group_members": [],
+  "public_signal_or_pose_values_opened": false,
+  "actual_heldout_replay": false,
+  "passed": true
+}

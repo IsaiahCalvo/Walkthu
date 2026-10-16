@@ -1,0 +1,33 @@
+{
+  "excludes_self": true,
+  "files": {
+    "LICENSE": {
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    "README.md": {
+      "bytes": 5997,
+      "sha256": "adf1d3ad293af8b256901e37a9c357f3c71f1b7938fc3e88083cb4cf6b021b14"
+    },
+    "reference_labels.py": {
+      "bytes": 14766,
+      "sha256": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+    },
+    "results/controls.log": {
+      "bytes": 4402,
+      "sha256": "68ff4e9c89f19ea3ad472f3739e5f774855167ee18a16b668f63d35a9c465742"
+    },
+    "results/execution.json": {
+      "bytes": 1249,
+      "sha256": "f7c3bdde006b65f0380a81b85c4392abb8936895aa8c7d2c8e24e6fee58e7990"
+    },
+    "results/summary.json": {
+      "bytes": 615,
+      "sha256": "d442a13983c79eea9a631785f00061190ead579bba5c3b2b7dfd8cdfbe3a4a9c"
+    },
+    "test_reference_labels.py": {
+      "bytes": 10121,
+      "sha256": "31a379d655ebba91474c908d8ec142ed145e65c3398d886c3819fceb8541ab33"
+    }
+  }
+}

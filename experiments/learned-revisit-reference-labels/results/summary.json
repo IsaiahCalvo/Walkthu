@@ -1,0 +1,16 @@
+{
+  "state": "actual-authored-controls-passed-public-replay-held",
+  "source_policy_commit": "b02ae9cf5ef65598402bcaf170f2d210da9d5516",
+  "tests_passed": 25,
+  "tests_failed": 0,
+  "child_exit_code": 0,
+  "post_receipt_wall_s": 2.6531081789871678,
+  "cap_s": 20,
+  "receipt_sha256": "f7c3bdde006b65f0380a81b85c4392abb8936895aa8c7d2c8e24e6fee58e7990",
+  "owned_group_absent": true,
+  "source_unchanged": true,
+  "actual_cached_pose_or_magnetic_values_opened": false,
+  "actual_heldout_matcher_or_public_label_replay": false,
+  "population_false_positive_rate": null,
+  "physical_or_hardware_qualification": false
+}

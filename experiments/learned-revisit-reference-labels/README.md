@@ -74,3 +74,16 @@ or derived coordinate database is committed. Complete transformation code is
 this module plus the original `../nclt-magnetic-reference` generation methods;
 see `../nclt-magnetic-reference/DATA-NOTICE.md` for the ODbL4.6(b) method offer.
 Original code is MIT, separately from data rights.
+
+## Actual authored checks
+
+The source policy was committed as `b02ae9c` before runtime. All **25 authored
+controls passed** on the first attempt; the supervised child exited zero in
+2.653108 seconds under a 20-second cap, its process group absent and both Python
+source hashes unchanged. These controls include interior-path counterexamples,
+boundary brackets, 8-metre and 100-ms boundaries, negative abstention counts,
+unknown training coverage, reverse anchors, exact source timestamps, rejected
+magnetic CSV shape, covariance limitations and mandatory prediction sealing.
+Only tiny authored temporary CSVs were opened. No cached public pose values,
+magnetic matcher replay, source-derived negative counts or native/hardware
+qualification were executed or inferred from this pass.
