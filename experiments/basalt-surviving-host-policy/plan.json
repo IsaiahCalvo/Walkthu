@@ -278,8 +278,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/run.py",
-      "bytes": 10117,
-      "sha256": "45ea30370c9fe87e75f8a5163ff8ef9140c8f42b35a4f28cd214e0ff14f07fb0"
+      "bytes": 10705,
+      "sha256": "1a0d022c95c9f78ae339cd9b59c1a4fdee99e604c419c2f6ac413853624ae20e"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/basalt-surviving-host-policy/test-entry.ts",

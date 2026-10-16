@@ -77,6 +77,9 @@ try:
  pins();baseline=mem();r['memory'].append(baseline);rss=guest();remaining=max(0,plan['guest']['target_resident_forecast_bytes']-rss);forecast=baseline['conservative_bytes']+remaining+plan['analysis_additional_forecast_bytes']+plan['root_metadata_forecast_bytes'];r['admission']={'observed_guest_rss_bytes':rss,'remaining_guest_forecast_bytes':remaining,'analysis_additional_forecast_bytes':plan['analysis_additional_forecast_bytes'],'root_metadata_forecast_bytes':plan['root_metadata_forecast_bytes'],'conservative_plus_forecast_bytes':forecast,'forecast_is_not_quota':True};watch()
  if forecast>=15*1024**3:raise RuntimeError('fresh-guest-plus-analysis-forecast-over15GiB')
  if time.monotonic()-START>20:raise TimeoutError('preflight20')
+ baseline_summary=json.loads((Path(plan['baseline_output'])/'summary.json').read_bytes())
+ if baseline_summary['schema']!='walkthu-certified-continuity-actual-consumer-results-v1'or baseline_summary['status']!='passed-leaf-analysis-only'or baseline_summary['queries']!=1202 or baseline_summary['certificate_valid']!=1202 or baseline_summary['prefix_exact']!=202 or any(v['queries']!=601 or v['strict_verdict_parity']!=601 for v in baseline_summary['cases'].values()):raise RuntimeError('entire-sealed-baseline1202-and202-required')
+ r['baseline_complete1202_and202_verified']=True;save()
  node=plan['node'];esbuild=plan['esbuild'];common=['--bundle','--platform=node','--log-level=warning']
  os.environ['CERT_BUNDLE']=str(OUT/'consumer-controls.mjs');os.environ['CERT_FIXTURE']=plan['authored_fixture']
  command('bundle-geometry-controls',[esbuild,str(HERE/'controls.test.ts'),*common,'--format=cjs','--target=node22','--outfile='+str(OUT/'geometry-controls.cjs')],20)
