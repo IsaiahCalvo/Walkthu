@@ -1,0 +1,82 @@
+{
+  "status": "source-only-unexecuted",
+  "checksRun": false,
+  "own": [
+    {
+      "path": "apps/mobile/src/features/capture/authored-worker-fixture.d.mts",
+      "bytes": 1575,
+      "sha256": "51fa4838afad26ce8352e6445c72df060615ca63f1aef3fe8057548609d92085"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/authored-worker-fixture.mjs",
+      "bytes": 8698,
+      "sha256": "b4e4a37ce2c95f8b2bcaacbd619f80043f2b22adf6ebc4e71d06804d035d61ed"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs",
+      "bytes": 9207,
+      "sha256": "23a8b93a61576ea19c810e08e1e0120838627ccfe007f9ac78933fdaa8a6cbeb"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx",
+      "bytes": 6024,
+      "sha256": "30103b1e9fea43b1aa777a2d60c0bdc89f2b8fcacaffac5a61e1d41a6ea7b3e3"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts",
+      "bytes": 6956,
+      "sha256": "f20be94743f910f94ff84329e9909ac44716d1714ffd264b55c3d5823995fc80"
+    }
+  ],
+  "reusedSource": [
+    {
+      "path": "experiments/native-worker-vio/NativeWorkerHost.tsx",
+      "bytes": 5578,
+      "sha256": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e"
+    },
+    {
+      "path": "experiments/native-worker-vio/bridge-client.mjs",
+      "bytes": 4353,
+      "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136"
+    },
+    {
+      "path": "experiments/native-worker-vio/processor.mjs",
+      "bytes": 8714,
+      "sha256": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6"
+    },
+    {
+      "path": "experiments/native-worker-vio/fixtures.mjs",
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598"
+    },
+    {
+      "path": "experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "experiments/native-worker-vio/imu.mjs",
+      "bytes": 7523,
+      "sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-vio-assets/index.ts",
+      "bytes": 753,
+      "sha256": "eb2edde04aef0a5d8eaa2290b585a0bd612bba3bc0f28074afb7c6a09347388b"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt",
+      "bytes": 3252,
+      "sha256": "bfa1abfe01e2ef53de06d0cea26833cbbd0ba3d1decc90406628abfdf6c85b42"
+    },
+    {
+      "path": "apps/mobile/vitest.config.ts",
+      "bytes": 321,
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482"
+    }
+  ],
+  "preparedNodeControls": 17,
+  "preparedReactControls": 7,
+  "hardwareQualified": false,
+  "metricPose": null
+}
