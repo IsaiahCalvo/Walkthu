@@ -1,6 +1,7 @@
 # Fixed first601 original Basalt frontend comparison
 
-SOURCE CHECKPOINT, NOT RUN. New namespace only; no app/shared/frontend/vendor,
+Initial source checkpoint was frozen before outputs; actual completed results
+are recorded below. New namespace only; no app/shared/frontend/vendor,
 existing wrapper, asset, native or source-cache writes. Current full application
 verification and other owners' compiled experiments remain independent.
 
@@ -85,3 +86,11 @@ independent action is a predeclared post-seal GT assessment, then the separate
 matched240square native-sampling regression before any app resolution selection.
 The separate WASM original-frontend target build is also not proven by this
 native-frontend/WASM-backend run. No app release/default/assets changed.
+
+Public-source attribution: the existing cached TUM VI room1 dataset is from
+Schubert et al., TUM VI Benchmark, https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset,
+CC BY4.0. Original calibrated-model/source proofs and license notices are reused
+from experiments/basalt-frontend-pipeline; no source image/sensor/GT file is
+redistributed by this publication. Post-seal publisher provenance distinguishes
+executed original source from a later metadata-label-only corrected source that
+was not rerun. No numeric result changed.
